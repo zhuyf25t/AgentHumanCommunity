@@ -1,12 +1,15 @@
 # NNN · 评审 rK
 
-<!-- 评审由 Claude 编写，文件名 collab/reviews/NNN_rK.md，对应回执 collab/reports/NNN_rK.md。 -->
+<!-- 评审由 Claude 编写，文件名 collab/reviews/NNN_rK.md，对应回执 collab/reports/NNN_rK.md（PROTOCOL §6、§11）。 -->
 
 | 项 | 值 |
 |---|---|
 | 结论 | DONE / REWORK |
 | 评审时间（UTC） | 2026-..-..T..:..Z |
-| 本地提交 | <哈希>（仅 DONE 时） |
+| 评审的受测提交 T | <完整 40 位 SHA，取自回执> |
+| 绑定核对 | `git diff T origin/work -- <白名单>` 为空（评审时 origin/work = <SHA>） |
+
+`DONE` 只对上面的受测提交 T 成立。
 
 ## 1. 证据核对
 

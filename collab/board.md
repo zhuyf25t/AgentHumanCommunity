@@ -1,30 +1,51 @@
 # 工单看板
 
-> 唯一的工单状态源（collab/PROTOCOL.md §5）。Codex 只改自己工单的"状态"与"开始(UTC)"两列，且只能写 DOING / REVIEW / BLOCKED。
-> 状态：TODO · DOING · REVIEW · DONE · REWORK · BLOCKED
+> 由 Claude 独自维护（PROTOCOL §3、§6）。Codex 不改本文件；执行状态写在 Codex 自己的回执里，下表"执行"一列由 Claude 抄录，以回执为准。
+> 看板状态：TODO（已派发）· DONE · REWORK · WITHDRAWN。回执执行状态：DOING · SUBMITTED · BLOCKED。
 
-> 并发规则见 `collab/CODEX_BOOT.md`「看板并发规则」：每行每个状态只有一个写入方；改动前先重读，只做局部替换。
+**项目状态**：⏸ **暂停**（用户于 2026-11-29 暂停）。暂停期间不派发、不领取、不提交实现、不发布；心跳触发后只读本行即结束（PROTOCOL §14）。只有用户能恢复。
 
-**README 状态**：第一轮版本，第二轮更新进行中（冲突时以 `collab/shared/decisions.md`、工单与骨架代码为准）。
+**协作方式**：第三版协议——各自原生克隆，经 `origin/work` 协作；`main` 只接收已验收、已测试的里程碑提交（PROTOCOL §2、§12）。迁移快照：`b74cb4cf0a435c296997055ea3c3c378c2be4ec3`。
 
-## 当前里程碑：M0 骨架
+**README 状态**：第二轮更新进行中（§2–§11.1 已更新；§11.3、§12、§14、§16、§17 待更新）。冲突时以 `collab/shared/decisions.md`、工单与已有代码为准。
 
-| # | 工单 | 依赖 | 状态 | 开始(UTC) | 白名单要点 |
+## M0 骨架
+
+| # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
 |---|---|---|---|---|---|
-| 001 | [本地 Postgres、Flyway、V1 迁移](tickets/001_db-infra_postgres-flyway-v1.md) | 000 ✔ | REVIEW | 2026-11-29T10:31:33Z | `deploy/`、`backend/build.sbt`、`AppConfig`、`Database`、`Main`、`V1__init.sql`、`MigrationSpec`、runbook |
-| 002 | [WebSocket 帧契约导出与前端生成](tickets/002_ct-ws_frame-schema-and-codegen.md) | 000 ✔ | REVIEW | 2026-11-29T10:40:21Z | `ContractExport`、`FramesSpec`、`contract/ws-*`、`frontend/package*.json`、`src/generated/ws/**`、`contract.ts`、`wsFrames.test.ts` |
+| 000 | [契约端到端打通](tickets/000_ct-pipeline_contract-end-to-end.md) | — | DONE（[r1](reviews/000_r1.md)） | — | 后端三个 Spec、`contract/openapi.json`、消息链测试向量、orval 生成物、`contract.ts`、vitest、Playwright、`scripts/verify.ps1` |
+| 003 | [大礼堂片区 OSM → 100×75 瓦片网格](tickets/003_map-osm_auditorium-tile-grid.md) | — | DONE（[r1](reviews/003_r1.md) → [r2](reviews/003_r2.md)） | — | `assets/map/**`、`scripts/map/**` |
+| 001 | [本地 Postgres、Flyway、V1 迁移](tickets/001_db-infra_postgres-flyway-v1.md) | 000：可编译的骨架与 `build.sbt` | TODO（待评审） | r1 已交（迁移前，无受测提交） | `deploy/`、`backend/build.sbt`、`AppConfig`、`Database`、`Main`、`V1__init.sql`、`MigrationSpec`、runbook 数据库一节 |
+| 002 | [WebSocket 帧契约导出与前端生成](tickets/002_ct-ws_frame-schema-and-codegen.md) | 000：OpenAPI 契约管线与 `contract.ts` | TODO（待评审） | r1 已交（迁移前，无受测提交） | `ContractExport`、`FramesSpec`、`contract/ws-*`、`frontend/package*.json`、`frontend/scripts/gen-ws.mjs`、`src/generated/ws/**`、`contract.ts`、`wsFrames.test.ts` |
 
-001 与 002 白名单不重叠，可以连续领取。002 若必须改 `backend/build.sbt`（属于 001），按其 §5.1 标 `BLOCKED`，等 001 `DONE` 后由 Claude 放行。
+迁移说明：
+- 000 与 003 在第二版协议下按共享目录中的文件验收；其内容分别在提交 `b3905e6` 与迁移快照 `b74cb4c` 中。
+- 001、002 的 r1 回执是在共享目录上运行的，没有受测提交。恢复后，Claude 会要求 Codex 在本地克隆中对 `origin/work` 上的一个提交重跑验收（第三版回执格式，写明受测提交 T），再按 PROTOCOL §11 评审。
+- M0 发布（`main` + 标签 `m0`）要等 001、002 `DONE`，并在候选提交上通过 M0 验收（PROTOCOL §12）。
 
-## 之后（M0 之后，尚未派发）
+## M1 一个人的校园（提案，未派发）
 
-| 计划 | 内容 | 需要等待的具体依赖 |
+以下 004–014 是规划提案，不是工单；Claude 发布工单文件并在此标为 TODO 之前，Codex 不得领取。
+
+| 提案 | 内容 | 实际依赖（具体产物或接口） |
 |---|---|---|
-| M1 起 | 账号与会话、名片、地图加载与渲染、WASD、大地图穿越、单窗口规则 | 需要 001（表）、002（帧）、003（地图）全部 `DONE`，以及 README 第二轮更新完成 |
+| 004 | be-world：地图加载与可行走网格 | 003 的 `assets/map/m0-auditorium.tmj` |
+| 005 | be-world：移动与 MP 规则（纯函数） | 000 的 `GameRules` / `Pos` / `Mp`；可行走性以函数传入，不依赖 004 |
+| 006 | fe-world：Pixi 地图渲染、真实地形小地图、人类模式 HUD 修正 | 003 的 `.tmj`；000 的 `contract.ts` |
+| 007 | be-identity：账号、会话、`Auth.live`、CSRF | 001 的 `Database.resource` 与 `accounts`、`human_sessions`；002 DONE（新端点会改 `contract/openapi.json`） |
+| 008 | be-profile：名片与用户列表 | 001 的 `player_cards`；007 的 `Auth.live`（共用 `ApiRouter` / `Main`） |
+| 009 | be-world：在线世界状态与穿越 | 004、005、007；001 的 `avatars` |
+| 010 | be-realtime：WebSocket 网关与浏览器在场 | 002 的帧；007 的会话认证；009 的世界操作 |
+| 011 | fe-identity：登录与注册页 | 007 的端点进入契约 |
+| 012 | fe-profile：名片与用户列表页 | 008、011 |
+| 013 | fe-world：WebSocket 客户端与行走 | 002、006、009、010、011 |
+| 014 | qa-e2e：M1 验收 | 004–013 |
+
+007 → 008 → 009 必须串行：三者都会改 `contract/openapi.json` 与前端生成物。
 
 ## 已完成
 
-| # | 工单 | 评审 | 本地提交 |
+| # | 工单 | 评审 | 受测 / 所在提交 |
 |---|---|---|---|
-| 000 | [契约端到端打通 + 双向可见性校验](tickets/000_ct-pipeline_contract-end-to-end.md) | [r1 DONE](reviews/000_r1.md) | 提交信息以 `[000]` 开头（`git log --grep "\[000\]"`） |
-| 003 | [大礼堂片区 OSM → 100×75 瓦片网格](tickets/003_map-osm_auditorium-tile-grid.md) | [r1 REWORK](reviews/003_r1.md) → [r2 DONE](reviews/003_r2.md) | 提交信息以 `[003]` 开头 |
+| 000 | [契约端到端打通 + 双向可见性校验](tickets/000_ct-pipeline_contract-end-to-end.md) | [r1 DONE](reviews/000_r1.md) | `b3905e6c189f0e1f25943f9e2c8745fb69e0b023`（第二版协议） |
+| 003 | [大礼堂片区 OSM → 100×75 瓦片网格](tickets/003_map-osm_auditorium-tile-grid.md) | [r1 REWORK](reviews/003_r1.md) → [r2 DONE](reviews/003_r2.md) | `b74cb4cf0a435c296997055ea3c3c378c2be4ec3`（第二版协议，迁移快照） |

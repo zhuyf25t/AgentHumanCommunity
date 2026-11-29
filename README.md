@@ -294,12 +294,12 @@ AgentHumanCommunity/
 │   ── 以下只在本地，不入库（.gitignore）──
 ├── prompt.txt                        # 原始需求
 ├── docs/                             # 课件与学习笔记
-├── .scratch/                         # 工具临时文件（Claude 的便携 Git/gh、Codex 的 .scratch/codex/）
+├── .scratch/                         # 各自克隆里的本地临时文件（规划草稿、工具输出）；Git 工具与凭证不放在仓库里
 │
 ├── collab/                           # Claude ↔ Codex 协作区（§15）
 │   ├── PROTOCOL.md                   # 协作协议全文
 │   ├── CODEX_BOOT.md                 # Codex 启动说明、心跳设置与流程
-│   ├── board.md                      # 工单看板：唯一的工单状态源
+│   ├── board.md                      # 看板：项目状态、里程碑计划、工单状态与文件归属（Claude 维护）
 │   ├── templates/                    # 工单 / 回执 / 评审模板
 │   ├── tickets/                      # Claude → Codex 工单   NNN_层-模块_主题.md
 │   ├── reports/                      # Codex → Claude 回执   NNN_rK.md
@@ -1174,59 +1174,45 @@ claim → loop {
 
 ## 15. Claude ↔ Codex 协作协议
 
-> 本节是摘要，完整协议将写入 `collab/PROTOCOL.md`，Codex 的启动提示词写入 `collab/CODEX_BOOT.md`。
+> 本节是摘要。完整协议见 `collab/PROTOCOL.md`（第三版），Codex 的启动说明见 `collab/CODEX_BOOT.md`，决策理由见 `collab/shared/decisions.md` D-012。
 
-### 15.1 分工
+### 15.1 分工与文件归属
 
-| | Claude（总设计师） | Codex（执行师） |
+| | Claude（总设计师 / 协调者） | Codex（执行师） |
 |---|---|---|
-| 写 | README、工单、评审、骨架（类型/签名/目录）、前端视觉打底 | 工单范围内的实现、测试、运行、回执 |
-| 不写 | 大段业务实现（除前端视觉与关键示范） | README、工单、评审、标注 `[FROZEN]` 的签名 |
-| 能运行项目吗 | **不能**（本机没有 Postgres/JDK 环境） | 能，且必须在回执中附上运行证据 |
+| 负责 | 架构、决策、里程碑计划、工单规格（可给出精确补丁）、看板、静态评审、验收、里程碑发布 | 实现、生成物、构建、测试、浏览器检查、回执与运行证据、运行手册 |
+| 拥有的文件 | `README.md`、`collab/` 下的协议、启动说明、看板、模板、工单、评审、决策记录、`heartbeat/claude.log` | 其余全部：`backend/`、`frontend/`、`contract/`、`assets/`、`scripts/`、`deploy/`、`agent-skill/`、`collab/reports/`、`collab/shared/runbook.md`、`heartbeat/codex.log` |
+| 运行项目 | **从不** | **必须**，验收项都要有运行证据 |
+| 状态 | 唯一写 `DONE` / `REWORK` | 在自己的回执里写 `DOING` / `SUBMITTED` / `BLOCKED` |
 
-### 15.2 目录与文件命名
+每个文件只有一个归属方，只有归属方修改它。Claude 需要改代码时，把精确补丁写进工单，由 Codex 应用。
 
-- 工单：`collab/tickets/NNN_层-模块_主题.md`，例如 `004_be-world_walk-grid-and-pathfinding.md`。
-  - `NNN` 从 000 开始三位编号；层：`be` 后端 / `fe` 前端 / `ct` 契约 / `db` 数据库 / `sk` Skill / `ops` 部署 / `qa` 测试。
-  - 文件名就是摘要：Codex 只看文件名就能判断归属与依赖。
-- 回执：`collab/reports/NNN_rK.md`（K = 第几轮，返工时递增），附件放 `collab/reports/attachments/NNN/`。
-- 评审：`collab/reviews/NNN_rK.md`。
-- 看板：`collab/board.md`，一张表，**唯一的状态源**。
+### 15.2 仓库、克隆与分支
 
-### 15.3 工单状态机
+- 双方各自在本机原生磁盘上克隆 GitHub 仓库（Claude：`C:\AgentHumanCommunity`），**唯一的共享渠道是 `origin/work`**；不再共享任何目录。Git 工具与凭证留在各自本机。
+- `work`：日常协作分支，双方都推送自己拥有的文件。先 `fetch` + `rebase origin/work`（只变基自己未推送的提交），再普通推送；禁止强推、禁止改写已发布的历史。
+- `main` 与里程碑标签（`m0`、`m1`…）：只有 Claude 推送，只接收已验收、已测试的里程碑提交，以快进方式前进。
+
+### 15.3 工单生命周期
 
 ```
-TODO ──(Codex 领取)──► DOING ──(Codex 交回执)──► REVIEW ──(Claude 评审)──► DONE
-  ▲                     │                                     │
-  │                     └──► BLOCKED（写明问题，Claude 处理）   └──► REWORK ──(Codex 领取)──► DOING
+Claude 派发（看板 TODO）→ Codex 领取（回执 DOING）→ Codex 在受测提交 T 上跑完全部验收（回执 SUBMITTED，写明 T）
+   → Claude 评审 T → DONE / REWORK（评审 + 看板）
 ```
 
-- Codex 只能把状态改为 `DOING` / `REVIEW` / `BLOCKED`；Claude 只能改为 `TODO` / `DONE` / `REWORK`。
-- 看板上 `DOING` 那一行记录开始时间——这就是"Codex 正在运行的工单"。
+- **评审绑定受测提交**：验收必须在 T 的干净工作区上运行；T 之后工单白名单内的文件不得再变，否则证据作废。`DONE` 只对评审写明的 T 成立。
+- 同时活动的工单白名单不得重叠；看板记录每张工单的实际依赖（上游的具体产物或接口）与白名单。
+- 工单、回执、评审的格式见 `collab/templates/`；命名：`collab/tickets/NNN_层-模块_主题.md`、`collab/reports/NNN_rK.md`、`collab/reviews/NNN_rK.md`。
 
-### 15.4 工单模板（每张工单都必须有这些段落）
+### 15.4 里程碑节奏
 
-1. **目标**：一句话。
-2. **依赖**：必须已 DONE 的工单编号。
-3. **允许修改的文件**（白名单，精确到路径）；白名单之外一律不许碰。
-4. **必须原样实现的类型与签名**（从 §7/§8 摘录，标 `[FROZEN]`）。
-5. **行为规格**：输入 → 输出 → 错误分支，逐条列出。
-6. **禁止事项**：不新增类型、不新增依赖、不新增文件、不"顺手"重构；需要时 → `BLOCKED` 并在回执中写提议。
-7. **验收命令与期望结果**：例如 `sbt "testOnly ahc.services.world.*"` 全部通过、`npm run typecheck` 0 错误、Playwright 截图 `world-idle.png`。
-8. **回执要求**：需要附带的输出与截图。
+- Claude 整体规划每个里程碑（完整工单清单、依赖、文件归属），输入、接口与验收标准一明确就派发独立的工单；Codex 实现当前里程碑时，Claude 已在规划下一个。
+- 里程碑最后一张 `qa` 工单由 Codex 在候选提交 M 上运行；全部 `DONE` 后，Claude 把 M 快进推到 `main` 并打标签 `mN`，向项目所有者报告 M 与实际通过的验收项。
 
-### 15.5 回执模板
+### 15.5 心跳与暂停
 
-改动文件清单 → 运行的命令及输出（截断到关键部分）→ 测试结果 → 截图（前端工单必须有）→ 与工单的偏离及原因 → 疑问与提议 → 提交哈希。
-
-### 15.6 节奏（heartbeat）
-
-- **Codex**：每 30 分钟醒来一次。顺序：先处理 `REWORK` → 继续自己的 `DOING` → 领取编号最小且依赖全部 DONE 的 `TODO`。一次只做一张工单；完成一张就提交回执并改为 `REVIEW`。
-- **Claude**：派发一批（通常 3–6 张可并行的）工单后休息，约每 60–90 分钟醒来：评审所有 `REVIEW`（读 git diff、回执、截图，检查类型安全、是否符合规格、是否有多余的类型/文件/抽象）→ 写评审 → 标 DONE 或 REWORK → 视需要派发新工单。直到当前里程碑验收完成。
-
-### 15.7 版本管理
-
-仓库使用 git。Codex **每张工单一个提交**，提交信息以 `[NNN]` 开头；Claude 通过 `git diff` 评审。工单粒度控制在约 400 行改动以内。
+- Codex 每 30 分钟（:00 / :30），Claude 每 60 分钟（:00），时区以美国东部时间对齐；Claude 在线时回执一到就评审，心跳只是空闲兜底。
+- 看板顶部"项目状态"为暂停时，双方都不派发、不领取、不提交实现、不发布；暂停与恢复只由项目所有者决定。
 
 ---
 
