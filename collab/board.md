@@ -15,8 +15,11 @@
 |---|---|---|---|---|---|
 | 000 | [契约端到端打通](tickets/000_ct-pipeline_contract-end-to-end.md) | — | DONE（[r1](reviews/000_r1.md)） | — | 后端三个 Spec、`contract/openapi.json`、消息链测试向量、orval 生成物、`contract.ts`、vitest、Playwright、`scripts/verify.ps1` |
 | 003 | [大礼堂片区 OSM → 100×75 瓦片网格](tickets/003_map-osm_auditorium-tile-grid.md) | — | DONE（[r1](reviews/003_r1.md) → [r2](reviews/003_r2.md)） | — | `assets/map/**`、`scripts/map/**` |
-| 001 | [本地 Postgres、Flyway、V1 迁移](tickets/001_db-infra_postgres-flyway-v1.md) | 000：可编译的骨架与 `build.sbt` | TODO（重跑：交 r2，第三版回执） | r1 已交（迁移前，无受测提交） | `deploy/`、`backend/build.sbt`、`AppConfig`、`Database`、`Main`、`V1__init.sql`、`MigrationSpec`、runbook 数据库一节 |
+| 001 | [本地 Postgres、Flyway、V1 迁移](tickets/001_db-infra_postgres-flyway-v1.md) | 000：可编译的骨架与 `build.sbt` | TODO（重跑：交 r2，第三版回执） | r2 DOING（领取 `dfe0b68`） | `deploy/`、`backend/build.sbt`、`AppConfig`、`Database`、`Main`、`V1__init.sql`、`MigrationSpec`、runbook 数据库一节 |
 | 002 | [WebSocket 帧契约导出与前端生成](tickets/002_ct-ws_frame-schema-and-codegen.md) | 000：OpenAPI 契约管线与 `contract.ts` | TODO（重跑：交 r2，第三版回执） | r1 已交（迁移前，无受测提交） | `ContractExport`、`FramesSpec`、`contract/ws-*`、`frontend/package*.json`、`frontend/scripts/gen-ws.mjs`、`src/generated/ws/**`、`contract.ts`、`wsFrames.test.ts` |
+| 015 | [M0 里程碑验收](tickets/015_qa-m0_milestone-acceptance.md) | 001、002 DONE；**候选提交 M（见下，未填写前不可领取）** | TODO | — | 只写 `collab/reports/015_*` 与附件；在 M 的独立工作区中运行，不改任何已提交文件 |
+
+**M0 候选提交 M**：（待定——Claude 在 001、002 `DONE` 后填写完整 SHA）
 
 迁移说明：
 - 000 与 003 在第二版协议下按共享目录中的文件验收；其内容分别在提交 `b3905e6` 与迁移快照 `b74cb4c` 中。
@@ -35,6 +38,9 @@
 |---|---|---|---|---|---|
 | 004 | [后端读取地图：MapLoader → WalkGrid](tickets/004_be-world_map-loader-walk-grid.md) | 003：`m0-auditorium.tmj`；000：`MapMeta`、`Tile` | TODO | — | `world/objects/WalkGrid.scala`、`infrastructure/MapLoader.scala`、`WorldApi.scala`（追加 `live`）、`WalkGridSpec`、`MapLoaderSpec` |
 | 005 | [移动与蓝条规则（纯函数）](tickets/005_be-world_movement-vitals-rules.md) | 000：`GameRules`、`Pos`、`Tile`、`Mp`、`Timestamp`、`CommandError` | TODO | — | `world/objects/Vitals.scala`、`world/objects/Movement.scala`、`VitalsSpec`、`MovementSpec` |
+| 006 | [前端画出大礼堂地图：Pixi + 真实地形小地图 / 大地图 + 人类模式 HUD](tickets/006_fe-world_pixi-map-render.md) | 003：`.tmj` 与 7 色；000：`WorldInfo` / `MapMeta` 生成类型、`contract.ts`、世界页骨架、`e2e/m0-world.spec.ts` | TODO | — | `vite.config.ts`、`infrastructure/mapAsset.ts`、`infrastructure/pixi/**`、`WorldPage/functions/{tiledMap,terrainPixels,camera}*`、`WorldPage/hooks/useTerrainGrid.ts`、`WorldPage/components/{WorldViewport,MinimapCorner,BigMapOverlay,PlayerCardHud}.tsx`、`WorldPage/index.tsx`、`shared/theme.ts`、`styles.css`、`e2e/m1-map.spec.ts` |
+
+004、005、006 三者白名单互不重叠，也不与 001、002、015 重叠。
 
 ### 提案（未派发）
 
@@ -42,7 +48,6 @@
 
 | 提案 | 内容 | 实际依赖（具体产物或接口） |
 |---|---|---|
-| 006 | fe-world：Pixi 地图渲染、真实地形小地图、人类模式 HUD 修正 | 003 的 `.tmj`；000 的 `contract.ts` |
 | 007 | be-identity：账号、会话、`Auth.live`、CSRF | 001 的 `Database.resource` 与 `accounts`、`human_sessions`；002 DONE（新端点会改 `contract/openapi.json`） |
 | 008 | be-profile：名片与用户列表 | 001 的 `player_cards`；007 的 `Auth.live`（共用 `ApiRouter` / `Main`） |
 | 009 | be-world：在线世界状态与穿越 | 004、005、007；001 的 `avatars` |
