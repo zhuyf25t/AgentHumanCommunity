@@ -1,0 +1,3 @@
+lookup: https://overpass-api.de/api/interpreter [{"type":"way","id":33457842,"name":"大礼堂"}]
+way/33457842 center={"lat":40.002445375,"lon":116.31826839166668} bbox=40.00131456262439,116.31650933573475,40.003576187375614,116.3200274475986
+https://overpass-api.de/api/interpreter 2026-11-29T05:30:05Z 108 elements

@@ -11,7 +11,6 @@
 
 | # | 工单 | 依赖 | 状态 | 开始(UTC) | 白名单要点 |
 |---|---|---|---|---|---|
-| 003 | [大礼堂片区 OSM → 100×75 瓦片网格](tickets/003_map-osm_auditorium-tile-grid.md)（工单已修订 r2） | — | REVIEW | 2026-11-29T10:04:07Z | `assets/map/**`、`scripts/map/**`；评审见 `reviews/003_r1.md` |
 | 001 | [本地 Postgres、Flyway、V1 迁移](tickets/001_db-infra_postgres-flyway-v1.md) | 000 ✔ | REVIEW | 2026-11-29T10:31:33Z | `deploy/`、`backend/build.sbt`、`AppConfig`、`Database`、`Main`、`V1__init.sql`、`MigrationSpec`、runbook |
 | 002 | [WebSocket 帧契约导出与前端生成](tickets/002_ct-ws_frame-schema-and-codegen.md) | 000 ✔ | REVIEW | 2026-11-29T10:40:21Z | `ContractExport`、`FramesSpec`、`contract/ws-*`、`frontend/package*.json`、`src/generated/ws/**`、`contract.ts`、`wsFrames.test.ts` |
 
@@ -28,3 +27,4 @@
 | # | 工单 | 评审 | 本地提交 |
 |---|---|---|---|
 | 000 | [契约端到端打通 + 双向可见性校验](tickets/000_ct-pipeline_contract-end-to-end.md) | [r1 DONE](reviews/000_r1.md) | 提交信息以 `[000]` 开头（`git log --grep "\[000\]"`） |
+| 003 | [大礼堂片区 OSM → 100×75 瓦片网格](tickets/003_map-osm_auditorium-tile-grid.md) | [r1 REWORK](reviews/003_r1.md) → [r2 DONE](reviews/003_r2.md) | 提交信息以 `[003]` 开头 |

@@ -1,6 +1,6 @@
 package ahc
 
-import ahc.infrastructure.{ApiRouter, AppConfig, Auth, HttpServer}
+import ahc.infrastructure.{ApiRouter, AppConfig, Auth, Database, HttpServer}
 import ahc.services.world.api.WorldApi
 import cats.effect.{IO, IOApp}
 
@@ -8,5 +8,7 @@ import cats.effect.{IO, IOApp}
 object Main extends IOApp.Simple:
   val run: IO[Unit] =
     AppConfig.load.flatMap { config =>
-      HttpServer.resource(config, ApiRouter.httpApp(Auth.m0, WorldApi.m0Placeholder)).useForever
+      Database.resource(config.db).flatMap { _ =>
+        HttpServer.resource(config, ApiRouter.httpApp(Auth.m0, WorldApi.m0Placeholder))
+      }.useForever
     }

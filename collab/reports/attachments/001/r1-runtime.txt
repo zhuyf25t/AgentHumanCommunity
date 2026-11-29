@@ -1,0 +1,15 @@
+pg_isready -h 127.0.0.1 -p 55431 -U ahc -d ahc (exit 0)
+127.0.0.1:55431 - accepting connections
+public tables before first start: 0
+First sbt run:
+[info] 18:35:55.602 [io-compute-blocker-3] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 1 migration to schema "public", now at version v1 (execution time 00:01.577s)
+[info] 18:35:56.090 [io-compute-blocker-3] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-1 - Start completed.
+[info] 18:35:57.039 [io-compute-9] INFO org.http4s.ember.server.EmberServerBuilderCompanionPlatform -- Ember-Server service bound to address: 127.0.0.1:8080
+[info] 18:36:11.928 [io-compute-9] DEBUG sttp.tapir.server.http4s.Http4sDefaultServerLog -- Request: GET /api/v1/world/info, handled by: GET /api/v1/world/info, took: 81ms; response: 200
+Second sbt run:
+[info] 18:36:47.528 [io-compute-blocker-11] INFO org.flywaydb.core.internal.command.DbMigrate -- Schema "public" is up to date. No migration necessary.
+[info] 18:36:48.988 [io-compute-11] INFO org.http4s.ember.server.EmberServerBuilderCompanionPlatform -- Ember-Server service bound to address: 127.0.0.1:8080
+sbt run with isolated postgres stopped: exit 1
+[error] Exception in thread "main" org.flywaydb.core.internal.exception.sqlExceptions.FlywaySqlUnableToConnectToDbException: Unable to obtain connection from database (jdbc:postgresql://127.0.0.1:55431/ahc) for user 'ahc': Connection to 127.0.0.1:55431 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections.
+[error] Message    : Connection to 127.0.0.1:55431 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections.
+Full failed-start output password check: absent

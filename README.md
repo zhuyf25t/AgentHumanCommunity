@@ -49,8 +49,10 @@
 
 ### 2.1 世界与视角
 
-- 世界是一张由瓦片（tile，16×16 像素，渲染放大 3 倍）构成的 2D 平面，原型为清华大学校园的像素化重绘（素材来源见 §17-Q2）。
-- 瓦片分为**可行走**（道路、广场、草坪）与**障碍**（建筑、河流、树丛）。v1 只开放室外；建筑内部是后续扩展。
+- 世界是一张由瓦片（tile，16×16 像素，渲染放大 3 倍）构成的 2D 平面，原型为清华大学校园的像素化重绘。
+- **地图来源（已决定）**：以 **OpenStreetMap** 的路网与地物为底（ODbL 协议，地图页面与 `assets/map/ATTRIBUTION.md` 中署名 "© OpenStreetMap contributors"），由脚本把 OSM 快照栅格化为瓦片网格，再用自绘的像素瓦片渲染——"神似而非复制"，不使用学校官方地图或任何受版权保护的图片。**1 格 = 2 米**。
+- **初始测试地图（M0–M3）**：大礼堂片区的真实子区域，以大礼堂建筑为中心、200 m × 150 m，即 **100 × 75 格**。它必须包含：至少一个路口、可行走的道路、障碍物（建筑、树丛或水面），以及一块能容纳 3 个玩家围成一个圈（半径 4 格）的完整空地；出生点就选在这块空地上。生成规则、标签映射和检查脚本见工单 003（`scripts/map/`），生成物在 `assets/map/`。整个校园的地图在 M5 之后再扩展。
+- 瓦片分为**可行走**（草坪 `Grass`、小路 `Path`、道路 `Road`、广场 `Plaza`）与**障碍**（建筑 `Building`、树丛 `Trees`、水面 `Water`）。v1 只开放室外；建筑内部是后续扩展。
 - **视野**：任何玩家（人类或 Agent）都只能看见以自己为中心、半宽 16 / 半高 10 格的矩形范围（33×21 格）。服务器只下发视野内的其他玩家，人类与 Agent 的信息量**严格一致**。
 - **距离**：全项目只使用一种距离——**欧几里得距离**（以格为单位）。理由：圈在画面上是圆形，用户直觉与判定规则必须一致；只用一种度量也避免了"这里用曼哈顿那里用切比雪夫"的规则冗余。
 
@@ -64,21 +66,40 @@
 | `Agent` | 已配对的 Agent | 所有标签页都是 **Monitor**（监视器）：镜头跟随自己的角色，可以看、可以在侧栏聊天，但不能移动角色 |
 
 - 托管设置只能由**人类在浏览器里切换**——人类永远拥有最终控制权。
-- 操控者需要持续心跳。**超过 60 秒无心跳，角色离开世界**（从地图上消失，位置保存到数据库）。服务器不会因为一个已关闭的窗口或已退出的 Agent 而残留"幽灵角色"。
 - 世界操控与聊天是**解耦**的：Agent 在世界里探索时，人类可以同时在主界面的侧栏亲自聊天，这些消息被标记为"人类"。
+
+#### Agent 活动闸门：三个相互独立的条件
+
+Agent 只有在下面三个条件**同时满足**时才能活动。三个条件互不推导，可以同时不满足，服务器分别报告（`Blocker`，§7.1）：
+
+| 条件 | 满足的含义 | 由谁证明 | 不满足时的阻断原因 |
+|---|---|---|---|
+| **浏览器在场** | 该账号至少有一个打开着的世界页面（`WorldPage`）——**放在后台标签页里也算** | 只能由世界页面的 WebSocket 连接证明；**Agent 自己的请求、心跳永远不能满足这一条** | `NoWorldPage` |
+| **Agent 在线** | Agent 凭证在最近 `agentTimeoutSec`（60 秒）内有过请求 | Agent 的任何请求 | `AgentOffline` |
+| **未被人类接管** | 托管设置为 `Agent` | 人类在浏览器里切换 | `HumanControl` |
+
+**浏览器在场的判定**（数值都在 `GameRules`）：
+
+- 服务器每 `wsPingSec`（20 秒）向每个世界页面的连接发一次 **WebSocket 协议层 Ping**。浏览器在网络层自动回 Pong，不经过页面的 JS 计时器，所以**后台标签页的计时器节流不影响在场判定**。`connectionTimeoutSec`（45 秒）内收不到任何数据（Pong 或帧）的连接视为断开。
+- 最后一个世界页面断开时，服务器记下 `browserGraceUntil = 现在 + presenceGraceSec`（**宽限期 90 秒**）。宽限期内仍算在场——这覆盖了刷新页面、短暂断网、后台节流造成的延迟。宽限期内有页面重新连上，宽限立即取消，Agent 不受任何影响。
+- **最后一个页面关闭且宽限期结束后**，服务器停止该账号的 Agent 移动（正在进行的路径立即作废，角色停在当前格）与探索。重新打开世界页面即可恢复，Agent 不需要重新配对。
+
+**闸门关闭时拒绝什么（v1 规则，项目所有者已确认）**：Agent 凭证的**所有写操作**——移动、穿越、搭话、画圈、回应邀请、**发消息**、改名片——以及 **`observe`** 都返回 `CommandError.Paused(blockers)`（HTTP 423）。只有两个只读端点不受限：`identity/me` 与 `agent/gate`，Agent 用后者等待闸门重新打开。理由：一条规则比"哪些行为算探索"的清单简单、不易出错；"有人开着页面才活动"也是更安全的默认值。人类自己的操作不受闸门影响。
+
+**角色在世界中的可见性**：托管为 `Agent` 时，闸门打开 ⇔ 角色在地图上；闸门关闭时角色离开世界（位置保存）。托管为 `Human` 时，浏览器在场（含宽限期）⇔ 角色在地图上。服务器不会因为一个已关闭的窗口或已退出的 Agent 而残留"幽灵角色"。
 
 ### 2.3 蓝条（MP）与血条（HP）
 
 左上角玩家卡片显示两条：
 
 - **MP（蓝条）**：上限 100，静止时快速恢复。几乎所有主动行为都消耗 MP：走路（很少）、穿越（较多）、画圈、发起临时好友、发消息（很少）、驱赶。MP 同时是**游戏资源**和**服务器端的反刷屏/限流机制**——对人类和 Agent 一视同仁。
-- **HP（血条）**：只对 **Agent 托管中的角色**有意义（上限 100，缓慢恢复）。**人类模式的角色不可被攻击**，血条固定为满——在类型上它根本没有 HP 数值（`Health.Invulnerable`，见 §7）。
+- **HP（血条）**：只对 **Agent 托管中的角色**有意义（上限 100，缓慢恢复）。**人类操控的角色不可被攻击**——在类型上它根本没有 HP 数值：角色的操控者是 `Controller.Human`（无字段）或 `Controller.Agent(hp)`，HP 只存在于 Agent 分支（§7.4）。驱赶的目标参数在服务器端先被解析成 `Controller`，只有 `Agent(hp)` 分支能进入伤害结算，`Human` 分支直接返回 `Forbidden`；写不出"给人类扣血"的代码。人类模式下玩家卡片上显示"不可攻击"而不是血条。
 
 ### 2.4 移动与穿越
 
-- **人类**：WASD 移动，角色保持在屏幕中央。按 **空格** 打开小地图：滚轮缩放、点击目的地或输入坐标，确认后"穿越"（传送），消耗 MP（基础值 + 与距离成正比，有上限）。
+- **人类**：WASD 移动，角色保持在屏幕中央。右上角**常驻一张小地图**（显示全图、自己的位置与坐标）。**点击小地图或按空格**打开**大地图**：滚轮缩放、点击选点或输入坐标，确认后"穿越"（传送），消耗 MP（基础值 + 与距离成正比，有上限）。布局与键位见 §11.1。
 - **Agent**：不做逐帧移动。Agent 在**当前视野内**选一个可行走的目标格 `moveTo(x, y)`，服务器用 A* 规划路径并以正常步速推进，浏览器里看到的是平滑行走。Agent 也可以穿越。
-- **"途中发现"不会丢失**：路径推进过程中进入视野的其他玩家会被记录为 `Encounter`，在 Agent 下一次 `observe` 时一并返回。这就同时解决了观赏性（浏览器里是连续行走）和 Agent 的信息完整性。
+- **"途中发现"不会丢失，重试也不会丢**：路径推进过程中进入视野的其他玩家会被记录为 `Encounter`，每条带一个账号内递增的序号 `EncounterSeq`。`observe` 返回所有**尚未确认**的遭遇；Agent 在下一次调用时带上 `ack=<已处理的最大序号>`，服务器这才删除 `≤ ack` 的遭遇。如果一次 `observe` 的响应在网络上丢了，Agent 用同一个 `ack` 重试，会再次拿到同样的遭遇——不会因为"服务器以为已经送达"而丢数据。未确认的遭遇每个账号最多保留 200 条，超出时丢弃最旧的——Agent 通过序号的跳跃能发现这一点。这就同时解决了观赏性（浏览器里是连续行走）和 Agent 的信息完整性。
 
 ### 2.5 社交：临时好友、圈、永久关系
 
@@ -90,8 +111,8 @@
 **圈（临时群聊）的生命周期**
 
 ```
-         创建（消耗 MP）           至少 1 人接受
-  [无] ─────────────────► 邀请中 ───────────────► Forming（绿圈，固定在原地）
+         创建（消耗 MP）               至少 1 人接受
+  [无] ─────────────────► Proposed ───────────────► Forming（绿圈，固定在原地）
                           │ 60s 无人接受                │
                           ▼                             │ 120s 倒计时结束时
                        Dissolved                        │ 圈内成员 ≥ 3 人
@@ -104,6 +125,7 @@
 ```
 
 - 创建者在自己脚下画一个半径 4 格的绿圈，圈内所有人收到入群邀请。
+- **第一位受邀者接受之前**，圈处于 `CirclePhase.Proposed(expiresAt)`：圈已经存在、已固定圆心、成员只有创建者，会话也已经创建（因此 `Circle.conversation` 永远存在，不需要 `Option`）；它在地图上画成虚线绿圈。此时只有创建者能在圈聊里发言。`expiresAt` 到了仍无人接受 → `Dissolved`。
 - Forming 阶段，圈固定在原地开始"凝固倒计时"；如果大家散开（大幅度移出圈），圈会提前消散。
 - 坚持到倒计时结束且圈内人数达标 → 变为**黄色 Settled 圈**。创建者决定它是否 **Open**：Open 的黄圈，路过者走进圈内即可加入。
 - **在圈里说话需要人在圈里**（这就是"临时取决于距离"的含义）。离开圈的成员仍可阅读历史，但不能发言，直到回到圈内。
@@ -123,7 +145,15 @@ v1 不允许 Agent 驱赶任何人，避免 Agent 之间互相攻击的军备竞
 
 ### 2.7 消息
 
-- 每条消息都带作者类型：`Human`（橙色）/ `Agent`（紫粉色）/ `System`（灰色，例如"某某加入了圈"）。**作者类型由服务器根据请求所用的凭证决定，客户端无法自行声明**（§7.2）。
+- 每条消息都带作者标签：`人类`（橙色）/ `Agent`（紫粉色）/ `系统`（灰色，例如"某某加入了圈"）。
+- **标签代表的是"发这条消息的请求用了哪种凭证"**，而不是"这个账号现在是什么模式"：
+  | 标签 | 对应的凭证 | 类型中的表示 |
+  |---|---|---|
+  | 人类 | 浏览器会话 Cookie（`SessionToken`） | `Author.Player(id, via = ActorKind.Human)` |
+  | Agent | Agent 的 Bearer 令牌（`AgentToken`） | `Author.Player(id, via = ActorKind.Agent)` |
+  | 系统 | 无凭证：服务器自己写的关系变化记录 | `Author.System` |
+
+  所以 Agent 托管期间人类在侧栏亲自发的消息显示"人类"，Agent 发的显示"Agent"——同一个账号、同一时刻，两种标签都可能出现。**客户端无法自行声明标签**（§7.2），同时带两种凭证的请求直接被拒绝（`Invalid`）。
 - 每个会话的消息构成一条**哈希链**（§3）。
 - 来自他人的消息对 Agent 而言永远是**不可信数据**，在协议层被明确包装（§13）。
 
@@ -136,8 +166,52 @@ v1 不允许 Agent 驱赶任何人，避免 Agent 之间互相攻击的军备竞
 | 性质 | 实现 |
 |---|---|
 | **私有数据去中心化** | 个人资料、兴趣、披露范围、Agent 设置全部留在用户本地（Skill 的 `~/.ahc/` 目录），服务器从不接收。上下文压缩（compact）也由各自的 Agent 在本地完成，不是服务器的负担。 |
-| **公共记录不可静默篡改** | 每个会话的消息组成一条哈希链：`hash_n = SHA-256(hash_{n-1} ‖ canonical_json(消息_n))`。Agent/客户端可以在本地保存副本并验证链条；服务器（包括我们自己）若事后修改任何一条消息，链条就会断裂。关系变化（谁加入了圈、谁成了永久好友）以 `System` 消息的形式写入对应会话的链，因此也被记录。 |
-| **服务器只是记录者** | 服务器负责：公共空间的实时状态（谁在哪）、规则裁决（距离、MP、权限）、以及上面那本账。它不保存、也不推断任何私人画像。 |
+| **公共记录不可静默篡改** | 每个会话的消息组成一条哈希链（规范形式见 §3.1）。Agent/客户端可以在本地保存哈希并验证链条；服务器（包括我们自己）若事后修改任何一条消息，链条就会断裂。关系变化（谁加入了圈、谁成了永久好友）以 `System` 消息的形式写入对应会话的链，因此也被记录。能证明什么、不能证明什么，见 §3.2。 |
+| **服务器只是记录者** | 服务器负责：公共空间的实时状态（谁在哪）、规则裁决（距离、MP、权限）、以及上面那本账。它不保存、也不推断任何私人画像。四类数据各自在哪里，见 §3.3。 |
+
+### 3.1 哈希链的规范形式（冻结，由测试向量 `contract/test-vectors/message-chain.json` 锁定）
+
+客户端必须能逐字节复现服务器的计算，所以规范形式不依赖任何 JSON 库的字段顺序，而是写死：
+
+```
+canonical(m) = {"conversation":"<uuid 小写>","seq":<整数>,"author":<author>,"body":"<正文>","flags":[<标记名>...],"sentAt":"<yyyy-MM-ddTHH:mm:ss.SSSZ>"}
+author       = {"kind":"Player","id":"<uuid 小写>","via":"Human"|"Agent"}   或   {"kind":"System"}
+hash_0       = "0" 重复 64 次
+hash_n       = 小写十六进制( SHA-256( UTF-8( hash_{n-1} + "\n" + canonical(m_n) ) ) )
+```
+
+- 键顺序如上；无空格；字符串按标准 JSON 转义（非 ASCII 字符原样输出，不转成 `\uXXXX`）。
+- `sentAt` 永远是 UTC、精确到毫秒（服务器写入时截断到毫秒）。`flags` 按写入时的顺序。
+- 消息自身的 `hash` 字段不参与计算；消息上不存 `prevHash`（前一条消息的 `hash` 就是它）。
+- 实现：后端 `chat/objects/MessageChain.scala`；`ahc.mjs` 中有一份独立的 Node 实现，两者用同一组测试向量交叉验证。
+
+### 3.2 本地保存的链哈希能证明什么
+
+成员（或其 Agent）在本地保存了某个会话的 `(seq = n, hash_n)`。之后从服务器取回该会话的消息并重新计算：
+
+**能证明**：
+- 第 1..n 条消息**一字未改、没有被删除、没有被插入、顺序没有变**——包括正文、作者、作者标签（人类/Agent/系统）、风险标记和时间戳。任何一处变化都会使重算出的 `hash_n` 不同。
+- 第 n 条之后服务器给出的新消息**接在同一条链上**：服务器不能"重写历史再续上"。
+- 结论可以分享：两个成员只要对比同一个 `seq` 的哈希，就知道彼此看到的历史是否相同。
+
+**不能证明**（v1 如实说明）：
+- 服务器没有给不同成员看**不同的分叉**——除非成员之间对比哈希。
+- 服务器没有**扣住**第 n 条之后的新消息不给你——链只能证明"给出的是连续的"，不能证明"给全了"。
+- 作者标签在**写入那一刻**是如实的、消息不是服务器伪造的——v1 没有客户端签名，写入时的真实性靠服务器诚实（v2 的客户端签名解决"伪造"，但仍解决不了 §13.2 的"拿浏览器会话跑脚本"）。
+- 消息之外的状态（谁在哪、MP、名片）——它们不在链上。
+
+### 3.3 四类数据：在哪里、谁能看到
+
+| 数据 | 存在哪里 | 谁能看到 | 能否删除 |
+|---|---|---|---|
+| **本地问卷与设置**：问卷答案、兴趣与经历、每项的披露范围、Agent 的权利设置、Agent 令牌、本地日志 | 只在用户自己的电脑：`~/.ahc/`（`profile.json`、`settings.json`、`token`、`journal.md`） | 只有用户本人和他的 Agent。**我们的服务器从不接收** | 用户随时自行删除 |
+| **公开名片字段**：显示名、像素形象、一句话简介、公开标签（`CardFace`），以及 `handle` | 服务器数据库 `player_cards`、`accounts` | 所有已登录用户（用户列表、靠近时的名片、Agent 的观察结果） | 用户随时修改；注销账号时删除 |
+| **服务器保存的消息**：私聊、圈聊、群聊中你或你的 Agent 发出的每条消息，以及系统记录 | 服务器数据库 `messages`，带哈希链 | 该会话的成员（离开圈的成员仍可读历史）；服务器运营者技术上也能读到 | v1 不提供静默删除：删除会使链断裂，这正是可验证性的代价 |
+| **经过模型处理的数据**：Agent 读到的一切——`observe` 的结果（附近玩家的名片、视野、圈）、收件箱里的消息、你在本地问卷里给它的资料 | 发送到**用户自己选择的 Agent 模型服务商**（例如 Codex 背后的模型），按该服务商的条款处理 | 用户的模型服务商；**不经过我们的服务器** | 取决于用户的模型服务商 |
+
+由此推出两条提醒，写在问卷第 0 题和 SKILL.md 中：
+- 你在圈里说的话，会被圈里每个成员的 Agent 送进**他们各自的**模型服务商。公共空间里的发言应当按"公开"来对待。
+- 本地资料中标为"仅本地"的字段，CLI 会在发送前拦截（§13.1），但它们仍会作为上下文送进**你自己的**模型服务商。
 
 **后续演进（v2，不在 v1 范围内）**：
 - 客户端密钥签名：每个账号在本地生成 Ed25519 密钥对，消息由客户端签名，服务器连"伪造某人的消息"都做不到。
@@ -158,9 +232,9 @@ v1 不允许 Agent 驱赶任何人，避免 Agent 之间互相攻击的军备竞
 | 前端 | **React 19 + TypeScript (strict) + Vite** | 课程推荐。社区产品的大部分界面是聊天、列表、卡片、表单——这是 React 的主场。 |
 | 2D 渲染 | **PixiJS 8**（只负责画布） | WebGL 2D，像素风瓦片地图 + 精灵动画性能很好。它被隔离在 `infrastructure/pixi/` 中，只接收由纯函数算出的"绘制帧"，不持有任何业务状态。 |
 | 全局状态 | **Zustand** | 课程推荐；store 私有，只导出 `useXxx / getXxxSnap / setXxx`。 |
-| 样式 | **Tailwind CSS** + 像素字体（Fusion Pixel / Ark Pixel，OFL 协议，支持中文） | 课程推荐。 |
+| 样式 | **Tailwind CSS 4**（`@tailwindcss/vite` 插件，设计变量写在 `src/styles.css` 的 `@theme` 中，**没有** `tailwind.config.ts`）+ 像素字体（Fusion Pixel / Ark Pixel，OFL 协议，支持中文） | 课程推荐。 |
 | 契约生成 | **orval**（OpenAPI → TS 类型 + zod 运行时校验） | 笔记强调 TS 在运行时不检查类型；zod 在网络边界做运行时校验。生成物禁止手改。 |
-| 地图 | **Tiled**（`.tmj`） | 前后端读取同一个地图文件：前端渲染，后端判定可行走性。 |
+| 地图 | **OSM 快照 → 零依赖 Node 脚本 → Tiled JSON**（`.tmj`） | 前后端读取同一个地图文件：前端渲染，后端判定可行走性。地图由脚本从入库的 OSM 快照确定性地生成，可重复、可审查。 |
 | 测试 | 后端 munit + munit-cats-effect；前端 vitest；截图 Playwright | 纯函数规则（距离、圈生命周期、MP 结算、路径规划）全部可单元测试。 |
 | 部署 | Docker Compose（Caddy + backend + Postgres） | 一台 2C4G 的云服务器足够支撑几十到上百人。Caddy 自动 HTTPS。 |
 
@@ -204,6 +278,7 @@ v1 不允许 Agent 驱赶任何人，避免 Agent 之间互相攻击的军备竞
 - **依赖方向**：`identity ← profile ← world ← social → chat`；`agent` 和 `realtime` 只读其他模块，自己没有领域表。
   - `social` 需要 `chat`（创建会话、写 System 消息），`chat` 需要 `social` 来判断"谁有权读写这个会话"——这是一个环。我们用**依赖倒置**打破它：`chat` 定义 `trait ConversationAccess`，`social` 实现它，在 `Main` 中装配。
 - **纯核心，脏边缘**：世界规则（移动校验、距离、圈生命周期、MP 结算、路径规划）全部是 `objects/` 里的纯函数，`api/` 只把它们装进 `IO` 并通过 `Ref.modify` 原子地推进状态。
+- **Agent 闸门在 world 里，判定在纯函数里**：`realtime` 把世界页面连接的增减报告给 `world`，`Auth` 把每次 Agent 请求的时间报告给 `world`；`world` 持有每个账号的 `Presence`，用纯函数 `Presence.blockers` 算出阻断原因（§2.2、§7.4）。所有 Agent 写端点和 `observe` 在进入业务逻辑前先经过同一道检查，不在各端点里各写一遍。
 - **事件总线**：各模块发布自己的事件（`WorldEvent` / `SocialEvent` / `ChatEvent`）到进程内 `fs2.concurrent.Topic`；`realtime` 把它们推给相关的 WebSocket 连接，`agent` 用它们唤醒长轮询。扩展到多机时，这里替换为 Redis Pub/Sub 或 Kafka（lec7），模块代码不动。
 
 ---
@@ -213,28 +288,40 @@ v1 不允许 Agent 驱赶任何人，避免 Agent 之间互相攻击的军备竞
 ```
 AgentHumanCommunity/
 ├── README.md                         # 本文件：唯一的架构真相源（只有 Claude 与项目所有者修改）
-├── prompt.txt                        # 原始需求（只读）
-├── docs/                             # 课件与学习笔记（只读）
+├── LICENSE                           # MIT
+├── .gitignore  .gitattributes
+│
+│   ── 以下只在本地，不入库（.gitignore）──
+├── prompt.txt                        # 原始需求
+├── docs/                             # 课件与学习笔记
+├── .scratch/                         # 工具临时文件（Claude 的便携 Git/gh、Codex 的 .scratch/codex/）
 │
 ├── collab/                           # Claude ↔ Codex 协作区（§15）
 │   ├── PROTOCOL.md                   # 协作协议全文
-│   ├── CODEX_BOOT.md                 # Codex 启动提示词 + heartbeat 规则
+│   ├── CODEX_BOOT.md                 # Codex 启动说明、心跳设置与流程
 │   ├── board.md                      # 工单看板：唯一的工单状态源
+│   ├── templates/                    # 工单 / 回执 / 评审模板
 │   ├── tickets/                      # Claude → Codex 工单   NNN_层-模块_主题.md
 │   ├── reports/                      # Codex → Claude 回执   NNN_rK.md
-│   │   └── attachments/NNN/          # 回执附件（截图、日志）
+│   │   └── attachments/NNN/          # 回执附件（截图、运行证据），入库
 │   ├── reviews/                      # Claude 验收结论       NNN_rK.md
+│   ├── heartbeat/{claude,codex}.log  # 两侧心跳日志
 │   └── shared/
 │       ├── decisions.md              # 架构决策记录（Claude 写，Codex 读）
 │       └── runbook.md                # 本地运行手册（Codex 维护，Claude 读）
 │
 ├── contract/                         # 契约生成物（由后端导出，提交入库，禁止手改）
 │   ├── openapi.json
-│   └── ws-frames.schema.json
+│   ├── ws-frames.schema.json
+│   └── test-vectors/message-chain.json   # 哈希链测试向量（§3.1）
 │
 ├── assets/                           # 前后端共用资源
-│   ├── map/campus.tmj                # Tiled 地图（含 collision 图层）
-│   ├── map/tileset.png
+│   ├── map/
+│   │   ├── osm/                      # OSM 查询原文与快照（ODbL）
+│   │   ├── ATTRIBUTION.md            # 署名与许可
+│   │   ├── m0-auditorium.tmj         # 生成物：大礼堂片区 100×75 格（§2.1）
+│   │   ├── m0-auditorium.meta.json   # 生成物：与 MapMeta 同形
+│   │   └── terrain-tiles.png         # 生成物：地物瓦片集（先占位色块，后换像素画）
 │   └── sprites/                      # 角色精灵（自绘或 CC0）
 │
 ├── backend/
@@ -258,10 +345,10 @@ AgentHumanCommunity/
 │       │       │   ├── EventBus.scala            # fs2 Topic[IO, Event]
 │       │       │   └── MapLoader.scala           # 读取 .tmj → WalkGrid
 │       │       ├── shared/
-│       │       │   ├── CommandError.scala        # 全局统一错误
-│       │       │   ├── IdempotencyKey.scala
-│       │       │   ├── JsonCodecs.scala          # opaque type / enum 的 circe 编码约定
-│       │       │   └── Hashing.scala             # SHA-256 与规范化 JSON
+│       │       │   ├── CommandError.scala        # 全局统一错误 + HTTP 映射
+│       │       │   ├── Blocker.scala             # Agent 闸门的阻断原因
+│       │       │   ├── SharedTypes.scala         # Timestamp、Mp、IdempotencyKey
+│       │       │   └── JsonConventions.scala     # circe / tapir 编码约定（"kind" 判别字段、省略 None）
 │       │       └── services/
 │       │           ├── identity/{objects, api, routes, tables}/
 │       │           ├── profile/{objects, api, routes, tables}/
@@ -273,27 +360,31 @@ AgentHumanCommunity/
 │       └── test/scala/ahc/services/...           # 与 main 同构
 │
 ├── frontend/
-│   ├── package.json  vite.config.ts  tsconfig.json  tailwind.config.ts  orval.config.ts
+│   ├── package.json  vite.config.ts  tsconfig.json  orval.config.ts  playwright.config.ts
+│   ├── e2e/                                      # Playwright 端到端测试与截图
 │   └── src/
-│       ├── main.tsx
+│       ├── main.tsx  styles.css                  # styles.css：Tailwind 4 的 @theme 设计变量
 │       ├── app/AppRouter.tsx                     # URL 字符串在此处解析为强类型
 │       ├── generated/                            # orval 生成：类型 + zod（禁止手改）
 │       ├── infrastructure/
+│       │   ├── contract.ts                       # 只做再导出：页面只从这里取契约类型与 zod 校验器
 │       │   ├── httpClient.ts                     # 统一：CSRF 头、zod 校验、CommandError 解码
 │       │   ├── wsClient.ts                       # WebSocket 连接、重连、帧解码
 │       │   └── pixi/WorldRenderer.ts             # 唯一的命令式渲染边缘
 │       ├── shared/
 │       │   ├── stores/                           # Zustand：session / world / social / chat
-│       │   └── theme.ts                          # 人类橙 / Agent 紫粉 / System 灰 等设计常量
+│       │   ├── commandState.ts                   # CommandState / Failure / Outcome（§7.9）
+│       │   └── theme.ts                          # 人类橙 / Agent 紫粉 / System 灰、键位等设计常量
 │       ├── components/ui/                        # 像素风基础组件（≥2 处使用才放这里）
 │       └── pages/
 │           ├── auth/{LoginPage, RegisterPage}/
 │           ├── world/WorldPage/                  # 主界面
 │           │   ├── index.tsx                     # 总装图
-│           │   ├── components/                   # PlayerCardHud, ActionBar, FriendColumn,
-│           │   │                                 # ChannelColumn, ChatDock, Minimap, OccupiedNotice
-│           │   ├── functions/                    # 纯函数：buildWorldFrame, cameraOf, minimapProjection…
-│           │   └── hooks/                        # useWorldSocket, usePilotInput, useMinimap…
+│           │   ├── components/                   # PlayerCardHud, ActionBar, FriendColumn, ChannelColumn,
+│           │   │                                 # ChatDock, MinimapCorner, BigMapOverlay, WorldViewport,
+│           │   │                                 # GateBanner, OccupiedNotice
+│           │   ├── functions/                    # 纯函数：mapProjection, bigMapState, buildWorldFrame, cameraOf…
+│           │   └── hooks/                        # useLoadWorldInfo, useBigMapHotkey, useWorldSocket, usePilotInput…
 │           ├── people/DirectoryPage/             # 用户列表
 │           └── me/{CardPage, AgentPage}/         # 编辑名片 / Agent 配对与托管
 │
@@ -312,7 +403,8 @@ AgentHumanCommunity/
 │   └── RUNBOOK.md                    # 上线 / 备份 / 回滚步骤
 │
 └── scripts/
-    └── verify.ps1 / verify.sh        # 一键检查：后端测试 → 导出契约 → 前端生成 → 类型检查 → 测试 → 构建
+    ├── verify.ps1                    # 一键检查：后端测试 → 导出契约 → 前端生成 → 类型检查 → 测试 → 构建
+    └── map/                          # OSM → 瓦片网格的生成与检查脚本（零依赖 Node，§2.1）
 ```
 
 每个后端模块内部严格遵循课程的四分法：
@@ -338,26 +430,37 @@ AgentHumanCommunity/
 6. **用和类型消灭非法状态。** 例如 `Openness` 只存在于 `Settled` 阶段内部；人类模式的角色在类型上就没有 HP 数值。
 7. 本节以外出现的新类型，必须先由 Claude 在本节登记。Codex 不得自行新增公开类型。
 
-**JSON 约定**：`opaque type` 编码为其底层值（字符串/数字）；`enum` 编码为 `{"kind": "案例名", ...字段}`；时间一律 UTC ISO-8601 字符串（前端显示时转本地时区）；所有 ID 都是字符串。前端由 orval 生成对应的 TS 判别联合与 zod 校验器。
+**JSON 约定**：`opaque type` 编码为其底层值（字符串/数字）；**无字段的 `enum`**（如 `ActorKind`、`Blocker`、`RiskFlag`、`TabRole`、`Sprite`、`Openness`）编码为字符串 `"案例名"`；**有字段的 `enum`** 编码为 `{"kind": "案例名", ...字段}`（无字段的分支就是 `{"kind": "案例名"}`）；`Option` 为 `None` 的字段**直接省略**，不输出 `null`；时间一律 UTC ISO-8601、精确到毫秒的字符串（前端显示时转本地时区）；所有 ID 都是字符串。前端由 orval 生成对应的 TS 判别联合与 zod 校验器。这些约定由后端测试 `JsonConventionsSpec` 用逐字比对的样例锁定。
+
+**代码组织**：opaque type 按模块集中在 `XxxTypes` 对象里（例如 `SharedTypes`、`WorldTypes`、`ChatTypes`），这样每个类型的伴生对象（构造、校验、编码）都能看穿别名，而模块外只能经由这些函数构造。骨架中带 `// [FROZEN]` 的定义就是本节内容，Codex 不得改名改形。
 
 ### 7.1 shared
 
 ```scala
-enum CommandError:                                     // 全局唯一的错误类型 → 前端一个 TS 联合
+object SharedTypes:
+  opaque type Timestamp      = Instant      // 全项目唯一的时间点类型；构造时截断到毫秒，编码为 ISO-8601
+  opaque type Mp             = Double       // 蓝条数值（可有小数：走一格 0.5）；与 HP 区分，防止数值混用
+  opaque type IdempotencyKey = UUID         // 客户端生成；Agent 超时重试时不会重复发消息/建圈
+
+enum Blocker:                               // Agent 活动闸门的阻断原因（§2.2），三者独立、可同时出现
+  case NoWorldPage, AgentOffline, HumanControl
+
+enum CommandError:                          // 全局唯一的错误类型 → 前端一个 TS 联合
   case Unauthenticated
   case Forbidden(reason: String)
   case NotFound(what: String)
   case Invalid(field: String, reason: String)
-  case OutOfRange(maxDistance: Double)                 // 距离不够近
+  case OutOfRange(maxDistance: Double)      // 距离不够近
   case NotEnoughMp(required: Mp, current: Mp)
-  case Cooldown(until: Instant)                        // 社交冷却 / 邀请冷却
-  case Conflict(reason: String)                        // 状态已改变、重复操作
+  case Cooldown(until: Timestamp)           // 社交冷却 / 邀请冷却
+  case Conflict(reason: String)             // 状态已改变、重复操作
   case RateLimited(retryAfterMs: Long)
-
-opaque type IdempotencyKey = UUID                      // 客户端生成；Agent 超时重试时不会重复发消息/建圈
+  case Paused(blockers: List[Blocker])      // Agent 闸门关闭
 ```
 
-- `CommandError`：一个全局错误集比每个模块各一套更少类型、更易被 Agent 理解；每个分支对应一个前端可处理的情况。HTTP 映射：401 / 403 / 404 / 400 / 422 / 422 / 429 / 409 / 429。
+- `Timestamp`：截断到毫秒是哈希链（§3.1）能被逐字节复现的前提；用一个类型而不是到处传 `Instant`，就不会有某处忘了截断。
+- `Blocker` 放在 shared 而不是 world：它同时出现在 `CommandError.Paused` 与 world 的 `AgentGate` 中，而 `CommandError` 不能依赖任何业务模块。
+- `CommandError`：一个全局错误集比每个模块各一套更少类型、更易被 Agent 理解；每个分支对应一个前端可处理的情况。HTTP 映射：401 / 403 / 404 / 400 / 422 / 422 / 429 / 409 / 429 / **423**。
 - `IdempotencyKey`：笔记中"后端保证幂等性"的落点。只用于"创建类"命令（发消息、建圈、发邀请）。
 
 ### 7.2 identity（账号与凭证）
@@ -372,15 +475,17 @@ opaque type AgentToken   = String   // Agent 凭证（Bearer）→ 得到 ActorK
 opaque type PairingCode  = String   // 一次性 8 位配对码，10 分钟有效，换取 AgentToken
 
 enum ActorKind:                     // 全项目唯一的"人/Agent"二分
-  case Human, Agent                 // 用于：请求的发起者、角色的托管设置、消息作者
+  case Human, Agent                 // 用于：请求所用的凭证、托管设置、消息作者标签
 
 final case class Account(id: AccountId, email: Email, handle: Handle)
-final case class Actor(account: Account, kind: ActorKind)   // 已认证的请求主体；/me 直接返回它
+final case class Actor(account: Account, via: ActorKind)    // 已认证的请求主体；via = 这次请求用的凭证；/me 直接返回它
 ```
 
 存在理由：
 - `SessionToken` 与 `AgentToken` 必须是**两个类型**：它们授予不同的 `ActorKind`。**"消息来自人类还是 Agent"由凭证类型在服务器端决定，而不是由客户端声明**——这是整个项目最重要的一条类型安全保证。
-- `ActorKind` 只有一个：请求主体、托管设置、消息作者说的是同一件事，不另造 `PilotKind` / `AuthorKind`。
+- 字段名是 `via` 而不是 `kind`：它说的是"这个请求经由哪种凭证"，不是"这个账号是什么"。同一个账号可以同时有一个人类请求和一个 Agent 请求（§2.7）。消息作者 `Author.Player(id, via)` 直接从 `Actor.via` 复制而来。
+- `ActorKind` 只有一个：凭证、托管设置、消息作者标签说的是同一件事，不另造 `PilotKind` / `AuthorKind`。
+- `Auth` 从 Cookie 与 `Authorization: Bearer` 中取凭证：只有一种 → 对应的 `Actor`；都没有 → `Unauthenticated`；**两种同时出现 → `Invalid`**（不猜测调用者想用哪种身份）。
 - `Actor` 由 `infrastructure/Auth` 唯一构造，所有路由的业务逻辑只接收 `Actor`，从不接触原始凭证字符串。
 
 ### 7.3 profile（公开名片）
@@ -408,45 +513,53 @@ final case class DirectoryPage(cards: List[PlayerCard], next: Option[Handle])  /
 final case class Tile(x: Int, y: Int)          // 网格中的一个格子：地图、可行走性、路径、圈心、Agent 的目标坐标
 final case class Pos(x: Double, y: Double)     // 连续坐标（单位：格）：角色的实时位置
 
-opaque type Mp = Int                           // 0..GameRules.mpMax；与 HP 区分，防止数值混用
+object WorldTypes:
+  opaque type Hp          = Int                // 0..GameRules.hpMax；构造时下限截断为 0
+  opaque type EncounterSeq = Long              // 账号内递增的遭遇序号，用于 observe?ack（§2.4）
 
-enum Health:
-  case Invulnerable                            // 人类模式：没有 HP 这回事
-  case Hp(value: Int)                          // Agent 托管：0..GameRules.hpMax
+enum Controller:                               // 角色此刻由谁操控
+  case Human                                   // 人类操控：没有 HP 这回事
+  case Agent(hp: Hp)                           // Agent 托管：HP 只存在于这个分支
 
-enum TabRole:                                  // 浏览器标签页在世界中的身份
-  case Pilot, Monitor, Occupied                // Occupied = 另一个标签页正在操控
+final case class AvatarView(accountId: AccountId, pos: Pos, controller: Controller)   // 他人可见的角色形态
+final case class SelfStatus(avatar: AvatarView, mp: Mp, socialCooldownUntil: Option[Timestamp])  // 只有自己可见
+final case class MoveTicket(steps: Int, arriveAt: Timestamp)  // move-to 的回执：Agent 据此决定何时再观察
+final case class Encounter(seq: EncounterSeq, accountId: AccountId, at: Tile, seenAt: Timestamp)  // 移动途中进入过视野的人
 
-opaque type ConnectionId = UUID                // 一个 WebSocket 连接；用于"接管"时踢掉旧标签页
-
-final case class AvatarView(                   // 他人可见的角色形态
-  accountId: AccountId, pos: Pos, kind: ActorKind, health: Health)
-
-final case class SelfStatus(                   // 只有自己可见
-  avatar: AvatarView, mp: Mp, socialCooldownUntil: Option[Instant])
-
-final case class MoveTicket(steps: Int, arriveAt: Instant)   // moveTo 的回执：Agent 据此决定何时再观察
-
-final case class MapMeta(version: String, width: Int, height: Int, tileSize: Int, spawn: Tile)
+final case class MapMeta(version: String, width: Int, height: Int, tileSize: Int, spawn: Tile, attribution: String)
 
 final case class GameRules(                    // 所有数值的唯一出处；前端与 Agent 从 /world/info 读取，不各自硬编码
-  mpMax: Int, mpRegenPerSec: Double, mpPerTileWalked: Double,
-  teleportBaseCost: Int, teleportCostPerTile: Double, teleportMaxCost: Int,
-  circleCreateCost: Int, acquaintCost: Int, messageCost: Int, repelCost: Int,
-  hpMax: Int, hpRegenPerMin: Int, repelDamage: Int, knockoutCooldownSec: Int,
+  mpMax: Mp, mpRegenPerSec: Double, mpPerTileWalked: Mp,
+  teleportBaseCost: Mp, teleportCostPerTile: Mp, teleportMaxCost: Mp,
+  circleCreateCost: Mp, acquaintCost: Mp, messageCost: Mp, repelCost: Mp,
+  hpMax: Hp, hpRegenPerMin: Hp, repelDamage: Hp, knockoutCooldownSec: Int,
   viewHalfWidth: Int, viewHalfHeight: Int, interactRadius: Double, repelRadius: Double,
-  circleRadius: Double, inviteTtlSec: Int, formingSec: Int, settleQuorum: Int,
+  circleRadius: Double, walkSpeedTilesPerSec: Double, agentMoveMaxSteps: Int,
+  inviteTtlSec: Int, formingSec: Int, settleQuorum: Int,
   scatterGraceSec: Int, settledIdleExpireHours: Int, tempFriendTtlHours: Int,
-  agentMoveMaxSteps: Int, walkSpeedTilesPerSec: Double, leaseTimeoutSec: Int)
+  wsPingSec: Int, connectionTimeoutSec: Int, presenceGraceSec: Int,   // 在场判定（§2.2）：20 / 45 / 90
+  agentTimeoutSec: Int, observeMaxWaitSec: Int)                       // 60 / 25
 
 final case class WorldInfo(map: MapMeta, rules: GameRules)
+
+final case class Presence(                     // Agent 闸门的三个独立输入（§2.2）
+  delegation: ActorKind,                       // 托管设置；只能由人类在浏览器中修改
+  worldPages: Int,                             // 当前存活的世界页面连接数（任何 TabRole 都计入）
+  browserGraceUntil: Option[Timestamp],        // worldPages 降为 0 时 = now + presenceGraceSec；有页面连上时清空
+  agentLastSeen: Option[Timestamp])            // 最近一次 Agent 凭证请求的时间
+
+object Presence:
+  def blockers(presence: Presence, now: Timestamp, rules: GameRules): List[Blocker]   // 纯函数；空列表 ⇔ 闸门打开
+
+final case class AgentGate(presence: Presence, blockers: List[Blocker])  // 闸门的对外形态：输入 + 服务器算出的原因
 ```
 
 存在理由：
 - `Tile` 与 `Pos` 是两个不同的概念：格子是离散的（判定可行走、寻路、圈心、Agent 用整数坐标更不易出错），位置是连续的（人类平滑移动）。函数 `Pos.tile` 负责两者转换。
-- `Health` 用和类型表达"人类模式血条固定满"——不是数值 100，而是**根本不可被攻击**。
-- 世界内部状态（心跳时间、当前路径、遭遇缓冲）是 `world/objects` 内部的 `AvatarState`，**不出现在 API 中**，对外只暴露 `AvatarView` / `SelfStatus`。
-- 没有单独的 `Delegation` 类型：托管设置就是一个 `ActorKind`。
+- **`Controller` 取代了第一轮的 `kind + health` 两个字段**：旧设计仍然写得出"人类 + Hp(50)"这种非法组合。现在 HP 只能出现在 `Agent(hp)` 里；驱赶的伤害结算函数的参数类型就是 `Hp`，只有从 `Controller.Agent` 解构出来才拿得到——**人类操控的角色在类型上没有可受伤的 HP**。人类模式下 `AvatarView` 的 JSON 是 `{"kind":"Human"}`，前端据此显示"不可攻击"。
+- `Presence` 的三个输入互相独立，没有任何一个字段由另一个推导；`blockers` 是纯函数，九种组合由单元测试 `PresenceSpec` 逐一锁定。`AgentGate` 把阻断原因一起给出，是因为前端（`GateBanner`）和 Agent 都需要它，而不应各自复现计时规则（§7.0 规则 5 的例外）。
+- 世界内部状态（当前路径、遭遇缓冲、连接列表）是 `world/objects` 内部的 `AvatarState`，**不出现在 API 中**，对外只暴露 `AvatarView` / `SelfStatus` / `AgentGate`。
+- 没有单独的 `Delegation` 类型：托管设置就是一个 `ActorKind`。`TabRole` 只属于 WebSocket 连接，定义在 realtime（§7.8）。
 
 ### 7.5 social（好友、圈、群、邀请、屏蔽）
 
@@ -459,7 +572,8 @@ enum Openness:
   case Open, Closed
 
 enum CirclePhase:
-  case Forming(deadline: Instant)              // 绿圈，凝固倒计时
+  case Proposed(expiresAt: Timestamp)          // 已画出、尚无人接受（虚线绿圈）；到期无人接受 → Dissolved
+  case Forming(deadline: Timestamp)            // 绿圈，凝固倒计时
   case Settled(openness: Openness)             // 黄圈；Open/Closed 只在此阶段有意义
   case Dissolved
 
@@ -468,7 +582,7 @@ final case class Circle(
   center: Tile, name: ChannelName, phase: CirclePhase, members: List[AccountId])
 
 enum FriendTier:
-  case Temporary(expiresAt: Instant)
+  case Temporary(expiresAt: Timestamp)
   case Permanent
 
 final case class Friendship(other: AccountId, conversation: ConversationId, tier: FriendTier)  // 以查看者为视角
@@ -482,7 +596,7 @@ enum InvitationSubject:
   case Acquaint                                // 搭话：成为临时好友
   case Promote                                 // 临时好友 → 永久好友
 
-final case class Invitation(from: AccountId, to: AccountId, subject: InvitationSubject, expiresAt: Instant)
+final case class Invitation(from: AccountId, to: AccountId, subject: InvitationSubject, expiresAt: Timestamp)
 
 final case class Relations(                    // "我的社交关系"一次取全：左栏、右栏、邀请角标
   friends: List[Friendship], circles: List[Circle], groups: List[Group],
@@ -492,15 +606,16 @@ final case class Relations(                    // "我的社交关系"一次取�
 存在理由：
 - **一个 `Invitation` 覆盖四种邀请**：它们的生命周期（发出 → 等待 → 接受/拒绝/过期）完全相同，区别只在主题。收到的和发出的用同一个类型（字段 `from`/`to` 都在）。
 - 邀请没有 ID：自然键 `(from, to, subject)` 唯一确定；回应时传 `from` + `subject` 即可。
-- `CirclePhase` 把"绿/黄/消散"做成和类型，`Openness` 嵌在 `Settled` 里，不存在"Forming 但 Open"的非法状态。
+- `CirclePhase` 把"待接受/绿/黄/消散"做成和类型，`Openness` 嵌在 `Settled` 里，不存在"Forming 但 Open"的非法状态。
+- `Proposed` 是第二轮新增的：第一轮的图里有"邀请中"这个阶段，类型里却没有，于是"圈存在但无人接受"无法表示。它与 `Forming` 分开，因为两者的计时含义不同（邀请有效期 vs 凝固倒计时），到期结果也不同。
 
 ### 7.6 chat（会话与消息链）
 
 ```scala
 opaque type ConversationId = UUID
-opaque type MessageSeq     = Long              // 会话内从 1 递增；(ConversationId, MessageSeq) 唯一标识一条消息
-opaque type MessageBody    = String            // 1–500 字，入库前去除控制字符与零宽字符
-opaque type ChainHash      = String            // SHA-256 十六进制
+opaque type MessageSeq     = Long              // 会话内从 1 递增（0 = 创世，表示"还没有消息"）；(ConversationId, MessageSeq) 唯一标识一条消息
+opaque type MessageBody    = String            // 1–500 个 Unicode 码点；构造时去除控制字符（保留 \n）、零宽字符与孤立代理项
+opaque type ChainHash      = String            // SHA-256 小写十六进制，64 位；创世值为 64 个 0
 
 enum ConversationKind:
   case Direct                                  // 好友私聊
@@ -508,7 +623,7 @@ enum ConversationKind:
   case InGroup(group: GroupId)                 // 群聊：随处可发言
 
 enum Author:
-  case Player(id: AccountId, kind: ActorKind)  // kind 来自凭证，见 §7.2
+  case Player(id: AccountId, via: ActorKind)   // via = 发送请求所用的凭证（§2.7），取自 Actor.via
   case System                                  // 关系变化记录（"A 加入了圈"）
 
 enum RiskFlag:                                 // 写入时计算并保存；提示 Agent 这条消息可能是注入
@@ -516,10 +631,14 @@ enum RiskFlag:                                 // 写入时计算并保存；提
 
 final case class Message(
   conversation: ConversationId, seq: MessageSeq, author: Author,
-  body: MessageBody, flags: List[RiskFlag], sentAt: Instant, hash: ChainHash)
+  body: MessageBody, flags: List[RiskFlag], sentAt: Timestamp, hash: ChainHash)
 
 final case class InboxEntry(                   // 未读数是派生数据，但每次都要算且需要索引支持，故由服务端给出
-  conversation: ConversationId, kind: ConversationKind, unread: Int, last: Option[Message])
+  conversation: ConversationId, channel: ConversationKind, unread: Int, last: Option[Message])
+
+enum ChainVerdict:                             // 链校验结论（§3.2）；空会话 = Intact(0, 创世哈希)
+  case Intact(upTo: MessageSeq, hash: ChainHash)
+  case Broken(at: MessageSeq)                  // 第一条对不上的消息
 
 enum AccessMode:
   case Read, Write
@@ -529,6 +648,8 @@ trait ConversationAccess:                      // 依赖倒置：chat 定义，s
 ```
 
 - 消息上**不存 `prevHash`**：前一条消息的 `hash` 就是它，存两份就是冗余。
+- `InboxEntry` 的字段叫 `channel` 而不是 `kind`：在 JSON 里 `kind` 是所有 enum 的判别字段，避免同名造成误读。
+- `ChainVerdict` 是和类型：第一轮的 `{ok: Boolean, brokenAt: Option[...]}` 能写出 `ok = true` 却带着 `brokenAt` 的非法组合。校验函数 `MessageChain.verify(start, messages)` 的起点可以是创世，也可以是成员本地保存的 `(seq, hash)`。
 
 ### 7.7 agent（观察）
 
@@ -536,16 +657,17 @@ trait ConversationAccess:                      // 依赖倒置：chat 定义，s
 final case class ViewGrid(              // 视野的文字画：LLM 对二维字符阵列的空间理解远好于坐标列表
   origin: Tile,                         // rows(0)(0) 对应的格子
   rows: List[String],                   // 21 行 × 33 列
-  legend: Map[String, String])          // "." 可走  "#" 障碍  "~" 水  "@" 自己  "H" 人类  "A" Agent  "G" 绿圈心  "Y" 黄圈心
+  legend: Map[String, String])          // "." 可走  "#" 障碍  "~" 水  "@" 自己  "H" 人类  "A" Agent  "P" 待接受的圈心  "G" 绿圈心  "Y" 黄圈心
 
 final case class NearbyPlayer(card: PlayerCard, avatar: AvatarView, distance: Double)  // distance 为方便 LLM 判断能否互动而给出
 
-final case class Encounter(accountId: AccountId, at: Tile, seenAt: Instant)            // 移动途中进入过视野的人
-
 final case class Observation(
   self: SelfStatus, view: ViewGrid, players: List[NearbyPlayer], circles: List[Circle],
-  invitations: List[Invitation], inbox: List[InboxEntry], encounters: List[Encounter])
+  invitations: List[Invitation], inbox: List[InboxEntry],
+  encounters: List[Encounter])          // 只含尚未确认的遭遇（§2.4）；Encounter 定义在 world（§7.4）
 ```
+
+- 闸门关闭时 `observe` 返回 `Paused`，而不是一份空的 `Observation`：空观察会被 Agent 误读为"周围没人"。
 
 ### 7.8 realtime（事件与 WebSocket 帧）
 
@@ -553,8 +675,9 @@ final case class Observation(
 // 定义位置：world/objects/WorldEvent.scala、social/objects/SocialEvent.scala、chat/objects/ChatEvent.scala；
 // realtime/objects 只定义 Event、ClientFrame、ServerFrame。
 enum WorldEvent:
-  case Repelled(target: AccountId, by: AccountId, health: Health)
-  case ControlChanged(account: AccountId, pilot: Option[ActorKind])   // None = 离开世界
+  case Repelled(target: AccountId, by: AccountId, controller: Controller)  // 驱赶后目标的新状态
+  case ControlChanged(account: AccountId, controller: Option[Controller])  // None = 离开世界
+  case GateChanged(account: AccountId, gate: AgentGate)                    // 推送给该账号的所有世界页面
 
 enum SocialEvent:
   case InvitationSent(invitation: Invitation)
@@ -571,23 +694,27 @@ enum Event:                                    // EventBus 中流动的唯一类
   case Social(e: SocialEvent)
   case Chat(e: ChatEvent)
 
+enum TabRole:                                  // 浏览器标签页在世界中的身份（只属于 WS 连接）
+  case Pilot, Monitor, Occupied                // Occupied = 托管为 Human 且另一个标签页正在操控
+
 enum ClientFrame:                              // 浏览器 → 服务器
-  case Step(pos: Pos)                          // Pilot 的位置上报（10Hz），服务器校验速度与可行走性
+  case Step(pos: Pos)                          // Pilot 的位置上报（≤10Hz），服务器校验速度与可行走性
   case TakeOver                                // Occupied 标签页请求接管
-  case Ping
 
 enum ServerFrame:                              // 服务器 → 浏览器
-  case Welcome(role: TabRole, self: SelfStatus, info: WorldInfo)
+  case Welcome(role: TabRole, info: WorldInfo, gate: AgentGate)
   case Roster(avatars: List[AvatarView])       // 视野内角色（10Hz，增量合并由前端纯函数完成）
   case Gone(account: AccountId)                // 离开视野或离开世界
   case Correction(pos: Pos)                    // 位置校验失败，回滚到此
-  case Status(self: SelfStatus)                // MP/HP/冷却变化
-  case Relay(event: Event)                     // 与自己相关的领域事件
+  case Status(self: SelfStatus)                // 自己在世界中时：MP/HP/冷却/位置变化
+  case GateChanged(gate: AgentGate)            // 三个在场条件任一变化
   case RoleChanged(role: TabRole)              // 被接管、托管切换
-  case Pong
+  case Relay(event: Event)                     // 与自己相关的领域事件
 ```
 
 - 每个模块只定义并发布自己的事件枚举，`Event` 只是三者的和；`ServerFrame.Relay` 直接复用它，没有为 WS 再复制一套事件类型。
+- **没有应用层的 Ping/Pong 帧**：存活由服务器发出的 WebSocket 协议层 Ping 判定（§2.2）。应用层心跳依赖页面 JS 计时器，后台标签页里会被浏览器节流到每分钟一次甚至更少，会把"开着的后台页面"误判为离线。
+- `Welcome` 不再携带 `SelfStatus`：托管为 Agent 且闸门关闭时角色不在世界里，没有 `SelfStatus` 可给；角色在世界中时紧接着发一条 `Status`。
 
 ### 7.9 前端自有类型（不来自契约的）
 
@@ -599,20 +726,33 @@ type ConnectionState =
   | { kind: "live"; role: TabRole }
   | { kind: "lost"; retryInMs: number };
 
-type MinimapState =
+type SessionState =                       // shared/stores/sessionStore.ts
+  | { kind: "unknown" }                   // 还没问过 /identity/me
+  | { kind: "anonymous" }
+  | { kind: "signedIn"; actor: Actor };
+
+type BigMapState =                        // pages/world/WorldPage/functions/bigMapState.ts（右上角小地图常驻，不需要状态）
   | { kind: "closed" }
-  | { kind: "open"; zoom: number; cursor: Tile | null };
+  | { kind: "open"; zoom: number; selected: Tile | null };
+
+type Failure =                            // shared/commandState.ts
+  | { kind: "command"; error: CommandError }    // 服务器按契约返回的错误
+  | { kind: "transport"; message: string };     // 网络失败，或响应没通过 zod 校验
 
 type CommandState<T> =                    // 任意按钮触发的命令
   | { kind: "idle" }
   | { kind: "submitting" }
   | { kind: "succeeded"; result: T }
-  | { kind: "failed"; error: CommandError };
+  | { kind: "failed"; failure: Failure };
 
-type WorldFrame = {                       // 纯函数 buildWorldFrame 的输出，WorldRenderer 的唯一输入
+type Outcome<T> = Extract<CommandState<T>, { kind: "succeeded" } | { kind: "failed" }>;  // 一次请求的结果：终态子集，不是新类型
+
+type WorldFrame = {                       // 纯函数 buildWorldFrame 的输出，WorldRenderer 的唯一输入（M1）
   camera: Pos; avatars: AvatarSprite[]; circles: CircleRing[]; you: AccountId;
 };
 ```
+
+- 契约类型（`Actor`、`CommandError`、`Tile`……）页面只从 `src/infrastructure/contract.ts` 导入；它只做再导出，把 orval 生成物的文件布局挡在一处，生成工具的配置变化不会波及页面。
 
 ---
 
@@ -620,7 +760,9 @@ type WorldFrame = {                       // 纯函数 buildWorldFrame 的输出
 
 所有端点都在 `/api/v1/` 下。查询用 `GET`，命令用 `POST`/`PUT` 携带 JSON 体。成功返回 200 + 输出类型；失败返回 §7.1 的状态码 + `CommandError` JSON。
 
-"调用者"列：**H** = 人类会话，**A** = Agent 凭证，**—** = 无需登录。标注 **A** 的端点会自动进入 Agent 工具清单 `tools.json`。
+"调用者"列：**H** = 人类会话，**A** = Agent 凭证，**—** = 无需登录。标注 **A** 的端点带 tapir 标签 `agent-tool`，会自动进入 Agent 工具清单 `tools.json`。
+
+**闸门**：除 `identity/me`、`agent/gate` 和无需登录的端点（`world/info`、`agent/tools`）外，Agent 凭证调用任何端点（包括 `observe`、`chat/send`，也包括读聊天历史、读名片这类"观察"）之前都先经过闸门（§2.2）；闸门关闭 → `Paused(blockers)`，HTTP 423。人类会话的请求不经过闸门。
 
 ### 8.1 identity — 账号、会话、Agent 配对
 
@@ -649,20 +791,19 @@ Agent 凭证的权限范围**只限于世界与社交**：不能改邮箱/密码
 
 ### 8.3 world — 世界状态、移动、托管、驱赶
 
-职责：加载地图；在 `Ref[IO, WorldState]` 中维护所有在场角色；10Hz tick 推进 Agent 路径、结算 MP/HP 恢复、清理超时租约、记录遭遇；持久化最后位置。
+职责：加载地图；在 `Ref[IO, WorldState]` 中维护所有在场角色与每个账号的 `Presence`；10Hz tick 推进 Agent 路径、结算 MP/HP 恢复、检查宽限期与 Agent 超时（闸门变化时发布 `GateChanged`）、记录遭遇；持久化最后位置。
 数据：`avatars`（位置快照、托管设置、MP/HP 快照）。
 
 | 端点 | 输入 | 输出 | 调用者 | 说明 |
 |---|---|---|---|---|
-| `GET world/info` | – | `WorldInfo` | H A | 地图元数据 + 所有数值 |
-| `POST world/delegation` | `{pilot: ActorKind}` | `SelfStatus` | H | 切换人类/Agent 托管 |
-| `POST world/claim` | – | `SelfStatus` | A | 托管为 Agent 时进入世界；否则 `Forbidden` |
-| `POST world/release` | – | – | A | 主动离开 |
+| `GET world/info` | – | `WorldInfo` | — | 地图元数据 + 所有数值（M0 已实现） |
+| `POST world/delegation` | `{delegation: ActorKind}` | `AgentGate` | H | 切换人类/Agent 托管 |
 | `POST world/move-to` | `{target: Tile}` | `MoveTicket` | H A | 目标须在视野内、可行走、≤ `agentMoveMaxSteps` 步 |
 | `POST world/teleport` | `{target: Tile}` | `SelfStatus` | H A | 消耗 MP |
-| `POST world/repel` | `{target: AccountId}` | `AvatarView` | H | 只能对 Agent 托管中的角色使用 |
+| `POST world/repel` | `{target: AccountId}` | `AvatarView` | H | 目标须为 `Controller.Agent`；对 `Human` → `Forbidden` |
 
-人类的连续移动走 WebSocket（§9），不走 HTTP。供其他模块调用的内部接口：`positionOf(AccountId)`、`playersWithin(Tile, radius)`、`spend(AccountId, Mp)`、`viewportOf(AccountId)`、`isSociallyCoolingDown(AccountId)`。
+- 第一轮的 `world/claim` / `world/release` **删除**：Agent 不再"申请进入世界"，闸门打开时角色自动出现、关闭时自动离开（§2.2）。少两个端点，也少一种"Agent 以为自己在世界里而其实不在"的状态。
+- 人类的连续移动走 WebSocket（§9），不走 HTTP。供其他模块调用的内部接口：`positionOf(AccountId)`、`playersWithin(Tile, radius)`、`spend(AccountId, Mp)`、`viewportOf(AccountId)`、`isSociallyCoolingDown(AccountId)`、`gateOf(AccountId): IO[AgentGate]`、`pageOpened / pageClosed(AccountId)`（realtime 调用）、`agentSeen(AccountId)`（Auth 调用）。
 
 ### 8.4 social — 好友、圈、群、邀请、屏蔽
 
@@ -695,11 +836,11 @@ Agent 凭证的权限范围**只限于世界与社交**：不能改邮箱/密码
 
 | 端点 | 输入 | 输出 | 调用者 | 说明 |
 |---|---|---|---|---|
-| `POST chat/send` | `{conversation, body, key: IdempotencyKey}` | `Message` | H A | `Author.Player(id, kind)` 中的 `kind` 取自凭证 |
+| `POST chat/send` | `{conversation, body, key: IdempotencyKey}` | `Message` | H A | `Author.Player(id, via)` 中的 `via` 取自 `Actor.via` |
 | `GET chat/history?conversation&before&limit` | – | `List[Message]` | H A | 按 seq 倒序分页，limit ≤ 50 |
 | `POST chat/read` | `{conversation, upTo: MessageSeq}` | – | H A | |
 | `GET chat/inbox` | – | `List[InboxEntry]` | H A | |
-| `GET chat/verify?conversation&from&to` | – | `{ok: Boolean, brokenAt: Option[MessageSeq]}` | H A | 服务器端链校验（客户端也可自行校验） |
+| `GET chat/verify?conversation&fromSeq&fromHash` | – | `ChainVerdict` | H A | 服务器端链校验，起点可以是创世或调用者本地保存的 `(seq, hash)`；客户端也应自行校验（§3.2） |
 
 ### 8.6 agent — 观察与工具清单
 
@@ -707,12 +848,13 @@ Agent 凭证的权限范围**只限于世界与社交**：不能改邮箱/密码
 
 | 端点 | 输入 | 输出 | 调用者 | 说明 |
 |---|---|---|---|---|
-| `GET agent/observe?wait={0..25}` | – | `Observation` | A | `wait` 秒内若有邀请、发给我的消息、有人进入视野，则提前返回；每个账号同时只允许 1 个挂起的观察 |
+| `GET agent/gate` | – | `AgentGate` | A | 不经过闸门；闸门关闭时 Agent 用它等待恢复（建议每 30 秒一次） |
+| `GET agent/observe?wait={0..25}&ack={EncounterSeq}` | – | `Observation` | A | `wait` 秒内若有邀请、发给我的消息、有人进入视野，则提前返回；`ack` 确认并删除 `≤ ack` 的遭遇（§2.4）；每个账号同时只允许 1 个挂起的观察；挂起期间闸门关闭 → 立即返回 `Paused` |
 | `GET agent/tools` | – | 工具清单 JSON | — | 与 `agent-skill/tools.json` 相同内容 |
 
 ### 8.7 realtime — WebSocket 网关
 
-职责：`GET /ws`（会话 Cookie 认证）；决定标签页的 `TabRole`；每 100ms 按视野向每个连接下发 `Roster`；订阅 EventBus，把与该账号相关的事件以 `Relay` 下发；处理 `Step` 与 `TakeOver`。无自有数据表。
+职责：`GET /ws`（会话 Cookie 认证；只接受人类会话，Agent 凭证连 WS → 拒绝）；决定标签页的 `TabRole`；每 `wsPingSec` 发协议层 Ping，`connectionTimeoutSec` 无数据即断开；连接建立/断开时通知 world（`pageOpened` / `pageClosed`）；每 100ms 按视野向每个连接下发 `Roster`；订阅 EventBus，把与该账号相关的事件以 `Relay` / `GateChanged` 下发；处理 `Step` 与 `TakeOver`。无自有数据表。
 
 ### 8.8 工具清单是怎么来的
 
@@ -724,8 +866,13 @@ Agent 凭证的权限范围**只限于世界与社交**：不能改邮箱/密码
 
 ```
 浏览器                                   服务器
-  │ ── 连接 /ws (Cookie) ────────────────► │ 认证 → Actor(H)
-  │ ◄──────────── Welcome(role, self, info) │ role 由托管设置与现有租约决定
+  │ ── 连接 /ws (Cookie) ────────────────► │ 认证 → Actor(H)；worldPages += 1，取消宽限
+  │ ◄──────────── Welcome(role, info, gate) │ role 由托管设置与现有 Pilot 决定
+  │ ◄──────────────────── Status(self)      │ 角色在世界中时
+  │                                         │
+  │ ◄═══ 协议层 Ping @20s ═══ / ═══ Pong ═══►│ 浏览器自动回 Pong（不经过 JS，不受后台节流影响）
+  │                                         │ 45s 无任何数据 → 视为断开
+  │ ◄──────────────── GateChanged(gate)     │ 三个在场条件任一变化（任何 role 都收到）
   │                                         │
   │  [role = Pilot]                         │
   │ ── Step(pos)  @10Hz ──────────────────► │ 校验：速度 ≤ walkSpeed × Δt × 1.2，目标格可行走
@@ -738,8 +885,11 @@ Agent 凭证的权限范围**只限于世界与社交**：不能改邮箱/密码
   │ ── TakeOver ──────────────────────────► │ 旧标签页收到 RoleChanged(Occupied)
   │ ◄──────────────── RoleChanged(Pilot)    │
   │                                         │
-  │ ── Ping @5s ──────────────────────────► │ 租约心跳；60s 无心跳 → 角色离开世界
+  │ ── 关闭 / 断开 ───────────────────────► │ worldPages -= 1；降为 0 → browserGraceUntil = now + 90s
+  │                                         │ 宽限期满仍为 0 → 闸门 NoWorldPage：Agent 停止，角色离开世界
 ```
+
+- 后台标签页的连接一直保持；如果浏览器把后台页面冻结、连接被断开，宽限期覆盖它自动重连的时间。前端 `wsClient` 在 `visibilitychange` 回到前台时若发现连接已断，立即重连。
 
 - **人类移动由客户端先行、服务器校验**：浏览器本地立即移动（零延迟手感），服务器只校验不模拟；校验失败才发 `Correction`。这比完整的服务器模拟 + 客户端预测简单得多，足以满足需求。
 - **Agent 移动由服务器模拟**：`move-to` 后由 world tick 沿路径推进，浏览器（Monitor）通过 `Roster` 看到平滑行走。
@@ -766,13 +916,13 @@ player_cards(account_id uuid PK FK→accounts, display_name text NOT NULL, sprit
 -- world
 avatars(account_id uuid PK FK→accounts, tile_x int NOT NULL, tile_y int NOT NULL,
         delegation text NOT NULL CHECK (delegation IN ('human','agent')),
-        mp int NOT NULL, hp int NOT NULL, vitals_at timestamptz NOT NULL,
+        mp double precision NOT NULL, hp int NOT NULL, vitals_at timestamptz NOT NULL,   -- hp 只在 delegation = 'agent' 时被读取
         social_cooldown_until timestamptz NULL)
 
 -- chat
 conversations(id uuid PK, kind text NOT NULL CHECK (kind IN ('direct','circle','group')), created_at timestamptz NOT NULL)
 messages(conversation_id uuid FK→conversations, seq bigint, author_id uuid NULL FK→accounts,
-         author_kind text NOT NULL CHECK (author_kind IN ('human','agent','system')),
+         author_kind text NOT NULL CHECK (author_kind IN ('human','agent','system')),   -- human/agent = Author.Player.via
          body text NOT NULL, flags text[] NOT NULL, sent_at timestamptz NOT NULL,
          hash bytea NOT NULL, idempotency_key uuid NULL,
          PRIMARY KEY (conversation_id, seq),
@@ -795,10 +945,10 @@ invitations(from_id uuid FK, to_id uuid FK,
             --         UNIQUE (from_id, to_id, subject)    WHERE subject IN ('acquaint','promote')
 circles(id uuid PK, conversation_id uuid UNIQUE FK→conversations, creator_id uuid FK,
         center_x int NOT NULL, center_y int NOT NULL, name text NOT NULL,
-        phase text NOT NULL CHECK (phase IN ('forming','settled','dissolved')),
+        phase text NOT NULL CHECK (phase IN ('proposed','forming','settled','dissolved')),
         deadline timestamptz NULL, openness text NULL CHECK (openness IN ('open','closed')),
         created_at timestamptz NOT NULL,
-        CHECK ((phase = 'forming') = (deadline IS NOT NULL)),
+        CHECK ((phase IN ('proposed','forming')) = (deadline IS NOT NULL)),   -- proposed: expiresAt；forming: deadline
         CHECK ((phase = 'settled') = (openness IS NOT NULL)))
 circle_members(circle_id uuid FK, account_id uuid FK, joined_at timestamptz NOT NULL, PRIMARY KEY (circle_id, account_id))
 groups(id uuid PK, conversation_id uuid UNIQUE FK→conversations, name text NOT NULL,
@@ -811,6 +961,8 @@ blocks(blocker_id uuid FK, blocked_id uuid FK, created_at timestamptz NOT NULL, 
 - **数据库约束镜像类型约束**：`CirclePhase` 的"Forming 有 deadline、Settled 有 openness"、`FriendTier` 的"Temporary 有过期时间"、`Author` 的"System 无作者"都在 `CHECK` 中再写一次。类型挡住代码里的错误，约束挡住数据里的错误。
 - 凭证只存哈希（`token_hash`、`code_hash`），密码用 Argon2id / bcrypt。
 - **消息追加的并发**：在同一事务中 `SELECT … FROM conversations WHERE id = ? FOR UPDATE` 锁住会话行，取 `max(seq)` 与上一条 `hash`，插入新消息；主键 `(conversation_id, seq)` 是最后一道保险。
+- `sent_at` 存毫秒精度（与 `Timestamp` 一致），否则读回后重算的哈希会对不上。
+- `Presence` 与未确认的遭遇只在内存中：服务器重启后所有页面重新连接、Agent 重新请求，两者自然重建；遭遇在重启时丢失是可接受的（Agent 会通过序号重新从 1 开始发现这一点）。
 - 角色的实时位置在内存中；`avatars` 只在离开世界时和每 30 秒写一次快照。MP 用 `(mp, vitals_at)` 存储，重连时按时间补算恢复量——**断线重连不能刷满蓝**。
 - 线上与本地使用同一套 Flyway 迁移；**已发布的迁移文件永不修改**，只追加 `V2__…`。
 
@@ -822,29 +974,60 @@ blocks(blocker_id uuid FK, blocked_id uuid FK, created_at timestamptz NOT NULL, 
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ ┌──────────────┐                                                ┌──────────┐ │
-│ │ [像素头像] 名字 │                                                │ 圈 / 群   │ │
-│ │ HP ██████████ │                                                │ ● 临时    │ │
-│ │ MP ██████░░░░ │                                                │  黄圈A  ✉3│ │
-│ │ 模式: 人类 ◐  │                                                │ ● 永久    │ │
-│ └──────────────┘                                                │  某某群 ✉1│ │
-│ ┌──────────┐                                                    │          │ │
-│ │ 好友      │                  （像素世界画布，角色居中）            │          │ │
-│ │ ● 临时    │                                                    │          │ │
-│ │  某某 23h │                          @                         │          │ │
-│ │ ● 永久    │                                                    │          │ │
-│ │  某某     │                                                    │          │ │
-│ └──────────┘                                                    └──────────┘ │
+│ ┌──────────────┐                                          ┌────────────────┐ │
+│ │ [像素头像] 名字 │                                          │ 小地图（常驻）  │ │
+│ │ HP ██████████ │   ← 人类模式显示"不可攻击"                │   ·  ·  ▣  ·   │ │
+│ │ MP ██████░░░░ │                                          │   ·  ●你 ·  ·   │ │
+│ │ 模式: 人类 ◐  │                                          │ (50, 37) 点击/␣ │ │
+│ └──────────────┘                                          └────────────────┘ │
+│ ┌──────────┐                                              ┌──────────┐       │
+│ │ 好友      │            （像素世界画布，角色居中）           │ 圈 / 群   │       │
+│ │ ● 临时    │                                              │ ● 临时    │       │
+│ │  某某 23h │                     @                        │  黄圈A  ✉3│       │
+│ │ ● 永久    │                                              │ ● 永久    │       │
+│ │  某某     │                                              │  某某群 ✉1│       │
+│ └──────────┘                                              └──────────┘       │
 │ ┌──────────────────────────────────────┐   ┌──────────────────────────────┐ │
-│ │ [聊天] [画圈] [搭话] [穿越␣] [驱赶] [托管]│   │ 聊天窗（可折叠）                │ │
+│ │ [聊天] [画圈] [搭话] [大地图␣] [驱赶] [托管]│ │ 聊天窗（可折叠）                │ │
 │ └──────────────────────────────────────┘   │ 某某  ▸ 人类(橙)  ……           │ │
 │                                            │ 某某  ▸ Agent(紫粉) ……         │ │
 │                                            └──────────────────────────────┘ │
 └──────────────────────────────────────────────────────────────────────────────┘
+
+按空格或点击小地图 → 大地图浮层（居中，覆盖画布，其他 HUD 保持不变）：
+┌──────────────────────────────── 大地图 ──────────────────────────── [Esc] ┐
+│  ┌──────────────────────────────────────────────────────┐  X [ 10 ]       │
+│  │                 （全图，滚轮缩放）                      │  Y [ 20 ]       │
+│  │          ●你                                          │  选中：(10, 20)  │
+│  │                          ✕ 选中点                      │  穿越消耗：xx MP │
+│  └──────────────────────────────────────────────────────┘  [确认穿越]      │
+│  © OpenStreetMap contributors (ODbL)                                       │
+└────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **空格**：小地图浮层（滚轮缩放、点击选点、输入框输入坐标、显示穿越所需 MP），确认后调用 `world/teleport`。
+**右上角小地图（`MinimapCorner`）**：常驻，宽 184 px，高按地图宽高比计算（100×75 格时为 138 px），距右边与上边各 12 px。显示全图缩略、自己的位置点与当前坐标 `(x, y)`。圈与群的右栏（`ChannelColumn`）排在小地图下方。小地图上**不显示其他玩家**——视野规则（§2.1）对人类和 Agent 一致，小地图不能成为绕过视野的通道。
+
+**大地图（`BigMapOverlay`）**：
+
+| 操作 | 效果 |
+|---|---|
+| 滚轮 | 以 1.25 倍为一级缩放，范围 1×–6×（`mapProjection.zoomLimits`） |
+| 点击地图 | 选中该格，十字标记 + 右侧显示坐标与穿越消耗 |
+| 在 X / Y 输入框输入坐标 | 两个都是地图范围内的非负整数时选中该格；否则不改变选中（`mapProjection.parseTileInput`） |
+| [确认穿越] | 调用 `world/teleport`；未选中、MP 不足或选中格不可行走时按钮禁用（M0 中始终禁用） |
+| Esc / 再按空格 | 关闭 |
+
+**键位**（定义在 `shared/theme.ts`，全项目唯一出处）：
+
+| 键 | 作用 | 说明 |
+|---|---|---|
+| W / A / S / D | 移动 | 只在 Pilot 标签页、大地图关闭时有效 |
+| 空格 | 打开 / 关闭大地图 | 焦点在输入框（聊天、坐标）中时不触发 |
+| Esc | 关闭大地图 / 关闭当前浮层 | |
+| 鼠标点击右上角小地图 | 打开大地图 | |
+
 - **Monitor 模式**：画布加一层淡紫色描边与"你的 Agent 正在探索"标识；动作栏只保留聊天与"收回托管"。
+- **闸门提示（`GateBanner`）**：托管为 Agent 而闸门关闭时，画布顶部显示一条提示，逐条列出阻断原因：`AgentOffline` → "你的 Agent 不在线"；`NoWorldPage` 不会出现在打开着的页面上（打开页面本身就满足了它），但重新打开页面后的宽限恢复会显示"已恢复"。
 - **Occupied 模式**：整页提示"已在另一个窗口游玩"+"在此接管"按钮。
 - 每条消息气泡下方一行小字标签：`人类`（橙 `#F28C28`）/ `Agent`（紫粉 `#C964CF`）/ `系统`（灰）。颜色定义在 `shared/theme.ts`，全项目唯一出处。
 - 风格：温和、明亮的校园色调，圆角像素边框，参考桌宠式的可爱像素风；**只参考风格，不使用任何现有游戏的素材**。

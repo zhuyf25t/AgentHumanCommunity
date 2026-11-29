@@ -1,0 +1,20 @@
+     tablename      | checks 
+--------------------+--------
+ accounts           |      0
+ agent_links        |      0
+ avatars            |      1
+ blocks             |      0
+ circle_members     |      0
+ circles            |      4
+ conversation_reads |      0
+ conversations      |      1
+ friendships        |      3
+ group_members      |      0
+ groups             |      0
+ human_sessions     |      0
+ invitations        |      2
+ messages           |      2
+ pairing_codes      |      0
+ player_cards       |      0
+(16 rows)
+

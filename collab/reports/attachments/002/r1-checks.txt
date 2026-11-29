@@ -1,0 +1,88 @@
+=== A1 backend: sbt compile | exit 0 | last 10 lines ===
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build backend/)
+[info] Executing in batch mode. For better performance use sbt's shell
+[info] compiling 1 Scala source to backend\target\scala-3.3.4\classes ...
+[info] done compiling
+[success] Total time: 7 s, completed 2026年11月29日 18:41:22
+=== A2 backend: sbt "runMain ahc.ContractExport ../contract" | exit 0 ===
+[info] running (fork) ahc.ContractExport ../contract
+[success] Total time: 4 s, completed 2026年11月29日 18:41:26
+OpenAPI SHA-256 (000 reviewed workspace baseline): 77d17ffc3496c024617c5994ee0ead025aad98e929a9387e9491d6ecba307e66
+OpenAPI SHA-256 (after export and full verify): 77d17ffc3496c024617c5994ee0ead025aad98e929a9387e9491d6ecba307e66
+ws-frames.schema.json SHA-256: d239c3455afa6bf8a784e6a7abc40ad4b6775175c5626e2a7f8e825470f0c998
+git --no-optional-locks log --all --format="%h %s" -- contract/openapi.json : 0 entries
+dialect https://json-schema.org/draft/2020-12/schema
+$defs (62) ClientFrame, Step, Pos, TakeOver, ServerFrame, Correction, GateChanged, AgentGate, Presence, ActorKind, Blocker, Gone, Relay, Event, Chat, ChatEvent, Posted, Message, Author, Player, System, RiskFlag, Social, SocialEvent, CircleChanged, Circle, Tile, CirclePhase, Forming, Proposed, Settled, Openness, Dissolved, FriendshipChanged, GroupChanged, Group, InvitationClosed, Invitation, InvitationSubject, Acquaint, ToCircle, ToGroup, Promote, InvitationSent, World, WorldEvent, ControlChanged, Controller, Agent, Human, GateChanged1, Repelled, RoleChanged, TabRole, Roster, AvatarView, Status, SelfStatus, Welcome, WorldInfo, MapMeta, GameRules
+resolved $ref: 73
+roots: #/$defs/ClientFrame, #/$defs/ServerFrame
+all discriminator mappings resolve to matching kind constants
+=== A3 backend: sbt "testOnly ahc.services.realtime.objects.FramesSpec" | exit 0 ===
+ahc.services.realtime.objects.FramesSpec:
+  + client 0 round trip 0.118s
+  + client 1 round trip 0.001s
+  + server 0 round trip 0.251s
+  + server 1 round trip 0.015s
+  + server 2 round trip 0.002s
+  + server 3 round trip 0.003s
+  + server 4 round trip 0.006s
+  + server 5 round trip 0.002s
+  + server 6 round trip 0.006s
+  + server 7 round trip 0.002s
+  + server 8 round trip 0.016s
+  + server 9 round trip 0.009s
+  + server 10 round trip 0.03s
+  + invalid 0 rejected by both decoders 0.006s
+  + invalid 1 rejected by both decoders 0.0s
+  + invalid 2 rejected by both decoders 0.005s
+  + invalid 3 rejected by both decoders 0.0s
+  + Human controller discards supplied hp 0.001s
+[info] Passed: Total 18, Failed 0, Errors 0, Passed 18
+[success] Total time: 9 s, completed 2026年11月29日 18:42:41
+=== A4 frontend: npm install --offline --no-fund --no-audit | exit 0 ===
+
+up to date in 1s
+npm run gen:api (run 1) | exit 0
+🎉 contract - Your OpenAPI spec has been converted into ready to use orval!
+🎉 WebSocket frames - Your OpenAPI spec has been converted into ready to use orval!
+manifest SHA-256: df2359ff106b5f661341478f1ce5b416a171dc50b4ef833906ea03b3b61064c8
+npm run gen:api (run 2) | exit 0
+🎉 contract - Your OpenAPI spec has been converted into ready to use orval!
+🎉 WebSocket frames - Your OpenAPI spec has been converted into ready to use orval!
+manifest SHA-256: df2359ff106b5f661341478f1ce5b416a171dc50b4ef833906ea03b3b61064c8
+Generated files: 98
+=== A5 frontend: npm run typecheck | exit 0 ===
+
+> ahc-frontend@0.0.0 typecheck
+> tsc --noEmit
+
+=== A6 frontend: npm test | exit 0 ===
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts (10 tests) 10ms
+ ✓ src/pages/world/WorldPage/functions/bigMapState.test.ts (2 tests) 7ms
+ ✓ src/infrastructure/contract.test.ts (3 tests) 13ms
+ ✓ src/infrastructure/wsFrames.test.ts (19 tests) 24ms
+ Test Files  4 passed (4)
+      Tests  34 passed (34)
+=== A7 powershell -NoProfile -File scripts/verify.ps1 | exit 0 ===
+[info] Passed: Total 44, Failed 0, Errors 0, Passed 44
+Step                                                Seconds ExitCode
+----                                                ------- --------
+backend> sbt test                                      9.83        0
+backend> sbt runMain ahc.ContractExport ../contract    9.67        0
+frontend> npm.cmd run gen:api                          5.21        0
+frontend> npm.cmd run typecheck                        4.56        0
+frontend> npm.cmd test                                  2.6        0
+frontend> npm.cmd run build                            3.38        0
+=== Additional inputs (outside ticket fixtures) ===
+{"kind":"Roster"}
+{"kind":"GateChanged","gate":{"presence":{"delegation":"Agent","worldPages":1.5},"blockers":[]}}
+Scala: io.circe.parser.decode[ServerFrame](input)
+[info] Roster missing avatars: DecodingFailure at .avatars: Missing required field
+[info] GateChanged fractional worldPages: DecodingFailure at .gate.presence.worldPages: Int
+Frontend: generated serverFrameResponse.safeParse(input).success
+Roster missing avatars: true
+GateChanged fractional worldPages: true

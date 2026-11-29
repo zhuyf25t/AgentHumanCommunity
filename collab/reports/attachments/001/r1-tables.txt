@@ -1,0 +1,22 @@
+               List of relations
+ Schema |         Name          | Type  | Owner 
+--------+-----------------------+-------+-------
+ public | accounts              | table | ahc
+ public | agent_links           | table | ahc
+ public | avatars               | table | ahc
+ public | blocks                | table | ahc
+ public | circle_members        | table | ahc
+ public | circles               | table | ahc
+ public | conversation_reads    | table | ahc
+ public | conversations         | table | ahc
+ public | flyway_schema_history | table | ahc
+ public | friendships           | table | ahc
+ public | group_members         | table | ahc
+ public | groups                | table | ahc
+ public | human_sessions        | table | ahc
+ public | invitations           | table | ahc
+ public | messages              | table | ahc
+ public | pairing_codes         | table | ahc
+ public | player_cards          | table | ahc
+(17 rows)
+

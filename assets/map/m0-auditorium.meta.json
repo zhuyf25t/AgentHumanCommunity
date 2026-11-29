@@ -1,0 +1,17 @@
+{
+  "version": "m0-auditorium-20261129",
+  "width": 100,
+  "height": 75,
+  "tileSize": 16,
+  "spawn": {
+    "x": 61,
+    "y": 35
+  },
+  "attribution": "© OpenStreetMap contributors (ODbL)",
+  "center": {
+    "lat": 40.002445375,
+    "lon": 116.31826839166668
+  },
+  "metersPerTile": 2,
+  "snapshot": "2026-11-29T05:30:05Z"
+}

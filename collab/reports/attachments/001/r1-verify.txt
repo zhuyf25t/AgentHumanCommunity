@@ -1,0 +1,13 @@
+ahc.infrastructure.MigrationSpec:
+  + V1 creates all tables and enforces circle, message, friendship and invitation invariants 2.64s
+[info] Passed: Total 26, Failed 0, Errors 0, Passed 26
+ Test Files  3 passed (3)
+      Tests  15 passed (15)
+Step                                                Seconds ExitCode
+----                                                ------- --------
+backend> sbt test                                     15.33        0
+backend> sbt runMain ahc.ContractExport ../contract    8.77        0
+frontend> npm.cmd run gen:api                          3.15        0
+frontend> npm.cmd run typecheck                        3.25        0
+frontend> npm.cmd test                                 2.24        0
+frontend> npm.cmd run build                            3.01        0

@@ -54,7 +54,7 @@
 
 ## 4. 规则速查
 
-- **Git**：只允许只读命令（`git status`、`git diff`、`git log`）。add、commit、reset、checkout、stash、push 等一律禁止，由 Claude 负责。
+- **Git**：只允许只读命令，并且一律加 `--no-optional-locks`（例如 `git --no-optional-locks status`），否则 `git status` 会顺手刷新索引、抢占 `.git/index.lock`，与 Claude 的提交冲突。add、commit、reset、checkout、stash、push 等一律禁止，由 Claude 负责。
 - **可写区域**：当前工单白名单、自己的回执与附件、看板上自己工单的"状态""开始(UTC)"两列、`collab/shared/runbook.md`、`collab/heartbeat/codex.log`、`.scratch/codex/`。
 - **不修改**：`README.md`、`collab/tickets/`、`collab/reviews/`、`collab/templates/`、`collab/PROTOCOL.md`、本文件、`collab/shared/decisions.md`。
 - 带 `[FROZEN]` 的签名不得改名、改字段、改类型、改形状；骨架编不过时只做最小语法/导入修复并在回执中列出。

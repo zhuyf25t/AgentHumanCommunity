@@ -1,0 +1,13 @@
+Grass 2992 (39.89%)
+Path 1372 (18.29%)
+Road 0 (0.00%)
+Plaza 232 (3.09%)
+Building 1187 (15.83%)
+Trees 1186 (15.81%)
+Water 531 (7.08%)
+intersection {"x":27,"y":0}
+obstacles 38.72% buildings=1187
+spawn {"x":61,"y":35} radius=4 nearest=true
+connected 4574/4596 (99.52%)
+
+`node scripts/map/check-map.mjs` exited 0. Its 100×75 ASCII map was printed to the automation command output; the summary above records every asserted check and category count.

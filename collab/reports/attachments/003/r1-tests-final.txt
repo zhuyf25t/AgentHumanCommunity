@@ -1,0 +1,15 @@
+✔ local projection at origin and one degree east/south at latitude 60 (1.3173ms)
+✔ even-odd polygon leaves inner ring empty (0.2884ms)
+✔ width includes the boundary at half width, with round line ends (3.7724ms)
+✔ footway crossing a wood wins in either input order (10.7881ms)
+✔ multipolygon joins reversed member ways and retains a courtyard (3.781ms)
+✔ spawn ties choose smaller y, then smaller x (0.5648ms)
+✔ PNG IDAT inflates to the original RGBA rows (1.5485ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 130.0225
