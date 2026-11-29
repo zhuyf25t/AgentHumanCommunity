@@ -92,12 +92,15 @@ Agent 只有在下面三个条件**同时满足**时才能活动。三个条件�
 
 左上角玩家卡片显示两条：
 
-- **MP（蓝条）**：上限 100，静止时快速恢复。几乎所有主动行为都消耗 MP：走路（很少）、穿越（较多）、画圈、发起临时好友、发消息（很少）、驱赶。MP 同时是**游戏资源**和**服务器端的反刷屏/限流机制**——对人类和 Agent 一视同仁。
+- **MP（蓝条）**：上限 100，**持续恢复**（每秒 `mpRegenPerSec` = 4，不区分静止与移动）。几乎所有主动行为都消耗 MP：走路（很少）、穿越（较多）、画圈、发起临时好友、发消息（很少）、驱赶。MP 同时是**游戏资源**和**服务器端的反刷屏/限流机制**——对人类和 Agent 一视同仁。
+  - **走路永不因 MP 不足被拒**：按走过的格数扣费，扣到 0 为止（否则 MP 为 0 的玩家会被冻在原地，客户端先行的移动也会频繁回滚）。步速 2.5 格/秒、每格 0.5，走路时净值仍为正。
+  - **其他行为要求足额**：穿越、画圈、搭话、发消息、驱赶在 MP 不足时返回 `NotEnoughMp(required, current)`，什么也不发生。
+  - 规则实现为纯函数 `world/objects/Vitals`（工单 005）。
 - **HP（血条）**：只对 **Agent 托管中的角色**有意义（上限 100，缓慢恢复）。**人类操控的角色不可被攻击**——在类型上它根本没有 HP 数值：角色的操控者是 `Controller.Human`（无字段）或 `Controller.Agent(hp)`，HP 只存在于 Agent 分支（§7.4）。驱赶的目标参数在服务器端先被解析成 `Controller`，只有 `Agent(hp)` 分支能进入伤害结算，`Human` 分支直接返回 `Forbidden`；写不出"给人类扣血"的代码。人类模式下玩家卡片上显示"不可攻击"而不是血条。
 
 ### 2.4 移动与穿越
 
-- **人类**：WASD 移动，角色保持在屏幕中央。右上角**常驻一张小地图**（显示全图、自己的位置与坐标）。**点击小地图或按空格**打开**大地图**：滚轮缩放、点击选点或输入坐标，确认后"穿越"（传送），消耗 MP（基础值 + 与距离成正比，有上限）。布局与键位见 §11.1。
+- **人类**：WASD 移动，角色保持在屏幕中央。右上角**常驻一张小地图**（显示全图、自己的位置与坐标）。**点击小地图或按空格**打开**大地图**：滚轮缩放、点击选点或输入坐标，确认后"穿越"（传送），消耗 MP：`teleportBaseCost + teleportCostPerTile × 距离`，封顶 `teleportMaxCost`；距离为当前位置到目标格中心的欧几里得距离。目标格必须可行走。布局与键位见 §11.1。
 - **Agent**：不做逐帧移动。Agent 在**当前视野内**选一个可行走的目标格 `moveTo(x, y)`，服务器用 A* 规划路径并以正常步速推进，浏览器里看到的是平滑行走。Agent 也可以穿越。
 - **"途中发现"不会丢失，重试也不会丢**：路径推进过程中进入视野的其他玩家会被记录为 `Encounter`，每条带一个账号内递增的序号 `EncounterSeq`。`observe` 返回所有**尚未确认**的遭遇；Agent 在下一次调用时带上 `ack=<已处理的最大序号>`，服务器这才删除 `≤ ack` 的遭遇。如果一次 `observe` 的响应在网络上丢了，Agent 用同一个 `ack` 重试，会再次拿到同样的遭遇——不会因为"服务器以为已经送达"而丢数据。未确认的遭遇每个账号最多保留 200 条，超出时丢弃最旧的——Agent 通过序号的跳跃能发现这一点。这就同时解决了观赏性（浏览器里是连续行走）和 Agent 的信息完整性。
 
@@ -561,6 +564,27 @@ final case class AgentGate(presence: Presence, blockers: List[Blocker])  // 闸�
 - 世界内部状态（当前路径、遭遇缓冲、连接列表）是 `world/objects` 内部的 `AvatarState`，**不出现在 API 中**，对外只暴露 `AvatarView` / `SelfStatus` / `AgentGate`。
 - 没有单独的 `Delegation` 类型：托管设置就是一个 `ActorKind`。`TabRole` 只属于 WebSocket 连接，定义在 realtime（§7.8）。
 
+**world 的内部类型（不出现在 API 中；M1 登记）**：
+
+```scala
+enum Terrain(val walkable: Boolean):           // 地物类别；名字与地图文件中 tile 属性 terrain 的值逐字相同
+  case Grass, Path, Road, Plaza                //   可行走
+  case Building, Trees, Water                  //   障碍
+final class WalkGrid                           // 地图网格：terrainAt(Tile) / isWalkable(Tile)，地图外不可走；只能经 WalkGrid.from 构造
+final case class LoadedMap(meta: MapMeta, grid: WalkGrid)   // MapLoader 读取并校验过的地图（工单 004）
+
+final case class MoveAllowance(tiles: Double, at: Timestamp)  // 人类 Step 校验的移动额度（令牌桶，§9）
+enum StepVerdict:                              // 一次 Step 的裁决（工单 005）
+  case Accepted(to: Pos, walked: Double)
+  case Rejected(reason: StepRejection)
+enum StepRejection:
+  case TooFast, Blocked
+```
+
+- `Terrain` 是地物"是什么"，`walkable` 是它推出的规则；地图文件里同时存了两者，`MapLoader` 校验二者一致，避免出现"标成草地却不可走"的数据。
+- `StepVerdict` 用和类型而不是 `Either[String, Pos]`：拒绝原因是封闭集合，网关与测试都按分支处理。
+- 规则函数集中在两个纯对象里：`Vitals`（蓝条恢复、走路扣费、穿越费用、足额扣费）与 `Movement`（额度累积、线段不穿墙、Step 裁决）。`world/api` 只把它们装进 `IO` 并原子地推进状态。
+
 ### 7.5 social（好友、圈、群、邀请、屏蔽）
 
 ```scala
@@ -875,7 +899,7 @@ Agent 凭证的权限范围**只限于世界与社交**：不能改邮箱/密码
   │ ◄──────────────── GateChanged(gate)     │ 三个在场条件任一变化（任何 role 都收到）
   │                                         │
   │  [role = Pilot]                         │
-  │ ── Step(pos)  @10Hz ──────────────────► │ 校验：速度 ≤ walkSpeed × Δt × 1.2，目标格可行走
+  │ ── Step(pos)  @10Hz ──────────────────► │ 校验：移动额度（令牌桶）+ 线段不穿墙（见下）
   │ ◄──────────────────── Correction(pos)   │ 仅当校验失败
   │ ◄───────────────────── Roster(...) @10Hz│ 视野内角色
   │ ◄──────────────────── Status(self)      │ MP/HP 变化
@@ -892,6 +916,7 @@ Agent 凭证的权限范围**只限于世界与社交**：不能改邮箱/密码
 - 后台标签页的连接一直保持；如果浏览器把后台页面冻结、连接被断开，宽限期覆盖它自动重连的时间。前端 `wsClient` 在 `visibilitychange` 回到前台时若发现连接已断，立即重连。
 
 - **人类移动由客户端先行、服务器校验**：浏览器本地立即移动（零延迟手感），服务器只校验不模拟；校验失败才发 `Correction`。这比完整的服务器模拟 + 客户端预测简单得多，足以满足需求。
+- **Step 校验规则**（纯函数 `world/objects/Movement`，工单 005）：10 Hz 上报的时间间隔抖动很大，逐帧比较"距离 ≤ 速度 × Δt"会误判。改用**移动额度**：额度以 `walkSpeedTilesPerSec × 1.2` 格/秒累积，上限为 1 秒的量（3 格）；每个 Step 消耗其位移长度，超过当前额度 → 拒绝（`TooFast`）。位移线段上每隔 0.25 格的采样点与终点所在的格都必须可行走，否则拒绝（`Blocked`，优先于 `TooFast`）。被拒时位置回到上一个被接受的位置，额度不扣。
 - **Agent 移动由服务器模拟**：`move-to` 后由 world tick 沿路径推进，浏览器（Monitor）通过 `Roster` 看到平滑行走。
 - WS 帧也受限流：每连接每秒最多 15 帧，超出直接断开。
 
@@ -959,7 +984,7 @@ blocks(blocker_id uuid FK, blocked_id uuid FK, created_at timestamptz NOT NULL, 
 
 要点：
 - **数据库约束镜像类型约束**：`CirclePhase` 的"Forming 有 deadline、Settled 有 openness"、`FriendTier` 的"Temporary 有过期时间"、`Author` 的"System 无作者"都在 `CHECK` 中再写一次。类型挡住代码里的错误，约束挡住数据里的错误。
-- 凭证只存哈希（`token_hash`、`code_hash`），密码用 Argon2id / bcrypt。
+- 凭证只存哈希（`token_hash`、`code_hash`，SHA-256 即可：令牌本身是 32 字节随机数）。**密码用 JDK 自带的 PBKDF2-HMAC-SHA256**，600 000 次迭代、16 字节随机盐，存储格式 `pbkdf2-sha256$600000$<盐 base64>$<哈希 base64>`（OWASP 2023 推荐参数）。不用 Argon2id / bcrypt，是为了不引入新的本地依赖；格式里带算法名与迭代次数，将来升级时可逐个账号重新哈希。
 - **消息追加的并发**：在同一事务中 `SELECT … FROM conversations WHERE id = ? FOR UPDATE` 锁住会话行，取 `max(seq)` 与上一条 `hash`，插入新消息；主键 `(conversation_id, seq)` 是最后一道保险。
 - `sent_at` 存毫秒精度（与 `Timestamp` 一致），否则读回后重算的哈希会对不上。
 - `Presence` 与未确认的遭遇只在内存中：服务器重启后所有页面重新连接、Agent 重新请求，两者自然重建；遭遇在重启时丢失是可接受的（Agent 会通过序号重新从 1 开始发现这一点）。
@@ -1046,7 +1071,10 @@ blocks(blocker_id uuid FK, blocked_id uuid FK, created_at timestamptz NOT NULL, 
 
 ### 11.3 契约同步
 
-`scripts/verify` 依次执行：后端 `sbt test` → `sbt "runMain ahc.ContractExport"` 写出 `contract/*` 与 `agent-skill/tools.json` → 前端 `npm run gen:api`（orval）→ `tsc --noEmit` → `vitest` → `vite build`。**契约变化如果没有同步到前端，类型检查必然失败**——这就是"拼得起来"（lec1 强类型原则）的机械保证。
+`scripts/verify` 依次执行：后端 `sbt test` → `sbt "runMain ahc.ContractExport"` 写出 `contract/openapi.json`、`contract/ws-frames.schema.json`（以及 M4 起的 `agent-skill/tools.json`）→ 前端 `npm run gen:api`（HTTP 由 orval 生成，WebSocket 帧由 JSON Schema 生成，均产出 TS 类型 + zod 校验器）→ `tsc --noEmit` → `vitest` → `vite build`。**契约变化如果没有同步到前端，类型检查必然失败**——这就是"拼得起来"（lec1 强类型原则）的机械保证。
+
+- 契约样例 `contract/test-vectors/*.json`（消息哈希链、WebSocket 帧）同时被后端测试与前端测试读取，任何一侧漂移都会失败。
+- **地图文件在构建时打包进前端**：前端直接导入与后端相同的 `assets/map/m0-auditorium.tmj`，用纯函数解析出地形网格（工单 006）。前后端是否用的是同一份地图，由 `WorldInfo.map.version` 与地图文件属性 `version` 相等来保证；不一致时世界页显示错误而不是画出错位的地图。因此 `MapMeta` 不需要再加"地图文件地址"字段。
 
 ---
 
@@ -1064,10 +1092,14 @@ blocks(blocker_id uuid FK, blocked_id uuid FK, created_at timestamptz NOT NULL, 
                                         写入 ~/.ahc/profile.json, settings.json
                                         ahc pair <code>  ─────────────────────► AgentToken（存 ~/.ahc/token）
                                         ahc do profile.card.put {公开部分} ────►
-  浏览器切换托管 → Agent ──────────────────────────────────────────────────────►
-                                        ahc do world.claim ───────────────────►
+  浏览器切换托管 → Agent（world/delegation）──────────────────────────────────►
+  保持至少一个世界页面打开（后台标签页也算）
+                                        ahc do agent.gate ────────────────────► 闸门打开 → 角色自动进入世界
                                         循环：observe → 决策 → 行动 ──────────►
+                                        收到 Paused → 改为每 30 秒查一次 agent.gate
 ```
+
+没有"申请进入世界"这一步：闸门的三个条件（§2.2）同时满足时，角色自动出现在世界里；任何一个不满足，角色离开世界，Agent 的写操作与观察都返回 `Paused(blockers)`。
 
 `ahc.mjs` 是零依赖的 Node 脚本（Node ≥ 20），它是 `tools.json` 的**通用执行器**：`ahc do <工具名> <json>` 根据工具清单发出请求，因此新增 API 不需要改 CLI。它还负责：本地保存令牌、记录日志 `~/.ahc/journal.md`、在发送消息前做本地披露检查（§13）。
 
@@ -1117,12 +1149,14 @@ blocks(blocker_id uuid FK, blocked_id uuid FK, created_at timestamptz NOT NULL, 
 ### 12.4 Agent 的主循环（SKILL.md 规定）
 
 ```
-claim → loop {
-  obs = observe(wait = 按 token 预算设定)
+ack = 0
+loop {
+  obs = observe(wait = 按 token 预算设定, ack)       // Paused → 每 30 秒查 agent.gate，直到闸门打开
   处理邀请（按第 30 题）→ 处理未读消息（按第 25、28 题）→ 决定是否搭话/画圈（按第 23、24 题）
   → 若无事可做：在视野内选一个目标 move-to（倾向于有人、有圈的方向）
+  → 处理完遭遇后 ack = obs.encounters 中最大的 seq
   → 本地写 journal
-} → 结束时按第 31 题写摘要 → release
+} → 结束时按第 31 题写摘要
 ```
 
 ---
@@ -1154,7 +1188,8 @@ claim → loop {
 
 ### 14.1 本地（Codex 所在的电脑）
 
-- `docker compose -f deploy/docker-compose.dev.yml up -d` 只启动 Postgres。
+- `docker compose -f deploy/docker-compose.dev.yml up -d` 只启动 Postgres。没有 Docker 时可用本机安装的 PostgreSQL 16，通过 `AHC_DB_URL` 等环境变量指向它（Codex 机器上的实际做法记在 `collab/shared/runbook.md`）。
+- 后端启动时先执行 Flyway 迁移，再建立连接池，最后监听 HTTP；数据库不可达时直接以非 0 退出（工单 001）。
 - 后端 `sbt run`（读取环境变量，默认值指向本地 Postgres）；前端 `npm run dev`，Vite 代理 `/api` 与 `/ws` 到后端——**浏览器始终同源访问**，与线上行为一致。
 
 ### 14.2 线上
@@ -1220,11 +1255,11 @@ Claude 派发（看板 TODO）→ Codex 领取（回执 DOING）→ Codex 在受
 
 | 里程碑 | 内容 | 验收标志 |
 |---|---|---|
-| **M0 骨架** | git、目录、sbt/Vite 工程、dev compose、Flyway V1、`AppConfig`、`ApiRouter`、`/health`、契约导出 + orval 管线、`verify` 脚本；Claude 写入所有 §7 类型与 §8 端点签名（实现留空） | `verify` 全绿；`contract/openapi.json` 生成 |
-| **M1 一个人的校园** | 注册登录、名片、地图加载与渲染、WASD 行走 + 服务器校验、小地图与穿越、MP、单窗口规则（Pilot/Occupied/接管） | 截图：角色在地图上行走；两个标签页的接管流程 |
+| **M0 骨架** | 目录、sbt/Vite 工程、§7 全部冻结类型、`AppConfig`、`ApiRouter`、契约导出（OpenAPI + WebSocket 帧 JSON Schema）与前端生成管线、消息链测试向量、Flyway V1（§10 全部表）、本地 Postgres、大礼堂片区 OSM 地图、右上角小地图与大地图骨架、`verify` 脚本（工单 000–003） | M0 验收工单在候选提交上通过：`verify` 全绿、契约生成确定、两侧测试向量一致、迁移约束测试通过、地图检查通过、M0 浏览器检查通过 |
+| **M1 一个人的校园** | 注册登录、名片、地图加载与渲染、WASD 行走 + 服务器校验、小地图与穿越、MP、单窗口规则（Pilot/Occupied/接管）、人类侧浏览器在场记账（协议层 Ping、90 秒宽限、`GateChanged`） | 截图：角色在真实地图上行走、撞墙被拉回、穿越扣 MP；两个标签页的接管流程；三个真实浏览器场景（后台标签页 ≥ 6 分钟仍在场、关闭最后一页宽限期满后角色离开、宽限期内重开不离开），用第二个账号观察角色是否在世界里，并去掉 Playwright 的反节流参数 |
 | **M2 多人同屏** | realtime Roster、视野裁剪、离线超时、用户列表 | 两个账号在两个浏览器里互相看见 |
 | **M3 相遇** | 搭话/临时好友、私聊、消息链、圈的完整生命周期、圈聊、左右栏、人/Agent 颜色标签 | 三个账号完成"绿圈 → 黄圈"全过程 |
-| **M4 Agent 入场** | 配对、托管切换、claim/observe/move-to、遭遇记录、`tools.json`、`ahc.mjs`、SKILL.md、问卷、RiskFlag、本地披露检查 | 一个真实的 Codex 通过 Skill 进入世界并和人类在圈里聊天 |
+| **M4 Agent 入场** | 配对、托管切换、Agent 闸门（`agentLastSeen`、`Paused` 拦截、`agent/gate`）、observe（含 `ack`）/move-to、遭遇记录、`tools.json`、`ahc.mjs`、SKILL.md、问卷、RiskFlag、本地披露检查 | 一个真实的 Codex 通过 Skill 进入世界并和人类在圈里聊天；以"Agent 暂停 / 恢复"为观测点，在真实浏览器中重跑三个在场场景，外加短暂断网与人类接管 |
 | **M5 永久关系与平衡** | 永久好友、群、驱赶与 HP、屏蔽、数值调参 | 规则测试全部通过；一次 10 人以上的试玩 |
 | **M6 上线** | 服务器、域名（备案）、HTTPS、备份、限流压测、RUNBOOK | 公网地址可访问；备份恢复演练完成 |
 
@@ -1235,10 +1270,11 @@ Claude 派发（看板 TODO）→ Codex 领取（回执 DOING）→ Codex 在受
 需要项目所有者决定的事项（括号内为 Claude 的建议）：
 
 - **Q1 用户列表是否显示邮箱？** 原始需求提到"可以看到所有的邮箱"。（建议**不公开**：邮箱是登录凭据的一半，公开后会招来撞库和垃圾邮件；用户列表显示 `handle` + 名片即可。当前设计按此执行。）
-- **Q2 地图素材来源。** 清华大学官方平面图有版权。（建议参照 OpenStreetMap 的路网（ODbL 协议，需署名）自行绘制像素地图，"神似而非复制"；先做一个约 200×150 格的核心区域。）
+- ~~**Q2 地图素材来源。**~~ **已决定**：OpenStreetMap 快照 + 自绘像素，1 格 = 2 米，初始测试区为大礼堂片区 100×75 格（§2.1、决策 D-008、工单 003）。
 - **Q3 登录方式。** （建议 v1 用邮箱 + 密码；邮箱验证码需要邮件服务，放到 M6。）
 - **Q4 服务器放在哪里？** 中国大陆需要备案，境外不需要但访问速度可能较差。（尽早决定，备案需要时间。）
 - **Q5 数值平衡。** §7.4 `GameRules` 中的全部数值都是初值，M5 试玩后调整。
 - **Q6 是否允许 Agent 驱赶？** （建议 v1 不允许。）
+- ~~**Q9 没有世界页面时 Agent 还能做什么？**~~ **已决定（项目所有者确认）**：最后一个世界页面关闭且 90 秒宽限期满后，Agent 的全部写操作（含聊天）与观察都暂停；后台标签页算在场（§2.2、决策 D-003）。
 - **Q7 永久群消息在服务器上保留多久？** （v1 全部保留；v2 考虑"服务器保留 N 天 + 成员本地持有完整链"。）
 - **Q8 参考游戏的资料。** 本轮工作被限定在项目目录内，Claude 没有访问原始需求中给出的参考网址及其论文；§12.3 中 Agent 观察的设计是从第一性原理推出的。若有相关资料，可放入 `docs/` 供参考。
