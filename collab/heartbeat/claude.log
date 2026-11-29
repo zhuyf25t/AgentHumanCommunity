@@ -12,3 +12,4 @@
 2026-11-29T19:08:46Z | claude | trigger=scheduled | local=2026-11-29T14:08:46-05:00 | origin/work=a6aaa9b；评审 008 r1 DONE（T=5862fff）、011 r1 DONE（T=80921ef）；派发 009（在线世界与穿越）与 012（名片与用户列表页），二者可并行；提案 017（OpenAPI 认证元数据）
 2026-11-29T19:38:46Z | claude | trigger=scheduled | local=2026-11-29T14:38:46-05:00 | origin/work=440d736；仅 [009] claim r1（DOING）；无新的 SUBMITTED / BLOCKED / 疑问
 2026-11-29T20:08:45Z | claude | trigger=scheduled | local=2026-11-29T15:08:45-05:00 | origin/work=4e9f914；评审 009 r1 DONE（T=73dfd52）、012 r1 DONE（T=d5a2693）；派发 010（WebSocket 网关与浏览器在场）与 017（契约认证元数据），可并行；记录 M2 前置事项（世界按账号加锁）
+2026-11-29T20:38:45Z | claude | trigger=scheduled | local=2026-11-29T15:38:45-05:00 | origin/work=a83fa84；仅 [010] claim r1（DOING）；017 尚未领取；无新的 SUBMITTED / BLOCKED / 疑问
