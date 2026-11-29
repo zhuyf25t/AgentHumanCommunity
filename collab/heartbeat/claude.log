@@ -5,3 +5,4 @@
 2026-11-29T16:04:50Z | claude | trigger=scheduled | local=2026-11-29T11:04:50-05:00 | 恢复后第一次真正的定时触发（cron "0 * * * *"，调度器原报 10:11 EST，实际在会话空闲后于 11:04 触发）；origin/work=dfc5117；待评审：001 r2、002 r2、004 r1、005 r1、006 r1
 2026-11-29T16:28:37Z | claude | trigger=manual | local=2026-11-29T11:28:37-05:00 | 心跳改为每 30 分钟：删除小时任务 60e1f8de，新建 902ef40e（cron "0,30 * * * *"，America/New_York）；调度器报告首次触发 11:38 EST；当前只有一个 Claude 心跳
 2026-11-29T16:38:46Z | claude | trigger=scheduled | local=2026-11-29T11:38:46-05:00 | 每 30 分钟新排程的第一次真正定时触发（job 902ef40e，调度器预报 11:38 EST，准时）；origin/work=c66c490；新增仅 [015] claim r1（DOING）；无新的 SUBMITTED / BLOCKED / 疑问，不重复评审
+2026-11-29T17:08:46Z | claude | trigger=scheduled | local=2026-11-29T12:08:46-05:00 | origin/work=2d0e23d；评审 015 r1 DONE（裁定 A3 首次 Rollup 文件占用失败，接受同一 M 上的完整复跑）、016 r1 DONE；M0 发布：main 快进到 5fe6176，附注标签 m0；派发 007

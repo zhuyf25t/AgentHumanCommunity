@@ -488,6 +488,7 @@ final case class Actor(account: Account, via: ActorKind)    // 已认证的请�
 - `SessionToken` 与 `AgentToken` 必须是**两个类型**：它们授予不同的 `ActorKind`。**"消息来自人类还是 Agent"由凭证类型在服务器端决定，而不是由客户端声明**——这是整个项目最重要的一条类型安全保证。
 - 字段名是 `via` 而不是 `kind`：它说的是"这个请求经由哪种凭证"，不是"这个账号是什么"。同一个账号可以同时有一个人类请求和一个 Agent 请求（§2.7）。消息作者 `Author.Player(id, via)` 直接从 `Actor.via` 复制而来。
 - `ActorKind` 只有一个：凭证、托管设置、消息作者标签说的是同一件事，不另造 `PilotKind` / `AuthorKind`。
+- **M1 登记**（工单 007）：请求类型 `RegisterRequest(email, password, handle)`、`LoginRequest(email, password)`；纯函数对象 `PasswordHash`（PBKDF2，§10）与 `SessionSecret`（32 字节随机令牌、SHA-256 摘要）。它们不引入新的概念，只是注册/登录请求体与凭证处理的落点。
 - `Auth` 从 Cookie 与 `Authorization: Bearer` 中取凭证：只有一种 → 对应的 `Actor`；都没有 → `Unauthenticated`；**两种同时出现 → `Invalid`**（不猜测调用者想用哪种身份）。
 - `Actor` 由 `infrastructure/Auth` 唯一构造，所有路由的业务逻辑只接收 `Actor`，从不接触原始凭证字符串。
 

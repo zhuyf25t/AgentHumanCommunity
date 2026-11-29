@@ -11,16 +11,16 @@
 
 ## M0 骨架
 
-全部实现工单已 DONE，只剩里程碑验收 015。
+**M0 已发布**（2026-11-29T17:16Z）：`main` = `5fe6176df55b03a86b03e270820ac687852ff901`，附注标签 `m0`（对象 `dcab120`）。验收见 [015_r1](reviews/015_r1.md)。
 
 **M0 候选提交 M = `5fe6176df55b03a86b03e270820ac687852ff901`**
 （包含 000–003 的已验收版本与 001、002 的受测状态，不含任何 M1 实现；M1 的第一个实现提交 `13f502b` 在它之后。）
 
 | # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
 |---|---|---|---|---|---|
-| 015 | [M0 里程碑验收](tickets/015_qa-m0_milestone-acceptance.md) | 001、002 DONE ✔；候选提交 M（上方）✔ | TODO（**可领取**） | — | 只写 `collab/reports/015_*` 与附件；在 M 的独立工作区中运行，不改任何已提交文件 |
+| 015 | [M0 里程碑验收](tickets/015_qa-m0_milestone-acceptance.md) | 001、002 DONE ✔；候选提交 M（上方）✔ | DONE（[r1](reviews/015_r1.md)） | — | 只写 `collab/reports/015_*` 与附件；在 M 的独立工作区中运行，不改任何已提交文件 |
 
-015 通过并经 Claude 验收后：`main` 快进到 M，打标签 `m0`。
+**运行说明**：`verify.ps1` 第六步在 Codex 机器上偶发 `ERR_DLOPEN_FAILED`（Rollup 原生模块被占用，001 r2 与 015 r1 各一次）。此后各工单遇到时允许在同一 T 上原样复跑一次并附两次输出；复跑仍失败则 `BLOCKED`。
 
 ## M1 一个人的校园
 
@@ -32,9 +32,11 @@
 
 | # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
 |---|---|---|---|---|---|
-| 016 | [契约收紧：集合字段必填、整数严格](tickets/016_ct-strict_required-collections-integers.md) | 002 ✔：WS 导出、`gen-ws.mjs`、帧样例；000 ✔：OpenAPI 导出与 orval | TODO（可领取） | — | `shared/JsonConventions.scala`、`ContractExport.scala`、`ContractSchemaSpec`（新）、必要的 `import`、`contract/*.json`、`ws-frames.json` 的 `invalid`、`orval.config.ts`、`gen-ws.mjs`、`src/generated/**`、`contract.test.ts`、`wsFrames.test.ts` |
+| 016 | [契约收紧：集合字段必填、整数严格](tickets/016_ct-strict_required-collections-integers.md) | 002 ✔：WS 导出、`gen-ws.mjs`、帧样例；000 ✔：OpenAPI 导出与 orval | DONE（[r1](reviews/016_r1.md)） | — | `shared/JsonConventions.scala`、`ContractExport.scala`、`ContractSchemaSpec`（新）、必要的 `import`、`contract/*.json`、`ws-frames.json` 的 `invalid`、`orval.config.ts`、`gen-ws.mjs`、`src/generated/**`、`contract.test.ts`、`wsFrames.test.ts` |
 
-016 与 015 不重叠（015 只在 M 的独立工作区中运行）。
+| 007 | [账号与会话：注册、登录、登出、`Auth.live`、CSRF](tickets/007_be-identity_accounts-sessions-auth.md) | 001 ✔：`Database.resource`、`accounts`、`human_sessions`、`agent_links`；016 ✔：严格契约 | TODO（可领取） | — | `identity/{objects/Requests,PasswordHash,SessionSecret; tables; api; routes}`、`infrastructure/{Auth,Csrf,ApiRouter,AppConfig}`、`Main`、两个 Spec、`contract/openapi.json`、`src/generated/**`、runbook |
+
+007 是当前唯一改契约的活动工单；008、009 排在它之后。
 
 ### 提案（未派发）
 
@@ -42,8 +44,7 @@
 
 | 提案 | 内容 | 实际依赖（具体产物或接口） |
 |---|---|---|
-| 007 | be-identity：账号、会话、`Auth.live`、CSRF、PBKDF2 密码哈希（README §10） | 001 ✔ 的 `Database.resource` 与 `accounts`、`human_sessions`；**016 DONE**（契约串行） |
-| 008 | be-profile：名片与用户列表；注册时建默认名片 | 001 ✔ 的 `player_cards`；007 的 `Auth.live`（共用 `ApiRouter` / `Main`、契约） |
+| 008 | be-profile：名片与用户列表；没有名片的账号返回由 handle 派生的默认名片（不在注册时写库，007 不碰 `player_cards`） | 001 ✔ 的 `player_cards`；007 的 `Auth.live`（共用 `ApiRouter` / `Main`、契约） |
 | 009 | be-world：在线世界状态、`world/info` 返回真实地图（`AHC_MAP_PATH`）、穿越；顺带按精确补丁给 `Movement.scala` 补 `[FROZEN]` 标记（评审 005_r1） | 004 ✔ `LoadedMap` / `WorldApi.live`；005 ✔ `Vitals` / `Movement`；007 的 `Actor`；001 ✔ 的 `avatars` |
 | 010 | be-realtime：WebSocket 网关、`TabRole` 与接管、Step 校验、人类侧浏览器在场记账（协议层 Ping、90 秒宽限、`GateChanged`） | 002 ✔ 的帧；007 的会话认证；009 的世界操作 |
 | 011 | fe-identity：登录与注册页 | 007 的端点进入契约 |
@@ -62,3 +63,5 @@
 | 004 | [后端读取地图：MapLoader → WalkGrid](tickets/004_be-world_map-loader-walk-grid.md) | [r1 DONE](reviews/004_r1.md) | `13f502b28761a19e826a6b7dc87693f900bb43e3` |
 | 005 | [移动与蓝条规则（纯函数）](tickets/005_be-world_movement-vitals-rules.md) | [r1 DONE](reviews/005_r1.md) | `401c3b609e1b1c08e42d215193ed3e92d784a64c` |
 | 006 | [前端画出大礼堂地图](tickets/006_fe-world_pixi-map-render.md) | [r1 DONE](reviews/006_r1.md) | `958c77ec5b7a86a71615a9fb1fbb6b1d99b77a13` |
+| 015 | [M0 里程碑验收](tickets/015_qa-m0_milestone-acceptance.md) | [r1 DONE](reviews/015_r1.md) | M = `5fe6176df55b03a86b03e270820ac687852ff901`（已发布为 `main` / `m0`） |
+| 016 | [契约收紧](tickets/016_ct-strict_required-collections-integers.md) | [r1 DONE](reviews/016_r1.md) | `6bb884b6f8d7c704b5914a4d6a5744beff9fe8ba` |
