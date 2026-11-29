@@ -1,0 +1,22 @@
+A1 | backend> sbt compile | exit=0 | UTC 11/30/2026 04:54:25 .. 11/30/2026 04:54:35 | HEAD=542f2727223becde4482909d03884498572ea4f5, pre/post status=<empty>
+A2 | backend> sbt runMain ahc.ContractExport ../contract | exit=0 | UTC 11/30/2026 04:54:35 .. 11/30/2026 04:54:43 | HEAD=542f2727223becde4482909d03884498572ea4f5, pre/post status=<empty>
+A3 | backend> sbt testOnly ahc.ContractSchemaSpec | exit=0 | UTC 11/30/2026 04:54:43 .. 11/30/2026 04:54:50 | HEAD=542f2727223becde4482909d03884498572ea4f5, pre/post status=<empty>
+A4-ci1 | frontend> npm.cmd ci | exit=0 | UTC 11/30/2026 04:54:50 .. 11/30/2026 04:55:17 | HEAD=542f2727223becde4482909d03884498572ea4f5, pre/post status=<empty>
+A4-gen1 | frontend> npm.cmd run gen:api | exit=0 | UTC 11/30/2026 04:55:17 .. 11/30/2026 04:55:24 | HEAD=542f2727223becde4482909d03884498572ea4f5, pre/post status=<empty>
+A4-ci2 | frontend> npm.cmd ci | exit=0 | UTC 11/30/2026 04:55:24 .. 11/30/2026 04:55:51 | HEAD=542f2727223becde4482909d03884498572ea4f5, pre/post status=<empty>
+A4-gen2 | frontend> npm.cmd run gen:api | exit=0 | UTC 11/30/2026 04:55:51 .. 11/30/2026 04:55:58 | HEAD=542f2727223becde4482909d03884498572ea4f5, pre/post status=<empty>
+A5-type | frontend> npm.cmd run typecheck | exit=0 | UTC 11/30/2026 04:55:58 .. 11/30/2026 04:56:05 | HEAD=542f2727223becde4482909d03884498572ea4f5, pre/post status=<empty>
+A5-test | frontend> npm.cmd test | exit=0 | UTC 11/30/2026 04:56:05 .. 11/30/2026 04:56:08 | HEAD=542f2727223becde4482909d03884498572ea4f5, pre/post status=<empty>
+A6 | .> powershell -NoProfile -File scripts/verify.ps1 | exit=0 | UTC 11/30/2026 04:56:08 .. 11/30/2026 04:57:04 | HEAD=542f2727223becde4482909d03884498572ea4f5, pre/post status=<empty>
+Baseline: 232c5d3bd309d261c9a16a0ec716c6124d032caf
+Changed generated files: 0
+WebSocket schema SHA256=F8ACF782D5097983D18BE3D173CF3549BF38CA14BB5AD040ABD88198E244C49B
+Security scheme definitions: {"sessionCookie":{"type":"apiKey","in":"cookie","name":"ahc_session"},"agentBearer":{"type":"http","scheme":"bearer"}}
+GET /api/v1/identity/me | [{},{"httpAuth":[]}] -> [{"sessionCookie":[]},{"agentBearer":[]}]
+POST /api/v1/world/teleport | [{},{"httpAuth":[]}] -> [{"sessionCookie":[]},{"agentBearer":[]}]
+GET /api/v1/profile/card/{accountId} | [{},{"httpAuth":[]}] -> [{"sessionCookie":[]},{"agentBearer":[]}]
+PUT /api/v1/profile/card | [{},{"httpAuth":[]}] -> [{"sessionCookie":[]},{"agentBearer":[]}]
+GET /api/v1/profile/directory | [{},{"httpAuth":[]}] -> [{"sessionCookie":[]},{"agentBearer":[]}]
+Structure identical after removing only operation.security and components.securitySchemes.
+
+A7 | git --no-optional-locks rev-parse HEAD = 542f2727223becde4482909d03884498572ea4f5 | git --no-optional-locks status --porcelain = <empty> | generated files=145 | both manifests SHA-256=482C0398D0161E893F1E6E2581CDBC6BC1FFF981F62B4861ED9A4E857595DE70
