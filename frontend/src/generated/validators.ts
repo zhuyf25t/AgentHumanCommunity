@@ -55,6 +55,218 @@ export const getApiV1IdentityMeDefaultResponse = zod.union([zod.object({
 
 
 /**
+ * @summary 注册账号并创建会话
+ */
+export const postApiV1IdentityRegisterBody = zod.object({
+  "email": zod.string(),
+  "password": zod.string(),
+  "handle": zod.string()
+})
+
+export const postApiV1IdentityRegister200Response = zod.object({
+  "account": zod.object({
+  "id": zod.string().uuid(),
+  "email": zod.string(),
+  "handle": zod.string()
+}),
+  "via": zod.enum(['Agent', 'Human'])
+})
+
+
+export const postApiV1IdentityRegister400Response = zod.union([zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Conflict'])
+}),zod.object({
+  "until": zod.string().datetime({}),
+  "kind": zod.enum(['Cooldown'])
+}),zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Forbidden'])
+}),zod.object({
+  "field": zod.string(),
+  "reason": zod.string(),
+  "kind": zod.enum(['Invalid'])
+}),zod.object({
+  "required": zod.number(),
+  "current": zod.number(),
+  "kind": zod.enum(['NotEnoughMp'])
+}),zod.object({
+  "what": zod.string(),
+  "kind": zod.enum(['NotFound'])
+}),zod.object({
+  "maxDistance": zod.number(),
+  "kind": zod.enum(['OutOfRange'])
+}),zod.object({
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])),
+  "kind": zod.enum(['Paused'])
+}),zod.object({
+  "retryAfterMs": zod.number().int(),
+  "kind": zod.enum(['RateLimited'])
+}),zod.object({
+  "kind": zod.enum(['Unauthenticated'])
+})])
+
+
+export const postApiV1IdentityRegisterDefaultResponse = zod.union([zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Conflict'])
+}),zod.object({
+  "until": zod.string().datetime({}),
+  "kind": zod.enum(['Cooldown'])
+}),zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Forbidden'])
+}),zod.object({
+  "field": zod.string(),
+  "reason": zod.string(),
+  "kind": zod.enum(['Invalid'])
+}),zod.object({
+  "required": zod.number(),
+  "current": zod.number(),
+  "kind": zod.enum(['NotEnoughMp'])
+}),zod.object({
+  "what": zod.string(),
+  "kind": zod.enum(['NotFound'])
+}),zod.object({
+  "maxDistance": zod.number(),
+  "kind": zod.enum(['OutOfRange'])
+}),zod.object({
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])),
+  "kind": zod.enum(['Paused'])
+}),zod.object({
+  "retryAfterMs": zod.number().int(),
+  "kind": zod.enum(['RateLimited'])
+}),zod.object({
+  "kind": zod.enum(['Unauthenticated'])
+})])
+
+
+/**
+ * @summary 登录并创建会话
+ */
+export const postApiV1IdentityLoginBody = zod.object({
+  "email": zod.string(),
+  "password": zod.string()
+})
+
+export const postApiV1IdentityLogin200Response = zod.object({
+  "account": zod.object({
+  "id": zod.string().uuid(),
+  "email": zod.string(),
+  "handle": zod.string()
+}),
+  "via": zod.enum(['Agent', 'Human'])
+})
+
+
+export const postApiV1IdentityLogin400Response = zod.union([zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Conflict'])
+}),zod.object({
+  "until": zod.string().datetime({}),
+  "kind": zod.enum(['Cooldown'])
+}),zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Forbidden'])
+}),zod.object({
+  "field": zod.string(),
+  "reason": zod.string(),
+  "kind": zod.enum(['Invalid'])
+}),zod.object({
+  "required": zod.number(),
+  "current": zod.number(),
+  "kind": zod.enum(['NotEnoughMp'])
+}),zod.object({
+  "what": zod.string(),
+  "kind": zod.enum(['NotFound'])
+}),zod.object({
+  "maxDistance": zod.number(),
+  "kind": zod.enum(['OutOfRange'])
+}),zod.object({
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])),
+  "kind": zod.enum(['Paused'])
+}),zod.object({
+  "retryAfterMs": zod.number().int(),
+  "kind": zod.enum(['RateLimited'])
+}),zod.object({
+  "kind": zod.enum(['Unauthenticated'])
+})])
+
+
+export const postApiV1IdentityLoginDefaultResponse = zod.union([zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Conflict'])
+}),zod.object({
+  "until": zod.string().datetime({}),
+  "kind": zod.enum(['Cooldown'])
+}),zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Forbidden'])
+}),zod.object({
+  "field": zod.string(),
+  "reason": zod.string(),
+  "kind": zod.enum(['Invalid'])
+}),zod.object({
+  "required": zod.number(),
+  "current": zod.number(),
+  "kind": zod.enum(['NotEnoughMp'])
+}),zod.object({
+  "what": zod.string(),
+  "kind": zod.enum(['NotFound'])
+}),zod.object({
+  "maxDistance": zod.number(),
+  "kind": zod.enum(['OutOfRange'])
+}),zod.object({
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])),
+  "kind": zod.enum(['Paused'])
+}),zod.object({
+  "retryAfterMs": zod.number().int(),
+  "kind": zod.enum(['RateLimited'])
+}),zod.object({
+  "kind": zod.enum(['Unauthenticated'])
+})])
+
+
+/**
+ * @summary 结束当前会话
+ */
+
+
+export const postApiV1IdentityLogoutDefaultResponse = zod.union([zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Conflict'])
+}),zod.object({
+  "until": zod.string().datetime({}),
+  "kind": zod.enum(['Cooldown'])
+}),zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Forbidden'])
+}),zod.object({
+  "field": zod.string(),
+  "reason": zod.string(),
+  "kind": zod.enum(['Invalid'])
+}),zod.object({
+  "required": zod.number(),
+  "current": zod.number(),
+  "kind": zod.enum(['NotEnoughMp'])
+}),zod.object({
+  "what": zod.string(),
+  "kind": zod.enum(['NotFound'])
+}),zod.object({
+  "maxDistance": zod.number(),
+  "kind": zod.enum(['OutOfRange'])
+}),zod.object({
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])),
+  "kind": zod.enum(['Paused'])
+}),zod.object({
+  "retryAfterMs": zod.number().int(),
+  "kind": zod.enum(['RateLimited'])
+}),zod.object({
+  "kind": zod.enum(['Unauthenticated'])
+})])
+
+
+/**
  * 返回地图元数据与全部游戏数值（MP 花费、视野大小、距离、计时）。所有数值以此为准，不要自行假设。
  * @summary 世界信息
  */

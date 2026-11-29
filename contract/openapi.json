@@ -67,6 +67,185 @@
         ]
       }
     },
+    "/api/v1/identity/register" : {
+      "post" : {
+        "tags" : [
+          "identity"
+        ],
+        "summary" : "注册账号并创建会话",
+        "operationId" : "postApiV1IdentityRegister",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "",
+            "headers" : {
+              "Set-Cookie" : {
+                "required" : false,
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Actor"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/identity/login" : {
+      "post" : {
+        "tags" : [
+          "identity"
+        ],
+        "summary" : "登录并创建会话",
+        "operationId" : "postApiV1IdentityLogin",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "",
+            "headers" : {
+              "Set-Cookie" : {
+                "required" : false,
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Actor"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/identity/logout" : {
+      "post" : {
+        "tags" : [
+          "identity"
+        ],
+        "summary" : "结束当前会话",
+        "operationId" : "postApiV1IdentityLogout",
+        "parameters" : [
+          {
+            "name" : "ahc_session",
+            "in" : "cookie",
+            "required" : false,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "204" : {
+            "description" : "",
+            "headers" : {
+              "Set-Cookie" : {
+                "required" : false,
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid value for: cookie ahc_session",
+            "content" : {
+              "text/plain" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/world/info" : {
       "get" : {
         "tags" : [
@@ -448,6 +627,23 @@
           }
         }
       },
+      "LoginRequest" : {
+        "title" : "LoginRequest",
+        "type" : "object",
+        "required" : [
+          "email",
+          "password"
+        ],
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          },
+          "password" : {
+            "type" : "string",
+            "format" : "password"
+          }
+        }
+      },
       "MapMeta" : {
         "title" : "MapMeta",
         "type" : "object",
@@ -576,6 +772,27 @@
           "kind" : {
             "type" : "string",
             "const" : "RateLimited"
+          }
+        }
+      },
+      "RegisterRequest" : {
+        "title" : "RegisterRequest",
+        "type" : "object",
+        "required" : [
+          "email",
+          "password",
+          "handle"
+        ],
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          },
+          "password" : {
+            "type" : "string",
+            "format" : "password"
+          },
+          "handle" : {
+            "type" : "string"
           }
         }
       },

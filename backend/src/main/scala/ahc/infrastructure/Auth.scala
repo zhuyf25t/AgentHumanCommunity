@@ -1,5 +1,6 @@
 package ahc.infrastructure
 
+import ahc.services.identity.api.IdentityApi
 import ahc.services.identity.objects.Actor
 import ahc.services.identity.objects.IdentityTypes.*
 import ahc.shared.CommandError
@@ -20,6 +21,8 @@ object Auth:
 
   val credentials: EndpointInput[Credentials] = // [FROZEN]
     cookie[Option[SessionToken]](sessionCookie).and(auth.bearer[Option[AgentToken]]())
+
+  def live(identity: IdentityApi): Auth = identity.actorFor(_) // [FROZEN]
 
   /** M0：还没有会话与 Agent 凭证的存储（由 M1 的 identity 工单实现）。任何请求都视为未认证。 */
   val m0: Auth = _ => IO.pure(Left(CommandError.Unauthenticated))

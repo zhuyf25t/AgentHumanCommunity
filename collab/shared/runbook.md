@@ -47,3 +47,29 @@ pg_ctl -D .scratch/codex/pg001/data -m fast -w stop
 ```
 
 启动 `ahc.Main` 会对该库执行 Flyway 迁移，然后创建最多 10 个连接的 Hikari 池并启动 HTTP。迁移测试会删除并重建专用的 `ahc_test` schema，应在开发库上运行。
+
+## 注册、登录与登出
+
+本地同时启动后端和 Vite。在 PowerShell 7 执行以下命令，所有请求都经过 5173 代理。每次使用新的测试邮箱和 handle。部署在 HTTPS 时设置 `AHC_COOKIE_SECURE=true`。
+
+```powershell
+$base = 'http://localhost:5173/api/v1/identity'
+$jar = (New-TemporaryFile).FullName
+$email = Read-Host '测试邮箱'
+$handle = Read-Host 'handle（3–20 位小写字母、数字或下划线）'
+$pw = Read-Host '测试密码（8–128 位）' -MaskInput
+$post = @('-sS', '-H', 'Content-Type: application/json', '-H', 'X-AHC-CSRF: 1')
+try {
+  @{ email=$email; password=$pw; handle=$handle } | ConvertTo-Json -Compress | curl.exe @post -c $jar --data-binary '@-' "$base/register"
+  curl.exe -sS -b $jar "$base/me"
+  curl.exe -sS -X POST -H 'X-AHC-CSRF: 1' -b $jar -c $jar -o NUL -w '%{http_code}\n' "$base/logout"
+  @{ email=$email; password=$pw } | ConvertTo-Json -Compress | curl.exe @post -c $jar --data-binary '@-' "$base/login"
+  curl.exe -sS -b $jar "$base/me"
+  curl.exe -sS -X POST -H 'X-AHC-CSRF: 1' -b $jar -o NUL -w '%{http_code}\n' "$base/logout"
+} finally {
+  Remove-Item -LiteralPath $jar
+  Remove-Variable pw
+}
+```
+
+注册、登录和已登录的 `me` 返回当前账号及 `via=Human`。登出成功返回 204。缺少 `X-AHC-CSRF: 1` 的写请求返回 403。
