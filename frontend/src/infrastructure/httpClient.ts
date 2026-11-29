@@ -50,3 +50,25 @@ export function sendJson<T>(method: "POST" | "PUT", path: string, body: unknown,
     schema,
   );
 }
+
+export async function postEmpty(path: string): Promise<Outcome<null>> {
+  try {
+    const response = await fetch(path, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { Accept: "application/json", ...csrfHeader },
+    });
+    if (response.ok) {
+      if (response.status === 204 && (await response.text()) === "") {
+        return { kind: "succeeded", result: null };
+      }
+      return { kind: "failed", failure: transport("服务器未返回预期的 204 空响应") };
+    }
+    const error = CommandErrorSchema.safeParse(await readJson(response));
+    return error.success
+      ? { kind: "failed", failure: { kind: "command", error: error.data } }
+      : { kind: "failed", failure: transport(`HTTP ${response.status}，且错误体不符合契约`) };
+  } catch (cause) {
+    return { kind: "failed", failure: transport(cause instanceof Error ? cause.message : String(cause)) };
+  }
+}

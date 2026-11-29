@@ -6,3 +6,9 @@ export {
 } from "../generated/validators";
 export type { AgentGate, Blocker, ClientFrame, ServerFrame, TabRole } from "../generated/ws/models";
 export { clientFrameResponse as ClientFrameSchema, serverFrameResponse as ServerFrameSchema } from "../generated/ws/validators";
+
+export type { RegisterRequest, LoginRequest } from "../generated/models";
+export {
+  postApiV1IdentityRegisterBody as RegisterRequestSchema,
+  postApiV1IdentityLoginBody as LoginRequestSchema,
+} from "../generated/validators";
