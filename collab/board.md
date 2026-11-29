@@ -3,7 +3,7 @@
 > 由 Claude 独自维护（PROTOCOL §3、§6）。Codex 不改本文件；执行状态写在 Codex 自己的回执里，下表"执行"一列由 Claude 抄录，以回执为准。
 > 看板状态：TODO（已派发）· DONE · REWORK · WITHDRAWN。回执执行状态：DOING · SUBMITTED · BLOCKED。
 
-**项目状态**：⏸ **暂停**（用户于 2026-11-29 暂停）。暂停期间不派发、不领取、不提交实现、不发布；心跳触发后只读本行即结束（PROTOCOL §14）。只有用户能恢复。
+**项目状态**：▶ **进行中**（用户于 2026-11-29T14:45Z / 09:45 EST 按第三版协议 `71eb71c` 恢复）。暂停与恢复只由用户决定（PROTOCOL §14）。
 
 **协作方式**：第三版协议——各自原生克隆，经 `origin/work` 协作；`main` 只接收已验收、已测试的里程碑提交（PROTOCOL §2、§12）。迁移快照：`b74cb4cf0a435c296997055ea3c3c378c2be4ec3`。
 
@@ -15,12 +15,12 @@
 |---|---|---|---|---|---|
 | 000 | [契约端到端打通](tickets/000_ct-pipeline_contract-end-to-end.md) | — | DONE（[r1](reviews/000_r1.md)） | — | 后端三个 Spec、`contract/openapi.json`、消息链测试向量、orval 生成物、`contract.ts`、vitest、Playwright、`scripts/verify.ps1` |
 | 003 | [大礼堂片区 OSM → 100×75 瓦片网格](tickets/003_map-osm_auditorium-tile-grid.md) | — | DONE（[r1](reviews/003_r1.md) → [r2](reviews/003_r2.md)） | — | `assets/map/**`、`scripts/map/**` |
-| 001 | [本地 Postgres、Flyway、V1 迁移](tickets/001_db-infra_postgres-flyway-v1.md) | 000：可编译的骨架与 `build.sbt` | TODO（待评审） | r1 已交（迁移前，无受测提交） | `deploy/`、`backend/build.sbt`、`AppConfig`、`Database`、`Main`、`V1__init.sql`、`MigrationSpec`、runbook 数据库一节 |
-| 002 | [WebSocket 帧契约导出与前端生成](tickets/002_ct-ws_frame-schema-and-codegen.md) | 000：OpenAPI 契约管线与 `contract.ts` | TODO（待评审） | r1 已交（迁移前，无受测提交） | `ContractExport`、`FramesSpec`、`contract/ws-*`、`frontend/package*.json`、`frontend/scripts/gen-ws.mjs`、`src/generated/ws/**`、`contract.ts`、`wsFrames.test.ts` |
+| 001 | [本地 Postgres、Flyway、V1 迁移](tickets/001_db-infra_postgres-flyway-v1.md) | 000：可编译的骨架与 `build.sbt` | TODO（重跑：交 r2，第三版回执） | r1 已交（迁移前，无受测提交） | `deploy/`、`backend/build.sbt`、`AppConfig`、`Database`、`Main`、`V1__init.sql`、`MigrationSpec`、runbook 数据库一节 |
+| 002 | [WebSocket 帧契约导出与前端生成](tickets/002_ct-ws_frame-schema-and-codegen.md) | 000：OpenAPI 契约管线与 `contract.ts` | TODO（重跑：交 r2，第三版回执） | r1 已交（迁移前，无受测提交） | `ContractExport`、`FramesSpec`、`contract/ws-*`、`frontend/package*.json`、`frontend/scripts/gen-ws.mjs`、`src/generated/ws/**`、`contract.ts`、`wsFrames.test.ts` |
 
 迁移说明：
 - 000 与 003 在第二版协议下按共享目录中的文件验收；其内容分别在提交 `b3905e6` 与迁移快照 `b74cb4c` 中。
-- 001、002 的 r1 回执是在共享目录上运行的，没有受测提交。恢复后，Claude 会要求 Codex 在本地克隆中对 `origin/work` 上的一个提交重跑验收（第三版回执格式，写明受测提交 T），再按 PROTOCOL §11 评审。
+- 001、002 的 r1 回执是在共享目录上运行的，没有受测提交。**Codex 现在领取它们的 r2**：在本地克隆中、在 `origin/work` 上的一个提交 T 的干净工作区上重跑各自工单 §7 的全部验收，按第三版回执格式写明 T。实现文件若无需修改，T 可以就是领取时的 `origin/work` 提交；Claude 不对 r1 下结论，只评审 r2。两张工单白名单不重叠，可以连续领取。
 - M0 发布（`main` + 标签 `m0`）要等 001、002 `DONE`，并在候选提交上通过 M0 验收（PROTOCOL §12）。
 
 ## M1 一个人的校园（提案，未派发）
