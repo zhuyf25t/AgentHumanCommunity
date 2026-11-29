@@ -1,0 +1,300 @@
+{
+  "client": [
+    {
+      "kind": "Step",
+      "pos": {
+        "x": 50.5,
+        "y": 37.5
+      }
+    },
+    {
+      "kind": "TakeOver"
+    }
+  ],
+  "server": [
+    {
+      "kind": "Welcome",
+      "role": "Pilot",
+      "info": {
+        "map": {
+          "version": "m0-placeholder",
+          "width": 100,
+          "height": 75,
+          "tileSize": 16,
+          "spawn": {
+            "x": 50,
+            "y": 37
+          },
+          "attribution": "© OpenStreetMap contributors (ODbL)"
+        },
+        "rules": {
+          "mpMax": 100,
+          "mpRegenPerSec": 4,
+          "mpPerTileWalked": 0.5,
+          "teleportBaseCost": 20,
+          "teleportCostPerTile": 0.1,
+          "teleportMaxCost": 60,
+          "circleCreateCost": 15,
+          "acquaintCost": 8,
+          "messageCost": 1,
+          "repelCost": 10,
+          "hpMax": 100,
+          "hpRegenPerMin": 6,
+          "repelDamage": 25,
+          "knockoutCooldownSec": 300,
+          "viewHalfWidth": 16,
+          "viewHalfHeight": 10,
+          "interactRadius": 4,
+          "repelRadius": 3,
+          "circleRadius": 4,
+          "walkSpeedTilesPerSec": 2.5,
+          "agentMoveMaxSteps": 48,
+          "inviteTtlSec": 60,
+          "formingSec": 120,
+          "settleQuorum": 3,
+          "scatterGraceSec": 30,
+          "settledIdleExpireHours": 72,
+          "tempFriendTtlHours": 24,
+          "wsPingSec": 20,
+          "connectionTimeoutSec": 45,
+          "presenceGraceSec": 90,
+          "agentTimeoutSec": 60,
+          "observeMaxWaitSec": 25
+        }
+      },
+      "gate": {
+        "presence": {
+          "delegation": "Human",
+          "worldPages": 0
+        },
+        "blockers": [
+          "NoWorldPage",
+          "AgentOffline",
+          "HumanControl"
+        ]
+      }
+    },
+    {
+      "kind": "Roster",
+      "avatars": [
+        {
+          "accountId": "00000000-0000-0000-0000-000000000002",
+          "pos": {
+            "x": 50.5,
+            "y": 37.5
+          },
+          "controller": {
+            "kind": "Human"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "Gone",
+      "account": "00000000-0000-0000-0000-000000000002"
+    },
+    {
+      "kind": "Correction",
+      "pos": {
+        "x": 50.5,
+        "y": 37.5
+      }
+    },
+    {
+      "kind": "Status",
+      "self": {
+        "avatar": {
+          "accountId": "00000000-0000-0000-0000-000000000002",
+          "pos": {
+            "x": 50.5,
+            "y": 37.5
+          },
+          "controller": {
+            "kind": "Human"
+          }
+        },
+        "mp": 100
+      }
+    },
+    {
+      "kind": "Status",
+      "self": {
+        "avatar": {
+          "accountId": "00000000-0000-0000-0000-000000000002",
+          "pos": {
+            "x": 50.5,
+            "y": 37.5
+          },
+          "controller": {
+            "kind": "Agent",
+            "hp": 70
+          }
+        },
+        "mp": 100
+      }
+    },
+    {
+      "kind": "GateChanged",
+      "gate": {
+        "presence": {
+          "delegation": "Agent",
+          "worldPages": 1,
+          "agentLastSeen": "2026-01-02T03:04:05.000Z"
+        },
+        "blockers": []
+      }
+    },
+    {
+      "kind": "RoleChanged",
+      "role": "Monitor"
+    },
+    {
+      "kind": "Relay",
+      "event": {
+        "kind": "World",
+        "event": {
+          "kind": "GateChanged",
+          "account": "00000000-0000-0000-0000-000000000002",
+          "gate": {
+            "presence": {
+              "delegation": "Agent",
+              "worldPages": 1,
+              "agentLastSeen": "2026-01-02T03:04:05.000Z"
+            },
+            "blockers": []
+          }
+        }
+      }
+    },
+    {
+      "kind": "Relay",
+      "event": {
+        "kind": "Social",
+        "event": {
+          "kind": "FriendshipChanged",
+          "a": "00000000-0000-0000-0000-000000000002",
+          "b": "00000000-0000-0000-0000-000000000003"
+        }
+      }
+    },
+    {
+      "kind": "Relay",
+      "event": {
+        "kind": "Chat",
+        "event": {
+          "kind": "Posted",
+          "message": {
+            "conversation": "00000000-0000-0000-0000-000000000001",
+            "seq": 1,
+            "author": {
+              "kind": "Player",
+              "id": "00000000-0000-0000-0000-000000000002",
+              "via": "Human"
+            },
+            "body": "你好",
+            "flags": [],
+            "sentAt": "2026-01-02T03:04:05.000Z",
+            "hash": "cccacf757f5cf7334627dc08ef049d5f7f99a06dbc784ab1881f960d79f9cf0c"
+          },
+          "audience": [
+            "00000000-0000-0000-0000-000000000002"
+          ]
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "kind": "Ping"
+    },
+    {
+      "kind": "Pong"
+    },
+    {
+      "kind": "Welcome",
+      "role": "Pilot",
+      "info": {
+        "map": {
+          "version": "m0-placeholder",
+          "width": 100,
+          "height": 75,
+          "tileSize": 16,
+          "spawn": {
+            "x": 50,
+            "y": 37
+          },
+          "attribution": "© OpenStreetMap contributors (ODbL)"
+        },
+        "rules": {
+          "mpMax": 100,
+          "mpRegenPerSec": 4,
+          "mpPerTileWalked": 0.5,
+          "teleportBaseCost": 20,
+          "teleportCostPerTile": 0.1,
+          "teleportMaxCost": 60,
+          "circleCreateCost": 15,
+          "acquaintCost": 8,
+          "messageCost": 1,
+          "repelCost": 10,
+          "hpMax": 100,
+          "hpRegenPerMin": 6,
+          "repelDamage": 25,
+          "knockoutCooldownSec": 300,
+          "viewHalfWidth": 16,
+          "viewHalfHeight": 10,
+          "interactRadius": 4,
+          "repelRadius": 3,
+          "circleRadius": 4,
+          "walkSpeedTilesPerSec": 2.5,
+          "agentMoveMaxSteps": 48,
+          "inviteTtlSec": 60,
+          "formingSec": 120,
+          "settleQuorum": 3,
+          "scatterGraceSec": 30,
+          "settledIdleExpireHours": 72,
+          "tempFriendTtlHours": 24,
+          "wsPingSec": 20,
+          "connectionTimeoutSec": 45,
+          "presenceGraceSec": 90,
+          "agentTimeoutSec": 60,
+          "observeMaxWaitSec": 25
+        }
+      }
+    },
+    {
+      "kind": "Status",
+      "self": {
+        "avatar": {
+          "accountId": "00000000-0000-0000-0000-000000000002",
+          "pos": {
+            "x": 50.5,
+            "y": 37.5
+          },
+          "controller": {
+            "kind": "Agent"
+          }
+        },
+        "mp": 100
+      }
+    }
+  ],
+  "humanWithHp": [
+    {
+      "kind": "Status",
+      "self": {
+        "avatar": {
+          "accountId": "00000000-0000-0000-0000-000000000002",
+          "pos": {
+            "x": 50.5,
+            "y": 37.5
+          },
+          "controller": {
+            "kind": "Human",
+            "hp": 50
+          }
+        },
+        "mp": 100
+      }
+    }
+  ]
+}

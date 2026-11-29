@@ -1,0 +1,1388 @@
+{
+  "$schema" : "https://json-schema.org/draft/2020-12/schema",
+  "$defs" : {
+    "ClientFrame" : {
+      "title" : "ClientFrame",
+      "oneOf" : [
+        {
+          "$ref" : "#/$defs/Step"
+        },
+        {
+          "$ref" : "#/$defs/TakeOver"
+        }
+      ],
+      "discriminator" : {
+        "propertyName" : "kind",
+        "mapping" : {
+          "Step" : "#/$defs/Step",
+          "TakeOver" : "#/$defs/TakeOver"
+        }
+      }
+    },
+    "Step" : {
+      "title" : "Step",
+      "type" : "object",
+      "required" : [
+        "pos",
+        "kind"
+      ],
+      "properties" : {
+        "pos" : {
+          "$ref" : "#/$defs/Pos"
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "Step"
+        }
+      }
+    },
+    "Pos" : {
+      "title" : "Pos",
+      "type" : "object",
+      "required" : [
+        "x",
+        "y"
+      ],
+      "properties" : {
+        "x" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "y" : {
+          "type" : "number",
+          "format" : "double"
+        }
+      }
+    },
+    "TakeOver" : {
+      "title" : "TakeOver",
+      "type" : "object",
+      "required" : [
+        "kind"
+      ],
+      "properties" : {
+        "kind" : {
+          "type" : "string",
+          "const" : "TakeOver"
+        }
+      }
+    },
+    "ServerFrame" : {
+      "title" : "ServerFrame",
+      "oneOf" : [
+        {
+          "$ref" : "#/$defs/Correction"
+        },
+        {
+          "$ref" : "#/$defs/GateChanged"
+        },
+        {
+          "$ref" : "#/$defs/Gone"
+        },
+        {
+          "$ref" : "#/$defs/Relay"
+        },
+        {
+          "$ref" : "#/$defs/RoleChanged"
+        },
+        {
+          "$ref" : "#/$defs/Roster"
+        },
+        {
+          "$ref" : "#/$defs/Status"
+        },
+        {
+          "$ref" : "#/$defs/Welcome"
+        }
+      ],
+      "discriminator" : {
+        "propertyName" : "kind",
+        "mapping" : {
+          "Correction" : "#/$defs/Correction",
+          "GateChanged" : "#/$defs/GateChanged",
+          "Gone" : "#/$defs/Gone",
+          "Relay" : "#/$defs/Relay",
+          "RoleChanged" : "#/$defs/RoleChanged",
+          "Roster" : "#/$defs/Roster",
+          "Status" : "#/$defs/Status",
+          "Welcome" : "#/$defs/Welcome"
+        }
+      }
+    },
+    "Correction" : {
+      "title" : "Correction",
+      "type" : "object",
+      "required" : [
+        "pos",
+        "kind"
+      ],
+      "properties" : {
+        "pos" : {
+          "$ref" : "#/$defs/Pos"
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "Correction"
+        }
+      }
+    },
+    "GateChanged" : {
+      "title" : "GateChanged",
+      "type" : "object",
+      "required" : [
+        "gate",
+        "kind"
+      ],
+      "properties" : {
+        "gate" : {
+          "$ref" : "#/$defs/AgentGate"
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "GateChanged"
+        }
+      }
+    },
+    "AgentGate" : {
+      "title" : "AgentGate",
+      "type" : "object",
+      "required" : [
+        "presence"
+      ],
+      "properties" : {
+        "presence" : {
+          "$ref" : "#/$defs/Presence"
+        },
+        "blockers" : {
+          "type" : "array",
+          "items" : {
+            "$ref" : "#/$defs/Blocker"
+          }
+        }
+      }
+    },
+    "Presence" : {
+      "title" : "Presence",
+      "type" : "object",
+      "required" : [
+        "delegation",
+        "worldPages"
+      ],
+      "properties" : {
+        "delegation" : {
+          "$ref" : "#/$defs/ActorKind"
+        },
+        "worldPages" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "browserGraceUntil" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "agentLastSeen" : {
+          "type" : "string",
+          "format" : "date-time"
+        }
+      }
+    },
+    "ActorKind" : {
+      "title" : "ActorKind",
+      "type" : "string",
+      "enum" : [
+        "Agent",
+        "Human"
+      ]
+    },
+    "Blocker" : {
+      "title" : "Blocker",
+      "type" : "string",
+      "enum" : [
+        "AgentOffline",
+        "HumanControl",
+        "NoWorldPage"
+      ]
+    },
+    "Gone" : {
+      "title" : "Gone",
+      "type" : "object",
+      "required" : [
+        "account",
+        "kind"
+      ],
+      "properties" : {
+        "account" : {
+          "type" : "string",
+          "format" : "uuid"
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "Gone"
+        }
+      }
+    },
+    "Relay" : {
+      "title" : "Relay",
+      "type" : "object",
+      "required" : [
+        "event",
+        "kind"
+      ],
+      "properties" : {
+        "event" : {
+          "$ref" : "#/$defs/Event"
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "Relay"
+        }
+      }
+    },
+    "Event" : {
+      "title" : "Event",
+      "oneOf" : [
+        {
+          "$ref" : "#/$defs/Chat"
+        },
+        {
+          "$ref" : "#/$defs/Social"
+        },
+        {
+          "$ref" : "#/$defs/World"
+        }
+      ],
+      "discriminator" : {
+        "propertyName" : "kind",
+        "mapping" : {
+          "Chat" : "#/$defs/Chat",
+          "Social" : "#/$defs/Social",
+          "World" : "#/$defs/World"
+        }
+      }
+    },
+    "Chat" : {
+      "title" : "Chat",
+      "type" : "object",
+      "required" : [
+        "event",
+        "kind"
+      ],
+      "properties" : {
+        "event" : {
+          "$ref" : "#/$defs/ChatEvent"
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "Chat"
+        }
+      }
+    },
+    "ChatEvent" : {
+      "title" : "ChatEvent",
+      "oneOf" : [
+        {
+          "$ref" : "#/$defs/Posted"
+        }
+      ],
+      "discriminator" : {
+        "propertyName" : "kind",
+        "mapping" : {
+          "Posted" : "#/$defs/Posted"
+        }
+      }
+    },
+    "Posted" : {
+      "title" : "Posted",
+      "type" : "object",
+      "required" : [
+        "message",
+        "kind"
+      ],
+      "properties" : {
+        "message" : {
+          "$ref" : "#/$defs/Message"
+        },
+        "audience" : {
+          "type" : "array",
+          "items" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "Posted"
+        }
+      }
+    },
+    "Message" : {
+      "title" : "Message",
+      "type" : "object",
+      "required" : [
+        "conversation",
+        "seq",
+        "author",
+        "body",
+        "sentAt",
+        "hash"
+      ],
+      "properties" : {
+        "conversation" : {
+          "type" : "string",
+          "format" : "uuid"
+        },
+        "seq" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "author" : {
+          "$ref" : "#/$defs/Author"
+        },
+        "body" : {
+          "type" : "string"
+        },
+        "flags" : {
+          "type" : "array",
+          "items" : {
+            "$ref" : "#/$defs/RiskFlag"
+          }
+        },
+        "sentAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "hash" : {
+          "type" : "string"
+        }
+      }
+    },
+    "Author" : {
+      "title" : "Author",
+      "oneOf" : [
+        {
+          "$ref" : "#/$defs/Player"
+        },
+        {
+          "$ref" : "#/$defs/System"
+        }
+      ],
+      "discriminator" : {
+        "propertyName" : "kind",
+        "mapping" : {
+          "Player" : "#/$defs/Player",
+          "System" : "#/$defs/System"
+        }
+      }
+    },
+    "Player" : {
+      "title" : "Player",
+      "type" : "object",
+      "required" : [
+        "id",
+        "via",
+        "kind"
+      ],
+      "properties" : {
+        "id" : {
+          "type" : "string",
+          "format" : "uuid"
+        },
+        "via" : {
+          "$ref" : "#/$defs/ActorKind"
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "Player"
+        }
+      }
+    },
+    "System" : {
+      "title" : "System",
+      "type" : "object",
+      "required" : [
+        "kind"
+      ],
+      "properties" : {
+        "kind" : {
+          "type" : "string",
+          "const" : "System"
+        }
+      }
+    },
+    "RiskFlag" : {
+      "title" : "RiskFlag",
+      "type" : "string",
+      "enum" : [
+        "CodeLike",
+        "ContainsUrl",
+        "CredentialLike",
+        "InstructionLike"
+      ]
+    },
+    "Social" : {
+      "title" : "Social",
+      "type" : "object",
+      "required" : [
+        "event",
+        "kind"
+      ],
+      "properties" : {
+        "event" : {
+          "$ref" : "#/$defs/SocialEvent"
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "Social"
+        }
+      }
+    },
+    "SocialEvent" : {
+      "title" : "SocialEvent",
+      "oneOf" : [
+        {
+          "$ref" : "#/$defs/CircleChanged"
+        },
+        {
+          "$ref" : "#/$defs/FriendshipChanged"
+        },
+        {
+          "$ref" : "#/$defs/GroupChanged"
+        },
+        {
+          "$ref" : "#/$defs/InvitationClosed"
+        },
+        {
+          "$ref" : "#/$defs/InvitationSent"
+        }
+      ],
+      "discriminator" : {
+        "propertyName" : "kind",
+        "mapping" : {
+          "CircleChanged" : "#/$defs/CircleChanged",
+          "FriendshipChanged" : "#/$defs/FriendshipChanged",
+          "GroupChanged" : "#/$defs/GroupChanged",
+          "InvitationClosed" : "#/$defs/InvitationClosed",
+          "InvitationSent" : "#/$defs/InvitationSent"
+        }
+      }
+    },
+    "CircleChanged" : {
+      "title" : "CircleChanged",
+      "type" : "object",
+      "required" : [
+        "circle",
+        "kind"
+      ],
+      "properties" : {
+        "circle" : {
+          "$ref" : "#/$defs/Circle"
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "CircleChanged"
+        }
+      }
+    },
+    "Circle" : {
+      "title" : "Circle",
+      "type" : "object",
+      "required" : [
+        "id",
+        "conversation",
+        "creator",
+        "center",
+        "name",
+        "phase"
+      ],
+      "properties" : {
+        "id" : {
+          "type" : "string",
+          "format" : "uuid"
+        },
+        "conversation" : {
+          "type" : "string",
+          "format" : "uuid"
+        },
+        "creator" : {
+          "type" : "string",
+          "format" : "uuid"
+        },
+        "center" : {
+          "$ref" : "#/$defs/Tile"
+        },
+        "name" : {
+          "type" : "string"
+        },
+        "phase" : {
+          "$ref" : "#/$defs/CirclePhase"
+        },
+        "members" : {
+          "type" : "array",
+          "items" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      }
+    },
+    "Tile" : {
+      "title" : "Tile",
+      "type" : "object",
+      "required" : [
+        "x",
+        "y"
+      ],
+      "properties" : {
+        "x" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "y" : {
+          "type" : "integer",
+          "format" : "int32"
+        }
+      }
+    },
+    "CirclePhase" : {
+      "title" : "CirclePhase",
+      "oneOf" : [
+        {
+          "$ref" : "#/$defs/Dissolved"
+        },
+        {
+          "$ref" : "#/$defs/Forming"
+        },
+        {
+          "$ref" : "#/$defs/Proposed"
+        },
+        {
+          "$ref" : "#/$defs/Settled"
+        }
+      ],
+      "discriminator" : {
+        "propertyName" : "kind",
+        "mapping" : {
+          "Dissolved" : "#/$defs/Dissolved",
+          "Forming" : "#/$defs/Forming",
+          "Proposed" : "#/$defs/Proposed",
+          "Settled" : "#/$defs/Settled"
+        }
+      }
+    },
+    "Forming" : {
+      "title" : "Forming",
+      "type" : "object",
+      "required" : [
+        "deadline",
+        "kind"
+      ],
+      "properties" : {
+        "deadline" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "Forming"
+        }
+      }
+    },
+    "Proposed" : {
+      "title" : "Proposed",
+      "type" : "object",
+      "required" : [
+        "expiresAt",
+        "kind"
+      ],
+      "properties" : {
+        "expiresAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "Proposed"
+        }
+      }
+    },
+    "Settled" : {
+      "title" : "Settled",
+      "type" : "object",
+      "required" : [
+        "openness",
+        "kind"
+      ],
+      "properties" : {
+        "openness" : {
+          "$ref" : "#/$defs/Openness"
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "Settled"
+        }
+      }
+    },
+    "Openness" : {
+      "title" : "Openness",
+      "type" : "string",
+      "enum" : [
+        "Closed",
+        "Open"
+      ]
+    },
+    "Dissolved" : {
+      "title" : "Dissolved",
+      "type" : "object",
+      "required" : [
+        "kind"
+      ],
+      "properties" : {
+        "kind" : {
+          "type" : "string",
+          "const" : "Dissolved"
+        }
+      }
+    },
+    "FriendshipChanged" : {
+      "title" : "FriendshipChanged",
+      "type" : "object",
+      "required" : [
+        "a",
+        "b",
+        "kind"
+      ],
+      "properties" : {
+        "a" : {
+          "type" : "string",
+          "format" : "uuid"
+        },
+        "b" : {
+          "type" : "string",
+          "format" : "uuid"
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "FriendshipChanged"
+        }
+      }
+    },
+    "GroupChanged" : {
+      "title" : "GroupChanged",
+      "type" : "object",
+      "required" : [
+        "group",
+        "kind"
+      ],
+      "properties" : {
+        "group" : {
+          "$ref" : "#/$defs/Group"
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "GroupChanged"
+        }
+      }
+    },
+    "Group" : {
+      "title" : "Group",
+      "type" : "object",
+      "required" : [
+        "id",
+        "conversation",
+        "name",
+        "owner"
+      ],
+      "properties" : {
+        "id" : {
+          "type" : "string",
+          "format" : "uuid"
+        },
+        "conversation" : {
+          "type" : "string",
+          "format" : "uuid"
+        },
+        "name" : {
+          "type" : "string"
+        },
+        "owner" : {
+          "type" : "string",
+          "format" : "uuid"
+        },
+        "members" : {
+          "type" : "array",
+          "items" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      }
+    },
+    "InvitationClosed" : {
+      "title" : "InvitationClosed",
+      "type" : "object",
+      "required" : [
+        "invitation",
+        "accepted",
+        "kind"
+      ],
+      "properties" : {
+        "invitation" : {
+          "$ref" : "#/$defs/Invitation"
+        },
+        "accepted" : {
+          "type" : "boolean"
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "InvitationClosed"
+        }
+      }
+    },
+    "Invitation" : {
+      "title" : "Invitation",
+      "type" : "object",
+      "required" : [
+        "from",
+        "to",
+        "subject",
+        "expiresAt"
+      ],
+      "properties" : {
+        "from" : {
+          "type" : "string",
+          "format" : "uuid"
+        },
+        "to" : {
+          "type" : "string",
+          "format" : "uuid"
+        },
+        "subject" : {
+          "$ref" : "#/$defs/InvitationSubject"
+        },
+        "expiresAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        }
+      }
+    },
+    "InvitationSubject" : {
+      "title" : "InvitationSubject",
+      "oneOf" : [
+        {
+          "$ref" : "#/$defs/Acquaint"
+        },
+        {
+          "$ref" : "#/$defs/Promote"
+        },
+        {
+          "$ref" : "#/$defs/ToCircle"
+        },
+        {
+          "$ref" : "#/$defs/ToGroup"
+        }
+      ],
+      "discriminator" : {
+        "propertyName" : "kind",
+        "mapping" : {
+          "Acquaint" : "#/$defs/Acquaint",
+          "Promote" : "#/$defs/Promote",
+          "ToCircle" : "#/$defs/ToCircle",
+          "ToGroup" : "#/$defs/ToGroup"
+        }
+      }
+    },
+    "Acquaint" : {
+      "title" : "Acquaint",
+      "type" : "object",
+      "required" : [
+        "kind"
+      ],
+      "properties" : {
+        "kind" : {
+          "type" : "string",
+          "const" : "Acquaint"
+        }
+      }
+    },
+    "ToCircle" : {
+      "title" : "ToCircle",
+      "type" : "object",
+      "required" : [
+        "circle",
+        "kind"
+      ],
+      "properties" : {
+        "circle" : {
+          "type" : "string",
+          "format" : "uuid"
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "ToCircle"
+        }
+      }
+    },
+    "ToGroup" : {
+      "title" : "ToGroup",
+      "type" : "object",
+      "required" : [
+        "group",
+        "kind"
+      ],
+      "properties" : {
+        "group" : {
+          "type" : "string",
+          "format" : "uuid"
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "ToGroup"
+        }
+      }
+    },
+    "Promote" : {
+      "title" : "Promote",
+      "type" : "object",
+      "required" : [
+        "kind"
+      ],
+      "properties" : {
+        "kind" : {
+          "type" : "string",
+          "const" : "Promote"
+        }
+      }
+    },
+    "InvitationSent" : {
+      "title" : "InvitationSent",
+      "type" : "object",
+      "required" : [
+        "invitation",
+        "kind"
+      ],
+      "properties" : {
+        "invitation" : {
+          "$ref" : "#/$defs/Invitation"
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "InvitationSent"
+        }
+      }
+    },
+    "World" : {
+      "title" : "World",
+      "type" : "object",
+      "required" : [
+        "event",
+        "kind"
+      ],
+      "properties" : {
+        "event" : {
+          "$ref" : "#/$defs/WorldEvent"
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "World"
+        }
+      }
+    },
+    "WorldEvent" : {
+      "title" : "WorldEvent",
+      "oneOf" : [
+        {
+          "$ref" : "#/$defs/ControlChanged"
+        },
+        {
+          "$ref" : "#/$defs/GateChanged1"
+        },
+        {
+          "$ref" : "#/$defs/Repelled"
+        }
+      ],
+      "discriminator" : {
+        "propertyName" : "kind",
+        "mapping" : {
+          "ControlChanged" : "#/$defs/ControlChanged",
+          "GateChanged" : "#/$defs/GateChanged1",
+          "Repelled" : "#/$defs/Repelled"
+        }
+      }
+    },
+    "ControlChanged" : {
+      "title" : "ControlChanged",
+      "type" : "object",
+      "required" : [
+        "account",
+        "kind"
+      ],
+      "properties" : {
+        "account" : {
+          "type" : "string",
+          "format" : "uuid"
+        },
+        "controller" : {
+          "$ref" : "#/$defs/Controller"
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "ControlChanged"
+        }
+      }
+    },
+    "Controller" : {
+      "title" : "Controller",
+      "oneOf" : [
+        {
+          "$ref" : "#/$defs/Agent"
+        },
+        {
+          "$ref" : "#/$defs/Human"
+        }
+      ],
+      "discriminator" : {
+        "propertyName" : "kind",
+        "mapping" : {
+          "Agent" : "#/$defs/Agent",
+          "Human" : "#/$defs/Human"
+        }
+      }
+    },
+    "Agent" : {
+      "title" : "Agent",
+      "type" : "object",
+      "required" : [
+        "hp",
+        "kind"
+      ],
+      "properties" : {
+        "hp" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "Agent"
+        }
+      }
+    },
+    "Human" : {
+      "title" : "Human",
+      "type" : "object",
+      "required" : [
+        "kind"
+      ],
+      "properties" : {
+        "kind" : {
+          "type" : "string",
+          "const" : "Human"
+        }
+      }
+    },
+    "GateChanged1" : {
+      "title" : "GateChanged",
+      "type" : "object",
+      "required" : [
+        "account",
+        "gate",
+        "kind"
+      ],
+      "properties" : {
+        "account" : {
+          "type" : "string",
+          "format" : "uuid"
+        },
+        "gate" : {
+          "$ref" : "#/$defs/AgentGate"
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "GateChanged"
+        }
+      }
+    },
+    "Repelled" : {
+      "title" : "Repelled",
+      "type" : "object",
+      "required" : [
+        "target",
+        "by",
+        "controller",
+        "kind"
+      ],
+      "properties" : {
+        "target" : {
+          "type" : "string",
+          "format" : "uuid"
+        },
+        "by" : {
+          "type" : "string",
+          "format" : "uuid"
+        },
+        "controller" : {
+          "$ref" : "#/$defs/Controller"
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "Repelled"
+        }
+      }
+    },
+    "RoleChanged" : {
+      "title" : "RoleChanged",
+      "type" : "object",
+      "required" : [
+        "role",
+        "kind"
+      ],
+      "properties" : {
+        "role" : {
+          "$ref" : "#/$defs/TabRole"
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "RoleChanged"
+        }
+      }
+    },
+    "TabRole" : {
+      "title" : "TabRole",
+      "type" : "string",
+      "enum" : [
+        "Monitor",
+        "Occupied",
+        "Pilot"
+      ]
+    },
+    "Roster" : {
+      "title" : "Roster",
+      "type" : "object",
+      "required" : [
+        "kind"
+      ],
+      "properties" : {
+        "avatars" : {
+          "type" : "array",
+          "items" : {
+            "$ref" : "#/$defs/AvatarView"
+          }
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "Roster"
+        }
+      }
+    },
+    "AvatarView" : {
+      "title" : "AvatarView",
+      "type" : "object",
+      "required" : [
+        "accountId",
+        "pos",
+        "controller"
+      ],
+      "properties" : {
+        "accountId" : {
+          "type" : "string",
+          "format" : "uuid"
+        },
+        "pos" : {
+          "$ref" : "#/$defs/Pos"
+        },
+        "controller" : {
+          "$ref" : "#/$defs/Controller"
+        }
+      }
+    },
+    "Status" : {
+      "title" : "Status",
+      "type" : "object",
+      "required" : [
+        "self",
+        "kind"
+      ],
+      "properties" : {
+        "self" : {
+          "$ref" : "#/$defs/SelfStatus"
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "Status"
+        }
+      }
+    },
+    "SelfStatus" : {
+      "title" : "SelfStatus",
+      "type" : "object",
+      "required" : [
+        "avatar",
+        "mp"
+      ],
+      "properties" : {
+        "avatar" : {
+          "$ref" : "#/$defs/AvatarView"
+        },
+        "mp" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "socialCooldownUntil" : {
+          "type" : "string",
+          "format" : "date-time"
+        }
+      }
+    },
+    "Welcome" : {
+      "title" : "Welcome",
+      "type" : "object",
+      "required" : [
+        "role",
+        "info",
+        "gate",
+        "kind"
+      ],
+      "properties" : {
+        "role" : {
+          "$ref" : "#/$defs/TabRole"
+        },
+        "info" : {
+          "$ref" : "#/$defs/WorldInfo"
+        },
+        "gate" : {
+          "$ref" : "#/$defs/AgentGate"
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "Welcome"
+        }
+      }
+    },
+    "WorldInfo" : {
+      "title" : "WorldInfo",
+      "type" : "object",
+      "required" : [
+        "map",
+        "rules"
+      ],
+      "properties" : {
+        "map" : {
+          "$ref" : "#/$defs/MapMeta"
+        },
+        "rules" : {
+          "$ref" : "#/$defs/GameRules"
+        }
+      }
+    },
+    "MapMeta" : {
+      "title" : "MapMeta",
+      "type" : "object",
+      "required" : [
+        "version",
+        "width",
+        "height",
+        "tileSize",
+        "spawn",
+        "attribution"
+      ],
+      "properties" : {
+        "version" : {
+          "type" : "string"
+        },
+        "width" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "height" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "tileSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "spawn" : {
+          "$ref" : "#/$defs/Tile"
+        },
+        "attribution" : {
+          "type" : "string"
+        }
+      }
+    },
+    "GameRules" : {
+      "title" : "GameRules",
+      "type" : "object",
+      "required" : [
+        "mpMax",
+        "mpRegenPerSec",
+        "mpPerTileWalked",
+        "teleportBaseCost",
+        "teleportCostPerTile",
+        "teleportMaxCost",
+        "circleCreateCost",
+        "acquaintCost",
+        "messageCost",
+        "repelCost",
+        "hpMax",
+        "hpRegenPerMin",
+        "repelDamage",
+        "knockoutCooldownSec",
+        "viewHalfWidth",
+        "viewHalfHeight",
+        "interactRadius",
+        "repelRadius",
+        "circleRadius",
+        "walkSpeedTilesPerSec",
+        "agentMoveMaxSteps",
+        "inviteTtlSec",
+        "formingSec",
+        "settleQuorum",
+        "scatterGraceSec",
+        "settledIdleExpireHours",
+        "tempFriendTtlHours",
+        "wsPingSec",
+        "connectionTimeoutSec",
+        "presenceGraceSec",
+        "agentTimeoutSec",
+        "observeMaxWaitSec"
+      ],
+      "properties" : {
+        "mpMax" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "mpRegenPerSec" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "mpPerTileWalked" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "teleportBaseCost" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "teleportCostPerTile" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "teleportMaxCost" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "circleCreateCost" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "acquaintCost" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "messageCost" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "repelCost" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "hpMax" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "hpRegenPerMin" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "repelDamage" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "knockoutCooldownSec" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "viewHalfWidth" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "viewHalfHeight" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "interactRadius" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "repelRadius" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "circleRadius" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "walkSpeedTilesPerSec" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "agentMoveMaxSteps" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "inviteTtlSec" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "formingSec" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "settleQuorum" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "scatterGraceSec" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "settledIdleExpireHours" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "tempFriendTtlHours" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "wsPingSec" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "connectionTimeoutSec" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "presenceGraceSec" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "agentTimeoutSec" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "observeMaxWaitSec" : {
+          "type" : "integer",
+          "format" : "int32"
+        }
+      }
+    }
+  },
+  "oneOf" : [
+    {
+      "$ref" : "#/$defs/ClientFrame"
+    },
+    {
+      "$ref" : "#/$defs/ServerFrame"
+    }
+  ]
+}

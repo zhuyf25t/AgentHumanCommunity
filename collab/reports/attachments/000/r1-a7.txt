@@ -1,0 +1,40 @@
+
+> ahc-frontend@0.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 frontend
+
+ ✓ src/pages/world/WorldPage/functions/bigMapState.test.ts (2 tests) 5ms
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts (10 tests) 9ms
+ ✓ src/infrastructure/contract.test.ts (3 tests) 14ms
+ ❯ e2e/m0-world.spec.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  e2e/m0-world.spec.ts [ e2e/m0-world.spec.ts ]
+Error: Playwright Test did not expect test() to be called here.
+Most common reasons include:
+- You are calling test() in a configuration file.
+- You are calling test() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test() from an async test.describe() block. Only sync ones are supported.
+ ❯ _TestTypeImpl._currentSuite node_modules/playwright/lib/common/index.js:2313:13
+ ❯ _TestTypeImpl._createTest node_modules/playwright/lib/common/index.js:2327:24
+ ❯ Module.<anonymous> node_modules/playwright/lib/common/index.js:1229:12
+ ❯ e2e/m0-world.spec.ts:7:1
+      5|   fileURLToPath(new URL(`../../collab/reports/attachments/000/r1-${nam…
+      6| 
+      7| test("world status, minimap and big map use the live contract", async …
+       | ^
+      8|   console.log(`Chromium ${browser.version()}`);
+      9|   const byId = (id: string) => page.getByTestId(id);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  15 passed (15)
+   Start at  13:20:21
+   Duration  1.65s (transform 219ms, setup 0ms, collect 339ms, tests 29ms, environment 1ms, prepare 1.13s)
+

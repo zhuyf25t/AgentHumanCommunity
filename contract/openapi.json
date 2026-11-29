@@ -1,0 +1,636 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "title" : "AgentHumanCommunity API",
+    "version" : "v1"
+  },
+  "paths" : {
+    "/api/v1/identity/me" : {
+      "get" : {
+        "tags" : [
+          "identity",
+          "agent-tool"
+        ],
+        "summary" : "我是谁",
+        "description" : "返回当前请求的主体。via 表示本次请求使用的凭证：Human = 浏览器会话，Agent = Agent 凭证。未登录时返回 Unauthenticated。",
+        "operationId" : "getApiV1IdentityMe",
+        "parameters" : [
+          {
+            "name" : "ahc_session",
+            "in" : "cookie",
+            "required" : false,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Actor"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid value for: cookie ahc_session",
+            "content" : {
+              "text/plain" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          }
+        },
+        "security" : [
+          {
+            
+          },
+          {
+            "httpAuth" : [
+            ]
+          }
+        ]
+      }
+    },
+    "/api/v1/world/info" : {
+      "get" : {
+        "tags" : [
+          "world",
+          "agent-tool"
+        ],
+        "summary" : "世界信息",
+        "description" : "返回地图元数据与全部游戏数值（MP 花费、视野大小、距离、计时）。所有数值以此为准，不要自行假设。",
+        "operationId" : "getApiV1WorldInfo",
+        "responses" : {
+          "200" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WorldInfo"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "Account" : {
+        "title" : "Account",
+        "type" : "object",
+        "required" : [
+          "id",
+          "email",
+          "handle"
+        ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "handle" : {
+            "type" : "string"
+          }
+        }
+      },
+      "Actor" : {
+        "title" : "Actor",
+        "type" : "object",
+        "required" : [
+          "account",
+          "via"
+        ],
+        "properties" : {
+          "account" : {
+            "$ref" : "#/components/schemas/Account"
+          },
+          "via" : {
+            "$ref" : "#/components/schemas/ActorKind"
+          }
+        }
+      },
+      "ActorKind" : {
+        "title" : "ActorKind",
+        "type" : "string",
+        "enum" : [
+          "Agent",
+          "Human"
+        ]
+      },
+      "Blocker" : {
+        "title" : "Blocker",
+        "type" : "string",
+        "enum" : [
+          "AgentOffline",
+          "HumanControl",
+          "NoWorldPage"
+        ]
+      },
+      "CommandError" : {
+        "title" : "CommandError",
+        "oneOf" : [
+          {
+            "$ref" : "#/components/schemas/Conflict"
+          },
+          {
+            "$ref" : "#/components/schemas/Cooldown"
+          },
+          {
+            "$ref" : "#/components/schemas/Forbidden"
+          },
+          {
+            "$ref" : "#/components/schemas/Invalid"
+          },
+          {
+            "$ref" : "#/components/schemas/NotEnoughMp"
+          },
+          {
+            "$ref" : "#/components/schemas/NotFound"
+          },
+          {
+            "$ref" : "#/components/schemas/OutOfRange"
+          },
+          {
+            "$ref" : "#/components/schemas/Paused"
+          },
+          {
+            "$ref" : "#/components/schemas/RateLimited"
+          },
+          {
+            "$ref" : "#/components/schemas/Unauthenticated"
+          }
+        ],
+        "discriminator" : {
+          "propertyName" : "kind",
+          "mapping" : {
+            "Conflict" : "#/components/schemas/Conflict",
+            "Cooldown" : "#/components/schemas/Cooldown",
+            "Forbidden" : "#/components/schemas/Forbidden",
+            "Invalid" : "#/components/schemas/Invalid",
+            "NotEnoughMp" : "#/components/schemas/NotEnoughMp",
+            "NotFound" : "#/components/schemas/NotFound",
+            "OutOfRange" : "#/components/schemas/OutOfRange",
+            "Paused" : "#/components/schemas/Paused",
+            "RateLimited" : "#/components/schemas/RateLimited",
+            "Unauthenticated" : "#/components/schemas/Unauthenticated"
+          }
+        }
+      },
+      "Conflict" : {
+        "title" : "Conflict",
+        "type" : "object",
+        "required" : [
+          "reason",
+          "kind"
+        ],
+        "properties" : {
+          "reason" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string",
+            "const" : "Conflict"
+          }
+        }
+      },
+      "Cooldown" : {
+        "title" : "Cooldown",
+        "type" : "object",
+        "required" : [
+          "until",
+          "kind"
+        ],
+        "properties" : {
+          "until" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "kind" : {
+            "type" : "string",
+            "const" : "Cooldown"
+          }
+        }
+      },
+      "Forbidden" : {
+        "title" : "Forbidden",
+        "type" : "object",
+        "required" : [
+          "reason",
+          "kind"
+        ],
+        "properties" : {
+          "reason" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string",
+            "const" : "Forbidden"
+          }
+        }
+      },
+      "GameRules" : {
+        "title" : "GameRules",
+        "type" : "object",
+        "required" : [
+          "mpMax",
+          "mpRegenPerSec",
+          "mpPerTileWalked",
+          "teleportBaseCost",
+          "teleportCostPerTile",
+          "teleportMaxCost",
+          "circleCreateCost",
+          "acquaintCost",
+          "messageCost",
+          "repelCost",
+          "hpMax",
+          "hpRegenPerMin",
+          "repelDamage",
+          "knockoutCooldownSec",
+          "viewHalfWidth",
+          "viewHalfHeight",
+          "interactRadius",
+          "repelRadius",
+          "circleRadius",
+          "walkSpeedTilesPerSec",
+          "agentMoveMaxSteps",
+          "inviteTtlSec",
+          "formingSec",
+          "settleQuorum",
+          "scatterGraceSec",
+          "settledIdleExpireHours",
+          "tempFriendTtlHours",
+          "wsPingSec",
+          "connectionTimeoutSec",
+          "presenceGraceSec",
+          "agentTimeoutSec",
+          "observeMaxWaitSec"
+        ],
+        "properties" : {
+          "mpMax" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "mpRegenPerSec" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "mpPerTileWalked" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "teleportBaseCost" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "teleportCostPerTile" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "teleportMaxCost" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "circleCreateCost" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "acquaintCost" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "messageCost" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "repelCost" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "hpMax" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "hpRegenPerMin" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "repelDamage" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "knockoutCooldownSec" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "viewHalfWidth" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "viewHalfHeight" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "interactRadius" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "repelRadius" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "circleRadius" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "walkSpeedTilesPerSec" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "agentMoveMaxSteps" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "inviteTtlSec" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "formingSec" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "settleQuorum" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "scatterGraceSec" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "settledIdleExpireHours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "tempFriendTtlHours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "wsPingSec" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "connectionTimeoutSec" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "presenceGraceSec" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "agentTimeoutSec" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "observeMaxWaitSec" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "Invalid" : {
+        "title" : "Invalid",
+        "type" : "object",
+        "required" : [
+          "field",
+          "reason",
+          "kind"
+        ],
+        "properties" : {
+          "field" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string",
+            "const" : "Invalid"
+          }
+        }
+      },
+      "MapMeta" : {
+        "title" : "MapMeta",
+        "type" : "object",
+        "required" : [
+          "version",
+          "width",
+          "height",
+          "tileSize",
+          "spawn",
+          "attribution"
+        ],
+        "properties" : {
+          "version" : {
+            "type" : "string"
+          },
+          "width" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "height" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "tileSize" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "spawn" : {
+            "$ref" : "#/components/schemas/Tile"
+          },
+          "attribution" : {
+            "type" : "string"
+          }
+        }
+      },
+      "NotEnoughMp" : {
+        "title" : "NotEnoughMp",
+        "type" : "object",
+        "required" : [
+          "required",
+          "current",
+          "kind"
+        ],
+        "properties" : {
+          "required" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "current" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "kind" : {
+            "type" : "string",
+            "const" : "NotEnoughMp"
+          }
+        }
+      },
+      "NotFound" : {
+        "title" : "NotFound",
+        "type" : "object",
+        "required" : [
+          "what",
+          "kind"
+        ],
+        "properties" : {
+          "what" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string",
+            "const" : "NotFound"
+          }
+        }
+      },
+      "OutOfRange" : {
+        "title" : "OutOfRange",
+        "type" : "object",
+        "required" : [
+          "maxDistance",
+          "kind"
+        ],
+        "properties" : {
+          "maxDistance" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "kind" : {
+            "type" : "string",
+            "const" : "OutOfRange"
+          }
+        }
+      },
+      "Paused" : {
+        "title" : "Paused",
+        "type" : "object",
+        "required" : [
+          "kind"
+        ],
+        "properties" : {
+          "blockers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Blocker"
+            }
+          },
+          "kind" : {
+            "type" : "string",
+            "const" : "Paused"
+          }
+        }
+      },
+      "RateLimited" : {
+        "title" : "RateLimited",
+        "type" : "object",
+        "required" : [
+          "retryAfterMs",
+          "kind"
+        ],
+        "properties" : {
+          "retryAfterMs" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "kind" : {
+            "type" : "string",
+            "const" : "RateLimited"
+          }
+        }
+      },
+      "Tile" : {
+        "title" : "Tile",
+        "type" : "object",
+        "required" : [
+          "x",
+          "y"
+        ],
+        "properties" : {
+          "x" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "y" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "Unauthenticated" : {
+        "title" : "Unauthenticated",
+        "type" : "object",
+        "required" : [
+          "kind"
+        ],
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "const" : "Unauthenticated"
+          }
+        }
+      },
+      "WorldInfo" : {
+        "title" : "WorldInfo",
+        "type" : "object",
+        "required" : [
+          "map",
+          "rules"
+        ],
+        "properties" : {
+          "map" : {
+            "$ref" : "#/components/schemas/MapMeta"
+          },
+          "rules" : {
+            "$ref" : "#/components/schemas/GameRules"
+          }
+        }
+      }
+    },
+    "securitySchemes" : {
+      "httpAuth" : {
+        "type" : "http",
+        "scheme" : "bearer"
+      }
+    }
+  }
+}

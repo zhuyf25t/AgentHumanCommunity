@@ -1,0 +1,13 @@
+
+> ahc-frontend@0.0.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 70 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.43 kB │ gzip:   0.32 kB
+dist/assets/index-CmZkQ4PF.css   10.33 kB │ gzip:   3.08 kB
+dist/assets/index-DUAk_yg9.js   386.04 kB │ gzip: 118.36 kB
+✓ built in 1.78s

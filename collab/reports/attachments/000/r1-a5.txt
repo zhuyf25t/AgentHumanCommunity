@@ -1,0 +1,6 @@
+
+> ahc-frontend@0.0.0 gen:api
+> orval --config orval.config.ts
+
+🍻 orval v7.21.0 - A swagger client generator for typescript
+🎉 contract - Your OpenAPI spec has been converted into ready to use orval!

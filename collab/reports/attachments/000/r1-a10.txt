@@ -1,0 +1,19 @@
+
+Running 1 test using 1 worker
+
+(node:14356) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  pw:browser <launching> .scratch\codex\browsers\chromium_headless_shell-1255\chrome-headless-shell-win64\chrome-headless-shell.exe --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=<user-home>\AppData\Local\Temp\playwright_chromiumdev_profile-6N0J6C --remote-debugging-pipe --no-startup-window +0ms
+  pw:browser <launched> pid=9712 +55ms
+Chromium 159.0.8154.6
+  pw:browser [pid=9712][err] [1129/132038.659:INFO:CONSOLE:789] "[vite] connecting...", source: http://localhost:5173/@vite/client (789) +1s
+  pw:browser [pid=9712][err] [1129/132038.847:INFO:CONSOLE:912] "[vite] connected.", source: http://localhost:5173/@vite/client (912) +186ms
+  pw:browser [pid=9712][err] [1129/132039.107:INFO:CONSOLE:22165] "Download the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=9dac437c (22165)
+  ok 1 e2e\m0-world.spec.ts:7:1 › world status, minimap and big map use the live contract (2.6s)
+  pw:browser [pid=9712] <gracefully close start> +926ms
+  pw:browser [pid=9712] <process did exit: exitCode=0, signal=null> +32ms
+  pw:browser [pid=9712] starting temporary directories cleanup +0ms
+  pw:browser [pid=9712] finished temporary directories cleanup +16ms
+  pw:browser [pid=9712] <gracefully close end> +0ms
+
+  1 passed (3.7s)

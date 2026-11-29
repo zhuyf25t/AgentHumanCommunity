@@ -1,0 +1,111 @@
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (file:/C:/Program%20Files%20(x86)/sbt/bin/sbt-launch.jar)
+WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/backend/)
+ahc.services.world.objects.PresenceSpec:
+  + present 0.016s
+  + grace active 0.001s
+  + grace expired 0.0s
+  + no page 0.001s
+  + never online 0.0s
+  + timeout boundary 0.0s
+  + before timeout 0.001s
+  + human control 0.0s
+  + all blockers 0.0s
+Scala MessageChain.link = cccacf757f5cf7334627dc08ef049d5f7f99a06dbc784ab1881f960d79f9cf0c
+ahc.services.chat.objects.MessageChainSpec:
+  + canonical UTF-8 and link match the independent Node vector 0.122s
+  + complete chain 0.006s
+  + tampered body 0.003s
+  + resume from trusted second hash 0.002s
+  + sequence gap 0.002s
+ahc.shared.JsonConventionsSpec:
+  + Unauthenticated 0.006s
+  + NotEnoughMp 0.005s
+  + Paused 0.003s
+  + Human 0.001s
+  + Agent 0.004s
+  + ActorKind.Agent 0.001s
+  + whole seconds 0.0s
+  + submilliseconds 0.001s
+  + Handle validates during decode 0.009s
+  + MessageBody strips control and zero-width characters 0.001s
+  + HTTP printer omits empty optional fields 0.013s
+[info] Passed: Total 25, Failed 0, Errors 0, Passed 25
+[success] Total time: 3 s, completed 2026年11月29日 13:25:03
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (file:/C:/Program%20Files%20(x86)/sbt/bin/sbt-launch.jar)
+WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/backend/)
+[info] running (fork) ahc.ContractExport ../contract
+[error] WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+[error] WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (file:/backend/target/bg-jobs/sbt_26d9e05a/target/24c6f730/2ec3246d/scala3-library_3-3.3.4.jar)
+[error] WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+[error] WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[error] [WARNING] IOApp `main` is running on a thread other than the main thread.
+[error] This may prevent correct resource cleanup after `main` completes.
+[error] This condition could be caused by executing `run` in an interactive sbt session with `fork := false`.
+[error] Set `Compile / run / fork := true` in this project to resolve this.
+[error] To silence this warning set the system property:
+[error] `-Dcats.effect.warnOnNonMainThreadDetected=false`.
+[success] Total time: 4 s, completed 2026年11月29日 13:25:13
+
+> ahc-frontend@0.0.0 gen:api
+> orval --config orval.config.ts
+
+🍻 orval v7.21.0 - A swagger client generator for typescript
+🎉 contract - Your OpenAPI spec has been converted into ready to use orval!
+
+> ahc-frontend@0.0.0 typecheck
+> tsc --noEmit
+
+
+> ahc-frontend@0.0.0 test
+> vitest run src
+
+
+ RUN  v2.1.9 frontend
+
+ ✓ src/pages/world/WorldPage/functions/bigMapState.test.ts (2 tests) 4ms
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts (10 tests) 6ms
+ ✓ src/infrastructure/contract.test.ts (3 tests) 12ms
+
+ Test Files  3 passed (3)
+      Tests  15 passed (15)
+   Start at  13:25:21
+   Duration  870ms (transform 125ms, setup 0ms, collect 247ms, tests 22ms, environment 1ms, prepare 689ms)
+
+
+> ahc-frontend@0.0.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 70 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.43 kB │ gzip:   0.32 kB
+dist/assets/index-CmZkQ4PF.css   10.33 kB │ gzip:   3.08 kB
+dist/assets/index-DUAk_yg9.js   386.04 kB │ gzip: 118.36 kB
+✓ built in 1.73s
+
+Step                                                Seconds ExitCode
+----                                                ------- --------
+backend> sbt test                                      8.08        0
+backend> sbt runMain ahc.ContractExport ../contract      10        0
+frontend> npm.cmd run gen:api                          3.09        0
+frontend> npm.cmd run typecheck                        3.57        0
+frontend> npm.cmd test                                 2.43        0
+frontend> npm.cmd run build                            3.12        0
+
+

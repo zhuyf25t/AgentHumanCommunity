@@ -1,0 +1,39 @@
+[info] Defining scalacOptions
+[info] compiling 34 Scala sources to backend\target\scala-3.3.4\classes ...
+[info] done compiling
+[success] Total time: 154 s (02:34), completed 2026年11月29日 13:15:26
+[info] compiling 3 Scala sources to backend\target\scala-3.3.4\test-classes ...
+[info] done compiling
+ahc.services.world.objects.PresenceSpec:
+  + present 0.017s
+  + grace active 0.001s
+  + grace expired 0.001s
+  + no page 0.0s
+  + never online 0.001s
+  + timeout boundary 0.0s
+  + before timeout 0.0s
+  + human control 0.001s
+  + all blockers 0.0s
+Scala MessageChain.link = cccacf757f5cf7334627dc08ef049d5f7f99a06dbc784ab1881f960d79f9cf0c
+ahc.services.chat.objects.MessageChainSpec:
+  + canonical UTF-8 and link match the independent Node vector 0.043s
+  + complete chain 0.005s
+  + tampered body 0.002s
+  + resume from trusted second hash 0.002s
+  + sequence gap 0.002s
+ahc.shared.JsonConventionsSpec:
+  + Unauthenticated 0.005s
+  + NotEnoughMp 0.004s
+  + Paused 0.003s
+  + Human 0.001s
+  + Agent 0.004s
+  + ActorKind.Agent 0.001s
+  + whole seconds 0.0s
+  + submilliseconds 0.0s
+  + Handle validates during decode 0.006s
+  + MessageBody strips control and zero-width characters 0.001s
+  + HTTP printer omits empty optional fields 0.01s
+[info] Passed: Total 25, Failed 0, Errors 0, Passed 25
+[success] Total time: 10 s, completed 2026年11月29日 13:15:36
+[info] running (fork) ahc.ContractExport ../contract
+[success] Total time: 23 s, completed 2026年11月29日 13:16:00

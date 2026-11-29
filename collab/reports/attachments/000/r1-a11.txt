@@ -1,0 +1,9 @@
+[error] -- Error: backend\src\main\scala\ahc\services\world\objects\GameRules.scala:49:16 
+[error]     |                Maximal number of successive inlines (32) exceeded,
+[error] -- Error: backend\src\main\scala\ahc\services\world\objects\GameRules.scala:49:26 
+[error]     |                   Maximal number of successive inlines (32) exceeded,
+[error] two errors found
+[error] (Compile / compileIncremental) Compilation failed
+Step              Seconds ExitCode
+----              ------- --------
+backend> sbt test   27.81        1

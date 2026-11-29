@@ -1,0 +1,16 @@
+
+> ahc-frontend@0.0.0 test
+> vitest run src
+
+
+ RUN  v2.1.9 frontend
+
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts (10 tests) 10ms
+ ✓ src/infrastructure/contract.test.ts (3 tests) 13ms
+ ✓ src/pages/world/WorldPage/functions/bigMapState.test.ts (2 tests) 6ms
+
+ Test Files  3 passed (3)
+      Tests  15 passed (15)
+   Start at  13:21:58
+   Duration  1.34s (transform 209ms, setup 0ms, collect 330ms, tests 29ms, environment 4ms, prepare 1.15s)
+

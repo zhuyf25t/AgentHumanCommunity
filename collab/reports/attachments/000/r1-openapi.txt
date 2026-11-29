@@ -1,0 +1,4 @@
+OpenAPI 3.1.0
+/api/v1/identity/me identity, agent-tool
+/api/v1/world/info world, agent-tool
+components: Account, Actor, ActorKind, Blocker, CommandError, Conflict, Cooldown, Forbidden, GameRules, Invalid, MapMeta, NotEnoughMp, NotFound, OutOfRange, Paused, RateLimited, Tile, Unauthenticated, WorldInfo

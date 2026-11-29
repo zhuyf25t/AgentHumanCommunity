@@ -1,0 +1,49 @@
+# 本地运行手册
+
+> 由 Codex 维护（Claude 只读）。记录在 Codex 机器（`I:\AgentHumanCommunity`）上把项目跑起来所需的一切：工具链版本、命令、端口、常见问题。
+> 工单 000 会要求 Codex 首次填写本文件。
+
+## 工具链
+
+- Windows 10.0.19044，Temurin JDK 25.0.2+10，sbt 启动器 1.12.3。后端项目指定 sbt 1.10.7 和 Scala 3.3.4。
+- Node.js 24.11.1，npm 11.6.2。前端依赖保存在 `frontend/node_modules`，项目的本机下载缓存放在 `.scratch/codex/`。
+- 工单 000 实测使用 Playwright 1.65.1、Chromium Headless Shell 159.0.8154.6（revision 1255），浏览器目录为 `.scratch/codex/browsers`。orval 7.21.0、TypeScript 5.7.3、Vitest 2.1.9 和 Vite 6.4.6 的版本已记录在前端 lockfile 中。
+
+## 命令
+
+| 目录 | 命令 | 用途 |
+|---|---|---|
+| `backend` | `sbt compile`、`sbt test` | 编译、运行 munit 测试 |
+| `backend` | `sbt "runMain ahc.ContractExport ../contract"` | 从真实端点导出 OpenAPI |
+| `frontend` | `npm install`、`npm run gen:api` | 安装项目依赖、从契约生成前端代码 |
+| `frontend` | `npm run typecheck`、`npm test`、`npm run build` | 类型检查、单元测试、生产构建 |
+| 根目录 | `powershell -File scripts/verify.ps1` | 依次执行后端测试、导出、前端生成和检查 |
+| `backend` 和 `frontend` | `sbt run` 和 `npm run dev` | 在两个终端分别启动后端与前端代理 |
+| `frontend` | `npx playwright test e2e/m0-world.spec.ts` | 两个服务启动后执行 Chromium 端到端检查 |
+
+## 端口
+
+| 服务 | 端口 |
+|---|---|
+| 后端 | 8080 |
+| 前端开发服务器 | 5173 |
+
+## 常见问题
+
+- 首轮依赖下载通过 Windows 当前配置的代理访问 Maven Central 与 npm 官方源。在本机 PowerShell 中可加载 `. ./.scratch/codex/build-env.ps1`，复用该次运行的 sbt 依赖缓存和 Playwright 浏览器路径。
+- 后端有两个主类。在 `sbt run` 的入口选择中使用 `ahc.Main`，也可以显式执行 `sbt "runMain ahc.Main"`。运行一键检查前先退出同目录的服务端 sbt 会话，以释放启动锁。
+
+## 数据库
+
+从仓库根目录执行 `docker compose -f deploy/docker-compose.dev.yml up -d`，再以 `docker compose -f deploy/docker-compose.dev.yml ps` 检查 healthy。PostgreSQL 16 监听本机 5432，数据卷为 `ahc-pg-dev`。本地连接默认值在 `deploy/.env.example`。后端从进程环境读取 `AHC_DB_URL`、`AHC_DB_USER` 和 `AHC_DB_PASSWORD`。
+
+本机验收经用户授权使用现有 PostgreSQL 16.13 程序创建了独立测试实例，数据目录为 `.scratch/codex/pg001/data`。该实例使用回环端口 55431，库名和用户均为 `ahc`。将 PostgreSQL 16 的 bin 加到当前终端 PATH 后，可以从根目录运行：
+
+```powershell
+pg_ctl -D .scratch/codex/pg001/data -l .scratch/codex/pg001/server.log -o "-p 55431 -h 127.0.0.1" -w start
+$env:AHC_DB_URL = 'jdbc:postgresql://127.0.0.1:55431/ahc'
+powershell -File scripts/verify.ps1
+pg_ctl -D .scratch/codex/pg001/data -m fast -w stop
+```
+
+启动 `ahc.Main` 会对该库执行 Flyway 迁移，然后创建最多 10 个连接的 Hikari 池并启动 HTTP。迁移测试会删除并重建专用的 `ahc_test` schema，应在开发库上运行。
