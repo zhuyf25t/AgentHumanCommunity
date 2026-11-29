@@ -1,0 +1,15 @@
+T=48ef22459fe150baf859043acb84359201db726f | DB=ahc_007_888a1cac853e
+首次启动前 | psql -X -Atc select count(*) from information_schema.tables where table_schema='public'
+=> 0
+注册后密码格式 | psql -X -Atc select split_part(password_hash,'$',1)||'$'||split_part(password_hash,'$',2)||'$' from accounts where email='accept007@example.invalid'
+=> pbkdf2-sha256$600000$
+注册后会话 | psql -X -Atc select count(*) from human_sessions s join accounts a on a.id=s.account_id where a.email='accept007@example.invalid'
+=> 1
+缺少 CSRF 被拒后 | psql -X -Atc select count(*) from human_sessions s join accounts a on a.id=s.account_id where a.email='accept007@example.invalid'
+=> 1
+成功登出后 | psql -X -Atc select count(*) from human_sessions s join accounts a on a.id=s.account_id where a.email='accept007@example.invalid'
+=> 0
+错误密码后 | psql -X -Atc select count(*) from human_sessions s join accounts a on a.id=s.account_id where a.email='accept007@example.invalid'
+=> 0
+成功登录后 | psql -X -Atc select count(*) from human_sessions s join accounts a on a.id=s.account_id where a.email='accept007@example.invalid'
+=> 1

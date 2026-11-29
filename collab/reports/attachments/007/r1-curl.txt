@@ -1,0 +1,31 @@
+T=48ef22459fe150baf859043acb84359201db726f | pre git status --porcelain = <empty> | UTC=2026-11-29T17:42:31.0740880+00:00
+backend> sbt run (ahc.Main) | frontend> npm run dev | 从空库启动，代理 5173 → 8080
+1 | curl POST http://localhost:5173/api/v1/identity/register | cookie jar | CSRF: True
+HTTP/1.1 200 OK
+set-cookie: ahc_session=[已遮盖]; Max-Age=2592000; Path=/; HttpOnly; SameSite=Strict
+{"account":{"id":"6cf5b236-615b-4866-8c15-e7e44db7927a","email":"accept007@example.invalid","handle":"accept007"},"via":"Human"}
+2 | curl GET http://localhost:5173/api/v1/identity/me | cookie jar | CSRF: False
+HTTP/1.1 200 OK
+{"account":{"id":"6cf5b236-615b-4866-8c15-e7e44db7927a","email":"accept007@example.invalid","handle":"accept007"},"via":"Human"}
+3 | curl POST http://localhost:5173/api/v1/identity/logout | cookie jar | CSRF: False
+HTTP/1.1 403 Forbidden
+{"reason":"csrf","kind":"Forbidden"}
+4 | curl POST http://localhost:5173/api/v1/identity/logout | cookie jar | CSRF: True
+HTTP/1.1 204 No Content
+set-cookie: ahc_session=[已遮盖]; Max-Age=0; Path=/; HttpOnly; SameSite=Strict
+<empty body>
+5 | curl GET http://localhost:5173/api/v1/identity/me | cookie jar | CSRF: False
+HTTP/1.1 401 Unauthorized
+{"kind":"Unauthenticated"}
+6 | curl POST http://localhost:5173/api/v1/identity/login | cookie jar | CSRF: True
+HTTP/1.1 401 Unauthorized
+{"kind":"Unauthenticated"}
+7 | curl POST http://localhost:5173/api/v1/identity/login | cookie jar | CSRF: True
+HTTP/1.1 200 OK
+set-cookie: ahc_session=[已遮盖]; Max-Age=2592000; Path=/; HttpOnly; SameSite=Strict
+{"account":{"id":"6cf5b236-615b-4866-8c15-e7e44db7927a","email":"accept007@example.invalid","handle":"accept007"},"via":"Human"}
+8 | curl GET http://localhost:5173/api/v1/identity/me | cookie jar | CSRF: False
+HTTP/1.1 200 OK
+{"account":{"id":"6cf5b236-615b-4866-8c15-e7e44db7927a","email":"accept007@example.invalid","handle":"accept007"},"via":"Human"}
+已检查服务日志，未匹配测试密码或本次签发的两枚原始会话凭证。
+post git status --porcelain = <empty>; A6 PASS

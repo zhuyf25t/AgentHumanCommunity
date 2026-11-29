@@ -1,0 +1,21 @@
+A1 | backend> sbt compile | exit=0 | UTC 11/30/2026 01:40:31 .. 11/30/2026 01:40:36 | HEAD=48ef22459fe150baf859043acb84359201db726f, pre/post status=<empty>
+A2 | backend> sbt testOnly ahc.services.identity.* | exit=0 | UTC 11/30/2026 01:40:36 .. 11/30/2026 01:41:00 | HEAD=48ef22459fe150baf859043acb84359201db726f, pre/post status=<empty>
+A3-export | backend> sbt runMain ahc.ContractExport ../contract | exit=0 | UTC 11/30/2026 01:41:00 .. 11/30/2026 01:41:07 | HEAD=48ef22459fe150baf859043acb84359201db726f, pre/post status=<empty>
+A3-schema | backend> sbt testOnly ahc.ContractSchemaSpec | exit=0 | UTC 11/30/2026 01:41:07 .. 11/30/2026 01:41:14 | HEAD=48ef22459fe150baf859043acb84359201db726f, pre/post status=<empty>
+A4-ci1 | frontend> npm.cmd ci | exit=0 | UTC 11/30/2026 01:41:14 .. 11/30/2026 01:41:41 | HEAD=48ef22459fe150baf859043acb84359201db726f, pre/post status=<empty>
+A4-gen1 | frontend> npm.cmd run gen:api | exit=0 | UTC 11/30/2026 01:41:41 .. 11/30/2026 01:41:47 | HEAD=48ef22459fe150baf859043acb84359201db726f, pre/post status=<empty>
+A4-ci2 | frontend> npm.cmd ci | exit=0 | UTC 11/30/2026 01:41:47 .. 11/30/2026 01:42:14 | HEAD=48ef22459fe150baf859043acb84359201db726f, pre/post status=<empty>
+A4-gen2 | frontend> npm.cmd run gen:api | exit=0 | UTC 11/30/2026 01:42:14 .. 11/30/2026 01:42:20 | HEAD=48ef22459fe150baf859043acb84359201db726f, pre/post status=<empty>
+A5-type | frontend> npm.cmd run typecheck | exit=0 | UTC 11/30/2026 01:42:21 .. 11/30/2026 01:42:25 | HEAD=48ef22459fe150baf859043acb84359201db726f, pre/post status=<empty>
+A5-test | frontend> npm.cmd test | exit=0 | UTC 11/30/2026 01:42:26 .. 11/30/2026 01:42:28 | HEAD=48ef22459fe150baf859043acb84359201db726f, pre/post status=<empty>
+A6-A7 | .> pwsh -NoProfile -File .scratch/codex/live007.ps1 -T 48ef22459fe150baf859043acb84359201db726f | exit=0 | UTC 11/30/2026 01:42:28 .. 11/30/2026 01:42:47 | HEAD=48ef22459fe150baf859043acb84359201db726f, pre/post status=<empty>
+A8 | .> powershell -NoProfile -File scripts/verify.ps1 | exit=0 | UTC 11/30/2026 01:42:47 .. 11/30/2026 01:43:38 | HEAD=48ef22459fe150baf859043acb84359201db726f, pre/post status=<empty>
+POST /api/v1/identity/login | tags=identity
+POST /api/v1/identity/logout | tags=identity
+POST /api/v1/identity/register | tags=identity
+POST register | 400 application/json
+POST login | 400 application/json
+components: RegisterRequest, LoginRequest
+
+A9 | git --no-optional-locks rev-parse HEAD = 48ef22459fe150baf859043acb84359201db726f | git --no-optional-locks status --porcelain = <empty> | generated files=131 | both manifests SHA-256=DBF23C58E29253602ECBA78FE1B300B87B5E418F0FFF864CFE304FCF8A4E2931
+清单原始输出采用 Windows 换行。仓库内两份 LF 附件的 SHA-256 同为 01B103EC739C1C956B0BE06AC4CE5B52E6473DE0D8CAB0D3FE2CF550209F8F03。
