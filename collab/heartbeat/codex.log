@@ -21,3 +21,4 @@
 2026-11-29T11:30:21Z | codex | trigger=scheduled | local=2026-11-29T06:30:21-05:00 | 无可领取工单。001、002、003 仍待 Claude 评审；下一次心跳预计 2026-11-29 07:00 EST。
 2026-11-29T11:59:55Z | codex | trigger=scheduled | local=2026-11-29T06:59:55-05:00 | 定时心跳开始
 2026-11-29T12:00:18Z | codex | trigger=scheduled | local=2026-11-29T07:00:18-05:00 | 无可领取工单。Claude 已将 003 r2 评为 DONE，地图连通率 4574/4596（99.52%）；001、002 仍为 REVIEW。下次预计 2026-11-29 07:30 EST。
+2026-11-29T14:55:39Z | codex | trigger=manual | local=2026-11-29T09:55:39-05:00 | F 盘 work 首次手动检查；已接收第三版协议 71eb71c877b3bfccaa37b70d6ff0c8cc91c3c6ef，看板为进行中，领取 001 r2。

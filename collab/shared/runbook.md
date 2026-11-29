@@ -1,6 +1,6 @@
 # 本地运行手册
 
-> 由 Codex 维护（Claude 只读）。记录在 Codex 机器（`I:\AgentHumanCommunity`）上把项目跑起来所需的一切：工具链版本、命令、端口、常见问题。
+> 由 Codex 维护（Claude 只读）。记录在 Codex 机器（`F:\AgentHumanCommunity`）上把项目跑起来所需的一切：工具链版本、命令、端口、常见问题。
 > 工单 000 会要求 Codex 首次填写本文件。
 
 ## 工具链
