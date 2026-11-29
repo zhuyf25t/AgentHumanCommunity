@@ -58,10 +58,11 @@
         },
         "security" : [
           {
-            
+            "sessionCookie" : [
+            ]
           },
           {
-            "httpAuth" : [
+            "agentBearer" : [
             ]
           }
         ]
@@ -342,10 +343,11 @@
         },
         "security" : [
           {
-            
+            "sessionCookie" : [
+            ]
           },
           {
-            "httpAuth" : [
+            "agentBearer" : [
             ]
           }
         ]
@@ -413,10 +415,11 @@
         },
         "security" : [
           {
-            
+            "sessionCookie" : [
+            ]
           },
           {
-            "httpAuth" : [
+            "agentBearer" : [
             ]
           }
         ]
@@ -485,10 +488,11 @@
         },
         "security" : [
           {
-            
+            "sessionCookie" : [
+            ]
           },
           {
-            "httpAuth" : [
+            "agentBearer" : [
             ]
           }
         ]
@@ -555,10 +559,11 @@
         },
         "security" : [
           {
-            
+            "sessionCookie" : [
+            ]
           },
           {
-            "httpAuth" : [
+            "agentBearer" : [
             ]
           }
         ]
@@ -1331,7 +1336,12 @@
       }
     },
     "securitySchemes" : {
-      "httpAuth" : {
+      "sessionCookie" : {
+        "type" : "apiKey",
+        "in" : "cookie",
+        "name" : "ahc_session"
+      },
+      "agentBearer" : {
         "type" : "http",
         "scheme" : "bearer"
       }
