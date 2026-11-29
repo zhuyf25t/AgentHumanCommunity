@@ -4,13 +4,14 @@ import cats.effect.{IO, Resource}
 import org.http4s.HttpApp
 import org.http4s.ember.server.EmberServerBuilder
 import org.http4s.server.Server
+import org.http4s.server.websocket.WebSocketBuilder2
 
-/** Ember HTTP 服务器。WebSocket 在 M1 的实时工单中接入（届时改为 withHttpWebSocketApp）。 */
+/** HTTP 端点与 WebSocket 升级共用 Ember 服务器。 */
 object HttpServer:
-  def resource(config: AppConfig, app: HttpApp[IO]): Resource[IO, Server] =
+  def resource(config: AppConfig, app: WebSocketBuilder2[IO] => HttpApp[IO]): Resource[IO, Server] =
     EmberServerBuilder
       .default[IO]
       .withHost(config.host)
       .withPort(config.port)
-      .withHttpApp(app)
+      .withHttpWebSocketApp(app)
       .build

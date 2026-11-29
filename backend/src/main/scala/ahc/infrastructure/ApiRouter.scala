@@ -4,12 +4,16 @@ import ahc.services.identity.api.IdentityApi
 import ahc.services.identity.routes.IdentityRoutes
 import ahc.services.profile.api.ProfileApi
 import ahc.services.profile.routes.ProfileRoutes
+import ahc.services.realtime.api.Gateway
+import ahc.services.realtime.routes.WsRoutes
 import ahc.services.world.api.WorldApi
 import ahc.services.world.routes.WorldRoutes
 import ahc.shared.CommandError
 import cats.effect.IO
+import cats.syntax.all.*
 import org.http4s.HttpApp
 import org.http4s.implicits.*
+import org.http4s.server.websocket.WebSocketBuilder2
 import sttp.monad.MonadError
 import sttp.tapir.{AnyEndpoint, DecodeResult, EndpointIO}
 import sttp.tapir.server.http4s.{Http4sServerInterpreter, Http4sServerOptions}
@@ -37,7 +41,8 @@ object ApiRouter:
         case ProfileRoutes.afterInput => invalid("after", "分页游标须为合法的 handle。")
         case _ => fallback(ctx)
 
-  def httpApp(auth: Auth, identity: IdentityApi, profile: ProfileApi, world: WorldApi, cookieSecure: Boolean): HttpApp[IO] = // [FROZEN]
+  def httpApp(auth: Auth, identity: IdentityApi, profile: ProfileApi, world: WorldApi, gateway: Gateway,
+      cookieSecure: Boolean, publicOrigin: String): WebSocketBuilder2[IO] => HttpApp[IO] = // [FROZEN]
     val options = Http4sServerOptions.customiseInterceptors[IO]
       .decodeFailureHandler(decodeFailures)
       // Tapir 的缺省解码日志可带原始请求体、Cookie 或解析异常。
@@ -46,4 +51,4 @@ object ApiRouter:
     val routes = Http4sServerInterpreter[IO](options)
       .toRoutes(IdentityRoutes.serverEndpoints(auth, identity, cookieSecure) ++
         WorldRoutes.serverEndpoints(auth, world) ++ ProfileRoutes.serverEndpoints(auth, profile))
-    Csrf(routes.orNotFound)
+    builder => Csrf((WsRoutes.routes(identity, gateway, publicOrigin, builder) <+> routes).orNotFound)

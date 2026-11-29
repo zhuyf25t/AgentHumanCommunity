@@ -5,6 +5,7 @@ import ahc.services.identity.api.IdentityApi
 import ahc.services.identity.objects.{Account, Actor, ActorKind, RegisterRequest}
 import ahc.services.identity.objects.IdentityTypes.*
 import ahc.services.profile.api.ProfileApi
+import ahc.services.realtime.api.{Gateway, GatewayTiming}
 import ahc.services.world.api.WorldApi
 import ahc.services.world.objects.*
 import ahc.shared.CommandError
@@ -18,6 +19,7 @@ import io.circe.parser.decode
 import munit.CatsEffectSuite
 import org.flywaydb.core.Flyway
 import org.http4s.{Header, Method, Request, Uri}
+import org.http4s.server.websocket.WebSocketBuilder2
 import org.typelevel.ci.CIString
 
 import java.nio.file.Path
@@ -54,7 +56,11 @@ class WorldSpec extends CatsEffectSuite:
       }
     }
   })
-  override def munitFixtures = List(map, database)
+  private val websocket = ResourceSuiteLocalFixture("HTTP router", for
+    gateway <- Gateway.live(WorldApi.m0Placeholder, GatewayTiming.from(GameRules.default))
+    builder <- Resource.eval(WebSocketBuilder2[IO])
+  yield (gateway, builder))
+  override def munitFixtures = List(map, database, websocket)
 
   private def actor(name: String): IO[Actor] =
     val id = UUID.randomUUID()
@@ -266,7 +272,8 @@ class WorldSpec extends CatsEffectSuite:
     for
       clock <- Ref.of[IO, Timestamp](start)
       world <- WorldApi.live(map(), xa, clock.get)
-      app = ApiRouter.httpApp(Auth.live(identityApi), identityApi, ProfileApi.live(xa), world, cookieSecure = false)
+      (gateway, builder) = websocket()
+      app = ApiRouter.httpApp(Auth.live(identityApi), identityApi, ProfileApi.live(xa), world, gateway, cookieSecure = false, publicOrigin = "http://localhost:5173")(builder)
       registered <- identityApi.register(register)
       token = success(registered)._1
       replies <- List(
@@ -314,4 +321,23 @@ class WorldSpec extends CatsEffectSuite:
       assertEquals(accepted.toSet, Set(last.avatar.pos))
       assertEquals(corrected.toSet, Set(last.avatar.pos))
       assertEquals(last.mp, Mp(99))
+  }
+
+  test("avatars lists online human players at their current positions and removes departed players") {
+    for
+      s <- scenario("worldavatars")
+      other <- actor("worldavatars2")
+      empty <- s.world.avatars
+      _ <- s.world.enter(s.id)
+      second <- s.world.enter(other.account.id)
+      result <- s.world.step(s.id, Tile(63, 35).center)
+      both <- s.world.avatars
+      _ <- s.world.leave(s.id)
+      remaining <- s.world.avatars
+      placeholder <- WorldApi.m0Placeholder.avatars
+    yield
+      assertEquals(empty, List.empty[AvatarView])
+      assertEquals(both.toSet, Set(moved(result).avatar, second.avatar))
+      assertEquals(remaining, List(second.avatar))
+      assertEquals(placeholder, List.empty[AvatarView])
   }

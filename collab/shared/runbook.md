@@ -73,3 +73,11 @@ try {
 ```
 
 注册、登录和已登录的 `me` 返回当前账号及 `via=Human`。登出成功返回 204。缺少 `X-AHC-CSRF: 1` 的写请求返回 403。
+
+## WebSocket 本地验收
+
+在独立空库上启动后端，以 `ahc.Main` 为入口，将 `AHC_PUBLIC_ORIGIN` 设为 `http://localhost:5173`。本地 HTTP 环境使用 `AHC_COOKIE_SECURE=false`。在另一个终端从 `frontend` 运行 `npm run dev`，保持两个服务在线。
+
+从 `frontend` 执行 `npx playwright test e2e/m1-ws.spec.ts`。测试通过真实注册获得会话，随后由 Chromium 在页面中打开同源 `/ws`，经 Vite 转发至 8080。浏览器自动携带 Cookie 并响应协议层 Ping。测试覆盖匿名连接失败、标签页接管、视野内其他角色、90 秒离线宽限和宽限内重连。请为宽限用例预留至少两分钟。
+
+收集工单证据时，先创建本轮专用目录，将其绝对路径设为环境变量 `AHC_E2E_EVIDENCE_DIR`。保留 `r1-ws-frames.txt` 和测试输出，记录帧种类、发生顺序、观测时间与关闭码。验收完成后停止本次启动的两个服务。

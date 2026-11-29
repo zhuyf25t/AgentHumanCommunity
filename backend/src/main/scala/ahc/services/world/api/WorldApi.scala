@@ -19,6 +19,7 @@ trait WorldApi: // [FROZEN]
   def teleport(actor: Actor, target: Tile): IO[Either[CommandError, SelfStatus]]
   def selfStatus(account: AccountId): IO[Option[SelfStatus]]
   def snapshotAll: IO[Unit]
+  def avatars: IO[List[AvatarView]] // [FROZEN]
 
 object WorldApi:
   private val rules = GameRules.default
@@ -36,13 +37,18 @@ object WorldApi:
     def teleport(actor: Actor, target: Tile): IO[Either[CommandError, SelfStatus]] = IO.pure(Left(notInWorld))
     def selfStatus(account: AccountId): IO[Option[SelfStatus]] = IO.pure(None)
     def snapshotAll: IO[Unit] = IO.unit
+    def avatars: IO[List[AvatarView]] = IO.pure(Nil)
 
   def live(map: LoadedMap, xa: Transactor[IO], clock: IO[Timestamp] = Timestamp.now): IO[WorldApi] = // [FROZEN]
     for
-      avatars <- Ref.of[IO, Map[AccountId, AvatarState]](Map.empty)
+      online <- Ref.of[IO, Map[AccountId, AvatarState]](Map.empty)
       lock <- Mutex[IO]
     yield new WorldApi:
       val info: IO[WorldInfo] = IO.pure(WorldInfo(map.meta, rules))
+
+      def avatars: IO[List[AvatarView]] = online.get.map { current =>
+        current.iterator.map { (account, state) => AvatarView(account, state.pos, Controller.Human) }.toList
+      }
 
       private def status(id: AccountId, state: AvatarState): SelfStatus =
         SelfStatus(AvatarView(id, state.pos, Controller.Human), state.mp, None)
@@ -53,7 +59,7 @@ object WorldApi:
 
       // 调用方持锁；数据库绝不在 Ref.modify 的可重试函数中访问。
       private def modifyOnline[A](id: AccountId, now: Timestamp)(f: AvatarState => (AvatarState, A)): IO[Option[A]] =
-        avatars.modify { current =>
+        online.modify { current =>
           current.get(id) match
             case None => (current, None)
             case Some(previous) =>
@@ -69,7 +75,7 @@ object WorldApi:
               WorldTables.loadOrCreate(account, map.meta.spawn, now, rules).transact(xa).flatMap { (tile, mp, since) =>
                 val pos = (if map.grid.isWalkable(tile) then tile else map.meta.spawn).center
                 val state = settled(AvatarState(pos, mp, since, Movement.fresh(now, rules)), now)
-                avatars.modify(current => (current.updated(account, state), status(account, state)))
+                online.modify(current => (current.updated(account, state), status(account, state)))
               }
           }
         }
@@ -113,14 +119,14 @@ object WorldApi:
           case Some(state) =>
             IO.uncancelable { _ =>
               WorldTables.save(List(account -> state)).transact(xa) *>
-                avatars.modify(current => (current - account, ()))
+                online.modify(current => (current - account, ()))
             }
         }
       }
 
       def snapshotAll: IO[Unit] = lock.lock.surround {
         clock.flatMap { now =>
-          avatars.modify { current =>
+          online.modify { current =>
             val next = current.map { (id, state) => id -> settled(state, now) }
             (next, next.toList)
           }

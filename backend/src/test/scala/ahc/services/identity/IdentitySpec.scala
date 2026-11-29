@@ -5,7 +5,9 @@ import ahc.services.identity.api.IdentityApi
 import ahc.services.identity.objects.{Actor, ActorKind}
 import ahc.services.identity.objects.IdentityTypes.*
 import ahc.services.profile.api.ProfileApi
+import ahc.services.realtime.api.{Gateway, GatewayTiming}
 import ahc.services.world.api.WorldApi
+import ahc.services.world.objects.GameRules
 import ahc.shared.CommandError
 import cats.effect.{IO, Resource}
 import cats.syntax.all.*
@@ -16,6 +18,7 @@ import io.circe.parser.decode
 import munit.CatsEffectSuite
 import org.flywaydb.core.Flyway
 import org.http4s.{Header, HttpApp, Method, Request, ResponseCookie, SameSite, Uri}
+import org.http4s.server.websocket.WebSocketBuilder2
 import org.typelevel.ci.CIString
 
 import java.nio.charset.StandardCharsets
@@ -48,7 +51,11 @@ class IdentitySpec extends CatsEffectSuite:
       }
     }
   })
-  override def munitFixtures = List(database)
+  private val websocket = ResourceSuiteLocalFixture("HTTP router", for
+    gateway <- Gateway.live(WorldApi.m0Placeholder, GatewayTiming.from(GameRules.default))
+    builder <- Resource.eval(WebSocketBuilder2[IO])
+  yield (gateway, builder))
+  override def munitFixtures = List(database, websocket)
 
   private val password = "identity-test-password"
   private def email(handle: String): String = s"$handle@example.invalid"
@@ -57,7 +64,8 @@ class IdentitySpec extends CatsEffectSuite:
 
   private def application(secure: Boolean = false): HttpApp[IO] =
     val identity = IdentityApi.live(database())
-    ApiRouter.httpApp(Auth.live(identity), identity, ProfileApi.live(database()), WorldApi.m0Placeholder, cookieSecure = secure)
+    val (gateway, builder) = websocket()
+    ApiRouter.httpApp(Auth.live(identity), identity, ProfileApi.live(database()), WorldApi.m0Placeholder, gateway, cookieSecure = secure, publicOrigin = "http://localhost:5173")(builder)
 
   private case class Reply(status: Int, body: String, session: Option[ResponseCookie]):
     override def toString: String = s"HTTP $status"

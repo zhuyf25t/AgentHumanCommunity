@@ -5,7 +5,9 @@ import ahc.services.identity.api.IdentityApi
 import ahc.services.identity.objects.IdentityTypes.{AgentToken, SessionToken}
 import ahc.services.identity.objects.SessionSecret
 import ahc.services.profile.api.ProfileApi
+import ahc.services.realtime.api.{Gateway, GatewayTiming}
 import ahc.services.world.api.WorldApi
+import ahc.services.world.objects.GameRules
 import ahc.shared.CommandError
 import cats.effect.{IO, Resource}
 import cats.syntax.all.*
@@ -17,6 +19,7 @@ import io.circe.parser.parse
 import munit.CatsEffectSuite
 import org.flywaydb.core.Flyway
 import org.http4s.{Header, Method, Request, Uri}
+import org.http4s.server.websocket.WebSocketBuilder2
 import org.typelevel.ci.CIString
 
 import java.sql.{DriverManager, Statement}
@@ -57,7 +60,11 @@ class ProfileSpec extends CatsEffectSuite:
       }
     }
   })
-  override def munitFixtures = List(database)
+  private val websocket = ResourceSuiteLocalFixture("HTTP router", for
+    gateway <- Gateway.live(WorldApi.m0Placeholder, GatewayTiming.from(GameRules.default))
+    builder <- Resource.eval(WebSocketBuilder2[IO])
+  yield (gateway, builder))
+  override def munitFixtures = List(database, websocket)
 
   private def session(member: Member): IO[Header.Raw] =
     SessionSecret.generate.flatMap { token =>
@@ -83,8 +90,9 @@ class ProfileSpec extends CatsEffectSuite:
   private def request(method: Method, path: String, auth: Option[Header.Raw] = None,
       body: Option[Json] = None, csrf: Boolean = false): IO[Reply] =
     val identity = IdentityApi.live(database())
+    val (gateway, builder) = websocket()
     val app = ApiRouter.httpApp(Auth.live(identity), identity, ProfileApi.live(database()),
-      WorldApi.m0Placeholder, cookieSecure = false)
+      WorldApi.m0Placeholder, gateway, cookieSecure = false, publicOrigin = "http://localhost:5173")(builder)
     val base = Request[IO](method, Uri.unsafeFromString(s"/api/v1/profile/$path"))
     val entity = body.fold(base)(j => base.withEntity(j.noSpaces).putHeaders(Header.Raw(CIString("Content-Type"), "application/json")))
     val authenticated = auth.fold(entity)(h => entity.putHeaders(h))

@@ -3,6 +3,7 @@ package ahc
 import ahc.infrastructure.{ApiRouter, AppConfig, Auth, Database, HttpServer, MapLoader}
 import ahc.services.identity.api.IdentityApi
 import ahc.services.profile.api.ProfileApi
+import ahc.services.realtime.api.{Gateway, GatewayTiming}
 import ahc.services.world.api.WorldApi
 import cats.effect.{IO, IOApp, Resource}
 import fs2.Stream
@@ -20,8 +21,11 @@ object Main extends IOApp.Simple:
         world.snapshotAll.handleErrorWith(error => IO.println(s"世界快照写入失败，将在下一轮重试（${error.getClass.getSimpleName}）"))
       }.compile.drain
       _ <- Resource.make(snapshots.start)(_.cancel)
+      info <- Resource.eval(world.info)
+      gateway <- Gateway.live(world, GatewayTiming.from(info.rules))
       identity = IdentityApi.live(xa)
-      app = ApiRouter.httpApp(Auth.live(identity), identity, ProfileApi.live(xa), world, config.cookieSecure)
+      app = ApiRouter.httpApp(Auth.live(identity), identity, ProfileApi.live(xa), world, gateway,
+        config.cookieSecure, config.publicOrigin)
       http <- HttpServer.resource(config, app)
     yield http
     server.useForever
