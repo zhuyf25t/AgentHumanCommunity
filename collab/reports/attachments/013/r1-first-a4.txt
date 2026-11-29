@@ -1,0 +1,32 @@
+T=f5e87c62db273e4fe783316f969aa50de1628d3f
+frontend> npx playwright test e2e/m1-walk.spec.ts
+exit=1
+
+Running 1 test using 1 worker
+
+(node:2484) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+D 2s: 29 animation-frame samples; server Status=16, Correction=0; max reverse motion=0.0000 tile; HUD=(66,35)
+Reload: old HUD=(66,35); first server Status=(66.49900000000002,35.5)
+A 6s: 126 samples, all walkable; final local x=57.04125; west neighbor (56,35)=Building; held against edge for last 500ms
+Teleport (51,59): calculated=22.4631, shown=23, HUD MP=99→77, server MP=77.53686084119776
+  x  1 e2e\m1-walk.spec.ts:134:1 › A4 注册、连续行走、撞墙、穿越、标签页接管及双人视野 (25.5s)
+
+
+  1) e2e\m1-walk.spec.ts:134:1 › A4 注册、连续行走、撞墙、穿越、标签页接管及双人视野 ───────────────────────────────────────
+
+    Error: Timeout 5000ms exceeded while waiting on the predicate
+
+      238 |         return [orange(0), orange(72), orange(144)];
+      239 |       }, png.toString("base64"));
+    > 240 |     }).toEqual([true, false, true]);
+          |        ^
+      241 |     await shot(other, "two-players");
+      242 |     note("A at (64,35), B at spawn (61,35); both nearby counts ≥1. Two separate human-orange squares sampled 144 px apart.");
+      243 |   } finally { await otherContext.close(); }
+        at frontend\e2e\m1-walk.spec.ts:240:8
+
+    Error Context: test-results\m1-walk-A4-注册、连续行走、撞墙、穿越、标签页接管及双人视野\error-context.md
+
+  1 failed
+    e2e\m1-walk.spec.ts:134:1 › A4 注册、连续行走、撞墙、穿越、标签页接管及双人视野 ────────────────────────────────────────

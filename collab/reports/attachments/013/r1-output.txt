@@ -1,0 +1,218 @@
+A1 | frontend> npm.cmd ci | exit=0 | UTC 11/30/2026 05:41:49 .. 11/30/2026 05:42:16 | HEAD=19c430f24269241ea9e240ac0967afb9c927e6e2 | git --no-optional-locks status --porcelain (before/after)=<empty>
+npm warn deprecated tsconfck@2.1.2: unmaintained
+
+added 452 packages in 26s
+
+132 packages are looking for funding
+  run `npm fund` for details
+
+A2-type | frontend> npm.cmd run typecheck | exit=0 | UTC 11/30/2026 05:42:16 .. 11/30/2026 05:42:21 | HEAD=19c430f24269241ea9e240ac0967afb9c927e6e2 | git --no-optional-locks status --porcelain (before/after)=<empty>
+
+> ahc-frontend@0.0.0 typecheck
+> tsc --noEmit
+
+
+A2-test | frontend> npm.cmd test -- --reporter=verbose | exit=0 | UTC 11/30/2026 05:42:22 .. 11/30/2026 05:42:24 | HEAD=19c430f24269241ea9e240ac0967afb9c927e6e2 | git --no-optional-locks status --porcelain (before/after)=<empty>
+
+> ahc-frontend@0.0.0 test
+> vitest run src --reporter=verbose
+
+
+ RUN  v2.1.9 frontend
+
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts > projects (0, 0) to (0, 0)
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts > projects (1, 1) to (99, 74)
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts > projects (-0.5, 2) to (0, 74)
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts > accepts the last map tile
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts > rejects (100, 0)
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts > rejects (-1, 0)
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts > rejects (1.5, 0)
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts > rejects (, 0)
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts > limits zoom in both directions
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts > preserves the minimap aspect ratio
+ ✓ src/pages/world/WorldPage/functions/bigMapState.test.ts > opens, selects, zooms and closes
+ ✓ src/pages/world/WorldPage/functions/bigMapState.test.ts > ignores selection and zoom while closed
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 拒绝 0 码点的显示名
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 接受 16 个中文与 emoji 码点的显示名
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 拒绝 17 个码点的显示名
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 接受 140 个码点的简介
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 拒绝 141 个码点的简介
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 接受 8 个不同的标签
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 拒绝第 9 个标签
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 拒绝去除首尾空白后重复的标签
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 接受 12 个码点的标签
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 拒绝 13 个码点的标签
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 拒绝空标签
+ ✓ src/pages/me/functions/cardForm.test.ts > C2 标签输入 > 按逗号与空白顺序取出非空标签
+ ✓ src/pages/me/functions/cardForm.test.ts > C2 标签输入 > 接受中文逗号，保留重复项供校验
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 注册 handle > 检查 ab
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 注册 handle > 检查 a_1
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 注册 handle > 检查 aaaaaaaaaaaaaaaaaaaa
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 注册 handle > 检查 aaaaaaaaaaaaaaaaaaaaa
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 注册 handle > 检查 Reader
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 login 表单 > 检查 7 位密码
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 login 表单 > 检查 8 位密码
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 login 表单 > 检查 128 位密码
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 login 表单 > 检查 129 位密码
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 login 表单 > 拒绝无效邮箱 example.invalid
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 login 表单 > 拒绝无效邮箱 user@local
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 login 表单 > 拒绝无效邮箱 a b@example.invalid
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 login 表单 > 拒绝无效邮箱 a@b@c.com
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 login 表单 > 规范化后接受 254 位邮箱，拒绝 255 位邮箱
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 register 表单 > 检查 7 位密码
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 register 表单 > 检查 8 位密码
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 register 表单 > 检查 128 位密码
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 register 表单 > 检查 129 位密码
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 register 表单 > 拒绝无效邮箱 example.invalid
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 register 表单 > 拒绝无效邮箱 user@local
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 register 表单 > 拒绝无效邮箱 a b@example.invalid
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 register 表单 > 拒绝无效邮箱 a@b@c.com
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 register 表单 > 规范化后接受 254 位邮箱，拒绝 255 位邮箱
+ ✓ src/pages/auth/functions/authForm.test.ts > F2 提交失败的提示 > 区分注册冲突 email
+ ✓ src/pages/auth/functions/authForm.test.ts > F2 提交失败的提示 > 区分注册冲突 handle
+ ✓ src/pages/auth/functions/authForm.test.ts > F2 提交失败的提示 > 登录失败提示邮箱或密码不正确
+ ✓ src/pages/auth/functions/authForm.test.ts > F2 提交失败的提示 > login 处理服务端字段校验与传输错误
+ ✓ src/pages/auth/functions/authForm.test.ts > F2 提交失败的提示 > register 处理服务端字段校验与传输错误
+ ✓ src/shared/map/camera.test.ts > B5 centers the spawn tile in a 1440 by 900 viewport at 48 pixels per tile
+ ✓ src/shared/map/tiledMap.test.ts > B1 parses the auditorium metadata, all seven terrain counts and row-major cells
+ ✓ src/shared/map/tiledMap.test.ts > B2 distinguishes the first failing stage in each of the seven validation groups
+ ✓ src/shared/map/tiledMap.test.ts > B2 resolves sparse IDs and rejects reserved GIDs, duplicate IDs and ambiguous properties
+ ✓ src/shared/map/tiledMap.test.ts > B3 checks the version, width, height and tile size independently
+ ✓ src/shared/map/terrainPixels.test.ts > B4 renders the auditorium cells as opaque RGBA pixels in row-major order
+ ✓ src/infrastructure/contract.test.ts > keeps generated schema output and TypeScript types identical
+ ✓ src/infrastructure/contract.test.ts > validates and narrows command errors by kind
+ ✓ src/infrastructure/contract.test.ts > requires mpMax in a real world/info response
+ ✓ src/infrastructure/contract.test.ts > accepts the backend default rules and rejects a fractional viewHalfWidth
+ ✓ src/infrastructure/wsFrames.test.ts > generates mutually assignable frame types
+ ✓ src/infrastructure/wsFrames.test.ts > client 'Step' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > client 'TakeOver' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Welcome' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Roster' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Gone' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Correction' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Status' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Status' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'GateChanged' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'RoleChanged' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Relay' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Relay' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Relay' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > both decoders reject 'Ping'
+ ✓ src/infrastructure/wsFrames.test.ts > both decoders reject 'Pong'
+ ✓ src/infrastructure/wsFrames.test.ts > both decoders reject 'Welcome'
+ ✓ src/infrastructure/wsFrames.test.ts > both decoders reject 'Status'
+ ✓ src/infrastructure/wsFrames.test.ts > both decoders reject 'Roster'
+ ✓ src/infrastructure/wsFrames.test.ts > both decoders reject 'GateChanged'
+ ✓ src/infrastructure/wsFrames.test.ts > strips hp from a human-controlled avatar
+ ✓ src/infrastructure/wsFrames.test.ts > requires Roster.avatars and accepts an empty roster
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U2 walks 2.5 tiles east in one second
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U2 normalizes diagonals to the same total speed
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U2 slides along a wall and cannot skip a blocked intermediate tile
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U2 holds position with zero elapsed time or opposing keys
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U3 matches V6 destination-center distance and V7 maximum cost
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U4 retry 0 waits 1000 ms
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U4 retry 1 waits 2000 ms
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U4 retry 2 waits 4000 ms
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U4 retry 3 waits 8000 ms
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U4 retry 4 waits 10000 ms
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U4 retry 9 waits 10000 ms
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts > applyServerFrame > accepts Welcome role and gate and drops stale positions on reconnect
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts > applyServerFrame > initializes position from the first Status and preserves local movement on later Status
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts > applyServerFrame > replaces the entire roster and removes Gone accounts immediately
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts > applyServerFrame > applies Correction to the local position immediately
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts > applyServerFrame > updates the role on RoleChanged and the gate on GateChanged
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts > applyServerFrame > ignores Relay without replacing the world snapshot
+
+ Test Files  11 passed (11)
+      Tests  102 passed (102)
+   Start at  05:42:23
+   Duration  1.18s (transform 922ms, setup 0ms, collect 2.56s, tests 156ms, environment 4ms, prepare 3.09s)
+
+
+A3 | frontend> npm.cmd run build | exit=0 | UTC 11/30/2026 05:42:24 .. 11/30/2026 05:42:30 | HEAD=19c430f24269241ea9e240ac0967afb9c927e6e2 | git --no-optional-locks status --porcelain (before/after)=<empty>
+
+> ahc-frontend@0.0.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 850 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                               0.43 kB │ gzip:   0.32 kB
+dist/assets/index-DRAtDuyR.css               20.34 kB │ gzip:   5.60 kB
+dist/assets/CanvasPool-DbLnEAgH.js            2.75 kB │ gzip:   1.20 kB
+dist/assets/canvasUtils-Ubq9nSLV.js           6.15 kB │ gzip:   1.91 kB
+dist/assets/getTexelRangeRects-DPkoISES.js   11.52 kB │ gzip:   3.03 kB
+dist/assets/webworkerAll-CL-3VfCS.js         16.19 kB │ gzip:   5.08 kB
+dist/assets/CanvasRenderer-Db6rLa_G.js       18.52 kB │ gzip:   6.21 kB
+dist/assets/browserAll-Cga0bT9R.js           44.27 kB │ gzip:  11.53 kB
+dist/assets/RenderTargetSystem-Dl95aiQw.js   55.40 kB │ gzip:  15.30 kB
+dist/assets/WebGPURenderer-Bh3g4JhN.js       62.03 kB │ gzip:  17.78 kB
+dist/assets/WebGLRenderer-CLq-eKWb.js        77.08 kB │ gzip:  21.15 kB
+dist/assets/index-Cc47fKmB.js               764.07 kB │ gzip: 210.66 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 4.55s
+
+A4 | frontend> npx.cmd playwright test e2e/m1-walk.spec.ts | exit=0 | UTC 11/30/2026 05:42:41 .. 11/30/2026 05:43:19 | HEAD=19c430f24269241ea9e240ac0967afb9c927e6e2 | git --no-optional-locks status --porcelain (before/after)=<empty>
+
+Running 1 test using 1 worker
+
+(node:15564) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+D 2s: 30 animation-frame samples; server Status=16, Correction=0; max reverse motion=0.0000 tile; HUD=(66,35)
+Reload: old HUD=(66,35); first server Status=(66.375,35.5)
+A 6s: 142 samples, all walkable; final local x=57.00049999999999; west neighbor (56,35)=Building; held against edge for last 500ms
+Teleport (51,59): calculated=22.4622, shown=23, HUD MP=99→77, server MP=77.53777438026081
+B foreground, canvas CSS {"x":0,"y":0,"w":1440,"h":900}; A teleport={"x":64.5,"y":35.5}; B observation={"bServer":{"x":61.5,"y":35.5},"bLocal":{"x":61.5,"y":35.5},"aRoster":{"x":64.5,"y":35.5},"aController":"Human"}
+B PNG samples at canvas center + [0,72,144] CSS px: {"x":720,"y":450,"width":1440,"height":900,"rgba":[[242,140,40,255],[143,207,107,255],[242,140,40,255]]}
+A at (64,35), B at spawn (61,35); both nearby counts ≥1. Two separate human-orange squares sampled 144 CSS px apart.
+  ok 1 e2e\m1-walk.spec.ts:134:1 › A4 注册、连续行走、撞墙、穿越、标签页接管及双人视野 (34.5s)
+
+  1 passed (35.5s)
+
+A5 | frontend> npx.cmd playwright test e2e/m0-world.spec.ts e2e/m1-auth.spec.ts e2e/m1-map.spec.ts e2e/m1-profile.spec.ts e2e/m1-ws.spec.ts | exit=0 | UTC 11/30/2026 05:43:19 .. 11/30/2026 05:45:08 | HEAD=19c430f24269241ea9e240ac0967afb9c927e6e2 | git --no-optional-locks status --porcelain (before/after)=<empty>
+
+Running 15 tests using 6 workers
+
+(node:6344) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16352) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20688) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11712) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24684) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6272) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Chromium 159.0.8154.6
+Chromium 159.0.8154.6
+Chromium 159.0.8154.6
+  ok  5 e2e\m1-ws.spec.ts:146:1 › B1 匿名页的 WebSocket 握手失败且未收到任何帧 (1.3s)
+  ok  1 e2e\m1-map.spec.ts:65:1 › 匹配的地图在世界、小地图和大地图显示真实地形及居中角色 (2.6s)
+  ok  4 e2e\m1-profile.spec.ts:50:1 › C8、C9 匿名直达两个页面时提示登录，世界页隐藏名片和目录入口 (2.8s)
+  ok  2 e2e\m0-world.spec.ts:7:1 › world status, minimap and big map use the live contract (3.1s)
+Chromium 159.0.8154.6
+  ok  8 e2e\m1-map.spec.ts:83:1 › 地图版本不匹配时显示双方版本，坐标与大地图定位仍可用 (1.3s)
+(node:3896) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  6 e2e\m1-ws.spec.ts:155:1 › B2 同账号的两个标签页接收初始角色并接管 (4.0s)
+(node:6952) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  7 e2e\m1-ws.spec.ts:167:1 › B3 在出生地附近的两个账号能看到对方的人类角色 (7.2s)
+  ok  9 e2e\m1-profile.spec.ts:63:1 › C3–C5、C9 登录后从世界打开名片，保存全部字段并刷新，拒绝九个标签 (6.5s)
+  ok  3 e2e\m1-auth.spec.ts:68:1 › F3–F5 匿名世界、注册、刷新、登出，以及使用原账号再次登录 (12.4s)
+  ok 13 e2e\m1-auth.spec.ts:97:1 › F6 已注册账号输错密码时留在登录页并显示错误 (2.5s)
+  ok 14 e2e\m1-auth.spec.ts:107:1 › F7 新邮箱使用已占用的 handle 时显示冲突提示 (2.0s)
+  ok 15 e2e\m1-auth.spec.ts:117:1 › F8 大写 handle 只提示字段错误，改正后才发送注册请求 (1.6s)
+  ok 12 e2e\m1-profile.spec.ts:106:1 › C6、C7、C9 从世界浏览公开名片，使用服务端游标翻页并返回第一页 (17.1s)
+  ok 10 e2e\m1-ws.spec.ts:188:1 › B4 宽限期内角色可见，真实 90 秒到期后收到 Gone 并从 Roster 消失 (1.6m)
+  ok 11 e2e\m1-ws.spec.ts:203:1 › B5 宽限内重新连接，原截止时间过后观察者仍未收到 Gone (1.7m)
+
+  15 passed (1.8m)
