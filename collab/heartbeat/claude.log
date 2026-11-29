@@ -3,3 +3,4 @@
 2026-11-29T04:52:14Z | claude | trigger=scheduled | local=2026-11-28T23:52:14-05:00 | 定时心跳首次触发（计划 :00，调度器固定偏移，本次因会话忙碌延至 23:52）；无 REVIEW 工单；Codex 尚未启动（日志无记录，等待用户开启 Codex 会话）；README 暂存进行中
 2026-11-29T14:47:10Z | claude | trigger=manual | local=2026-11-29T09:47:10-05:00 | 恢复后首次手动检查（第三版协议，C:\AgentHumanCommunity@work）；心跳已恢复：cron "0 * * * *"，调度器报告首次触发 10:11 EST；origin/work=3b5c1ba；无 SUBMITTED 回执；001、002 等待 Codex 的 r2；开始 README 收尾与 M1 工单准备
 2026-11-29T16:04:50Z | claude | trigger=scheduled | local=2026-11-29T11:04:50-05:00 | 恢复后第一次真正的定时触发（cron "0 * * * *"，调度器原报 10:11 EST，实际在会话空闲后于 11:04 触发）；origin/work=dfc5117；待评审：001 r2、002 r2、004 r1、005 r1、006 r1
+2026-11-29T16:28:37Z | claude | trigger=manual | local=2026-11-29T11:28:37-05:00 | 心跳改为每 30 分钟：删除小时任务 60e1f8de，新建 902ef40e（cron "0,30 * * * *"，America/New_York）；调度器报告首次触发 11:38 EST；当前只有一个 Claude 心跳
