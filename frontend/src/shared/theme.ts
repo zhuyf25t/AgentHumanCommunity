@@ -1,4 +1,4 @@
-import type { Terrain } from "@/pages/world/WorldPage/functions/tiledMap";
+import type { Terrain } from "@/shared/map/tiledMap";
 
 // 界面颜色与 styles.css 的 @theme 保持一致，供 Pixi 等画布使用。
 export const palette = {

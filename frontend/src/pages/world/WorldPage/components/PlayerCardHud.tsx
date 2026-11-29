@@ -1,10 +1,11 @@
 // 左上角玩家卡片：头像、名字、HP、MP、模式（README §11.1）。
-// M0：没有角色，HP 显示"人类模式不可被攻击"，MP 显示满值；M1 起由 SelfStatus 驱动。
+// 未登录时预览满 MP；在线角色的 MP 使用服务器最近一次状态。
 import { useState } from "react";
 import { Link } from "react-router";
 import type { GameRules } from "@/infrastructure/contract";
 import { postEmpty } from "@/infrastructure/httpClient";
 import type { CommandState } from "@/shared/commandState";
+import { useLiveWorld } from "@/shared/stores/liveWorldStore";
 import { setSession, type SessionState } from "@/shared/stores/sessionStore";
 
 type Props = { session: SessionState; rules: GameRules | null };
@@ -21,7 +22,10 @@ function sessionLabel(session: SessionState): string {
 }
 
 export function PlayerCardHud({ session, rules }: Props) {
+  const { self } = useLiveWorld();
   const mpMax = rules?.mpMax ?? 0;
+  const mp = session.kind === "signedIn" ? self?.mp ?? null : mpMax;
+  const mpPercent = mp !== null && mpMax > 0 ? 100 * Math.min(1, Math.max(0, mp / mpMax)) : 0;
   const [logout, setLogout] = useState<CommandState<null>>({ kind: "idle" });
 
   async function signOut() {
@@ -74,10 +78,10 @@ export function PlayerCardHud({ session, rules }: Props) {
         <div className="flex items-center gap-1">
           <span className="w-6">MP</span>
           <div className="pixel-bar flex-1">
-            <div className="h-full bg-mp" style={{ width: mpMax > 0 ? "100%" : "0%" }} />
+            <div className="h-full bg-mp" style={{ width: `${mpPercent}%` }} />
           </div>
           <span data-testid="mp-value" className="w-16 text-right">
-            {Math.floor(mpMax)}/{Math.floor(mpMax)}
+            {mp === null ? "—" : Math.floor(mp)}/{mpMax}
           </span>
         </div>
       </div>

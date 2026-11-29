@@ -19,3 +19,9 @@ export {
   getApiV1ProfileCardAccountid200Response as PlayerCardSchema,
   getApiV1ProfileDirectory200Response as DirectoryPageSchema,
 } from "../generated/validators";
+
+export type { SelfStatus, AvatarView, Pos, TeleportRequest } from "../generated/models";
+export {
+  postApiV1WorldTeleportBody as TeleportRequestSchema,
+  postApiV1WorldTeleport200Response as SelfStatusSchema,
+} from "../generated/validators";

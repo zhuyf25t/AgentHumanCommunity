@@ -1,10 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import type { Tile, WorldInfo } from "@/infrastructure/contract";
+import type { AvatarView, Pos, WorldInfo } from "@/infrastructure/contract";
 import { WorldRenderer } from "@/infrastructure/pixi/WorldRenderer";
 import type { CommandState } from "@/shared/commandState";
-import type { TerrainGrid } from "../functions/tiledMap";
+import type { TerrainGrid } from "@/shared/map/tiledMap";
+import type { ConnectionState } from "@/shared/stores/liveWorldStore";
 
-type Props = { load: CommandState<WorldInfo>; grid: TerrainGrid | null; error: string | null; you: Tile | null };
+type Props = {
+  load: CommandState<WorldInfo>;
+  grid: TerrainGrid | null;
+  error: string | null;
+  you: Pos | null;
+  others: ReadonlyMap<string, AvatarView>;
+  connection: ConnectionState;
+};
 
 function statusText(load: CommandState<WorldInfo>): string {
   switch (load.kind) {
@@ -26,7 +34,7 @@ function MapError({ reason }: { reason: string }) {
   );
 }
 
-function TerrainView({ grid, you }: { grid: TerrainGrid; you: Tile }) {
+function TerrainView({ grid, you, others }: { grid: TerrainGrid; you: Pos; others: ReadonlyMap<string, AvatarView> }) {
   const host = useRef<HTMLDivElement>(null);
   const [renderer, setRenderer] = useState<WorldRenderer | null>(null);
   const [renderError, setRenderError] = useState<string | null>(null);
@@ -34,19 +42,19 @@ function TerrainView({ grid, you }: { grid: TerrainGrid; you: Tile }) {
   useEffect(() => {
     const element = host.current;
     if (!element) return;
-    let cancelled = false;
+    const lifetime = new AbortController();
     let active: WorldRenderer | null = null;
-    void WorldRenderer.create(element).then((created) => {
-      if (cancelled) created.destroy();
+    void WorldRenderer.create(element, lifetime.signal).then((created) => {
+      if (lifetime.signal.aborted) created.destroy();
       else {
         active = created;
         setRenderer(created);
       }
     }).catch((cause: unknown) => {
-      if (!cancelled) setRenderError(`无法创建世界画布：${String(cause)}`);
+      if (!lifetime.signal.aborted) setRenderError(`无法创建世界画布：${String(cause)}`);
     });
     return () => {
-      cancelled = true;
+      lifetime.abort();
       active?.destroy();
     };
   }, []);
@@ -62,8 +70,12 @@ function TerrainView({ grid, you }: { grid: TerrainGrid; you: Tile }) {
   }, [renderer, grid]);
 
   useEffect(() => {
-    renderer?.setCamera({ x: you.x + 0.5, y: you.y + 0.5 });
-  }, [renderer, you.x, you.y]);
+    renderer?.setCamera(you);
+  }, [renderer, you]);
+
+  useEffect(() => {
+    renderer?.setAvatars(Array.from(others.values()));
+  }, [renderer, others]);
 
   return (
     <>
@@ -73,14 +85,20 @@ function TerrainView({ grid, you }: { grid: TerrainGrid; you: Tile }) {
   );
 }
 
-export function WorldViewport({ load, grid, error, you }: Props) {
+export function WorldViewport({ load, grid, error, you, others, connection }: Props) {
   return (
     <main data-testid="world-viewport" className="absolute inset-0 bg-paper-deep">
       {error !== null
         ? <MapError reason={error} />
-        : grid && you && <TerrainView grid={grid} you={you} />}
+        : grid && you && <TerrainView grid={grid} you={you} others={others} />}
       <p data-testid="world-status" className="pixel-panel absolute bottom-24 left-1/2 -translate-x-1/2 px-2 py-1 text-xs">
         {statusText(load)}
+        {connection.kind !== "idle" && (
+          <>
+            {" · "}<span data-testid="connection-state">{connection.kind === "live" ? "已连接" : connection.kind === "lost" ? "重连中" : "连接中"}</span>
+            {" · "}<span data-testid="nearby-count">附近 {others.size} 人</span>
+          </>
+        )}
       </p>
     </main>
   );

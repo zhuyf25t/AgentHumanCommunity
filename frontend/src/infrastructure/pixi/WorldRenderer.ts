@@ -1,11 +1,15 @@
-import { Application, CanvasSource, Sprite, Texture } from "pixi.js";
-import { cameraOrigin } from "@/pages/world/WorldPage/functions/camera";
-import { terrainPixels } from "@/pages/world/WorldPage/functions/terrainPixels";
-import type { TerrainGrid } from "@/pages/world/WorldPage/functions/tiledMap";
+import { Application, CanvasSource, Graphics, Sprite, Texture } from "pixi.js";
+import { cameraOrigin } from "@/shared/map/camera";
+import { terrainPixels } from "@/shared/map/terrainPixels";
+import type { TerrainGrid } from "@/shared/map/tiledMap";
+import type { AvatarView, Pos } from "@/infrastructure/contract";
 import { palette } from "@/shared/theme";
+
+type Controller = AvatarView["controller"];
 
 export class WorldRenderer {
   private readonly terrain = new Sprite();
+  private readonly others = new Graphics();
   private readonly player = new Sprite(Texture.WHITE);
   private readonly resizeObserver: ResizeObserver;
   private center = { x: 0, y: 0 };
@@ -14,7 +18,7 @@ export class WorldRenderer {
   private constructor(private readonly app: Application, host: HTMLElement) {
     this.player.tint = palette.human;
     this.player.anchor.set(0.5);
-    app.stage.addChild(this.terrain, this.player);
+    app.stage.addChild(this.terrain, this.others, this.player);
     this.resizeObserver = new ResizeObserver(() => {
       app.renderer.resize(host.clientWidth, host.clientHeight);
       this.draw();
@@ -22,7 +26,7 @@ export class WorldRenderer {
     this.resizeObserver.observe(host);
   }
 
-  static async create(host: HTMLElement): Promise<WorldRenderer> {
+  static async create(host: HTMLElement, signal?: AbortSignal): Promise<WorldRenderer> {
     const canvas = document.createElement("canvas");
     canvas.dataset.testid = "world-canvas";
     canvas.style.display = "block";
@@ -34,8 +38,13 @@ export class WorldRenderer {
       canvas, width: host.clientWidth, height: host.clientHeight,
       background: palette.paperDeep, antialias: false, autoStart: false,
     });
+    if (signal?.aborted) {
+      app.destroy({ removeView: true }, { children: true });
+      throw new DOMException("世界视图已卸载", "AbortError");
+    }
+    const renderer = new WorldRenderer(app, host);
     host.appendChild(canvas);
-    return new WorldRenderer(app, host);
+    return renderer;
   }
 
   setTerrain(grid: TerrainGrid): void {
@@ -56,11 +65,21 @@ export class WorldRenderer {
     if (previous !== Texture.EMPTY) previous.destroy(true);
     this.tilePx = grid.tileSize * 3;
     this.terrain.scale.set(this.tilePx);
+    this.others.scale.set(this.tilePx);
     this.player.setSize(this.tilePx, this.tilePx);
     this.draw();
   }
 
-  setCamera(center: { x: number; y: number }): void {
+  setAvatars(avatars: ReadonlyArray<{ pos: Pos; controller: Controller }>): void {
+    this.others.clear();
+    for (const { pos, controller } of avatars) {
+      const color = controller.kind === "Agent" ? palette.agent : palette.human;
+      this.others.rect(pos.x - 0.5, pos.y - 0.5, 1, 1).fill(color);
+    }
+    this.draw();
+  }
+
+  setCamera(center: Pos): void {
     this.center = center;
     this.draw();
   }
@@ -70,6 +89,7 @@ export class WorldRenderer {
     const screen = this.app.screen;
     const origin = cameraOrigin(this.center, screen, this.tilePx);
     this.terrain.position.set(origin.x, origin.y);
+    this.others.position.set(origin.x, origin.y);
     this.player.position.set(screen.width / 2, screen.height / 2);
     this.app.render();
   }

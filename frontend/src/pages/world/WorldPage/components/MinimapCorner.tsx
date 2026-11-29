@@ -1,7 +1,7 @@
 // 右上角常驻小地图：显示整张地图与"你"的位置；点击打开大地图（README §11.1）。
 import { useLayoutEffect, useRef } from "react";
-import type { TerrainGrid } from "../functions/tiledMap";
-import { terrainPixels } from "../functions/terrainPixels";
+import type { TerrainGrid } from "@/shared/map/tiledMap";
+import { terrainPixels } from "@/shared/map/terrainPixels";
 import type { MapMeta, Tile } from "@/infrastructure/contract";
 import { minimapHeightPx, minimapWidthPx, tileToFraction } from "../functions/mapProjection";
 

@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import type { MapMeta } from "@/infrastructure/contract";
 import { mapText } from "@/infrastructure/mapAsset";
-import { mismatchWith, parseTerrainGrid, type TerrainGrid } from "../functions/tiledMap";
+import { mismatchWith, parseTerrainGrid, type TerrainGrid } from "@/shared/map/tiledMap";
 
 const bundledMap = parseTerrainGrid(mapText);
 

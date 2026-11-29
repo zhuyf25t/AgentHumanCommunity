@@ -10,8 +10,9 @@ function isTyping(target: EventTarget | null): boolean {
   );
 }
 
-export function useBigMapHotkey(onToggle: () => void, onClose: () => void): void {
+export function useBigMapHotkey(onToggle: () => void, onClose: () => void, enabled: boolean): void {
   useEffect(() => {
+    if (!enabled) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === keys.close) {
         onClose();
@@ -24,5 +25,5 @@ export function useBigMapHotkey(onToggle: () => void, onClose: () => void): void
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onToggle, onClose]);
+  }, [onToggle, onClose, enabled]);
 }
