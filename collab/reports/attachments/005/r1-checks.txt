@@ -1,0 +1,122 @@
+git rev-parse HEAD = 401c3b609e1b1c08e42d215193ed3e92d784a64c
+git --no-optional-locks status --porcelain: <empty before and after each command>
+A1 | backend> sbt compile | exit=0 | 11/29/2026 23:38:49 .. 11/29/2026 23:38:58
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/backend/)
+[info] Executing in batch mode. For better performance use sbt's shell
+[info] compiling 2 Scala sources to backend\target\scala-3.3.4\classes ...
+[info] done compiling
+[success] Total time: 4 s, completed 2026年11月29日 23:38:58
+A2 | backend> sbt testOnly ahc.services.world.objects.VitalsSpec ahc.services.world.objects.MovementSpec | exit=0 | 11/29/2026 23:38:58 .. 11/29/2026 23:39:08
+ahc.services.world.objects.VitalsSpec:
+  + V1 regeneration includes fractional seconds 0.007s
+  + V2 regeneration stops at maximum MP 0.001s
+  + V3 an earlier timestamp preserves MP 0.001s
+  + V4 walking with insufficient MP drains the balance to zero 0.0s
+  + V5 walking charges the actual distance 0.001s
+  + V6 teleport cost uses the distance to the destination tile center 0.001s
+  + V7 teleport cost stops at the configured ceiling 0.0s
+  + V8 spending requires sufficient MP and permits an exact balance 0.012s
+ahc.services.world.objects.MovementSpec:
+  + M1 a two-tile step leaves one tile of allowance 0.067s
+  + M2 a 3.5-tile step is too fast and leaves the full bucket 0.004s
+  + M3 400ms refills an empty bucket by 1.2 tiles before spending one 0.002s
+  + M4 ten steps at walking speed tolerate alternating 50ms and 150ms intervals 0.002s
+  + M5 sustained five tiles per second is repeatedly rejected within three seconds 0.004s
+  + M6 a walkable endpoint beyond a one-tile wall is blocked 0.001s
+  + M7 a negative endpoint is outside the map even for a sub-sample step 0.001s
+  + M8 a wall takes precedence over excess speed 0.0s
+  + refill leaves the balance and timestamp alone when time moves backwards 0.001s
+  + segmentClear checks the start and rejects positions without a representable tile 0.001s
+[info] Passed: Total 18, Failed 0, Errors 0, Passed 18
+[success] Total time: 6 s, completed 2026年11月29日 23:39:08
+A3 | backend> sbt test | exit=0 | 11/29/2026 23:39:08 .. 11/29/2026 23:39:16
+ahc.services.world.objects.WalkGridSpec:
+  + from rejects incorrect cell counts, including overflowing dimensions 0.015s
+  + from rejects nonpositive width or height 0.002s
+  + terrainAt uses row-major coordinates in a nonsquare grid 0.012s
+ahc.services.world.objects.VitalsSpec:
+  + V1 regeneration includes fractional seconds 0.002s
+  + V2 regeneration stops at maximum MP 0.001s
+  + V3 an earlier timestamp preserves MP 0.001s
+  + V4 walking with insufficient MP drains the balance to zero 0.001s
+  + V5 walking charges the actual distance 0.001s
+  + V6 teleport cost uses the distance to the destination tile center 0.001s
+  + V7 teleport cost stops at the configured ceiling 0.001s
+  + V8 spending requires sufficient MP and permits an exact balance 0.003s
+  + present 0.002s
+  + grace active 0.0s
+  + grace expired 0.001s
+  + no page 0.0s
+  + never online 0.0s
+  + timeout boundary 0.001s
+  + before timeout 0.0s
+  + human control 0.001s
+  + all blockers 0.001s
+ahc.services.world.objects.MovementSpec:
+  + M1 a two-tile step leaves one tile of allowance 0.075s
+  + M2 a 3.5-tile step is too fast and leaves the full bucket 0.006s
+  + M3 400ms refills an empty bucket by 1.2 tiles before spending one 0.006s
+  + M4 ten steps at walking speed tolerate alternating 50ms and 150ms intervals 0.045s
+  + M5 sustained five tiles per second is repeatedly rejected within three seconds 0.019s
+  + M6 a walkable endpoint beyond a one-tile wall is blocked 0.001s
+  + M7 a negative endpoint is outside the map even for a sub-sample step 0.001s
+  + M8 a wall takes precedence over excess speed 0.001s
+  + refill leaves the balance and timestamp alone when time moves backwards 0.001s
+  + segmentClear checks the start and rejects positions without a representable tile 0.004s
+  + canonical UTF-8 and link match the independent Node vector 0.063s
+  + complete chain 0.009s
+  + tampered body 0.004s
+  + resume from trusted second hash 0.002s
+  + sequence gap 0.001s
+  + Unauthenticated 0.002s
+  + NotEnoughMp 0.001s
+  + Paused 0.001s
+  + Human 0.0s
+  + Agent 0.001s
+  + ActorKind.Agent 0.001s
+  + whole seconds 0.0s
+  + submilliseconds 0.0s
+  + Handle validates during decode 0.007s
+  + MessageBody strips control and zero-width characters 0.001s
+  + HTTP printer omits empty optional fields 0.006s
+ahc.services.realtime.objects.FramesSpec:
+  + client 0 round trip 0.036s
+  + client 1 round trip 0.001s
+  + server 0 round trip 0.041s
+  + server 1 round trip 0.007s
+  + server 2 round trip 0.002s
+  + server 3 round trip 0.002s
+  + server 4 round trip 0.002s
+  + server 5 round trip 0.002s
+  + server 6 round trip 0.001s
+  + server 7 round trip 0.002s
+  + server 8 round trip 0.017s
+  + server 9 round trip 0.01s
+  + server 10 round trip 0.015s
+  + invalid 0 rejected by both decoders 0.001s
+  + invalid 1 rejected by both decoders 0.001s
+  + invalid 2 rejected by both decoders 0.003s
+  + invalid 3 rejected by both decoders 0.001s
+  + Human controller discards supplied hp 0.001s
+ahc.infrastructure.MapLoaderSpec:
+  + A3 auditorium metadata, seven terrain counts, bounds and live WorldInfo 0.191s
+  + tileset metadata maps sparse local tile IDs relative to firstgid 0.003s
+  + A4 rejects orientation 0.002s
+  + A4 rejects square tile size 0.001s
+  + A4 rejects terrain layer 0.001s
+  + A4 rejects tileset walkability 0.002s
+  + A4 rejects unknown gid 0.001s
+  + A4 rejects required map property 0.001s
+  + A4 rejects unwalkable spawn 0.001s
+  + the seven validation failures are distinguishable and report the earliest stage 0.006s
+  + malformed JSON, infinite maps, external tilesets and reserved gids are rejected 0.006s
+  + load surfaces the parser reason as IllegalArgumentException 0.008s
+  + V1 creates all tables and enforces circle, message, friendship and invitation invariants 1.069s
+[info] Passed: Total 77, Failed 0, Errors 0, Passed 77
+[success] Total time: 3 s, completed 2026年11月29日 23:39:15
+M5: first TooFast at step 14; rejected steps 14, 16, 19, 22, 24, 27, 29

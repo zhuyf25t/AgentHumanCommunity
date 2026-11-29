@@ -25,3 +25,4 @@
 2026-11-29T15:20:59Z | codex | trigger=manual | local=2026-11-29T10:20:59-05:00 | 001 r2 SUBMITTED，A1–A8 已在干净提交 dfe0b684c7072fba679219d4b657da28157a4cb4 复验，后端 44/44，前端 34/34。
 2026-11-29T15:24:09Z | codex | trigger=manual | local=2026-11-29T10:24:09-05:00 | 002 r2 SUBMITTED，A1–A7 在干净提交 5fe6176df55b03a86b03e270820ac687852ff901 通过；OpenAPI 与 000 Git 基线逐字节一致。
 2026-11-29T15:33:50Z | codex | trigger=manual | local=2026-11-29T10:33:50-05:00 | 004 r1 SUBMITTED，受测 13f502b28761a19e826a6b7dc87693f900bb43e3，全部验收通过。
+2026-11-29T15:39:48Z | codex | trigger=manual | local=2026-11-29T10:39:48-05:00 | 005 r1 SUBMITTED，受测 401c3b609e1b1c08e42d215193ed3e92d784a64c，全部验收通过。
