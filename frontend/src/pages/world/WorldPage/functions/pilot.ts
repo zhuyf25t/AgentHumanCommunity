@@ -32,3 +32,20 @@ export function teleportCost(from: Pos, to: Tile, rules: GameRules): number {
 export function retryDelayMs(attempt: number): number {
   return Math.min(10_000, 1000 * 2 ** attempt);
 }
+
+export const maxCatchUpSec = 0.5;
+export const subStepSec = 0.1;
+
+export function advanceFor(
+  pos: Pos, heading: Heading, elapsedSec: number, rules: GameRules, walkable: (tile: Tile) => boolean,
+): Pos {
+  if (!Number.isFinite(elapsedSec) || elapsedSec <= 0) return pos;
+  const duration = Math.min(elapsedSec, maxCatchUpSec);
+  const steps = Math.ceil(duration / subStepSec);
+  const dtSec = duration / steps;
+  let current = pos;
+  for (let i = 0; i < steps; i++) {
+    current = advance(current, heading, dtSec, rules, walkable);
+  }
+  return current;
+}

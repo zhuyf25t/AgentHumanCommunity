@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import type { ClientFrame, GameRules, Pos, SelfStatus, Tile } from "@/infrastructure/contract";
 import { terrainAt, walkableTerrain, type TerrainGrid } from "@/shared/map/tiledMap";
 import { getLiveWorldSnap, setLiveWorld } from "@/shared/stores/liveWorldStore";
-import { advance, type Heading } from "../functions/pilot";
+import { advanceFor, type Heading } from "../functions/pilot";
 
 const directions: Partial<Record<string, keyof Heading>> = { w: "up", s: "down", a: "left", d: "right" };
 
@@ -59,8 +59,7 @@ export function usePilotMovement(
       raf = requestAnimationFrame(tick);
       const world = getLiveWorldSnap();
       const pos = world.localPos;
-      // Do not catch up a suspended tab or a long stall with one large movement.
-      const dt = Math.min(0.1, Math.max(0, (now - previousTime) / 1000));
+      const elapsedSec = (now - previousTime) / 1000;
       previousTime = now;
       if (world.connection.kind !== "live" || world.connection.role !== "Pilot" || !pos || !world.self) {
         stop();
@@ -74,7 +73,7 @@ export function usePilotMovement(
         lastMove = now;
       }
       previousPos = pos;
-      const next = mapOpen.current ? pos : advance(pos, heading.current, dt, rules, walkable);
+      const next = mapOpen.current ? pos : advanceFor(pos, heading.current, elapsedSec, rules, walkable);
       if (next !== pos) {
         lastMove = now;
         pending = true;

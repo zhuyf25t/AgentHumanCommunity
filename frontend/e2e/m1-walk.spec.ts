@@ -229,15 +229,7 @@ test("A4 注册、连续行走、撞墙、穿越、标签页接管及双人视�
     for (const tab of [second, other]) await expect(tab.getByTestId("nearby-count")).toHaveText(/^附近 [1-9]\d* 人$/);
     const canvas = other.getByTestId("world-canvas");
     await expect(canvas).toBeVisible({ timeout: 20_000 });
-    const pngPath = evidence(info, "r1-two-players.png");
-    const orange = "242,140,40,255";
-    await expect(async () => {
-      // Capture Chromium's composited output first, including the HUD. Keep this same PNG if an assertion fails.
-      const png = await other.screenshot({ path: pngPath, fullPage: true, scale: "css", timeout: 15_000 });
-      const geometry = await canvas.evaluate((el) => {
-        const r = el.getBoundingClientRect();
-        return { x: r.x + scrollX, y: r.y + scrollY, w: r.width, h: r.height };
-      });
+    await expect.poll(async () => {
       const observed = await other.evaluate(async id => {
         const entry = performance.getEntriesByType("resource")
           .filter(e => new URL(e.name).pathname === "/src/shared/stores/liveWorldStore.ts").at(-1);
@@ -247,35 +239,44 @@ test("A4 注册、连续行走、撞墙、穿越、标签页接管及双人视�
         const peer = state.others.get(id);
         return { bServer: state.self?.avatar.pos, bLocal: state.localPos, aRoster: peer?.pos, aController: peer?.controller.kind };
       }, aAtMeeting.avatar.accountId);
-      note("B foreground, canvas CSS " + JSON.stringify(geometry) + "; A teleport=" + JSON.stringify(aAtMeeting.avatar.pos)
-        + "; B observation=" + JSON.stringify(observed));
-      const pixels = await other.evaluate(async ({ data, box }) => {
-        const img = new Image();
-        img.src = "data:image/png;base64," + data;
-        let timer = 0;
-        try {
-          await Promise.race([img.decode(), new Promise<never>((_, reject) => {
-            timer = window.setTimeout(() => reject(new Error("整页 PNG 解码超时")), 10_000);
-          })]);
-        } finally { clearTimeout(timer); }
-        const x = Math.floor(box.x + box.w / 2), y = Math.floor(box.y + box.h / 2);
-        if (box.w < 290 || box.h < 1 || x < 0 || x + 144 >= img.naturalWidth || y < 0 || y >= img.naturalHeight) {
-          throw new Error("画布的三个采样点超出截图范围");
-        }
-        const row = document.createElement("canvas");
-        row.width = 145; row.height = 1;
-        const ctx = row.getContext("2d")!;
-        ctx.drawImage(img, x, y, 145, 1, 0, 0, 145, 1);
-        const rgba = [0, 72, 144].map(dx => Array.from(ctx.getImageData(dx, 0, 1, 1).data));
-        return { x, y, width: img.naturalWidth, height: img.naturalHeight, rgba };
-      }, { data: png.toString("base64"), box: geometry });
-      note("B PNG samples at canvas center + [0,72,144] CSS px: " + JSON.stringify(pixels));
-      expect(observed).toEqual({
-        bServer: { x: 61.5, y: 35.5 }, bLocal: { x: 61.5, y: 35.5 },
-        aRoster: aAtMeeting.avatar.pos, aController: "Human",
-      });
-      expect(pixels.rgba.map(channels => channels.join() === orange)).toEqual([true, false, true]);
-    }).toPass({ timeout: 45_000, intervals: [300, 1000] });
+      note("A teleport=" + JSON.stringify(aAtMeeting.avatar.pos) + "; B observation=" + JSON.stringify(observed));
+      return observed;
+    }, { timeout: 45_000, intervals: [300, 1000] }).toEqual({
+      bServer: { x: 61.5, y: 35.5 }, bLocal: { x: 61.5, y: 35.5 },
+      aRoster: aAtMeeting.avatar.pos, aController: "Human",
+    });
+
+    await other.bringToFront();
+    const geometry = await canvas.evaluate(async el => {
+      await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+      const r = el.getBoundingClientRect();
+      return { x: r.x + scrollX, y: r.y + scrollY, w: r.width, h: r.height };
+    });
+    note("B foreground, canvas CSS " + JSON.stringify(geometry));
+    const png = await other.screenshot({ path: evidence(info, "r1-two-players.png"), fullPage: true, scale: "css", timeout: 15_000 });
+    const pixels = await other.evaluate(async ({ data, box }) => {
+      const img = new Image();
+      img.src = "data:image/png;base64," + data;
+      let timer = 0;
+      try {
+        await Promise.race([img.decode(), new Promise<never>((_, reject) => {
+          timer = window.setTimeout(() => reject(new Error("整页 PNG 解码超时")), 10_000);
+        })]);
+      } finally { clearTimeout(timer); }
+      const x = Math.floor(box.x + box.w / 2), y = Math.floor(box.y + box.h / 2);
+      if (box.w < 290 || box.h < 1 || x < 0 || x + 144 >= img.naturalWidth || y < 0 || y >= img.naturalHeight) {
+        throw new Error("画布的三个采样点超出截图范围");
+      }
+      const row = document.createElement("canvas");
+      row.width = 145; row.height = 1;
+      const ctx = row.getContext("2d")!;
+      ctx.drawImage(img, x, y, 145, 1, 0, 0, 145, 1);
+      const rgba = [0, 72, 144].map(dx => Array.from(ctx.getImageData(dx, 0, 1, 1).data));
+      return { x, y, width: img.naturalWidth, height: img.naturalHeight, rgba };
+    }, { data: png.toString("base64"), box: geometry });
+    note("B PNG samples at canvas center + [0,72,144] CSS px: " + JSON.stringify(pixels));
+    const orange = "242,140,40,255";
+    expect(pixels.rgba.map(channels => channels.join() === orange)).toEqual([true, false, true]);
     note("A at (64,35), B at spawn (61,35); both nearby counts ≥1. Two separate human-orange squares sampled 144 CSS px apart.");
   } finally { await otherContext.close(); }
 });
