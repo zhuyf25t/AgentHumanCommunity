@@ -1,0 +1,15 @@
+A1 | frontend> npm.cmd ci | exit=0 | 11/30/2026 03:50:30 .. 11/30/2026 03:50:56 | HEAD=d5a2693b2965f69ec16744782e4a45484992ffc3, pre/post status=<empty>
+A2-type | frontend> npm.cmd run typecheck | exit=0 | 11/30/2026 03:50:56 .. 11/30/2026 03:51:02 | HEAD=d5a2693b2965f69ec16744782e4a45484992ffc3, pre/post status=<empty>
+A2-test | frontend> npm.cmd test -- --reporter=verbose | exit=0 | 11/30/2026 03:51:02 .. 11/30/2026 03:51:04 | HEAD=d5a2693b2965f69ec16744782e4a45484992ffc3, pre/post status=<empty>
+A3 | frontend> npm.cmd run build | exit=0 | 11/30/2026 03:51:04 .. 11/30/2026 03:51:10 | HEAD=d5a2693b2965f69ec16744782e4a45484992ffc3, pre/post status=<empty>
+A4 | frontend> npx.cmd playwright test e2e/m1-profile.spec.ts | exit=0 | 11/30/2026 03:51:22 .. 11/30/2026 03:51:41 | HEAD=d5a2693b2965f69ec16744782e4a45484992ffc3, pre/post status=<empty>
+A5 | frontend> npx playwright test e2e/m1-auth.spec.ts e2e/m1-map.spec.ts e2e/m0-world.spec.ts | exit=0 | 11/30/2026 03:51:41 .. 11/30/2026 03:51:53 | HEAD=d5a2693b2965f69ec16744782e4a45484992ffc3, pre/post status=<empty>
+T=d5a2693b2965f69ec16744782e4a45484992ffc3; pre git status --porcelain=<empty>
+PostgreSQL ahc_012_99872974cc98; public tables before sbt run=0
+backend> sbt run (ahc.Main); frontend> npm run dev; browser http://localhost:5173/
+collab/reports/attachments/000/r1-world-idle.png -> collab/reports/attachments/012/r1-regression-world-idle.png; SHA256=9F8852FA355B15C614F1ABE49B73E3CDB8AE7ED7707FB5921E7EC4B2CF30EFB0
+collab/reports/attachments/000/r1-bigmap-open.png -> collab/reports/attachments/012/r1-regression-bigmap-open.png; SHA256=8032E1B450DB3062CCEADDD366C23680057FF50253481B232F0CAE4D3B130EAD
+1440x900; 20-character handle; player card bottom=113.59375; friends top=132; both links clickable
+375x812 /me/card; accessible control card-save; scrollWidth=375
+375x812 /people; accessible control directory-next; scrollWidth=375
+A6 | git restore on changed regression screenshots; both overwritten originals match their initial SHA-256; HEAD=d5a2693b2965f69ec16744782e4a45484992ffc3; git --no-optional-locks status --porcelain=<empty>
