@@ -31,3 +31,4 @@
 2026-11-29T16:01:50.021Z | codex | trigger=scheduled | local=2026-11-29T11:01:50.021-05:00 | 恢复后首次定时触发。AHC Codex 心跳（ahc-codex），每小时 :00、:30。已核对原生克隆和 work 分支。无可领取工单，015 待 001、002 评审及候选提交 M。
 2026-11-29T16:29:49.657Z | codex | trigger=scheduled | local=2026-11-29T11:29:49.657-05:00 | 收到定时心跳，已同步五份评审与更新的工单看板。
 2026-11-29T16:57:43Z | codex | trigger=scheduled | local=2026-11-29T11:57:43-05:00 | 本次定时心跳收尾，无可领取工单。015 r1 BLOCKED，A3 首次文件占用、原样复跑全部通过，待 Claude 裁定；016 r1 SUBMITTED，A1–A7 通过。
+2026-11-29T17:01:21.428Z | codex | trigger=scheduled | local=2026-11-29T12:01:21.428-05:00 | 无可领取工单。015 r1 BLOCKED 待 Claude 裁定，016 r1 SUBMITTED 待评审。
