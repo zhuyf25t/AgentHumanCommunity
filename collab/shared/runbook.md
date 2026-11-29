@@ -81,3 +81,15 @@ try {
 从 `frontend` 执行 `npx playwright test e2e/m1-ws.spec.ts`。测试通过真实注册获得会话，随后由 Chromium 在页面中打开同源 `/ws`，经 Vite 转发至 8080。浏览器自动携带 Cookie 并响应协议层 Ping。测试覆盖匿名连接失败、标签页接管、视野内其他角色、90 秒离线宽限和宽限内重连。请为宽限用例预留至少两分钟。
 
 收集工单证据时，先创建本轮专用目录，将其绝对路径设为环境变量 `AHC_E2E_EVIDENCE_DIR`。保留 `r1-ws-frames.txt` 和测试输出，记录帧种类、发生顺序、观测时间与关闭码。验收完成后停止本次启动的两个服务。
+
+## M1 有头浏览器在场验收
+
+在可显示桌面窗口的 Windows 会话中运行。后端与 Vite 使用上节的同源配置。在候选提交的独立工作区完成 `npm ci`，从 `frontend` 执行以下命令。将 `PLAYWRIGHT_BROWSERS_PATH` 指向本机 Playwright 浏览器缓存，若只有 Headless Shell，可运行 `npx playwright install chromium --no-shell` 补齐配套的有头 Chromium。
+
+```powershell
+npx playwright test e2e/m1-presence.spec.ts
+```
+
+开始前让回归测试的标签页全部退出，并等待服务器 90 秒离线宽限及下一次扫描。A、B 各自使用临时浏览器配置。测试读取 Chromium 的实际参数，核对有头模式及三项后台反节流开关。它通过 `connectOverCDP` 的 `noDefaults: true` 连接原生窗口，保留浏览器自身的焦点与可见性。测试会切换标签页和窗口，请在测试期间让它管理这两个窗口。
+
+P1 在后台连续观察至少 6 分钟。P2 关闭最后一个世界页，观察至 105 秒。P3 在关闭后 30 秒重新打开，观察至 120 秒。将 `AHC_E2E_EVIDENCE_DIR` 设为本轮专用目录，用于接收 `r1-presence-samples.txt` 和三张截图，采样使用测试主机时钟。

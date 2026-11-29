@@ -1,0 +1,38 @@
+T=f528fa11fdb40de05ede359450e7c2de3f3a68e4
+最后一次完成验收命令 A3
+ahc.ContractSchemaSpec | tests=7 failures=0 errors=0 skipped=0
+ahc.infrastructure.MapLoaderSpec | tests=12 failures=0 errors=0 skipped=0
+ahc.infrastructure.MigrationSpec | tests=1 failures=0 errors=0 skipped=0
+ahc.services.chat.objects.MessageChainSpec | tests=5 failures=0 errors=0 skipped=0
+ahc.services.identity.IdentitySpec | tests=12 failures=0 errors=0 skipped=0
+ahc.services.identity.objects.PasswordHashSpec | tests=3 failures=0 errors=0 skipped=0
+ahc.services.profile.objects.CardRulesSpec | tests=3 failures=0 errors=0 skipped=0
+ahc.services.profile.ProfileSpec | tests=10 failures=0 errors=0 skipped=0
+ahc.services.realtime.GatewaySpec | tests=11 failures=0 errors=0 skipped=0
+ahc.services.realtime.objects.FramesSpec | tests=20 failures=0 errors=0 skipped=0
+ahc.services.realtime.objects.RosterViewSpec | tests=2 failures=0 errors=0 skipped=0
+ahc.services.realtime.objects.TabSessionsSpec | tests=7 failures=0 errors=0 skipped=0
+ahc.services.world.objects.MovementSpec | tests=10 failures=0 errors=0 skipped=0
+ahc.services.world.objects.PresenceSpec | tests=9 failures=0 errors=0 skipped=0
+ahc.services.world.objects.VitalsSpec | tests=8 failures=0 errors=0 skipped=0
+ahc.services.world.objects.WalkGridSpec | tests=3 failures=0 errors=0 skipped=0
+ahc.services.world.WorldSpec | tests=15 failures=0 errors=0 skipped=0
+ahc.shared.JsonConventionsSpec | tests=11 failures=0 errors=0 skipped=0
+src/pages/world/WorldPage/functions/mapProjection.test.ts | 10 tests
+src/pages/me/functions/cardForm.test.ts | 13 tests
+src/pages/auth/functions/authForm.test.ts | 28 tests
+src/shared/map/camera.test.ts | 1 tests
+src/pages/world/WorldPage/functions/bigMapState.test.ts | 2 tests
+src/shared/map/tiledMap.test.ts | 4 tests
+src/shared/map/terrainPixels.test.ts | 1 tests
+src/infrastructure/contract.test.ts | 4 tests
+src/infrastructure/wsFrames.test.ts | 22 tests
+src/pages/world/WorldPage/functions/pilot.test.ts | 11 tests
+src/pages/world/WorldPage/functions/liveReducer.test.ts | 6 tests
+A6 m0-world.spec.ts | 通过=1 失败=0 跳过=0；列出的执行条目=1
+A6 m1-map.spec.ts | 通过=2 失败=0 跳过=0；列出的执行条目=2
+A6 m1-auth.spec.ts | 通过=4 失败=0 跳过=0；列出的执行条目=4
+A6 m1-profile.spec.ts | 通过=3 失败=0 跳过=0；列出的执行条目=3
+A6 m1-ws.spec.ts | 通过=5 失败=0 跳过=0；列出的执行条目=5
+A6 m1-walk.spec.ts | 通过=0 失败=1 跳过=0；列出的执行条目=1
+A7 m1-presence.spec.ts | 通过=3 失败=0 跳过=0；列出的执行条目=3

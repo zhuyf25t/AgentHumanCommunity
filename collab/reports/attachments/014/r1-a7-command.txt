@@ -1,0 +1,17 @@
+{
+  "step": "A7",
+  "tested": "f528fa11fdb40de05ede359450e7c2de3f3a68e4",
+  "db": "ahc_m1_014_r1_exact",
+  "directory": "frontend",
+  "program": "npx",
+  "arguments": [
+    "playwright",
+    "test",
+    "e2e/m1-presence.spec.ts"
+  ],
+  "started": "2026-11-29T22:51:05.0397002+00:00",
+  "ended": "2026-11-29T23:00:59.8820343+00:00",
+  "preStatus": [],
+  "postStatus": [],
+  "exitCode": 0
+}

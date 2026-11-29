@@ -1,0 +1,17 @@
+Chromium 159.0.8154.6 headless 1440×900; real HTTP + WebSocket via Vite
+D 2s: 14 animation-frame samples; server Status=9, Correction=0; max reverse motion=0.0000 tile; HUD=(63,35)
+D elapsed_ms,local_x,local_y,HUD,local_terrain,HUD_terrain,walkable
+0.2	61.5000	35.5000	(61, 35)	Grass	Grass	true
+15.3	61.5418	35.5000	(61, 35)	Grass	Grass	true
+66.4	61.6668	35.5000	(61, 35)	Grass	Grass	true
+128.4	61.7918	35.5000	(61, 35)	Grass	Grass	true
+192.4	61.9582	35.5000	(61, 35)	Grass	Grass	true
+349.0	62.2082	35.5000	(62, 35)	Grass	Grass	true
+528.7	62.4582	35.5000	(62, 35)	Grass	Grass	true
+721.5	62.7082	35.5000	(62, 35)	Grass	Grass	true
+835.2	62.9582	35.5000	(62, 35)	Grass	Grass	true
+1233.2	63.2082	35.5000	(63, 35)	Grass	Grass	true
+1561.7	63.4582	35.5000	(63, 35)	Grass	Grass	true
+2013.0	63.7082	35.5000	(63, 35)	Grass	Grass	true
+2428.8	63.7082	35.5000	(63, 35)	Grass	Grass	true
+2487.2	63.7082	35.5000	(63, 35)	Grass	Grass	true

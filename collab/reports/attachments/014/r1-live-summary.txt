@@ -1,0 +1,11 @@
+T=f528fa11fdb40de05ede359450e7c2de3f3a68e4 | worktree=.scratch\codex\m1-014-r1 | database=ahc_m1_014_r1_exact
+2026-11-29T22:48:08.7083059+00:00 | pre-start non-system tables=0; sbt run + npm run dev
+2026-11-29T22:48:18.7931104+00:00 | A6 services: API pid=25384, Vite pid=1792, database=ahc_m1_014_r1_exact
+2026-11-29T22:48:18.8905064+00:00 | A6 | frontend> npx playwright test e2e/m0-world.spec.ts e2e/m1-map.spec.ts e2e/m1-auth.spec.ts e2e/m1-profile.spec.ts e2e/m1-ws.spec.ts e2e/m1-walk.spec.ts | HEAD=f528fa11fdb40de05ede359450e7c2de3f3a68e4 | pre-status=<empty>
+2026-11-29T22:50:07.8654517+00:00 | A6 | exit=-1 | HEAD=f528fa11fdb40de05ede359450e7c2de3f3a68e4 | post-status=<empty>
+2026-11-29T22:50:07.9569560+00:00 | Owned service cleanup complete
+A6 native exit=1 (PowerShell threw before recording LASTEXITCODE; A6.json default is -1). A7 continues on the same T, database and endpoints after restarting both services.
+2026-11-29T22:51:04.9363816+00:00 | A7 services API pid=23324, Vite pid=23788, database=ahc_m1_014_r1_exact
+2026-11-29T22:51:05.0399213+00:00 | A7 | frontend> npx playwright test e2e/m1-presence.spec.ts | HEAD=f528fa11fdb40de05ede359450e7c2de3f3a68e4 | pre-status=<empty>
+2026-11-29T23:00:59.8988782+00:00 | A7 | exit=0 | HEAD=f528fa11fdb40de05ede359450e7c2de3f3a68e4 | post-status=<empty>
+2026-11-29T23:01:00.0836825+00:00 | A7 owned service cleanup complete

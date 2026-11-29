@@ -1,0 +1,21 @@
+候选 T=f528fa11fdb40de05ede359450e7c2de3f3a68e4
+工作区=.scratch\codex\m1-014-r1
+归档时 git status --porcelain: <empty>
+A1 候选提交与验收前干净状态均已核对
+A2 | frontend> npm.cmd ci | exit=0 | 2026-11-29T22:39:47.8509191+00:00 .. 2026-11-29T22:40:10.7086286+00:00 | A2.log
+A3 | .> powershell -NoProfile -File scripts/verify.ps1 | exit=0 | 2026-11-29T22:40:11.0894994+00:00 .. 2026-11-29T22:41:42.0053291+00:00 | A3.log
+A5-tests | .> node --test scripts/map/ | exit=0 | 2026-11-29T22:41:42.6833894+00:00 .. 2026-11-29T22:41:42.9457977+00:00 | A5-tests.log
+A5-check | .> node scripts/map/check-map.mjs | exit=0 | 2026-11-29T22:41:43.3307873+00:00 .. 2026-11-29T22:41:43.4807551+00:00 | A5-check.log
+A4 | contracts and generated files compared=147 | SHA-256 differences=0
+A6 | exit=-1 | 11/30/2026 06:48:18 .. 11/30/2026 06:50:07
+A7 | exit=0 | 11/30/2026 06:51:05 .. 11/30/2026 07:00:59
+ok 1 e2e\m1-presence.spec.ts:238:1 › P1 隐藏世界标签页至少六分钟，观察者每十秒仍见 A，并且无需重连 (6.0m)
+ok 2 e2e\m1-presence.spec.ts:261:1 › P2 关闭最后一个世界页，宽限期内仍在场，100 秒内离开并保持 (1.8m)
+ok 3 e2e\m1-presence.spec.ts:293:1 › P3 关闭后 30 秒重新入场，原位置保留且观察者持续 120 秒看到 A (2.0m)
+A8 旧截图还原后工作区已核对为空
+A8 已记录完成 A7 后工作区为空
+r1-regression-world-idle.png | bytes=33002 | sha256=db4a9820e9b7aeeabb0862e4656600f135271baeb44d884c6e5cd046896f164c
+r1-regression-bigmap-open.png | bytes=36830 | sha256=8032e1b450db3062cceaddd366c23680057ff50253481b232f0cae4d3b130ead
+r1-p1-back.png | bytes=39709 | sha256=ce2720b02d5b04399bfd83373574c81de4072ef7d786e25e67a8dfe408881d75
+r1-p2-during.png | bytes=39787 | sha256=45ef41691d8c48536f4e2295e9a0afe918fa1fa8b886032b953d25c22326332b
+r1-p2-after.png | bytes=39810 | sha256=a8f7dd75b750226670c487257821eddbc2067675237fb6975d04461dc87d7cf3

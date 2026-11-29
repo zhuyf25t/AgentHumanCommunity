@@ -1,0 +1,95 @@
+
+2026-11-29T22:51:07.692Z | headed Chromium 1440×900; native page visibility; connectOverCDP(noDefaults:true)
+A: Chromium 159.0.8154.6, Browser.getBrowserCommandLine (sanitized): chrome.exe --enable-automation --no-first-run --no-default-browser-check --disable-sync --remote-debugging-address=127.0.0.1 --remote-debugging-port=0 --user-data-dir=<local value> --flag-switches-begin --flag-switches-end about:blank
+B: Chromium 159.0.8154.6, Browser.getBrowserCommandLine (sanitized): chrome.exe --enable-automation --no-first-run --no-default-browser-check --disable-sync --remote-debugging-address=127.0.0.1 --remote-debugging-port=0 --user-data-dir=<local value> --flag-switches-begin --flag-switches-end about:blank
+Separate native processes and profiles for A/B; A /people and A / are tabs in the same window. Counted only same-origin /ws.
+P1 +0.000s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +10.012s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +20.007s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +30.004s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +40.008s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +50.006s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +60.002s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +70.009s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +80.009s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +89.999s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +100.012s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +110.001s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +120.005s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +130.009s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +140.015s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +150.015s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +160.009s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +170.005s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +180.003s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +190.009s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +200.014s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +210.016s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +220.005s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +230.005s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +240.012s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +250.000s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +260.001s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +270.005s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +280.010s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +290.014s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +300.007s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +310.010s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +320.007s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +330.011s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +340.015s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +350.014s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 +360.007s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1-back +360.058s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"visible","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P2-before +0.000s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"visible","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P2 +0.022s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A=all world tabs closed
+P2 +5.013s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A=all world tabs closed
+P2 +10.007s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A=all world tabs closed
+P2 +15.000s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A=all world tabs closed
+P2 +20.009s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A=all world tabs closed
+P2 +25.009s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A=all world tabs closed
+P2 +30.005s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A=all world tabs closed
+P2 +35.008s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A=all world tabs closed
+P2 +40.009s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A=all world tabs closed
+P2 +45.000s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A=all world tabs closed
+P2 +50.015s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A=all world tabs closed
+P2 +55.004s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A=all world tabs closed
+P2 +60.001s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A=all world tabs closed
+P2 +65.004s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A=all world tabs closed
+P2 +70.007s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A=all world tabs closed
+P2 +75.010s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A=all world tabs closed
+P2 +80.009s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A=all world tabs closed
+P2 +85.005s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A=all world tabs closed
+P2 +90.015s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A=all world tabs closed
+P2 +95.009s  B={"hud":"附近 0 人","count":0,"hasA":false,"peers":0,"visibility":"visible","connection":"已连接"}  A=all world tabs closed
+P2 +100.001s  B={"hud":"附近 0 人","count":0,"hasA":false,"peers":0,"visibility":"visible","connection":"已连接"}  A=all world tabs closed
+P2 +105.001s  B={"hud":"附近 0 人","count":0,"hasA":false,"peers":0,"visibility":"visible","connection":"已连接"}  A=all world tabs closed
+P2 server Roster membership transitions (ms after close request): [{"t":90294,"hasA":false}]
+P3-before +0.000s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"visible","welcomes":1,"sockets":1,"connection":"已连接","tile":"(62, 35)"}
+P3 +0.017s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A=all world tabs closed
+P3 +5.011s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A=all world tabs closed
+P3 +10.012s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A=all world tabs closed
+P3 +15.006s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A=all world tabs closed
+P3 +20.002s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A=all world tabs closed
+P3 +25.009s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A=all world tabs closed
+P3 +30.003s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A=all world tabs closed
+P3 reopen requested at +30.013s
+P3 reopened in same browser context; tile before/after=(62, 35)/(62, 35)
+P3 +35.016s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"visible","welcomes":1,"sockets":1,"connection":"已连接","tile":"(62, 35)"}
+P3 +40.009s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"visible","welcomes":1,"sockets":1,"connection":"已连接","tile":"(62, 35)"}
+P3 +45.010s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"visible","welcomes":1,"sockets":1,"connection":"已连接","tile":"(62, 35)"}
+P3 +50.004s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"visible","welcomes":1,"sockets":1,"connection":"已连接","tile":"(62, 35)"}
+P3 +55.004s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"visible","welcomes":1,"sockets":1,"connection":"已连接","tile":"(62, 35)"}
+P3 +60.002s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"visible","welcomes":1,"sockets":1,"connection":"已连接","tile":"(62, 35)"}
+P3 +65.004s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"visible","welcomes":1,"sockets":1,"connection":"已连接","tile":"(62, 35)"}
+P3 +70.013s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"visible","welcomes":1,"sockets":1,"connection":"已连接","tile":"(62, 35)"}
+P3 +75.010s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"visible","welcomes":1,"sockets":1,"connection":"已连接","tile":"(62, 35)"}
+P3 +80.004s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"visible","welcomes":1,"sockets":1,"connection":"已连接","tile":"(62, 35)"}
+P3 +85.006s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"visible","welcomes":1,"sockets":1,"connection":"已连接","tile":"(62, 35)"}
+P3 +90.001s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"visible","welcomes":1,"sockets":1,"connection":"已连接","tile":"(62, 35)"}
+P3 +95.006s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"visible","welcomes":1,"sockets":1,"connection":"已连接","tile":"(62, 35)"}
+P3 +100.015s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"visible","welcomes":1,"sockets":1,"connection":"已连接","tile":"(62, 35)"}
+P3 +105.003s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"visible","welcomes":1,"sockets":1,"connection":"已连接","tile":"(62, 35)"}
+P3 +110.003s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"visible","welcomes":1,"sockets":1,"connection":"已连接","tile":"(62, 35)"}
+P3 +115.002s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"visible","welcomes":1,"sockets":1,"connection":"已连接","tile":"(62, 35)"}
+P3 +120.014s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"visibility":"visible","connection":"已连接"}  A={"visibility":"visible","welcomes":1,"sockets":1,"connection":"已连接","tile":"(62, 35)"}

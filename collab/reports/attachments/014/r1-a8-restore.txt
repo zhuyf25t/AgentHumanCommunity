@@ -1,0 +1,6 @@
+A8 | before restore | collab/reports/attachments/000/r1-world-idle.png -> collab\reports\attachments\014\r1-regression-world-idle.png | SHA256=DB4A9820E9B7AEEABB0862E4656600F135271BAEB44D884C6E5CD046896F164C
+A8 | restored | collab/reports/attachments/000/r1-world-idle.png | SHA256=BA2DCD5A8F4EA49D9EECCB8EE395DF82018EC518767A83D562B08D1792EDD4E8
+A8 | before restore | collab/reports/attachments/000/r1-bigmap-open.png -> collab\reports\attachments\014\r1-regression-bigmap-open.png | SHA256=8032E1B450DB3062CCEADDD366C23680057FF50253481B232F0CAE4D3B130EAD
+A8 | restored | collab/reports/attachments/000/r1-bigmap-open.png | SHA256=ACE044D331D540555AC55DB8815A11A7D53967E7D294998B3DFD397457DA9E4F
+After A6 screenshots: HEAD=f528fa11fdb40de05ede359450e7c2de3f3a68e4; git --no-optional-locks status --porcelain=<empty>
+After A7: HEAD=f528fa11fdb40de05ede359450e7c2de3f3a68e4; git --no-optional-locks status --porcelain=<empty>
