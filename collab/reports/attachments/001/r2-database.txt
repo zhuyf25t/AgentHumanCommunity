@@ -1,0 +1,81 @@
+001 r2 | native PostgreSQL 16.13 | isolated instance
+Work tree at dfe0b684c7072fba679219d4b657da28157a4cb4; git --no-optional-locks status --porcelain: <empty>
+A1 initdb; pg_ctl -D .scratch/codex/001-r2/data start; pg_isready -h 127.0.0.1 -p 55431 -U ahc -d ahc
+UTC 2026-11-29T14:58:52.6651109+00:00
+HEAD dfe0b684c7072fba679219d4b657da28157a4cb4
+git --no-optional-locks status --porcelain: 
+docker CLI absent; native PostgreSQL alternative approved by user, 001 §5.5
+pg_ctl: server is running (PID: 3212)
+127.0.0.1:55431 - accepting connections
+                           version                           | current_database | inet_server_addr | inet_server_port | initial_tables 
+-------------------------------------------------------------+------------------+------------------+------------------+----------------
+ PostgreSQL 16.13, compiled by Visual C++ build 1944, 64-bit | ahc              | 127.0.0.1        |            55431 |              0
+(1 row)
+
+A4, A5: backend> sbt run (select ahc.Main); curl /api/v1/world/info
+start UTC 2026-11-29T15:15:53.9220132+00:00; public tables before application = 0
+first curl exit 0; HTTP 200; map 100x75; mpMax=100
+second curl exit 0; HTTP 200; map 100x75; mpMax=100
+offline exit 1; matched database connection failure; default password occurrences in full stdout/stderr = 0
+first
+[info] 23:16:01.285 [io-compute-blocker-10] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 1 migration to schema "public", now at version v1 (execution time 00:00.103s)
+[info] 23:16:02.377 [io-compute-8] INFO org.http4s.ember.server.EmberServerBuilderCompanionPlatform -- Ember-Server service bound to address: 127.0.0.1:8080
+HTTP/1.1 200 OK
+second
+[info] 23:16:10.735 [io-compute-blocker-11] INFO org.flywaydb.core.internal.command.DbMigrate -- Schema "public" is up to date. No migration necessary.
+[info] 23:16:12.121 [io-compute-5] INFO org.http4s.ember.server.EmberServerBuilderCompanionPlatform -- Ember-Server service bound to address: 127.0.0.1:8080
+HTTP/1.1 200 OK
+A6: psql -h 127.0.0.1 -p 55431 -U ahc -d ahc -c "\dt public.*"
+               List of relations
+ Schema |         Name          | Type  | Owner 
+--------+-----------------------+-------+-------
+ public | accounts              | table | ahc
+ public | agent_links           | table | ahc
+ public | avatars               | table | ahc
+ public | blocks                | table | ahc
+ public | circle_members        | table | ahc
+ public | circles               | table | ahc
+ public | conversation_reads    | table | ahc
+ public | conversations         | table | ahc
+ public | flyway_schema_history | table | ahc
+ public | friendships           | table | ahc
+ public | group_members         | table | ahc
+ public | groups                | table | ahc
+ public | human_sessions        | table | ahc
+ public | invitations           | table | ahc
+ public | messages              | table | ahc
+ public | pairing_codes         | table | ahc
+ public | player_cards          | table | ahc
+(17 rows)
+
+ version | description | success 
+---------+-------------+---------
+ 1       | init        | t
+(1 row)
+
+CHECK constraints per table: pg_class, pg_namespace and pg_constraint (contype=c)
+     table_name     | check_count 
+--------------------+-------------
+ accounts           |           0
+ agent_links        |           0
+ avatars            |           1
+ blocks             |           0
+ circle_members     |           0
+ circles            |           4
+ conversation_reads |           0
+ conversations      |           1
+ friendships        |           3
+ group_members      |           0
+ groups             |           0
+ human_sessions     |           0
+ invitations        |           2
+ messages           |           2
+ pairing_codes      |           0
+ player_cards       |           0
+(16 rows)
+
+A7: pg_ctl fast stop; backend> sbt run (ahc.Main); application exit 1. Default password not present in complete failure log.
+[error] Exception in thread "main" org.flywaydb.core.internal.exception.sqlExceptions.FlywaySqlUnableToConnectToDbException: Unable to obtain connection from database (jdbc:postgresql://127.0.0.1:55431/ahc) for user 'ahc': Connection to 127.0.0.1:55431 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections.
+[error] Message    : Connection to 127.0.0.1:55431 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections.
+After restart:
+127.0.0.1:55431 - accepting connections
