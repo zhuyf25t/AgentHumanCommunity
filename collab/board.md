@@ -34,9 +34,9 @@
 |---|---|---|---|---|---|
 | 016 | [契约收紧：集合字段必填、整数严格](tickets/016_ct-strict_required-collections-integers.md) | 002 ✔：WS 导出、`gen-ws.mjs`、帧样例；000 ✔：OpenAPI 导出与 orval | DONE（[r1](reviews/016_r1.md)） | — | `shared/JsonConventions.scala`、`ContractExport.scala`、`ContractSchemaSpec`（新）、必要的 `import`、`contract/*.json`、`ws-frames.json` 的 `invalid`、`orval.config.ts`、`gen-ws.mjs`、`src/generated/**`、`contract.test.ts`、`wsFrames.test.ts` |
 
-| 013 | [世界页接入实时连接：行走、接管、其他角色、穿越](tickets/013_fe-world_ws-client-pilot.md) | 010 ✔ `/ws`；009 ✔ teleport 与 `SelfStatus`；006 ✔ 渲染；011 ✔ 登录态；002 + 016 ✔ 帧 | TODO（可领取） | — | `wsClient.ts`、`pixi/WorldRenderer.ts`、`contract.ts`、`shared/map/**`、`shared/stores/liveWorldStore.ts`、`pages/world/WorldPage/**`、`e2e/m1-walk.spec.ts` |
+| 014 | [M1 里程碑验收：浏览器在场三场景 + 全部 M1 检查](tickets/014_qa-m1_milestone-acceptance.md) | 004–013、016、017 全部 DONE ✔ | TODO（可领取） | — | 只新增 `frontend/e2e/m1-presence.spec.ts`；报告、附件、runbook；其余在 T 的独立工作区与空库中运行 |
 
-013 是当前唯一的活动工单。014（M1 里程碑验收）在 013 DONE 后派发，候选提交 M 届时写在本看板上。
+**M1 候选提交 M = 014 的受测提交 T**（014 只新增在场测试文件；Claude 核对其余实现文件与各工单受测提交一致）。014 通过并经 Claude 验收后：`main` 快进到 M，打标签 `m1`。
 
 **M2 前置事项**（评审 009_r1、010_r1）：`WorldApi.live` 与 `Gateway` 各用一把全局互斥锁，且持锁时写数据库 / 调用世界操作；M2 多人同屏之前改为按账号加锁、数据库写在锁外。
 
@@ -44,11 +44,7 @@
 
 ### 提案（未派发）
 
-以下仍是规划提案，不是工单；Claude 发布工单文件并在上表标为 TODO 之前，Codex 不得领取。
-
-| 提案 | 内容 | 实际依赖（具体产物或接口） |
-|---|---|---|
-| 014 | qa-e2e：M1 验收（含三个真实浏览器在场场景，README §16） | 004–013、016 |
+M1 的全部提案都已派发。M2 的规划在 014 进行期间开始，提案将写在新的"M2"一节。
 
 ## 已完成
 
@@ -70,3 +66,4 @@
 | 012 | [我的名片与用户列表页](tickets/012_fe-profile_card-directory-pages.md) | [r1 DONE](reviews/012_r1.md) | `d5a2693b2965f69ec16744782e4a45484992ffc3` |
 | 010 | [WebSocket 网关与浏览器在场](tickets/010_be-realtime_ws-gateway-presence.md) | [r1 DONE](reviews/010_r1.md) | `cb10a603c2f8cf7a7857f58a5afc059b0fb70695` |
 | 017 | [契约认证元数据](tickets/017_ct-auth_openapi-security-metadata.md) | [r1 DONE](reviews/017_r1.md) | `542f2727223becde4482909d03884498572ea4f5` |
+| 013 | [世界页接入实时连接](tickets/013_fe-world_ws-client-pilot.md) | [r1 DONE](reviews/013_r1.md) | `19c430f24269241ea9e240ac0967afb9c927e6e2` |
