@@ -278,6 +278,219 @@
           }
         }
       }
+    },
+    "/api/v1/profile/card/{accountId}" : {
+      "get" : {
+        "tags" : [
+          "profile",
+          "agent-tool"
+        ],
+        "summary" : "读取玩家名片",
+        "description" : "用账号 UUID 读取公开名片。尚未编辑名片的玩家会显示基于 handle 的默认名片。",
+        "operationId" : "getApiV1ProfileCardAccountid",
+        "parameters" : [
+          {
+            "name" : "ahc_session",
+            "in" : "cookie",
+            "required" : false,
+            "schema" : {
+              "type" : "string"
+            }
+          },
+          {
+            "name" : "accountId",
+            "in" : "path",
+            "required" : true,
+            "schema" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlayerCard"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          }
+        },
+        "security" : [
+          {
+            
+          },
+          {
+            "httpAuth" : [
+            ]
+          }
+        ]
+      }
+    },
+    "/api/v1/profile/card" : {
+      "put" : {
+        "tags" : [
+          "profile",
+          "agent-tool"
+        ],
+        "summary" : "更新自己的名片",
+        "description" : "提交完整的名片内容以替换当前凭证所属账号的名片。请携带 X-AHC-CSRF: 1，最多可设置 8 个不重复的标签。",
+        "operationId" : "putApiV1ProfileCard",
+        "parameters" : [
+          {
+            "name" : "ahc_session",
+            "in" : "cookie",
+            "required" : false,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CardFace"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlayerCard"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          }
+        },
+        "security" : [
+          {
+            
+          },
+          {
+            "httpAuth" : [
+            ]
+          }
+        ]
+      }
+    },
+    "/api/v1/profile/directory" : {
+      "get" : {
+        "tags" : [
+          "profile",
+          "agent-tool"
+        ],
+        "summary" : "浏览用户列表",
+        "description" : "按 handle 升序返回最多 20 张名片。若响应含有 next，请将该值作为下一次请求的 after 参数。",
+        "operationId" : "getApiV1ProfileDirectory",
+        "parameters" : [
+          {
+            "name" : "ahc_session",
+            "in" : "cookie",
+            "required" : false,
+            "schema" : {
+              "type" : "string"
+            }
+          },
+          {
+            "name" : "after",
+            "in" : "query",
+            "required" : false,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DirectoryPage"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          }
+        },
+        "security" : [
+          {
+            
+          },
+          {
+            "httpAuth" : [
+            ]
+          }
+        ]
+      }
     }
   },
   "components" : {
@@ -335,6 +548,33 @@
           "HumanControl",
           "NoWorldPage"
         ]
+      },
+      "CardFace" : {
+        "title" : "CardFace",
+        "type" : "object",
+        "required" : [
+          "displayName",
+          "sprite",
+          "bio",
+          "tags"
+        ],
+        "properties" : {
+          "displayName" : {
+            "type" : "string"
+          },
+          "sprite" : {
+            "$ref" : "#/components/schemas/Sprite"
+          },
+          "bio" : {
+            "type" : "string"
+          },
+          "tags" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
       },
       "CommandError" : {
         "title" : "CommandError",
@@ -418,6 +658,24 @@
           "kind" : {
             "type" : "string",
             "const" : "Cooldown"
+          }
+        }
+      },
+      "DirectoryPage" : {
+        "title" : "DirectoryPage",
+        "type" : "object",
+        "required" : [
+          "cards"
+        ],
+        "properties" : {
+          "cards" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlayerCard"
+            }
+          },
+          "next" : {
+            "type" : "string"
           }
         }
       },
@@ -757,6 +1015,27 @@
           }
         }
       },
+      "PlayerCard" : {
+        "title" : "PlayerCard",
+        "type" : "object",
+        "required" : [
+          "accountId",
+          "handle",
+          "face"
+        ],
+        "properties" : {
+          "accountId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "handle" : {
+            "type" : "string"
+          },
+          "face" : {
+            "$ref" : "#/components/schemas/CardFace"
+          }
+        }
+      },
       "RateLimited" : {
         "title" : "RateLimited",
         "type" : "object",
@@ -795,6 +1074,20 @@
             "type" : "string"
           }
         }
+      },
+      "Sprite" : {
+        "title" : "Sprite",
+        "type" : "string",
+        "enum" : [
+          "Coder",
+          "Cyclist",
+          "Dreamer",
+          "Gardener",
+          "Musician",
+          "Painter",
+          "Runner",
+          "Scholar"
+        ]
       },
       "Tile" : {
         "title" : "Tile",

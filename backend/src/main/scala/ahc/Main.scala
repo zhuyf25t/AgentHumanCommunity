@@ -2,6 +2,7 @@ package ahc
 
 import ahc.infrastructure.{ApiRouter, AppConfig, Auth, Database, HttpServer}
 import ahc.services.identity.api.IdentityApi
+import ahc.services.profile.api.ProfileApi
 import ahc.services.world.api.WorldApi
 import cats.effect.{IO, IOApp}
 
@@ -11,6 +12,7 @@ object Main extends IOApp.Simple:
     AppConfig.load.flatMap { config =>
       Database.resource(config.db).flatMap { xa =>
         val identity = IdentityApi.live(xa)
-        HttpServer.resource(config, ApiRouter.httpApp(Auth.live(identity), identity, WorldApi.m0Placeholder, config.cookieSecure))
+        val app = ApiRouter.httpApp(Auth.live(identity), identity, ProfileApi.live(xa), WorldApi.m0Placeholder, config.cookieSecure)
+        HttpServer.resource(config, app)
       }.useForever
     }
