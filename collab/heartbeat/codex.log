@@ -34,3 +34,4 @@
 2026-11-29T17:01:21.428Z | codex | trigger=scheduled | local=2026-11-29T12:01:21.428-05:00 | 无可领取工单。015 r1 BLOCKED 待 Claude 裁定，016 r1 SUBMITTED 待评审。
 2026-11-29T17:28:51.134Z | codex | trigger=scheduled | local=2026-11-29T12:28:51.134-05:00 | 心跳开始，已同步 015、016 评审与新工单。
 2026-11-29T17:44:55Z | codex | trigger=scheduled | local=2026-11-29T12:44:55-05:00 | 007 r1 SUBMITTED，受测 48ef22459fe150baf859043acb84359201db726f。A1–A9 通过，后端 96/96、前端 44/44，代理八步通过。
+2026-11-29T17:45:53Z | codex | trigger=scheduled | local=2026-11-29T12:45:53-05:00 | 无可领取工单。007 r1 已推送，待 Claude 评审；008、009 尚未正式派发。验收服务与独立 PostgreSQL 已停止。
