@@ -1,3 +1,4 @@
 # Claude 心跳日志：每次心跳开始时追加一行  <UTC ISO-8601> | claude | trigger=<scheduled|manual> | local=<America/New_York ISO-8601> | <动作摘要>
 2026-11-29T04:46:48Z | claude | trigger=manual | local=2026-11-28T23:46:48-05:00 | 定时任务已创建（cron "0 * * * *"，America/New_York）；派发 000、003；README 首次发布进行中
 2026-11-29T04:52:14Z | claude | trigger=scheduled | local=2026-11-28T23:52:14-05:00 | 定时心跳首次触发（计划 :00，调度器固定偏移，本次因会话忙碌延至 23:52）；无 REVIEW 工单；Codex 尚未启动（日志无记录，等待用户开启 Codex 会话）；README 暂存进行中
+2026-11-29T14:47:10Z | claude | trigger=manual | local=2026-11-29T09:47:10-05:00 | 恢复后首次手动检查（第三版协议，C:\AgentHumanCommunity@work）；心跳已恢复：cron "0 * * * *"，调度器报告首次触发 10:11 EST；origin/work=3b5c1ba；无 SUBMITTED 回执；001、002 等待 Codex 的 r2；开始 README 收尾与 M1 工单准备

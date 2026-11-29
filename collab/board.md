@@ -23,14 +23,25 @@
 - 001、002 的 r1 回执是在共享目录上运行的，没有受测提交。**Codex 现在领取它们的 r2**：在本地克隆中、在 `origin/work` 上的一个提交 T 的干净工作区上重跑各自工单 §7 的全部验收，按第三版回执格式写明 T。实现文件若无需修改，T 可以就是领取时的 `origin/work` 提交；Claude 不对 r1 下结论，只评审 r2。两张工单白名单不重叠，可以连续领取。
 - M0 发布（`main` + 标签 `m0`）要等 001、002 `DONE`，并在候选提交上通过 M0 验收（PROTOCOL §12）。
 
-## M1 一个人的校园（提案，未派发）
+## M1 一个人的校园
 
-以下 004–014 是规划提案，不是工单；Claude 发布工单文件并在此标为 TODO 之前，Codex 不得领取。
+**里程碑闸门**：
+- M1 工单可以在 M0 发布之前领取和实现（白名单与 001、002 不重叠）。Codex 按编号领取，001、002 的 r2 先于 004 及之后的工单。
+- M0 候选提交 M 由 Claude 在 001、002 `DONE` 后写在本看板上：取包含两者已验收版本的最早提交。若 M 不可避免地包含尚未 `DONE` 的 M1 实现，M0 发布推迟到那些工单 `DONE` 之后。
+
+### 已派发
+
+| # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
+|---|---|---|---|---|---|
+| 004 | [后端读取地图：MapLoader → WalkGrid](tickets/004_be-world_map-loader-walk-grid.md) | 003：`m0-auditorium.tmj`；000：`MapMeta`、`Tile` | TODO | — | `world/objects/WalkGrid.scala`、`infrastructure/MapLoader.scala`、`WorldApi.scala`（追加 `live`）、`WalkGridSpec`、`MapLoaderSpec` |
+| 005 | [移动与蓝条规则（纯函数）](tickets/005_be-world_movement-vitals-rules.md) | 000：`GameRules`、`Pos`、`Tile`、`Mp`、`Timestamp`、`CommandError` | TODO | — | `world/objects/Vitals.scala`、`world/objects/Movement.scala`、`VitalsSpec`、`MovementSpec` |
+
+### 提案（未派发）
+
+以下仍是规划提案，不是工单；Claude 发布工单文件并在上表标为 TODO 之前，Codex 不得领取。
 
 | 提案 | 内容 | 实际依赖（具体产物或接口） |
 |---|---|---|
-| 004 | be-world：地图加载与可行走网格 | 003 的 `assets/map/m0-auditorium.tmj` |
-| 005 | be-world：移动与 MP 规则（纯函数） | 000 的 `GameRules` / `Pos` / `Mp`；可行走性以函数传入，不依赖 004 |
 | 006 | fe-world：Pixi 地图渲染、真实地形小地图、人类模式 HUD 修正 | 003 的 `.tmj`；000 的 `contract.ts` |
 | 007 | be-identity：账号、会话、`Auth.live`、CSRF | 001 的 `Database.resource` 与 `accounts`、`human_sessions`；002 DONE（新端点会改 `contract/openapi.json`） |
 | 008 | be-profile：名片与用户列表 | 001 的 `player_cards`；007 的 `Auth.live`（共用 `ApiRouter` / `Main`） |
