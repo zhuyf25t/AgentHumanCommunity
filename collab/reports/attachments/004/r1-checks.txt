@@ -1,0 +1,105 @@
+git rev-parse HEAD = 13f502b28761a19e826a6b7dc87693f900bb43e3
+git --no-optional-locks status --porcelain: <empty before and after each command>
+A1 | backend> sbt compile | exit=0 | 11/29/2026 23:32:25 .. 11/29/2026 23:32:30
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (file:/C:/Program%20Files%20(x86)/sbt/bin/sbt-launch.jar)
+WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/backend/)
+[info] Executing in batch mode. For better performance use sbt's shell
+[success] Total time: 1 s, completed 2026年11月29日 23:32:30
+A2 | backend> sbt testOnly ahc.services.world.objects.WalkGridSpec ahc.infrastructure.MapLoaderSpec | exit=0 | 11/29/2026 23:32:30 .. 11/29/2026 23:32:37
+ahc.services.world.objects.WalkGridSpec:
+  + from rejects incorrect cell counts, including overflowing dimensions 0.016s
+  + from rejects nonpositive width or height 0.001s
+  + terrainAt uses row-major coordinates in a nonsquare grid 0.008s
+ahc.infrastructure.MapLoaderSpec:
+  + A3 auditorium metadata, seven terrain counts, bounds and live WorldInfo 0.33s
+  + tileset metadata maps sparse local tile IDs relative to firstgid 0.002s
+  + A4 rejects orientation 0.001s
+  + A4 rejects square tile size 0.001s
+  + A4 rejects terrain layer 0.001s
+  + A4 rejects tileset walkability 0.001s
+  + A4 rejects unknown gid 0.002s
+  + A4 rejects required map property 0.002s
+  + A4 rejects unwalkable spawn 0.001s
+  + the seven validation failures are distinguishable and report the earliest stage 0.034s
+  + malformed JSON, infinite maps, external tilesets and reserved gids are rejected 0.013s
+  + load surfaces the parser reason as IllegalArgumentException 0.013s
+[info] Passed: Total 15, Failed 0, Errors 0, Passed 15
+[success] Total time: 2 s, completed 2026年11月29日 23:32:37
+A6 | backend> sbt test | exit=0 | 11/29/2026 23:32:37 .. 11/29/2026 23:32:44
+ahc.services.world.objects.WalkGridSpec:
+  + from rejects incorrect cell counts, including overflowing dimensions 0.02s
+  + from rejects nonpositive width or height 0.002s
+  + terrainAt uses row-major coordinates in a nonsquare grid 0.01s
+  + present 0.005s
+  + grace active 0.001s
+  + grace expired 0.001s
+  + no page 0.0s
+  + never online 0.0s
+  + timeout boundary 0.001s
+  + before timeout 0.0s
+  + human control 0.001s
+  + all blockers 0.001s
+  + canonical UTF-8 and link match the independent Node vector 0.106s
+  + complete chain 0.016s
+  + tampered body 0.003s
+  + resume from trusted second hash 0.002s
+  + sequence gap 0.002s
+  + Unauthenticated 0.004s
+  + NotEnoughMp 0.002s
+  + Paused 0.003s
+  + Human 0.001s
+  + Agent 0.001s
+  + ActorKind.Agent 0.001s
+  + whole seconds 0.0s
+  + submilliseconds 0.0s
+  + Handle validates during decode 0.007s
+  + MessageBody strips control and zero-width characters 0.001s
+  + HTTP printer omits empty optional fields 0.007s
+ahc.services.realtime.objects.FramesSpec:
+  + client 0 round trip 0.048s
+  + client 1 round trip 0.002s
+  + server 0 round trip 0.047s
+  + server 1 round trip 0.007s
+  + server 2 round trip 0.002s
+  + server 3 round trip 0.001s
+  + server 4 round trip 0.002s
+  + server 5 round trip 0.002s
+  + server 6 round trip 0.003s
+  + server 7 round trip 0.002s
+  + server 8 round trip 0.015s
+  + server 9 round trip 0.011s
+  + server 10 round trip 0.013s
+  + invalid 0 rejected by both decoders 0.001s
+  + invalid 1 rejected by both decoders 0.001s
+  + invalid 2 rejected by both decoders 0.004s
+  + invalid 3 rejected by both decoders 0.0s
+  + Human controller discards supplied hp 0.002s
+ahc.infrastructure.MapLoaderSpec:
+  + A3 auditorium metadata, seven terrain counts, bounds and live WorldInfo 0.187s
+  + tileset metadata maps sparse local tile IDs relative to firstgid 0.003s
+  + A4 rejects orientation 0.001s
+  + A4 rejects square tile size 0.001s
+  + A4 rejects terrain layer 0.001s
+  + A4 rejects tileset walkability 0.001s
+  + A4 rejects unknown gid 0.001s
+  + A4 rejects required map property 0.001s
+  + A4 rejects unwalkable spawn 0.002s
+  + the seven validation failures are distinguishable and report the earliest stage 0.004s
+  + malformed JSON, infinite maps, external tilesets and reserved gids are rejected 0.006s
+  + load surfaces the parser reason as IllegalArgumentException 0.006s
+  + V1 creates all tables and enforces circle, message, friendship and invitation invariants 1.1s
+[info] Passed: Total 59, Failed 0, Errors 0, Passed 59
+[success] Total time: 3 s, completed 2026年11月29日 23:32:44
+orientation -> 地图格式：需要合法的 JSON、orthogonal 朝向与 infinite=false
+square tile size -> 瓦片尺寸：tilewidth 与 tileheight 必须为相等的正整数
+terrain layer -> 地形图层：需要唯一的 terrain 瓦片图层，正宽高与地图一致，data 长度等于宽乘高
+tileset walkability -> 内嵌图块集：需要一个内嵌 tileset、有效的 firstgid、唯一 tile id 及一致的 terrain 与 walkable 属性
+unknown gid -> 地形 gid：必须为未翻转的正整数，且能在图块集中找到对应的 tile id
+required map property -> 地图属性：需要非空 version、attribution 字符串及整数 spawnX、spawnY
+unwalkable spawn -> 出生点必须在地图内并可行走
