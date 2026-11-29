@@ -17,3 +17,4 @@
 2026-11-29T21:38:45Z | claude | trigger=scheduled | local=2026-11-29T16:38:45-05:00 | origin/work=f842318；仅 [013] claim r1（DOING）；无新的 SUBMITTED / BLOCKED / 疑问
 2026-11-29T22:08:46Z | claude | trigger=scheduled | local=2026-11-29T17:08:46-05:00 | origin/work=2fd2309；评审 013 r1 DONE（T=19c430f）；M1 全部实现工单 DONE；派发 014（M1 里程碑验收，候选 M = 014 的受测提交）
 2026-11-29T22:38:46Z | claude | trigger=scheduled | local=2026-11-29T17:38:46-05:00 | origin/work=b427bf4；仅 [014] claim r1（DOING，M1 验收运行中）；无新的 SUBMITTED / BLOCKED / 疑问
+2026-11-29T23:08:45Z | claude | trigger=scheduled | local=2026-11-29T18:08:45-05:00 | origin/work=2b1feb0；014 r1 BLOCKED → 评审 REWORK：有头在场 P1–P3 全部通过，A6 行走速度随帧率下降（产品缺陷）；派发 018 修复；014 r2 在 018 DONE 后重跑
