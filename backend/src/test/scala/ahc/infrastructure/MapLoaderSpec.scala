@@ -3,6 +3,7 @@ package ahc.infrastructure
 import ahc.services.world.api.WorldApi
 import ahc.services.world.objects.{GameRules, MapMeta, Terrain, Tile, WorldInfo}
 import cats.effect.IO
+import doobie.Transactor
 import java.nio.charset.StandardCharsets
 import java.nio.file.{Files, Path}
 import munit.CatsEffectSuite
@@ -27,7 +28,12 @@ class MapLoaderSpec extends CatsEffectSuite:
 
   test("A3 auditorium metadata, seven terrain counts, bounds and live WorldInfo") {
     MapLoader.load(auditorium).flatMap { map =>
-      WorldApi.live(map).info.map { info =>
+      val world = AppConfig.load.flatMap { config =>
+        val db = config.db
+        val xa = Transactor.fromDriverManager[IO]("org.postgresql.Driver", db.url, db.user, db.password, None)
+        WorldApi.live(map, xa)
+      }
+      world.flatMap(_.info).map { info =>
         val expected = MapMeta("m0-auditorium-20261129", 100, 75, 16, Tile(61, 35),
           "© OpenStreetMap contributors (ODbL)")
         assertEquals(map.meta, expected)

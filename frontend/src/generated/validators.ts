@@ -356,6 +356,107 @@ export const getApiV1WorldInfoDefaultResponse = zod.union([zod.object({
 
 
 /**
+ * 角色须已进入世界，目标须为地图内可行走的格子。费用为 min(teleportMaxCost, teleportBaseCost + teleportCostPerTile × 当前位置到目标格中心的欧氏距离)，数值见 world/info。MP 须足额，请携带 X-AHC-CSRF: 1。
+ * @summary 穿越到目标格
+ */
+
+
+export const postApiV1WorldTeleportBody = zod.object({
+  "target": zod.object({
+  "x": zod.number().int(),
+  "y": zod.number().int()
+})
+})
+
+
+export const postApiV1WorldTeleport200Response = zod.object({
+  "avatar": zod.object({
+  "accountId": zod.string().uuid(),
+  "pos": zod.object({
+  "x": zod.number(),
+  "y": zod.number()
+}),
+  "controller": zod.union([zod.object({
+  "hp": zod.number().int(),
+  "kind": zod.enum(['Agent'])
+}),zod.object({
+  "kind": zod.enum(['Human'])
+})])
+}),
+  "mp": zod.number(),
+  "socialCooldownUntil": zod.string().datetime({}).optional()
+})
+
+
+export const postApiV1WorldTeleport400Response = zod.union([zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Conflict'])
+}),zod.object({
+  "until": zod.string().datetime({}),
+  "kind": zod.enum(['Cooldown'])
+}),zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Forbidden'])
+}),zod.object({
+  "field": zod.string(),
+  "reason": zod.string(),
+  "kind": zod.enum(['Invalid'])
+}),zod.object({
+  "required": zod.number(),
+  "current": zod.number(),
+  "kind": zod.enum(['NotEnoughMp'])
+}),zod.object({
+  "what": zod.string(),
+  "kind": zod.enum(['NotFound'])
+}),zod.object({
+  "maxDistance": zod.number(),
+  "kind": zod.enum(['OutOfRange'])
+}),zod.object({
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])),
+  "kind": zod.enum(['Paused'])
+}),zod.object({
+  "retryAfterMs": zod.number().int(),
+  "kind": zod.enum(['RateLimited'])
+}),zod.object({
+  "kind": zod.enum(['Unauthenticated'])
+})])
+
+
+export const postApiV1WorldTeleportDefaultResponse = zod.union([zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Conflict'])
+}),zod.object({
+  "until": zod.string().datetime({}),
+  "kind": zod.enum(['Cooldown'])
+}),zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Forbidden'])
+}),zod.object({
+  "field": zod.string(),
+  "reason": zod.string(),
+  "kind": zod.enum(['Invalid'])
+}),zod.object({
+  "required": zod.number(),
+  "current": zod.number(),
+  "kind": zod.enum(['NotEnoughMp'])
+}),zod.object({
+  "what": zod.string(),
+  "kind": zod.enum(['NotFound'])
+}),zod.object({
+  "maxDistance": zod.number(),
+  "kind": zod.enum(['OutOfRange'])
+}),zod.object({
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])),
+  "kind": zod.enum(['Paused'])
+}),zod.object({
+  "retryAfterMs": zod.number().int(),
+  "kind": zod.enum(['RateLimited'])
+}),zod.object({
+  "kind": zod.enum(['Unauthenticated'])
+})])
+
+
+/**
  * 用账号 UUID 读取公开名片。尚未编辑名片的玩家会显示基于 handle 的默认名片。
  * @summary 读取玩家名片
  */

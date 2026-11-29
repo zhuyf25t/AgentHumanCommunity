@@ -4,16 +4,16 @@ import ahc.shared.SharedTypes.Timestamp
 import java.time.Duration
 import scala.annotation.tailrec
 
-final case class MoveAllowance(tiles: Double, at: Timestamp)
+final case class MoveAllowance(tiles: Double, at: Timestamp) // [FROZEN]
 
-enum StepVerdict:
+enum StepVerdict: // [FROZEN]
   case Accepted(to: Pos, walked: Double)
   case Rejected(reason: StepRejection)
 
-enum StepRejection:
+enum StepRejection: // [FROZEN]
   case TooFast, Blocked
 
-object Movement:
+object Movement: // [FROZEN]
   val sampleSpacing: Double = 0.25
 
   def capacity(rules: GameRules): Double = rules.walkSpeedTilesPerSec * 1.2

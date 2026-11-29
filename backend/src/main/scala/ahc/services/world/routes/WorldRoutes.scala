@@ -1,14 +1,16 @@
 package ahc.services.world.routes
 
+import ahc.infrastructure.Auth
 import ahc.services.world.api.WorldApi
-import ahc.services.world.objects.WorldInfo
+import ahc.services.world.objects.{SelfStatus, TeleportRequest, WorldInfo}
 import ahc.shared.ApiJson.*
 import ahc.shared.{ApiTags, CommandError}
 import cats.effect.IO
+import sttp.model.StatusCode
 import sttp.tapir.*
 import sttp.tapir.server.ServerEndpoint
 
-/** world 模块的端点（README §8.3）。M0 只有 `info`。 */
+/** world 模块的端点（README §8.3）。 */
 object WorldRoutes:
 
   val info: PublicEndpoint[Unit, CommandError, WorldInfo, Any] = // [FROZEN]
@@ -21,7 +23,23 @@ object WorldRoutes:
       .summary("世界信息")
       .description("返回地图元数据与全部游戏数值（MP 花费、视野大小、距离、计时）。所有数值以此为准，不要自行假设。")
 
-  val endpoints: List[AnyEndpoint] = List(info)
+  val teleport = endpoint.post
+    .in("api" / "v1" / "world" / "teleport")
+    .securityIn(Auth.credentials)
+    .in(jsonBody[TeleportRequest])
+    .errorOut(CommandError.output)
+    .errorOutVariantPrepend[CommandError](
+      oneOfVariantValueMatcher(StatusCode.BadRequest, jsonBody[CommandError]) { case _: CommandError.Invalid => true }
+    )
+    .out(jsonBody[SelfStatus])
+    .tag("world")
+    .tag(ApiTags.agentTool)
+    .summary("穿越到目标格")
+    .description("角色须已进入世界，目标须为地图内可行走的格子。费用为 min(teleportMaxCost, teleportBaseCost + teleportCostPerTile × 当前位置到目标格中心的欧氏距离)，数值见 world/info。MP 须足额，请携带 X-AHC-CSRF: 1。")
 
-  def serverEndpoints(world: WorldApi): List[ServerEndpoint[Any, IO]] =
-    List(info.serverLogicSuccess[IO](_ => world.info))
+  val endpoints: List[AnyEndpoint] = List(info, teleport)
+
+  def serverEndpoints(auth: Auth, world: WorldApi): List[ServerEndpoint[Any, IO]] = List(
+    info.serverLogicSuccess[IO](_ => world.info),
+    teleport.serverSecurityLogic(auth.authenticate).serverLogic(actor => request => world.teleport(actor, request.target))
+  )

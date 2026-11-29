@@ -279,6 +279,78 @@
         }
       }
     },
+    "/api/v1/world/teleport" : {
+      "post" : {
+        "tags" : [
+          "world",
+          "agent-tool"
+        ],
+        "summary" : "穿越到目标格",
+        "description" : "角色须已进入世界，目标须为地图内可行走的格子。费用为 min(teleportMaxCost, teleportBaseCost + teleportCostPerTile × 当前位置到目标格中心的欧氏距离)，数值见 world/info。MP 须足额，请携带 X-AHC-CSRF: 1。",
+        "operationId" : "postApiV1WorldTeleport",
+        "parameters" : [
+          {
+            "name" : "ahc_session",
+            "in" : "cookie",
+            "required" : false,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TeleportRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SelfStatus"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          }
+        },
+        "security" : [
+          {
+            
+          },
+          {
+            "httpAuth" : [
+            ]
+          }
+        ]
+      }
+    },
     "/api/v1/profile/card/{accountId}" : {
       "get" : {
         "tags" : [
@@ -540,6 +612,45 @@
           "Human"
         ]
       },
+      "Agent" : {
+        "title" : "Agent",
+        "type" : "object",
+        "required" : [
+          "hp",
+          "kind"
+        ],
+        "properties" : {
+          "hp" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "kind" : {
+            "type" : "string",
+            "const" : "Agent"
+          }
+        }
+      },
+      "AvatarView" : {
+        "title" : "AvatarView",
+        "type" : "object",
+        "required" : [
+          "accountId",
+          "pos",
+          "controller"
+        ],
+        "properties" : {
+          "accountId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "pos" : {
+            "$ref" : "#/components/schemas/Pos"
+          },
+          "controller" : {
+            "$ref" : "#/components/schemas/Controller"
+          }
+        }
+      },
       "Blocker" : {
         "title" : "Blocker",
         "type" : "string",
@@ -640,6 +751,24 @@
           "kind" : {
             "type" : "string",
             "const" : "Conflict"
+          }
+        }
+      },
+      "Controller" : {
+        "title" : "Controller",
+        "oneOf" : [
+          {
+            "$ref" : "#/components/schemas/Agent"
+          },
+          {
+            "$ref" : "#/components/schemas/Human"
+          }
+        ],
+        "discriminator" : {
+          "propertyName" : "kind",
+          "mapping" : {
+            "Agent" : "#/components/schemas/Agent",
+            "Human" : "#/components/schemas/Human"
           }
         }
       },
@@ -864,6 +993,19 @@
           }
         }
       },
+      "Human" : {
+        "title" : "Human",
+        "type" : "object",
+        "required" : [
+          "kind"
+        ],
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "const" : "Human"
+          }
+        }
+      },
       "Invalid" : {
         "title" : "Invalid",
         "type" : "object",
@@ -1036,6 +1178,24 @@
           }
         }
       },
+      "Pos" : {
+        "title" : "Pos",
+        "type" : "object",
+        "required" : [
+          "x",
+          "y"
+        ],
+        "properties" : {
+          "x" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "y" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }
+      },
       "RateLimited" : {
         "title" : "RateLimited",
         "type" : "object",
@@ -1075,6 +1235,27 @@
           }
         }
       },
+      "SelfStatus" : {
+        "title" : "SelfStatus",
+        "type" : "object",
+        "required" : [
+          "avatar",
+          "mp"
+        ],
+        "properties" : {
+          "avatar" : {
+            "$ref" : "#/components/schemas/AvatarView"
+          },
+          "mp" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "socialCooldownUntil" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
       "Sprite" : {
         "title" : "Sprite",
         "type" : "string",
@@ -1088,6 +1269,18 @@
           "Runner",
           "Scholar"
         ]
+      },
+      "TeleportRequest" : {
+        "title" : "TeleportRequest",
+        "type" : "object",
+        "required" : [
+          "target"
+        ],
+        "properties" : {
+          "target" : {
+            "$ref" : "#/components/schemas/Tile"
+          }
+        }
       },
       "Tile" : {
         "title" : "Tile",

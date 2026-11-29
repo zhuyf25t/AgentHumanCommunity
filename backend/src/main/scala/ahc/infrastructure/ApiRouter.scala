@@ -12,7 +12,6 @@ import org.http4s.HttpApp
 import org.http4s.implicits.*
 import sttp.monad.MonadError
 import sttp.tapir.{AnyEndpoint, DecodeResult, EndpointIO}
-import sttp.tapir.server.ServerEndpoint
 import sttp.tapir.server.http4s.{Http4sServerInterpreter, Http4sServerOptions}
 import sttp.tapir.server.interceptor.DecodeFailureContext
 import sttp.tapir.server.interceptor.decodefailure.{DecodeFailureHandler, DefaultDecodeFailureHandler}
@@ -39,19 +38,12 @@ object ApiRouter:
         case _ => fallback(ctx)
 
   def httpApp(auth: Auth, identity: IdentityApi, profile: ProfileApi, world: WorldApi, cookieSecure: Boolean): HttpApp[IO] = // [FROZEN]
-    assemble(auth, identity, world, cookieSecure, ProfileRoutes.serverEndpoints(auth, profile))
-
-  /** 007 的独立身份模块调用只装配它原有的路由。 */
-  def httpApp(auth: Auth, identity: IdentityApi, world: WorldApi, cookieSecure: Boolean): HttpApp[IO] =
-    assemble(auth, identity, world, cookieSecure, Nil)
-
-  private def assemble(auth: Auth, identity: IdentityApi, world: WorldApi, cookieSecure: Boolean,
-      profileRoutes: List[ServerEndpoint[Any, IO]]): HttpApp[IO] =
     val options = Http4sServerOptions.customiseInterceptors[IO]
       .decodeFailureHandler(decodeFailures)
       // Tapir 的缺省解码日志可带原始请求体、Cookie 或解析异常。
       .serverLog(None)
       .options
     val routes = Http4sServerInterpreter[IO](options)
-      .toRoutes(IdentityRoutes.serverEndpoints(auth, identity, cookieSecure) ++ WorldRoutes.serverEndpoints(world) ++ profileRoutes)
+      .toRoutes(IdentityRoutes.serverEndpoints(auth, identity, cookieSecure) ++
+        WorldRoutes.serverEndpoints(auth, world) ++ ProfileRoutes.serverEndpoints(auth, profile))
     Csrf(routes.orNotFound)

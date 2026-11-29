@@ -4,6 +4,7 @@ import ahc.infrastructure.{ApiRouter, AppConfig, Auth}
 import ahc.services.identity.api.IdentityApi
 import ahc.services.identity.objects.{Actor, ActorKind}
 import ahc.services.identity.objects.IdentityTypes.*
+import ahc.services.profile.api.ProfileApi
 import ahc.services.world.api.WorldApi
 import ahc.shared.CommandError
 import cats.effect.{IO, Resource}
@@ -56,7 +57,7 @@ class IdentitySpec extends CatsEffectSuite:
 
   private def application(secure: Boolean = false): HttpApp[IO] =
     val identity = IdentityApi.live(database())
-    ApiRouter.httpApp(Auth.live(identity), identity, WorldApi.m0Placeholder, cookieSecure = secure)
+    ApiRouter.httpApp(Auth.live(identity), identity, ProfileApi.live(database()), WorldApi.m0Placeholder, cookieSecure = secure)
 
   private case class Reply(status: Int, body: String, session: Option[ResponseCookie]):
     override def toString: String = s"HTTP $status"

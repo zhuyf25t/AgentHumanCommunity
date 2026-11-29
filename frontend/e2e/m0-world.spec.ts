@@ -18,7 +18,7 @@ test("world status, minimap and big map use the live contract", async ({ page, b
   if (!box) throw new Error("小地图无可见边界");
   expect(box.x + box.width).toBeGreaterThanOrEqual(1440 - 24);
   expect(box.y).toBeLessThanOrEqual(24);
-  await expect(byId("minimap-coords")).toHaveText("(50, 37)");
+  await expect(byId("minimap-coords")).toHaveText("(61, 35)");
   await page.screenshot({ path: attachment("world-idle"), fullPage: true });
 
   await page.keyboard.press("Space");
