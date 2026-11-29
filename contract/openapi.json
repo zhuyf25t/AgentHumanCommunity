@@ -545,6 +545,7 @@
         "title" : "Paused",
         "type" : "object",
         "required" : [
+          "blockers",
           "kind"
         ],
         "properties" : {

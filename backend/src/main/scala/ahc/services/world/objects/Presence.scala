@@ -3,6 +3,7 @@ package ahc.services.world.objects
 import ahc.services.identity.objects.ActorKind
 import ahc.shared.Blocker
 import ahc.shared.SharedTypes.*
+import ahc.shared.JsonConventions.requiredListSchema
 import io.circe.Codec
 import sttp.tapir.Schema
 

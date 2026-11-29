@@ -8,6 +8,6 @@ import type { AvatarView } from './avatarView';
 import type { RosterKind } from './rosterKind';
 
 export interface Roster {
-  avatars?: AvatarView[];
+  avatars: AvatarView[];
   kind: RosterKind;
 }

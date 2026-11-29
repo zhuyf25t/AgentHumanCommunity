@@ -9,6 +9,6 @@ import type { PostedKind } from './postedKind';
 
 export interface Posted {
   message: Message;
-  audience?: string[];
+  audience: string[];
   kind: PostedKind;
 }

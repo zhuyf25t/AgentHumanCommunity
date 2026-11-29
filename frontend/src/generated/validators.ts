@@ -19,6 +19,7 @@ export const getApiV1IdentityMe200Response = zod.object({
   "via": zod.enum(['Agent', 'Human'])
 })
 
+
 export const getApiV1IdentityMeDefaultResponse = zod.union([zod.object({
   "reason": zod.string(),
   "kind": zod.enum(['Conflict'])
@@ -43,10 +44,10 @@ export const getApiV1IdentityMeDefaultResponse = zod.union([zod.object({
   "maxDistance": zod.number(),
   "kind": zod.enum(['OutOfRange'])
 }),zod.object({
-  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])).optional(),
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])),
   "kind": zod.enum(['Paused'])
 }),zod.object({
-  "retryAfterMs": zod.number(),
+  "retryAfterMs": zod.number().int(),
   "kind": zod.enum(['RateLimited'])
 }),zod.object({
   "kind": zod.enum(['Unauthenticated'])
@@ -57,15 +58,17 @@ export const getApiV1IdentityMeDefaultResponse = zod.union([zod.object({
  * 返回地图元数据与全部游戏数值（MP 花费、视野大小、距离、计时）。所有数值以此为准，不要自行假设。
  * @summary 世界信息
  */
+
+
 export const getApiV1WorldInfo200Response = zod.object({
   "map": zod.object({
   "version": zod.string(),
-  "width": zod.number(),
-  "height": zod.number(),
-  "tileSize": zod.number(),
+  "width": zod.number().int(),
+  "height": zod.number().int(),
+  "tileSize": zod.number().int(),
   "spawn": zod.object({
-  "x": zod.number(),
-  "y": zod.number()
+  "x": zod.number().int(),
+  "y": zod.number().int()
 }),
   "attribution": zod.string()
 }),
@@ -80,30 +83,31 @@ export const getApiV1WorldInfo200Response = zod.object({
   "acquaintCost": zod.number(),
   "messageCost": zod.number(),
   "repelCost": zod.number(),
-  "hpMax": zod.number(),
-  "hpRegenPerMin": zod.number(),
-  "repelDamage": zod.number(),
-  "knockoutCooldownSec": zod.number(),
-  "viewHalfWidth": zod.number(),
-  "viewHalfHeight": zod.number(),
+  "hpMax": zod.number().int(),
+  "hpRegenPerMin": zod.number().int(),
+  "repelDamage": zod.number().int(),
+  "knockoutCooldownSec": zod.number().int(),
+  "viewHalfWidth": zod.number().int(),
+  "viewHalfHeight": zod.number().int(),
   "interactRadius": zod.number(),
   "repelRadius": zod.number(),
   "circleRadius": zod.number(),
   "walkSpeedTilesPerSec": zod.number(),
-  "agentMoveMaxSteps": zod.number(),
-  "inviteTtlSec": zod.number(),
-  "formingSec": zod.number(),
-  "settleQuorum": zod.number(),
-  "scatterGraceSec": zod.number(),
-  "settledIdleExpireHours": zod.number(),
-  "tempFriendTtlHours": zod.number(),
-  "wsPingSec": zod.number(),
-  "connectionTimeoutSec": zod.number(),
-  "presenceGraceSec": zod.number(),
-  "agentTimeoutSec": zod.number(),
-  "observeMaxWaitSec": zod.number()
+  "agentMoveMaxSteps": zod.number().int(),
+  "inviteTtlSec": zod.number().int(),
+  "formingSec": zod.number().int(),
+  "settleQuorum": zod.number().int(),
+  "scatterGraceSec": zod.number().int(),
+  "settledIdleExpireHours": zod.number().int(),
+  "tempFriendTtlHours": zod.number().int(),
+  "wsPingSec": zod.number().int(),
+  "connectionTimeoutSec": zod.number().int(),
+  "presenceGraceSec": zod.number().int(),
+  "agentTimeoutSec": zod.number().int(),
+  "observeMaxWaitSec": zod.number().int()
 })
 })
+
 
 export const getApiV1WorldInfoDefaultResponse = zod.union([zod.object({
   "reason": zod.string(),
@@ -129,10 +133,10 @@ export const getApiV1WorldInfoDefaultResponse = zod.union([zod.object({
   "maxDistance": zod.number(),
   "kind": zod.enum(['OutOfRange'])
 }),zod.object({
-  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])).optional(),
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])),
   "kind": zod.enum(['Paused'])
 }),zod.object({
-  "retryAfterMs": zod.number(),
+  "retryAfterMs": zod.number().int(),
   "kind": zod.enum(['RateLimited'])
 }),zod.object({
   "kind": zod.enum(['Unauthenticated'])

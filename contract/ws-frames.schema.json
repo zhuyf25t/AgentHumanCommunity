@@ -147,7 +147,8 @@
       "title" : "AgentGate",
       "type" : "object",
       "required" : [
-        "presence"
+        "presence",
+        "blockers"
       ],
       "properties" : {
         "presence" : {
@@ -296,6 +297,7 @@
       "type" : "object",
       "required" : [
         "message",
+        "audience",
         "kind"
       ],
       "properties" : {
@@ -323,6 +325,7 @@
         "seq",
         "author",
         "body",
+        "flags",
         "sentAt",
         "hash"
       ],
@@ -492,7 +495,8 @@
         "creator",
         "center",
         "name",
-        "phase"
+        "phase",
+        "members"
       ],
       "properties" : {
         "id" : {
@@ -690,7 +694,8 @@
         "id",
         "conversation",
         "name",
-        "owner"
+        "owner",
+        "members"
       ],
       "properties" : {
         "id" : {
@@ -1058,6 +1063,7 @@
       "title" : "Roster",
       "type" : "object",
       "required" : [
+        "avatars",
         "kind"
       ],
       "properties" : {

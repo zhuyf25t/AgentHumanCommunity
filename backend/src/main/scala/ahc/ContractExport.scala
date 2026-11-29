@@ -16,7 +16,10 @@ import java.nio.file.{Files, Path, Paths}
   * 同时导出 HTTP 端点和 WebSocket 帧的契约。
   */
 object ContractExport extends IOApp:
-  private def frameDocument: Json =
+  private[ahc] def openApiDocument: Json =
+    OpenAPIDocsInterpreter().toOpenAPI(ApiRouter.endpoints, "AgentHumanCommunity API", "v1").asJson
+
+  private[ahc] def frameDocument: Json =
     // 两种帧作为同一棵类型树导出，使重名分支和共享类型获得一致的引用。
     val frames = Schema.derived[(ClientFrame, ServerFrame)]
     val schema = TapirSchemaToJsonSchema(frames, markOptionsAsNullable = false)
@@ -33,10 +36,9 @@ object ContractExport extends IOApp:
 
   def run(args: List[String]): IO[ExitCode] =
     val outDir: Path = Paths.get(args.headOption.getOrElse("../contract"))
-    val openApi      = OpenAPIDocsInterpreter().toOpenAPI(ApiRouter.endpoints, "AgentHumanCommunity API", "v1")
-    val text         = Printer.spaces2.copy(dropNullValues = true).print(openApi.asJson) + "\n"
+    val printer = Printer.spaces2.copy(dropNullValues = true)
     IO.blocking {
       Files.createDirectories(outDir)
-      Files.writeString(outDir.resolve("openapi.json"), text)
-      Files.writeString(outDir.resolve("ws-frames.schema.json"), Printer.spaces2.copy(dropNullValues = true).print(frameDocument) + "\n")
+      Files.writeString(outDir.resolve("openapi.json"), printer.print(openApiDocument) + "\n")
+      Files.writeString(outDir.resolve("ws-frames.schema.json"), printer.print(frameDocument) + "\n")
     }.as(ExitCode.Success)

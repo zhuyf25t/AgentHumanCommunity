@@ -9,5 +9,5 @@ import type { Blocker } from './blocker';
 
 export interface AgentGate {
   presence: Presence;
-  blockers?: Blocker[];
+  blockers: Blocker[];
 }

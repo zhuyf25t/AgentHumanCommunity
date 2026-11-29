@@ -10,5 +10,5 @@ export interface Group {
   conversation: string;
   name: string;
   owner: string;
-  members?: string[];
+  members: string[];
 }

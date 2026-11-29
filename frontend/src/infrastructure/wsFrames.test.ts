@@ -3,6 +3,7 @@ import type { z } from "zod";
 import vectors from "../../../contract/test-vectors/ws-frames.json";
 import { ClientFrameSchema, ServerFrameSchema } from "./contract";
 import type { ClientFrame, ServerFrame } from "./contract";
+import type { Roster } from "../generated/ws/models/roster";
 
 function serverKind(frame: ServerFrame): string {
   switch (frame.kind) {
@@ -48,4 +49,12 @@ it("strips hp from a human-controlled avatar", () => {
   const frame = ServerFrameSchema.parse(vectors.humanWithHp[0]);
   if (frame.kind !== "Status") throw new Error("expected a Status frame");
   expect(frame.self.avatar.controller).toEqual({ kind: "Human" });
+});
+
+it("requires Roster.avatars and accepts an empty roster", () => {
+  // @ts-expect-error Roster requires avatars even if no avatars are visible.
+  const missing: Roster = { kind: "Roster" };
+  const empty: Roster = { kind: "Roster", avatars: [] };
+  expect(ServerFrameSchema.safeParse(missing).success).toBe(false);
+  expect(ServerFrameSchema.parse(empty)).toEqual(empty);
 });

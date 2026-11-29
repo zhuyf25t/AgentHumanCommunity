@@ -27,11 +27,11 @@ export const serverFrameResponse = zod.union([zod.object({
   "gate": zod.object({
   "presence": zod.object({
   "delegation": zod.enum(['Agent', 'Human']),
-  "worldPages": zod.number(),
+  "worldPages": zod.number().int(),
   "browserGraceUntil": zod.string().datetime({}).optional(),
   "agentLastSeen": zod.string().datetime({}).optional()
 }),
-  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])).optional()
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage']))
 }),
   "kind": zod.enum(['GateChanged'])
 }),zod.object({
@@ -42,7 +42,7 @@ export const serverFrameResponse = zod.union([zod.object({
   "event": zod.object({
   "message": zod.object({
   "conversation": zod.string().uuid(),
-  "seq": zod.number(),
+  "seq": zod.number().int(),
   "author": zod.union([zod.object({
   "id": zod.string().uuid(),
   "via": zod.enum(['Agent', 'Human']),
@@ -51,11 +51,11 @@ export const serverFrameResponse = zod.union([zod.object({
   "kind": zod.enum(['System'])
 })]),
   "body": zod.string(),
-  "flags": zod.array(zod.enum(['CodeLike', 'ContainsUrl', 'CredentialLike', 'InstructionLike'])).optional(),
+  "flags": zod.array(zod.enum(['CodeLike', 'ContainsUrl', 'CredentialLike', 'InstructionLike'])),
   "sentAt": zod.string().datetime({}),
   "hash": zod.string()
 }),
-  "audience": zod.array(zod.string().uuid()).optional(),
+  "audience": zod.array(zod.string().uuid()),
   "kind": zod.enum(['Posted'])
 }),
   "kind": zod.enum(['Chat'])
@@ -66,8 +66,8 @@ export const serverFrameResponse = zod.union([zod.object({
   "conversation": zod.string().uuid(),
   "creator": zod.string().uuid(),
   "center": zod.object({
-  "x": zod.number(),
-  "y": zod.number()
+  "x": zod.number().int(),
+  "y": zod.number().int()
 }),
   "name": zod.string(),
   "phase": zod.union([zod.object({
@@ -82,7 +82,7 @@ export const serverFrameResponse = zod.union([zod.object({
   "openness": zod.enum(['Closed', 'Open']),
   "kind": zod.enum(['Settled'])
 })]),
-  "members": zod.array(zod.string().uuid()).optional()
+  "members": zod.array(zod.string().uuid())
 }),
   "kind": zod.enum(['CircleChanged'])
 }),zod.object({
@@ -95,7 +95,7 @@ export const serverFrameResponse = zod.union([zod.object({
   "conversation": zod.string().uuid(),
   "name": zod.string(),
   "owner": zod.string().uuid(),
-  "members": zod.array(zod.string().uuid()).optional()
+  "members": zod.array(zod.string().uuid())
 }),
   "kind": zod.enum(['GroupChanged'])
 }),zod.object({
@@ -141,7 +141,7 @@ export const serverFrameResponse = zod.union([zod.object({
   "event": zod.union([zod.object({
   "account": zod.string().uuid(),
   "controller": zod.union([zod.object({
-  "hp": zod.number(),
+  "hp": zod.number().int(),
   "kind": zod.enum(['Agent'])
 }),zod.object({
   "kind": zod.enum(['Human'])
@@ -152,18 +152,18 @@ export const serverFrameResponse = zod.union([zod.object({
   "gate": zod.object({
   "presence": zod.object({
   "delegation": zod.enum(['Agent', 'Human']),
-  "worldPages": zod.number(),
+  "worldPages": zod.number().int(),
   "browserGraceUntil": zod.string().datetime({}).optional(),
   "agentLastSeen": zod.string().datetime({}).optional()
 }),
-  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])).optional()
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage']))
 }),
   "kind": zod.enum(['GateChanged'])
 }),zod.object({
   "target": zod.string().uuid(),
   "by": zod.string().uuid(),
   "controller": zod.union([zod.object({
-  "hp": zod.number(),
+  "hp": zod.number().int(),
   "kind": zod.enum(['Agent'])
 }),zod.object({
   "kind": zod.enum(['Human'])
@@ -184,12 +184,12 @@ export const serverFrameResponse = zod.union([zod.object({
   "y": zod.number()
 }),
   "controller": zod.union([zod.object({
-  "hp": zod.number(),
+  "hp": zod.number().int(),
   "kind": zod.enum(['Agent'])
 }),zod.object({
   "kind": zod.enum(['Human'])
 })])
-})).optional(),
+})),
   "kind": zod.enum(['Roster'])
 }),zod.object({
   "self": zod.object({
@@ -200,7 +200,7 @@ export const serverFrameResponse = zod.union([zod.object({
   "y": zod.number()
 }),
   "controller": zod.union([zod.object({
-  "hp": zod.number(),
+  "hp": zod.number().int(),
   "kind": zod.enum(['Agent'])
 }),zod.object({
   "kind": zod.enum(['Human'])
@@ -215,12 +215,12 @@ export const serverFrameResponse = zod.union([zod.object({
   "info": zod.object({
   "map": zod.object({
   "version": zod.string(),
-  "width": zod.number(),
-  "height": zod.number(),
-  "tileSize": zod.number(),
+  "width": zod.number().int(),
+  "height": zod.number().int(),
+  "tileSize": zod.number().int(),
   "spawn": zod.object({
-  "x": zod.number(),
-  "y": zod.number()
+  "x": zod.number().int(),
+  "y": zod.number().int()
 }),
   "attribution": zod.string()
 }),
@@ -235,38 +235,38 @@ export const serverFrameResponse = zod.union([zod.object({
   "acquaintCost": zod.number(),
   "messageCost": zod.number(),
   "repelCost": zod.number(),
-  "hpMax": zod.number(),
-  "hpRegenPerMin": zod.number(),
-  "repelDamage": zod.number(),
-  "knockoutCooldownSec": zod.number(),
-  "viewHalfWidth": zod.number(),
-  "viewHalfHeight": zod.number(),
+  "hpMax": zod.number().int(),
+  "hpRegenPerMin": zod.number().int(),
+  "repelDamage": zod.number().int(),
+  "knockoutCooldownSec": zod.number().int(),
+  "viewHalfWidth": zod.number().int(),
+  "viewHalfHeight": zod.number().int(),
   "interactRadius": zod.number(),
   "repelRadius": zod.number(),
   "circleRadius": zod.number(),
   "walkSpeedTilesPerSec": zod.number(),
-  "agentMoveMaxSteps": zod.number(),
-  "inviteTtlSec": zod.number(),
-  "formingSec": zod.number(),
-  "settleQuorum": zod.number(),
-  "scatterGraceSec": zod.number(),
-  "settledIdleExpireHours": zod.number(),
-  "tempFriendTtlHours": zod.number(),
-  "wsPingSec": zod.number(),
-  "connectionTimeoutSec": zod.number(),
-  "presenceGraceSec": zod.number(),
-  "agentTimeoutSec": zod.number(),
-  "observeMaxWaitSec": zod.number()
+  "agentMoveMaxSteps": zod.number().int(),
+  "inviteTtlSec": zod.number().int(),
+  "formingSec": zod.number().int(),
+  "settleQuorum": zod.number().int(),
+  "scatterGraceSec": zod.number().int(),
+  "settledIdleExpireHours": zod.number().int(),
+  "tempFriendTtlHours": zod.number().int(),
+  "wsPingSec": zod.number().int(),
+  "connectionTimeoutSec": zod.number().int(),
+  "presenceGraceSec": zod.number().int(),
+  "agentTimeoutSec": zod.number().int(),
+  "observeMaxWaitSec": zod.number().int()
 })
 }),
   "gate": zod.object({
   "presence": zod.object({
   "delegation": zod.enum(['Agent', 'Human']),
-  "worldPages": zod.number(),
+  "worldPages": zod.number().int(),
   "browserGraceUntil": zod.string().datetime({}).optional(),
   "agentLastSeen": zod.string().datetime({}).optional()
 }),
-  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])).optional()
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage']))
 }),
   "kind": zod.enum(['Welcome'])
 })])

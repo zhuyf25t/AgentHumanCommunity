@@ -8,6 +8,6 @@ import type { Blocker } from './blocker';
 import type { PausedKind } from './pausedKind';
 
 export interface Paused {
-  blockers?: Blocker[];
+  blockers: Blocker[];
   kind: PausedKind;
 }

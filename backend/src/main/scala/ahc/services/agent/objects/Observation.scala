@@ -4,6 +4,7 @@ import ahc.services.chat.objects.InboxEntry
 import ahc.services.profile.objects.PlayerCard
 import ahc.services.social.objects.{Circle, Invitation}
 import ahc.services.world.objects.{AvatarView, Encounter, SelfStatus, Tile}
+import ahc.shared.JsonConventions.requiredListSchema
 import io.circe.Codec
 import sttp.tapir.Schema
 

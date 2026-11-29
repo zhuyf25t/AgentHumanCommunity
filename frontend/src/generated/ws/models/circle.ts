@@ -14,5 +14,5 @@ export interface Circle {
   center: Tile;
   name: string;
   phase: CirclePhase;
-  members?: string[];
+  members: string[];
 }

@@ -12,7 +12,7 @@ export interface Message {
   seq: number;
   author: Author;
   body: string;
-  flags?: RiskFlag[];
+  flags: RiskFlag[];
   sentAt: string;
   hash: string;
 }

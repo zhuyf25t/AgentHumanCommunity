@@ -76,3 +76,9 @@ it("requires mpMax in a real world/info response", () => {
   expect(mpMax).toBe(100);
   expect(WorldInfoSchema.safeParse({ ...worldInfo, rules: incompleteRules }).success).toBe(false);
 });
+
+it("accepts the backend default rules and rejects a fractional viewHalfWidth", () => {
+  expect(WorldInfoSchema.parse(worldInfo).rules).toEqual(worldInfo.rules);
+  const fractional = { ...worldInfo, rules: { ...worldInfo.rules, viewHalfWidth: 1.5 } };
+  expect(WorldInfoSchema.safeParse(fractional).success).toBe(false);
+});

@@ -276,6 +276,20 @@
         },
         "mp": 100
       }
+    },
+    {
+      "kind": "Roster"
+    },
+    {
+      "kind": "GateChanged",
+      "gate": {
+        "presence": {
+          "delegation": "Agent",
+          "worldPages": 1.5,
+          "agentLastSeen": "2026-01-02T03:04:05.000Z"
+        },
+        "blockers": []
+      }
     }
   ],
   "humanWithHp": [
