@@ -33,12 +33,10 @@ export function PlayerCardHud({ session, rules }: Props) {
 
   return (
     <section data-testid="player-card" className="pixel-panel absolute left-3 top-3 w-60 p-2">
-      <div className="flex items-center gap-2">
-        <div className="h-10 w-10 shrink-0 border-2 border-ink bg-paper-deep" aria-label="像素头像" />
-        <div className="min-w-0 flex-1">
-          <div data-testid="session-label" className="truncate text-sm" title={sessionLabel(session)}>{sessionLabel(session)}</div>
-          <div className="text-xs text-human">● 人类模式</div>
-        </div>
+      <div className="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-2">
+        <div className="row-span-2 h-10 w-10 border-2 border-ink bg-paper-deep" aria-label="像素头像" />
+        <div data-testid="session-label" className="col-span-2 break-all text-sm leading-4">{sessionLabel(session)}</div>
+        <div className="text-xs text-human">● 人类模式</div>
         {session.kind === "anonymous" && (
           <div className="flex shrink-0 gap-2 text-xs underline underline-offset-2">
             <Link to="/login" data-testid="hud-login-link">登录</Link>

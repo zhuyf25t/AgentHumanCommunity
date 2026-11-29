@@ -58,7 +58,10 @@ async function expectAnonymous(page: Page) {
 
 async function expectSignedIn(page: Page, handle: string) {
   await expect(page).toHaveURL("/");
-  await expect(page.getByTestId("session-label")).toHaveText(handle);
+  const label = page.getByTestId("session-label");
+  await expect(label).toHaveText(handle);
+  // A correct text node can still be visually truncated by the HUD.
+  await expect.poll(() => label.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   await expect(page.getByTestId("hud-logout")).toBeVisible();
 }
 
