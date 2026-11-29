@@ -1,0 +1,18 @@
+A1 | backend> sbt compile | exit=0 | UTC 11/30/2026 03:40:00 .. 11/30/2026 03:40:05 | HEAD=73dfd52d41d6abcdb31ed227c589dd3eef9f05d3, pre/post status=<empty>
+A2 | backend> sbt testOnly ahc.services.world.* ahc.infrastructure.MapLoaderSpec ahc.services.identity.* | exit=0 | UTC 11/30/2026 03:40:05 .. 11/30/2026 03:40:23 | HEAD=73dfd52d41d6abcdb31ed227c589dd3eef9f05d3, pre/post status=<empty>
+A3-export | backend> sbt runMain ahc.ContractExport ../contract | exit=0 | UTC 11/30/2026 03:40:23 .. 11/30/2026 03:40:30 | HEAD=73dfd52d41d6abcdb31ed227c589dd3eef9f05d3, pre/post status=<empty>
+A3-schema | backend> sbt testOnly ahc.ContractSchemaSpec | exit=0 | UTC 11/30/2026 03:40:30 .. 11/30/2026 03:40:37 | HEAD=73dfd52d41d6abcdb31ed227c589dd3eef9f05d3, pre/post status=<empty>
+A4-ci1 | frontend> npm.cmd ci | exit=0 | UTC 11/30/2026 03:40:38 .. 11/30/2026 03:41:04 | HEAD=73dfd52d41d6abcdb31ed227c589dd3eef9f05d3, pre/post status=<empty>
+A4-gen1 | frontend> npm.cmd run gen:api | exit=0 | UTC 11/30/2026 03:41:04 .. 11/30/2026 03:41:11 | HEAD=73dfd52d41d6abcdb31ed227c589dd3eef9f05d3, pre/post status=<empty>
+A4-ci2 | frontend> npm.cmd ci | exit=0 | UTC 11/30/2026 03:41:11 .. 11/30/2026 03:41:38 | HEAD=73dfd52d41d6abcdb31ed227c589dd3eef9f05d3, pre/post status=<empty>
+A4-gen2 | frontend> npm.cmd run gen:api | exit=0 | UTC 11/30/2026 03:41:38 .. 11/30/2026 03:41:45 | HEAD=73dfd52d41d6abcdb31ed227c589dd3eef9f05d3, pre/post status=<empty>
+A5-type | frontend> npm.cmd run typecheck | exit=0 | UTC 11/30/2026 03:41:45 .. 11/30/2026 03:41:50 | HEAD=73dfd52d41d6abcdb31ed227c589dd3eef9f05d3, pre/post status=<empty>
+A5-test | frontend> npm.cmd test | exit=0 | UTC 11/30/2026 03:41:51 .. 11/30/2026 03:41:53 | HEAD=73dfd52d41d6abcdb31ed227c589dd3eef9f05d3, pre/post status=<empty>
+A6 | .> pwsh -NoProfile -File .scratch/codex/live009.ps1 -T 73dfd52d41d6abcdb31ed227c589dd3eef9f05d3 | exit=0 | UTC 11/30/2026 03:41:53 .. 11/30/2026 03:42:26 | HEAD=73dfd52d41d6abcdb31ed227c589dd3eef9f05d3, pre/post status=<empty>
+A9 | .> powershell -NoProfile -File scripts/verify.ps1 | exit=0 | UTC 11/30/2026 03:42:26 .. 11/30/2026 03:43:21 | HEAD=73dfd52d41d6abcdb31ed227c589dd3eef9f05d3, pre/post status=<empty>
+POST /api/v1/world/teleport | world,agent-tool | 穿越到目标格 | 角色须已进入世界，目标须为地图内可行走的格子。费用为 min(teleportMaxCost, teleportBaseCost + teleportCostPerTile × 当前位置到目标格中心的欧氏距离)，数值见 world/info。MP 须足额，请携带 X-AHC-CSRF: 1。
+request schema: #/components/schemas/TeleportRequest
+Paths: /api/v1/identity/login, /api/v1/identity/logout, /api/v1/identity/me, /api/v1/identity/register, /api/v1/profile/card, /api/v1/profile/card/{accountId}, /api/v1/profile/directory, /api/v1/world/info, /api/v1/world/teleport
+Components: Account, Actor, ActorKind, Agent, AvatarView, Blocker, CardFace, CommandError, Conflict, Controller, Cooldown, DirectoryPage, Forbidden, GameRules, Human, Invalid, LoginRequest, MapMeta, NotEnoughMp, NotFound, OutOfRange, Paused, PlayerCard, Pos, RateLimited, RegisterRequest, SelfStatus, Sprite, TeleportRequest, Tile, Unauthenticated, WorldInfo
+
+A9 | git --no-optional-locks rev-parse HEAD = 73dfd52d41d6abcdb31ed227c589dd3eef9f05d3 | git --no-optional-locks status --porcelain = <empty> | generated files=145 | both manifests SHA-256=482C0398D0161E893F1E6E2581CDBC6BC1FFF981F62B4861ED9A4E857595DE70

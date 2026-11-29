@@ -1,0 +1,43 @@
+A7 | T=73dfd52d41d6abcdb31ed227c589dd3eef9f05d3 | git status --porcelain=<empty> | UTC=2026-11-29T19:42:09.3284366+00:00
+frontend> npx playwright test
+
+Running 7 tests using 3 workers
+
+(node:19876) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11788) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3240) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Chromium 159.0.8154.6
+Chromium 159.0.8154.6
+Chromium 159.0.8154.6
+  ok 2 e2e\m1-map.spec.ts:65:1 › 匹配的地图在世界、小地图和大地图显示真实地形及居中角色 (2.1s)
+  ok 1 e2e\m0-world.spec.ts:7:1 › world status, minimap and big map use the live contract (2.3s)
+  ok 4 e2e\m1-map.spec.ts:83:1 › 地图版本不匹配时显示双方版本，坐标与大地图定位仍可用 (774ms)
+  ok 3 e2e\m1-auth.spec.ts:68:1 › F3–F5 匿名世界、注册、刷新、登出，以及使用原账号再次登录 (5.4s)
+  ok 5 e2e\m1-auth.spec.ts:97:1 › F6 已注册账号输错密码时留在登录页并显示错误 (1.8s)
+  ok 6 e2e\m1-auth.spec.ts:107:1 › F7 新邮箱使用已占用的 handle 时显示冲突提示 (1.6s)
+  ok 7 e2e\m1-auth.spec.ts:117:1 › F8 大写 handle 只提示字段错误，改正后才发送注册请求 (1.2s)
+
+  7 passed (11.6s)
+
+Playwright exit=0
+A8 before restore: collab/reports/attachments/000/r1-world-idle.png -> collab/reports/attachments/009/r1-regression-world-idle.png SHA256=661993D7E7C2D44EC203DD28F9ABC65C30D2B1CCFBA522352D06FC3C210B5392
+A8 before restore: collab/reports/attachments/000/r1-bigmap-open.png -> collab/reports/attachments/009/r1-regression-bigmap-open.png SHA256=2C296EDD828A4DA600CD167EF7B3E47112CDB0C127DC1E01954A86549E482F64
+A8 verified restored collab/reports/attachments/000/r1-world-idle.png SHA256=BA2DCD5A8F4EA49D9EECCB8EE395DF82018EC518767A83D562B08D1792EDD4E8
+A8 verified restored collab/reports/attachments/000/r1-bigmap-open.png SHA256=ACE044D331D540555AC55DB8815A11A7D53967E7D294998B3DFD397457DA9E4F
+A8 after restore + temporary staging of new 009 evidence: HEAD=73dfd52d41d6abcdb31ed227c589dd3eef9f05d3; git --no-optional-locks status --porcelain=<empty>
+Chromium 159.0.8154.6 headless, 1440x900, default Playwright launch options
+Authenticated real world (no route interception): session handle matches; logout visible; spawn=(61, 35); real terrain on minimap; world canvas visible; map-error count=0.
+
+Authenticated map check exit=0
+009/r1-world-real-map.png SHA256=0096B4C7284E9437749D469E4F7734A4FB3FBBFDE6D3E58A0F3690A557BF3DBF
+009/r1-regression-world-idle.png SHA256=661993D7E7C2D44EC203DD28F9ABC65C30D2B1CCFBA522352D06FC3C210B5392
+009/r1-regression-bigmap-open.png SHA256=2C296EDD828A4DA600CD167EF7B3E47112CDB0C127DC1E01954A86549E482F64
+009/r1-regression-map-world.png SHA256=661993D7E7C2D44EC203DD28F9ABC65C30D2B1CCFBA522352D06FC3C210B5392
+009/r1-regression-map-bigmap.png SHA256=C6A02DD15385489D8E77CF007E58B552A47B845C707920E60A7E332A324E8D7C
+009/r1-regression-map-mismatch.png SHA256=EB1E20919396B839E946ACE31B8B3FE1A6891F6499B5A325AF571CBAF414AAA4
+009/r1-regression-auth-register.png SHA256=2F3CDB0D7FA11BE841E9153DD3FE6F68951A946830667BA96A9FB9F12515C84E
+009/r1-regression-auth-world-signed-in.png SHA256=C3019D20CBDC972F438499F05E3F490F6265DBA49786C63158E23B8ADCA6D2D3
+009/r1-regression-auth-error.png SHA256=4ED9172CC6716509CE6A431E456879066FCAE666F560EB4C5E12C90D0AB21FCC
