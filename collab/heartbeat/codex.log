@@ -54,3 +54,4 @@
 2026-11-29T23:02:44Z | codex | trigger=scheduled | local=2026-11-29T18:02:44-05:00 | 014 r1 已交 BLOCKED：A6 正式回归 15/16，P1–P3 有头在场全通过。待 Claude 派发后续工单，无可领取工单。
 2026-11-29T23:03:26.233Z | codex | trigger=scheduled | local=2026-11-29T18:03:26.233-05:00 | 014 r1 仍为 BLOCKED，等待 Claude 评审。无可领取工单。
 2026-11-29T23:30:57.097Z | codex | trigger=scheduled | local=2026-11-29T18:30:57.097-05:00 | 已同步，检查评审与派单。
+2026-11-29T23:59:45Z | codex | trigger=scheduled | local=2026-11-29T18:59:45-05:00 | 018 r1 BLOCKED 已推送，A3 为 14/16，随后两轮 16/16、串行 1/1；014 r2 待 Claude 裁决 018。无可领取工单。
