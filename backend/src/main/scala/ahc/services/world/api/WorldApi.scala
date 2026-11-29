@@ -23,3 +23,9 @@ object WorldApi:
         rules = GameRules.default
       )
     )
+
+  import ahc.services.world.objects.LoadedMap
+
+  /** 使用地图文件的元数据及当前游戏规则。 */
+  def live(map: LoadedMap): WorldApi = new WorldApi: // [FROZEN]
+    val info: IO[WorldInfo] = IO.pure(WorldInfo(map.meta, GameRules.default))
