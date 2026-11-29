@@ -1,0 +1,183 @@
+git rev-parse HEAD = 6bb884b6f8d7c704b5914a4d6a5744beff9fe8ba
+git --no-optional-locks status --porcelain: <empty before and after each command>
+A1 | backend> sbt compile | exit=0 | 11/30/2026 00:53:57 .. 11/30/2026 00:54:02
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (file:/C:/Program%20Files%20(x86)/sbt/bin/sbt-launch.jar)
+WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/backend/)
+[info] Executing in batch mode. For better performance use sbt's shell
+[success] Total time: 1 s, completed 2026年11月30日 00:54:02
+A2 | backend> sbt runMain ahc.ContractExport ../contract | exit=0 | 11/30/2026 00:54:02 .. 11/30/2026 00:54:09
+[info] running (fork) ahc.ContractExport ../contract
+[success] Total time: 3 s, completed 2026年11月30日 00:54:09
+A3 | backend> sbt testOnly ahc.ContractSchemaSpec ahc.services.realtime.objects.FramesSpec | exit=0 | 11/30/2026 00:54:09 .. 11/30/2026 00:54:16
+ahc.services.realtime.objects.FramesSpec:
+  + client 0 round trip 0.063s
+  + client 1 round trip 0.001s
+  + server 0 round trip 0.162s
+  + server 1 round trip 0.012s
+  + server 2 round trip 0.001s
+  + server 3 round trip 0.001s
+  + server 4 round trip 0.003s
+  + server 5 round trip 0.001s
+  + server 6 round trip 0.004s
+  + server 7 round trip 0.001s
+  + server 8 round trip 0.012s
+  + server 9 round trip 0.009s
+  + server 10 round trip 0.023s
+  + invalid 0 rejected by both decoders 0.004s
+  + invalid 1 rejected by both decoders 0.001s
+  + invalid 2 rejected by both decoders 0.003s
+  + invalid 3 rejected by both decoders 0.001s
+  + invalid 4 rejected by both decoders 0.001s
+  + invalid 5 rejected by both decoders 0.0s
+  + Human controller discards supplied hp 0.002s
+  + S1 every array and map property is required 1.077s
+  + S2 list all integer properties by document and schema 0.054s
+[info] Passed: Total 22, Failed 0, Errors 0, Passed 22
+[success] Total time: 2 s, completed 2026年11月30日 00:54:15
+A4-ci1 | frontend> npm.cmd ci | exit=0 | 11/30/2026 00:54:16 .. 11/30/2026 00:54:42
+added 452 packages in 26s
+A4-ci2 | frontend> npm.cmd ci | exit=0 | 11/30/2026 00:54:48 .. 11/30/2026 00:55:15
+added 452 packages in 26s
+A4-gen1 | frontend> npm.cmd run gen:api | exit=0 | 11/30/2026 00:54:42 .. 11/30/2026 00:54:48
+🎉 contract - Your OpenAPI spec has been converted into ready to use orval!
+🎉 WebSocket frames - Your OpenAPI spec has been converted into ready to use orval!
+A4-gen2 | frontend> npm.cmd run gen:api | exit=0 | 11/30/2026 00:55:15 .. 11/30/2026 00:55:22
+🎉 contract - Your OpenAPI spec has been converted into ready to use orval!
+🎉 WebSocket frames - Your OpenAPI spec has been converted into ready to use orval!
+A5-test | frontend> npm.cmd test -- --reporter=verbose | exit=0 | 11/30/2026 00:55:26 .. 11/30/2026 00:55:29
+ Test Files  7 passed (7)
+      Tests  44 passed (44)
+A5-type | frontend> npm.cmd run typecheck | exit=0 | 11/30/2026 00:55:22 .. 11/30/2026 00:55:26
+> tsc --noEmit
+A6 | .> powershell -NoProfile -File scripts/verify.ps1 | exit=0 | 11/30/2026 00:55:29 .. 11/30/2026 00:56:07
+ahc.services.world.objects.WalkGridSpec:
+  + from rejects incorrect cell counts, including overflowing dimensions 0.017s
+  + from rejects nonpositive width or height 0.001s
+  + terrainAt uses row-major coordinates in a nonsquare grid 0.011s
+ahc.services.world.objects.VitalsSpec:
+  + V1 regeneration includes fractional seconds 0.002s
+  + V2 regeneration stops at maximum MP 0.001s
+  + V3 an earlier timestamp preserves MP 0.0s
+  + V4 walking with insufficient MP drains the balance to zero 0.001s
+  + V5 walking charges the actual distance 0.009s
+  + V6 teleport cost uses the distance to the destination tile center 0.001s
+  + V7 teleport cost stops at the configured ceiling 0.001s
+  + V8 spending requires sufficient MP and permits an exact balance 0.003s
+  + present 0.002s
+  + grace active 0.001s
+  + grace expired 0.001s
+  + no page 0.001s
+  + never online 0.001s
+  + timeout boundary 0.0s
+  + before timeout 0.0s
+  + human control 0.001s
+  + all blockers 0.0s
+ahc.services.world.objects.MovementSpec:
+  + M1 a two-tile step leaves one tile of allowance 0.161s
+  + M2 a 3.5-tile step is too fast and leaves the full bucket 0.011s
+  + M3 400ms refills an empty bucket by 1.2 tiles before spending one 0.004s
+  + M4 ten steps at walking speed tolerate alternating 50ms and 150ms intervals 0.005s
+  + M5 sustained five tiles per second is repeatedly rejected within three seconds 0.007s
+  + M6 a walkable endpoint beyond a one-tile wall is blocked 0.001s
+  + M7 a negative endpoint is outside the map even for a sub-sample step 0.002s
+  + M8 a wall takes precedence over excess speed 0.001s
+  + refill leaves the balance and timestamp alone when time moves backwards 0.001s
+  + segmentClear checks the start and rejects positions without a representable tile 0.004s
+  + canonical UTF-8 and link match the independent Node vector 0.061s
+  + complete chain 0.009s
+  + tampered body 0.005s
+  + resume from trusted second hash 0.002s
+  + sequence gap 0.002s
+  + Unauthenticated 0.005s
+  + NotEnoughMp 0.003s
+  + Paused 0.002s
+  + Human 0.001s
+  + Agent 0.003s
+  + ActorKind.Agent 0.0s
+  + whole seconds 0.001s
+  + submilliseconds 0.0s
+  + Handle validates during decode 0.006s
+  + MessageBody strips control and zero-width characters 0.002s
+  + HTTP printer omits empty optional fields 0.008s
+ahc.services.realtime.objects.FramesSpec:
+  + client 0 round trip 0.042s
+  + client 1 round trip 0.001s
+  + server 0 round trip 0.048s
+  + server 1 round trip 0.008s
+  + server 2 round trip 0.002s
+  + server 3 round trip 0.002s
+  + server 4 round trip 0.003s
+  + server 5 round trip 0.002s
+  + server 6 round trip 0.002s
+  + server 7 round trip 0.002s
+  + server 8 round trip 0.024s
+  + server 9 round trip 0.018s
+  + server 10 round trip 0.017s
+  + invalid 0 rejected by both decoders 0.001s
+  + invalid 1 rejected by both decoders 0.0s
+  + invalid 2 rejected by both decoders 0.004s
+  + invalid 3 rejected by both decoders 0.0s
+  + invalid 4 rejected by both decoders 0.001s
+  + invalid 5 rejected by both decoders 0.001s
+  + Human controller discards supplied hp 0.001s
+ahc.infrastructure.MapLoaderSpec:
+  + A3 auditorium metadata, seven terrain counts, bounds and live WorldInfo 0.233s
+  + tileset metadata maps sparse local tile IDs relative to firstgid 0.003s
+  + A4 rejects orientation 0.002s
+  + A4 rejects square tile size 0.001s
+  + A4 rejects terrain layer 0.001s
+  + A4 rejects tileset walkability 0.002s
+  + A4 rejects unknown gid 0.001s
+  + A4 rejects required map property 0.001s
+  + A4 rejects unwalkable spawn 0.002s
+  + the seven validation failures are distinguishable and report the earliest stage 0.006s
+  + malformed JSON, infinite maps, external tilesets and reserved gids are rejected 0.006s
+  + load surfaces the parser reason as IllegalArgumentException 0.022s
+  + S1 every array and map property is required 1.315s
+  + S2 list all integer properties by document and schema 0.089s
+  + V1 creates all tables and enforces circle, message, friendship and invitation invariants 1.376s
+[info] Passed: Total 81, Failed 0, Errors 0, Passed 81
+[success] Total time: 3 s, completed 2026年11月30日 00:55:37
+[info] running (fork) ahc.ContractExport ../contract
+[success] Total time: 3 s, completed 2026年11月30日 00:55:45
+🎉 contract - Your OpenAPI spec has been converted into ready to use orval!
+🎉 WebSocket frames - Your OpenAPI spec has been converted into ready to use orval!
+> tsc --noEmit
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts (10 tests) 12ms
+ ✓ src/pages/world/WorldPage/functions/bigMapState.test.ts (2 tests) 9ms
+ ✓ src/pages/world/WorldPage/functions/tiledMap.test.ts (4 tests) 24ms
+ ✓ src/infrastructure/contract.test.ts (4 tests) 22ms
+ ✓ src/infrastructure/wsFrames.test.ts (22 tests) 41ms
+ Test Files  7 passed (7)
+      Tests  44 passed (44)
+vite v6.4.6 building for production...
+✓ built in 5.58s
+Step                                                Seconds ExitCode
+----                                                ------- --------
+backend> sbt test                                      7.96        0
+backend> sbt runMain ahc.ContractExport ../contract    8.09        0
+frontend> npm.cmd run gen:api                          6.51        0
+frontend> npm.cmd run typecheck                        4.81        0
+frontend> npm.cmd test                                 2.73        0
+frontend> npm.cmd run build                            6.95        0
+A7 git status --porcelain: <empty>; HEAD=6bb884b6f8d7c704b5914a4d6a5744beff9fe8ba; generated count=129; manifest SHA-256=1685DA7FBF712713E5B00F2B883CA535C6B3358893C98CA281CF5C2A12F8D2E9
+HTTP: fractional GameRules.viewHalfWidth, Tile.x, RateLimited.retryAfterMs rejected (1.5, 1e-8, -1e-10). Default WorldInfo accepted.
+WS: fractional Presence.worldPages rejected. Pos.x remains continuous for the same three values.
+contract/openapi.json changed entries: 1
+  components/schemas/Paused/required +blockers
+contract/ws-frames.schema.json changed entries: 6
+  $defs/AgentGate/required +blockers
+  $defs/Posted/required +audience
+  $defs/Message/required +flags
+  $defs/Circle/required +members
+  $defs/Group/required +members
+  $defs/Roster/required +avatars
+Vectors: original valid, invalid and humanWithHp samples preserved; appended 2 invalid cases.
+S2 openapi.json (24): GameRules.agentMoveMaxSteps, GameRules.agentTimeoutSec, GameRules.connectionTimeoutSec, GameRules.formingSec, GameRules.hpMax, GameRules.hpRegenPerMin, GameRules.inviteTtlSec, GameRules.knockoutCooldownSec, GameRules.observeMaxWaitSec, GameRules.presenceGraceSec, GameRules.repelDamage, GameRules.scatterGraceSec, GameRules.settleQuorum, GameRules.settledIdleExpireHours, GameRules.tempFriendTtlHours, GameRules.viewHalfHeight, GameRules.viewHalfWidth, GameRules.wsPingSec, MapMeta.height, MapMeta.tileSize, MapMeta.width, RateLimited.retryAfterMs, Tile.x, Tile.y
+S2 ws-frames.schema.json (26): Agent.hp, GameRules.agentMoveMaxSteps, GameRules.agentTimeoutSec, GameRules.connectionTimeoutSec, GameRules.formingSec, GameRules.hpMax, GameRules.hpRegenPerMin, GameRules.inviteTtlSec, GameRules.knockoutCooldownSec, GameRules.observeMaxWaitSec, GameRules.presenceGraceSec, GameRules.repelDamage, GameRules.scatterGraceSec, GameRules.settleQuorum, GameRules.settledIdleExpireHours, GameRules.tempFriendTtlHours, GameRules.viewHalfHeight, GameRules.viewHalfWidth, GameRules.wsPingSec, MapMeta.height, MapMeta.tileSize, MapMeta.width, Message.seq, Presence.worldPages, Tile.x, Tile.y
