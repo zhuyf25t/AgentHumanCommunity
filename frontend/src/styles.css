@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+/* 设计常量（与 src/shared/theme.ts 保持一致）。 */
+@theme {
+  --color-ink: #3b2f2f;
+  --color-paper: #f6efdc;
+  --color-paper-deep: #eadfc2;
+  --color-grass: #8fbf6a;
+  --color-road: #d9c7a0;
+  --color-water: #7fb3d5;
+  --color-building: #a68a6d;
+  --color-hp: #e05a47;
+  --color-mp: #4a7bd1;
+  --color-human: #f28c28;
+  --color-agent: #c964cf;
+  --color-system: #8a8a8a;
+  --color-circle-forming: #5bbf6a;
+  --color-circle-settled: #e8c547;
+  --font-pixel: "Fusion Pixel 12px Proportional zh_hans", "Ark Pixel 12px Proportional zh_cn", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-pixel);
+  color: var(--color-ink);
+  background: var(--color-paper);
+  -webkit-font-smoothing: none;
+}
+
+@layer components {
+  /* 像素面板：两层硬边框 + 硬阴影，没有圆角模糊。 */
+  .pixel-panel {
+    background: var(--color-paper);
+    border: 2px solid var(--color-ink);
+    box-shadow:
+      inset -2px -2px 0 0 var(--color-paper-deep),
+      inset 2px 2px 0 0 #fffaf0,
+      3px 3px 0 0 rgb(59 47 47 / 0.35);
+    image-rendering: pixelated;
+  }
+
+  .pixel-button {
+    background: var(--color-paper);
+    border: 2px solid var(--color-ink);
+    box-shadow:
+      inset -2px -2px 0 0 var(--color-paper-deep),
+      2px 2px 0 0 var(--color-ink);
+    padding: 4px 10px;
+    font-size: 13px;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+  .pixel-button:hover {
+    background: #fffaf0;
+  }
+  .pixel-button:active {
+    transform: translate(2px, 2px);
+    box-shadow: inset -2px -2px 0 0 var(--color-paper-deep);
+  }
+  .pixel-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .pixel-bar {
+    height: 10px;
+    border: 2px solid var(--color-ink);
+    background: var(--color-paper-deep);
+  }
+
+  /* 世界画布的占位底纹（M1 起由 Pixi 绘制真实地图）。 */
+  .world-placeholder {
+    background-color: var(--color-grass);
+    background-image:
+      linear-gradient(rgb(59 47 47 / 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(59 47 47 / 0.08) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  .map-surface {
+    background-color: var(--color-grass);
+    background-image:
+      linear-gradient(rgb(59 47 47 / 0.12) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(59 47 47 / 0.12) 1px, transparent 1px);
+    background-size: 10% 10%;
+    image-rendering: pixelated;
+  }
+}

@@ -1,0 +1,11 @@
+package ahc.services.chat.api
+
+import ahc.services.chat.objects.AccessMode
+import ahc.services.chat.objects.ChatTypes.*
+import ahc.services.identity.objects.Actor
+import ahc.shared.CommandError
+import cats.effect.IO
+
+/** 依赖倒置（README §5）：chat 定义"谁能读写这个会话"的接口，social 实现它，在 Main 中装配。 */
+trait ConversationAccess: // [FROZEN]
+  def check(actor: Actor, conversation: ConversationId, mode: AccessMode): IO[Either[CommandError, Unit]]
