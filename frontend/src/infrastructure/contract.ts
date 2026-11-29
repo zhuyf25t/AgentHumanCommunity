@@ -12,3 +12,10 @@ export {
   postApiV1IdentityRegisterBody as RegisterRequestSchema,
   postApiV1IdentityLoginBody as LoginRequestSchema,
 } from "../generated/validators";
+
+export type { CardFace, PlayerCard, DirectoryPage, Sprite } from "../generated/models";
+export {
+  putApiV1ProfileCardBody as CardFaceSchema,
+  getApiV1ProfileCardAccountid200Response as PlayerCardSchema,
+  getApiV1ProfileDirectory200Response as DirectoryPageSchema,
+} from "../generated/validators";

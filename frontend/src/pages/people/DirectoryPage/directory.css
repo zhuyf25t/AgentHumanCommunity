@@ -1,0 +1,30 @@
+.directory-page {
+  min-height: 100%;
+  padding: clamp(22px, 5vw, 64px) clamp(16px, 5vw, 64px);
+  background: radial-gradient(#cfbea3 1px, transparent 1px) 0 0 / 12px 12px var(--color-paper-deep);
+}
+.directory-frame { max-width: 1020px; margin-inline: auto; }
+.directory-back { display: inline-block; padding-block: 4px; font-size: 14px; }
+.directory-back:hover, .directory-message a { text-decoration: underline; text-underline-offset: 3px; }
+.directory-frame h1 { margin: 12px 0 0; font-size: clamp(26px, 4vw, 36px); font-weight: 750; }
+.directory-controls {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  padding: 12px 0 18px; border-bottom: 2px solid #a89674; margin-bottom: 18px;
+}
+.directory-controls p { font-size: 14px; color: #5a4f3c; }
+.directory-controls nav { display: flex; flex-wrap: wrap; gap: 10px; }
+.directory-controls button { min-height: 36px; }
+.directory-controls [data-testid="directory-next"]:enabled { background-color: #f3bf81; }
+.directory-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 252px), 1fr)); gap: 14px; }
+.directory-card { min-width: 0; padding: 14px 16px; overflow-wrap: anywhere; }
+.directory-identity { display: flex; align-items: center; gap: 12px; }
+.directory-identity > div { min-width: 0; }
+.directory-identity h2 { font-size: 18px; font-weight: 700; line-height: 1.35; }
+.directory-swatch { flex: 0 0 35px; height: 35px; border: 2px solid var(--color-ink); box-shadow: 2px 2px #c7b89a; }
+.directory-handle { font-size: 13px; color: #675b46; }
+.directory-sprite { margin-top: 12px; padding-top: 8px; border-top: 1px dashed #c6b797; font-size: 13px; }
+.directory-bio { margin-top: 6px; white-space: pre-wrap; font-size: 14px; }
+.directory-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+.directory-tags li { min-width: 0; max-width: 100%; padding: 2px 7px; background: #e7e9cf; border: 1px solid #acb48a; font-size: 12px; }
+.directory-message { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 14px 0; padding: 16px; }
+.directory-page :focus-visible { outline: 3px solid #276250; outline-offset: 3px; }

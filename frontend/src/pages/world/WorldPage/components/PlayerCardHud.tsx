@@ -55,14 +55,21 @@ export function PlayerCardHud({ session, rules }: Props) {
               if (event.key === " ") event.stopPropagation();
             }}
           >
-            {logout.kind === "submitting" ? "登出中…" : "登出"}
+            {logout.kind === "failed"
+              ? <span role="alert" className="text-xs">登出失败，请重试</span>
+              : logout.kind === "submitting" ? "登出中…" : "登出"}
           </button>
         )}
       </div>
-      <div className="mt-2 space-y-1 text-xs">
+      <div className="mt-1 space-y-0.5 text-xs">
         <div className="flex justify-between gap-1">
           <p data-testid="hp-immune">HP 不可攻击</p>
-          {session.kind === "signedIn" && logout.kind === "failed" && <p role="alert">登出失败，请重试</p>}
+          {session.kind === "signedIn" && (
+            <nav aria-label="玩家名片" className="flex gap-2 underline underline-offset-2">
+              <Link to="/me/card" data-testid="hud-my-card">我的名片</Link>
+              <Link to="/people" data-testid="hud-people">用户列表</Link>
+            </nav>
+          )}
         </div>
         <div className="flex items-center gap-1">
           <span className="w-6">MP</span>
