@@ -3,9 +3,12 @@
 import { useState, type MouseEvent, type WheelEvent } from "react";
 import type { MapMeta, Tile } from "@/infrastructure/contract";
 import { fractionToTile, parseTileInput, tileToFraction } from "../functions/mapProjection";
+import type { TerrainGrid } from "../functions/tiledMap";
+import { TerrainPreview } from "./MinimapCorner";
 
 type Props = {
   map: MapMeta;
+  grid: TerrainGrid | null;
   you: Tile | null;
   zoom: number;
   selected: Tile | null;
@@ -14,7 +17,7 @@ type Props = {
   onClose: () => void;
 };
 
-export function BigMapOverlay({ map, you, zoom, selected, onSelect, onWheel, onClose }: Props) {
+export function BigMapOverlay({ map, grid, you, zoom, selected, onSelect, onWheel, onClose }: Props) {
   const [xText, setXText] = useState("");
   const [yText, setYText] = useState("");
   const typed = parseTileInput(xText, yText, map);
@@ -50,6 +53,7 @@ export function BigMapOverlay({ map, you, zoom, selected, onSelect, onWheel, onC
             style={{ width: `${zoom * 100}%`, aspectRatio: `${map.width} / ${map.height}` }}
             onClick={onSurfaceClick}
           >
+            {grid !== null && <TerrainPreview grid={grid} testId="big-map-canvas" />}
             {youMark !== null && (
               <span
                 className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 border-2 border-ink bg-human"

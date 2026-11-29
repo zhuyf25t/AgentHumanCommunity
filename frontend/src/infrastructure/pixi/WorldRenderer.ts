@@ -1,0 +1,83 @@
+import { Application, CanvasSource, Sprite, Texture } from "pixi.js";
+import { cameraOrigin } from "@/pages/world/WorldPage/functions/camera";
+import { terrainPixels } from "@/pages/world/WorldPage/functions/terrainPixels";
+import type { TerrainGrid } from "@/pages/world/WorldPage/functions/tiledMap";
+import { palette } from "@/shared/theme";
+
+export class WorldRenderer {
+  private readonly terrain = new Sprite();
+  private readonly player = new Sprite(Texture.WHITE);
+  private readonly resizeObserver: ResizeObserver;
+  private center = { x: 0, y: 0 };
+  private tilePx = 0;
+
+  private constructor(private readonly app: Application, host: HTMLElement) {
+    this.player.tint = palette.human;
+    this.player.anchor.set(0.5);
+    app.stage.addChild(this.terrain, this.player);
+    this.resizeObserver = new ResizeObserver(() => {
+      app.renderer.resize(host.clientWidth, host.clientHeight);
+      this.draw();
+    });
+    this.resizeObserver.observe(host);
+  }
+
+  static async create(host: HTMLElement): Promise<WorldRenderer> {
+    const canvas = document.createElement("canvas");
+    canvas.dataset.testid = "world-canvas";
+    canvas.style.display = "block";
+    canvas.style.imageRendering = "pixelated";
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", "世界地图，你位于画布中央");
+    const app = new Application();
+    await app.init({
+      canvas, width: host.clientWidth, height: host.clientHeight,
+      background: palette.paperDeep, antialias: false, autoStart: false,
+    });
+    host.appendChild(canvas);
+    return new WorldRenderer(app, host);
+  }
+
+  setTerrain(grid: TerrainGrid): void {
+    const canvas = document.createElement("canvas");
+    canvas.width = grid.width;
+    canvas.height = grid.height;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("无法创建地形纹理");
+    const image = context.createImageData(grid.width, grid.height);
+    image.data.set(terrainPixels(grid));
+    context.putImageData(image, 0, 0);
+
+    const previous = this.terrain.texture;
+    const source = new CanvasSource({
+      resource: canvas, width: grid.width, height: grid.height, scaleMode: "nearest",
+    });
+    this.terrain.texture = new Texture({ source });
+    if (previous !== Texture.EMPTY) previous.destroy(true);
+    this.tilePx = grid.tileSize * 3;
+    this.terrain.scale.set(this.tilePx);
+    this.player.setSize(this.tilePx, this.tilePx);
+    this.draw();
+  }
+
+  setCamera(center: { x: number; y: number }): void {
+    this.center = center;
+    this.draw();
+  }
+
+  private draw(): void {
+    if (!this.tilePx) return;
+    const screen = this.app.screen;
+    const origin = cameraOrigin(this.center, screen, this.tilePx);
+    this.terrain.position.set(origin.x, origin.y);
+    this.player.position.set(screen.width / 2, screen.height / 2);
+    this.app.render();
+  }
+
+  destroy(): void {
+    this.resizeObserver.disconnect();
+    const texture = this.terrain.texture;
+    if (texture !== Texture.EMPTY) texture.destroy(true);
+    this.app.destroy({ removeView: true }, { children: true });
+  }
+}

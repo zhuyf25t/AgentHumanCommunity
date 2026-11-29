@@ -7,9 +7,13 @@ import { fileURLToPath, URL } from "node:url";
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
-    alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+    alias: {
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
+      "@assets": fileURLToPath(new URL("../assets", import.meta.url)),
+    },
   },
   server: {
+    fs: { allow: [fileURLToPath(new URL("..", import.meta.url))] },
     port: 5173,
     strictPort: true,
     proxy: {

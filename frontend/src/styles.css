@@ -5,10 +5,6 @@
   --color-ink: #3b2f2f;
   --color-paper: #f6efdc;
   --color-paper-deep: #eadfc2;
-  --color-grass: #8fbf6a;
-  --color-road: #d9c7a0;
-  --color-water: #7fb3d5;
-  --color-building: #a68a6d;
   --color-hp: #e05a47;
   --color-mp: #4a7bd1;
   --color-human: #f28c28;
@@ -74,21 +70,12 @@ body {
     background: var(--color-paper-deep);
   }
 
-  /* 世界画布的占位底纹（M1 起由 Pixi 绘制真实地图）。 */
-  .world-placeholder {
-    background-color: var(--color-grass);
-    background-image:
-      linear-gradient(rgb(59 47 47 / 0.08) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(59 47 47 / 0.08) 1px, transparent 1px);
-    background-size: 48px 48px;
+  .world-placeholder,
+  .map-surface {
+    background-color: var(--color-paper-deep);
   }
 
-  .map-surface {
-    background-color: var(--color-grass);
-    background-image:
-      linear-gradient(rgb(59 47 47 / 0.12) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(59 47 47 / 0.12) 1px, transparent 1px);
-    background-size: 10% 10%;
+  .terrain-preview {
     image-rendering: pixelated;
   }
 }

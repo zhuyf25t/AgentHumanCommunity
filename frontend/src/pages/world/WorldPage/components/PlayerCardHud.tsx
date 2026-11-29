@@ -28,13 +28,7 @@ export function PlayerCardHud({ session, rules }: Props) {
         </div>
       </div>
       <div className="mt-2 space-y-1 text-xs">
-        <div className="flex items-center gap-1">
-          <span className="w-6">HP</span>
-          <div className="pixel-bar flex-1">
-            <div className="h-full bg-hp" style={{ width: "100%" }} />
-          </div>
-          <span className="w-16 text-right">不可攻击</span>
-        </div>
+        <p data-testid="hp-immune">HP 不可攻击</p>
         <div className="flex items-center gap-1">
           <span className="w-6">MP</span>
           <div className="pixel-bar flex-1">

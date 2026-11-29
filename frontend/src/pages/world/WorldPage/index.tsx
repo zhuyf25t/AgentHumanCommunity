@@ -13,6 +13,7 @@ import { minimapHeightPx } from "./functions/mapProjection";
 import { closedBigMap, selectTile, toggleBigMap, zoomBigMap, type BigMapState } from "./functions/bigMapState";
 import { useBigMapHotkey } from "./hooks/useBigMapHotkey";
 import { useLoadSession } from "./hooks/useLoadSession";
+import { useTerrainGrid } from "./hooks/useTerrainGrid";
 import { useLoadWorldInfo } from "./hooks/useLoadWorldInfo";
 
 export default function WorldPage() {
@@ -27,21 +28,23 @@ export default function WorldPage() {
   useBigMapHotkey(toggle, close);
 
   const map = worldInfo?.map ?? null;
-  // M0：还没有角色，"你的位置"用出生点代替；M1 起来自 SelfStatus。
+  const terrain = useTerrainGrid(map);
+  // 接入实时角色位置之前，使用服务端的出生点。
   const you = map?.spawn ?? null;
   const minimapHeight = minimapHeightPx(map);
 
   return (
     <div data-testid="world-page" className="relative h-full w-full overflow-hidden">
-      <WorldViewport load={load} />
+      <WorldViewport load={load} grid={terrain.grid} error={terrain.error} you={you} />
       <PlayerCardHud session={session} rules={worldInfo?.rules ?? null} />
       <FriendColumn />
-      <MinimapCorner map={map} you={you} onOpen={toggle} />
+      <MinimapCorner grid={terrain.grid} map={map} you={you} onOpen={toggle} />
       <ChannelColumn top={minimapHeight + 60} />
       <ActionBar onOpenBigMap={toggle} />
       <ChatDock />
       {bigMap.kind === "open" && map !== null && (
         <BigMapOverlay
+          grid={terrain.grid}
           map={map}
           you={you}
           zoom={bigMap.zoom}

@@ -1,14 +1,10 @@
-// 设计常量的唯一出处（README §11.1）。颜色同时在 styles.css 的 @theme 中以 CSS 变量出现，供 Tailwind 使用；
-// 这里的值用于 Pixi 画布等无法读取 CSS 的地方。两处必须保持一致。
+import type { Terrain } from "@/pages/world/WorldPage/functions/tiledMap";
 
+// 界面颜色与 styles.css 的 @theme 保持一致，供 Pixi 等画布使用。
 export const palette = {
   ink: "#3b2f2f",
   paper: "#f6efdc",
   paperDeep: "#eadfc2",
-  grass: "#8fbf6a",
-  road: "#d9c7a0",
-  water: "#7fb3d5",
-  building: "#a68a6d",
   hp: "#e05a47",
   mp: "#4a7bd1",
   human: "#F28C28", // 人类：橙
@@ -18,6 +14,17 @@ export const palette = {
   circleForming: "#5bbf6a", // 凝固中：实线绿
   circleSettled: "#e8c547", // 已沉淀：黄
 } as const;
+
+// 工单 003 §4.1 的地形颜色，供世界画布、小地图和大地图共用。
+export const terrainPalette: Readonly<Record<Terrain, string>> = {
+  Grass: "#8fcf6b",
+  Path: "#e8d8a8",
+  Road: "#c9c2b2",
+  Plaza: "#ded6c4",
+  Building: "#b5655a",
+  Trees: "#3f8a4a",
+  Water: "#5aa7d9",
+};
 
 export const keys = {
   bigMap: " ", // 空格：打开/关闭大地图
