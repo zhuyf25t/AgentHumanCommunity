@@ -6,13 +6,13 @@ import { ServerFrameSchema, SelfStatusSchema, type GameRules, type Pos } from ".
 import type { LiveWorld } from "../src/shared/stores/liveWorldStore";
 import type { TerrainGrid } from "../src/shared/map/tiledMap";
 
-test.use({
-  browserName: "chromium",
-  viewport: { width: 1440, height: 900 },
-  launchOptions: { ignoreDefaultArgs: [
+const launchOptions = {
+  ignoreDefaultArgs: [
     "--disable-background-timer-throttling", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding",
-  ] },
-});
+  ],
+};
+const viewport = { width: 1440, height: 900 };
+test.use({ browserName: "chromium", viewport, launchOptions });
 
 function evidence(info: TestInfo, name: string) {
   const dir = process.env.AHC_E2E_EVIDENCE_DIR;
@@ -220,8 +220,10 @@ test("A4 注册、连续行走、撞墙、穿越、标签页接管及双人视�
 
   // The plaza at y=59 is outside the spawn's 10-tile vertical sight range. Return near the new player.
   const aAtMeeting = await teleport(second, 64, 35);
-  const otherContext = await browser.newContext({ baseURL, viewport: { width: 1440, height: 900 } });
+  // Keep the second player's foreground surface independent of the two takeover tabs.
+  const otherBrowser = await browser.browserType().launch(launchOptions);
   try {
+    const otherContext = await otherBrowser.newContext({ baseURL, viewport });
     await otherContext.addInitScript(() => performance.setResourceTimingBufferSize(4096));
     const other = await enterSecondPlayer(otherContext);
     await other.bringToFront();
@@ -278,5 +280,5 @@ test("A4 注册、连续行走、撞墙、穿越、标签页接管及双人视�
     const orange = "242,140,40,255";
     expect(pixels.rgba.map(channels => channels.join() === orange)).toEqual([true, false, true]);
     note("A at (64,35), B at spawn (61,35); both nearby counts ≥1. Two separate human-orange squares sampled 144 CSS px apart.");
-  } finally { await otherContext.close(); }
+  } finally { await otherBrowser.close(); }
 });
