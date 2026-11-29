@@ -1,0 +1,18 @@
+A1 | frontend> npm.cmd ci | exit=0 | 11/30/2026 02:52:36 .. 11/30/2026 02:53:02 | HEAD=80921efc77bd763a42fd4d2832ba97ecc01ca432, pre/post status=<empty>
+A2-type | frontend> npm.cmd run typecheck | exit=0 | 11/30/2026 02:53:02 .. 11/30/2026 02:53:07 | HEAD=80921efc77bd763a42fd4d2832ba97ecc01ca432, pre/post status=<empty>
+A2-test | frontend> npm.cmd test -- --reporter=verbose | exit=0 | 11/30/2026 02:53:07 .. 11/30/2026 02:53:09 | HEAD=80921efc77bd763a42fd4d2832ba97ecc01ca432, pre/post status=<empty>
+A3 | frontend> npm.cmd run build | exit=0 | 11/30/2026 02:53:09 .. 11/30/2026 02:53:15 | HEAD=80921efc77bd763a42fd4d2832ba97ecc01ca432, pre/post status=<empty>
+A4 | frontend> npx.cmd playwright test e2e/m1-auth.spec.ts | exit=0 | 11/30/2026 02:53:26 .. 11/30/2026 02:53:36 | HEAD=80921efc77bd763a42fd4d2832ba97ecc01ca432, pre/post status=<empty>
+A5 | frontend> npx playwright test e2e/m0-world.spec.ts e2e/m1-map.spec.ts | exit=0 | 11/30/2026 02:53:37 .. 11/30/2026 02:53:41 | HEAD=80921efc77bd763a42fd4d2832ba97ecc01ca432, pre/post status=<empty>
+T=80921efc77bd763a42fd4d2832ba97ecc01ca432; pre git status --porcelain=<empty>
+PostgreSQL ahc_011_53f237d14ce6; public tables before sbt run=0
+backend> sbt run (ahc.Main); frontend> npm run dev; browser http://localhost:5173/
+collab/reports/attachments/000/r1-world-idle.png -> r1-regression-world-idle.png; SHA256=2FC2AB799E8FCDFE403C46FD01795E5E30CA1E48E7480B9B91A5C6E0DEBCDF22
+collab/reports/attachments/000/r1-bigmap-open.png -> r1-regression-bigmap-open.png; SHA256=9552DF7E17118423939EF59F6DFBCD609F3E197F9268427B0ECEC52768D4A7FF
+collab/reports/attachments/006/r1-map-world.png -> r1-regression-map-world.png; SHA256=661993D7E7C2D44EC203DD28F9ABC65C30D2B1CCFBA522352D06FC3C210B5392
+collab/reports/attachments/006/r1-map-bigmap.png -> r1-regression-map-bigmap.png; SHA256=C6A02DD15385489D8E77CF007E58B552A47B845C707920E60A7E332A324E8D7C
+collab/reports/attachments/006/r1-map-mismatch.png -> r1-regression-map-mismatch.png; SHA256=EB1E20919396B839E946ACE31B8B3FE1A6891F6499B5A325AF571CBAF414AAA4
+A6 | git restore on changed regression screenshots; all five originals match their initial SHA-256; HEAD=80921efc77bd763a42fd4d2832ba97ecc01ca432; git --no-optional-locks status --porcelain=<empty>
+
+补充检查 | Chromium 375×812 | /register 375x812: 无横向溢出，提交按钮 286x44，邮箱可聚焦。
+/login 375x812: 无横向溢出，提交按钮 286x44，邮箱可聚焦。
