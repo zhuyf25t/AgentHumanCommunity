@@ -1,0 +1,96 @@
+UTC=2026-11-29T16:35:39.0163279+00:00
+CREATE DATABASE ahc_m0_015_r1 TEMPLATE template0: exit 0
+database|server_version|address|port|public_tables
+ahc_m0_015_r1|16.13|127.0.0.1|55431|0
+A2 frontend> npm ci; exit=0
+npm warn deprecated tsconfck@2.1.2: unmaintained
+
+added 452 packages in 23s
+
+132 packages are looking for funding
+  run `npm fund` for details
+T=5fe6176df55b03a86b03e270820ac687852ff901
+A3 powershell -NoProfile -File scripts/verify.ps1 exit=1 2026-11-29T16:36:14.7492271+00:00 .. 2026-11-29T16:37:22.7495730+00:00
+A4 diff count=0 files=131
+git status --porcelain:
+Error: The process cannot access the file because it is being used by another process.
+  code: 'ERR_DLOPEN_FAILED'
+Step                                                Seconds ExitCode
+backend> sbt test                                     43.72        0
+backend> sbt runMain ahc.ContractExport ../contract    9.68        0
+frontend> npm.cmd run gen:api                          5.65        0
+frontend> npm.cmd run typecheck                        4.59        0
+frontend> npm.cmd test                                 2.91        0
+frontend> npm.cmd run build                            1.05        1
+T=5fe6176df55b03a86b03e270820ac687852ff901
+A3 powershell -NoProfile -File scripts/verify.ps1 exit=0 2026-11-29T16:37:59.6618295+00:00 .. 2026-11-29T16:38:35.2247898+00:00
+A4 diff count=0 files=131
+git status --porcelain:
+ahc.services.world.objects.PresenceSpec:
+  + present 0.025s
+  + grace active 0.001s
+  + grace expired 0.001s
+  + no page 0.0s
+  + never online 0.001s
+  + timeout boundary 0.001s
+  + before timeout 0.0s
+  + human control 0.001s
+  + all blockers 0.0s
+ahc.services.chat.objects.MessageChainSpec:
+  + canonical UTF-8 and link match the independent Node vector 0.031s
+  + complete chain 0.013s
+  + tampered body 0.006s
+  + resume from trusted second hash 0.003s
+  + sequence gap 0.003s
+ahc.shared.JsonConventionsSpec:
+  + Unauthenticated 0.005s
+  + NotEnoughMp 0.002s
+  + Paused 0.003s
+  + Human 0.002s
+  + Agent 0.001s
+  + ActorKind.Agent 0.001s
+  + whole seconds 0.001s
+  + submilliseconds 0.001s
+  + Handle validates during decode 0.011s
+  + MessageBody strips control and zero-width characters 0.002s
+  + HTTP printer omits empty optional fields 0.009s
+ahc.services.realtime.objects.FramesSpec:
+  + client 0 round trip 0.06s
+  + client 1 round trip 0.002s
+  + server 0 round trip 0.071s
+  + server 1 round trip 0.013s
+  + server 2 round trip 0.002s
+  + server 3 round trip 0.002s
+  + server 4 round trip 0.002s
+  + server 5 round trip 0.002s
+  + server 6 round trip 0.003s
+  + server 7 round trip 0.003s
+  + server 8 round trip 0.02s
+  + server 9 round trip 0.012s
+  + server 10 round trip 0.019s
+  + invalid 0 rejected by both decoders 0.001s
+  + invalid 1 rejected by both decoders 0.0s
+  + invalid 2 rejected by both decoders 0.004s
+  + invalid 3 rejected by both decoders 0.001s
+  + Human controller discards supplied hp 0.002s
+ahc.infrastructure.MigrationSpec:
+  + V1 creates all tables and enforces circle, message, friendship and invitation invariants 1.423s
+[info] Passed: Total 44, Failed 0, Errors 0, Passed 44
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts (10 tests) 7ms
+ ✓ src/pages/world/WorldPage/functions/bigMapState.test.ts (2 tests) 5ms
+ ✓ src/infrastructure/contract.test.ts (3 tests) 9ms
+ ✓ src/infrastructure/wsFrames.test.ts (19 tests) 21ms
+ Test Files  4 passed (4)
+      Tests  34 passed (34)
+Step                                                Seconds ExitCode
+backend> sbt test                                      8.99        0
+backend> sbt runMain ahc.ContractExport ../contract     8.7        0
+frontend> npm.cmd run gen:api                          5.75        0
+frontend> npm.cmd run typecheck                        5.48        0
+frontend> npm.cmd test                                  2.9        0
+frontend> npm.cmd run build                            3.26        0
+A9 sbt runMain ahc.ContractExport ../contract; exit=0
+HEAD=5fe6176df55b03a86b03e270820ac687852ff901
+before: 77D17FFC3496C024617C5994EE0EAD025AAD98E929A9387E9491D6ECBA307E66 D239C3455AFA6BF8A784E6A7ABC40AD4B6775175C5626E2A7F8E825470F0C998
+after: 77D17FFC3496C024617C5994EE0EAD025AAD98E929A9387E9491D6ECBA307E66 D239C3455AFA6BF8A784E6A7ABC40AD4B6775175C5626E2A7F8E825470F0C998
+git status --porcelain:
