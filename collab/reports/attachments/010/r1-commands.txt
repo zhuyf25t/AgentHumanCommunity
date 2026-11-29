@@ -1,0 +1,19 @@
+A1 | backend> sbt compile | exit=0 | UTC 11/30/2026 04:43:20 .. 11/30/2026 04:43:25 | HEAD=cb10a603c2f8cf7a7857f58a5afc059b0fb70695 | git --no-optional-locks status --porcelain (before/after)=<empty>
+A2 | backend> sbt testOnly ahc.services.realtime.* ahc.services.world.* | exit=0 | UTC 11/30/2026 04:43:25 .. 11/30/2026 04:43:35 | HEAD=cb10a603c2f8cf7a7857f58a5afc059b0fb70695 | git --no-optional-locks status --porcelain (before/after)=<empty>
+A3 | backend> sbt runMain ahc.ContractExport ../contract | exit=0 | UTC 11/30/2026 04:43:35 .. 11/30/2026 04:43:43 | HEAD=cb10a603c2f8cf7a7857f58a5afc059b0fb70695 | git --no-optional-locks status --porcelain (before/after)=<empty>
+A4 | frontend> npx.cmd playwright test e2e/m1-ws.spec.ts | exit=0 | UTC 11/30/2026 04:43:56 .. 11/30/2026 04:45:36 | HEAD=cb10a603c2f8cf7a7857f58a5afc059b0fb70695 | git --no-optional-locks status --porcelain (before/after)=<empty>
+A5 | frontend> npx.cmd playwright test e2e/m0-world.spec.ts e2e/m1-auth.spec.ts e2e/m1-map.spec.ts e2e/m1-profile.spec.ts | exit=0 | UTC 11/30/2026 04:45:37 .. 11/30/2026 04:45:56 | HEAD=cb10a603c2f8cf7a7857f58a5afc059b0fb70695 | git --no-optional-locks status --porcelain (before/after)=<empty>
+A7 | .> powershell -NoProfile -File scripts/verify.ps1 | exit=0 | UTC 11/30/2026 04:46:46 .. 11/30/2026 04:47:31 | HEAD=cb10a603c2f8cf7a7857f58a5afc059b0fb70695 | git --no-optional-locks status --porcelain (before/after)=<empty>
+HEAD=cb10a603c2f8cf7a7857f58a5afc059b0fb70695; UTC start=2026-11-29T20:43:20.3123240+00:00
+A3 | export complete; HEAD=cb10a603c2f8cf7a7857f58a5afc059b0fb70695; git --no-optional-locks status --porcelain=<empty>
+A4/A5 | PostgreSQL 127.0.0.1:55431/ahc_010_544142476ec4 | public tables before startup=0 | backend> sbt run | frontend> npm run dev | http://localhost:5173 | /ws via Vite
+A6 before restore | collab/reports/attachments/000/r1-world-idle.png -> collab/reports/attachments/010/r1-regression-world-idle.png | SHA256=9F8852FA355B15C614F1ABE49B73E3CDB8AE7ED7707FB5921E7EC4B2CF30EFB0
+A6 restored | collab/reports/attachments/000/r1-world-idle.png | SHA256=BA2DCD5A8F4EA49D9EECCB8EE395DF82018EC518767A83D562B08D1792EDD4E8
+A6 before restore | collab/reports/attachments/000/r1-bigmap-open.png -> collab/reports/attachments/010/r1-regression-bigmap-open.png | SHA256=8032E1B450DB3062CCEADDD366C23680057FF50253481B232F0CAE4D3B130EAD
+A6 restored | collab/reports/attachments/000/r1-bigmap-open.png | SHA256=ACE044D331D540555AC55DB8815A11A7D53967E7D294998B3DFD397457DA9E4F
+A6 | HEAD=cb10a603c2f8cf7a7857f58a5afc059b0fb70695 | git --no-optional-locks status --porcelain=<empty>
+Via real Vite :5173; elapsedMs=48081, server protocol Pings observed=2, corresponding protocol Pongs written=2, application messages sent=0, roster frames received=481; last roster arrived after the 45-second inactivity timeout.
+
+GET /ws; valid Origin and anonymous | HTTP 401
+GET /ws; missing Origin with synthetic human session | HTTP 403
+GET /ws; different Origin with synthetic human session | HTTP 403
