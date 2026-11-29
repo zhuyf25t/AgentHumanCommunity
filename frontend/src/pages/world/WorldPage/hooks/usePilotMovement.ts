@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import type { ClientFrame, GameRules, Pos, SelfStatus, Tile } from "@/infrastructure/contract";
 import { terrainAt, walkableTerrain, type TerrainGrid } from "@/shared/map/tiledMap";
 import { getLiveWorldSnap, setLiveWorld } from "@/shared/stores/liveWorldStore";
@@ -23,10 +23,16 @@ export function usePilotMovement(
 ): void {
   const heading = useRef(stopped());
   const mapOpen = useRef(bigMapOpen);
+  const lastMove = useRef(-Infinity);
+  const stop = useCallback(() => {
+    const keys = heading.current;
+    if (keys.up || keys.down || keys.left || keys.right) lastMove.current = performance.now();
+    heading.current = stopped();
+  }, []);
   useLayoutEffect(() => {
     mapOpen.current = bigMapOpen;
-    if (bigMapOpen) heading.current = stopped();
-  }, [bigMapOpen]);
+    if (bigMapOpen) stop();
+  }, [bigMapOpen, stop]);
 
   useEffect(() => {
     if (!pilot || !grid || !rules) return;
@@ -43,13 +49,16 @@ export function usePilotMovement(
     }
     function keyUp(event: KeyboardEvent) {
       const direction = directions[event.key.toLowerCase()];
-      if (direction) heading.current[direction] = false;
+      if (direction && heading.current[direction]) {
+        heading.current[direction] = false;
+        // A delayed animation frame can predate the actual key release by hundreds of milliseconds.
+        lastMove.current = performance.now();
+      }
     }
-    function stop() { heading.current = stopped(); }
     function focusIn(event: FocusEvent) { if (isEditing(event.target)) stop(); }
 
     let previousTime = performance.now();
-    let lastMove = previousTime;
+    lastMove.current = previousTime;
     let lastSend = -Infinity;
     let previousPos: Pos | null = getLiveWorldSnap().localPos;
     let obsoleteStatus: SelfStatus | null = null;
@@ -59,6 +68,7 @@ export function usePilotMovement(
       raf = requestAnimationFrame(tick);
       const world = getLiveWorldSnap();
       const pos = world.localPos;
+      const tickTime = performance.now();
       const elapsedSec = (now - previousTime) / 1000;
       previousTime = now;
       if (world.connection.kind !== "live" || world.connection.role !== "Pilot" || !pos || !world.self) {
@@ -70,12 +80,12 @@ export function usePilotMovement(
         // A correction or teleport supersedes our unsent step and any older Status.
         pending = false;
         obsoleteStatus = world.self;
-        lastMove = now;
+        lastMove.current = tickTime;
       }
       previousPos = pos;
       const next = mapOpen.current ? pos : advanceFor(pos, heading.current, elapsedSec, rules, walkable);
       if (next !== pos) {
-        lastMove = now;
+        lastMove.current = tickTime;
         pending = true;
         previousPos = next;
         setLiveWorld({ ...world, localPos: next });
@@ -86,7 +96,7 @@ export function usePilotMovement(
         pending = false;
       }
       const serverPos = world.self.avatar.pos;
-      if (world.self !== obsoleteStatus && now - lastMove >= 300 && Math.hypot(next.x - serverPos.x, next.y - serverPos.y) > 0.5) {
+      if (world.self !== obsoleteStatus && tickTime - lastMove.current >= 300 && Math.hypot(next.x - serverPos.x, next.y - serverPos.y) > 0.5) {
         previousPos = serverPos;
         setLiveWorld({ ...world, localPos: serverPos });
       }
@@ -107,5 +117,5 @@ export function usePilotMovement(
       document.removeEventListener("visibilitychange", stop);
       stop();
     };
-  }, [pilot, grid, rules, send]);
+  }, [pilot, grid, rules, send, stop]);
 }
