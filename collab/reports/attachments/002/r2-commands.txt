@@ -1,0 +1,141 @@
+git rev-parse HEAD = 5fe6176df55b03a86b03e270820ac687852ff901
+git --no-optional-locks status --porcelain: <empty before and after each command>
+A1 | backend> sbt compile | exit=0 | 11/29/2026 23:21:53 .. 11/29/2026 23:21:58
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (file:/C:/Program%20Files%20(x86)/sbt/bin/sbt-launch.jar)
+WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/backend/)
+[info] Executing in batch mode. For better performance use sbt's shell
+[success] Total time: 1 s, completed 2026年11月29日 23:21:58
+A2 | backend> sbt runMain ahc.ContractExport ../contract | exit=0 | 11/29/2026 23:21:58 .. 11/29/2026 23:22:05
+[info] running (fork) ahc.ContractExport ../contract
+[success] Total time: 3 s, completed 2026年11月29日 23:22:05
+A3 | backend> sbt testOnly ahc.services.realtime.objects.FramesSpec | exit=0 | 11/29/2026 23:22:05 .. 11/29/2026 23:22:12
+ahc.services.realtime.objects.FramesSpec:
+  + client 0 round trip 0.083s
+  + client 1 round trip 0.001s
+  + server 0 round trip 0.179s
+  + server 1 round trip 0.012s
+  + server 2 round trip 0.002s
+  + server 3 round trip 0.002s
+  + server 4 round trip 0.004s
+  + server 5 round trip 0.001s
+  + server 6 round trip 0.005s
+  + server 7 round trip 0.001s
+  + server 8 round trip 0.01s
+  + server 9 round trip 0.009s
+  + server 10 round trip 0.023s
+  + invalid 0 rejected by both decoders 0.007s
+  + invalid 1 rejected by both decoders 0.0s
+  + invalid 2 rejected by both decoders 0.003s
+  + invalid 3 rejected by both decoders 0.001s
+  + Human controller discards supplied hp 0.001s
+[info] Passed: Total 18, Failed 0, Errors 0, Passed 18
+[success] Total time: 2 s, completed 2026年11月29日 23:22:11
+A4gen1 | frontend> npm.cmd run gen:api | exit=0 | 11/29/2026 23:22:14 .. 11/29/2026 23:22:18
+🎉 contract - Your OpenAPI spec has been converted into ready to use orval!
+🎉 WebSocket frames - Your OpenAPI spec has been converted into ready to use orval!
+A4gen2 | frontend> npm.cmd run gen:api | exit=0 | 11/29/2026 23:22:19 .. 11/29/2026 23:22:23
+🎉 contract - Your OpenAPI spec has been converted into ready to use orval!
+🎉 WebSocket frames - Your OpenAPI spec has been converted into ready to use orval!
+A4install | frontend> npm.cmd install --no-audit --no-fund | exit=0 | 11/29/2026 23:22:12 .. 11/29/2026 23:22:13
+up to date in 1s
+A5 | frontend> npm.cmd run typecheck | exit=0 | 11/29/2026 23:22:23 .. 11/29/2026 23:22:27
+> tsc --noEmit
+A6 | frontend> npm.cmd test | exit=0 | 11/29/2026 23:22:27 .. 11/29/2026 23:22:30
+ ✓ src/pages/world/WorldPage/functions/bigMapState.test.ts (2 tests) 4ms
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts (10 tests) 6ms
+ ✓ src/infrastructure/contract.test.ts (3 tests) 9ms
+ ✓ src/infrastructure/wsFrames.test.ts (19 tests) 15ms
+ Test Files  4 passed (4)
+      Tests  34 passed (34)
+A7 | .> powershell -NoProfile -File scripts/verify.ps1 | exit=0 | 11/29/2026 23:22:30 .. 11/29/2026 23:22:59
+  + present 0.022s
+  + grace active 0.002s
+  + grace expired 0.001s
+  + no page 0.0s
+  + never online 0.001s
+  + timeout boundary 0.0s
+  + before timeout 0.001s
+  + human control 0.0s
+  + all blockers 0.001s
+  + canonical UTF-8 and link match the independent Node vector 0.025s
+  + complete chain 0.01s
+  + tampered body 0.005s
+  + resume from trusted second hash 0.002s
+  + sequence gap 0.003s
+  + Unauthenticated 0.004s
+  + NotEnoughMp 0.001s
+  + Paused 0.003s
+  + Human 0.002s
+  + Agent 0.001s
+  + ActorKind.Agent 0.001s
+  + whole seconds 0.0s
+  + submilliseconds 0.001s
+  + Handle validates during decode 0.008s
+  + MessageBody strips control and zero-width characters 0.001s
+  + HTTP printer omits empty optional fields 0.004s
+ahc.services.realtime.objects.FramesSpec:
+  + client 0 round trip 0.047s
+  + client 1 round trip 0.002s
+  + server 0 round trip 0.053s
+  + server 1 round trip 0.009s
+  + server 2 round trip 0.002s
+  + server 3 round trip 0.002s
+  + server 4 round trip 0.004s
+  + server 5 round trip 0.002s
+  + server 6 round trip 0.002s
+  + server 7 round trip 0.002s
+  + server 8 round trip 0.017s
+  + server 9 round trip 0.013s
+  + server 10 round trip 0.015s
+  + invalid 0 rejected by both decoders 0.002s
+  + invalid 1 rejected by both decoders 0.0s
+  + invalid 2 rejected by both decoders 0.003s
+  + invalid 3 rejected by both decoders 0.001s
+  + Human controller discards supplied hp 0.002s
+  + V1 creates all tables and enforces circle, message, friendship and invitation invariants 1.303s
+[info] Passed: Total 44, Failed 0, Errors 0, Passed 44
+[success] Total time: 3 s, completed 2026年11月29日 23:22:38
+[info] running (fork) ahc.ContractExport ../contract
+[success] Total time: 3 s, completed 2026年11月29日 23:22:45
+🎉 contract - Your OpenAPI spec has been converted into ready to use orval!
+🎉 WebSocket frames - Your OpenAPI spec has been converted into ready to use orval!
+> tsc --noEmit
+ ✓ src/pages/world/WorldPage/functions/bigMapState.test.ts (2 tests) 5ms
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts (10 tests) 7ms
+ ✓ src/infrastructure/contract.test.ts (3 tests) 9ms
+ ✓ src/infrastructure/wsFrames.test.ts (19 tests) 16ms
+ Test Files  4 passed (4)
+      Tests  34 passed (34)
+vite v6.4.6 building for production...
+✓ built in 1.51s
+Step                                                Seconds ExitCode
+----                                                ------- --------
+backend> sbt test                                      7.59        0
+backend> sbt runMain ahc.ContractExport ../contract     7.5        0
+frontend> npm.cmd run gen:api                          4.57        0
+frontend> npm.cmd run typecheck                        4.24        0
+frontend> npm.cmd test                                  2.3        0
+frontend> npm.cmd run build                            2.84        0
+baseline 000 blob eb4c465a940cb10c68314ce41c9c9143baf756ee
+current blob eb4c465a940cb10c68314ce41c9c9143baf756ee
+before SHA-256 77D17FFC3496C024617C5994EE0EAD025AAD98E929A9387E9491D6ECBA307E66
+after SHA-256 77D17FFC3496C024617C5994EE0EAD025AAD98E929A9387E9491D6ECBA307E66
+definitions: 
+ClientFrame, Step, Pos, TakeOver, ServerFrame, Correction, GateChanged, AgentGate, Presence, ActorKind, Blocker, Gone, Relay, Event, Chat, ChatEvent, Posted, Message, Author, Player, System, RiskFlag, Social, SocialEvent, CircleChanged, Circle, Tile, CirclePhase, Forming, Proposed, Settled, Openness, Dissolved, FriendshipChanged, GroupChanged, Group, InvitationClosed, Invitation, InvitationSubject, Acquaint, ToCircle, ToGroup, Promote, InvitationSent, World, WorldEvent, ControlChanged, Controller, Agent, Human, GateChanged1, Repelled, RoleChanged, TabRole, Roster, AvatarView, Status, SelfStatus, Welcome, WorldInfo, MapMeta, GameRules
+client 2 accepted
+server 11 accepted
+invalid Ping client=false server=false
+invalid Pong client=false server=false
+invalid Welcome client=false server=false
+invalid Status client=false server=false
+human output {"kind":"Human"}
+000/current SHA-256 77d17ffc3496c024617c5994ee0ead025aad98e929a9387e9491d6ecba307e66 byte equality true
+r1 optional observation Roster true
+r1 optional observation GateChanged true
+A4 generated file manifest SHA-256, run 1: DF2359FF106B5F661341478F1CE5B416A171DC50B4EF833906EA03B3B61064C8, run 2: DF2359FF106B5F661341478F1CE5B416A171DC50B4EF833906EA03B3B61064C8
