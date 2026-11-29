@@ -1,0 +1,17 @@
+A1 | backend> sbt compile | exit=0 | UTC 11/30/2026 02:40:06 .. 11/30/2026 02:40:11 | HEAD=5862fff595bc9740b83a7be2f6f14b08c5f1eec8, pre/post status=<empty>
+A2 | backend> sbt testOnly ahc.services.profile.* | exit=0 | UTC 11/30/2026 02:40:11 .. 11/30/2026 02:40:21 | HEAD=5862fff595bc9740b83a7be2f6f14b08c5f1eec8, pre/post status=<empty>
+A3-export | backend> sbt runMain ahc.ContractExport ../contract | exit=0 | UTC 11/30/2026 02:40:21 .. 11/30/2026 02:40:28 | HEAD=5862fff595bc9740b83a7be2f6f14b08c5f1eec8, pre/post status=<empty>
+A3-schema | backend> sbt testOnly ahc.ContractSchemaSpec | exit=0 | UTC 11/30/2026 02:40:28 .. 11/30/2026 02:40:35 | HEAD=5862fff595bc9740b83a7be2f6f14b08c5f1eec8, pre/post status=<empty>
+A4-ci1 | frontend> npm.cmd ci | exit=0 | UTC 11/30/2026 02:40:35 .. 11/30/2026 02:41:02 | HEAD=5862fff595bc9740b83a7be2f6f14b08c5f1eec8, pre/post status=<empty>
+A4-gen1 | frontend> npm.cmd run gen:api | exit=0 | UTC 11/30/2026 02:41:02 .. 11/30/2026 02:41:08 | HEAD=5862fff595bc9740b83a7be2f6f14b08c5f1eec8, pre/post status=<empty>
+A4-ci2 | frontend> npm.cmd ci | exit=0 | UTC 11/30/2026 02:41:08 .. 11/30/2026 02:41:35 | HEAD=5862fff595bc9740b83a7be2f6f14b08c5f1eec8, pre/post status=<empty>
+A4-gen2 | frontend> npm.cmd run gen:api | exit=0 | UTC 11/30/2026 02:41:35 .. 11/30/2026 02:41:41 | HEAD=5862fff595bc9740b83a7be2f6f14b08c5f1eec8, pre/post status=<empty>
+A5-type | frontend> npm.cmd run typecheck | exit=0 | UTC 11/30/2026 02:41:41 .. 11/30/2026 02:41:46 | HEAD=5862fff595bc9740b83a7be2f6f14b08c5f1eec8, pre/post status=<empty>
+A5-test | frontend> npm.cmd test | exit=0 | UTC 11/30/2026 02:41:46 .. 11/30/2026 02:41:49 | HEAD=5862fff595bc9740b83a7be2f6f14b08c5f1eec8, pre/post status=<empty>
+A6 | .> pwsh -NoProfile -File .scratch/codex/live008.ps1 -T 5862fff595bc9740b83a7be2f6f14b08c5f1eec8 | exit=0 | UTC 11/30/2026 02:41:49 .. 11/30/2026 02:42:05 | HEAD=5862fff595bc9740b83a7be2f6f14b08c5f1eec8, pre/post status=<empty>
+A7 | .> powershell -NoProfile -File scripts/verify.ps1 | exit=0 | UTC 11/30/2026 02:42:05 .. 11/30/2026 02:42:54 | HEAD=5862fff595bc9740b83a7be2f6f14b08c5f1eec8, pre/post status=<empty>
+PUT /api/v1/profile/card | tags=profile,agent-tool | 400 application/json | 更新自己的名片 | 提交完整的名片内容以替换当前凭证所属账号的名片。请携带 X-AHC-CSRF: 1，最多可设置 8 个不重复的标签。
+GET /api/v1/profile/card/{accountId} | tags=profile,agent-tool | 400 application/json | 读取玩家名片 | 用账号 UUID 读取公开名片。尚未编辑名片的玩家会显示基于 handle 的默认名片。
+GET /api/v1/profile/directory | tags=profile,agent-tool | 400 application/json | 浏览用户列表 | 按 handle 升序返回最多 20 张名片。若响应含有 next，请将该值作为下一次请求的 after 参数。
+
+A8 | git --no-optional-locks rev-parse HEAD = 5862fff595bc9740b83a7be2f6f14b08c5f1eec8 | git --no-optional-locks status --porcelain = <empty> | generated files=136 | both manifests SHA-256=F83E2E9DBAC78C487FF3F26541E57B79D12DDD36FF7DF952D1065EE5107FE78D
