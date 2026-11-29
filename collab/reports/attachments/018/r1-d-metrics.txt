@@ -1,0 +1,13 @@
+D 2s 按键观测。HUD 以出生格 x=61 为起点。平均帧率用连续 rAF 样本的时间差计算；>100ms、>500ms 分别对应分小步和截断两个门槛。
+A3 | D 2s: 5 animation-frame samples; server Status=3, Correction=0; max reverse motion=0.0000 tile; HUD=(65,35)
+  HUD x delta=4
+  samples=5 | observed mean fps=1.6 | intervals >100ms=3, >500ms=3 | max interval=890.2ms
+A4-1 | D 2s: 15 animation-frame samples; server Status=10, Correction=0; max reverse motion=0.0000 tile; HUD=(66,35)
+  HUD x delta=5
+  samples=15 | observed mean fps=6.48 | intervals >100ms=12, >500ms=0 | max interval=265.9ms
+A4-2 | D 2s: 17 animation-frame samples; server Status=12, Correction=0; max reverse motion=0.0000 tile; HUD=(66,35)
+  HUD x delta=5
+  samples=17 | observed mean fps=7.5 | intervals >100ms=11, >500ms=0 | max interval=299.3ms
+A5 | D 2s: 35 animation-frame samples; server Status=17, Correction=0; max reverse motion=0.0000 tile; HUD=(66,35)
+  HUD x delta=5
+  samples=35 | observed mean fps=16.4 | intervals >100ms=0, >500ms=0 | max interval=85.6ms

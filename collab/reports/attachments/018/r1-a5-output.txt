@@ -1,0 +1,17 @@
+A5 | frontend> npx.cmd playwright test e2e/m1-walk.spec.ts --workers=1 | exit=0 | 11/30/2026 07:57:25 .. 11/30/2026 07:57:46 | HEAD=3e511fde33257b0f6ecd54c05b8ebe3ba2101024 | git --no-optional-locks status --porcelain (pre/post)=<empty>
+
+Running 1 test using 1 worker
+
+(node:10172) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+D 2s: 35 animation-frame samples; server Status=17, Correction=0; max reverse motion=0.0000 tile; HUD=(66,35)
+Reload: old HUD=(66,35); first server Status=(66.49974999999999,35.5)
+A 6s: 150 samples, all walkable; final local x=57.00075; west neighbor (56,35)=Building; held against edge for last 500ms
+Teleport (51,59): calculated=22.4622, shown=23, HUD MP=99→77, server MP=77.53776879525398
+A teleport={"x":64.5,"y":35.5}; B observation={"bServer":{"x":61.5,"y":35.5},"bLocal":{"x":61.5,"y":35.5},"aRoster":{"x":64.5,"y":35.5},"aController":"Human"}
+B foreground, canvas CSS {"x":0,"y":0,"w":1440,"h":900}
+B PNG samples at canvas center + [0,72,144] CSS px: {"x":720,"y":450,"width":1440,"height":900,"rgba":[[242,140,40,255],[143,207,107,255],[242,140,40,255]]}
+A at (64,35), B at spawn (61,35); both nearby counts ≥1. Two separate human-orange squares sampled 144 CSS px apart.
+  ok 1 e2e\m1-walk.spec.ts:134:1 › A4 注册、连续行走、撞墙、穿越、标签页接管及双人视野 (18.8s)
+
+  1 passed (19.5s)

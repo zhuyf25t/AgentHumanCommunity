@@ -1,0 +1,43 @@
+A1 | frontend> npm.cmd ci | exit=0 | 11/30/2026 07:50:13 .. 11/30/2026 07:50:37 | HEAD=3e511fde33257b0f6ecd54c05b8ebe3ba2101024 | git --no-optional-locks status --porcelain (pre/post)=<empty>
+A2-type | frontend> npm.cmd run typecheck | exit=0 | 11/30/2026 07:50:37 .. 11/30/2026 07:50:43 | HEAD=3e511fde33257b0f6ecd54c05b8ebe3ba2101024 | git --no-optional-locks status --porcelain (pre/post)=<empty>
+A2-test | frontend> npm.cmd test -- --reporter=verbose | exit=0 | 11/30/2026 07:50:43 .. 11/30/2026 07:50:46 | HEAD=3e511fde33257b0f6ecd54c05b8ebe3ba2101024 | git --no-optional-locks status --porcelain (pre/post)=<empty>
+A3 | frontend> npx.cmd playwright test e2e/m0-world.spec.ts e2e/m1-map.spec.ts e2e/m1-auth.spec.ts e2e/m1-profile.spec.ts e2e/m1-ws.spec.ts e2e/m1-walk.spec.ts | exit=1 | 11/30/2026 07:51:34 .. 11/30/2026 07:53:42 | HEAD=3e511fde33257b0f6ecd54c05b8ebe3ba2101024 | git --no-optional-locks status --porcelain (pre/post)=<empty>
+A4-1 | frontend> npx.cmd playwright test e2e/m0-world.spec.ts e2e/m1-map.spec.ts e2e/m1-auth.spec.ts e2e/m1-profile.spec.ts e2e/m1-ws.spec.ts e2e/m1-walk.spec.ts | exit=0 | 11/30/2026 07:53:43 .. 11/30/2026 07:55:34 | HEAD=3e511fde33257b0f6ecd54c05b8ebe3ba2101024 | git --no-optional-locks status --porcelain (pre/post)=<empty>
+A4-2 | frontend> npx.cmd playwright test e2e/m0-world.spec.ts e2e/m1-map.spec.ts e2e/m1-auth.spec.ts e2e/m1-profile.spec.ts e2e/m1-ws.spec.ts e2e/m1-walk.spec.ts | exit=0 | 11/30/2026 07:55:34 .. 11/30/2026 07:57:25 | HEAD=3e511fde33257b0f6ecd54c05b8ebe3ba2101024 | git --no-optional-locks status --porcelain (pre/post)=<empty>
+A5 | frontend> npx.cmd playwright test e2e/m1-walk.spec.ts --workers=1 | exit=0 | 11/30/2026 07:57:25 .. 11/30/2026 07:57:46 | HEAD=3e511fde33257b0f6ecd54c05b8ebe3ba2101024 | git --no-optional-locks status --porcelain (pre/post)=<empty>
+A6 A3 | before restore | collab/reports/attachments/000/r1-world-idle.png -> collab\reports\attachments\018\r1-a3-regression-world-idle.png | SHA256=DB4A9820E9B7AEEABB0862E4656600F135271BAEB44D884C6E5CD046896F164C
+A6 A3 | restored | collab/reports/attachments/000/r1-world-idle.png | SHA256=BA2DCD5A8F4EA49D9EECCB8EE395DF82018EC518767A83D562B08D1792EDD4E8
+A6 A3 | before restore | collab/reports/attachments/000/r1-bigmap-open.png -> collab\reports\attachments\018\r1-a3-regression-bigmap-open.png | SHA256=8032E1B450DB3062CCEADDD366C23680057FF50253481B232F0CAE4D3B130EAD
+A6 A3 | restored | collab/reports/attachments/000/r1-bigmap-open.png | SHA256=ACE044D331D540555AC55DB8815A11A7D53967E7D294998B3DFD397457DA9E4F
+After A3 screenshots | HEAD=3e511fde33257b0f6ecd54c05b8ebe3ba2101024; git --no-optional-locks status --porcelain=<empty>
+A6 A4-1 | before restore | collab/reports/attachments/000/r1-world-idle.png -> collab\reports\attachments\018\r1-a4-1-regression-world-idle.png | SHA256=9F8852FA355B15C614F1ABE49B73E3CDB8AE7ED7707FB5921E7EC4B2CF30EFB0
+A6 A4-1 | restored | collab/reports/attachments/000/r1-world-idle.png | SHA256=BA2DCD5A8F4EA49D9EECCB8EE395DF82018EC518767A83D562B08D1792EDD4E8
+A6 A4-1 | before restore | collab/reports/attachments/000/r1-bigmap-open.png -> collab\reports\attachments\018\r1-a4-1-regression-bigmap-open.png | SHA256=8032E1B450DB3062CCEADDD366C23680057FF50253481B232F0CAE4D3B130EAD
+A6 A4-1 | restored | collab/reports/attachments/000/r1-bigmap-open.png | SHA256=ACE044D331D540555AC55DB8815A11A7D53967E7D294998B3DFD397457DA9E4F
+After A4-1 screenshots | HEAD=3e511fde33257b0f6ecd54c05b8ebe3ba2101024; git --no-optional-locks status --porcelain=<empty>
+A6 A4-2 | before restore | collab/reports/attachments/000/r1-world-idle.png -> collab\reports\attachments\018\r1-a4-2-regression-world-idle.png | SHA256=9F8852FA355B15C614F1ABE49B73E3CDB8AE7ED7707FB5921E7EC4B2CF30EFB0
+A6 A4-2 | restored | collab/reports/attachments/000/r1-world-idle.png | SHA256=BA2DCD5A8F4EA49D9EECCB8EE395DF82018EC518767A83D562B08D1792EDD4E8
+A6 A4-2 | before restore | collab/reports/attachments/000/r1-bigmap-open.png -> collab\reports\attachments\018\r1-a4-2-regression-bigmap-open.png | SHA256=8032E1B450DB3062CCEADDD366C23680057FF50253481B232F0CAE4D3B130EAD
+A6 A4-2 | restored | collab/reports/attachments/000/r1-bigmap-open.png | SHA256=ACE044D331D540555AC55DB8815A11A7D53967E7D294998B3DFD397457DA9E4F
+After A4-2 screenshots | HEAD=3e511fde33257b0f6ecd54c05b8ebe3ba2101024; git --no-optional-locks status --porcelain=<empty>
+A6 | HEAD=3e511fde33257b0f6ecd54c05b8ebe3ba2101024 | git --no-optional-locks status --porcelain=<empty>
+
+T=3e511fde33257b0f6ecd54c05b8ebe3ba2101024 | tree=.scratch\codex\m1-018-r1c | database=ahc_m1_018_r1c | out=.scratch\codex\check-018\r1c
+2026-11-29T23:50:13.9911582+00:00 | A1 | frontend> npm.cmd ci | HEAD=3e511fde33257b0f6ecd54c05b8ebe3ba2101024 | pre-status=<empty>
+2026-11-29T23:50:37.3199223+00:00 | A1 | exit=0 | HEAD=3e511fde33257b0f6ecd54c05b8ebe3ba2101024 | post-status=<empty>
+2026-11-29T23:50:37.3335326+00:00 | A1 | package-lock.json before/after SHA256=EDFC111131821A993B8684AE5D5C717EFE11E523302A86F1CDED293BA39071AE
+2026-11-29T23:50:37.5022240+00:00 | A2-type | frontend> npm.cmd run typecheck | HEAD=3e511fde33257b0f6ecd54c05b8ebe3ba2101024 | pre-status=<empty>
+2026-11-29T23:50:43.3553133+00:00 | A2-type | exit=0 | HEAD=3e511fde33257b0f6ecd54c05b8ebe3ba2101024 | post-status=<empty>
+2026-11-29T23:50:43.5300771+00:00 | A2-test | frontend> npm.cmd test -- --reporter=verbose | HEAD=3e511fde33257b0f6ecd54c05b8ebe3ba2101024 | pre-status=<empty>
+2026-11-29T23:50:46.3316347+00:00 | A2-test | exit=0 | HEAD=3e511fde33257b0f6ecd54c05b8ebe3ba2101024 | post-status=<empty>
+2026-11-29T23:50:46.7882768+00:00 | pre-start non-system tables=0; sbt run + npm run dev
+2026-11-29T23:51:33.9900953+00:00 | A3-A5 | same database=ahc_m1_018_r1c | API pid=10640 | Vite pid=2428 | A3 and both A4 rounds use the original six-spec command and default Playwright workers
+2026-11-29T23:51:34.1939890+00:00 | A3 | frontend> npx.cmd playwright test e2e/m0-world.spec.ts e2e/m1-map.spec.ts e2e/m1-auth.spec.ts e2e/m1-profile.spec.ts e2e/m1-ws.spec.ts e2e/m1-walk.spec.ts | HEAD=3e511fde33257b0f6ecd54c05b8ebe3ba2101024 | pre-status=<empty>
+2026-11-29T23:53:42.9864716+00:00 | A3 | exit=1 | HEAD=3e511fde33257b0f6ecd54c05b8ebe3ba2101024 | post-status=<empty>
+2026-11-29T23:53:43.1596747+00:00 | A4-1 | frontend> npx.cmd playwright test e2e/m0-world.spec.ts e2e/m1-map.spec.ts e2e/m1-auth.spec.ts e2e/m1-profile.spec.ts e2e/m1-ws.spec.ts e2e/m1-walk.spec.ts | HEAD=3e511fde33257b0f6ecd54c05b8ebe3ba2101024 | pre-status=<empty>
+2026-11-29T23:55:34.7866586+00:00 | A4-1 | exit=0 | HEAD=3e511fde33257b0f6ecd54c05b8ebe3ba2101024 | post-status=<empty>
+2026-11-29T23:55:34.9473953+00:00 | A4-2 | frontend> npx.cmd playwright test e2e/m0-world.spec.ts e2e/m1-map.spec.ts e2e/m1-auth.spec.ts e2e/m1-profile.spec.ts e2e/m1-ws.spec.ts e2e/m1-walk.spec.ts | HEAD=3e511fde33257b0f6ecd54c05b8ebe3ba2101024 | pre-status=<empty>
+2026-11-29T23:57:25.5584796+00:00 | A4-2 | exit=0 | HEAD=3e511fde33257b0f6ecd54c05b8ebe3ba2101024 | post-status=<empty>
+2026-11-29T23:57:25.7207649+00:00 | A5 | frontend> npx.cmd playwright test e2e/m1-walk.spec.ts --workers=1 | HEAD=3e511fde33257b0f6ecd54c05b8ebe3ba2101024 | pre-status=<empty>
+2026-11-29T23:57:46.9627755+00:00 | A5 | exit=0 | HEAD=3e511fde33257b0f6ecd54c05b8ebe3ba2101024 | post-status=<empty>
+2026-11-29T23:57:47.2143287+00:00 | Owned service cleanup complete

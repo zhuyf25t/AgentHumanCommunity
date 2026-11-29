@@ -1,0 +1,4 @@
+A2-type | frontend> npm.cmd run typecheck | exit=0 | 11/30/2026 07:50:37 .. 11/30/2026 07:50:43 | HEAD=3e511fde33257b0f6ecd54c05b8ebe3ba2101024 | git --no-optional-locks status --porcelain (pre/post)=<empty>
+
+> ahc-frontend@0.0.0 typecheck
+> tsc --noEmit

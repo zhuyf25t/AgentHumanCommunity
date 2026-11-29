@@ -1,0 +1,24 @@
+候选 69376052d2a25d1244bab678f27142119bc3c351，A3 首次默认并发。
+Chromium 159.0.8154.6 headless 1440×900; real HTTP + WebSocket via Vite
+D 2s: 20 animation-frame samples; server Status=10, Correction=0; max reverse motion=1.9165 tile; HUD=(65,35)
+D elapsed_ms,local_x,local_y,HUD,local_terrain,HUD_terrain,walkable
+0.3	61.5000	35.5000	(61, 35)	Grass	Grass	true
+17.9	61.5415	35.5000	(61, 35)	Grass	Grass	true
+81.4	61.6665	35.5000	(61, 35)	Grass	Grass	true
+142.5	61.8332	35.5000	(61, 35)	Grass	Grass	true
+195.1	61.9580	35.5000	(61, 35)	Grass	Grass	true
+249.9	62.1250	35.5000	(62, 35)	Grass	Grass	true
+303.5	62.2500	35.5000	(62, 35)	Grass	Grass	true
+353.0	62.3747	35.5000	(62, 35)	Grass	Grass	true
+403.9	62.4997	35.5000	(62, 35)	Grass	Grass	true
+455.8	62.6250	35.5000	(62, 35)	Grass	Grass	true
+511.4	62.7500	35.5000	(62, 35)	Grass	Grass	true
+564.4	62.9165	35.5000	(62, 35)	Grass	Grass	true
+614.5	63.0412	35.5000	(63, 35)	Grass	Grass	true
+666.6	63.1665	35.5000	(63, 35)	Grass	Grass	true
+720.8	63.2915	35.5000	(63, 35)	Grass	Grass	true
+775.1	63.4165	35.5000	(63, 35)	Grass	Grass	true
+864.2	63.6247	35.5000	(63, 35)	Grass	Grass	true
+1106.9	63.9580	35.5000	(63, 35)	Grass	Grass	true
+1984.4	65.2080	35.5000	(65, 35)	Path	Path	true
+2236.9	63.2915	35.5000	(63, 35)	Grass	Grass	true

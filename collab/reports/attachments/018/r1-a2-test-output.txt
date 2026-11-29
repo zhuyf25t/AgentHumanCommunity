@@ -1,0 +1,123 @@
+A2-test | frontend> npm.cmd test -- --reporter=verbose | exit=0 | 11/30/2026 07:50:43 .. 11/30/2026 07:50:46 | HEAD=3e511fde33257b0f6ecd54c05b8ebe3ba2101024 | git --no-optional-locks status --porcelain (pre/post)=<empty>
+
+> ahc-frontend@0.0.0 test
+> vitest run src --reporter=verbose
+
+
+ RUN  v2.1.9 frontend
+
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 拒绝 0 码点的显示名
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 接受 16 个中文与 emoji 码点的显示名
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 拒绝 17 个码点的显示名
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 接受 140 个码点的简介
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 拒绝 141 个码点的简介
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 接受 8 个不同的标签
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 拒绝第 9 个标签
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 拒绝去除首尾空白后重复的标签
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 接受 12 个码点的标签
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 拒绝 13 个码点的标签
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 拒绝空标签
+ ✓ src/pages/me/functions/cardForm.test.ts > C2 标签输入 > 按逗号与空白顺序取出非空标签
+ ✓ src/pages/me/functions/cardForm.test.ts > C2 标签输入 > 接受中文逗号，保留重复项供校验
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 注册 handle > 检查 ab
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 注册 handle > 检查 a_1
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 注册 handle > 检查 aaaaaaaaaaaaaaaaaaaa
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 注册 handle > 检查 aaaaaaaaaaaaaaaaaaaaa
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 注册 handle > 检查 Reader
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 login 表单 > 检查 7 位密码
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 login 表单 > 检查 8 位密码
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 login 表单 > 检查 128 位密码
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 login 表单 > 检查 129 位密码
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 login 表单 > 拒绝无效邮箱 example.invalid
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 login 表单 > 拒绝无效邮箱 user@local
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 login 表单 > 拒绝无效邮箱 a b@example.invalid
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 login 表单 > 拒绝无效邮箱 a@b@c.com
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 login 表单 > 规范化后接受 254 位邮箱，拒绝 255 位邮箱
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 register 表单 > 检查 7 位密码
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 register 表单 > 检查 8 位密码
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 register 表单 > 检查 128 位密码
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 register 表单 > 检查 129 位密码
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 register 表单 > 拒绝无效邮箱 example.invalid
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 register 表单 > 拒绝无效邮箱 user@local
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 register 表单 > 拒绝无效邮箱 a b@example.invalid
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 register 表单 > 拒绝无效邮箱 a@b@c.com
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 register 表单 > 规范化后接受 254 位邮箱，拒绝 255 位邮箱
+ ✓ src/pages/auth/functions/authForm.test.ts > F2 提交失败的提示 > 区分注册冲突 email
+ ✓ src/pages/auth/functions/authForm.test.ts > F2 提交失败的提示 > 区分注册冲突 handle
+ ✓ src/pages/auth/functions/authForm.test.ts > F2 提交失败的提示 > 登录失败提示邮箱或密码不正确
+ ✓ src/pages/auth/functions/authForm.test.ts > F2 提交失败的提示 > login 处理服务端字段校验与传输错误
+ ✓ src/pages/auth/functions/authForm.test.ts > F2 提交失败的提示 > register 处理服务端字段校验与传输错误
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts > projects (0, 0) to (0, 0)
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts > projects (1, 1) to (99, 74)
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts > projects (-0.5, 2) to (0, 74)
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts > accepts the last map tile
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts > rejects (100, 0)
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts > rejects (-1, 0)
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts > rejects (1.5, 0)
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts > rejects (, 0)
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts > limits zoom in both directions
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts > preserves the minimap aspect ratio
+ ✓ src/pages/world/WorldPage/functions/bigMapState.test.ts > opens, selects, zooms and closes
+ ✓ src/pages/world/WorldPage/functions/bigMapState.test.ts > ignores selection and zoom while closed
+ ✓ src/shared/map/camera.test.ts > B5 centers the spawn tile in a 1440 by 900 viewport at 48 pixels per tile
+ ✓ src/shared/map/tiledMap.test.ts > B1 parses the auditorium metadata, all seven terrain counts and row-major cells
+ ✓ src/shared/map/tiledMap.test.ts > B2 distinguishes the first failing stage in each of the seven validation groups
+ ✓ src/shared/map/tiledMap.test.ts > B2 resolves sparse IDs and rejects reserved GIDs, duplicate IDs and ambiguous properties
+ ✓ src/shared/map/tiledMap.test.ts > B3 checks the version, width, height and tile size independently
+ ✓ src/shared/map/terrainPixels.test.ts > B4 renders the auditorium cells as opaque RGBA pixels in row-major order
+ ✓ src/infrastructure/contract.test.ts > keeps generated schema output and TypeScript types identical
+ ✓ src/infrastructure/contract.test.ts > validates and narrows command errors by kind
+ ✓ src/infrastructure/contract.test.ts > requires mpMax in a real world/info response
+ ✓ src/infrastructure/contract.test.ts > accepts the backend default rules and rejects a fractional viewHalfWidth
+ ✓ src/infrastructure/wsFrames.test.ts > generates mutually assignable frame types
+ ✓ src/infrastructure/wsFrames.test.ts > client 'Step' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > client 'TakeOver' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Welcome' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Roster' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Gone' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Correction' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Status' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Status' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'GateChanged' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'RoleChanged' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Relay' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Relay' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Relay' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > both decoders reject 'Ping'
+ ✓ src/infrastructure/wsFrames.test.ts > both decoders reject 'Pong'
+ ✓ src/infrastructure/wsFrames.test.ts > both decoders reject 'Welcome'
+ ✓ src/infrastructure/wsFrames.test.ts > both decoders reject 'Status'
+ ✓ src/infrastructure/wsFrames.test.ts > both decoders reject 'Roster'
+ ✓ src/infrastructure/wsFrames.test.ts > both decoders reject 'GateChanged'
+ ✓ src/infrastructure/wsFrames.test.ts > strips hp from a human-controlled avatar
+ ✓ src/infrastructure/wsFrames.test.ts > requires Roster.avatars and accepts an empty roster
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U2 walks 2.5 tiles east in one second
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U2 normalizes diagonals to the same total speed
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U2 slides along a wall and cannot skip a blocked intermediate tile
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U2 holds position with zero elapsed time or opposing keys
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U3 matches V6 destination-center distance and V7 maximum cost
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U4 retry 0 waits 1000 ms
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U4 retry 1 waits 2000 ms
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U4 retry 2 waits 4000 ms
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U4 retry 3 waits 8000 ms
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U4 retry 4 waits 10000 ms
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U4 retry 9 waits 10000 ms
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > F1 a 300 ms frame advances as far as three 100 ms steps
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > F2 nine seconds at different frame rates produce the same 22.5-tile walk
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > F3 a two-second stall advances only 1.25 tiles
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > F4 a long frame advances to the edge of a one-tile wall without crossing it
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > F5 elapsed time 0 preserves the position object
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > F5 elapsed time -1 preserves the position object
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > F5 elapsed time NaN preserves the position object
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > F5 elapsed time Infinity preserves the position object
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts > applyServerFrame > accepts Welcome role and gate and drops stale positions on reconnect
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts > applyServerFrame > initializes position from the first Status and preserves local movement on later Status
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts > applyServerFrame > replaces the entire roster and removes Gone accounts immediately
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts > applyServerFrame > applies Correction to the local position immediately
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts > applyServerFrame > updates the role on RoleChanged and the gate on GateChanged
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts > applyServerFrame > ignores Relay without replacing the world snapshot
+
+ Test Files  11 passed (11)
+      Tests  110 passed (110)
+   Start at  07:50:44
+   Duration  1.27s (transform 970ms, setup 0ms, collect 2.72s, tests 146ms, environment 4ms, prepare 3.39s)

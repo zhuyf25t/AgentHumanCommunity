@@ -1,0 +1,49 @@
+受测中间候选 a9ccd4535b7cf428506f73c86db3dddc00e30bcb。A3、A4-1、A4-2 均使用默认六 worker；A5 单 worker。节录各次真实输出。
+
+A3
+  x   3 e2e\m1-auth.spec.ts:68:1 › F3–F5 匿名世界、注册、刷新、登出，以及使用原账号再次登录 (17.8s)
+D 2s: 10 animation-frame samples; server Status=6, Correction=0; max reverse motion=0.0000 tile; HUD=(67,35)
+  x   5 e2e\m1-walk.spec.ts:134:1 › A4 注册、连续行走、撞墙、穿越、标签页接管及双人视野 (29.8s)
+    Error: Timeout 5000ms exceeded while waiting on the predicate
+    > 64 |   await expect.poll(() => label.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+        at expectSignedIn (frontend\e2e\m1-auth.spec.ts:64:85)
+        at frontend\e2e\m1-auth.spec.ts:82:3
+    Error: expect(received).toBeGreaterThan(expected)
+    Expected: > 10
+    Received:   10
+    > 165 |   expect(east.length).toBeGreaterThan(10);
+        at frontend\e2e\m1-walk.spec.ts:165:23
+  2 failed
+  14 passed (2.1m)
+
+A4-1
+D 2s: 16 animation-frame samples; server Status=12, Correction=0; max reverse motion=0.0000 tile; HUD=(66,35)
+B foreground, canvas CSS {"x":0,"y":0,"w":1440,"h":900}
+  x   5 e2e\m1-walk.spec.ts:134:1 › A4 注册、连续行走、撞墙、穿越、标签页接管及双人视野 (1.1m)
+    TimeoutError: page.screenshot: Timeout 15000ms exceeded.
+      - fonts loaded
+      255 |     note("B foreground, canvas CSS " + JSON.stringify(geometry));
+    > 256 |     const png = await other.screenshot({ path: evidence(info, "r1-two-players.png"), fullPage: true, scale: "css", timeout: 15_000 });
+        at frontend\e2e\m1-walk.spec.ts:256:29
+  1 failed
+  15 passed (1.8m)
+
+A4-2
+D 2s: 18 animation-frame samples; server Status=13, Correction=0; max reverse motion=0.0000 tile; HUD=(66,35)
+  x   6 e2e\m1-walk.spec.ts:134:1 › A4 注册、连续行走、撞墙、穿越、标签页接管及双人视野 (40.4s)
+    Error: expect(locator).toHaveText(expected) failed
+    Locator:  getByTestId('connection-state')
+    Expected: "已连接"
+    Received: "连接中"
+    Timeout:  5000ms
+    > 129 |   await expect(page.getByTestId("connection-state")).toHaveText("已连接");
+        at enterSecondPlayer (frontend\e2e\m1-walk.spec.ts:129:54)
+        at frontend\e2e\m1-walk.spec.ts:226:19
+  1 failed
+  15 passed (1.9m)
+
+A5
+D 2s: 30 animation-frame samples; server Status=15, Correction=0; max reverse motion=0.0000 tile; HUD=(66,35)
+B foreground, canvas CSS {"x":0,"y":0,"w":1440,"h":900}
+B PNG samples at canvas center + [0,72,144] CSS px: {"x":720,"y":450,"width":1440,"height":900,"rgba":[[242,140,40,255],[143,207,107,255],[242,140,40,255]]}
+  1 passed (26.1s)

@@ -1,0 +1,8 @@
+Chromium 159.0.8154.6 headless 1440×900; real HTTP + WebSocket via Vite
+D 2s: 5 animation-frame samples; server Status=3, Correction=0; max reverse motion=0.0000 tile; HUD=(65,35)
+D elapsed_ms,local_x,local_y,HUD,local_terrain,HUD_terrain,walkable
+0.3	61.5000	35.5000	(61, 35)	Grass	Grass	true
+19.3	62.7080	35.5000	(62, 35)	Grass	Grass	true
+909.5	63.9580	35.5000	(63, 35)	Grass	Grass	true
+1798.9	65.2080	35.5000	(65, 35)	Path	Path	true
+2494.6	65.2080	35.5000	(65, 35)	Path	Path	true

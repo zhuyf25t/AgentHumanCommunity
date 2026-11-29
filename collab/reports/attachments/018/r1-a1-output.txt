@@ -1,0 +1,7 @@
+A1 | frontend> npm.cmd ci | exit=0 | 11/30/2026 07:50:13 .. 11/30/2026 07:50:37 | HEAD=3e511fde33257b0f6ecd54c05b8ebe3ba2101024 | git --no-optional-locks status --porcelain (pre/post)=<empty>
+npm warn deprecated tsconfck@2.1.2: unmaintained
+
+added 452 packages in 23s
+
+132 packages are looking for funding
+  run `npm fund` for details
