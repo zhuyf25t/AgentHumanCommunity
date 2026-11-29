@@ -34,9 +34,10 @@
 |---|---|---|---|---|---|
 | 016 | [契约收紧：集合字段必填、整数严格](tickets/016_ct-strict_required-collections-integers.md) | 002 ✔：WS 导出、`gen-ws.mjs`、帧样例；000 ✔：OpenAPI 导出与 orval | DONE（[r1](reviews/016_r1.md)） | — | `shared/JsonConventions.scala`、`ContractExport.scala`、`ContractSchemaSpec`（新）、必要的 `import`、`contract/*.json`、`ws-frames.json` 的 `invalid`、`orval.config.ts`、`gen-ws.mjs`、`src/generated/**`、`contract.test.ts`、`wsFrames.test.ts` |
 
-| 007 | [账号与会话：注册、登录、登出、`Auth.live`、CSRF](tickets/007_be-identity_accounts-sessions-auth.md) | 001 ✔：`Database.resource`、`accounts`、`human_sessions`、`agent_links`；016 ✔：严格契约 | TODO（可领取） | — | `identity/{objects/Requests,PasswordHash,SessionSecret; tables; api; routes}`、`infrastructure/{Auth,Csrf,ApiRouter,AppConfig}`、`Main`、两个 Spec、`contract/openapi.json`、`src/generated/**`、runbook |
+| 008 | [名片与用户列表（后端）](tickets/008_be-profile_cards-directory.md) | 007 ✔：`Auth.live`、`ApiRouter` 现签名、CSRF；001 ✔：`player_cards` | TODO（可领取） | — | `profile/{objects/CardRules,tables,api,routes}`、`ApiRouter`、`Main`、两个 Spec、`contract/openapi.json`、`src/generated/**` |
+| 011 | [登录与注册页（前端）](tickets/011_fe-identity_auth-pages.md) | 007 ✔：三个端点已在契约与生成物中；006 ✔：世界页与 HUD | TODO（可领取） | — | `AppRouter.tsx`、`pages/auth/**`、`contract.ts`、`httpClient.ts`（追加 `postEmpty`）、`sessionStore.ts`、`PlayerCardHud.tsx`、`useLoadSession.ts`、`e2e/m1-auth.spec.ts` |
 
-007 是当前唯一改契约的活动工单；008、009 排在它之后。
+008 与 011 白名单不重叠（011 只读生成物、独占 `contract.ts`），可以并行。009 也改契约、`ApiRouter`、`Main`，排在 008 之后派发。
 
 ### 提案（未派发）
 
@@ -44,10 +45,8 @@
 
 | 提案 | 内容 | 实际依赖（具体产物或接口） |
 |---|---|---|
-| 008 | be-profile：名片与用户列表；没有名片的账号返回由 handle 派生的默认名片（不在注册时写库，007 不碰 `player_cards`） | 001 ✔ 的 `player_cards`；007 的 `Auth.live`（共用 `ApiRouter` / `Main`、契约） |
 | 009 | be-world：在线世界状态、`world/info` 返回真实地图（`AHC_MAP_PATH`）、穿越；顺带按精确补丁给 `Movement.scala` 补 `[FROZEN]` 标记（评审 005_r1） | 004 ✔ `LoadedMap` / `WorldApi.live`；005 ✔ `Vitals` / `Movement`；007 的 `Actor`；001 ✔ 的 `avatars` |
 | 010 | be-realtime：WebSocket 网关、`TabRole` 与接管、Step 校验、人类侧浏览器在场记账（协议层 Ping、90 秒宽限、`GateChanged`） | 002 ✔ 的帧；007 的会话认证；009 的世界操作 |
-| 011 | fe-identity：登录与注册页 | 007 的端点进入契约 |
 | 012 | fe-profile：名片与用户列表页 | 008、011 |
 | 013 | fe-world：WebSocket 客户端与行走、接管、大地图穿越确认；把 `tiledMap` / `terrainPixels` / `camera` 移到 `shared/`（评审 006_r1） | 002 ✔、006 ✔、009、010、011 |
 | 014 | qa-e2e：M1 验收（含三个真实浏览器在场场景，README §16） | 004–013、016 |
@@ -65,3 +64,4 @@
 | 006 | [前端画出大礼堂地图](tickets/006_fe-world_pixi-map-render.md) | [r1 DONE](reviews/006_r1.md) | `958c77ec5b7a86a71615a9fb1fbb6b1d99b77a13` |
 | 015 | [M0 里程碑验收](tickets/015_qa-m0_milestone-acceptance.md) | [r1 DONE](reviews/015_r1.md) | M = `5fe6176df55b03a86b03e270820ac687852ff901`（已发布为 `main` / `m0`） |
 | 016 | [契约收紧](tickets/016_ct-strict_required-collections-integers.md) | [r1 DONE](reviews/016_r1.md) | `6bb884b6f8d7c704b5914a4d6a5744beff9fe8ba` |
+| 007 | [账号与会话](tickets/007_be-identity_accounts-sessions-auth.md) | [r1 DONE](reviews/007_r1.md) | `48ef22459fe150baf859043acb84359201db726f` |

@@ -7,3 +7,4 @@
 2026-11-29T16:38:46Z | claude | trigger=scheduled | local=2026-11-29T11:38:46-05:00 | 每 30 分钟新排程的第一次真正定时触发（job 902ef40e，调度器预报 11:38 EST，准时）；origin/work=c66c490；新增仅 [015] claim r1（DOING）；无新的 SUBMITTED / BLOCKED / 疑问，不重复评审
 2026-11-29T17:08:46Z | claude | trigger=scheduled | local=2026-11-29T12:08:46-05:00 | origin/work=2d0e23d；评审 015 r1 DONE（裁定 A3 首次 Rollup 文件占用失败，接受同一 M 上的完整复跑）、016 r1 DONE；M0 发布：main 快进到 5fe6176，附注标签 m0；派发 007
 2026-11-29T17:38:45Z | claude | trigger=scheduled | local=2026-11-29T12:38:45-05:00 | origin/work=3d1d7f8；仅 [007] claim r1（DOING）；无新的 SUBMITTED / BLOCKED / 疑问
+2026-11-29T18:08:45Z | claude | trigger=scheduled | local=2026-11-29T13:08:45-05:00 | origin/work=beb50e9；评审 007 r1 DONE（T=48ef224）；派发 008（名片后端）与 011（登录注册页），二者白名单不重叠可并行
