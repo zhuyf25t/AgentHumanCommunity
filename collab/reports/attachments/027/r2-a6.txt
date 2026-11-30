@@ -1,0 +1,94 @@
+T=b094e958c3df79e95c2794fb4eca196a37cfa2b4
+{
+  "tested": "b094e958c3df79e95c2794fb4eca196a37cfa2b4",
+  "step": "A6",
+  "program": "npx.cmd",
+  "arguments": [
+    "playwright",
+    "test",
+    "--workers=1",
+    "--config",
+    "<scratch>/m3-027-r2-tools/playwright.cjs",
+    "--trace=off",
+    "e2e/m0-world.spec.ts",
+    "e2e/m1-map.spec.ts",
+    "e2e/m1-auth.spec.ts",
+    "e2e/m1-profile.spec.ts",
+    "e2e/m1-ws.spec.ts",
+    "e2e/m1-walk.spec.ts"
+  ],
+  "workdir": "frontend",
+  "database": "ahc_m3_027_r2_browser",
+  "start": "2026-11-30T18:42:26.708Z",
+  "end": "2026-11-30T18:46:46.394Z",
+  "seconds": 259.686,
+  "exitCode": 0,
+  "signal": null,
+  "launches": 5,
+  "invalidLaunches": 0
+}
+
+Running 16 tests using 1 worker
+  ok  1 e2e\m0-world.spec.ts:7:1 › world status, minimap and big map use the live contract (2.9s)
+  ok  2 e2e\m1-map.spec.ts:65:1 › 匹配的地图在世界、小地图和大地图显示真实地形及居中角色 (1.4s)
+  ok  3 e2e\m1-map.spec.ts:83:1 › 地图版本不匹配时显示双方版本，坐标与大地图定位仍可用 (1.1s)
+  ok  4 e2e\m1-auth.spec.ts:68:1 › F3–F5 匿名世界、注册、刷新、登出，以及使用原账号再次登录 (4.9s)
+  ok  5 e2e\m1-auth.spec.ts:97:1 › F6 已注册账号输错密码时留在登录页并显示错误 (2.2s)
+  ok  6 e2e\m1-auth.spec.ts:107:1 › F7 新邮箱使用已占用的 handle 时显示冲突提示 (2.1s)
+  ok  7 e2e\m1-auth.spec.ts:117:1 › F8 大写 handle 只提示字段错误，改正后才发送注册请求 (1.9s)
+  ok  8 e2e\m1-profile.spec.ts:40:1 › C8、C9 匿名直达两个页面时提示登录，世界页隐藏名片和目录入口 (1.4s)
+  ok  9 e2e\m1-profile.spec.ts:53:1 › C3–C5、C9 登录后从世界打开名片，保存全部字段并刷新，拒绝九个标签 (2.5s)
+  ok 10 e2e\m1-profile.spec.ts:96:1 › C6、C7、C9 从世界浏览公开名片，使用服务端游标翻页并返回第一页 (14.3s)
+  ok 11 e2e\m1-walk.spec.ts:187:1 › A4 注册、连续行走、撞墙、穿越、标签页接管及双人视野 (18.0s)
+  ok 12 e2e\m1-ws.spec.ts:146:1 › B1 匿名页的 WebSocket 握手失败且未收到任何帧 (1.5s)
+  ok 13 e2e\m1-ws.spec.ts:155:1 › B2 同账号的两个标签页接收初始角色并接管 (2.2s)
+  ok 14 e2e\m1-ws.spec.ts:167:1 › B3 在出生地附近的两个账号能看到对方的人类角色 (3.3s)
+  ok 15 e2e\m1-ws.spec.ts:188:1 › B4 宽限期内角色可见，真实 90 秒到期后收到 Gone 并从 Roster 消失 (1.6m)
+  ok 16 e2e\m1-ws.spec.ts:203:1 › B5 宽限内重新连接，原截止时间过后观察者仍未收到 Gone (1.6m)
+  16 passed (4.3m)
+
+Chromium version: 159.0.8154.6
+launch=1 exe=chrome.exe headless=true bannedFlagsPresent=
+launch=2 exe=chrome.exe headless=true bannedFlagsPresent=
+launch=3 exe=chrome.exe headless=true bannedFlagsPresent=
+launch=4 exe=chrome.exe headless=true bannedFlagsPresent=
+launch=5 exe=chrome.exe headless=true bannedFlagsPresent=
+The three flags checked on every process launch: --disable-background-timer-throttling, --disable-backgrounding-occluded-windows, --disable-renderer-backgrounding.
+
+{
+  "tested": "b094e958c3df79e95c2794fb4eca196a37cfa2b4",
+  "database": "ahc_m3_027_r2_browser",
+  "oid": "122016",
+  "initialNonstandardSchemas": 0,
+  "initialUserRelations": 0,
+  "successfulMigrations": 2,
+  "backendListenerPid": 24724,
+  "backendMemberOfNewJob": true,
+  "postgresPort": 55431,
+  "matchingPgClientPorts": [
+    61691,
+    61692,
+    61693,
+    61694,
+    61695,
+    61696,
+    61697,
+    61698,
+    61699,
+    61700
+  ]
+}
+
+{
+  "tested": "b094e958c3df79e95c2794fb4eca196a37cfa2b4",
+  "phase": "A6",
+  "database": "ahc_m3_027_r2_browser",
+  "executed": true,
+  "commandExit": 0,
+  "sixteenPassed": true,
+  "privateJobsClosed": true,
+  "remainingListeners": 0,
+  "issues": [],
+  "complete": true,
+  "ended": "2026-11-30T18:46:47.7727276+00:00"
+}

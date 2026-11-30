@@ -1,0 +1,19 @@
+T=b094e958c3df79e95c2794fb4eca196a37cfa2b4
+Raw sanitized stdout SHA-256=27507306a477031a8bd818bdc8cf1d7d6a9021566ffa7c4aa7d5356c8ada85d7
+
+[info] Passed: Total 215, Failed 0, Errors 0, Passed 215
+  + C5/C6 fifty concurrent pilots complete twenty steps each in five seconds with snapshots, then leave 1.646s
+  + C1 a blocked leave writes once; B takes ten steps in 500ms during both leave and snapshot writes 1.266s
+  + C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds 6.975s
+[info] Passed: Total 3, Failed 0, Errors 0, Passed 3
+ Test Files  13 passed (13)
+      Tests  148 passed (148)
+
+backend> sbt test                                     47.99        0
+backend> sbt loadTest                                 19.53        0
+backend> sbt runMain ahc.ContractExport ../contract   10.56        0
+frontend> npm.cmd run gen:api                          8.74        0
+frontend> npm.cmd run typecheck                       12.16        0
+frontend> npm.cmd test                                 5.47        0
+frontend> npm.cmd run build                           16.57        0
+completed_all_seven=true

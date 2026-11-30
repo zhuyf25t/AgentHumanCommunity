@@ -1,0 +1,239 @@
+027 r2 · D-020 范围和历史 A1–A5 证据核对
+r1 实际受测提交 70f0a422787b919d7443ab159a9bd1bc3a715eb0
+r2 受测提交 b094e958c3df79e95c2794fb4eca196a37cfa2b4
+只读核对时的本地 origin/work 跟踪引用 b094e958c3df79e95c2794fb4eca196a37cfa2b4
+命令以仓库根目录执行，路径均为仓库相对路径。直接读取固定提交里的 Git tree/blob；本附件不把 r1 的执行时间或结论标成 r2 新运行。
+
+一、完整白名单、整个前端、远端跟踪引用
+依据 collab/tickets/027_fe-social_friends-chat-dock.md §3、§8、§9，collab/shared/decisions.md D-020 以及 collab/reports/027_r2.md。
+git merge-base --is-ancestor 70f0a422787b919d7443ab159a9bd1bc3a715eb0 b094e958c3df79e95c2794fb4eca196a37cfa2b4；git merge-base --is-ancestor b094e958c3df79e95c2794fb4eca196a37cfa2b4 b094e958c3df79e95c2794fb4eca196a37cfa2b4；两项均退出 0。
+git diff --name-status --no-renames 70f0a422787b919d7443ab159a9bd1bc3a715eb0 b094e958c3df79e95c2794fb4eca196a37cfa2b4 -- frontend
+<空输出>
+git rev-parse 70f0a422787b919d7443ab159a9bd1bc3a715eb0:frontend 以及 git rev-parse b094e958c3df79e95c2794fb4eca196a37cfa2b4:frontend
+两者 tree 均为 9948c50b14186a4da32008b6b87810cf7c67d412，递归列出 296 个受控文件。整个前端含手写源码、生成物、锁文件、Playwright 配置、所有旧 E2E 等完全一致。
+git diff --name-status --no-renames 70f0a422787b919d7443ab159a9bd1bc3a715eb0 b094e958c3df79e95c2794fb4eca196a37cfa2b4 -- <下列逐项实现路径>
+<空输出>
+frontend/src/infrastructure/contract.ts | 双方 Git blob=c3dc8feb03897fb40e3a8317516378283655c456
+frontend/src/infrastructure/httpClient.ts | 双方 Git blob=967639a3e128072e8a636ab6e5e1f6e734cdb778
+frontend/src/infrastructure/socialClient.ts | 双方 Git blob=1507fda8d72b4a40cfd4a6e3e2e9552fbc296287
+frontend/src/shared/stores/socialStore.ts | 双方 Git blob=f965887503127c47ed610bd8f311767265bfb696
+frontend/src/shared/stores/chatStore.ts | 双方 Git blob=6837bc19b359081728186ccd30126fab5e0e4b41
+frontend/src/shared/stores/cardStore.ts | 双方 Git blob=0baf47b41415b03a71672387786756fcf4a2f704
+frontend/src/pages/world/WorldPage/functions/social.ts | 双方 Git blob=8c8f2a056affd3b72d248e2038a7ab1c8b9a27aa
+frontend/src/pages/world/WorldPage/functions/social.test.ts | 双方 Git blob=d62319de9cb4666ce0f2ecd784af6043d1e816fe
+frontend/src/pages/world/WorldPage/functions/chat.ts | 双方 Git blob=e2bb3eeefa27e60ffb125136054763b7409d4ec8
+frontend/src/pages/world/WorldPage/functions/chat.test.ts | 双方 Git blob=e989dcfc9191d5dfe389afd55cc000c76fac3fdf
+frontend/src/pages/world/WorldPage/hooks/useSocialSync.ts | 双方 Git blob=115b63b670ac512a47e8b7de0b4bb89ad74af955
+frontend/src/pages/world/WorldPage/hooks/useConversation.ts | 双方 Git blob=9e7af2ca51d2bb6d33d9b2ac535c2ec162176d5b
+frontend/src/pages/world/WorldPage/hooks/usePlayerNames.ts | 双方 Git blob=563902c128bf7aeaad2321b9b6a681f9c71ce02d
+frontend/src/pages/world/WorldPage/hooks/useSocialSync.test.ts | 两个提交均无此条件文件（A5 已获得原生可见性事件）
+frontend/src/pages/world/WorldPage/components/SideColumns.tsx | 双方 Git blob=dd462da4e68803947f40115d7df7cf026bcf3ac2
+frontend/src/pages/world/WorldPage/components/ChatDock.tsx | 双方 Git blob=ad2487d5f580fed65436585ad6898757f6e41a13
+frontend/src/pages/world/WorldPage/components/ActionBar.tsx | 双方 Git blob=5e38a26b15077827d23b00baaec643602ba5058f
+frontend/src/pages/world/WorldPage/components/InvitationPrompts.tsx | 双方 Git blob=3ee3046d4bde0d9b12562f8a1ed939c2bb5f593f
+frontend/src/pages/world/WorldPage/components/AcquaintPicker.tsx | 双方 Git blob=2d531da4c5e5f0436ad17bafdc83da0ac3f9ceee
+frontend/src/pages/world/WorldPage/index.tsx | 双方 Git blob=01415dc55adb4a55d938b1835e2752a9bef7a8a7
+frontend/e2e/m3-friends.spec.ts | 双方 Git blob=577bbf6a5bd0ad8a5bedd72d01acd15f3da4ac8b
+前端实现白名单包含 21 条路径，20 个文件存在，另 1 项 useSocialSync.test.ts 是仅在原生浏览器不能验证 A5 时才允许新增的条件文件。
+git diff --name-status --no-renames b094e958c3df79e95c2794fb4eca196a37cfa2b4 b094e958c3df79e95c2794fb4eca196a37cfa2b4 -- <上列实现路径> ':(glob)collab/reports/027_r*.md' collab/reports/attachments/027
+<空输出>
+
+白名单中的回执与附件另有以下协作记录变动，共 34 个。原始基线是实现提交，当时 r1 还在执行，因此加入实际验收材料和 r2 领取记录符合时序。
+git diff --name-status --no-renames 70f0a422787b919d7443ab159a9bd1bc3a715eb0 b094e958c3df79e95c2794fb4eca196a37cfa2b4 -- ':(glob)collab/reports/027_r*.md' collab/reports/attachments/027
+M	collab/reports/027_r1.md
+A	collab/reports/027_r2.md
+A	collab/reports/attachments/027/r1-a-requests.json
+A	collab/reports/attachments/027/r1-a1.txt
+A	collab/reports/attachments/027/r1-a2.txt
+A	collab/reports/attachments/027/r1-a3.txt
+A	collab/reports/attachments/027/r1-a4.txt
+A	collab/reports/attachments/027/r1-a5-visibility.json
+A	collab/reports/attachments/027/r1-a5.txt
+A	collab/reports/attachments/027/r1-a6.txt
+A	collab/reports/attachments/027/r1-a7-retry.txt
+A	collab/reports/attachments/027/r1-a7.txt
+A	collab/reports/attachments/027/r1-a8.txt
+A	collab/reports/attachments/027/r1-acquaint.png
+A	collab/reports/attachments/027/r1-b-requests.json
+A	collab/reports/attachments/027/r1-backup-audit.txt
+A	collab/reports/attachments/027/r1-blocked.png
+A	collab/reports/attachments/027/r1-browser-argv.txt
+A	collab/reports/attachments/027/r1-browser-finished.txt
+A	collab/reports/attachments/027/r1-chat.png
+A	collab/reports/attachments/027/r1-command-ledger.txt
+A	collab/reports/attachments/027/r1-evidence-index.txt
+A	collab/reports/attachments/027/r1-files.txt
+A	collab/reports/attachments/027/r1-pack-state.txt
+A	collab/reports/attachments/027/r1-permanent.png
+A	collab/reports/attachments/027/r1-prompt.png
+A	collab/reports/attachments/027/r1-regression-bigmap-open.png
+A	collab/reports/attachments/027/r1-regression-world-idle.png
+A	collab/reports/attachments/027/r1-service-cleanup.txt
+A	collab/reports/attachments/027/r1-services.txt
+A	collab/reports/attachments/027/r1-social-steps.txt
+A	collab/reports/attachments/027/r1-summary.txt
+A	collab/reports/attachments/027/r1-temporary.png
+A	collab/reports/attachments/027/r1-unread.png
+
+二、frontend 之外的变化
+git diff --name-status --no-renames 70f0a422787b919d7443ab159a9bd1bc3a715eb0 b094e958c3df79e95c2794fb4eca196a37cfa2b4 -- . ':(exclude)collab'
+M	backend/build.sbt
+A	backend/src/test/scala/ahc/LoadTag.scala
+M	backend/src/test/scala/ahc/services/realtime/GatewaySpec.scala
+M	backend/src/test/scala/ahc/services/world/WorldSpec.scala
+M	scripts/verify.ps1
+上述五个路径全由 030 实现提交 b9572443b3126e5b2baf55c03c017e612e0fb0dd 引入。backend/src/main、contract、assets、deploy 无变化，后端运行的 API、WS 协议与社交服务代码也保持相同。
+backend/build.sbt 新设 LoadTests 配置；普通 sbt test 排除 Load，sbt loadTest 只运行 Load 并关闭套件并行，记录单调时钟与 UTC 起止。Tests.Setup 使用本次测试类加载器显式注册 PostgreSQL JDBC 驱动。LoadTag.scala 新建 munit.Tag("Load")。scripts/verify.ps1 在普通 sbt test 之后插入 sbt loadTest，其余六步顺序保留。
+完整命令差异
+git diff --no-color --full-index 70f0a422787b919d7443ab159a9bd1bc3a715eb0 b094e958c3df79e95c2794fb4eca196a37cfa2b4 -- scripts/verify.ps1
+diff --git a/scripts/verify.ps1 b/scripts/verify.ps1
+index 585947b4a6121a7af94d8f8c8d17add374d56fa2..5d4f5929900001be21bef7d7642266825656918f 100644
+--- a/scripts/verify.ps1
++++ b/scripts/verify.ps1
+@@ -2,6 +2,7 @@ $ErrorActionPreference = 'Stop'
+ $root = Split-Path $PSScriptRoot -Parent
+ $steps = @(
+     @{ Directory = 'backend'; Command = 'sbt'; Arguments = @('test') }
++    @{ Directory = 'backend'; Command = 'sbt'; Arguments = @('loadTest') }
+     @{ Directory = 'backend'; Command = 'sbt'; Arguments = @('runMain ahc.ContractExport ../contract') }
+     @{ Directory = 'frontend'; Command = 'npm.cmd'; Arguments = @('run', 'gen:api') }
+     @{ Directory = 'frontend'; Command = 'npm.cmd'; Arguments = @('run', 'typecheck') }
+两份测试的全部 diff，git diff 的空白上下文行在本附件中记为真正空行。非空上下文与新增、删除的代码原样列出。
+git diff --no-ext-diff --no-color --no-renames --full-index 70f0a422787b919d7443ab159a9bd1bc3a715eb0 b094e958c3df79e95c2794fb4eca196a37cfa2b4 -- backend/src/test/scala/ahc/services/realtime/GatewaySpec.scala backend/src/test/scala/ahc/services/world/WorldSpec.scala
+diff --git a/backend/src/test/scala/ahc/services/realtime/GatewaySpec.scala b/backend/src/test/scala/ahc/services/realtime/GatewaySpec.scala
+index 63f21f321b62a45705ac5b2240b6b60eb3e7d9d0..2b7e103ed86db4140f2c54f0c496cf02173b5f4d 100644
+--- a/backend/src/test/scala/ahc/services/realtime/GatewaySpec.scala
++++ b/backend/src/test/scala/ahc/services/realtime/GatewaySpec.scala
+@@ -1,5 +1,6 @@
+ package ahc.services.realtime
+
++import ahc.Load
+ import ahc.services.identity.objects.Actor
+ import ahc.services.identity.objects.IdentityTypes.AccountId
+ import ahc.services.realtime.api.{Gateway, GatewayTiming}
+@@ -390,7 +391,7 @@ class GatewaySpec extends CatsEffectSuite:
+     }
+   }
+
+-  test("C5/C6 fifty concurrent pilots complete twenty steps each in five seconds with snapshots, then leave") {
++  test("C5/C6 fifty concurrent pilots complete twenty steps each in five seconds with snapshots, then leave".tag(Load)) {
+     val accounts = (1 to 50).toList.map(n => AccountId(new UUID(0L, n.toLong)))
+     val quiet = timing.copy(ping = 30.seconds, timeout = 1.minute, roster = 5.seconds)
+     def target(index: Int, step: Int): Pos = Pos(spawn.x + step / 32.0, spawn.y + index / 128.0)
+diff --git a/backend/src/test/scala/ahc/services/world/WorldSpec.scala b/backend/src/test/scala/ahc/services/world/WorldSpec.scala
+index 6f4b08b719094b9d688cd068d80a44a33f279487..7ecf845b1d4e0454cd14a54fca3380c2d98c354c 100644
+--- a/backend/src/test/scala/ahc/services/world/WorldSpec.scala
++++ b/backend/src/test/scala/ahc/services/world/WorldSpec.scala
+@@ -1,5 +1,6 @@
+ package ahc.services.world
+
++import ahc.Load
+ import ahc.Main
+ import ahc.infrastructure.{ApiRouter, AppConfig, Auth, MapLoader}
+ import ahc.services.identity.api.IdentityApi
+@@ -395,7 +396,7 @@ class WorldSpec extends CatsEffectSuite:
+         sql"DROP TABLE c1_avatar_updates".update.run
+     Resource.make(IO.defer(install.transact(database()).void))(_ => uninstall.transact(database()).void)
+
+-  test("C1 a blocked leave writes once; B takes ten steps in 500ms during both leave and snapshot writes") {
++  test("C1 a blocked leave writes once; B takes ten steps in 500ms during both leave and snapshot writes".tag(Load)) {
+     recordC1Updates.use { _ =>
+       for
+         a <- scenario("c1_blocked")
+@@ -469,7 +470,7 @@ class WorldSpec extends CatsEffectSuite:
+       assertEqualsDouble(persisted.mp, storedStatus.mp.value, 1e-9)
+   }
+
+-  test("C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds") {
++  test("C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds".tag(Load)) {
+     val players = (1 to 50).toList.map(i => (UUID.randomUUID(), s"c5_player_$i", if i % 2 == 0 then 1 else -1))
+     def position(direction: Int, i: Int): Pos = Pos(spawn.center.x + direction * i / 10.0, spawn.center.y)
+     for
+只去除各文件新增的一行 import ahc.Load 和三个 .tag(Load) 后，逐字节比较两个 Git blob。用例名、内容与 500 ms/5 s 门槛保持原值。
+backend/src/test/scala/ahc/services/realtime/GatewaySpec.scala | r1 SHA-256=f64dfefba9185fb8a5eb7f78151a41914a96c6d6aba6e53bc1233a4705300243 | r2 SHA-256=1e22a8135a985501e58231c2b6a839105ff1eb6052148421164d401f76f6bfbe | 还原后 SHA-256=f64dfefba9185fb8a5eb7f78151a41914a96c6d6aba6e53bc1233a4705300243 | 相同
+backend/src/test/scala/ahc/services/world/WorldSpec.scala | r1 SHA-256=5336feb15a952a22cdbc2c2a8caede987e1ffc8b5c83c3c94bbfcd43e1d19335 | r2 SHA-256=b639ec06dee2d0c237ec106877928be6fa2d51172eb1cea118368ed044dc2834 | 还原后 SHA-256=5336feb15a952a22cdbc2c2a8caede987e1ffc8b5c83c3c94bbfcd43e1d19335 | 相同
+
+三、可沿用的 r1 A1–A5
+r1 实际命令、退出码和 UTC 时刻
+pre/A1 | 通过（0） | npm.cmd ci | workdir=frontend | UTC=2026-11-30T17:28:13.5210791+00:00 → 2026-11-30T17:28:47.0972007+00:00
+pre/A2-types | 通过（0） | npm.cmd run typecheck | workdir=frontend | UTC=2026-11-30T17:28:47.3448973+00:00 → 2026-11-30T17:28:57.8594208+00:00
+pre/A2-test | 通过（0） | npm.cmd test | workdir=frontend | UTC=2026-11-30T17:28:58.0379952+00:00 → 2026-11-30T17:29:03.1406553+00:00
+pre/A2-names | 通过（0） | npm.cmd test -- --reporter=verbose | workdir=frontend | UTC=2026-11-30T17:29:03.3202570+00:00 → 2026-11-30T17:29:08.1964117+00:00
+pre/A3 | 通过（0） | npm.cmd run build | workdir=frontend | UTC=2026-11-30T17:29:08.4003287+00:00 → 2026-11-30T17:29:17.1339655+00:00
+browser/A4 | 通过（0） | npx.cmd playwright test e2e/m3-friends.spec.ts | workdir=frontend | UTC=2026-11-30T17:31:02.8076295+00:00 → 2026-11-30T17:32:24.9312431+00:00
+browser/A5 | 通过（0） | 无独立 command.json，退出码取自阶段回执
+A1 · npm ci 安装 452 个包。r1 记录的 package-lock.json 前后 SHA-256 均为 edfc111131821a993b8684ae5d5c717efe11e523302a86f1cded293ba39071ae，与 r2 Git blob 的 SHA-256 一致。
+A2 · typecheck 和 npm test 均退出 0，13 个测试文件、148 个用例通过。由 027 原始 verbose 输出逐组提取通过用例，以下各组仅列一个实例，完整名单见 r1-a2.txt。
+U1 | 半径包含边界，排除屏蔽账号，按距离与账号排序
+U2 | 剩余 86400 秒显示 24h
+U3 | 按期限与账号排列好友，按会话取未读数，只匹配有效的发出升级邀请
+U4 | 仅显示未过期的搭话与升级来信，先显示最早到期项
+U5 | 命令错误 {"kind":"OutOfRange","maxDistance":4} 显示 距离太远（需在 4 格内）
+U6 | 连续 0 次传输失败后等待 5000 毫秒
+U7 | 消息作者标签和颜色由人类、Agent、系统身份决定
+U8 | 四种风险标记按传入顺序映射为中文
+U9 | 一个 emoji 为一个码点，500 个汉字为 500 个码点
+A3 · npm run build 退出 0，Vite 报告构建耗时 6.70 s。
+A4 · 空库上的真实后端与 Vite 服务，两个独立 Chromium 会话（A、B），1440×900，执行一条端到端场景，1 passed。原始阶段断言如下。
+2026-11-30T17:31:15.579Z | ① PASS 两个独立人类账号均已连接，出生坐标 (61, 35)，1440×900，A 可搭话。
+2026-11-30T17:31:49.634Z | ② PASS B 按 D 2.5 秒后 (67, 35)、A 不能搭话；按 A 1.5 秒返回 (63, 35)、A 可搭话。
+2026-11-30T17:31:51.403Z | ③ PASS 7 秒内出现来自 A 的搭话邀请，倒计时 59 秒，B 接受。
+2026-11-30T17:31:55.583Z | ④ PASS 临时栏双方各一行对方，剩余时长 23h / 23h。
+2026-11-30T17:31:56.871Z | ⑤ PASS 系统灰、人类橙，输入 wasd 与空格后坐标不变、无 Step、大地图未打开。
+2026-11-30T17:31:59.077Z | ⑥ PASS B 折叠时 ✉2，打开后 7 秒内角标消失，回复 5 秒内出现在 A 的会话。
+2026-11-30T17:32:05.080Z | ⑦ PASS A 等待确认，B 接受；双方从临时栏进入永久栏，会话出现升级系统消息。
+2026-11-30T17:32:23.643Z | ⑧ PASS 删除并确认后双方好友栏为空，重开聊天窗未出现可写输入框。
+2026-11-30T17:32:24.314Z | ⑨ PASS A 屏蔽了 B，B 搭话收到明确拒绝，解除后屏蔽栏消失。
+A5 · 同一条端到端场景内切至 A 的另一个标签页，再切回原页。取得真实 visibilitychange 事件，核实后台零请求和恢复后的实际时延，不需要 U10 代测。
+2026-11-30T17:32:18.433Z | ⑩ PASS hidden 12181ms，三类请求为零；恢复后首次请求 ms={"relations":0.260986328125,"inbox":0.468017578125,"history":0.77587890625}
+Browser 阶段的原始汇总 complete=false，唯一异常为停服务时 Owned listener did not settle。A4、A5、A6 命令退出码均为 0。r1-service-cleanup.txt 同一 T 的宿主补证载明停止已核对归属的 Java/Vite 进程后，8080 与 5173 均为零监听。
+
+四、七张浏览器截图
+由 b094e958c3df79e95c2794fb4eca196a37cfa2b4 中 r1 回执的链接定位 PNG；核对索引长度与 SHA-256、PNG 头、IHDR 尺寸、图像数据块可解压和完整 IEND。
+附近候选与搭话按钮 | 1440×900 | collab/reports/attachments/027/r1-acquaint.png | bytes=44009 | SHA-256=37277c89e62a9455713d94ab497ddc845536684ae9a65971b516560030322812
+邀请、倒计时与接受 | 1440×900 | collab/reports/attachments/027/r1-prompt.png | bytes=41240 | SHA-256=6f22d8687361c6407e95aaa28f0673d8c47d9599f2004873dc7bcd6e323a0b7a
+临时好友与剩余时长 | 1440×900 | collab/reports/attachments/027/r1-temporary.png | bytes=37942 | SHA-256=13948668056ff7eb6f90e0c8e8f255981151abd9fbf0afed01bbcde8935a44a8
+会话、输入和作者标签 | 1440×900 | collab/reports/attachments/027/r1-chat.png | bytes=48559 | SHA-256=ed0f591d32fec70b568c4cc2ebaa668fc178682a4e8efdd36f4acac54afc69ef
+折叠会话的未读角标 | 1440×900 | collab/reports/attachments/027/r1-unread.png | bytes=37778 | SHA-256=f83c3ae6bdf24265d2737fc7e04476aafe61bbdfa8b6f2bb4ccc572a2b4a4c05
+升级后的永久好友 | 1440×900 | collab/reports/attachments/027/r1-permanent.png | bytes=54919 | SHA-256=bf1160052109696113eb2a0c72d210cb2aafce895b29ab508ae662a00d856b59
+屏蔽清单与解除入口 | 1440×900 | collab/reports/attachments/027/r1-blocked.png | bytes=45700 | SHA-256=a72057d23bc47c15fee07865698424afeadedab139950e7c96323c654e4e7fb7
+
+五、两端请求与 A5 原生可见性
+每行统计顺序为 relations / inbox / history。逐条按请求 UTC 重新计数。安静 30 s 内，A、B 各自产生 6+6 次 relations/inbox，无 history；交互过程中分段内还包含操作成功后的主动刷新。
+A 全程 | 2026-11-30T17:31:08.692Z → 2026-11-30T17:32:24.315Z | 22/22/8
+A 安静 30 s | 2026-11-30T17:31:15.580Z → 2026-11-30T17:31:45.580Z | 6/6/0 | relations+inbox=12
+A 分段 1 | 2026-11-30T17:31:08.692Z → 2026-11-30T17:31:38.692Z | 5/5/0 | relations+inbox=10
+A 分段 2 | 2026-11-30T17:31:38.692Z → 2026-11-30T17:32:08.692Z | 12/12/4 | relations+inbox=24
+A 分段 3 | 2026-11-30T17:32:08.692Z → 2026-11-30T17:32:24.315Z | 5/5/4 | relations+inbox=10
+B 全程 | 2026-11-30T17:31:08.692Z → 2026-11-30T17:32:24.315Z | 20/20/9
+B 安静 30 s | 2026-11-30T17:31:15.580Z → 2026-11-30T17:31:45.580Z | 6/6/0 | relations+inbox=12
+B 分段 1 | 2026-11-30T17:31:08.692Z → 2026-11-30T17:31:38.692Z | 5/5/0 | relations+inbox=10
+B 分段 2 | 2026-11-30T17:31:38.692Z → 2026-11-30T17:32:08.692Z | 12/12/4 | relations+inbox=24
+B 分段 3 | 2026-11-30T17:32:08.692Z → 2026-11-30T17:32:24.315Z | 3/3/5 | relations+inbox=6
+原生可见性时间点（UTC）
+2026-11-30T17:31:13.088Z | visibilitychange=visible
+2026-11-30T17:32:05.108Z | visibilitychange=hidden
+2026-11-30T17:32:17.289Z | visibilitychange=visible
+连续 hidden=12181 ms；恢复窗口为 visible 后 1,000 ms。A 的逐条请求与隐藏、恢复时间戳交叉核实如下：
+relations | hidden 次数=0 | 恢复一秒内次数=1 | 首次距 visible 0.260986328125 ms
+inbox | hidden 次数=0 | 恢复一秒内次数=1 | 首次距 visible 0.468017578125 ms
+history | hidden 次数=0 | 恢复一秒内次数=1 | 首次距 visible 0.77587890625 ms
+
+六、历史原件与引用
+解析 b094e958c3df79e95c2794fb4eca196a37cfa2b4 中 collab/reports/027_r1.md 的 32 个不同相对链接，目标均存在。collab/reports/attachments/027/r1-evidence-index.txt 记录的 31 份附件均从 Git blob 复核字节数与 SHA-256。r1 索引本身 SHA-256=8159439f39fe0a6220c631d9c8842982838c6e86415b06764f7384eff174eca3。下列仓库相对路径可直接定位原件；七张截图另列于第四节。
+collab/reports/attachments/027/r1-summary.txt | bytes=8781 | SHA-256=9d5418dfbfd43b7b2b4ec3f00f2f7319084d62dc95a6358aca1c39f0467bc0a9
+collab/reports/attachments/027/r1-command-ledger.txt | bytes=2060 | SHA-256=e11317a4a22fb78975e2f99781b7360e03b68e78db2a2a01b0c0a2ee0104a27e
+collab/reports/attachments/027/r1-a1.txt | bytes=775 | SHA-256=c4ad20b531a7a93acc39a9953432fc6c7a14c6df081db3a404fccceedaacdc1c
+collab/reports/attachments/027/r1-a2.txt | bytes=16299 | SHA-256=53b5def3e6989a287951ab030f6e0ec1e9bd0748ab62314cd1c4422d234418c8
+collab/reports/attachments/027/r1-a3.txt | bytes=1843 | SHA-256=de189de815850b1397e6289364994144be6a60885897b89b405869bb318be556
+collab/reports/attachments/027/r1-a4.txt | bytes=2821 | SHA-256=fd1bf9f4c695aea430e9f1f9571874c502fb4220bb9a4005cadf471cce04cf9a
+collab/reports/attachments/027/r1-social-steps.txt | bytes=1257 | SHA-256=620837824019936c7ca188f08f529b9215de7b552504aa165d28e16e2e4ca59b
+collab/reports/attachments/027/r1-browser-argv.txt | bytes=1597 | SHA-256=1df1468fbd015b374b1c1318fac9f674e86883dcf14bef2ca0d2d93b3504081c
+collab/reports/attachments/027/r1-a-requests.json | bytes=7937 | SHA-256=58993629b0469c77ffa2352f2e8bfa42bc1777ba8929d9a51584dacec0ea97af
+collab/reports/attachments/027/r1-b-requests.json | bytes=7538 | SHA-256=719b5491d982c38ccdd5dabf9fda712433e665e05a1cbeb68d91a458a34f75d9
+collab/reports/attachments/027/r1-a5.txt | bytes=1563 | SHA-256=2c1c15435d20bd52c93bfec6c6ab1a3d048850a7b39cb1ec5f7ac7ac706ce6c0
+collab/reports/attachments/027/r1-a5-visibility.json | bytes=1388 | SHA-256=34f40a1d91a0a8fc149568dea6843f1dcb1b42fbce7bac22590312360d7f716d
+collab/reports/attachments/027/r1-browser-finished.txt | bytes=332 | SHA-256=03e907067f6e84eb67de1010f566af2ab3f0d7b8439c6b7d8117364995a51418
+collab/reports/attachments/027/r1-service-cleanup.txt | bytes=465 | SHA-256=f39abdaa9ec7b0bd8045958ca7052d7c0eae3ff498c8977c80dd5da3344141cd
+
+A1–A5 的历史证据可按 r2 领取口径继承。r1 的 A7 首轮及一次复跑超时、当轮 BLOCKED 原始裁定保留。鉴于 030 改变了测试和全量脚本，r2 的 A6 回归 E2E、A7 完整七步和 A8 截图恢复、最终干净状态，由本轮在 b094e958c3df79e95c2794fb4eca196a37cfa2b4 上的独立运行记录给出。
