@@ -1,0 +1,95 @@
+T=2d2042dbeecbf230be164bcdeb510efd7872d46a
+K15 is covered by S1 through S13. The three 026 WorldSpec spend cases are regular tests.
+a2-social | stdout SHA-256=c6a0f1094847d60c98d6889475f8d9361c2041e827aaa1809282f6ab94608064
+ahc.services.chat.objects.RiskFlagsSpec:
+  + R1 instruction phrases in Chinese and English ignore case and whitespace 0.018s
+  + R2 URL schemes, www, and listed domain suffixes match in the original text 0.002s
+  + R3 credential keywords ignore whitespace while token patterns stay within one segment 0.003s
+  + R3 ordinary 120 character English sentence without punctuation has no risk flags 0.002s
+  + R3 the same sentence with one 40 character base64 segment is credential like 0.0s
+  + R3 a credential keyword split by spaces is still credential like 0.0s
+  + R4 code markers and command forms respect word boundaries and required separators 0.001s
+  + multiple matches per class produce each flag once, in canonical order 0.001s
+ahc.services.chat.objects.MessageChainSpec:
+  + canonical UTF-8 and link match the independent Node vector 0.103s
+  + complete chain 0.014s
+  + tampered body 0.008s
+  + resume from trusted second hash 0.002s
+  + sequence gap 0.002s
+ahc.infrastructure.MigrationSpec:
+  + V1 creates all tables and enforces circle, message, friendship and invitation invariants 1.363s
+  + V2 upgrades existing circles and enforces per-creator idempotency with partial indexes 2.117s
+ahc.services.chat.ChatSpec:
+  + C1 three Human cookie messages link from genesis and verify over HTTP 2.74s
+  + C2 same account sends via cookie as Human and bearer as Agent 0.54s
+  + C3 twenty simultaneous sends produce exactly 1..20 and a verifiable persisted hash chain 1.21s
+  + C4 same author's retries return the original row; changed text or conversation conflicts 0.962s
+  + C4 simultaneous first use of one author's key in two conversations yields one winner 0.39s
+  + C5 system post has null author_id, kind system and joins the same chain 0.688s
+  + C6 full verification detects changed seq 2; trusted hash at 2 still verifies seq 3 1.358s
+  + C7 descending history pages 25..16, 15..6, 5..1; default limit 20, bounds 1..50 3.153s
+  + C8 markRead returns 204, never decreases and clamps to the latest sequence 1.718s
+  + C9 all four endpoints distinguish denied, missing and unauthenticated; both writes require CSRF 1.451s
+  + C9 send checks Write; history, markRead and verify check Read; policy errors pass through 1.595s
+  + C10 HTTP send removes controls and zero-width characters; 500 code points fit, blank and 501 do not 0.826s
+  + C11 persisted ordered risk flags survive history and participate in the message hash 0.715s
+  + posted runs once per new player message across concurrent retries and excludes system messages 0.666s
+  + inbox returns only readable conversations, newest first with empty last, counting own unread messages 0.845s
+  + M2 charge new messages only; replays and system messages are free, rejected spends leave seq unchanged 1.298s
+  + M2 simultaneous sends reusing the same author/key in different conversations incur one charge 0.456s
+ahc.services.social.SocialSpec:
+  + S1 acquaintance at distance 3.9 creates a shared temporary friendship and first system message 1.682s
+  + S2 rejects distance 4.1, either offline actor, and self; exactly four is in range 0.885s
+  + S3 same key replays invitation; different key conflicts until the invitation expires 1.907s
+  + S4 expired invitation cannot be accepted; declining a fresh invitation closes it 1.086s
+  + S5 player message renews from sentAt; system message does not renew temporary friendship 1.542s
+  + S6 expired temporary friends retain read access, lose write access and reuse history on renewal 2.988s
+  + S7 promotion requires a temporary friend, mutual confirmation, and posts a permanent system message 2.265s
+  + S7 either participant at the permanent friend limit precludes a promotion invitation 1.396s
+  + S8 removal revokes both participants' read and write access and retains stored history 2.599s
+  + S9 blocking removes friendship and pending invitations; unblocking enables a fresh acquaintance 2.783s
+  + S10 inbox orders direct chats by latest message, including own messages in unread counts 3.012s
+  + S11 third party cannot read or discover a direct chat; circle and group access is closed 2.051s
+  + S12 simultaneous opposite invitations and accepts produce one friendship, one room and no orphan 1.695s
+  + S13 social and inbox endpoints require authentication and every social write requires CSRF 0.148s
+  + M1 only successful new acquaintance charges eight MP; insufficient MP creates no invitation 1.241s
+ahc.services.social.CircleSpec:
+  + K1 creation charges 15 MP and invites only unblocked players inside the circle 1.751s
+  + K2 concurrent replay shares one circle and one charge; a distinct key creates another circle 1.575s
+  + K3 expiry at exactly 60s dissolves a proposed circle, clears invitations, posts once 2.235s
+  + K4 first acceptance starts forming and the next acceptance preserves the deadline 1.346s
+  + K5 at the forming deadline only three present members settle a circle 2.761s
+  + K6 scatter grace resets after 29s of absence and dissolves only after 30 continuous seconds 1.765s
+  + K7 circle chat enforces membership, phase and range; members can read after dissolution 2.704s
+  + K8 joining requires an open settled circle, presence, range, and a new member 2.755s
+  + K9 leaving revokes read and write access; the final departure dissolves immediately 2.107s
+  + K10 creator alone renames or changes openness; changes produce the specified system records 2.458s
+  + K11 idle expiration uses the last message including system activity, not the creation time 2.204s
+  + K12 relations show current circles and invitations; inbox retains dissolved circle history 1.386s
+  + K13 accepting at expiration races sweep without producing a partial membership or duplicate transition 1.147s
+  + K13 concurrent open joins wait for the circle row lock and create five distinct memberships and messages 2.315s
+  + K14 all seven circle routes require authentication and every write requires CSRF 0.357s
+  + K16 nearby includes both phases inside the rectangular view, ordered by distance and circle id 2.534s
+[info] Passed: Total 63, Failed 0, Errors 0, Passed 63
+a2-world | stdout SHA-256=ea333648f07776ecc5abb4278e0cf7925a94dcee9fddc462b764df718a8fc8fe
+ahc.services.world.WorldSpec:
+  + W1 info returns the real auditorium and default game rules 0.162s
+  + W2 first enter creates one full-health human at the spawn center 0.196s
+  + W3 repeated enter preserves in-memory movement and a single avatar row 0.164s
+  + W4 two-tile walk charges one MP; a later walk settles elapsed regeneration first 0.105s
+  + W5 a short step into the auditorium is corrected without a charge 0.107s
+  + W6 step and teleport outside the world report notInWorld 0.052s
+  + W7 teleport charges the distance cost and immediately restores three tiles of allowance 0.213s
+  + W8 building and out-of-bounds teleports preserve the original state 0.102s
+  + W9 repeated teleports cannot overspend; rejected cost and current MP are exact 0.102s
+  + W10 leave persists a fractional position as a tile; reconnect settles ten offline seconds 0.206s
+  + W10 reconnect falls back to spawn when the stored tile has become a building 0.364s
+  + W11 snapshotAll persists both players' settled MP, positions and timestamp 0.5s
+  + W12 real teleport HTTP route distinguishes 401, 403, 409 and malformed-body 400 1.664s
+  + W13 twenty concurrent steps share one allowance and one final position 0.112s
+  + avatars lists online human players at their current positions and removes departed players 0.255s
+  + C2 one account's concurrent enter, twenty steps, teleport and leave have a legal serial result 0.256s
+  + 026 W1 spend debits the online balance and settles regeneration before a later charge 0.104s
+  + 026 W2 spend preserves insufficient MP and rejects an account outside the world 0.104s
+  + 026 W3 ten concurrent fifteen-MP charges against one full balance admit exactly six 0.1s
+[info] Passed: Total 19, Failed 0, Errors 0, Passed 19

@@ -1,0 +1,13 @@
+initial | git rev-parse HEAD = 2d2042dbeecbf230be164bcdeb510efd7872d46a | git --no-optional-locks status --porcelain = <empty>
+database | name|server_version_num|oid|nonstandard_schemas|user_relations = ahc_m3_026_r2_targeted|160013|112774|0|0
+a2-social before | git rev-parse HEAD = 2d2042dbeecbf230be164bcdeb510efd7872d46a | git --no-optional-locks status --porcelain = <empty>
+a2-social | backend> sbt testOnly ahc.services.social.* ahc.services.chat.* ahc.infrastructure.MigrationSpec | database=ahc_m3_026_r2_targeted | start=2026-11-30T18:33:44.7500007+00:00
+a2-social | exit=0 | finished=2026-11-30T18:34:24.6179147+00:00
+a2-world before | git rev-parse HEAD = 2d2042dbeecbf230be164bcdeb510efd7872d46a | git --no-optional-locks status --porcelain = <empty>
+a2-world | backend> sbt testOnly ahc.services.world.WorldSpec | database=ahc_m3_026_r2_targeted | start=2026-11-30T18:34:24.7780604+00:00
+a2-world | exit=0 | finished=2026-11-30T18:34:38.6757293+00:00
+database | name|server_version_num|oid|nonstandard_schemas|user_relations = ahc_m3_026_r2_verify|160013|115632|0|0
+verify before | git rev-parse HEAD = 2d2042dbeecbf230be164bcdeb510efd7872d46a | git --no-optional-locks status --porcelain = <empty>
+verify | .> powershell.exe -NoProfile -File scripts/verify.ps1 | database=ahc_m3_026_r2_verify | start=2026-11-30T18:34:39.3873338+00:00
+verify | exit=0 | finished=2026-11-30T18:36:39.7792496+00:00
+final | git rev-parse HEAD = 2d2042dbeecbf230be164bcdeb510efd7872d46a | git --no-optional-locks status --porcelain = <empty>
