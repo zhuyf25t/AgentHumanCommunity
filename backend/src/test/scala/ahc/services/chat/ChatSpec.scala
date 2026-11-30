@@ -8,11 +8,12 @@ import ahc.services.identity.api.IdentityApi
 import ahc.services.identity.objects.{Account, Actor, ActorKind, SessionSecret}
 import ahc.services.identity.objects.IdentityTypes.*
 import ahc.services.profile.api.ProfileApi
+import ahc.services.social.api.SocialApi
 import ahc.services.realtime.api.{Gateway, GatewayTiming}
 import ahc.services.world.api.WorldApi
 import ahc.services.world.objects.GameRules
 import ahc.shared.CommandError
-import ahc.shared.SharedTypes.IdempotencyKey
+import ahc.shared.SharedTypes.{IdempotencyKey, Timestamp}
 import cats.effect.{IO, Ref, Resource}
 import cats.effect.std.CyclicBarrier
 import cats.syntax.all.*
@@ -37,7 +38,11 @@ class ChatSpec extends CatsEffectSuite:
   private val handle = Handle.parse("chat_tester").fold(reason => fail(reason), identity)
   private val email = Email.parse("chat_tester@example.invalid").fold(reason => fail(reason), identity)
   private val human = Actor(Account(id, email, handle), ActorKind.Human)
-  private val allow: ConversationAccess = (_, _, _) => IO.pure(Right(()))
+  private class TestAccess extends ConversationAccess:
+    def check(actor: Actor, c: ConversationId, mode: AccessMode): IO[Either[CommandError, Unit]] = IO.pure(Right(()))
+    def posted(c: ConversationId, author: AccountId, at: Timestamp): IO[Unit] = IO.unit
+    def readable(actor: Actor): IO[List[(ConversationId, ConversationKind)]] = IO.pure(Nil)
+  private val allow = new TestAccess
 
   private case class Database(xa: Transactor[IO], cookie: Header.Raw, bearer: Header.Raw)
   private val database = ResourceSuiteLocalFixture("isolated chat database", Resource.eval(AppConfig.load).flatMap { config =>
@@ -81,11 +86,13 @@ class ChatSpec extends CatsEffectSuite:
   override def munitFixtures = List(database, websocket)
 
   private def chat(access: ConversationAccess = allow): ChatApi = ChatApi.live(database().xa, access)
-  private def application(api: ChatApi): HttpApp[IO] =
+  private def application(api: ChatApi): IO[HttpApp[IO]] =
     val identity = IdentityApi.live(database().xa)
     val (gateway, builder) = websocket()
-    ApiRouter.httpApp(Auth.live(identity), identity, ProfileApi.live(database().xa),
-      WorldApi.m0Placeholder, gateway, api, cookieSecure = false, publicOrigin = "http://localhost:5173")(builder)
+    SocialApi.live(database().xa, api, WorldApi.m0Placeholder).map { social =>
+      ApiRouter.httpApp(Auth.live(identity), identity, ProfileApi.live(database().xa),
+        WorldApi.m0Placeholder, gateway, api, social, cookieSecure = false, publicOrigin = "http://localhost:5173")(builder)
+    }
 
   private case class Reply(status: Int, text: String):
     def decoded[A: Decoder]: A = decode[A](text).fold(_ => fail(s"unexpected response format (HTTP $status)"), identity)
@@ -127,9 +134,9 @@ class ChatSpec extends CatsEffectSuite:
 
   test("C1 three Human cookie messages link from genesis and verify over HTTP") {
     val api = chat()
-    val app = application(api)
     val cookie = Some(database().cookie)
     for
+      app <- application(api)
       c <- api.createConversation(ConversationCategory.Direct)
       empty <- request(app, Method.GET, s"verify?conversation=${c.value}", cookie)
       sent <- (1 to 3).toList.traverse(n => request(app, Method.POST, "send", cookie, Some(sendJson(c, s"第 $n 条")))
@@ -149,8 +156,8 @@ class ChatSpec extends CatsEffectSuite:
 
   test("C2 same account sends via cookie as Human and bearer as Agent") {
     val api = chat()
-    val app = application(api)
     for
+      app <- application(api)
       c <- api.createConversation(ConversationCategory.Circle)
       first <- request(app, Method.POST, "send", Some(database().cookie), Some(sendJson(c, "human")))
       second <- request(app, Method.POST, "send", Some(database().bearer), Some(sendJson(c, "agent")))
@@ -250,9 +257,9 @@ class ChatSpec extends CatsEffectSuite:
 
   test("C6 full verification detects changed seq 2; trusted hash at 2 still verifies seq 3") {
     val api = chat()
-    val app = application(api)
     val auth = Some(database().cookie)
     for
+      app <- application(api)
       c <- api.createConversation(ConversationCategory.Direct)
       messages <- (1 to 3).toList.traverse(n => api.postSystem(c, body(s"original $n")))
       modified <- sql"""UPDATE messages SET body = 'changed' WHERE conversation_id = ${c.value} AND seq = 2"""
@@ -273,8 +280,8 @@ class ChatSpec extends CatsEffectSuite:
 
   test("C7 descending history pages 25..16, 15..6, 5..1; default limit 20, bounds 1..50") {
     val api = chat()
-    val app = application(api)
     for
+      app <- application(api)
       c <- api.createConversation(ConversationCategory.Direct)
       _ <- (1 to 25).toList.traverse_(n => api.postSystem(c, body(s"item $n")))
       base = s"history?conversation=${c.value}"
@@ -289,8 +296,8 @@ class ChatSpec extends CatsEffectSuite:
 
   test("C8 markRead returns 204, never decreases and clamps to the latest sequence") {
     val api = chat()
-    val app = application(api)
     for
+      app <- application(api)
       c <- api.createConversation(ConversationCategory.Circle)
       _ <- (1 to 12).toList.traverse_(n => api.postSystem(c, body(s"message $n")))
       positions <- List(10L, 5L, 999L).traverse { n =>
@@ -313,9 +320,9 @@ class ChatSpec extends CatsEffectSuite:
 
   test("C9 all four endpoints distinguish denied, missing and unauthenticated; both writes require CSRF") {
     val api = chat(ConversationAccess.denyAll)
-    val app = application(api)
     val cookie = Some(database().cookie)
     for
+      app <- application(api)
       c <- api.createConversation(ConversationCategory.Direct)
       missing = ConversationId(UUID.randomUUID())
       _ <- endpoints(c).traverse_ { e =>
@@ -339,11 +346,13 @@ class ChatSpec extends CatsEffectSuite:
   test("C9 send checks Write; history, markRead and verify check Read; policy errors pass through") {
     val reason = CommandError.Forbidden("members only")
     def policy(checked: Ref[IO, List[(Actor, ConversationId, AccessMode)]]): ConversationAccess =
-      (actor, conversation, mode) => checked.update(_ :+ ((actor, conversation, mode))).as(Left(reason))
+      new TestAccess:
+        override def check(actor: Actor, conversation: ConversationId, mode: AccessMode): IO[Either[CommandError, Unit]] =
+          checked.update(_ :+ ((actor, conversation, mode))).as(Left(reason))
     for
       checked <- Ref.of[IO, List[(Actor, ConversationId, AccessMode)]](Nil)
       api = chat(policy(checked))
-      app = application(api)
+      app <- application(api)
       c <- api.createConversation(ConversationCategory.Direct)
       _ <- endpoints(c).traverse_(e =>
         request(app, e.method, e.path, Some(database().cookie), e.body).map(_.error(403, reason)))
@@ -356,10 +365,10 @@ class ChatSpec extends CatsEffectSuite:
 
   test("C10 HTTP send removes controls and zero-width characters; 500 code points fit, blank and 501 do not") {
     val api = chat()
-    val app = application(api)
     val auth = Some(database().cookie)
     val emoji = "🌱"
     for
+      app <- application(api)
       c <- api.createConversation(ConversationCategory.Direct)
       dirty = "  甲" + 0x200b.toChar + 1.toChar + "\n乙  "
       clean <- request(app, Method.POST, "send", auth, Some(sendJson(c, dirty)))
@@ -393,4 +402,53 @@ class ChatSpec extends CatsEffectSuite:
       assertEquals(sent.hash, MessageChain.link(ChainHash.genesis, sent))
       assert(sent.hash != MessageChain.link(ChainHash.genesis, sent.copy(flags = Nil)))
       assertEquals(value(verdict), ChainVerdict.Broken(MessageSeq(1)))
+  }
+
+  test("posted runs once per new player message across concurrent retries and excludes system messages") {
+    for
+      events <- Ref.of[IO, List[(ConversationId, AccountId, Timestamp)]](Nil)
+      policy = new TestAccess:
+        override def posted(c: ConversationId, author: AccountId, at: Timestamp): IO[Unit] =
+          events.update(_ :+ ((c, author, at)))
+      api = chat(policy)
+      c <- api.createConversation(ConversationCategory.Direct)
+      _ <- api.postSystem(c, body("system"))
+      send = SendRequest(c, body("one player message"), key())
+      replies <- List.fill(4)(send).parTraverse(api.send(human, _))
+      message = value(replies.head)
+      conflict <- api.send(human, send.copy(body = body("changed text")))
+      all <- events.get
+    yield
+      assertEquals(replies.map(value), List.fill(4)(message))
+      assertEquals(conflict, Left(CommandError.Conflict("idempotencyKey")))
+      assertEquals(all, List((c, id, message.sentAt)))
+  }
+
+  test("inbox returns only readable conversations, newest first with empty last, counting own unread messages") {
+    for
+      visible <- Ref.of[IO, List[(ConversationId, ConversationKind)]](Nil)
+      clock <- Ref.of[IO, Timestamp](Timestamp.fromInstant(java.time.Instant.EPOCH))
+      policy = new TestAccess:
+        override def readable(actor: Actor): IO[List[(ConversationId, ConversationKind)]] =
+          if actor == human then visible.get else IO.pure(Nil)
+      api = ChatApi.live(database().xa, policy, clock.getAndUpdate(_.plusSeconds(1)))
+      app <- application(api)
+      early <- api.createConversation(ConversationCategory.Direct)
+      later <- api.createConversation(ConversationCategory.Direct)
+      empty <- api.createConversation(ConversationCategory.Direct)
+      hidden <- api.createConversation(ConversationCategory.Direct)
+      _ <- visible.set(List(early, empty, later).map(_ -> ConversationKind.Direct))
+      first <- api.postSystem(early, body("first"))
+      _ <- api.markRead(human, ReadRequest(early, first.seq))
+      second <- api.send(human, SendRequest(later, body("own message"), key())).map(value)
+      _ <- api.postSystem(hidden, body("not visible"))
+      response <- request(app, Method.GET, "inbox", Some(database().cookie))
+      denied <- request(app, Method.GET, "inbox", None)
+    yield
+      denied.error(401, CommandError.Unauthenticated)
+      assertEquals(response.success[List[InboxEntry]], List(
+        InboxEntry(later, ConversationKind.Direct, 1, Some(second)),
+        InboxEntry(early, ConversationKind.Direct, 0, Some(first)),
+        InboxEntry(empty, ConversationKind.Direct, 0, None)
+      ))
   }

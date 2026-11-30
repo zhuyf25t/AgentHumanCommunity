@@ -1,5 +1,6 @@
 package ahc.services.world
 
+import ahc.Main
 import ahc.infrastructure.{ApiRouter, AppConfig, Auth, MapLoader}
 import ahc.services.identity.api.IdentityApi
 import ahc.services.identity.objects.{Account, Actor, ActorKind, RegisterRequest}
@@ -274,8 +275,10 @@ class WorldSpec extends CatsEffectSuite:
       clock <- Ref.of[IO, Timestamp](start)
       world <- WorldApi.live(map(), xa, clock.get)
       (gateway, builder) = websocket()
+      services <- Main.chatAndSocial(xa, world)
+      (chat, social) = services
       app = ApiRouter.httpApp(Auth.live(identityApi), identityApi, ProfileApi.live(xa), world, gateway,
-        ahc.services.chat.api.ChatApi.live(xa, ahc.services.chat.api.ConversationAccess.denyAll), cookieSecure = false, publicOrigin = "http://localhost:5173")(builder)
+        chat, social, cookieSecure = false, publicOrigin = "http://localhost:5173")(builder)
       registered <- identityApi.register(register)
       token = success(registered)._1
       replies <- List(

@@ -1,5 +1,6 @@
 package ahc.services.profile
 
+import ahc.Main
 import ahc.infrastructure.{ApiRouter, AppConfig, Auth}
 import ahc.services.identity.api.IdentityApi
 import ahc.services.identity.objects.IdentityTypes.{AgentToken, SessionToken}
@@ -33,7 +34,7 @@ class ProfileSpec extends CatsEffectSuite:
     Member(UUID.randomUUID(), if n == 1 then "abcdefghijklmnopqrst" else f"user$n%02d")
   }.toVector
 
-  private val database = ResourceSuiteLocalFixture("profile database", Resource.eval(AppConfig.load).flatMap { config =>
+  private val services = ResourceSuiteLocalFixture("profile database", Resource.eval(AppConfig.load).flatMap { config =>
     val db = config.db
     val schema = "ahc_profile_" + UUID.randomUUID().toString.replace("-", "")
     def admin[A](f: Statement => A): IO[A] = IO.blocking {
@@ -59,12 +60,16 @@ class ProfileSpec extends CatsEffectSuite:
         }.transact(xa)
       }
     }
+  }.evalMap { xa =>
+    Main.chatAndSocial(xa, WorldApi.m0Placeholder).map((chat, social) => (xa, chat, social))
   })
+  private def database(): Transactor[IO] = services()._1
+
   private val websocket = ResourceSuiteLocalFixture("HTTP router", for
     gateway <- Gateway.live(WorldApi.m0Placeholder, GatewayTiming.from(GameRules.default))
     builder <- Resource.eval(WebSocketBuilder2[IO])
   yield (gateway, builder))
-  override def munitFixtures = List(database, websocket)
+  override def munitFixtures = List(services, websocket)
 
   private def session(member: Member): IO[Header.Raw] =
     SessionSecret.generate.flatMap { token =>
@@ -89,11 +94,11 @@ class ProfileSpec extends CatsEffectSuite:
 
   private def request(method: Method, path: String, auth: Option[Header.Raw] = None,
       body: Option[Json] = None, csrf: Boolean = false): IO[Reply] =
-    val identity = IdentityApi.live(database())
+    val (xa, chat, social) = services()
+    val identity = IdentityApi.live(xa)
     val (gateway, builder) = websocket()
-    val app = ApiRouter.httpApp(Auth.live(identity), identity, ProfileApi.live(database()),
-      WorldApi.m0Placeholder, gateway, ahc.services.chat.api.ChatApi.live(database(), ahc.services.chat.api.ConversationAccess.denyAll),
-      cookieSecure = false, publicOrigin = "http://localhost:5173")(builder)
+    val app = ApiRouter.httpApp(Auth.live(identity), identity, ProfileApi.live(xa), WorldApi.m0Placeholder, gateway,
+      chat, social, cookieSecure = false, publicOrigin = "http://localhost:5173")(builder)
     val base = Request[IO](method, Uri.unsafeFromString(s"/api/v1/profile/$path"))
     val entity = body.fold(base)(j => base.withEntity(j.noSpaces).putHeaders(Header.Raw(CIString("Content-Type"), "application/json")))
     val authenticated = auth.fold(entity)(h => entity.putHeaders(h))

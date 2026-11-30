@@ -2,7 +2,7 @@ package ahc.services.chat.routes
 
 import ahc.infrastructure.Auth
 import ahc.services.chat.api.ChatApi
-import ahc.services.chat.objects.{ChainVerdict, Message, ReadRequest, SendRequest}
+import ahc.services.chat.objects.{ChainVerdict, InboxEntry, Message, ReadRequest, SendRequest}
 import ahc.services.chat.objects.ChatTypes.*
 import ahc.shared.ApiJson.*
 import ahc.shared.{ApiTags, CommandError}
@@ -58,9 +58,15 @@ object ChatRoutes:
     .summary("校验会话消息链")
     .description("省略 fromSeq 和 fromHash 会从创世开始校验。也可同时传入已保存的序号与哈希，校验其后的消息。" + messageNotice)
 
-  val endpoints: List[AnyEndpoint] = List(send, history, read, verify)
+  val inbox = chat.get.in("inbox")
+    .out(jsonBody[List[InboxEntry]])
+    .summary("读取会话收件箱")
+    .description("列出你能读取的会话，按最后一条消息的发送时间倒序排列，空会话排在末尾。未读数包含自己发送的消息。" + messageNotice)
+
+  val endpoints: List[AnyEndpoint] = List(send, history, read, verify, inbox)
 
   def serverEndpoints(auth: Auth, api: ChatApi): List[ServerEndpoint[Any, IO]] = List(
+    inbox.serverSecurityLogic(auth.authenticate).serverLogicSuccess(actor => _ => api.inbox(actor)),
     send.serverSecurityLogic(auth.authenticate).serverLogic(actor => request => api.send(actor, request)),
     history.serverSecurityLogic(auth.authenticate).serverLogic { actor => (conversation, before, limit) =>
       api.history(actor, conversation, before, limit)

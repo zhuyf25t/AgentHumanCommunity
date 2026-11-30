@@ -1,5 +1,6 @@
 package ahc.services.identity
 
+import ahc.Main
 import ahc.infrastructure.{ApiRouter, AppConfig, Auth}
 import ahc.services.identity.api.IdentityApi
 import ahc.services.identity.objects.{Actor, ActorKind}
@@ -29,7 +30,7 @@ import scala.util.Using
 
 class IdentitySpec extends CatsEffectSuite:
   // A separate schema keeps these tests independent of application data and other test runs.
-  private val database = ResourceSuiteLocalFixture("identity database", Resource.eval(AppConfig.load).flatMap { config =>
+  private val services = ResourceSuiteLocalFixture("identity database", Resource.eval(AppConfig.load).flatMap { config =>
     val db = config.db
     val schema = "ahc_identity_" + UUID.randomUUID().toString.replace("-", "")
     def admin[A](f: Statement => A): IO[A] = IO.blocking {
@@ -50,12 +51,16 @@ class IdentitySpec extends CatsEffectSuite:
           db.user, db.password, None)
       }
     }
+  }.evalMap { xa =>
+    Main.chatAndSocial(xa, WorldApi.m0Placeholder).map((chat, social) => (xa, chat, social))
   })
+  private def database(): Transactor[IO] = services()._1
+
   private val websocket = ResourceSuiteLocalFixture("HTTP router", for
     gateway <- Gateway.live(WorldApi.m0Placeholder, GatewayTiming.from(GameRules.default))
     builder <- Resource.eval(WebSocketBuilder2[IO])
   yield (gateway, builder))
-  override def munitFixtures = List(database, websocket)
+  override def munitFixtures = List(services, websocket)
 
   private val password = "identity-test-password"
   private def email(handle: String): String = s"$handle@example.invalid"
@@ -63,10 +68,11 @@ class IdentitySpec extends CatsEffectSuite:
     Json.fromFields(fields.map((key, value) => key -> Json.fromString(value))).noSpaces
 
   private def application(secure: Boolean = false): HttpApp[IO] =
-    val identity = IdentityApi.live(database())
+    val (xa, chat, social) = services()
+    val identity = IdentityApi.live(xa)
     val (gateway, builder) = websocket()
-    ApiRouter.httpApp(Auth.live(identity), identity, ProfileApi.live(database()), WorldApi.m0Placeholder, gateway,
-      ahc.services.chat.api.ChatApi.live(database(), ahc.services.chat.api.ConversationAccess.denyAll), cookieSecure = secure, publicOrigin = "http://localhost:5173")(builder)
+    ApiRouter.httpApp(Auth.live(identity), identity, ProfileApi.live(xa), WorldApi.m0Placeholder, gateway,
+      chat, social, cookieSecure = secure, publicOrigin = "http://localhost:5173")(builder)
 
   private case class Reply(status: Int, body: String, session: Option[ResponseCookie]):
     override def toString: String = s"HTTP $status"

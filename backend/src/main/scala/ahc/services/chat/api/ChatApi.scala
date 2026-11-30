@@ -6,7 +6,7 @@ import ahc.services.chat.tables.ChatTables
 import ahc.services.identity.objects.Actor
 import ahc.shared.CommandError
 import ahc.shared.SharedTypes.{IdempotencyKey, Timestamp}
-import cats.effect.IO
+import cats.effect.{IO, Ref}
 import doobie.Transactor
 import doobie.implicits.*
 
@@ -23,6 +23,8 @@ trait ChatApi: // [FROZEN]
   def history(actor: Actor, conversation: ConversationId, before: Option[MessageSeq], limit: Int): IO[Either[CommandError, List[Message]]]
   def markRead(actor: Actor, request: ReadRequest): IO[Either[CommandError, Unit]]
   def verify(actor: Actor, conversation: ConversationId, from: Option[(MessageSeq, ChainHash)]): IO[Either[CommandError, ChainVerdict]]
+
+  def inbox(actor: Actor): IO[List[InboxEntry]] // [FROZEN]
 
 object ChatApi:
   def live(xa: Transactor[IO], access: ConversationAccess, clock: IO[Timestamp] = Timestamp.now): ChatApi = new ChatApi: // [FROZEN]
@@ -45,18 +47,32 @@ object ChatApi:
           }
       }
 
-    private def append(conversation: ConversationId, author: Author, body: MessageBody, key: Option[IdempotencyKey]): IO[Either[CommandError, Message]] =
-      xa.liftF(lift => ChatTables.append(conversation, author, body, key, lift(clock)))
+    private def append(conversation: ConversationId, author: Author, body: MessageBody, key: Option[IdempotencyKey],
+                       timeOfInsert: IO[Timestamp]): IO[Either[CommandError, Message]] =
+      xa.liftF(lift => ChatTables.append(conversation, author, body, key, lift(timeOfInsert)))
 
     def postSystem(conversation: ConversationId, body: MessageBody): IO[Message] =
-      append(conversation, Author.System, body, None).flatMap {
+      append(conversation, Author.System, body, None, clock).flatMap {
         case Right(message) => IO.pure(message)
         case Left(error)    => IO.raiseError(IllegalStateException(s"系统消息写入失败：$error"))
       }
 
     def send(actor: Actor, request: SendRequest): IO[Either[CommandError, Message]] =
       authorized(actor, request.conversation, AccessMode.Write) {
-        append(request.conversation, Author.Player(actor.account.id, actor.via), request.body, Some(request.key))
+        // append 仅在持有会话行锁、准备插入时才取时钟；同键重试直接返回已存消息。
+        // 跨会话争用同一键可能进入插入分支后返回 Conflict，所以还须检查事务结果。
+        IO.uncancelable { _ =>
+          for
+            inserting <- Ref.of[IO, Boolean](false)
+            result <- append(request.conversation, Author.Player(actor.account.id, actor.via),
+              request.body, Some(request.key), inserting.set(true) *> clock)
+            _ <- result match
+              case Right(message) => inserting.get.flatMap { fresh =>
+                if fresh then access.posted(request.conversation, actor.account.id, message.sentAt) else IO.unit
+              }
+              case Left(_) => IO.unit
+          yield result
+        }
       }
 
     def history(actor: Actor, conversation: ConversationId, before: Option[MessageSeq], limit: Int): IO[Either[CommandError, List[Message]]] =
@@ -78,3 +94,6 @@ object ChatApi:
         if start._1.value < 0 then IO.pure(Left(CommandError.Invalid("fromSeq", "序号不能为负")))
         else ChatTables.verify(conversation, start).transact(xa)
       }
+
+    def inbox(actor: Actor): IO[List[InboxEntry]] =
+      access.readable(actor).flatMap(channels => ChatTables.inbox(actor.account.id, channels).transact(xa))

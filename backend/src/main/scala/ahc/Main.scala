@@ -2,16 +2,40 @@ package ahc
 
 import ahc.infrastructure.{ApiRouter, AppConfig, Auth, Database, HttpServer, MapLoader}
 import ahc.services.chat.api.{ChatApi, ConversationAccess}
+import ahc.services.chat.objects.{AccessMode, ConversationKind}
+import ahc.services.chat.objects.ChatTypes.ConversationId
 import ahc.services.identity.api.IdentityApi
+import ahc.services.identity.objects.Actor
+import ahc.services.identity.objects.IdentityTypes.AccountId
 import ahc.services.profile.api.ProfileApi
 import ahc.services.realtime.api.{Gateway, GatewayTiming}
+import ahc.services.social.api.SocialApi
 import ahc.services.world.api.WorldApi
-import cats.effect.{IO, IOApp, Resource}
+import ahc.shared.CommandError
+import ahc.shared.SharedTypes.Timestamp
+import cats.effect.{Deferred, IO, IOApp, Resource}
+import doobie.Transactor
 import fs2.Stream
 import scala.concurrent.duration.*
 
 /** 程序入口：读取配置 → 装配模块 → 启动 HTTP 服务器（README §5）。 */
 object Main extends IOApp.Simple:
+  /** SocialApi 创建后交付权限实现；只在两个服务都就绪后启动 HTTP。 */
+  private[ahc] def chatAndSocial(xa: Transactor[IO], world: WorldApi): IO[(ChatApi, SocialApi)] =
+    for
+      ready <- Deferred[IO, ConversationAccess]
+      access = new ConversationAccess:
+        def check(actor: Actor, conversation: ConversationId, mode: AccessMode): IO[Either[CommandError, Unit]] =
+          ready.get.flatMap(_.check(actor, conversation, mode))
+        def posted(conversation: ConversationId, author: AccountId, at: Timestamp): IO[Unit] =
+          ready.get.flatMap(_.posted(conversation, author, at))
+        def readable(actor: Actor): IO[List[(ConversationId, ConversationKind)]] =
+          ready.get.flatMap(_.readable(actor))
+      chat = ChatApi.live(xa, access)
+      social <- SocialApi.live(xa, chat, world)
+      _ <- ready.complete(social.access)
+    yield (chat, social)
+
   val run: IO[Unit] =
     val server = for
       config <- Resource.eval(AppConfig.load)
@@ -25,8 +49,9 @@ object Main extends IOApp.Simple:
       info <- Resource.eval(world.info)
       gateway <- Gateway.live(world, GatewayTiming.from(info.rules))
       identity = IdentityApi.live(xa)
-      chat = ChatApi.live(xa, ConversationAccess.denyAll)
-      app = ApiRouter.httpApp(Auth.live(identity), identity, ProfileApi.live(xa), world, gateway, chat,
+      services <- Resource.eval(chatAndSocial(xa, world))
+      (chat, social) = services
+      app = ApiRouter.httpApp(Auth.live(identity), identity, ProfileApi.live(xa), world, gateway, chat, social,
         config.cookieSecure, config.publicOrigin)
       http <- HttpServer.resource(config, app)
     yield http

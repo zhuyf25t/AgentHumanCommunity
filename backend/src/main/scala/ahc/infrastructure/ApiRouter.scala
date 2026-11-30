@@ -8,6 +8,8 @@ import ahc.services.profile.api.ProfileApi
 import ahc.services.profile.routes.ProfileRoutes
 import ahc.services.realtime.api.Gateway
 import ahc.services.realtime.routes.WsRoutes
+import ahc.services.social.api.SocialApi
+import ahc.services.social.routes.SocialRoutes
 import ahc.services.world.api.WorldApi
 import ahc.services.world.routes.WorldRoutes
 import ahc.shared.CommandError
@@ -27,7 +29,8 @@ import sttp.tapir.server.model.ValuedEndpointOutput
 object ApiRouter:
 
   /** 所有对外端点的定义（不含逻辑），ContractExport 由此生成契约。 */
-  val endpoints: List[AnyEndpoint] = IdentityRoutes.endpoints ++ WorldRoutes.endpoints ++ ProfileRoutes.endpoints ++ ChatRoutes.endpoints
+  val endpoints: List[AnyEndpoint] =
+    IdentityRoutes.endpoints ++ WorldRoutes.endpoints ++ ProfileRoutes.endpoints ++ ChatRoutes.endpoints ++ SocialRoutes.endpoints
 
   private val decodeFailures = new DecodeFailureHandler[IO]:
     private val fallback = DefaultDecodeFailureHandler[IO]
@@ -49,7 +52,7 @@ object ApiRouter:
         case _ => fallback(ctx)
 
   def httpApp(auth: Auth, identity: IdentityApi, profile: ProfileApi, world: WorldApi, gateway: Gateway, chat: ChatApi,
-      cookieSecure: Boolean, publicOrigin: String): WebSocketBuilder2[IO] => HttpApp[IO] = // [FROZEN]
+      social: SocialApi, cookieSecure: Boolean, publicOrigin: String): WebSocketBuilder2[IO] => HttpApp[IO] = // [FROZEN]
     val options = Http4sServerOptions.customiseInterceptors[IO]
       .decodeFailureHandler(decodeFailures)
       // Tapir 的缺省解码日志可带原始请求体、Cookie 或解析异常。
@@ -57,5 +60,6 @@ object ApiRouter:
       .options
     val routes = Http4sServerInterpreter[IO](options)
       .toRoutes(IdentityRoutes.serverEndpoints(auth, identity, cookieSecure) ++
-        WorldRoutes.serverEndpoints(auth, world) ++ ProfileRoutes.serverEndpoints(auth, profile) ++ ChatRoutes.serverEndpoints(auth, chat))
+        WorldRoutes.serverEndpoints(auth, world) ++ ProfileRoutes.serverEndpoints(auth, profile) ++
+        ChatRoutes.serverEndpoints(auth, chat) ++ SocialRoutes.serverEndpoints(auth, social))
     builder => Csrf((WsRoutes.routes(identity, gateway, publicOrigin, builder) <+> routes).orNotFound)

@@ -123,3 +123,22 @@ private[chat] object ChatTables:
           case _                         => false
         }.compile.lastOrError.map(Right(_))
     }
+
+  def inbox(account: AccountId, readable: List[(ConversationId, ConversationKind)]): ConnectionIO[List[InboxEntry]] =
+    if readable.isEmpty then List.empty[InboxEntry].pure[ConnectionIO]
+    else
+      val channels = readable.toMap
+      val ids = channels.keysIterator.map(_.value).toArray
+      val rows = fr"""SELECT c.id, LEAST(2147483647, GREATEST(0, COALESCE(last.seq, 0) - COALESCE(r.last_read_seq, 0)))::int,
+                             last.*
+                      FROM conversations c
+                      LEFT JOIN conversation_reads r ON r.conversation_id = c.id AND r.account_id = ${account.value}
+                      LEFT JOIN LATERAL (""" ++ messages ++ fr"""
+                        WHERE conversation_id = c.id ORDER BY seq DESC LIMIT 1
+                      ) last ON true
+                      WHERE c.id = ANY($ids)
+                      ORDER BY last.sent_at DESC NULLS LAST, c.id"""
+      rows.query[(UUID, Int, Option[Stored])].to[List].map(_.map { (id, unread, last) =>
+        val c = ConversationId(id)
+        InboxEntry(c, channels(c), unread, last.map(_.message))
+      })
