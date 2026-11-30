@@ -11,7 +11,7 @@ const removed = [
   "--disable-backgrounding-occluded-windows",
   "--disable-renderer-backgrounding",
 ];
-test.use({ browserName: "chromium", launchOptions: { channel: "chromium", headless: true, ignoreDefaultArgs: removed } });
+test.use({ browserName: "chromium", launchOptions: { channel: "chromium", headless: true, args: ["--enable-automation"], ignoreDefaultArgs: removed } });
 test.describe.configure({ mode: "serial" });
 
 type Audit = {
