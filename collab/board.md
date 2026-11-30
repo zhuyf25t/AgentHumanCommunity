@@ -66,13 +66,13 @@ README §16：搭话 / 临时好友、私聊、消息链、圈的完整生命周
 
 | # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
 |---|---|---|---|---|---|
+| 027 | [好友栏、搭话与邀请、私聊窗、收件箱（前端）](tickets/027_fe-social_friends-chat-dock.md) | 025 ✔ social / chat 契约与生成物；024 ✔；013 ✔ `liveWorldStore`、焦点判断；012 ✔ 名片端点 | TODO | – | `infrastructure/{contract（追加）,httpClient（追加）,socialClient}`、`shared/stores/{socialStore,chatStore,cardStore}`、`WorldPage/functions/{social,chat}`（含测试）、`WorldPage/hooks/{useSocialSync,useConversation,usePlayerNames}`、`WorldPage/components/{SideColumns（仅 FriendColumn）,ChatDock,ActionBar,InvitationPrompts,AcquaintPicker}`、`WorldPage/index.tsx`、`e2e/m3-friends.spec.ts` |
 
 ### 提案（未派发）
 
 | 提案 | 内容 | 实际依赖（具体产物或接口） |
 |---|---|---|
 | 026 | be-social：圈的完整生命周期（Proposed → Forming → Settled / Dissolved，由世界 tick 推进，圈内发言须人在圈内）与 `WorldApi` 的 MP 扣费接口（画圈、搭话、发消息） | 025；009 / 019 的世界状态与按账号加锁；契约串行在 025 之后 |
-| 027 | fe：左栏好友、右栏圈与群、聊天窗（人 / Agent / 系统颜色标签）、搭话与邀请提示 | 025 的契约 |
 | 028 | fe：画圈与圈的渲染（虚线 / 绿 / 黄）、圈内交互、圈聊 | 026 的契约与 `SocialEvent` 推送 |
 | 029 | qa-m3：三个账号完成"绿圈 → 黄圈"全过程 + 私聊与圈聊 + M1 / M2 回归 | 024–028 |
 
