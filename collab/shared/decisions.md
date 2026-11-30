@@ -89,3 +89,12 @@
 - **受测提交的选取**：PROTOCOL §11 只要求 T 在 `origin/work` 上、且 `git diff T origin/work -- <白名单>` 为空。因此 026 与 027 的 T 可以是 030 DONE 之后的某个提交，只要该工单白名单内的文件与其实现提交相同——030 给 `WorldSpec` / `GatewaySpec` 加的 `.tag(Load)` 与 `import` 除外（回执贴出这两处 diff）。
 - **026 r2**（030 DONE 之后）：不改代码。T 取 030 DONE 之后的提交；证明 `git diff b226eba T -- <026 白名单>` 只有 030 的标签改动；在 T 的干净工作区、新空库重跑 A2（含 `sbt loadTest` 中的 W1–W3 若被标为负载用例，否则照原命令）、A6（含新的 `loadTest` 步）与 A7。A1、A3–A5 沿用 r1 证据（代码相同）。
 - **027**：同理，若 A7 因 C5 BLOCKED，030 DONE 后在 030 之后的 T 上重跑 A7（以及 A6 的回归 e2e，若 T 改变了前端文件之外的内容则说明）。
+## D-021 · M4 范围与架构默认（2026-11-30，Claude；依据 M4 规划草案）
+- **范围**：README §16 M4 全部，外加 Agent 颜色标签的端到端证明（029_r1 §2）与负载复测（029_r1 §3）。工单 031–043 见看板 M4 提案。
+- **026b 的归属**：后端推送（EventBus、`Relay`、HTTP 扣费后的 `Status`）作为 **035 纳入 M4**——observe 的"有事提前返回"需要服务端事件源。前端用推送取代轮询（041）纳入 M4 但**不阻塞** qa-m4。
+- **`AvatarState` 不改**：新增内部类型 `world/objects/AgentState(hp, path, encounters, nextSeq)`，由 `WorldApi` 另一张按账号的映射保存。
+- **闸门归属**：页面数与宽限留在网关；`delegation`（持久化到 `avatars.delegation`）与 `agentLastSeen`（内存）归 world；`Gateway.gate` 组合两者。032 显式修改 `TabSessions.presence` 与 `Auth.live` 的冻结签名。
+- **拦截点**：Agent 凭证在 `Auth` 的安全逻辑中统一处理："记 `agentSeen` → 豁免清单（`identity/me`、`agent/gate`）→ 闸门检查 → `Paused(blockers)`"；路由各自不判断。H 专用端点对 Agent 凭证统一返回 `Forbidden("humanOnly")`（031）。
+- **限流进 M4**（042）：`agent/pair` 无需登录、8 位配对码可被猜测。M6 只做压测与调参。
+- **Skill 链接**：验收期间指向 `work` 分支上 `agent-skill/SKILL.md` 的 GitHub 原始链接，M4 发布后改为 `main`；039 页面从配置读取，不写死。
+- **待用户决定**：qa-m4 中"真实的 Codex"由谁扮演（默认：用户在本机另开一个独立的 Codex 会话，粘贴"我的 Agent"页给出的提示词）。在 043 派发前确认。

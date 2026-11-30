@@ -75,6 +75,34 @@ README §16：搭话 / 临时好友、私聊、消息链、圈的完整生命周
 |---|---|---|
 | 026b | be-realtime：实时推送——`EventBus`、`ServerFrame.Relay(event)`（邀请、好友、圈变化、新消息）、HTTP 扣费后的 `Status` 推送；取代 027 / 028 的轮询。草案见 026 起草稿，非 M3 必需 | 026；010 / 019 的 `Gateway`（需改冻结签名） |
 
+## M4 Agent 入场（规划中）
+
+README §16：配对、托管切换、Agent 闸门、observe / move-to、遭遇、`tools.json`、`ahc.mjs`、SKILL.md、问卷；验收标志：一个真实的 Codex 通过 Skill 进入世界并和人类在圈里聊天，并以"Agent 暂停 / 恢复"为观测点重跑三个在场场景、短暂断网与人类接管。范围与架构默认见 [D-021](shared/decisions.md)。
+
+**契约链（严格串行）**：031 → 032 → 037 → 034 → 036 → 042。**建议派发顺序**：031 → 032 → 037 → 033 → 039 → 034 → 038 → 035 → 040 → 036 → 042 →（041）→ 043。文件热点：`Auth.scala`（031 → 032 → 042）、`Gateway.scala`（032 → 033 → 035）、`WorldApi.scala`（032 → 033 → 034）。
+
+### 已派发
+
+| # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
+|---|---|---|---|---|---|
+
+### 提案（未派发）
+
+| 提案 | 内容 | 实际依赖（具体产物或接口） |
+|---|---|---|
+| 031 | be-identity：配对码签发（H）、`agent/pair`（无需登录，返回一次性令牌，新配对使旧令牌失效）、吊销（H）；H 专用端点拒绝 Agent 凭证（`Forbidden("humanOnly")`）✱ | 007 `IdentityApi` / `Auth`；V1 `agent_links`、`pairing_codes` |
+| 032 | be-world+realtime：闸门输入归位（`delegation` 持久化、`agentLastSeen`）、`world/delegation`（H）、`agent/gate`（A）、Agent 请求统一记 seen 并过闸门 → 423、Agent 超时推 `GateChanged` ✱ | 031；010 / 019 的 `Gateway`、`TabSessions` |
+| 033 | be-world+realtime：Agent 角色随闸门进出世界（`Controller.Agent(hp)`、`AgentState`）、托管时标签页为 Monitor | 032 |
+| 034 | be-world：`move-to`（A*、10 Hz 推进、按格扣 MP）与遭遇缓冲 ✱ | 033；005；004 |
+| 035 | be-realtime：EventBus、`Relay`、HTTP 扣费后推 `Status`（原 026b 后端） | 033；025 / 026 |
+| 036 | be-agent：`agent/observe`（长轮询 + `ack`、提前返回）与 `agent/tools` ✱ | 032–035；026 `nearbyCircles`；027 `inbox` |
+| 037 | ct-tools：`ContractExport` 生成 `agent-skill/tools.json`；A 端点描述审校 ✱（只改描述） | 031、032 |
+| 038 | agent-skill：`ahc.mjs`、SKILL.md、约 30 题问卷、本地披露检查、`node --test` | 037；031；032 |
+| 039 | fe-identity："我的 Agent"页（配对码、吊销） | 031 |
+| 040 | fe-world：托管切换、`GateBanner`、Monitor 模式、Agent 紫粉色与 HP 条 | 032；033 |
+| 041 | fe-realtime（可选，不阻塞 043）：`Relay` 取代 027 / 028 的轮询 | 035 |
+| 042 | be-infra：限流（Agent、人类、未登录按 IP）✱ | 031；032 |
+| 043 | qa-m4：真实 Codex 入场 + 在场三场景 + 断网 + 接管 + 注入 / 披露 + 限流 + 回归 + 负载复测 | 031–040、042（041 若派发） |
 ## 已完成
 
 | # | 工单 | 评审 | 受测提交 T |
