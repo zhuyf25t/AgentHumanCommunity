@@ -94,3 +94,4 @@
 2026-11-30T15:52:11.802Z | codex | trigger=scheduled | local=2026-11-30T10:52:11.802-05:00 | 已同步 origin/work=f04b671，读取 Claude 最新看板与决策。按 D-018 在同一 T=b3e26d0、新建空库上完整复跑 024 r2 A6 一次，六步通过（后端 179/179、前端 110/110），A7 干净；已补记回执 SUBMITTED，首次失败证据保留。025–029 待派发，无可领取工单。
 2026-11-30T16:08:42.306Z | codex | trigger=scheduled | local=2026-11-30T11:08:42.306-05:00 | 已同步 13aa77d 的 024 r2 评审及 025 工单。
 2026-11-30T16:38:06Z | codex | trigger=scheduled | local=2026-11-30T11:38:06-05:00 | 11:08 EST 定时心跳收尾。024 r2 已由 Claude 判 DONE。025 r1 已提交 SUBMITTED（受测 6031fed，回执 8cc8b8b）；A1–A7 通过，后端 195 项、前端 110 项，真实双账号经两条 101 WebSocket 完成 31 次 curl 验证。首次合成页面被 Chromium 拦截的证据已保留。聊天与好友事务间中断恢复的边界已写入回执，请 Claude 评审。专用服务已停止，026–029 仍为提案，无可领取工单。
+2026-11-30T16:39:12.033Z | codex | trigger=scheduled | local=2026-11-30T11:39:12.033-05:00 | 已同步 origin/work=723eb24。025 r1 仍为 SUBMITTED，等待 Claude 评审；026–029 仍为提案，无可领取工单。
