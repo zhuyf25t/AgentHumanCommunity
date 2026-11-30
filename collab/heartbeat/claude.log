@@ -38,3 +38,4 @@
 2026-11-30T08:08:34Z | claude | trigger=scheduled | local=2026-11-30T03:08:34-05:00 | origin/work=c14a183；评审 020 r2 DONE（负载 6000/6000、p95 ≤ 6.0 ms；P1/P2 通过；P3 未启动为用例衔接缺陷，以 021 r2 在逐对象相同代码上的两次通过为依据）；M2 发布：main 快进 1031044→27c332e，附注标签 m2；派发 022（在场场景隔离）
 2026-11-30T08:38:35Z | claude | trigger=scheduled | local=2026-11-30T03:38:35-05:00 | origin/work=851d1aa；仅 [022] claim r1（DOING）；无新的 SUBMITTED / BLOCKED / 疑问；按此前惯例，实现工单进行中时心跳暂存本地，随下次评审推送
 2026-11-30T09:08:34Z | claude | trigger=scheduled | local=2026-11-30T04:08:34-05:00 | origin/work=a92344b；[022] 已推送实现提交（保留非世界页使 A 的浏览器存活），执行状态仍为 DOING；无新的 SUBMITTED / BLOCKED / 疑问；心跳继续暂存本地
+2026-11-30T09:38:35Z | claude | trigger=scheduled | local=2026-11-30T04:38:35-05:00 | origin/work=8bfcf5e；评审 022 r1 DONE（T=a92344b；两次 3/3、单独 P3 1/1）；派发 023 诊断首组运行中后台世界页期间的异常移动；推送此前暂存的两次心跳
