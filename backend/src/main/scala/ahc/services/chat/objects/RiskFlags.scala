@@ -19,11 +19,12 @@ object RiskFlags: // [FROZEN]
   def detect(body: MessageBody): List[RiskFlag] =
     val text = body.value
     val compact = whitespace.replaceAllIn(text, "").toLowerCase(Locale.ROOT)
-    // 先去除空白；原文另保留域名词边界和命令正则显式要求的空白分隔符。
+    // 凭证片段保留词界，避免把整句普通文本拼成一个长串。
     List(
       InstructionLike -> instructions.exists(compact.contains),
-      ContainsUrl -> (url.findFirstIn(text).isDefined || url.findFirstIn(compact).isDefined),
-      CredentialLike -> (credentialWords.exists(compact.contains) || credential.findFirstIn(compact).isDefined),
+      ContainsUrl -> url.findFirstIn(text).isDefined,
+      CredentialLike -> (credentialWords.exists(compact.contains) ||
+        whitespace.split(text).exists(part => credential.findFirstIn(part).isDefined)),
       CodeLike -> (compact.contains("```") || compact.contains("<script") ||
-        command.findFirstIn(text).isDefined || command.findFirstIn(compact).isDefined)
+        command.findFirstIn(text).isDefined)
     ).collect { case (flag, true) => flag }
