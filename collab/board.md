@@ -48,11 +48,12 @@ M1 的全部提案都已派发。
 
 ## M2 多人同屏（重新界定，见决策 D-015）
 
-**里程碑闸门**：019 DONE 后领取 020；**M2 候选提交 M = 020 r2 的受测提交 T**（领取时的 `origin/work`，须包含 021 与 `b175b5c`）。020 通过并经 Claude 验收后：`main` 快进到 M，打标签 `m2`。
+**M2 已发布**（2026-11-30T08:17Z）：`main` = `27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c`，附注标签 `m2`（对象 `f78696b`）。验收见 [020_r2](reviews/020_r2.md)。
+
 
 | # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
 |---|---|---|---|---|---|
-| 020 | [M2 验收：10 名玩家负载 + M1 回归](tickets/020_qa-m2_multiplayer-load-acceptance.md) | 021 ✔ | REWORK → **r2 可领取**（[r1](reviews/020_r1.md)：负载 L1–L6 全部通过） | r1 BLOCKED（T = `b175b5c`） | r2 不新增文件；在领取时 `origin/work` 的独立工作区与空库上重跑 A1–A8 |
+| 022 | [在场用例的场景隔离](tickets/022_qa-e2e_presence-scenario-isolation.md) | 021 ✔；020 r2 的失败证据 | TODO（可领取） | — | `e2e/m1-presence.spec.ts` |
 
 **M3 规划**在 019 进行期间开始（搭话 / 临时好友、私聊、消息链、圈的完整生命周期、圈聊、左右栏）。
 
@@ -80,4 +81,5 @@ M1 的全部提案都已派发。
 | 018 | [行走速度与帧率无关](tickets/018_fe-world_frame-rate-independent-walk.md) | [r1 DONE](reviews/018_r1.md) | `3e511fde33257b0f6ecd54c05b8ebe3ba2101024` |
 | 019 | [并发加固：按账号加锁](tickets/019_be-concurrency_per-account-locking.md) | [r1 DONE](reviews/019_r1.md) | `895ca04a321a3c6d7c8fdf28bfe964a1efcdbdee` |
 | 021 | [稳定行走与在场回归用例](tickets/021_qa-e2e_stabilize-walk-and-presence.md) | [r1 REWORK](reviews/021_r1.md) → [r2 DONE](reviews/021_r2.md) | `93ebb00a4124bffd502876c7c7b786eda33c5857` |
+| 020 | [M2 验收：10 名玩家负载 + M1 回归](tickets/020_qa-m2_multiplayer-load-acceptance.md) | [r1 REWORK](reviews/020_r1.md) → [r2 DONE](reviews/020_r2.md) | M = `27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c`（已发布为 `main` / `m2`） |
 | 014 | [M1 里程碑验收](tickets/014_qa-m1_milestone-acceptance.md) | [r1 REWORK](reviews/014_r1.md) → [r2 DONE](reviews/014_r2.md) | M = `1031044d1b8125a4b3835518b52a3025b5c4c88e`（已发布为 `main` / `m1`） |
