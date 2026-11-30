@@ -4,12 +4,14 @@ import ahc.services.identity.objects.Actor
 import ahc.services.identity.objects.IdentityTypes.AccountId
 import ahc.services.world.objects.*
 import ahc.services.world.tables.WorldTables
-import ahc.shared.CommandError
+import ahc.shared.{CommandError, KeyedLocks}
 import ahc.shared.SharedTypes.Timestamp
 import cats.effect.{IO, Ref}
-import cats.effect.std.Mutex
+import cats.effect.kernel.Unique
+import cats.syntax.all.*
 import doobie.Transactor
 import doobie.implicits.*
+import doobie.postgres.implicits.*
 
 trait WorldApi: // [FROZEN]
   def info: IO[WorldInfo] // [FROZEN]
@@ -22,6 +24,12 @@ trait WorldApi: // [FROZEN]
   def avatars: IO[List[AvatarView]] // [FROZEN]
 
 object WorldApi:
+  private final case class OnlineAvatar(
+      state: AvatarState,
+      snapshot: Option[Unique.Token] = None,
+      leaving: Boolean = false
+  )
+
   private val rules = GameRules.default
   private val notInWorld = CommandError.Conflict("notInWorld")
 
@@ -41,13 +49,13 @@ object WorldApi:
 
   def live(map: LoadedMap, xa: Transactor[IO], clock: IO[Timestamp] = Timestamp.now): IO[WorldApi] = // [FROZEN]
     for
-      online <- Ref.of[IO, Map[AccountId, AvatarState]](Map.empty)
-      lock <- Mutex[IO]
+      online <- Ref.of[IO, Map[AccountId, OnlineAvatar]](Map.empty)
+      locks <- KeyedLocks.create[AccountId]
     yield new WorldApi:
       val info: IO[WorldInfo] = IO.pure(WorldInfo(map.meta, rules))
 
       def avatars: IO[List[AvatarView]] = online.get.map { current =>
-        current.iterator.map { (account, state) => AvatarView(account, state.pos, Controller.Human) }.toList
+        current.iterator.map { (account, avatar) => AvatarView(account, avatar.state.pos, Controller.Human) }.toList
       }
 
       private def status(id: AccountId, state: AvatarState): SelfStatus =
@@ -63,11 +71,11 @@ object WorldApi:
           current.get(id) match
             case None => (current, None)
             case Some(previous) =>
-              val (next, result) = f(settled(previous, now))
-              (current.updated(id, next), Some(result))
+              val (next, result) = f(settled(previous.state, now))
+              (current.updated(id, previous.copy(state = next)), Some(result))
         }
 
-      def enter(account: AccountId): IO[SelfStatus] = lock.lock.surround {
+      def enter(account: AccountId): IO[SelfStatus] = locks.withKey(account) {
         clock.flatMap { now =>
           modifyOnline(account, now)(s => (s, status(account, s))).flatMap {
             case Some(existing) => IO.pure(existing)
@@ -75,17 +83,17 @@ object WorldApi:
               WorldTables.loadOrCreate(account, map.meta.spawn, now, rules).transact(xa).flatMap { (tile, mp, since) =>
                 val pos = (if map.grid.isWalkable(tile) then tile else map.meta.spawn).center
                 val state = settled(AvatarState(pos, mp, since, Movement.fresh(now, rules)), now)
-                online.modify(current => (current.updated(account, state), status(account, state)))
+                online.modify(current => (current.updated(account, OnlineAvatar(state)), status(account, state)))
               }
           }
         }
       }
 
-      def selfStatus(account: AccountId): IO[Option[SelfStatus]] = lock.lock.surround {
+      def selfStatus(account: AccountId): IO[Option[SelfStatus]] = locks.withKey(account) {
         clock.flatMap(now => modifyOnline(account, now)(s => (s, status(account, s))))
       }
 
-      def step(account: AccountId, to: Pos): IO[Either[CommandError, StepResult]] = lock.lock.surround {
+      def step(account: AccountId, to: Pos): IO[Either[CommandError, StepResult]] = locks.withKey(account) {
         clock.flatMap { now =>
           modifyOnline[StepResult](account, now) { state =>
             val (verdict, allowance) = Movement.checkStep(state.pos, to, state.allowance, state.vitalsAt, rules, map.grid.isWalkable)
@@ -98,7 +106,7 @@ object WorldApi:
         }
       }
 
-      def teleport(actor: Actor, target: Tile): IO[Either[CommandError, SelfStatus]] = lock.lock.surround {
+      def teleport(actor: Actor, target: Tile): IO[Either[CommandError, SelfStatus]] = locks.withKey(actor.account.id) {
         val id = actor.account.id
         clock.flatMap { now =>
           modifyOnline[Either[CommandError, SelfStatus]](id, now) { state =>
@@ -113,24 +121,43 @@ object WorldApi:
         }
       }
 
-      def leave(account: AccountId): IO[Unit] = lock.lock.surround {
-        clock.flatMap(now => modifyOnline(account, now)(s => (s, s))).flatMap {
-          case None => IO.unit
-          case Some(state) =>
-            IO.uncancelable { _ =>
-              WorldTables.save(List(account -> state)).transact(xa) *>
-                online.modify(current => (current - account, ()))
-            }
+      def leave(account: AccountId): IO[Unit] = locks.withKey(account) {
+        clock.flatMap { now =>
+          IO.uncancelable { _ =>
+            online.modify { current =>
+              current.get(account) match
+                case None => (current, None)
+                case Some(avatar) =>
+                  val state = settled(avatar.state, now)
+                  (current.updated(account, OnlineAvatar(state, leaving = true)), Some(state))
+            }.flatMap(_.traverse_ { state =>
+              WorldTables.save(List(account -> state)).transact(xa)
+                .onError { case _ =>
+                  online.update(_.updated(account, OnlineAvatar(state)))
+                } *> online.update(_ - account)
+            })
+          }
         }
       }
 
-      def snapshotAll: IO[Unit] = lock.lock.surround {
-        clock.flatMap { now =>
-          online.modify { current =>
-            val next = current.map { (id, state) => id -> settled(state, now) }
-            (next, next.toList)
+      def snapshotAll: IO[Unit] =
+        for
+          now <- clock
+          batch <- IO.unique
+          rows <- online.modify { current =>
+            val next = current.map { (id, avatar) =>
+              id -> (if avatar.leaving then avatar else OnlineAvatar(settled(avatar.state, now), Some(batch)))
+            }
+            (next, next.iterator.collect { case (id, a) if !a.leaving => id -> a.state }.toList)
           }
-        }.flatMap { rows =>
-          if rows.isEmpty then IO.unit else WorldTables.save(rows).transact(xa)
-        }
-      }
+          _ <- rows.traverse_ { (id, state) =>
+            // Recheck the captured batch after PostgreSQL grants this row lock. A newer
+            // snapshot or leave supersedes it even with identical game-clock timestamps.
+            xa.liftF { lift =>
+              sql"SELECT 1 FROM avatars WHERE account_id = ${id.value} FOR UPDATE".query[Int].unique *>
+                lift(online.get).flatMap { current =>
+                  WorldTables.save(List(id -> state)).whenA(current.get(id).exists(_.snapshot.contains(batch)))
+                }
+            }
+          }
+        yield ()

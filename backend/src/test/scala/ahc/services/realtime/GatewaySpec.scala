@@ -8,7 +8,7 @@ import ahc.services.world.api.WorldApi
 import ahc.services.world.objects.*
 import ahc.shared.CommandError
 import ahc.shared.SharedTypes.Timestamp
-import cats.effect.{IO, Ref, Resource}
+import cats.effect.{Deferred, IO, Ref, Resource}
 import cats.effect.std.Queue
 import cats.syntax.all.*
 import fs2.Stream
@@ -302,4 +302,143 @@ class GatewaySpec extends CatsEffectSuite:
         yield assertEquals(code, 1003)
       }
     }
+  }
+
+  test("C3 a blocked enter lets another pilot connect, acknowledge ten steps and receive periodic rosters") {
+    for
+      waiting <- Deferred[IO, Unit]
+      release <- Deferred[IO, Unit]
+      state <- Ref.of[IO, WorldState](WorldState())
+      world = new TestWorld(state):
+        override def enter(id: AccountId): IO[SelfStatus] =
+          (waiting.complete(()).void *> release.get).whenA(id == alice) *> super.enter(id)
+      _ <- Gateway.live(world, timing, IO.pure(Timestamp.fromInstant(Instant.EPOCH))).use { gw =>
+        val slow = gw.session(alice).use(_ => IO.unit)
+        val independent = waiting.get *> socket(gw, bob).use { b =>
+          for
+            welcome <- b.welcome
+            initial <- b.status
+            _ <- (1 to 10).toList.traverse_ { n =>
+              val to = Pos(spawn.x + n / 32.0, spawn.y)
+              b.send(ClientFrame.Step(to)) *> b.status.map(s => assertEquals(s.avatar.pos, to))
+            }
+            rosters <- b.until { case ServerFrame.Roster(nearby) => nearby }.replicateA(2)
+            beforeRelease <- state.get
+          yield
+            assertEquals(welcome.role, TabRole.Pilot)
+            assertEquals(initial.avatar.accountId, bob)
+            assert(rosters.forall(_.isEmpty))
+            assertEquals(beforeRelease.online.keySet, Set(bob))
+            assertEquals(beforeRelease.steps, List.fill(10)(bob))
+        }
+        val check = (slow, independent.guarantee(release.complete(()).void)).parTupled.void
+        // Unblock the slow acquire even if a regression makes Bob wait inside an uncancelable acquire.
+        val deadline = IO.sleep(4.seconds) *> release.complete(()) *>
+          IO.raiseError[Unit](new AssertionError("Bob made no progress while Alice was entering"))
+        IO.race(check, deadline).void
+      }
+    yield ()
+  }
+
+  test("C4 at the exact grace deadline a reconnect waits for the in-flight leave, 50 times") {
+    val epoch = Timestamp.fromInstant(Instant.EPOCH)
+    val testTiming = timing.copy(sweep = 5.millis)
+    (1 to 50).toList.traverse_ { trial =>
+      for
+        clock <- Ref.of[IO, Timestamp](epoch)
+        state <- Ref.of[IO, WorldState](WorldState())
+        events <- Ref.of[IO, Vector[String]](Vector.empty)
+        leaving <- Deferred[IO, Unit]
+        finishLeave <- Deferred[IO, Unit]
+        left <- Deferred[IO, Unit]
+        reconnecting <- Deferred[IO, Unit]
+        world = new TestWorld(state):
+          override def enter(id: AccountId): IO[SelfStatus] =
+            super.enter(id) <* events.update(_ :+ "enter")
+          override def leave(id: AccountId): IO[Unit] =
+            leaving.complete(()) *> finishLeave.get *> super.leave(id) *>
+              events.update(_ :+ "leave") *> left.complete(()).void
+        _ <- Gateway.live(world, testTiming, clock.get).use { gw =>
+          for
+            _ <- gw.session(alice).use(_ => IO.unit)
+            offline <- gw.gate(alice)
+            until = offline.presence.browserGraceUntil.getOrElse(fail("missing grace deadline"))
+            _ <- clock.set(until)
+            _ <- leaving.get.timeout(3.seconds)
+            reconnect = reconnecting.complete(()) *> socket(gw, alice).use { a =>
+              for
+                w <- a.welcome
+                status <- a.status
+                _ <- left.get
+                trace <- events.get
+                online <- world.selfStatus(alice)
+                gate <- gw.gate(alice)
+              yield
+                assertEquals(trace, Vector("enter", "leave", "enter"), s"completion order in trial $trial")
+                assertEquals(w.role, TabRole.Pilot)
+                assertEquals(online, Some(status))
+                assertEquals(gate.presence.worldPages, 1)
+                assertEquals(gate.presence.browserGraceUntil, None)
+            }
+            // Keep the clock exactly on the deadline for both operations.
+            _ <- (reconnect, reconnecting.get *> IO.cede *> finishLeave.complete(())).parTupled
+          yield ()
+        }.guarantee(finishLeave.complete(()).void)
+      yield ()
+    }
+  }
+
+  test("C5/C6 fifty concurrent pilots complete twenty steps each in five seconds with snapshots, then leave") {
+    val accounts = (1 to 50).toList.map(n => AccountId(new UUID(0L, n.toLong)))
+    val quiet = timing.copy(ping = 30.seconds, timeout = 1.minute, roster = 5.seconds)
+    def target(index: Int, step: Int): Pos = Pos(spawn.x + step / 32.0, spawn.y + index / 128.0)
+    for
+      clock <- Ref.of[IO, Timestamp](Timestamp.fromInstant(Instant.EPOCH))
+      state <- Ref.of[IO, WorldState](WorldState())
+      snapshot <- Deferred[IO, Map[AccountId, Pos]]
+      world = new TestWorld(state):
+        override def snapshotAll: IO[Unit] = this.state.get.flatMap { current =>
+          val positions = current.online.view.mapValues(_.avatar.pos).toMap
+          snapshot.complete(positions).void.whenA(current.steps.nonEmpty && positions.size == accounts.size)
+        }
+      _ <- Gateway.live(world, quiet, clock.get).use { gw =>
+        val load = accounts.parTraverse(id => socket(gw, id)).use { sockets =>
+          def move(steps: Range.Inclusive): IO[Unit] = sockets.zipWithIndex.parTraverse_ { (s, index) =>
+            steps.toList.traverse_ { n =>
+              val pos = target(index, n)
+              s.send(ClientFrame.Step(pos)) *> s.status.map { self =>
+                assertEquals(self.avatar.accountId, accounts(index))
+                assertEquals(self.avatar.pos, pos)
+              }
+            }
+          }
+          for
+            _ <- sockets.parTraverse_(s => s.welcome *> s.status)
+            _ <- move(1 to 10)
+            midway <- snapshot.get
+            // Split the twenty frames across two protocol rate-limit windows.
+            _ <- clock.update(_.plusSeconds(1))
+            _ <- move(11 to 20)
+            finalState <- state.get
+          yield
+            assertEquals(midway.keySet, accounts.toSet)
+            assert(midway.values.exists(_ != spawn))
+            assertEquals(finalState.steps.groupMapReduce(identity)(_ => 1)(_ + _), accounts.map(_ -> 20).toMap)
+            accounts.zipWithIndex.foreach { (id, index) =>
+              assertEquals(finalState.online(id).avatar.pos, target(index, 20))
+            }
+        }
+        val snapshots = Stream.awakeEvery[IO](10.millis).evalMap(_ => world.snapshotAll).compile.drain
+        for
+          _ <- Resource.make(snapshots.start)(_.cancel).use(_ => load.timeout(5.seconds))
+          _ <- clock.update(t => Timestamp.fromInstant(t.instant.plusMillis(quiet.grace.toMillis)))
+          departed <- Stream.repeatEval(state.get).metered(5.millis).filter(_.online.isEmpty)
+            .take(1).compile.lastOrError.timeout(5.seconds)
+          // World.leave completes just before the gateway removes its grace deadline.
+          _ <- Stream.repeatEval(accounts.parTraverse(gw.gate)).metered(5.millis)
+            .filter(_.forall(g => g.presence.worldPages == 0 && g.presence.browserGraceUntil.isEmpty))
+            .take(1).compile.lastOrError.timeout(5.seconds)
+        yield assertEquals(departed.leaves.groupMapReduce(identity)(_ => 1)(_ + _), accounts.map(_ -> 1).toMap)
+      }
+    yield ()
   }

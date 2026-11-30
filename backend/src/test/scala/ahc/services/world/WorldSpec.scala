@@ -26,6 +26,7 @@ import java.nio.file.Path
 import java.sql.{DriverManager, Statement}
 import java.time.{Instant, OffsetDateTime}
 import java.util.UUID
+import scala.concurrent.duration.*
 import scala.util.Using
 
 class WorldSpec extends CatsEffectSuite:
@@ -340,4 +341,168 @@ class WorldSpec extends CatsEffectSuite:
       assertEquals(both.toSet, Set(moved(result).avatar, second.avatar))
       assertEquals(remaining, List(second.avatar))
       assertEquals(placeholder, List.empty[AvatarView])
+  }
+
+  /** Keep a real database row locked while observing a writer from a different connection. */
+  private def holdAvatarRow(id: AccountId): Resource[IO, Int] =
+    val xa = database()
+    xa.connect(xa.kernel).flatMap { conn =>
+      Resource.make(IO.blocking {
+        conn.setAutoCommit(false)
+        Using.resource(conn.prepareStatement("SELECT pg_backend_pid() FROM avatars WHERE account_id = ? FOR UPDATE")) { st =>
+          st.setObject(1, id.value)
+          Using.resource(st.executeQuery()) { rows =>
+            require(rows.next(), "missing avatar to lock")
+            rows.getInt(1)
+          }
+        }
+      })(_ => IO.blocking(conn.rollback()))
+    }
+
+  private def whileWriteBlocked[A](id: AccountId, write: IO[Unit])(check: IO[A]): IO[A] =
+    def waitForUpdate(holder: Int): IO[Unit] =
+      sql"""SELECT EXISTS (
+              SELECT 1 FROM pg_stat_activity
+              WHERE wait_event_type = 'Lock' AND state = 'active'
+                AND query ILIKE '%avatars%' AND query ILIKE '%UPDATE%' AND $holder = ANY(pg_blocking_pids(pid))
+            )""".query[Boolean].unique.transact(database()).flatMap {
+        case true => IO.unit
+        case false => IO.sleep(10.millis) *> waitForUpdate(holder)
+      }
+    Deferred[IO, Unit].flatMap { begin =>
+      // The row-lock resource releases before we join/cancel the writer, even if a check fails.
+      Resource.make((begin.get *> write).start)(_.cancel).use { writer =>
+        holdAvatarRow(id).use { holder =>
+          begin.complete(()) *> waitForUpdate(holder).timeout(4.seconds) *> check
+        }.flatTap(_ => writer.joinWithNever.timeout(4.seconds))
+      }
+    }
+
+  private val recordC1Updates: Resource[IO, Unit] =
+    val install =
+      sql"CREATE TABLE c1_avatar_updates (account_id uuid NOT NULL)".update.run *>
+        sql"""CREATE FUNCTION c1_record_update() RETURNS trigger LANGUAGE plpgsql AS
+              'BEGIN INSERT INTO c1_avatar_updates VALUES (NEW.account_id); RETURN NULL; END;'""".update.run *>
+        sql"""CREATE TRIGGER c1_after_update AFTER UPDATE ON avatars
+              FOR EACH ROW EXECUTE FUNCTION c1_record_update()""".update.run
+    val uninstall =
+      sql"DROP TRIGGER c1_after_update ON avatars".update.run *>
+        sql"DROP FUNCTION c1_record_update()".update.run *>
+        sql"DROP TABLE c1_avatar_updates".update.run
+    Resource.make(IO.defer(install.transact(database()).void))(_ => uninstall.transact(database()).void)
+
+  test("C1 a blocked leave writes once; B takes ten steps in 500ms during both leave and snapshot writes") {
+    recordC1Updates.use { _ =>
+      for
+        a <- scenario("c1_blocked")
+        b <- actor("c1_walker").map(_.account.id)
+        _ <- a.world.enter(a.id) *> a.world.enter(b)
+        mark <- a.world.step(a.id, Tile(62, 35).center).map(moved)
+        walk = (first: Int) => (first until first + 10).toList.traverse_ { i =>
+          val target = Pos(spawn.center.x + i / 10.0, spawn.center.y)
+          a.world.step(b, target).map(result => assertEquals(moved(result).avatar.pos, target))
+        }.timeout(500.millis)
+        _ <- whileWriteBlocked(a.id, a.world.leave(a.id))(walk(1))
+        offline <- a.world.selfStatus(a.id)
+        _ <- a.world.leave(a.id)
+        updates <- sql"SELECT count(*) FROM c1_avatar_updates WHERE account_id = ${a.id.value}".query[Long].unique.transact(database())
+        row <- saved(a.id)
+        restored <- a.world.enter(a.id)
+        _ <- a.world.step(a.id, Tile(63, 35).center).map(moved)
+        _ <- whileWriteBlocked(a.id, a.world.snapshotAll)(walk(11))
+        lastB <- a.world.selfStatus(b)
+      yield
+        assertEquals(offline, None)
+        assertEquals(updates, 1L)
+        assertEquals(Tile(row.x, row.y), mark.avatar.pos.tile)
+        assertEqualsDouble(row.mp, mark.mp.value, 1e-9)
+        assertEquals(restored, mark)
+        assertEquals(lastB.map(_.avatar.pos), Some(Tile(63, 35).center))
+    }
+  }
+
+  test("C2 one account's concurrent enter, twenty steps, teleport and leave have a legal serial result") {
+    val target = Tile(62, 35)
+    val east = target.center
+    val absent = CommandError.Conflict("notInWorld")
+    for
+      a <- scenario("c2_serial")
+      initial <- a.world.enter(a.id)
+      go <- Deferred[IO, Unit]
+      entering = go.get *> a.world.enter(a.id)
+      walking = (1 to 20).toList.parTraverse(_ => go.get *> a.world.step(a.id, east))
+      jumping = go.get *> a.world.teleport(a.owner, target)
+      leaving = go.get *> a.world.leave(a.id)
+      raced <- (entering, walking, jumping, leaving, go.complete(())).parTupled.timeout(5.seconds)
+      (entered, steps, jump, _, _) = raced
+      online <- a.world.selfStatus(a.id)
+      persisted <- saved(a.id)
+    yield
+      val afterWalk = initial.copy(avatar = initial.avatar.copy(pos = east),
+        mp = Vitals.chargeWalk(initial.mp, initial.avatar.pos.distanceTo(east), rules))
+      def jumped(from: SelfStatus): SelfStatus =
+        from.copy(avatar = from.avatar.copy(pos = east), mp = from.mp - Vitals.teleportCost(from.avatar.pos, target, rules))
+      val walkResults = steps.flatMap {
+        case Left(error) => assertEquals(error, absent); Nil
+        case Right(StepResult.Moved(status)) => List(status)
+        case other => fail(s"unexpected one-tile step: $other")
+      }
+      val jumpResult = jump.fold(error => { assertEquals(error, absent); None }, Some(_))
+      // With fixed time, the first move costs 0.5 MP. All repeats at its destination cost zero.
+      // Teleport either takes the first move itself, or charges its base cost at the destination.
+      val walkedFirst = walkResults.contains(afterWalk)
+      jumpResult.foreach(status => assertEquals(status, jumped(if walkedFirst then afterWalk else initial)))
+      val last = jumpResult.getOrElse(if walkedFirst then afterWalk else initial)
+      val legal = Set(initial, last) ++ Option.when(walkedFirst)(afterWalk)
+      assert(walkResults.forall(s => legal.contains(s) && s.avatar.pos == east && s.mp.value >= 0))
+      assert(legal.contains(entered))
+      assert(persisted.mp >= 0 && last.mp.value >= 0)
+      // If still online, the racing enter reopened the row written by leave. Otherwise leave
+      // was last for this account and the stored row must already be the final status.
+      online.foreach(status => assertEquals(status, last))
+      val storedStatus = if online.isDefined then entered else last
+      assertEquals(Tile(persisted.x, persisted.y), storedStatus.avatar.pos.tile)
+      assertEqualsDouble(persisted.mp, storedStatus.mp.value, 1e-9)
+  }
+
+  test("C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds") {
+    val players = (1 to 50).toList.map(i => (UUID.randomUUID(), s"c5_player_$i", if i % 2 == 0 then 1 else -1))
+    def position(direction: Int, i: Int): Pos = Pos(spawn.center.x + direction * i / 10.0, spawn.center.y)
+    for
+      // Account provisioning is outside the five-second window; the real avatar enters are inside.
+      _ <- doobie.Update[(UUID, String, String)](
+        "INSERT INTO accounts(id,email,handle,password_hash,created_at) VALUES (?, ?, ?, 'unused', now())"
+      ).updateMany(players.map((id, name, _) => (id, s"$name@example.invalid", name))).transact(database())
+      world <- WorldApi.live(map(), database(), IO.pure(start))
+      walk = (steps: Range) => players.parTraverse { (id, _, direction) =>
+        steps.toList.traverse { i =>
+          val target = position(direction, i)
+          world.step(AccountId(id), target).map { result =>
+            val status = moved(result)
+            assertEquals(status.avatar.pos, target)
+            status
+          }
+        }.map(_.last)
+      }
+      workload = for
+        _ <- players.parTraverse_((id, _, _) => world.enter(AccountId(id)))
+        _ <- walk(1 to 10)
+        last <- whileWriteBlocked(AccountId(players.head._1), world.snapshotAll)(walk(11 to 20))
+      yield last
+      last <- workload.timeout(5.seconds)
+      views <- world.avatars
+      // Flush the last accepted positions for the independent persistence check after the workload.
+      _ <- world.snapshotAll
+      rows <- sql"SELECT account_id, tile_x, tile_y, mp FROM avatars"
+        .query[(UUID, Int, Int, Double)].to[List].transact(database())
+    yield
+      val stored = rows.map((id, x, y, mp) => id -> (Tile(x, y), mp)).toMap
+      assertEquals(views.toSet, last.map(_.avatar).toSet)
+      assertEquals(last.size, 50)
+      last.foreach { s =>
+        val (tile, mp) = stored(s.avatar.accountId.value)
+        assertEquals(tile, s.avatar.pos.tile)
+        assertEqualsDouble(mp, s.mp.value, 1e-9)
+        assertEqualsDouble(mp, 99.0, 1e-9)
+      }
   }

@@ -5,9 +5,10 @@ import ahc.services.realtime.objects.*
 import ahc.services.realtime.objects.RealtimeTypes.ConnectionId
 import ahc.services.world.api.WorldApi
 import ahc.services.world.objects.*
+import ahc.shared.KeyedLocks
 import ahc.shared.SharedTypes.Timestamp
 import cats.effect.{Deferred, IO, Ref, Resource}
-import cats.effect.std.{Mutex, Queue}
+import cats.effect.std.{Mutex, Queue, Supervisor}
 import cats.syntax.all.*
 import fs2.{Pipe, Stream}
 import io.circe.Printer
@@ -35,15 +36,20 @@ object Gateway:
   private def closeFrame(code: Int): WebSocketFrame.Close = WebSocketFrame.Close(code).fold(throw _, identity)
 
   // A close signal bypasses queued traffic. A stalled writer cannot block other players or grow memory indefinitely.
-  private case class Outbox(queue: Queue[IO, WebSocketFrame], closed: Deferred[IO, WebSocketFrame.Close]):
-    def offer(frame: WebSocketFrame): IO[Unit] =
+  private case class Outbox(queue: Queue[IO, WebSocketFrame], closed: Deferred[IO, WebSocketFrame.Close],
+                            writer: Mutex[IO]):
+    private def enqueue(frame: WebSocketFrame): IO[Unit] =
       queue.tryOffer(frame).flatMap(ok => if ok then IO.unit else closed.complete(closeFrame(1013)).void)
+    def offer(frame: WebSocketFrame): IO[Unit] = writer.lock.surround(enqueue(frame))
     def send(frame: ServerFrame): IO[Unit] = offer(WebSocketFrame.Text(printer.print(frame.asJson)))
+    // Publish related frames contiguously to this socket. The writer never waits on a reader or the database.
+    def sendBatch(frames: List[ServerFrame]): IO[Unit] =
+      writer.lock.surround(frames.traverse_(frame => enqueue(WebSocketFrame.Text(printer.print(frame.asJson)))))
     def stream: Stream[IO, WebSocketFrame] =
       Stream.fromQueueUnterminated(queue).interruptWhen(closed.get.as(Right(()))) ++ Stream.eval(closed.get)
 
   private case class Peer(account: AccountId, out: Outbox, lastSeen: Timestamp, texts: Vector[Timestamp],
-                          previous: Set[AccountId])
+                          previous: Ref[IO, Set[AccountId]])
   private case class State(accounts: Map[AccountId, AccountTabs], peers: Map[ConnectionId, Peer]):
     def tabs(account: AccountId): AccountTabs = accounts.getOrElse(account, AccountTabs.empty)
 
@@ -51,15 +57,14 @@ object Gateway:
     for
       info <- Resource.eval(world.info)
       state <- Resource.eval(Ref.of[IO, State](State(Map.empty, Map.empty)))
-      lock <- Resource.eval(Mutex[IO])
-      gateway = new Live(world, info, timing, clock, state, lock)
+      locks <- Resource.eval(KeyedLocks.create[AccountId])
+      gateway = new Live(world, info, timing, clock, state, locks)
       _ <- gateway.tasks
     yield gateway
 
-  // Hold the same lock when publishing role changes, authorizing a step, or applying a world enter/leave.
-  // In particular an expired leave must never finish after a reconnect has entered the same account.
+  // Gateway account lock -> world lock for the same account. No world operation calls back into the gateway.
   private class Live(world: WorldApi, info: WorldInfo, timing: GatewayTiming, clock: IO[Timestamp],
-                     state: Ref[IO, State], lock: Mutex[IO]) extends Gateway:
+                     state: Ref[IO, State], locks: KeyedLocks[AccountId]) extends Gateway:
     private val rules = info.rules
     private def deadline(at: Timestamp, after: FiniteDuration): Timestamp =
       Timestamp.fromInstant(at.instant.plusNanos(after.toNanos))
@@ -69,45 +74,57 @@ object Gateway:
       AgentGate(presence, Presence.blockers(presence, now, rules))
 
     def gate(account: AccountId): IO[AgentGate] =
-      lock.lock.surround((state.get, clock).mapN((s, now) => currentGate(s.tabs(account), now)))
+      locks.withKey(account)((state.get, clock).mapN((s, now) => currentGate(s.tabs(account), now)))
 
     private def roles(s: State, changes: List[(ConnectionId, TabRole)]): IO[Unit] =
       changes.traverse_((id, role) => s.peers.get(id).traverse_(_.out.send(ServerFrame.RoleChanged(role))))
 
-    private def notifyGate(s: State, account: AccountId, now: Timestamp): IO[Unit] =
+    private def notifyGate(s: State, account: AccountId, now: Timestamp,
+                           changes: List[(ConnectionId, TabRole)] = Nil): IO[Unit] =
       val tabs = s.tabs(account)
-      val frame = ServerFrame.GateChanged(currentGate(tabs, now))
-      tabs.tabs.traverse_(tab => s.peers(tab.id).out.send(frame))
+      val gate = ServerFrame.GateChanged(currentGate(tabs, now))
+      val roles = changes.toMap
+      tabs.tabs.traverse_ { tab =>
+        val out = s.peers(tab.id).out
+        roles.get(tab.id) match
+          case Some(role) => out.sendBatch(List(ServerFrame.RoleChanged(role), gate))
+          case None       => out.send(gate)
+      }
 
-    private def expire(account: AccountId): IO[Unit] =
-      world.leave(account) *> state.update(s => s.copy(accounts = s.accounts - account))
+    // All callers hold this account's lock and re-check the current deadline before leaving.
+    private def expireIfDue(account: AccountId, now: Timestamp): IO[Unit] =
+      state.get.flatMap { s =>
+        (world.leave(account) *> state.update(st => st.copy(accounts = st.accounts - account)))
+          .whenA(TabSessions.graceExpired(s.tabs(account), now))
+      }
 
-    private def connect(id: ConnectionId, account: AccountId, out: Outbox): IO[Unit] = lock.lock.surround {
+    private def connect(id: ConnectionId, account: AccountId, out: Outbox): IO[Unit] = locks.withKey(account) {
       for
         now <- clock
-        prior <- state.get
-        _ <- expire(account).whenA(TabSessions.graceExpired(prior.tabs(account), now))
+        _ <- expireIfDue(account, now)
         s <- state.get
         old = s.tabs(account)
         self <- if old == AccountTabs.empty then world.enter(account)
                 else world.selfStatus(account).flatMap(_.fold(world.enter(account))(IO.pure))
         (tabs, role) = TabSessions.connect(old, id)
-        next = State(s.accounts.updated(account, tabs), s.peers.updated(id, Peer(account, out, now, Vector.empty, Set.empty)))
-        _ <- state.set(next)
+        previous <- Ref.of[IO, Set[AccountId]](Set.empty)
+        peer = Peer(account, out, now, Vector.empty, previous)
+        // The socket only becomes visible to ping/roster after its initial frame sequence is queued.
         _ <- out.send(ServerFrame.Welcome(role, info, currentGate(tabs, now)))
         _ <- out.send(ServerFrame.Status(self))
-        _ <- notifyGate(next, account, now)
+        _ <- notifyGate(State(s.accounts.updated(account, tabs), s.peers.updated(id, peer)), account, now)
+        _ <- state.update(st => State(st.accounts.updated(account, tabs), st.peers.updated(id, peer)))
       yield ()
     }
 
-    // Called under lock, also for policy closes. Resource finalization may subsequently call this again.
+    // Called under the account lock. A policy close and subsequent resource finalization are idempotent.
     private def disconnect(id: ConnectionId, now: Timestamp): IO[Unit] =
       state.get.flatMap { s =>
         s.peers.get(id).traverse_ { peer =>
           val (remaining, changes) = TabSessions.disconnect(s.tabs(peer.account), id, now, rules)
           val tabs = if remaining.tabs.isEmpty then remaining.copy(graceUntil = Some(deadline(now, timing.grace))) else remaining
-          val next = State(s.accounts.updated(peer.account, tabs), s.peers - id)
-          state.set(next) *> roles(next, changes) *> notifyGate(next, peer.account, now)
+          state.updateAndGet(st => State(st.accounts.updated(peer.account, tabs), st.peers - id))
+            .flatMap(next => notifyGate(next, peer.account, now, changes))
         }
       }
 
@@ -128,11 +145,11 @@ object Gateway:
             case Left(_) => IO.unit
           }
 
-    private def receive(id: ConnectionId, frame: WebSocketFrame): IO[Unit] = lock.lock.surround {
+    private def receive(account: AccountId, id: ConnectionId, frame: WebSocketFrame): IO[Unit] = locks.withKey(account) {
       (state.get, clock).tupled.flatMap { (s, now) =>
         s.peers.get(id).traverse_ { peer =>
           val fresh = peer.copy(lastSeen = now)
-          def record(updated: Peer): IO[Unit] = state.set(s.copy(peers = s.peers.updated(id, updated)))
+          def record(updated: Peer): IO[Unit] = state.update(st => st.copy(peers = st.peers.updated(id, updated)))
           frame match
             case text: WebSocketFrame.Text =>
               val recent = peer.texts.filter(t => now.isBefore(deadline(t, 1.second))) :+ now
@@ -152,9 +169,10 @@ object Gateway:
         id <- Resource.eval(IO(ConnectionId(UUID.randomUUID())))
         queue <- Resource.eval(Queue.bounded[IO, WebSocketFrame](128))
         closed <- Resource.eval(Deferred[IO, WebSocketFrame.Close])
-        out = Outbox(queue, closed)
-        _ <- Resource.make(connect(id, account, out))(_ => lock.lock.surround(clock.flatMap(disconnect(id, _))))
-      yield (out.stream, _.evalMap(receive(id, _)))
+        writer <- Resource.eval(Mutex[IO])
+        out = Outbox(queue, closed, writer)
+        _ <- Resource.make(connect(id, account, out))(_ => locks.withKey(account)(clock.flatMap(disconnect(id, _))))
+      yield (out.stream, _.evalMap(receive(account, id, _)))
 
     private def rosters: IO[Unit] = state.get.flatMap { s =>
       if s.peers.isEmpty then IO.unit
@@ -164,32 +182,65 @@ object Gateway:
           viewer -> positions.get(viewer).toList.flatMap(pos =>
             RosterView.visible(pos, avatars.filterNot(_.accountId == viewer), rules))
         }.toMap
-        s.peers.toList.traverse { (id, peer) =>
+        s.peers.values.toList.traverse_ { peer =>
           val nearby = visible(peer.account)
-          val gone = RosterView.gone(peer.previous, nearby)
-          val next = peer.copy(previous = nearby.iterator.map(_.accountId).toSet)
-          gone.traverse_(a => peer.out.send(ServerFrame.Gone(a))) *>
-            peer.out.send(ServerFrame.Roster(nearby)).as(id -> next)
-        }.flatMap(updated => state.set(s.copy(peers = updated.toMap)))
+          peer.previous.getAndSet(nearby.iterator.map(_.accountId).toSet).flatMap { previous =>
+            val gone = RosterView.gone(previous, nearby).map(ServerFrame.Gone.apply)
+            peer.out.sendBatch(gone :+ ServerFrame.Roster(nearby))
+          }
+        }
       }
     }
 
-    private def sweep: IO[Unit] = (state.get, clock).tupled.flatMap { (s, now) =>
-      s.peers.toList.traverse_ { (id, peer) =>
-        if now.instant.isAfter(deadline(peer.lastSeen, timing.timeout).instant) then close(id, peer, closeFrame(1001), now)
-        else peer.out.closed.tryGet.flatMap(_.traverse_(_ => disconnect(id, now)))
-      } *> state.get.flatMap(_.accounts.toList.traverse_ { (account, tabs) =>
-        expire(account).whenA(TabSessions.graceExpired(tabs, now))
-      })
+    private def timedOut(peer: Peer, now: Timestamp): Boolean =
+      now.instant.isAfter(deadline(peer.lastSeen, timing.timeout).instant)
+
+    private def sweepAccount(account: AccountId): IO[Unit] = locks.withKey(account) {
+      for
+        s <- state.get
+        now <- clock
+        _ <- s.tabs(account).tabs.traverse_ { tab =>
+          val peer = s.peers(tab.id)
+          if timedOut(peer, now) then close(tab.id, peer, closeFrame(1001), now)
+          else peer.out.closed.tryGet.flatMap(_.traverse_(_ => disconnect(tab.id, now)))
+        }
+        _ <- expireIfDue(account, now)
+      yield ()
     }
+
+    private def sweep(supervisor: Supervisor[IO], pending: Ref[IO, Set[AccountId]]): IO[Unit] =
+      for
+        s <- state.get
+        now <- clock
+        expired = s.accounts.collect { case (account, tabs) if TabSessions.graceExpired(tabs, now) => account }.toSet
+        stale <- s.peers.values.toList.traverseFilter { peer =>
+          if timedOut(peer, now) then IO.pure(Option(peer.account))
+          else peer.out.closed.tryGet.map(_.as(peer.account))
+        }
+        // At most one supervised scan per account. An outstanding leave cannot stall later ticks for peers.
+        start <- pending.modify { active =>
+          val fresh = (expired ++ stale) -- active
+          (active ++ fresh, fresh.toList)
+        }
+        _ <- start.traverse_ { account =>
+          supervisor.supervise(sweepAccount(account).handleErrorWith(logTaskError)
+            .guarantee(pending.update(_ - account))).void
+        }
+      yield ()
 
     private def pings = state.get.flatMap(_.peers.values.toList.traverse_(_.out.offer(WebSocketFrame.Ping())))
 
+    private def logTaskError(error: Throwable): IO[Unit] =
+      IO.println(s"网关周期任务出错，将在下轮重试（${error.getClass.getSimpleName}）")
+
     def tasks: Resource[IO, Unit] =
       def runEvery(interval: FiniteDuration, task: IO[Unit]): Resource[IO, Unit] =
-        val ticks = Stream.awakeEvery[IO](interval).evalMap { _ =>
-          lock.lock.surround(task).handleErrorWith(error =>
-            IO.println(s"网关周期任务出错，将在下轮重试（${error.getClass.getSimpleName}）"))
-        }
+        val ticks = Stream.awakeEvery[IO](interval).evalMap(_ => task.handleErrorWith(logTaskError))
         Resource.make(ticks.compile.drain.start)(_.cancel).void
-      runEvery(timing.roster, rosters) *> runEvery(timing.ping, pings) *> runEvery(timing.sweep, sweep)
+      for
+        supervisor <- Supervisor[IO]
+        pending <- Resource.eval(Ref.of[IO, Set[AccountId]](Set.empty))
+        _ <- runEvery(timing.roster, rosters)
+        _ <- runEvery(timing.ping, pings)
+        _ <- runEvery(timing.sweep, sweep(supervisor, pending))
+      yield ()
