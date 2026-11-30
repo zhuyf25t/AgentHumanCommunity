@@ -36,6 +36,15 @@ export function MinimapCorner({ map, grid, you, onOpen }: Props) {
   const widthPx = minimapWidthPx;
   const heightPx = minimapHeightPx(map);
   const marker = map !== null && you !== null ? tileToFraction(you, map) : null;
+  const circles = map && relations ? relations.circles.flatMap((circle) => {
+    const style = circleStyle(circle.phase);
+    return style ? [{ circle, style, ...tileToFraction(circle.center, map) }] : [];
+  }) : [];
+  // 定位百分比以按钮边框内侧为准；10 px 与 8 px 两个方块的半边长之和为 9 px。
+  const overlapsCircle = map !== null && you !== null && circles.some(({ circle }) =>
+    Math.abs(you.x - circle.center.x) * (widthPx - 4) < 9 * map.width &&
+    Math.abs(you.y - circle.center.y) * (heightPx - 4) < 9 * map.height);
+  const youSize = overlapsCircle ? "h-1 w-1 border" : "h-2.5 w-2.5 border-2";
   return (
     <section data-testid="minimap" className="pixel-panel absolute right-3 top-3 p-1.5">
       <button
@@ -46,23 +55,18 @@ export function MinimapCorner({ map, grid, you, onOpen }: Props) {
         style={{ width: widthPx, height: heightPx }}
       >
         {grid !== null && <TerrainPreview grid={grid} testId="minimap-canvas" />}
-        {map && relations?.circles.map((circle) => {
-          const style = circleStyle(circle.phase);
-          if (!style) return null;
-          const { fx, fy } = tileToFraction(circle.center, map);
-          return (
-            <span key={circle.id} data-testid="minimap-circle" data-circle={circle.id} data-phase={circle.phase.kind}
-              title={circle.name} className="pointer-events-none absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 border-2"
-              style={{
-                left: `${fx * 100}%`, top: `${fy * 100}%`, borderColor: style.color,
-                backgroundColor: style.dashed ? "transparent" : style.color,
-              }} />
-          );
-        })}
+        {circles.map(({ circle, style, fx, fy }) => (
+          <span key={circle.id} data-testid="minimap-circle" data-circle={circle.id} data-phase={circle.phase.kind}
+            title={circle.name} className="pointer-events-none absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 border-2"
+            style={{
+              left: `${fx * 100}%`, top: `${fy * 100}%`, borderColor: style.color,
+              backgroundColor: style.dashed ? "transparent" : style.color,
+            }} />
+        ))}
         {marker !== null && (
           <span
             data-testid="minimap-you"
-            className="absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 border-2 border-ink bg-human"
+            className={`absolute -translate-x-1/2 -translate-y-1/2 border-ink bg-human ${youSize}`}
             style={{ left: `${marker.fx * 100}%`, top: `${marker.fy * 100}%` }}
           />
         )}
