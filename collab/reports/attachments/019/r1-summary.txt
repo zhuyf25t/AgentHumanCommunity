@@ -1,0 +1,41 @@
+T=895ca04a321a3c6d7c8fdf28bfe964a1efcdbdee | tree=.scratch\codex\m2-019-r1 | live=ahc_m2_019_r1 | core=ahc_m2_019_r1_core
+initial | git --no-optional-locks rev-parse HEAD=895ca04a321a3c6d7c8fdf28bfe964a1efcdbdee | git --no-optional-locks status --porcelain=<empty>
+Database ahc_m2_019_r1_core | non-system tables before use=0 | local PostgreSQL port=55431
+A1 before | git --no-optional-locks rev-parse HEAD=895ca04a321a3c6d7c8fdf28bfe964a1efcdbdee | git --no-optional-locks status --porcelain=<empty>
+A1 | backend> sbt compile | exit=0 | seconds=38.618
+A1 after | git --no-optional-locks rev-parse HEAD=895ca04a321a3c6d7c8fdf28bfe964a1efcdbdee | git --no-optional-locks status --porcelain=<empty>
+A2 before | git --no-optional-locks rev-parse HEAD=895ca04a321a3c6d7c8fdf28bfe964a1efcdbdee | git --no-optional-locks status --porcelain=<empty>
+A2 | backend> sbt "testOnly ahc.services.world.* ahc.services.realtime.* ahc.shared.*" | exit=0 | seconds=33.026
+A2 after | git --no-optional-locks rev-parse HEAD=895ca04a321a3c6d7c8fdf28bfe964a1efcdbdee | git --no-optional-locks status --porcelain=<empty>
+A2 | named case records=105 | expected names absent=
+A3-2 before | git --no-optional-locks rev-parse HEAD=895ca04a321a3c6d7c8fdf28bfe964a1efcdbdee | git --no-optional-locks status --porcelain=<empty>
+A3-2 | backend> sbt "testOnly ahc.services.world.* ahc.services.realtime.* ahc.shared.*" | exit=0 | seconds=18.204
+A3-2 after | git --no-optional-locks rev-parse HEAD=895ca04a321a3c6d7c8fdf28bfe964a1efcdbdee | git --no-optional-locks status --porcelain=<empty>
+A3-2 | named case records=105 | expected names absent=
+A3-3 before | git --no-optional-locks rev-parse HEAD=895ca04a321a3c6d7c8fdf28bfe964a1efcdbdee | git --no-optional-locks status --porcelain=<empty>
+A3-3 | backend> sbt "testOnly ahc.services.world.* ahc.services.realtime.* ahc.shared.*" | exit=0 | seconds=19.459
+A3-3 after | git --no-optional-locks rev-parse HEAD=895ca04a321a3c6d7c8fdf28bfe964a1efcdbdee | git --no-optional-locks status --porcelain=<empty>
+A3-3 | named case records=105 | expected names absent=
+A3-4 before | git --no-optional-locks rev-parse HEAD=895ca04a321a3c6d7c8fdf28bfe964a1efcdbdee | git --no-optional-locks status --porcelain=<empty>
+A3-4 | backend> sbt "testOnly ahc.services.world.* ahc.services.realtime.* ahc.shared.*" | exit=0 | seconds=20.606
+A3-4 after | git --no-optional-locks rev-parse HEAD=895ca04a321a3c6d7c8fdf28bfe964a1efcdbdee | git --no-optional-locks status --porcelain=<empty>
+A3-4 | named case records=105 | expected names absent=
+A3-5 before | git --no-optional-locks rev-parse HEAD=895ca04a321a3c6d7c8fdf28bfe964a1efcdbdee | git --no-optional-locks status --porcelain=<empty>
+A3-5 | backend> sbt "testOnly ahc.services.world.* ahc.services.realtime.* ahc.shared.*" | exit=0 | seconds=20.223
+A3-5 after | git --no-optional-locks rev-parse HEAD=895ca04a321a3c6d7c8fdf28bfe964a1efcdbdee | git --no-optional-locks status --porcelain=<empty>
+A3-5 | named case records=105 | expected names absent=
+npm-ci before | git --no-optional-locks rev-parse HEAD=895ca04a321a3c6d7c8fdf28bfe964a1efcdbdee | git --no-optional-locks status --porcelain=<empty>
+npm-ci | frontend> npm.cmd ci | exit=0 | seconds=23.446
+npm-ci after | git --no-optional-locks rev-parse HEAD=895ca04a321a3c6d7c8fdf28bfe964a1efcdbdee | git --no-optional-locks status --porcelain=<empty>
+A4 env | git --no-optional-locks rev-parse HEAD=895ca04a321a3c6d7c8fdf28bfe964a1efcdbdee | git --no-optional-locks status --porcelain=<empty>
+Database ahc_m2_019_r1 | non-system tables before use=0 | local PostgreSQL port=55431
+A4 | backend> sbt run (pid=23208), frontend> npm run dev (pid=21756), db=ahc_m2_019_r1
+A4 before | git --no-optional-locks rev-parse HEAD=895ca04a321a3c6d7c8fdf28bfe964a1efcdbdee | git --no-optional-locks status --porcelain=<empty>
+A4 | frontend> npx.cmd playwright test --workers=2 e2e/m1-ws.spec.ts e2e/m1-walk.spec.ts | exit=0 | seconds=147.883
+A4 after | git --no-optional-locks rev-parse HEAD=895ca04a321a3c6d7c8fdf28bfe964a1efcdbdee | git --no-optional-locks status --porcelain=<empty>
+A4 cleanup | owned backend and Vite launcher trees stopped
+A5 before | git --no-optional-locks rev-parse HEAD=895ca04a321a3c6d7c8fdf28bfe964a1efcdbdee | git --no-optional-locks status --porcelain=<empty>
+A5 | .> powershell -NoProfile -File scripts/verify.ps1 | exit=0 | seconds=48.167
+A5 after | git --no-optional-locks rev-parse HEAD=895ca04a321a3c6d7c8fdf28bfe964a1efcdbdee | git --no-optional-locks status --porcelain=<empty>
+A6 | git --no-optional-locks rev-parse HEAD=895ca04a321a3c6d7c8fdf28bfe964a1efcdbdee | git --no-optional-locks status --porcelain=<empty>
+T=895ca04a321a3c6d7c8fdf28bfe964a1efcdbdee | completed=2026-11-30T02:47:08.8160130+00:00 | issues=0

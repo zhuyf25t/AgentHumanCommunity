@@ -1,0 +1,137 @@
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (<local path omitted>
+WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/backend/)
+ahc.services.realtime.objects.RosterViewSpec:
+  + R1 rectangular bounds include both edges and exclude positions just outside 0.025s
+  + R2 gone contains only accounts previously visible and now absent 0.012s
+ahc.services.world.objects.WalkGridSpec:
+  + from rejects incorrect cell counts, including overflowing dimensions 0.025s
+  + from rejects nonpositive width or height 0.002s
+  + terrainAt uses row-major coordinates in a nonsquare grid 0.012s
+ahc.services.world.objects.VitalsSpec:
+  + V1 regeneration includes fractional seconds 0.002s
+  + V2 regeneration stops at maximum MP 0.002s
+  + V3 an earlier timestamp preserves MP 0.001s
+  + V4 walking with insufficient MP drains the balance to zero 0.001s
+  + V5 walking charges the actual distance 0.002s
+  + V6 teleport cost uses the distance to the destination tile center 0.001s
+  + V7 teleport cost stops at the configured ceiling 0.002s
+  + V8 spending requires sufficient MP and permits an exact balance 0.004s
+ahc.services.world.objects.PresenceSpec:
+  + present 0.003s
+  + grace active 0.001s
+  + grace expired 0.001s
+  + no page 0.001s
+  + never online 0.0s
+  + timeout boundary 0.0s
+  + before timeout 0.001s
+  + human control 0.001s
+  + all blockers 0.001s
+M5: first TooFast at step 14; rejected steps 14, 16, 19, 22, 24, 27, 29
+ahc.services.realtime.objects.TabSessionsSpec:
+  + T1 first connection pilots; second connection is occupied and both count as present 0.003s
+  + T2 takeover swaps both roles and preserves opening order 0.006s
+  + T3 takeover by the current pilot changes nothing 0.002s
+  + T4 disconnecting the pilot promotes only the earliest remaining connection 0.003s
+  + T5 grace starts on the last disconnect and expires exactly at 90 seconds 0.007s
+  + T6 reconnecting in the grace period clears the deadline and assigns pilot 0.004s
+  + T7 human control and agent offline always block; a world page or grace prevents NoWorldPage 0.002s
+ahc.services.world.objects.MovementSpec:
+  + M1 a two-tile step leaves one tile of allowance 0.187s
+  + M2 a 3.5-tile step is too fast and leaves the full bucket 0.008s
+  + M3 400ms refills an empty bucket by 1.2 tiles before spending one 0.005s
+  + M4 ten steps at walking speed tolerate alternating 50ms and 150ms intervals 0.007s
+  + M5 sustained five tiles per second is repeatedly rejected within three seconds 0.009s
+  + M6 a walkable endpoint beyond a one-tile wall is blocked 0.001s
+  + M7 a negative endpoint is outside the map even for a sub-sample step 0.002s
+  + M8 a wall takes precedence over excess speed 0.001s
+  + refill leaves the balance and timestamp alone when time moves backwards 0.001s
+  + segmentClear checks the start and rejects positions without a representable tile 0.006s
+ahc.shared.JsonConventionsSpec:
+  + Unauthenticated 0.006s
+  + NotEnoughMp 0.001s
+  + Paused 0.003s
+  + Human 0.002s
+  + Agent 0.001s
+  + ActorKind.Agent 0.001s
+  + whole seconds 0.002s
+  + submilliseconds 0.0s
+  + Handle validates during decode 0.012s
+  + MessageBody strips control and zero-width characters 0.007s
+  + HTTP printer omits empty optional fields 0.008s
+ahc.services.realtime.objects.FramesSpec:
+  + client 0 round trip 0.056s
+  + client 1 round trip 0.001s
+  + server 0 round trip 0.056s
+  + server 1 round trip 0.012s
+  + server 2 round trip 0.002s
+  + server 3 round trip 0.004s
+  + server 4 round trip 0.004s
+  + server 5 round trip 0.003s
+  + server 6 round trip 0.001s
+  + server 7 round trip 0.002s
+  + server 8 round trip 0.023s
+  + server 9 round trip 0.016s
+  + server 10 round trip 0.039s
+  + invalid 0 rejected by both decoders 0.003s
+  + invalid 1 rejected by both decoders 0.001s
+  + invalid 2 rejected by both decoders 0.007s
+  + invalid 3 rejected by both decoders 0.001s
+  + invalid 4 rejected by both decoders 0.0s
+  + invalid 5 rejected by both decoders 0.002s
+  + Human controller discards supplied hp 0.003s
+ahc.shared.KeyedLocksSpec:
+  + C6: 50 different keys can be held together and their entries are reclaimed 0.323s
+  + same-key waiters stay serialized across cancellation of a waiter and the holder 0.023s
+  + a failed holder hands its key to a waiting operation and the entry is reclaimed 0.016s
+SLF4J(I): Connected with provider of type [ch.qos.logback.classic.spi.LogbackServiceProvider]
+10:42:42.548 [io-compute-blocker-1] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m2_019_r1_core (PostgreSQL 16.13)
+10:42:42.630 [io-compute-blocker-1] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "ahc_world_d69fdfb4e24a4e66acca01770056e067"."flyway_schema_history" does not exist yet
+10:42:42.634 [io-compute-blocker-1] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 1 migration (execution time 00:00.026s)
+10:42:42.655 [io-compute-blocker-1] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "ahc_world_d69fdfb4e24a4e66acca01770056e067"."flyway_schema_history" ...
+10:42:42.746 [io-compute-blocker-1] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "ahc_world_d69fdfb4e24a4e66acca01770056e067": << Empty Schema >>
+10:42:42.776 [io-compute-blocker-1] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "ahc_world_d69fdfb4e24a4e66acca01770056e067" to version "1 - init"
+10:42:42.781 [io-compute-blocker-1] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: extension "citext" already exists, skipping (SQL State: 42710 - Error Code: 0)
+10:42:42.915 [io-compute-blocker-1] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 1 migration to schema "ahc_world_d69fdfb4e24a4e66acca01770056e067", now at version v1 (execution time 00:00.126s)
+ahc.services.realtime.GatewaySpec:
+  + G1 first session sends Welcome(Pilot) then Status and enters the world once 0.38s
+  + G2 second session is Occupied and both tabs receive the two-page gate 0.049s
+  + G3 takeover notifies both tabs of their exchanged roles 0.032s
+  + G4 Occupied step is ignored before the next processed takeover 0.036s
+  + G5 Pilot accepted and blocked steps receive Status and Correction 0.022s
+  + G6 reconnecting within grace clears the deadline without leaving the world 0.027s
+  + G7 grace expiry calls leave once and the observing client receives Gone 0.062s
+  + G8 nearby players each see only the other human in their roster 0.038s
+  + G9 fifteen text frames are accepted in one second and the sixteenth closes with 1008 0.046s
+  + G10 server Ping keeps a Pong responder online while the silent peer times out 1.167s
+  + G11 undecodable client text closes with 1003 0.007s
+  + C3 a blocked enter lets another pilot connect, acknowledge ten steps and receive periodic rosters 0.061s
+  + C4 at the exact grace deadline a reconnect waits for the in-flight leave, 50 times 0.638s
+  + C5/C6 fifty concurrent pilots complete twenty steps each in five seconds with snapshots, then leave 0.492s
+ahc.services.world.WorldSpec:
+  + W1 info returns the real auditorium and default game rules 0.228s
+  + W2 first enter creates one full-health human at the spawn center 0.455s
+  + W3 repeated enter preserves in-memory movement and a single avatar row 0.184s
+  + W4 two-tile walk charges one MP; a later walk settles elapsed regeneration first 0.098s
+  + W5 a short step into the auditorium is corrected without a charge 0.084s
+  + W6 step and teleport outside the world report notInWorld 0.046s
+  + W7 teleport charges the distance cost and immediately restores three tiles of allowance 0.081s
+  + W8 building and out-of-bounds teleports preserve the original state 0.087s
+  + W9 repeated teleports cannot overspend; rejected cost and current MP are exact 0.197s
+  + W10 leave persists a fractional position as a tile; reconnect settles ten offline seconds 0.163s
+  + W10 reconnect falls back to spawn when the stored tile has become a building 0.201s
+  + W11 snapshotAll persists both players' settled MP, positions and timestamp 0.422s
+  + W12 real teleport HTTP route distinguishes 401, 403, 409 and malformed-body 400 1.351s
+  + W13 twenty concurrent steps share one allowance and one final position 0.083s
+  + avatars lists online human players at their current positions and removes departed players 0.194s
+  + C1 a blocked leave writes once; B takes ten steps in 500ms during both leave and snapshot writes 0.594s
+  + C2 one account's concurrent enter, twenty steps, teleport and leave have a legal serial result 0.213s
+  + C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds 5.653s
+[info] Passed: Total 105, Failed 0, Errors 0, Passed 105
+[success] Total time: 15 s, completed 2026年11月30日 10:42:53

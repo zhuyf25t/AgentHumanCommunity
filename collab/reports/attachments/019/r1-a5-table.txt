@@ -1,0 +1,6 @@
+backend> sbt test                                     19.39        0
+backend> sbt runMain ahc.ContractExport ../contract    7.41        0
+frontend> npm.cmd run gen:api                          6.27        0
+frontend> npm.cmd run typecheck                        5.66        0
+frontend> npm.cmd test                                 2.62        0
+frontend> npm.cmd run build                            6.44        0

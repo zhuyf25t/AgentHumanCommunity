@@ -1,0 +1,118 @@
+T=895ca04a321a3c6d7c8fdf28bfe964a1efcdbdee | A3-5 | exit=0 | seconds=20.223
+ahc.services.realtime.GatewaySpec | tests=14 errors=0 failures=0 skipped=0 seconds=3.104
+  passed | seconds=0.389 | G1 first session sends Welcome(Pilot) then Status and enters the world once
+  passed | seconds=0.051 | G2 second session is Occupied and both tabs receive the two-page gate
+  passed | seconds=0.033 | G3 takeover notifies both tabs of their exchanged roles
+  passed | seconds=0.035 | G4 Occupied step is ignored before the next processed takeover
+  passed | seconds=0.023 | G5 Pilot accepted and blocked steps receive Status and Correction
+  passed | seconds=0.026 | G6 reconnecting within grace clears the deadline without leaving the world
+  passed | seconds=0.061 | G7 grace expiry calls leave once and the observing client receives Gone
+  passed | seconds=0.045 | G8 nearby players each see only the other human in their roster
+  passed | seconds=0.05 | G9 fifteen text frames are accepted in one second and the sixteenth closes with 1008
+  passed | seconds=1.175 | G10 server Ping keeps a Pong responder online while the silent peer times out
+  passed | seconds=0.007 | G11 undecodable client text closes with 1003
+  passed | seconds=0.087 | C3 a blocked enter lets another pilot connect, acknowledge ten steps and receive periodic rosters
+  passed | seconds=0.628 | C4 at the exact grace deadline a reconnect waits for the in-flight leave, 50 times
+  passed | seconds=0.494 | C5/C6 fifty concurrent pilots complete twenty steps each in five seconds with snapshots, then leave
+ahc.services.realtime.objects.FramesSpec | tests=20 errors=0 failures=0 skipped=0 seconds=0.256
+  passed | seconds=0.054 | client 0 round trip
+  passed | seconds=0.001 | client 1 round trip
+  passed | seconds=0.058 | server 0 round trip
+  passed | seconds=0.01 | server 1 round trip
+  passed | seconds=0.002 | server 2 round trip
+  passed | seconds=0.002 | server 3 round trip
+  passed | seconds=0.007 | server 4 round trip
+  passed | seconds=0.003 | server 5 round trip
+  passed | seconds=0.003 | server 6 round trip
+  passed | seconds=0.002 | server 7 round trip
+  passed | seconds=0.028 | server 8 round trip
+  passed | seconds=0.022 | server 9 round trip
+  passed | seconds=0.049 | server 10 round trip
+  passed | seconds=0.003 | invalid 0 rejected by both decoders
+  passed | seconds=0.001 | invalid 1 rejected by both decoders
+  passed | seconds=0.005 | invalid 2 rejected by both decoders
+  passed | seconds=0.001 | invalid 3 rejected by both decoders
+  passed | seconds=0.0 | invalid 4 rejected by both decoders
+  passed | seconds=0.002 | invalid 5 rejected by both decoders
+  passed | seconds=0.003 | Human controller discards supplied hp
+ahc.services.realtime.objects.RosterViewSpec | tests=2 errors=0 failures=0 skipped=0 seconds=0.035
+  passed | seconds=0.023 | R1 rectangular bounds include both edges and exclude positions just outside
+  passed | seconds=0.012 | R2 gone contains only accounts previously visible and now absent
+ahc.services.realtime.objects.TabSessionsSpec | tests=7 errors=0 failures=0 skipped=0 seconds=0.027
+  passed | seconds=0.003 | T1 first connection pilots; second connection is occupied and both count as present
+  passed | seconds=0.006 | T2 takeover swaps both roles and preserves opening order
+  passed | seconds=0.002 | T3 takeover by the current pilot changes nothing
+  passed | seconds=0.005 | T4 disconnecting the pilot promotes only the earliest remaining connection
+  passed | seconds=0.006 | T5 grace starts on the last disconnect and expires exactly at 90 seconds
+  passed | seconds=0.002 | T6 reconnecting in the grace period clears the deadline and assigns pilot
+  passed | seconds=0.003 | T7 human control and agent offline always block; a world page or grace prevents NoWorldPage
+ahc.services.world.objects.MovementSpec | tests=10 errors=0 failures=0 skipped=0 seconds=0.248
+  passed | seconds=0.204 | M1 a two-tile step leaves one tile of allowance
+  passed | seconds=0.007 | M2 a 3.5-tile step is too fast and leaves the full bucket
+  passed | seconds=0.005 | M3 400ms refills an empty bucket by 1.2 tiles before spending one
+  passed | seconds=0.01 | M4 ten steps at walking speed tolerate alternating 50ms and 150ms intervals
+  passed | seconds=0.009 | M5 sustained five tiles per second is repeatedly rejected within three seconds
+  passed | seconds=0.003 | M6 a walkable endpoint beyond a one-tile wall is blocked
+  passed | seconds=0.002 | M7 a negative endpoint is outside the map even for a sub-sample step
+  passed | seconds=0.002 | M8 a wall takes precedence over excess speed
+  passed | seconds=0.001 | refill leaves the balance and timestamp alone when time moves backwards
+  passed | seconds=0.005 | segmentClear checks the start and rejects positions without a representable tile
+ahc.services.world.objects.PresenceSpec | tests=9 errors=0 failures=0 skipped=0 seconds=0.012
+  passed | seconds=0.003 | present
+  passed | seconds=0.001 | grace active
+  passed | seconds=0.001 | grace expired
+  passed | seconds=0.001 | no page
+  passed | seconds=0.001 | never online
+  passed | seconds=0.002 | timeout boundary
+  passed | seconds=0.001 | before timeout
+  passed | seconds=0.001 | human control
+  passed | seconds=0.001 | all blockers
+ahc.services.world.objects.VitalsSpec | tests=8 errors=0 failures=0 skipped=0 seconds=0.024
+  passed | seconds=0.012 | V1 regeneration includes fractional seconds
+  passed | seconds=0.002 | V2 regeneration stops at maximum MP
+  passed | seconds=0.002 | V3 an earlier timestamp preserves MP
+  passed | seconds=0.001 | V4 walking with insufficient MP drains the balance to zero
+  passed | seconds=0.001 | V5 walking charges the actual distance
+  passed | seconds=0.001 | V6 teleport cost uses the distance to the destination tile center
+  passed | seconds=0.001 | V7 teleport cost stops at the configured ceiling
+  passed | seconds=0.004 | V8 spending requires sufficient MP and permits an exact balance
+ahc.services.world.objects.WalkGridSpec | tests=3 errors=0 failures=0 skipped=0 seconds=0.035
+  passed | seconds=0.023 | from rejects incorrect cell counts, including overflowing dimensions
+  passed | seconds=0.002 | from rejects nonpositive width or height
+  passed | seconds=0.01 | terrainAt uses row-major coordinates in a nonsquare grid
+ahc.services.world.WorldSpec | tests=18 errors=0 failures=0 skipped=0 seconds=10.287
+  passed | seconds=0.307 | W1 info returns the real auditorium and default game rules
+  passed | seconds=0.506 | W2 first enter creates one full-health human at the spawn center
+  passed | seconds=0.129 | W3 repeated enter preserves in-memory movement and a single avatar row
+  passed | seconds=0.085 | W4 two-tile walk charges one MP; a later walk settles elapsed regeneration first
+  passed | seconds=0.084 | W5 a short step into the auditorium is corrected without a charge
+  passed | seconds=0.045 | W6 step and teleport outside the world report notInWorld
+  passed | seconds=0.081 | W7 teleport charges the distance cost and immediately restores three tiles of allowance
+  passed | seconds=0.08 | W8 building and out-of-bounds teleports preserve the original state
+  passed | seconds=0.095 | W9 repeated teleports cannot overspend; rejected cost and current MP are exact
+  passed | seconds=0.179 | W10 leave persists a fractional position as a tile; reconnect settles ten offline seconds
+  passed | seconds=0.203 | W10 reconnect falls back to spawn when the stored tile has become a building
+  passed | seconds=0.524 | W11 snapshotAll persists both players' settled MP, positions and timestamp
+  passed | seconds=1.256 | W12 real teleport HTTP route distinguishes 401, 403, 409 and malformed-body 400
+  passed | seconds=0.083 | W13 twenty concurrent steps share one allowance and one final position
+  passed | seconds=0.19 | avatars lists online human players at their current positions and removes departed players
+  passed | seconds=0.698 | C1 a blocked leave writes once; B takes ten steps in 500ms during both leave and snapshot writes
+  passed | seconds=0.231 | C2 one account's concurrent enter, twenty steps, teleport and leave have a legal serial result
+  passed | seconds=5.511 | C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds
+ahc.shared.JsonConventionsSpec | tests=11 errors=0 failures=0 skipped=0 seconds=0.039
+  passed | seconds=0.006 | Unauthenticated
+  passed | seconds=0.002 | NotEnoughMp
+  passed | seconds=0.003 | Paused
+  passed | seconds=0.002 | Human
+  passed | seconds=0.001 | Agent
+  passed | seconds=0.001 | ActorKind.Agent
+  passed | seconds=0.001 | whole seconds
+  passed | seconds=0.0 | submilliseconds
+  passed | seconds=0.01 | Handle validates during decode
+  passed | seconds=0.006 | MessageBody strips control and zero-width characters
+  passed | seconds=0.007 | HTTP printer omits empty optional fields
+ahc.shared.KeyedLocksSpec | tests=3 errors=0 failures=0 skipped=0 seconds=0.374
+  passed | seconds=0.337 | C6: 50 different keys can be held together and their entries are reclaimed
+  passed | seconds=0.02 | same-key waiters stay serialized across cancellation of a waiter and the holder
+  passed | seconds=0.017 | a failed holder hands its key to a waiting operation and the entry is reclaimed
+cases=105 | expected names absent=
