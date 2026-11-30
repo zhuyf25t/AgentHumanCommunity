@@ -38,13 +38,24 @@
 
 
 
-**M2 前置事项**（评审 009_r1、010_r1）：`WorldApi.live` 与 `Gateway` 各用一把全局互斥锁，且持锁时写数据库 / 调用世界操作；M2 多人同屏之前改为按账号加锁、数据库写在锁外。
+**M2 前置事项 → 工单 019**（评审 009_r1、010_r1）：`WorldApi.live` 与 `Gateway` 各用一把全局互斥锁，且持锁时写数据库 / 调用世界操作；M2 多人同屏之前改为按账号加锁、数据库写在锁外。
 
 **已知问题**（评审 010_r1 §3）：原生 WebSocket 客户端主动向服务器发 Ping 时出现 `invalid UTF-8 sequence`。v1 只有浏览器连接 `/ws`，不影响；M6 协议审查时复查。
 
 ### 提案（未派发）
 
-M1 的全部提案都已派发。M2 的规划在 014 进行期间开始，提案将写在新的"M2"一节。
+M1 的全部提案都已派发。
+
+## M2 多人同屏（重新界定，见决策 D-015）
+
+**里程碑闸门**：019 DONE 后领取 020；**M2 候选提交 M = 020 的受测提交 T**（020 只新增负载测试文件）。020 通过并经 Claude 验收后：`main` 快进到 M，打标签 `m2`。
+
+| # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
+|---|---|---|---|---|---|
+| 019 | [并发加固：按账号加锁](tickets/019_be-concurrency_per-account-locking.md) | M1 已发布：`WorldApi.live`、`Gateway.live` | TODO（可领取） | — | `WorldApi.scala`、`Gateway.scala`、（可选）`shared/KeyedLocks.scala` 与其 Spec、`WorldSpec`、`GatewaySpec` |
+| 020 | [M2 验收：10 名玩家负载 + M1 回归](tickets/020_qa-m2_multiplayer-load-acceptance.md) | **019 DONE** | TODO（019 DONE 后可领取） | — | 只新增 `frontend/e2e/m2-load.spec.ts`；报告、附件、runbook |
+
+**M3 规划**在 019 进行期间开始（搭话 / 临时好友、私聊、消息链、圈的完整生命周期、圈聊、左右栏）。
 
 ## 已完成
 
