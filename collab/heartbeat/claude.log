@@ -44,3 +44,4 @@
 2026-11-30T11:08:35Z | claude | trigger=scheduled | local=2026-11-30T06:08:35-05:00 | origin/work=8c5f63b（无变化）；023 仍为 DOING；心跳暂存本地
 2026-11-30T11:38:35Z | claude | trigger=scheduled | local=2026-11-30T06:38:35-05:00 | origin/work=8c5f63b（约 1 小时无变化）；023 仍为 DOING；心跳暂存本地
 2026-11-30T12:08:35Z | claude | trigger=scheduled | local=2026-11-30T07:08:35-05:00 | origin/work=9cd2263；评审 023 r1 DONE：后台页面 0 条 Step、四种停止 20/20；异常移动来自桌面上的真实人工输入，非产品缺陷；规定有头验收须在独立桌面运行；推送暂存的四次心跳；下一步 M3 规划
+2026-11-30T12:38:38Z | claude | trigger=scheduled | local=2026-11-30T07:38:38-05:00 | origin/work=71d9dfe；Codex 空闲；开始 M3：派发 024（会话与消息链后端核心），看板写入 M3 计划与提案 025–029

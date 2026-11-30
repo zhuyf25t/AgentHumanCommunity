@@ -56,6 +56,28 @@ M1 的全部提案都已派发。
 
 **M3 规划**在 019 进行期间开始（搭话 / 临时好友、私聊、消息链、圈的完整生命周期、圈聊、左右栏）。
 
+## M3 相遇（规划中）
+
+README §16：搭话 / 临时好友、私聊、消息链、圈的完整生命周期、圈聊、左右栏、人 / Agent 颜色标签；验收标志：三个账号完成"绿圈 → 黄圈"全过程。永久群与永久好友在 M5。
+
+**里程碑闸门**：改 HTTP 契约的工单（024 → 025 → 026）串行；前端工单在对应后端 DONE 后派发；最后一张 `qa` 工单的受测提交为 M3 候选。
+
+### 已派发
+
+| # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
+|---|---|---|---|---|---|
+| 024 | [会话与消息链（后端核心）](tickets/024_be-chat_conversations-hash-chain.md) | M2 ✔；001 ✔ `messages` 等表；000 ✔ `MessageChain` 与测试向量；007 ✔ `Actor.via` | TODO（可领取） | — | `chat/{objects/RiskFlags,objects/Requests,tables,api,routes}`、`ConversationAccess`（仅 `denyAll`）、`ApiRouter`、`Main`、两个 Spec、测试调用处、`contract/openapi.json`、`src/generated/**` |
+
+### 提案（未派发）
+
+| 提案 | 内容 | 实际依赖（具体产物或接口） |
+|---|---|---|
+| 025 | be-social：搭话 / 临时好友 / 升级邀请与回应、屏蔽、`Relations`、私聊会话、`ConversationAccess` 的真实实现、`chat/inbox`（会话—频道映射） | 024 的 `ChatApi.createConversation` / `postSystem`；009 的 `playersWithin`（距离判定）；契约串行在 024 之后 |
+| 026 | be-social：圈的完整生命周期（Proposed → Forming → Settled / Dissolved，由世界 tick 推进，圈内发言须人在圈内）与 `WorldApi` 的 MP 扣费接口（画圈、搭话、发消息） | 025；009 / 019 的世界状态与按账号加锁；契约串行在 025 之后 |
+| 027 | fe：左栏好友、右栏圈与群、聊天窗（人 / Agent / 系统颜色标签）、搭话与邀请提示 | 025 的契约 |
+| 028 | fe：画圈与圈的渲染（虚线 / 绿 / 黄）、圈内交互、圈聊 | 026 的契约与 `SocialEvent` 推送 |
+| 029 | qa-m3：三个账号完成"绿圈 → 黄圈"全过程 + 私聊与圈聊 + M1 / M2 回归 | 024–028 |
+
 ## 已完成
 
 | # | 工单 | 评审 | 受测提交 T |
