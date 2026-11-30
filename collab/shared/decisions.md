@@ -102,3 +102,7 @@
 - 新增 H 端点 `GET identity/agent` → `{paired, pairedAt?}`，供"我的 Agent"页使用；README §8.1 已补。不把配对状态放进 `identity/me`（`Actor` 冻结且也返回给 Agent）。
 - 未知 / 已用 / 过期配对码统一 404 `NotFound("pairingCode")`，响应逐字节相同。
 - `agent/pair` 在 042 之前没有限速：M4 期间只在本机运行，接受；042 必须在 M4 发布前 DONE。
+## D-023 · C5 预热工单 044 插在 032 之前（2026-11-30，Claude）
+- `WorldSpec.C5` 在 030 之后的 `sbt loadTest` 首跑中已超时 3 次（030、028、031），都在复跑通过；原因判断为 `verify.ps1` 中新起 sbt JVM 的冷启动。派发 044：在 C5 计时段之前加不计时的预热，门槛与计时段工作量不变。
+- 执行顺序：**044 → 032**（032 也改 `WorldSpec` 的装配处）。039 不受影响，可与之交错。
+- 044 DONE 之后，`loadTest` 的单步复跑条款（030 评审 §3）仍然有效；若 044 之后 C5 再超时，Claude 将重新评估门槛的依据，而不是继续加复跑。

@@ -79,17 +79,17 @@ README §16：搭话 / 临时好友、私聊、消息链、圈的完整生命周
 
 README §16：配对、托管切换、Agent 闸门、observe / move-to、遭遇、`tools.json`、`ahc.mjs`、SKILL.md、问卷；验收标志：一个真实的 Codex 通过 Skill 进入世界并和人类在圈里聊天，并以"Agent 暂停 / 恢复"为观测点重跑三个在场场景、短暂断网与人类接管。范围与架构默认见 [D-021](shared/decisions.md)。
 
-**契约链（严格串行）**：031 → 032 → 037 → 034 → 036 → 042。**建议派发顺序**：031 → 032 → 037 → 033 → 039 → 034 → 038 → 035 → 040 → 036 → 042 →（041）→ 043。文件热点：`Auth.scala`（031 → 032 → 042）、`Gateway.scala`（032 → 033 → 035）、`WorldApi.scala`（032 → 033 → 034）。
+**契约链（严格串行）**：031 → 032 → 037 → 034 → 036 → 042。**建议派发顺序**：031 → 044 → 032 → 037 → 033 → 039 → 034 → 038 → 035 → 040 → 036 → 042 →（041）→ 043。文件热点：`Auth.scala`（031 → 032 → 042）、`Gateway.scala`（032 → 033 → 035）、`WorldApi.scala`（032 → 033 → 034）。
 
 ### 已派发
 
 | # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
 |---|---|---|---|---|---|
-| 031 | [Agent 配对、吊销与"仅人类"守卫（后端）](tickets/031_be-identity_agent-pairing.md) | 007 ✔ `IdentityApi` / `Auth` / `SessionSecret`；001 ✔ `agent_links`、`pairing_codes`；M4 契约链第一张 | TODO | – | `identity/{objects/(Requests,SessionSecret),api,tables,routes}`（追加）、`Auth.scala`（仅追加 `humanOnly`）、`PairingSpec`（新）、`contract/openapi.json`、`src/generated/**` |
-| 032 | [Agent 闸门：输入归位、托管切换、请求拦截与通知（后端）](tickets/032_be-gate_delegation-interception.md) | **031 DONE 后才可领取**（契约链；共用 `Auth.scala`）；010 / 019 ✔ `Gateway` / `TabSessions`；009 ✔ `avatars.delegation` | TODO（等 031） | – | `WorldApi`（追加四个方法）、`WorldTables`、`world/objects`（`DelegationRequest`）、`WorldRoutes`、`Gateway`、`TabSessions`（仅 `presence`）、`agent/routes/AgentRoutes.scala`（新，仅 `gate`）、`Auth.scala`、`IdentityRoutes`（仅 `me`）、`ApiRouter`、`Main`、`GateSpec`（新）与各 Spec 装配处、`contract/openapi.json`、`src/generated/**` |
+| 044 | [`WorldSpec.C5` 计时段之前加入不计时的预热](tickets/044_qa-infra_c5-warmup.md) | 030 ✔；[D-023](shared/decisions.md) | TODO（**优先，先于 032**） | – | `WorldSpec.scala`（仅 C5 用例体） |
+| 032 | [Agent 闸门：输入归位、托管切换、请求拦截与通知（后端）](tickets/032_be-gate_delegation-interception.md) | 031 ✔；**044 DONE 后领取**（D-023）；010 / 019 ✔ `Gateway` / `TabSessions`；009 ✔ `avatars.delegation` | TODO（等 044） | – | `WorldApi`（追加四个方法）、`WorldTables`、`world/objects`（`DelegationRequest`）、`WorldRoutes`、`Gateway`、`TabSessions`（仅 `presence`）、`agent/routes/AgentRoutes.scala`（新，仅 `gate`）、`Auth.scala`、`IdentityRoutes`（仅 `me`）、`ApiRouter`、`Main`、`GateSpec`（新）与各 Spec 装配处、`contract/openapi.json`、`src/generated/**` |
 | 033 | [Agent 角色生命周期：随闸门进出世界、`Controller.Agent(hp)` 与 Monitor 标签页（后端）](tickets/033_be-world_agent-avatar-lifecycle.md) | **032 DONE 后才可领取**（共用 `Gateway`、`TabSessions`、`WorldApi`）；不改契约 | TODO（等 032） | – | `world/objects/AgentState.scala`（新）、`WorldApi`（不追加 trait 方法）、`WorldTables`（`hp` 读写）、`TabSessions`（`connect` 参数与 `assignRoles`）、`Gateway`（`reconcile`）、`AgentAvatarSpec` / `AgentStateSpec`（新）、`TabSessionsSpec`、`GatewaySpec` / `GateSpec` / `WorldSpec`（仅装配） |
 | 037 | [Agent 工具清单 `tools.json`、`agent/tools` 与端点描述审校（契约）](tickets/037_ct-tools_tools-json.md) | **032 DONE 后才可领取**（契约链 031 → 032 → 037） | TODO（等 032） | – | `ContractExport`、`infrastructure/ToolManifest.scala`（新）、`shared/AgentText.scala`（新）、`AgentRoutes`（仅追加 `agent/tools`）、`ApiRouter`、各 `*Routes.scala` 中 A 端点的 summary / description 文本、`ContractToolsSpec`（新）、`ContractSchemaSpec`（仅追加公开操作）、`agent-skill/tools.json`（生成物）、`contract/openapi.json`、`src/generated/**` |
-| 039 | ["我的 Agent"页：配对码、配对状态与吊销（前端）](tickets/039_fe-identity_my-agent-page.md) | **031 DONE 后才可领取**（契约与生成物） | TODO（等 031） | – | `AppRouter`（仅追加路由）、`contract.ts`（追加）、`httpClient.ts`（仅在需要时追加）、`shared/config.ts`（新）、`vite-env.d.ts`（仅在需要时新建）、`pages/me/AgentPage/**`（新）、`pages/me/functions/agentPage`（含测试）、`PlayerCardHud`（仅追加 `hud-my-agent`）、`e2e/m4-pairing.spec.ts` |
+| 039 | ["我的 Agent"页：配对码、配对状态与吊销（前端）](tickets/039_fe-identity_my-agent-page.md) | 031 ✔（契约与生成物） | TODO | – | `AppRouter`（仅追加路由）、`contract.ts`（追加）、`httpClient.ts`（仅在需要时追加）、`shared/config.ts`（新）、`vite-env.d.ts`（仅在需要时新建）、`pages/me/AgentPage/**`（新）、`pages/me/functions/agentPage`（含测试）、`PlayerCardHud`（仅追加 `hud-my-agent`）、`e2e/m4-pairing.spec.ts` |
 
 ### 提案（未派发）
 
@@ -138,3 +138,4 @@ README §16：配对、托管切换、Agent 闸门、observe / move-to、遭遇�
 | 027 | [好友栏、搭话与邀请、私聊窗、收件箱（前端）](tickets/027_fe-social_friends-chat-dock.md) | r1 BLOCKED（负载超时，D-020）→ [r2 DONE](reviews/027_r2.md) | `b094e958c3df79e95c2794fb4eca196a37cfa2b4`（实现 `70f0a42`） |
 | 028 | [画圈、圈的渲染、圈邀请、右栏与圈聊、MP 显示（前端）](tickets/028_fe-social_circles-render-chat.md) | [r1 DONE](reviews/028_r1.md)（`loadTest` 单步复跑一次） | `ed96fa73f986747aed4713347ff44aa4fac26eb1` |
 | 029 | [M3 里程碑验收：三个账号完成"绿圈 → 黄圈" + 私聊与消息链 + M0–M2 回归](tickets/029_qa-m3_milestone-acceptance.md) | [r1 DONE](reviews/029_r1.md) | M = `b5dc0ff5af223b7974444401f3b0d4b8f4579922`（已发布为 `main` / `m3`） |
+| 031 | [Agent 配对、吊销与"仅人类"守卫（后端）](tickets/031_be-identity_agent-pairing.md) | [r1 DONE](reviews/031_r1.md)（`loadTest` 单步复跑一次） | `e829f255d95d55566ef58b3db782c240d4f8e774` |
