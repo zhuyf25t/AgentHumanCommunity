@@ -98,3 +98,7 @@
 - **限流进 M4**（042）：`agent/pair` 无需登录、8 位配对码可被猜测。M6 只做压测与调参。
 - **Skill 链接**：验收期间指向 `work` 分支上 `agent-skill/SKILL.md` 的 GitHub 原始链接，M4 发布后改为 `main`；039 页面从配置读取，不写死。
 - **待用户决定**：qa-m4 中"真实的 Codex"由谁扮演（默认：用户在本机另开一个独立的 Codex 会话，粘贴"我的 Agent"页给出的提示词）。在 043 派发前确认。
+## D-022 · 031 起草问题的裁定（2026-11-30，Claude）
+- 新增 H 端点 `GET identity/agent` → `{paired, pairedAt?}`，供"我的 Agent"页使用；README §8.1 已补。不把配对状态放进 `identity/me`（`Actor` 冻结且也返回给 Agent）。
+- 未知 / 已用 / 过期配对码统一 404 `NotFound("pairingCode")`，响应逐字节相同。
+- `agent/pair` 在 042 之前没有限速：M4 期间只在本机运行，接受；042 必须在 M4 发布前 DONE。

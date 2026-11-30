@@ -85,12 +85,12 @@ README §16：配对、托管切换、Agent 闸门、observe / move-to、遭遇�
 
 | # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
 |---|---|---|---|---|---|
+| 031 | [Agent 配对、吊销与"仅人类"守卫（后端）](tickets/031_be-identity_agent-pairing.md) | 007 ✔ `IdentityApi` / `Auth` / `SessionSecret`；001 ✔ `agent_links`、`pairing_codes`；M4 契约链第一张 | TODO | – | `identity/{objects/(Requests,SessionSecret),api,tables,routes}`（追加）、`Auth.scala`（仅追加 `humanOnly`）、`PairingSpec`（新）、`contract/openapi.json`、`src/generated/**` |
 
 ### 提案（未派发）
 
 | 提案 | 内容 | 实际依赖（具体产物或接口） |
 |---|---|---|
-| 031 | be-identity：配对码签发（H）、`agent/pair`（无需登录，返回一次性令牌，新配对使旧令牌失效）、吊销（H）；H 专用端点拒绝 Agent 凭证（`Forbidden("humanOnly")`）✱ | 007 `IdentityApi` / `Auth`；V1 `agent_links`、`pairing_codes` |
 | 032 | be-world+realtime：闸门输入归位（`delegation` 持久化、`agentLastSeen`）、`world/delegation`（H）、`agent/gate`（A）、Agent 请求统一记 seen 并过闸门 → 423、Agent 超时推 `GateChanged` ✱ | 031；010 / 019 的 `Gateway`、`TabSessions` |
 | 033 | be-world+realtime：Agent 角色随闸门进出世界（`Controller.Agent(hp)`、`AgentState`）、托管时标签页为 Monitor | 032 |
 | 034 | be-world：`move-to`（A*、10 Hz 推进、按格扣 MP）与遭遇缓冲 ✱ | 033；005；004 |

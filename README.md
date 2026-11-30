@@ -803,6 +803,7 @@ type WorldFrame = {                       // 纯函数 buildWorldFrame 的输出
 | `POST identity/pairing-code` | – | `{code: PairingCode, expiresAt}` | H | 在"我的 Agent"页面生成 |
 | `POST identity/agent/pair` | `{code: PairingCode}` | `{token: AgentToken}` | — | 令牌只返回这一次；一个账号只有一个有效 Agent，新配对使旧令牌失效 |
 | `POST identity/agent/revoke` | – | – | H | 立即踢出 Agent |
+| `GET identity/agent` | – | `{paired: Boolean, pairedAt?}` | H | "我的 Agent"页显示是否已配对（031 起；D-022） |
 
 Agent 凭证的权限范围**只限于世界与社交**：不能改邮箱/密码、不能吊销或生成配对码、不能注销账号。
 
