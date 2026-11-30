@@ -296,7 +296,11 @@ test("P1 隐藏世界标签页至少六分钟，观察者每十秒仍见 A，并
   test.setTimeout(420_000);
   await ready();
   await cover.bringToFront();
-  await expect.poll(() => visible(world)).toBe("hidden");
+  await expect.poll(() => Promise.all([visible(world), visible(cover)])).toEqual(["hidden", "visible"]);
+  // Keep /people selected in A and give the independent observer window foreground for all samples.
+  await observer.bringToFront();
+  await expect.poll(() => Promise.all([visible(world), visible(observer)])).toEqual(["hidden", "visible"]);
+  log("P1 setup: A selected /people; after foregrounding B: A world=hidden, B observer=visible, A /people=" + await visible(cover));
   const start = performance.now();
   for (let seconds = 0; seconds <= 360; seconds += 10) {
     await at(start, seconds);
