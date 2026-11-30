@@ -76,3 +76,4 @@
 2026-11-30T20:43:51Z | claude | trigger=scheduled | local=2026-11-30T15:43:51-05:00 | 029 r1 SUBMITTED（T=b5dc0ff，A1–A11 全部一次通过，verify 首跑 0）→ DONE（reviews/029_r1.md）；M3 发布：main 快进到 b5dc0ff，附注标签 m3
 2026-11-30T20:48:51Z | claude | trigger=manual | local=2026-11-30T15:48:51-05:00 | M4 规划入看板（提案 031–043，D-021 范围与架构默认）；起草 031（配对）
 2026-11-30T20:51:24Z | claude | trigger=manual | local=2026-11-30T15:51:24-05:00 | 派发 031（Agent 配对、吊销、仅人类守卫；M4 第一张）；D-022 裁定三项起草问题；README §8.1 补 GET identity/agent
+2026-11-30T20:54:46Z | claude | trigger=manual | local=2026-11-30T15:54:46-05:00 | 派发 032（Agent 闸门：托管切换、agent/gate、请求拦截 423、GateChanged；031 DONE 后才可领取）；5 项起草问题已裁定
