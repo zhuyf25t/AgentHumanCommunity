@@ -1,0 +1,39 @@
+T=27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c | tree=.scratch\codex\m2-020-r2 | live=ahc_m2_020_r2_browser | core=ahc_m2_020_r2_gate
+Gate start | 2026-11-30T07:18:19.7507083+00:00
+A1 | git --no-optional-locks rev-parse HEAD=27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c | git --no-optional-locks status --porcelain=<empty>
+git --no-optional-locks merge-base --is-ancestor b175b5ce5d28ae39285005f1baf66517236ac0b6 27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c | exit=0
+git --no-optional-locks merge-base --is-ancestor 93ebb00a4124bffd502876c7c7b786eda33c5857 27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c | exit=0
+A2 before | git --no-optional-locks rev-parse HEAD=27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c | git --no-optional-locks status --porcelain=<empty>
+A2 | frontend> npm.cmd ci | exit=0 | seconds=22.808
+A2 after | git --no-optional-locks rev-parse HEAD=27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c | git --no-optional-locks status --porcelain=<empty>
+Database ahc_m2_020_r2_gate | non-system tables before use=0 | local PostgreSQL port=55431
+A3 before | git --no-optional-locks rev-parse HEAD=27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c | git --no-optional-locks status --porcelain=<empty>
+A3 | .> powershell -NoProfile -File scripts/verify.ps1 | exit=0 | seconds=913.322
+A3 after | git --no-optional-locks rev-parse HEAD=27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c | git --no-optional-locks status --porcelain=<empty>
+A4 | git --no-optional-locks rev-parse HEAD=27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c | git --no-optional-locks status --porcelain=<empty>
+Gate | T=27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c | completed=2026-11-30T07:33:57.8466406+00:00 | issues=0
+Browser start | 2026-11-30T07:34:34.0909122+00:00
+git --no-optional-locks merge-base --is-ancestor b175b5ce5d28ae39285005f1baf66517236ac0b6 27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c | exit=0
+git --no-optional-locks merge-base --is-ancestor 93ebb00a4124bffd502876c7c7b786eda33c5857 27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c | exit=0
+Live startup | git --no-optional-locks rev-parse HEAD=27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c | git --no-optional-locks status --porcelain=<empty>
+Database ahc_m2_020_r2_browser | non-system tables before use=0 | local PostgreSQL port=55431
+A5 | Vite startup attempt=1 | backend pid=6316 | db=ahc_m2_020_r2_browser | Playwright not started
+A5/A6/A7 | backend> sbt run pid=6316 | frontend> npm run dev pid=17784 | db=ahc_m2_020_r2_browser
+A5 before | git --no-optional-locks rev-parse HEAD=27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c | git --no-optional-locks status --porcelain=<empty>
+A5 | frontend> npx.cmd playwright test --workers=2 e2e/m0-world.spec.ts e2e/m1-map.spec.ts e2e/m1-auth.spec.ts e2e/m1-profile.spec.ts e2e/m1-ws.spec.ts e2e/m1-walk.spec.ts | exit=0 | seconds=134.454
+A5 after | git --no-optional-locks rev-parse HEAD=27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c | git --no-optional-locks status --porcelain= M collab/reports/attachments/000/r1-bigmap-open.png |  M collab/reports/attachments/000/r1-world-idle.png
+After A5 screenshots | git --no-optional-locks rev-parse HEAD=27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c | git --no-optional-locks status --porcelain=<empty>
+A5 to A6 | waiting 95 s after previous browser command to clear 90 s disconnect grace plus server sweep; same API PID=6316 and Vite PID=17784, db=ahc_m2_020_r2_browser
+A5 to A6 | same undisturbed services healthy; elapsed=95.035s
+A6 before | git --no-optional-locks rev-parse HEAD=27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c | git --no-optional-locks status --porcelain=<empty>
+A6 | frontend> npx.cmd playwright test --workers=1 e2e/m2-load.spec.ts | exit=0 | seconds=76.951
+A6 after | git --no-optional-locks rev-parse HEAD=27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c | git --no-optional-locks status --porcelain=<empty>
+A6 to A7 | waiting 95 s after previous browser command to clear 90 s disconnect grace plus server sweep; same API PID=6316 and Vite PID=17784, db=ahc_m2_020_r2_browser
+A6 to A7 | same undisturbed services healthy; elapsed=95.052s
+A7 before | git --no-optional-locks rev-parse HEAD=27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c | git --no-optional-locks status --porcelain=<empty>
+A7 | frontend> npx.cmd playwright test e2e/m1-presence.spec.ts | exit=1 | seconds=472.883
+A7 after | git --no-optional-locks rev-parse HEAD=27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c | git --no-optional-locks status --porcelain=<empty>
+Owned API and Vite service launch trees stopped.
+A8 final | git --no-optional-locks rev-parse HEAD=27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c | git --no-optional-locks status --porcelain=<empty>
+Issue | A7 exit=1
+Browser | T=27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c | completed=2026-11-30T07:49:25.3225680+00:00 | issues=1

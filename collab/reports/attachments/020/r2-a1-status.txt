@@ -1,0 +1,5 @@
+A1 | git --no-optional-locks rev-parse HEAD=27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c | git --no-optional-locks status --porcelain=<empty>
+git --no-optional-locks merge-base --is-ancestor b175b5ce5d28ae39285005f1baf66517236ac0b6 27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c | exit=0
+git --no-optional-locks merge-base --is-ancestor 93ebb00a4124bffd502876c7c7b786eda33c5857 27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c | exit=0
+020 r1 load spec blob=c3e9e96e5847f038850ea9e2cfc5421552a15e6c; current load spec blob=c3e9e96e5847f038850ea9e2cfc5421552a15e6c
+git diff --name-status 93ebb00a4124bffd502876c7c7b786eda33c5857 27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c -- backend frontend contract assets scripts -> <empty>

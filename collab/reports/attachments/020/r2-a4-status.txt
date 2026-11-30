@@ -1,0 +1,1 @@
+A4 | git --no-optional-locks rev-parse HEAD=27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c | git --no-optional-locks status --porcelain=<empty>

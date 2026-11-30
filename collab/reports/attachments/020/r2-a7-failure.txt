@@ -1,0 +1,12 @@
+Playwright error context | original SHA256=c9a5127f99cf8c8d08f1beded0b8dbf9867bca931b0f1262270a1216f24112c8
+
+# Test info
+
+- Name: m1-presence.spec.ts >> P3 关闭后 30 秒重新入场，原位置保留且观察者持续 120 秒看到 A
+- Location: e2e\m1-presence.spec.ts:291:1
+
+# Error details
+
+```
+Error: browserContext.newPage: Target page, context or browser has been closed
+```

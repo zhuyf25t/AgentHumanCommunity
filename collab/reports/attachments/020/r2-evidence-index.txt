@@ -1,0 +1,47 @@
+T=27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c | tree=.scratch\codex\m2-020-r2 | live=ahc_m2_020_r2_browser | core=ahc_m2_020_r2_gate
+字节数与 SHA-256 对应 UTF-8 LF 文本和未经修改的原始 PNG；索引自身除外。
+A2 | 11/30/2026 15:18:20 .. 11/30/2026 15:18:43 | seconds=22.808 | exit=0
+A3 | 11/30/2026 15:18:43 .. 11/30/2026 15:33:57 | seconds=913.322 | exit=0
+A5 | 11/30/2026 15:34:47 .. 11/30/2026 15:37:02 | seconds=134.454 | exit=0
+A6 | 11/30/2026 15:38:39 .. 11/30/2026 15:39:56 | seconds=76.951 | exit=0
+A7 | 11/30/2026 15:41:31 .. 11/30/2026 15:49:24 | seconds=472.883 | exit=1
+A7 | browser=A | full Chromium executable=True | headless=False | excluded switches present=0
+A7 | browser=B | full Chromium executable=True | headless=True | excluded switches present=0
+r2-summary.txt | bytes=4701 | sha256=9586321178a5d1e626ae5cbc92b6d6fffc14583c2c7bf17716cffd3975d6f287
+r2-finished.txt | bytes=100 | sha256=209d4397c1f160996f5dfa0da7b6f4842b95b3250817e1663d9be99ca1b8012e
+r2-gate-finished.txt | bytes=100 | sha256=bf386f7f599e12dffaa31f6388219c7a8c218c6ac6817416dee6726fbf0988d7
+r2-a1-status.txt | bytes=706 | sha256=62c5fb0375b88493d808a92d9b85953a2dea39fc0f2853ff0ed69328a544afb8
+r2-a4-status.txt | bytes=138 | sha256=9ec7e937fec4abbc178abd0abcd1fe0d81e4d9cef587e17956cf3b24db5bdb5e
+r2-a8-restore.txt | bytes=1099 | sha256=1244abfe04626264a023c8a703c323e7f517ab53f92c018601ed6193c5e55161
+r2-a2-output.txt | bytes=143 | sha256=0111b18091e25ed96e6f13992da29cd1ae4043e4ae22f0eae2d6489ea4f3eda7
+r2-a3-output.txt | bytes=24682 | sha256=faa20ea755de2343d6002de3dc760e1c9a46fe176c17b346eee011475418d70e
+r2-a3-test-counts.txt | bytes=2747 | sha256=f8f94b3b9b9843d06599d4a45b4f57b0f62e4711aeb402059c178a6523704d70
+r2-a5-output.txt | bytes=4085 | sha256=4424587b1772fa6331950f782bc91703be1294c64d7e80a82cfa6809e8440d5d
+r2-a6-output.txt | bytes=333 | sha256=22f12aa3dcedbecd5620013de63dedac3b08bf363a0268ada6bd6fdd5de5facd
+r2-a7-output.txt | bytes=2186 | sha256=53718d67cdff48878324252439e4f64acfd658f6b8e4cecd8a9b49fe9c1afaa1
+r2-a7-failure.txt | bytes=384 | sha256=d07092397103d3ead07aa8a11726505469db52d9783ec45c2e94eb5e1864edf7
+r2-commands.txt | bytes=2019 | sha256=560b9a86b848030728f1c21d0b1a0a43370d85eae6a6e09cca12e4049615808f
+r2-a5-ws-frames.txt | bytes=4154 | sha256=b86c7757707bdfde5bb2a0f8cb9444e12363235681b481f9cb2026ef67d689ee
+r2-a5-walk-metrics.txt | bytes=24630 | sha256=b2877a5c1bf688857232760a35eb0bb1dc23605c6c9c2c5b999cff7db5ffbe25
+r2-a5-walk-stages.txt | bytes=7425 | sha256=2b5eeb1cf437c7f49b82baa8bae6412a2bdf64efab1b25c2ecb3ea6568bc5a36
+r2-a6-cpu-samples.txt | bytes=1505 | sha256=de833b530aaaf5eb0fa7cda011fcfa20f43f714b0d44f90939cc81bb06281a07
+r2-a6-cpu-summary.txt | bytes=559 | sha256=21d67483aa343126c151a582ec7e12949557241dda48a103c39cfcd07ea88ff1
+r2-load-stats.txt | bytes=258004 | sha256=fdea03f89a50e6bf5c9d908c583e04740b690d6f2cde6d0ec1a3a60361bab842
+r2-presence-samples.txt | bytes=11980 | sha256=cb23088a5c64cc2904f210c3ffd96ca9a3cfd35cefc214d7d4394b43a59f1fc4
+r2-a7-browser-argv.txt | bytes=1552 | sha256=abc84c5dbd710ab74a08450402bf41e1ccb9be3ad9527e004b3cb9633c85bba8
+r2-backend.txt | bytes=100969 | sha256=89f76b4d98e030c4e9bc325ea4ba519e5d717622be3df30e576c817ab57974c9
+r2-vite.txt | bytes=19847 | sha256=68b3ea62d38d36c856985a320648d0b99bf2d16007dda706a01a182fb55ee3b4
+r2-a5-enter.png | bytes=37789 | sha256=b4a6ec438d28cc42fadddc6e25c47adafcd67c0c8b265415af806701f1384bb6
+r2-a5-walking.png | bytes=37834 | sha256=8a3d54f389e7f29b1b0d70c5dff63d52317dfba920df267a7091712fc6240b0f
+r2-a5-wall.png | bytes=37837 | sha256=191b7617d27d243a70445e912bb30376d475fefd5307bb41dc78d28ea4c6f1a8
+r2-a5-teleport.png | bytes=37660 | sha256=4dda164101785c807e32347310ab6c865036839f53cf3d0b7323abf6461718c4
+r2-a5-tab2-occupied.png | bytes=38938 | sha256=429046de2c171df1dcd26b264715bd5e614d19b0d1b1e361fb06091a0492a817
+r2-a5-tab1-taken.png | bytes=38444 | sha256=99dedc7a82030d7286e7ff3c848ecaefaf2fc2d1a4692f438a4516970c85861c
+r2-a5-two-players.png | bytes=37710 | sha256=64a61737d7f9a2c8af8fd764891293e26eaac498c6dde26e86ce835587dd797c
+r2-a5-directory.png | bytes=111635 | sha256=5b055a9f326b0865b7e4989a4d60ef5a226d023a9e74aa27a237965abdf539da
+r2-load-observer.png | bytes=37634 | sha256=7ed284c08bf9a65f102ec6a4fb9589f4b0e0f41b4f50b621878e181087d984b6
+r2-p1-back.png | bytes=41871 | sha256=9f9bca9b2bed5f2fd0ec93826faa06017d85a9e5f334c0d1d7e64c9a80dd4010
+r2-p2-during.png | bytes=37838 | sha256=cf11511352a18351939c3ac9a09210760ac2908f6585fe860af41267ba9f587d
+r2-p2-after.png | bytes=37861 | sha256=f306473e4c3e0d92948066bae23c12360e8bac48c04b44b02e36eec009f9314c
+r2-regression-world-idle.png | bytes=35155 | sha256=9f8852fa355b15c614f1abe49b73e3cdb8ae7ed7707fb5921e7ec4b2cf30efb0
+r2-regression-bigmap-open.png | bytes=36830 | sha256=8032e1b450db3062cceaddd366c23680057ff50253481b232f0cae4d3b130ead

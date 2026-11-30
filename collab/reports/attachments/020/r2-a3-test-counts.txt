@@ -1,0 +1,40 @@
+T=27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c | A3 | exit=0
+ahc.ContractSchemaSpec | tests=7 failures=0 errors=0 skipped=0
+ahc.infrastructure.MapLoaderSpec | tests=12 failures=0 errors=0 skipped=0
+ahc.infrastructure.MigrationSpec | tests=1 failures=0 errors=0 skipped=0
+ahc.services.chat.objects.MessageChainSpec | tests=5 failures=0 errors=0 skipped=0
+ahc.services.identity.IdentitySpec | tests=12 failures=0 errors=0 skipped=0
+ahc.services.identity.objects.PasswordHashSpec | tests=3 failures=0 errors=0 skipped=0
+ahc.services.profile.objects.CardRulesSpec | tests=3 failures=0 errors=0 skipped=0
+ahc.services.profile.ProfileSpec | tests=10 failures=0 errors=0 skipped=0
+ahc.services.realtime.GatewaySpec | tests=14 failures=0 errors=0 skipped=0
+ahc.services.realtime.objects.FramesSpec | tests=20 failures=0 errors=0 skipped=0
+ahc.services.realtime.objects.RosterViewSpec | tests=2 failures=0 errors=0 skipped=0
+ahc.services.realtime.objects.TabSessionsSpec | tests=7 failures=0 errors=0 skipped=0
+ahc.services.world.objects.MovementSpec | tests=10 failures=0 errors=0 skipped=0
+ahc.services.world.objects.PresenceSpec | tests=9 failures=0 errors=0 skipped=0
+ahc.services.world.objects.VitalsSpec | tests=8 failures=0 errors=0 skipped=0
+ahc.services.world.objects.WalkGridSpec | tests=3 failures=0 errors=0 skipped=0
+ahc.services.world.WorldSpec | tests=18 failures=0 errors=0 skipped=0
+ahc.shared.JsonConventionsSpec | tests=11 failures=0 errors=0 skipped=0
+ahc.shared.KeyedLocksSpec | tests=3 failures=0 errors=0 skipped=0
+[info] Passed: Total 158, Failed 0, Errors 0, Passed 158
+ ✓ src/shared/map/tiledMap.test.ts (4 tests) 17ms
+ ✓ src/pages/me/functions/cardForm.test.ts (13 tests) 12ms
+ ✓ src/pages/world/WorldPage/functions/bigMapState.test.ts (2 tests) 7ms
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts (10 tests) 9ms
+ ✓ src/pages/auth/functions/authForm.test.ts (28 tests) 16ms
+ ✓ src/shared/map/camera.test.ts (1 test) 6ms
+ ✓ src/shared/map/terrainPixels.test.ts (1 test) 10ms
+ ✓ src/infrastructure/contract.test.ts (4 tests) 17ms
+ ✓ src/infrastructure/wsFrames.test.ts (22 tests) 40ms
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts (6 tests) 11ms
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts (19 tests) 15ms
+ Test Files  11 passed (11)
+      Tests  110 passed (110)
+backend> sbt test                                     71.33        0
+backend> sbt runMain ahc.ContractExport ../contract   10.26        0
+frontend> npm.cmd run gen:api                        808.76        0
+frontend> npm.cmd run typecheck                        9.53        0
+frontend> npm.cmd test                                 3.63        0
+frontend> npm.cmd run build                             9.3        0

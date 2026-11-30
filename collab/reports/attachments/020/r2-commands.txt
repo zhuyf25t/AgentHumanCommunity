@@ -1,0 +1,85 @@
+{
+  "tested": "27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c",
+  "step": "A2",
+  "directory": "frontend",
+  "program": "npm.cmd",
+  "arguments": [
+    "ci"
+  ],
+  "database": "ahc_m2_020_r2_gate",
+  "started": "2026-11-30T07:18:20.4183050+00:00",
+  "ended": "2026-11-30T07:18:43.2266541+00:00",
+  "seconds": 22.808,
+  "exitCode": 0
+}
+{
+  "tested": "27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c",
+  "step": "A3",
+  "directory": ".",
+  "program": "powershell",
+  "arguments": [
+    "-NoProfile",
+    "-File",
+    "scripts/verify.ps1"
+  ],
+  "database": "ahc_m2_020_r2_gate",
+  "started": "2026-11-30T07:18:43.7692066+00:00",
+  "ended": "2026-11-30T07:33:57.0909833+00:00",
+  "seconds": 913.322,
+  "exitCode": 0
+}
+{
+  "tested": "27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c",
+  "step": "A5",
+  "directory": "frontend",
+  "program": "npx.cmd",
+  "arguments": [
+    "playwright",
+    "test",
+    "--workers=2",
+    "e2e/m0-world.spec.ts",
+    "e2e/m1-map.spec.ts",
+    "e2e/m1-auth.spec.ts",
+    "e2e/m1-profile.spec.ts",
+    "e2e/m1-ws.spec.ts",
+    "e2e/m1-walk.spec.ts"
+  ],
+  "database": "ahc_m2_020_r2_browser",
+  "started": "2026-11-30T07:34:47.6681926+00:00",
+  "ended": "2026-11-30T07:37:02.1223397+00:00",
+  "seconds": 134.454,
+  "exitCode": 0
+}
+{
+  "tested": "27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c",
+  "step": "A6",
+  "directory": "frontend",
+  "program": "npx.cmd",
+  "arguments": [
+    "playwright",
+    "test",
+    "--workers=1",
+    "e2e/m2-load.spec.ts"
+  ],
+  "database": "ahc_m2_020_r2_browser",
+  "started": "2026-11-30T07:38:39.2800183+00:00",
+  "ended": "2026-11-30T07:39:56.2311679+00:00",
+  "seconds": 76.951,
+  "exitCode": 0
+}
+{
+  "tested": "27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c",
+  "step": "A7",
+  "directory": "frontend",
+  "program": "npx.cmd",
+  "arguments": [
+    "playwright",
+    "test",
+    "e2e/m1-presence.spec.ts"
+  ],
+  "database": "ahc_m2_020_r2_browser",
+  "started": "2026-11-30T07:41:31.7925895+00:00",
+  "ended": "2026-11-30T07:49:24.6750961+00:00",
+  "seconds": 472.883,
+  "exitCode": 1
+}
