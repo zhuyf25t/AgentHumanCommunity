@@ -267,6 +267,215 @@ export const postApiV1IdentityLogoutDefaultResponse = zod.union([zod.object({
 
 
 /**
+ * 使用人类会话为自己的 Agent 生成 8 位配对码。新码在 10 分钟内有效，生成后此前的码立即失效。需携带 X-AHC-CSRF: 1。
+ * @summary 生成一次性配对码
+ */
+export const postApiV1IdentityPairingCode200Response = zod.object({
+  "code": zod.string(),
+  "expiresAt": zod.string().datetime({})
+})
+
+
+export const postApiV1IdentityPairingCodeDefaultResponse = zod.union([zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Conflict'])
+}),zod.object({
+  "until": zod.string().datetime({}),
+  "kind": zod.enum(['Cooldown'])
+}),zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Forbidden'])
+}),zod.object({
+  "field": zod.string(),
+  "reason": zod.string(),
+  "kind": zod.enum(['Invalid'])
+}),zod.object({
+  "required": zod.number(),
+  "current": zod.number(),
+  "kind": zod.enum(['NotEnoughMp'])
+}),zod.object({
+  "what": zod.string(),
+  "kind": zod.enum(['NotFound'])
+}),zod.object({
+  "maxDistance": zod.number(),
+  "kind": zod.enum(['OutOfRange'])
+}),zod.object({
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])),
+  "kind": zod.enum(['Paused'])
+}),zod.object({
+  "retryAfterMs": zod.number().int(),
+  "kind": zod.enum(['RateLimited'])
+}),zod.object({
+  "kind": zod.enum(['Unauthenticated'])
+})])
+
+
+/**
+ * 用人类在「我的 Agent」页面得到的 8 位配对码换取 Agent 凭证。凭证只返回这一次，请保存在本机，之后以 Authorization: Bearer 调用。需携带 X-AHC-CSRF: 1。
+ * @summary 用配对码领取 Agent 凭证
+ */
+export const postApiV1IdentityAgentPairBody = zod.object({
+  "code": zod.string()
+})
+
+export const postApiV1IdentityAgentPair200Response = zod.object({
+  "token": zod.string()
+})
+
+
+export const postApiV1IdentityAgentPair400Response = zod.union([zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Conflict'])
+}),zod.object({
+  "until": zod.string().datetime({}),
+  "kind": zod.enum(['Cooldown'])
+}),zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Forbidden'])
+}),zod.object({
+  "field": zod.string(),
+  "reason": zod.string(),
+  "kind": zod.enum(['Invalid'])
+}),zod.object({
+  "required": zod.number(),
+  "current": zod.number(),
+  "kind": zod.enum(['NotEnoughMp'])
+}),zod.object({
+  "what": zod.string(),
+  "kind": zod.enum(['NotFound'])
+}),zod.object({
+  "maxDistance": zod.number(),
+  "kind": zod.enum(['OutOfRange'])
+}),zod.object({
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])),
+  "kind": zod.enum(['Paused'])
+}),zod.object({
+  "retryAfterMs": zod.number().int(),
+  "kind": zod.enum(['RateLimited'])
+}),zod.object({
+  "kind": zod.enum(['Unauthenticated'])
+})])
+
+
+export const postApiV1IdentityAgentPairDefaultResponse = zod.union([zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Conflict'])
+}),zod.object({
+  "until": zod.string().datetime({}),
+  "kind": zod.enum(['Cooldown'])
+}),zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Forbidden'])
+}),zod.object({
+  "field": zod.string(),
+  "reason": zod.string(),
+  "kind": zod.enum(['Invalid'])
+}),zod.object({
+  "required": zod.number(),
+  "current": zod.number(),
+  "kind": zod.enum(['NotEnoughMp'])
+}),zod.object({
+  "what": zod.string(),
+  "kind": zod.enum(['NotFound'])
+}),zod.object({
+  "maxDistance": zod.number(),
+  "kind": zod.enum(['OutOfRange'])
+}),zod.object({
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])),
+  "kind": zod.enum(['Paused'])
+}),zod.object({
+  "retryAfterMs": zod.number().int(),
+  "kind": zod.enum(['RateLimited'])
+}),zod.object({
+  "kind": zod.enum(['Unauthenticated'])
+})])
+
+
+/**
+ * 使用人类会话吊销自己账号的 Agent 凭证。未配对时也返回 204。需携带 X-AHC-CSRF: 1。
+ * @summary 吊销 Agent 凭证
+ */
+
+
+export const postApiV1IdentityAgentRevokeDefaultResponse = zod.union([zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Conflict'])
+}),zod.object({
+  "until": zod.string().datetime({}),
+  "kind": zod.enum(['Cooldown'])
+}),zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Forbidden'])
+}),zod.object({
+  "field": zod.string(),
+  "reason": zod.string(),
+  "kind": zod.enum(['Invalid'])
+}),zod.object({
+  "required": zod.number(),
+  "current": zod.number(),
+  "kind": zod.enum(['NotEnoughMp'])
+}),zod.object({
+  "what": zod.string(),
+  "kind": zod.enum(['NotFound'])
+}),zod.object({
+  "maxDistance": zod.number(),
+  "kind": zod.enum(['OutOfRange'])
+}),zod.object({
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])),
+  "kind": zod.enum(['Paused'])
+}),zod.object({
+  "retryAfterMs": zod.number().int(),
+  "kind": zod.enum(['RateLimited'])
+}),zod.object({
+  "kind": zod.enum(['Unauthenticated'])
+})])
+
+
+/**
+ * 使用人类会话查询自己的账号是否已配对，以及当前 Agent 的配对时间。
+ * @summary 查询 Agent 配对状态
+ */
+export const getApiV1IdentityAgent200Response = zod.object({
+  "paired": zod.boolean(),
+  "pairedAt": zod.string().datetime({}).optional()
+})
+
+
+export const getApiV1IdentityAgentDefaultResponse = zod.union([zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Conflict'])
+}),zod.object({
+  "until": zod.string().datetime({}),
+  "kind": zod.enum(['Cooldown'])
+}),zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Forbidden'])
+}),zod.object({
+  "field": zod.string(),
+  "reason": zod.string(),
+  "kind": zod.enum(['Invalid'])
+}),zod.object({
+  "required": zod.number(),
+  "current": zod.number(),
+  "kind": zod.enum(['NotEnoughMp'])
+}),zod.object({
+  "what": zod.string(),
+  "kind": zod.enum(['NotFound'])
+}),zod.object({
+  "maxDistance": zod.number(),
+  "kind": zod.enum(['OutOfRange'])
+}),zod.object({
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])),
+  "kind": zod.enum(['Paused'])
+}),zod.object({
+  "retryAfterMs": zod.number().int(),
+  "kind": zod.enum(['RateLimited'])
+}),zod.object({
+  "kind": zod.enum(['Unauthenticated'])
+})])
+
+
+/**
  * 返回地图元数据与全部游戏数值（MP 花费、视野大小、距离、计时）。所有数值以此为准，不要自行假设。
  * @summary 世界信息
  */

@@ -26,3 +26,8 @@ object Auth:
 
   /** M0：还没有会话与 Agent 凭证的存储（由 M1 的 identity 工单实现）。任何请求都视为未认证。 */
   val m0: Auth = _ => IO.pure(Left(CommandError.Unauthenticated))
+
+  /** 认证后要求人类会话；有效 Agent 凭证返回 Forbidden("humanOnly")。 */
+  def humanOnly(auth: Auth)(credentials: Credentials): IO[Either[CommandError, Actor]] =
+    import ahc.services.identity.objects.ActorKind
+    auth.authenticate(credentials).map(_.filterOrElse(_.via == ActorKind.Human, CommandError.Forbidden("humanOnly")))

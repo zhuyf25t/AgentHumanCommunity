@@ -2,11 +2,13 @@ package ahc.services.identity.tables
 
 import ahc.services.identity.objects.Account
 import ahc.services.identity.objects.IdentityTypes.*
+import ahc.shared.SharedTypes.Timestamp
 import cats.syntax.all.*
 import doobie.*
 import doobie.implicits.*
 import doobie.postgres.implicits.*
 
+import java.time.OffsetDateTime
 import java.util.UUID
 
 private[identity] object IdentityTables:
@@ -49,3 +51,41 @@ private[identity] object IdentityTables:
     sql"""SELECT a.id, a.email::text, a.handle
           FROM accounts a JOIN agent_links l ON a.id = l.account_id
           WHERE l.token_hash = $tokenHash""".query[Account].option
+
+  private given Get[Timestamp] = Get[OffsetDateTime].map(at => Timestamp.fromInstant(at.toInstant))
+
+  private def lockAccount(id: AccountId): ConnectionIO[Unit] =
+    sql"SELECT id FROM accounts WHERE id = ${id.value} FOR NO KEY UPDATE".query[UUID].unique.void
+
+  def replacePairingCode(id: AccountId, codeHash: Array[Byte]): ConnectionIO[Timestamp] =
+    lockAccount(id) *>
+      // 保留碰巧等于候选哈希的旧码，让主键触发回滚重试，避免再次签出同一个码。
+      sql"DELETE FROM pairing_codes WHERE account_id = ${id.value} AND code_hash <> $codeHash".update.run *>
+      sql"""INSERT INTO pairing_codes (code_hash, account_id, expires_at)
+            VALUES ($codeHash, ${id.value}, date_trunc('milliseconds', now() + interval '10 minutes'))
+            RETURNING expires_at""".query[Timestamp].unique
+
+  def consumePairingCode(codeHash: Array[Byte]): ConnectionIO[Option[AccountId]] =
+    // 与签发、吊销共用账号锁顺序；DELETE 再检查一次，等待期间码可能已被替换或消耗。
+    sql"""SELECT id FROM accounts WHERE id = (
+            SELECT account_id FROM pairing_codes WHERE code_hash = $codeHash AND expires_at > now()
+          ) FOR NO KEY UPDATE""".query[AccountId].option.flatMap {
+      case None => Option.empty[AccountId].pure[ConnectionIO]
+      case Some(id) =>
+        sql"""DELETE FROM pairing_codes
+              WHERE code_hash = $codeHash AND account_id = ${id.value} AND expires_at > now()
+              RETURNING account_id""".query[AccountId].option
+    }
+
+  def rotateAgentToken(id: AccountId, tokenHash: Array[Byte]): ConnectionIO[Boolean] =
+    sql"""INSERT INTO agent_links (account_id, token_hash, paired_at)
+          VALUES (${id.value}, $tokenHash, date_trunc('milliseconds', statement_timestamp()))
+          ON CONFLICT (account_id) DO UPDATE
+          SET token_hash = EXCLUDED.token_hash, paired_at = EXCLUDED.paired_at
+          WHERE agent_links.token_hash <> EXCLUDED.token_hash""".update.run.map(_ == 1)
+
+  def revokeAgent(id: AccountId): ConnectionIO[Unit] =
+    lockAccount(id) *> sql"DELETE FROM agent_links WHERE account_id = ${id.value}".update.run.void
+
+  def pairedAt(id: AccountId): ConnectionIO[Option[Timestamp]] =
+    sql"SELECT paired_at FROM agent_links WHERE account_id = ${id.value}".query[Timestamp].option

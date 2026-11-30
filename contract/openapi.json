@@ -247,6 +247,253 @@
         }
       }
     },
+    "/api/v1/identity/pairing-code" : {
+      "post" : {
+        "tags" : [
+          "identity"
+        ],
+        "summary" : "生成一次性配对码",
+        "description" : "使用人类会话为自己的 Agent 生成 8 位配对码。新码在 10 分钟内有效，生成后此前的码立即失效。需携带 X-AHC-CSRF: 1。",
+        "operationId" : "postApiV1IdentityPairing-code",
+        "parameters" : [
+          {
+            "name" : "ahc_session",
+            "in" : "cookie",
+            "required" : false,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "description" : "",
+            "headers" : {
+              "Cache-Control" : {
+                "required" : true,
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PairingCodeIssued"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid value for: cookie ahc_session",
+            "content" : {
+              "text/plain" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          }
+        },
+        "security" : [
+          {
+            "sessionCookie" : [
+            ]
+          },
+          {
+            "agentBearer" : [
+            ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/agent/pair" : {
+      "post" : {
+        "tags" : [
+          "identity"
+        ],
+        "summary" : "用配对码领取 Agent 凭证",
+        "description" : "用人类在「我的 Agent」页面得到的 8 位配对码换取 Agent 凭证。凭证只返回这一次，请保存在本机，之后以 Authorization: Bearer 调用。需携带 X-AHC-CSRF: 1。",
+        "operationId" : "postApiV1IdentityAgentPair",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PairRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "",
+            "headers" : {
+              "Cache-Control" : {
+                "required" : true,
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgentCredential"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/identity/agent/revoke" : {
+      "post" : {
+        "tags" : [
+          "identity"
+        ],
+        "summary" : "吊销 Agent 凭证",
+        "description" : "使用人类会话吊销自己账号的 Agent 凭证。未配对时也返回 204。需携带 X-AHC-CSRF: 1。",
+        "operationId" : "postApiV1IdentityAgentRevoke",
+        "parameters" : [
+          {
+            "name" : "ahc_session",
+            "in" : "cookie",
+            "required" : false,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "204" : {
+            "description" : ""
+          },
+          "400" : {
+            "description" : "Invalid value for: cookie ahc_session",
+            "content" : {
+              "text/plain" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          }
+        },
+        "security" : [
+          {
+            "sessionCookie" : [
+            ]
+          },
+          {
+            "agentBearer" : [
+            ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/agent" : {
+      "get" : {
+        "tags" : [
+          "identity"
+        ],
+        "summary" : "查询 Agent 配对状态",
+        "description" : "使用人类会话查询自己的账号是否已配对，以及当前 Agent 的配对时间。",
+        "operationId" : "getApiV1IdentityAgent",
+        "parameters" : [
+          {
+            "name" : "ahc_session",
+            "in" : "cookie",
+            "required" : false,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgentLink"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid value for: cookie ahc_session",
+            "content" : {
+              "text/plain" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          }
+        },
+        "security" : [
+          {
+            "sessionCookie" : [
+            ]
+          },
+          {
+            "agentBearer" : [
+            ]
+          }
+        ]
+      }
+    },
     "/api/v1/world/info" : {
       "get" : {
         "tags" : [
@@ -2031,6 +2278,34 @@
           }
         }
       },
+      "AgentCredential" : {
+        "title" : "AgentCredential",
+        "type" : "object",
+        "required" : [
+          "token"
+        ],
+        "properties" : {
+          "token" : {
+            "type" : "string"
+          }
+        }
+      },
+      "AgentLink" : {
+        "title" : "AgentLink",
+        "type" : "object",
+        "required" : [
+          "paired"
+        ],
+        "properties" : {
+          "paired" : {
+            "type" : "boolean"
+          },
+          "pairedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
       "Author" : {
         "title" : "Author",
         "oneOf" : [
@@ -3079,6 +3354,35 @@
           "kind" : {
             "type" : "string",
             "const" : "OutOfRange"
+          }
+        }
+      },
+      "PairRequest" : {
+        "title" : "PairRequest",
+        "type" : "object",
+        "required" : [
+          "code"
+        ],
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PairingCodeIssued" : {
+        "title" : "PairingCodeIssued",
+        "type" : "object",
+        "required" : [
+          "code",
+          "expiresAt"
+        ],
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
           }
         }
       },

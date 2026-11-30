@@ -1,6 +1,6 @@
 package ahc.services.identity.objects
 
-import ahc.services.identity.objects.IdentityTypes.{AgentToken, SessionToken}
+import ahc.services.identity.objects.IdentityTypes.{AgentToken, PairingCode, SessionToken}
 import cats.effect.IO
 
 import java.nio.charset.StandardCharsets
@@ -24,3 +24,15 @@ object SessionSecret: // [FROZEN]
 
   @targetName("digestAgentToken")
   def digest(token: AgentToken): Array[Byte] = sha256(token.value)
+
+  val generateAgentToken: IO[AgentToken] = generate.map(token => AgentToken(token.value))
+
+  private val pairingAlphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ23456789"
+
+  val generatePairingCode: IO[PairingCode] = IO.blocking {
+    val chars = Array.fill(8)(pairingAlphabet.charAt(random.nextInt(pairingAlphabet.length)))
+    PairingCode.parse(new String(chars)).fold(msg => throw new IllegalStateException(msg), identity)
+  }
+
+  @targetName("digestPairingCode")
+  def digest(code: PairingCode): Array[Byte] = sha256(code.value)

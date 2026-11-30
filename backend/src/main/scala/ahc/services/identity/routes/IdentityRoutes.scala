@@ -2,7 +2,7 @@ package ahc.services.identity.routes
 
 import ahc.infrastructure.Auth
 import ahc.services.identity.api.IdentityApi
-import ahc.services.identity.objects.{Actor, LoginRequest, RegisterRequest}
+import ahc.services.identity.objects.{Actor, AgentCredential, AgentLink, LoginRequest, PairingCodeIssued, PairRequest, RegisterRequest}
 import ahc.services.identity.objects.IdentityTypes.SessionToken
 import ahc.shared.ApiJson.*
 import ahc.shared.{ApiTags, CommandError}
@@ -53,7 +53,37 @@ object IdentityRoutes:
     .out(setCookie(Auth.sessionCookie))
     .summary("结束当前会话")
 
-  val endpoints: List[AnyEndpoint] = List(me, register, login, logout)
+  private val noStore = header("Cache-Control", "no-store")
+
+  val pairingCode = identityPost.in("pairing-code")
+    .securityIn(Auth.credentials)
+    .out(noStore)
+    .out(jsonBody[PairingCodeIssued])
+    .summary("生成一次性配对码")
+    .description("使用人类会话为自己的 Agent 生成 8 位配对码。新码在 10 分钟内有效，生成后此前的码立即失效。需携带 X-AHC-CSRF: 1。")
+
+  val pair = jsonPost.in("agent" / "pair")
+    .in(jsonBody[PairRequest])
+    .out(noStore)
+    .out(jsonBody[AgentCredential])
+    .summary("用配对码领取 Agent 凭证")
+    .description("用人类在「我的 Agent」页面得到的 8 位配对码换取 Agent 凭证。凭证只返回这一次，请保存在本机，之后以 Authorization: Bearer 调用。需携带 X-AHC-CSRF: 1。")
+
+  val revokeAgent = identityPost.in("agent" / "revoke")
+    .securityIn(Auth.credentials)
+    .out(statusCode(StatusCode.NoContent))
+    .summary("吊销 Agent 凭证")
+    .description("使用人类会话吊销自己账号的 Agent 凭证。未配对时也返回 204。需携带 X-AHC-CSRF: 1。")
+
+  val agentLink = endpoint.get.in("api" / "v1" / "identity" / "agent")
+    .securityIn(Auth.credentials)
+    .errorOut(CommandError.output)
+    .out(jsonBody[AgentLink])
+    .tag("identity")
+    .summary("查询 Agent 配对状态")
+    .description("使用人类会话查询自己的账号是否已配对，以及当前 Agent 的配对时间。")
+
+  val endpoints: List[AnyEndpoint] = List(me, register, login, logout, pairingCode, pair, revokeAgent, agentLink)
 
   private def sessionCookie(value: String, maxAge: Long, secure: Boolean): CookieValueWithMeta =
     CookieValueWithMeta.unsafeApply(value, path = Some("/"), maxAge = Some(maxAge),
@@ -70,5 +100,9 @@ object IdentityRoutes:
       login.serverLogic(req => identity.login(req).map(_.map(withSession))),
       logout.serverLogicSuccess { token =>
         token.fold(IO.unit)(identity.logout).as(sessionCookie("", 0, cookieSecure))
-      }
+      },
+      pairingCode.serverSecurityLogic(Auth.humanOnly(auth)).serverLogicSuccess(actor => _ => identity.issuePairingCode(actor)),
+      pair.serverLogic(identity.pair),
+      revokeAgent.serverSecurityLogic(Auth.humanOnly(auth)).serverLogicSuccess(actor => _ => identity.revokeAgent(actor)),
+      agentLink.serverSecurityLogic(Auth.humanOnly(auth)).serverLogicSuccess(actor => _ => identity.agentLink(actor))
     )
