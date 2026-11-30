@@ -1,0 +1,245 @@
+027 r1 | a2 | tested=70f0a422787b919d7443ab159a9bd1bc3a715eb0
+pre/A2-types/command.json | SHA256=c7c3199a565cbfff90a01a9c26cc2f9f9979d7af28363a4806a6dd0406bcd56b
+{
+  "tested": "70f0a422787b919d7443ab159a9bd1bc3a715eb0",
+  "baseline": "6031fedde8f211d21621133fdc170f2021d41b5b",
+  "step": "A2-types",
+  "workdir": "frontend",
+  "program": "npm.cmd",
+  "arguments": [
+    "run",
+    "typecheck"
+  ],
+  "database": "ahc_m3_027_r1_browser",
+  "start": "2026-11-30T17:28:47.3448973+00:00",
+  "end": "2026-11-30T17:28:57.8594208+00:00",
+  "seconds": 10.515,
+  "exitCode": 0
+}
+pre/A2-types/output.log | SHA256=265bf950856c0199a36892981a4a403d2757802eadf342e2fc139f8dbd1aaf65
+
+> ahc-frontend@0.0.0 typecheck
+> tsc --noEmit
+
+pre/A2-test/command.json | SHA256=335faabc0208f27160b209554b3c784f7d14d870cc6018c59735d8628770d1ab
+{
+  "tested": "70f0a422787b919d7443ab159a9bd1bc3a715eb0",
+  "baseline": "6031fedde8f211d21621133fdc170f2021d41b5b",
+  "step": "A2-test",
+  "workdir": "frontend",
+  "program": "npm.cmd",
+  "arguments": [
+    "test"
+  ],
+  "database": "ahc_m3_027_r1_browser",
+  "start": "2026-11-30T17:28:58.0379952+00:00",
+  "end": "2026-11-30T17:29:03.1406553+00:00",
+  "seconds": 5.103,
+  "exitCode": 0
+}
+pre/A2-test/output.log | SHA256=5ec7da1c3c84a7a62433070cb3b88c3988849bb581f1e090d5dd4c98ba9be6ca
+
+> ahc-frontend@0.0.0 test
+> vitest run src
+
+
+ RUN  v2.1.9 [local-path]
+
+ ✓ [long-value].test.ts (33 tests) 62ms
+ ✓ src/shared/map/tiledMap.test.ts (4 tests) 29ms
+ ✓ [long-value].test.ts (28 tests) 23ms
+ ✓ [long-value].test.ts (5 tests) 13ms
+ ✓ src/pages/me/functions/cardForm.test.ts (13 tests) 18ms
+ ✓ [long-value].test.ts (10 tests) 18ms
+ ✓ src/shared/map/terrainPixels.test.ts (1 test) 19ms
+ ✓ src/infrastructure/contract.test.ts (4 tests) 17ms
+ ✓ [long-value].test.ts (6 tests) 15ms
+ ✓ src/infrastructure/wsFrames.test.ts (22 tests) 43ms
+ ✓ [long-value].test.ts (19 tests) 20ms
+ ✓ [long-value].test.ts (2 tests) 9ms
+ ✓ src/shared/map/camera.test.ts (1 test) 3ms
+
+ Test Files  13 passed (13)
+      Tests  148 passed (148)
+   Start at  01:29:00
+   Duration  2.67s (transform 1.59s, setup 0ms, collect 4.61s, tests 289ms, environment 7ms, prepare 5.77s)
+
+pre/A2-names/command.json | SHA256=08b54a5a2921a691e71ad3ca0a78fcf2e0ac81a5ae3fe681cafb239c9f1f8e38
+{
+  "tested": "70f0a422787b919d7443ab159a9bd1bc3a715eb0",
+  "baseline": "6031fedde8f211d21621133fdc170f2021d41b5b",
+  "step": "A2-names",
+  "workdir": "frontend",
+  "program": "npm.cmd",
+  "arguments": [
+    "test",
+    "--",
+    "--reporter=verbose"
+  ],
+  "database": "ahc_m3_027_r1_browser",
+  "start": "2026-11-30T17:29:03.3202570+00:00",
+  "end": "2026-11-30T17:29:08.1964117+00:00",
+  "seconds": 4.876,
+  "exitCode": 0
+}
+pre/A2-names/output.log | SHA256=85eea9dc85b6b7a3a8d870cfbb9955901ab2151334fd4b8f7b6c0f598b6c17e3
+
+> ahc-frontend@0.0.0 test
+> vitest run src --reporter=verbose
+
+
+ RUN  v2.1.9 [local-path]
+
+ ✓ [long-value].test.ts > U1 半径包含边界，排除屏蔽账号，按距离与账号排序
+ ✓ [long-value].test.ts > U2 剩余 86400 秒显示 24h
+ ✓ [long-value].test.ts > U2 剩余 86340 秒显示 23h
+ ✓ [long-value].test.ts > U2 剩余 3600 秒显示 1h
+ ✓ [long-value].test.ts > U2 剩余 3570 秒显示 60m
+ ✓ [long-value].test.ts > U2 剩余 10 秒显示 1m
+ ✓ [long-value].test.ts > U2 剩余 0 秒显示 已过期
+ ✓ [long-value].test.ts > U2 剩余 -1 秒显示 已过期
+ ✓ [long-value].test.ts > U3 按期限与账号排列好友，按会话取未读数，只匹配有效的发出升级邀请
+ ✓ [long-value].test.ts > U4 仅显示未过期的搭话与升级来信，先显示最早到期项
+ ✓ [long-value].test.ts > U5 命令错误 {"kind":"OutOfRange","maxDistance":4} 显示 距离太远（需在 4 格内）
+ ✓ [long-value].test.ts > U5 命令错误 {"kind":"Conflict","reason":"notInWorld"} 显示 对方或你不在世界中
+ ✓ [long-value].test.ts > U5 命令错误 {"kind":"Conflict","reason":"alreadyFriends"} 显示 你们已经是好友
+ ✓ [long-value].test.ts > U5 命令错误 {"kind":"Conflict","reason":"invitationPending"} 显示 已发出邀请，等待对方回应
+ ✓ [long-value].test.ts > U5 命令错误 {"kind":"Conflict","reason":"notTemporaryFriend"} 显示 只有临时好友可以升级
+ ✓ [long-value].test.ts > U5 命令错误 {"kind":"Conflict","reason":"friendLimit"} 显示 好友已达上限（200 人）
+ ✓ [long-value].test.ts > U5 命令错误 {"kind":"Conflict","reason":"idempotencyKey"} 显示 请求冲突，请重试
+ ✓ [long-value].test.ts > U5 命令错误 {"kind":"Forbidden","reason":"blocked"} 显示 无法向对方发送邀请
+ ✓ [long-value].test.ts > U5 命令错误 {"kind":"Forbidden","reason":"conversation"} 显示 好友关系已失效，再次搭话后可继续聊天
+ ✓ [long-value].test.ts > U5 命令错误 {"kind":"NotFound","what":"invitation"} 显示 邀请已过期
+ ✓ [long-value].test.ts > U5 命令错误 {"kind":"RateLimited","retryAfterMs":10} 显示 操作太频繁，请稍后再试
+ ✓ [long-value].test.ts > U5 命令错误 {"kind":"Invalid","field":"body","reason":"内容太长"} 显示 内容太长
+ ✓ [long-value].test.ts > U5 命令错误 {"kind":"Conflict","reason":"unknown"} 显示 网络或服务器异常，请稍后再试
+ ✓ [long-value].test.ts > U5 命令错误 {"kind":"Forbidden","reason":"unknown"} 显示 网络或服务器异常，请稍后再试
+ ✓ [long-value].test.ts > U5 命令错误 {"kind":"NotFound","what":"account"} 显示 网络或服务器异常，请稍后再试
+ ✓ [long-value].test.ts > U5 命令错误 {"kind":"Unauthenticated"} 显示 网络或服务器异常，请稍后再试
+ ✓ [long-value].test.ts > U5 传输失败使用通用文案
+ ✓ [long-value].test.ts > U6 连续 0 次传输失败后等待 5000 毫秒
+ ✓ [long-value].test.ts > U6 连续 1 次传输失败后等待 10000 毫秒
+ ✓ [long-value].test.ts > U6 连续 2 次传输失败后等待 20000 毫秒
+ ✓ [long-value].test.ts > U6 连续 3 次传输失败后等待 30000 毫秒
+ ✓ [long-value].test.ts > U6 连续 9 次传输失败后等待 30000 毫秒
+ ✓ [long-value].test.ts > U6 历史轮询成功后等待三秒，传输失败后执行同一退避规则
+ ✓ src/shared/map/tiledMap.test.ts > B1 parses the auditorium metadata, all seven terrain counts and row-major cells
+ ✓ src/shared/map/tiledMap.test.ts > B2 distinguishes the first failing stage in each of the seven validation groups
+ ✓ src/shared/map/tiledMap.test.ts > B2 resolves sparse IDs and rejects reserved GIDs, duplicate IDs and ambiguous properties
+ ✓ src/shared/map/tiledMap.test.ts > B3 checks the version, width, height and tile size independently
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 拒绝 0 码点的显示名
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 接受 16 个中文与 emoji 码点的显示名
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 拒绝 17 个码点的显示名
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 接受 140 个码点的简介
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 拒绝 141 个码点的简介
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 接受 8 个不同的标签
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 拒绝第 9 个标签
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 拒绝去除首尾空白后重复的标签
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 接受 12 个码点的标签
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 拒绝 13 个码点的标签
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 拒绝空标签
+ ✓ src/pages/me/functions/cardForm.test.ts > C2 标签输入 > 按逗号与空白顺序取出非空标签
+ ✓ src/pages/me/functions/cardForm.test.ts > C2 标签输入 > 接受中文逗号，保留重复项供校验
+ ✓ [long-value].test.ts > projects (0, 0) to (0, 0)
+ ✓ [long-value].test.ts > projects (1, 1) to (99, 74)
+ ✓ [long-value].test.ts > projects (-0.5, 2) to (0, 74)
+ ✓ [long-value].test.ts > accepts the last map tile
+ ✓ [long-value].test.ts > rejects (100, 0)
+ ✓ [long-value].test.ts > rejects (-1, 0)
+ ✓ [long-value].test.ts > rejects (1.5, 0)
+ ✓ [long-value].test.ts > rejects (, 0)
+ ✓ [long-value].test.ts > limits zoom in both directions
+ ✓ [long-value].test.ts > preserves the minimap aspect ratio
+ ✓ [long-value].test.ts > F1 注册 handle > 检查 ab
+ ✓ [long-value].test.ts > F1 注册 handle > 检查 a_1
+ ✓ [long-value].test.ts > F1 注册 handle > 检查 aaaaaaaaaaaaaaaaaaaa
+ ✓ [long-value].test.ts > F1 注册 handle > 检查 aaaaaaaaaaaaaaaaaaaaa
+ ✓ [long-value].test.ts > F1 注册 handle > 检查 Reader
+ ✓ [long-value].test.ts > F1 login 表单 > 检查 7 位密码
+ ✓ [long-value].test.ts > F1 login 表单 > 检查 8 位密码
+ ✓ [long-value].test.ts > F1 login 表单 > 检查 128 位密码
+ ✓ [long-value].test.ts > F1 login 表单 > 检查 129 位密码
+ ✓ [long-value].test.ts > F1 login 表单 > 拒绝无效邮箱 example.invalid
+ ✓ [long-value].test.ts > F1 login 表单 > 拒绝无效邮箱 user@local
+ ✓ [long-value].test.ts > F1 login 表单 > 拒绝无效邮箱 a [redacted]
+ ✓ [long-value].test.ts > F1 login 表单 > 拒绝无效邮箱 a@[redacted]
+ ✓ [long-value].test.ts > F1 login 表单 > 规范化后接受 254 位邮箱，拒绝 255 位邮箱
+ ✓ [long-value].test.ts > F1 register 表单 > 检查 7 位密码
+ ✓ [long-value].test.ts > F1 register 表单 > 检查 8 位密码
+ ✓ [long-value].test.ts > F1 register 表单 > 检查 128 位密码
+ ✓ [long-value].test.ts > F1 register 表单 > 检查 129 位密码
+ ✓ [long-value].test.ts > F1 register 表单 > 拒绝无效邮箱 example.invalid
+ ✓ [long-value].test.ts > F1 register 表单 > 拒绝无效邮箱 user@local
+ ✓ [long-value].test.ts > F1 register 表单 > 拒绝无效邮箱 a [redacted]
+ ✓ [long-value].test.ts > F1 register 表单 > 拒绝无效邮箱 a@[redacted]
+ ✓ [long-value].test.ts > F1 register 表单 > 规范化后接受 254 位邮箱，拒绝 255 位邮箱
+ ✓ [long-value].test.ts > F2 提交失败的提示 > 区分注册冲突 email
+ ✓ [long-value].test.ts > F2 提交失败的提示 > 区分注册冲突 handle
+ ✓ [long-value].test.ts > F2 提交失败的提示 > 登录失败提示邮箱或密码不正确
+ ✓ [long-value].test.ts > F2 提交失败的提示 > login 处理服务端字段校验与传输错误
+ ✓ [long-value].test.ts > F2 提交失败的提示 > register 处理服务端字段校验与传输错误
+ ✓ [long-value].test.ts > U7 消息作者标签和颜色由人类、Agent、系统身份决定
+ ✓ [long-value].test.ts > U8 四种风险标记按传入顺序映射为中文
+ ✓ [long-value].test.ts > U8 合并旧消息与新消息，以新到消息为准，按 seq 去重升序排列
+ ✓ [long-value].test.ts > U9 一个 emoji 为一个码点，500 个汉字为 500 个码点
+ ✓ [long-value].test.ts > U9 仅在已加载最大 seq 超过已读位置时上报，空列表不上报
+ ✓ src/shared/map/terrainPixels.test.ts > B4 renders the auditorium cells as opaque RGBA pixels in row-major order
+ ✓ src/infrastructure/contract.test.ts > keeps generated schema output and TypeScript types identical
+ ✓ src/infrastructure/contract.test.ts > validates and narrows command errors by kind
+ ✓ src/infrastructure/contract.test.ts > requires mpMax in a real world/info response
+ ✓ src/infrastructure/contract.test.ts > accepts the backend default rules and rejects a fractional viewHalfWidth
+ ✓ src/infrastructure/wsFrames.test.ts > generates mutually assignable frame types
+ ✓ src/infrastructure/wsFrames.test.ts > client 'Step' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > client 'TakeOver' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Welcome' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Roster' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Gone' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Correction' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Status' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Status' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'GateChanged' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'RoleChanged' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Relay' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Relay' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Relay' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > both decoders reject 'Ping'
+ ✓ src/infrastructure/wsFrames.test.ts > both decoders reject 'Pong'
+ ✓ src/infrastructure/wsFrames.test.ts > both decoders reject 'Welcome'
+ ✓ src/infrastructure/wsFrames.test.ts > both decoders reject 'Status'
+ ✓ src/infrastructure/wsFrames.test.ts > both decoders reject 'Roster'
+ ✓ src/infrastructure/wsFrames.test.ts > both decoders reject 'GateChanged'
+ ✓ src/infrastructure/wsFrames.test.ts > strips hp from a human-controlled avatar
+ ✓ src/infrastructure/wsFrames.test.ts > requires Roster.avatars and accepts an empty roster
+ ✓ [long-value].test.ts > U2 walks 2.5 tiles east in one second
+ ✓ [long-value].test.ts > U2 normalizes diagonals to the same total speed
+ ✓ [long-value].test.ts > U2 slides along a wall and cannot skip a blocked intermediate tile
+ ✓ [long-value].test.ts > U2 holds position with zero elapsed time or opposing keys
+ ✓ [long-value].test.ts > U3 matches V6 destination-center distance and V7 maximum cost
+ ✓ [long-value].test.ts > U4 retry 0 waits 1000 ms
+ ✓ [long-value].test.ts > U4 retry 1 waits 2000 ms
+ ✓ [long-value].test.ts > U4 retry 2 waits 4000 ms
+ ✓ [long-value].test.ts > U4 retry 3 waits 8000 ms
+ ✓ [long-value].test.ts > U4 retry 4 waits 10000 ms
+ ✓ [long-value].test.ts > U4 retry 9 waits 10000 ms
+ ✓ [long-value].test.ts > F1 a 300 ms frame advances as far as three 100 ms steps
+ ✓ [long-value].test.ts > F2 nine seconds at different frame rates produce the same 22.5-tile walk
+ ✓ [long-value].test.ts > F3 a two-second stall advances only 1.25 tiles
+ ✓ [long-value].test.ts > F4 a long frame advances to the edge of a one-tile wall without crossing it
+ ✓ [long-value].test.ts > F5 elapsed time 0 preserves the position object
+ ✓ [long-value].test.ts > F5 elapsed time -1 preserves the position object
+ ✓ [long-value].test.ts > F5 elapsed time NaN preserves the position object
+ ✓ [long-value].test.ts > F5 elapsed time Infinity preserves the position object
+ ✓ [long-value].test.ts > applyServerFrame > accepts Welcome role and gate and drops stale positions on reconnect
+ ✓ [long-value].test.ts > applyServerFrame > initializes position from the first Status and preserves local movement on later Status
+ ✓ [long-value].test.ts > applyServerFrame > replaces the entire roster and removes Gone accounts immediately
+ ✓ [long-value].test.ts > applyServerFrame > applies Correction to the local position immediately
+ ✓ [long-value].test.ts > applyServerFrame > updates the role on RoleChanged and the gate on GateChanged
+ ✓ [long-value].test.ts > applyServerFrame > ignores Relay without replacing the world snapshot
+ ✓ [long-value].test.ts > opens, selects, zooms and closes
+ ✓ [long-value].test.ts > ignores selection and zoom while closed
+ ✓ src/shared/map/camera.test.ts > B5 centers the spawn tile in a 1440 by 900 viewport at 48 pixels per tile
+
+ Test Files  13 passed (13)
+      Tests  148 passed (148)
+   Start at  01:29:05
+   Duration  2.77s (transform 1.94s, setup 0ms, collect 5.35s, tests 296ms, environment 7ms, prepare 5.98s)

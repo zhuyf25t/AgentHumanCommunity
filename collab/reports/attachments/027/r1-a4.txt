@@ -1,0 +1,52 @@
+027 r1 | a4 | tested=70f0a422787b919d7443ab159a9bd1bc3a715eb0
+browser/A4/command.json | SHA256=5d5884b5632538b9e1a0d1408e7c46f3b12df69f369c59705e31981ce32b9009
+{
+  "tested": "70f0a422787b919d7443ab159a9bd1bc3a715eb0",
+  "baseline": "6031fedde8f211d21621133fdc170f2021d41b5b",
+  "step": "A4",
+  "workdir": "frontend",
+  "program": "npx.cmd",
+  "arguments": [
+    "playwright",
+    "test",
+    "e2e/m3-friends.spec.ts"
+  ],
+  "database": "ahc_m3_027_r1_browser",
+  "start": "2026-11-30T17:31:02.8076295+00:00",
+  "end": "2026-11-30T17:32:24.9312431+00:00",
+  "seconds": 82.124,
+  "exitCode": 0
+}
+browser/A4/browser-launches.txt | SHA256=8a7a984205445ccaf0f5022cc1a041b2a0b84a5a3a20818bcf6b1005aaf3bc47
+launch=1 exe=chrome.exe headless=True bannedFlagsPresent=
+browser/A4/output.log | SHA256=3ca397d91c7873ab04dfee528f3c30d7c2a31d15984a3d414d18d1231b93d9bf
+
+Running 1 test using 1 worker
+
+(node:28260) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[omitted credential-bearing line]
+  pw:browser <launched> pid=24160 +82ms
+  pw:browser <ws preparing> retrieving websocket url from htt[local-path]
+  pw:browser <ws connecting> w[local-path]
+  pw:browser <ws connected> w[local-path]
+① PASS 两个独立人类账号均已连接，出生坐标 (61, 35)，1440×900，A 可搭话。
+② PASS B 按 D 2.5 秒后 (67, 35)、A 不能搭话；按 A 1.5 秒返回 (63, 35)、A 可搭话。
+③ PASS 7 秒内出现来自 A 的搭话邀请，倒计时 59 秒，B 接受。
+④ PASS 临时栏双方各一行对方，剩余时长 23h / 23h。
+⑤ PASS 系统灰、人类橙，输入 wasd 与空格后坐标不变、无 Step、大地图未打开。
+⑥ PASS B 折叠时 ✉2，打开后 7 秒内角标消失，回复 5 秒内出现在 A 的会话。
+⑦ PASS A 等待确认，B 接受；双方从临时栏进入永久栏，会话出现升级系统消息。
+⑩ PASS hidden 12181ms，三类请求为零；恢复后首次请求 ms={"relations":0.260986328125,"inbox":0.468017578125,"history":0.77587890625}
+⑧ PASS 删除并确认后双方好友栏为空，重开聊天窗未出现可写输入框。
+⑨ PASS A 屏蔽了 B，B 搭话收到明确拒绝，解除后屏蔽栏消失。
+  pw:browser <ws disconnecting> w[local-path]
+  pw:browser <ws disconnected> w[local-path]
+  ok 1 e2e\m3-friends.spec.ts:246:1 › 两名玩家搭话、好友、私聊、屏蔽与实际可见性轮询 (1.3m)
+  pw:browser [pid=24160] <gracefully close start> +367ms
+  pw:browser [pid=24160] <process did exit: exitCode=0, signal=null> +82ms
+  pw:browser [pid=24160] starting temporary directories cleanup +1ms
+  pw:browser [pid=24160] finished temporary directories cleanup +55ms
+  pw:browser [pid=24160] <gracefully close end> +0ms
+
+  1 passed (1.3m)

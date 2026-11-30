@@ -1,0 +1,5 @@
+打包时只读复核
+git --no-optional-locks rev-parse HEAD
+70f0a422787b919d7443ab159a9bd1bc3a715eb0
+git --no-optional-locks status --porcelain
+<空输出>

@@ -1,0 +1,4 @@
+T=70f0a422787b919d7443ab159a9bd1bc3a715eb0
+覆盖前后的原件、归档与恢复字节核对
+collab/reports/attachments/000/r1-world-idle.png | archived=r1-regression-world-idle.png | backup=0afa32247c464f883ad6d0eed013ad2c0a0288e9f6070f6cac4ba1fb9a775257 | original=ba2dcd5a8f4ea49d9eeccb8ee395df82018ec518767a83d562b08d1792edd4e8 | restored=true
+collab/reports/attachments/000/r1-bigmap-open.png | archived=r1-regression-bigmap-open.png | backup=4d35059e15724890dcc1c32ce2755561b2af21e61a555aafb491fa8117277cb1 | original=ace044d331d540555ac55db8815a11a7d53967e7d294998b3dfd397457da9e4f | restored=true

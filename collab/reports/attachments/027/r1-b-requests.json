@@ -1,0 +1,339 @@
+{
+  "role": "B",
+  "startUtcMs": 1796059868692,
+  "endUtcMs": 1796059944315,
+  "totals": {
+    "relations": 20,
+    "inbox": 20,
+    "history": 9
+  },
+  "buckets30s": [
+    {
+      "startUtcMs": 1796059868692,
+      "endUtcMs": 1796059898692,
+      "relations": 5,
+      "inbox": 5,
+      "history": 0,
+      "relationsPlusInbox": 10
+    },
+    {
+      "startUtcMs": 1796059898692,
+      "endUtcMs": 1796059928692,
+      "relations": 12,
+      "inbox": 12,
+      "history": 4,
+      "relationsPlusInbox": 24
+    },
+    {
+      "startUtcMs": 1796059928692,
+      "endUtcMs": 1796059944315,
+      "relations": 3,
+      "inbox": 3,
+      "history": 5,
+      "relationsPlusInbox": 6
+    }
+  ],
+  "quiet30s": {
+    "startUtcMs": 1796059875580,
+    "endUtcMs": 1796059905580,
+    "relations": 6,
+    "inbox": 6,
+    "history": 0
+  },
+  "requests": [
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059875303.395,
+      "elapsedMs": 6611.39501953125,
+      "phase": "①"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059875303.581,
+      "elapsedMs": 6611.5810546875,
+      "phase": "①"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059880392.589,
+      "elapsedMs": 11700.589111328125,
+      "phase": "quiet-30s"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059880392.8499,
+      "elapsedMs": 11700.849853515625,
+      "phase": "quiet-30s"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059885435.045,
+      "elapsedMs": 16743.044921875,
+      "phase": "quiet-30s"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059885435.172,
+      "elapsedMs": 16743.172119140625,
+      "phase": "quiet-30s"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059890461.8188,
+      "elapsedMs": 21769.81884765625,
+      "phase": "quiet-30s"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059890462.1091,
+      "elapsedMs": 21770.109130859375,
+      "phase": "quiet-30s"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059895487.243,
+      "elapsedMs": 26795.242919921875,
+      "phase": "quiet-30s"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059895487.375,
+      "elapsedMs": 26795.375,
+      "phase": "quiet-30s"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059900522.9248,
+      "elapsedMs": 31830.9248046875,
+      "phase": "quiet-30s"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059900523.356,
+      "elapsedMs": 31831.35595703125,
+      "phase": "quiet-30s"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059905564.96,
+      "elapsedMs": 36872.9599609375,
+      "phase": "quiet-30s"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059905565.469,
+      "elapsedMs": 36873.468994140625,
+      "phase": "quiet-30s"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059910604.482,
+      "elapsedMs": 41912.48193359375,
+      "phase": "③"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059910604.677,
+      "elapsedMs": 41912.677001953125,
+      "phase": "③"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059911474.332,
+      "elapsedMs": 42782.33203125,
+      "phase": "④"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059911474.514,
+      "elapsedMs": 42782.513916015625,
+      "phase": "④"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059916524.845,
+      "elapsedMs": 47832.844970703125,
+      "phase": "⑤"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059916525.29,
+      "elapsedMs": 47833.2900390625,
+      "phase": "⑤"
+    },
+    {
+      "endpoint": "history",
+      "utcMs": 1796059917025.1,
+      "elapsedMs": 48333.10009765625,
+      "phase": "⑥"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059917069.303,
+      "elapsedMs": 48377.302978515625,
+      "phase": "⑥"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059917069.481,
+      "elapsedMs": 48377.48095703125,
+      "phase": "⑥"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059917195.4229,
+      "elapsedMs": 48503.4228515625,
+      "phase": "⑥"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059917195.672,
+      "elapsedMs": 48503.672119140625,
+      "phase": "⑥"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059917236.182,
+      "elapsedMs": 48544.181884765625,
+      "phase": "⑥"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059917236.316,
+      "elapsedMs": 48544.31591796875,
+      "phase": "⑥"
+    },
+    {
+      "endpoint": "history",
+      "utcMs": 1796059920070.407,
+      "elapsedMs": 51378.406982421875,
+      "phase": "⑦"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059922260.05,
+      "elapsedMs": 53568.050048828125,
+      "phase": "⑦"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059922260.561,
+      "elapsedMs": 53568.56103515625,
+      "phase": "⑦"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059922718.719,
+      "elapsedMs": 54026.718994140625,
+      "phase": "⑦"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059922718.935,
+      "elapsedMs": 54026.93505859375,
+      "phase": "⑦"
+    },
+    {
+      "endpoint": "history",
+      "utcMs": 1796059923104.719,
+      "elapsedMs": 54412.718994140625,
+      "phase": "⑦"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059923168.51,
+      "elapsedMs": 54476.510009765625,
+      "phase": "⑦"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059923168.69,
+      "elapsedMs": 54476.68994140625,
+      "phase": "⑦"
+    },
+    {
+      "endpoint": "history",
+      "utcMs": 1796059926173.736,
+      "elapsedMs": 57481.736083984375,
+      "phase": "⑩"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059928192.7659,
+      "elapsedMs": 59500.765869140625,
+      "phase": "⑩"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059928192.909,
+      "elapsedMs": 59500.908935546875,
+      "phase": "⑩"
+    },
+    {
+      "endpoint": "history",
+      "utcMs": 1796059929194.4001,
+      "elapsedMs": 60502.400146484375,
+      "phase": "⑩"
+    },
+    {
+      "endpoint": "history",
+      "utcMs": 1796059932241.225,
+      "elapsedMs": 63549.22509765625,
+      "phase": "⑩"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059933214.771,
+      "elapsedMs": 64522.77099609375,
+      "phase": "⑩"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059933214.9292,
+      "elapsedMs": 64522.92919921875,
+      "phase": "⑩"
+    },
+    {
+      "endpoint": "history",
+      "utcMs": 1796059935261.458,
+      "elapsedMs": 66569.4580078125,
+      "phase": "⑩"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059938235.898,
+      "elapsedMs": 69543.89794921875,
+      "phase": "⑩"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059938236.348,
+      "elapsedMs": 69544.34790039062,
+      "phase": "⑩"
+    },
+    {
+      "endpoint": "history",
+      "utcMs": 1796059938280.117,
+      "elapsedMs": 69588.11694335938,
+      "phase": "⑩"
+    },
+    {
+      "endpoint": "history",
+      "utcMs": 1796059941303.7068,
+      "elapsedMs": 72611.70678710938,
+      "phase": "⑧"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059943269.9822,
+      "elapsedMs": 74577.98217773438,
+      "phase": "⑧"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059943270.204,
+      "elapsedMs": 74578.2041015625,
+      "phase": "⑧"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+T=70f0a422787b919d7443ab159a9bd1bc3a715eb0
+first parent=5b74e5f52c76147cf71c72139999902ee46c7552
+git --no-optional-locks diff --name-status --no-renames 5b74e5f52c76147cf71c72139999902ee46c7552 70f0a422787b919d7443ab159a9bd1bc3a715eb0
+A	frontend/e2e/m3-friends.spec.ts
+M	frontend/src/infrastructure/contract.ts
+M	frontend/src/infrastructure/httpClient.ts
+A	frontend/src/infrastructure/socialClient.ts
+A	frontend/src/pages/world/WorldPage/components/AcquaintPicker.tsx
+M	frontend/src/pages/world/WorldPage/components/ActionBar.tsx
+M	frontend/src/pages/world/WorldPage/components/ChatDock.tsx
+A	frontend/src/pages/world/WorldPage/components/InvitationPrompts.tsx
+M	frontend/src/pages/world/WorldPage/components/SideColumns.tsx
+A	frontend/src/pages/world/WorldPage/functions/chat.test.ts
+A	frontend/src/pages/world/WorldPage/functions/chat.ts
+A	frontend/src/pages/world/WorldPage/functions/social.test.ts
+A	frontend/src/pages/world/WorldPage/functions/social.ts
+A	frontend/src/pages/world/WorldPage/hooks/useConversation.ts
+A	frontend/src/pages/world/WorldPage/hooks/usePlayerNames.ts
+A	frontend/src/pages/world/WorldPage/hooks/useSocialSync.ts
+M	frontend/src/pages/world/WorldPage/index.tsx
+A	frontend/src/shared/stores/cardStore.ts
+A	frontend/src/shared/stores/chatStore.ts
+A	frontend/src/shared/stores/socialStore.ts

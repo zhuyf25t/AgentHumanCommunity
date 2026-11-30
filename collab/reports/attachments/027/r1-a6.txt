@@ -1,0 +1,111 @@
+027 r1 | a6 | tested=70f0a422787b919d7443ab159a9bd1bc3a715eb0
+browser/A6/command.json | SHA256=80114e3977187694a548dbf5c6c353a231f919c3830b3f5561d3c5954b348e6a
+{
+  "tested": "70f0a422787b919d7443ab159a9bd1bc3a715eb0",
+  "baseline": "6031fedde8f211d21621133fdc170f2021d41b5b",
+  "step": "A6",
+  "workdir": "frontend",
+  "program": "npx.cmd",
+  "arguments": [
+    "playwright",
+    "test",
+    "--workers=1",
+    "--config",
+    "<scratch>\\playwright027.cjs",
+    "--trace=off",
+    "e2e/m0-world.spec.ts",
+    "e2e/m1-map.spec.ts",
+    "e2e/m1-auth.spec.ts",
+    "e2e/m1-profile.spec.ts",
+    "e2e/m1-ws.spec.ts",
+    "e2e/m1-walk.spec.ts"
+  ],
+  "database": "ahc_m3_027_r1_browser",
+  "start": "2026-11-30T17:34:00.4115876+00:00",
+  "end": "2026-11-30T17:38:07.2805473+00:00",
+  "seconds": 246.869,
+  "exitCode": 0
+}
+browser/A6/browser-launches.txt | SHA256=01725b03bf888c8b44fea7b60a682c7a8a9fb59fc0b2bc634784705c66987f13
+launch=1 exe=chrome.exe headless=True bannedFlagsPresent=
+launch=2 exe=chrome.exe headless=True bannedFlagsPresent=
+launch=3 exe=chrome.exe headless=True bannedFlagsPresent=
+launch=4 exe=chrome.exe headless=True bannedFlagsPresent=
+launch=5 exe=chrome.exe headless=True bannedFlagsPresent=
+browser/A6/output.log | SHA256=e7bae763b5f9fc25911e23714749344e7966b898b1a9921d91e5ca2d2728fdf5
+
+Running 16 tests using 1 worker
+
+(node:3104) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[omitted credential-bearing line]
+  pw:browser <launched> pid=16168 +56ms
+Chromium 159.0.8154.6
+  ok  1 e2e\m0-world.spec.ts:7:1 › world status, minimap and big map use the live contract (1.7s)
+Chromium 159.0.8154.6
+  ok  2 e2e\m1-map.spec.ts:65:1 › 匹配的地图在世界、小地图和大地图显示真实地形及居中角色 (1.0s)
+  ok  3 e2e\m1-map.spec.ts:83:1 › 地图版本不匹配时显示双方版本，坐标与大地图定位仍可用 (815ms)
+  pw:browser [pid=16168] <gracefully close start> +4s
+  pw:browser [pid=16168] <process did exit: exitCode=0, signal=null> +96ms
+  pw:browser [pid=16168] starting temporary directories cleanup +0ms
+  pw:browser [pid=16168] finished temporary directories cleanup +51ms
+  pw:browser [pid=16168] <gracefully close end> +1ms
+(node:30204) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[omitted credential-bearing line]
+  pw:browser <launched> pid=4588 +55ms
+Chromium 159.0.8154.6
+  ok  4 e2e\m1-auth.spec.ts:68:1 › F3–F5 匿名世界、注册、刷新、登出，以及使用原账号再次登录 (3.5s)
+  ok  5 e2e\m1-auth.spec.ts:97:1 › F6 已注册账号输错密码时留在登录页并显示错误 (1.9s)
+  ok  6 e2e\m1-auth.spec.ts:107:1 › F7 新邮箱使用已占用的 handle 时显示冲突提示 (1.8s)
+  ok  7 e2e\m1-auth.spec.ts:117:1 › F8 大写 handle 只提示字段错误，改正后才发送注册请求 (1.5s)
+  ok  8 e2e\m1-profile.spec.ts:40:1 › C8、C9 匿名直达两个页面时提示登录，世界页隐藏名片和目录入口 (1.1s)
+Chromium 159.0.8154.6
+  ok  9 e2e\m1-profile.spec.ts:53:1 › C3–C5、C9 登录后从世界打开名片，保存全部字段并刷新，拒绝九个标签 (2.1s)
+  ok 10 e2e\m1-profile.spec.ts:96:1 › C6、C7、C9 从世界浏览公开名片，使用服务端游标翻页并返回第一页 (12.6s)
+  pw:browser [pid=4588] <gracefully close start> +25s
+  pw:browser [pid=4588] <process did exit: exitCode=0, signal=null> +86ms
+  pw:browser [pid=4588] starting temporary directories cleanup +1ms
+  pw:browser [pid=4588] finished temporary directories cleanup +55ms
+  pw:browser [pid=4588] <gracefully close end> +1ms
+(node:23544) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[omitted credential-bearing line]
+  pw:browser <launched> pid=25780 +59ms
+D 2s: 123 animation-frame samples; server Status=19, Correction=0; max reverse motion=0.0000 tile; HUD=(66,35)
+Reload: old HUD=(66,35); first server Status=(66.53849999999993,35.5)
+A 6s: 362 samples, all walkable; final local x=57.00275000000002; west neighbor (56,35)=Building; held against edge for last 500ms
+Teleport (51,59): calculated=22.4623, shown=23, HUD MP=99→77, server MP=77.53772410651752
+[omitted credential-bearing line]
+  pw:browser <launched> pid=20488 +56ms
+A teleport={"x":64.5,"y":35.5}; B observation={"bServer":{"x":61.5,"y":35.5},"bLocal":{"x":61.5,"y":35.5},"aRoster":{"x":64.5,"y":35.5},"aController":"Human"}
+B foreground, canvas CSS {"x":0,"y":0,"w":1440,"h":900}
+B PNG samples at canvas center + [0,72,144] CSS px: {"x":720,"y":450,"width":1440,"height":900,"rgba":[[242,140,40,255],[143,207,107,255],[242,140,40,255]]}
+A at (64,35), B at spawn (61,35); both nearby counts ≥1. Two separate human-orange squares sampled 144 CSS px apart.
+  pw:browser [pid=20488] <gracefully close start> +3s
+  pw:browser [pid=20488] <process did exit: exitCode=0, signal=null> +115ms
+  pw:browser [pid=20488] starting temporary directories cleanup +0ms
+  pw:browser [pid=20488] finished temporary directories cleanup +63ms
+  pw:browser [pid=20488] <gracefully close end> +0ms
+  ok 11 e2e\m1-walk.spec.ts:187:1 › A4 注册、连续行走、撞墙、穿越、标签页接管及双人视野 (16.9s)
+  pw:browser [pid=25780] <gracefully close start> +39ms
+  pw:browser [pid=25780] <process did exit: exitCode=0, signal=null> +93ms
+  pw:browser [pid=25780] starting temporary directories cleanup +0ms
+  pw:browser [pid=25780] finished temporary directories cleanup +59ms
+  pw:browser [pid=25780] <gracefully close end> +0ms
+(node:31232) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[omitted credential-bearing line]
+  pw:browser <launched> pid=30812 +59ms
+  ok 12 e2e\m1-ws.spec.ts:146:1 › B1 匿名页的 WebSocket 握手失败且未收到任何帧 (1.2s)
+  ok 13 e2e\m1-ws.spec.ts:155:1 › B2 同账号的两个标签页接收初始角色并接管 (2.0s)
+  ok 14 e2e\m1-ws.spec.ts:167:1 › B3 在出生地附近的两个账号能看到对方的人类角色 (2.6s)
+  ok 15 e2e\m1-ws.spec.ts:188:1 › B4 宽限期内角色可见，真实 90 秒到期后收到 Gone 并从 Roster 消失 (1.6m)
+  ok 16 e2e\m1-ws.spec.ts:203:1 › B5 宽限内重新连接，原截止时间过后观察者仍未收到 Gone (1.6m)
+  pw:browser [pid=30812] <gracefully close start> +3m
+  pw:browser [pid=30812] <process did exit: exitCode=0, signal=null> +80ms
+  pw:browser [pid=30812] starting temporary directories cleanup +0ms
+  pw:browser [pid=30812] finished temporary directories cleanup +55ms
+  pw:browser [pid=30812] <gracefully close end> +0ms
+
+  16 passed (4.1m)

@@ -1,0 +1,15 @@
+{
+  "tested": "70f0a422787b919d7443ab159a9bd1bc3a715eb0",
+  "baseline": "6031fedde8f211d21621133fdc170f2021d41b5b",
+  "phase": "Browser",
+  "complete": false,
+  "commands": {
+    "A4": 0,
+    "A5": 0,
+    "A6": 0
+  },
+  "issues": [
+    "Browser | Owned listener did not settle"
+  ],
+  "ended": "2026-11-30T17:38:22.4889840+00:00"
+}

@@ -1,0 +1,15 @@
+受测提交 70f0a422787b919d7443ab159a9bd1bc3a715eb0
+pre/A1 | 通过（0） | npm.cmd ci | workdir=frontend | UTC=2026-11-30T17:28:13.5210791+00:00 → 2026-11-30T17:28:47.0972007+00:00
+pre/A2-names | 通过（0） | npm.cmd test -- --reporter=verbose | workdir=frontend | UTC=2026-11-30T17:29:03.3202570+00:00 → 2026-11-30T17:29:08.1964117+00:00
+pre/A2-test | 通过（0） | npm.cmd test | workdir=frontend | UTC=2026-11-30T17:28:58.0379952+00:00 → 2026-11-30T17:29:03.1406553+00:00
+pre/A2-types | 通过（0） | npm.cmd run typecheck | workdir=frontend | UTC=2026-11-30T17:28:47.3448973+00:00 → 2026-11-30T17:28:57.8594208+00:00
+pre/A3 | 通过（0） | npm.cmd run build | workdir=frontend | UTC=2026-11-30T17:29:08.4003287+00:00 → 2026-11-30T17:29:17.1339655+00:00
+browser/A4 | 通过（0） | npx.cmd playwright test e2e/m3-friends.spec.ts | workdir=frontend | UTC=2026-11-30T17:31:02.8076295+00:00 → 2026-11-30T17:32:24.9312431+00:00
+browser/A6 | 通过（0） | npx.cmd playwright test --workers=1 --config <scratch>\playwright027.cjs --trace=off e2e/m0-world.spec.ts e2e/m1-map.spec.ts e2e/m1-auth.spec.ts e2e/m1-profile.spec.ts e2e/m1-ws.spec.ts e2e/m1-walk.spec.ts | workdir=frontend | UTC=2026-11-30T17:34:00.4115876+00:00 → 2026-11-30T17:38:07.2805473+00:00
+browser/A5 | 通过（0） | 无独立 command.json，退出码取自阶段回执
+gate/A7 | 失败（1） | powershell.exe -NoProfile -File scripts/verify.ps1 | workdir=. | UTC=2026-11-30T17:40:33.3206477+00:00 → 2026-11-30T17:41:44.2371477+00:00
+gate/A7-retry | 失败（1） | powershell.exe -NoProfile -File scripts/verify.ps1 | workdir=. | UTC=2026-11-30T17:41:45.0023349+00:00 → 2026-11-30T17:42:48.3305724+00:00
+final/A8 | 通过（0） | 无独立 command.json，退出码取自阶段回执
+browser 原始阶段 complete=false，记录的异常为 Browser | Owned listener did not settle
+gate 原始阶段 complete=false，记录的异常为 Gate | A7-retry failed or did not run
+final 原始阶段 complete=false，记录的异常为 gate phase marked incomplete

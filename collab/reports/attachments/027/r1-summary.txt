@@ -1,0 +1,115 @@
+027 r1 | summary | tested=70f0a422787b919d7443ab159a9bd1bc3a715eb0
+pre/summary.txt | SHA256=d2445dc0573753751b77758393f6f3322b472734e2c8b2e290ca5524512a7847
+027 r1 | phase=Pre | T=70f0a422787b919d7443ab159a9bd1bc3a715eb0 | last successful full verify=6031fedde8f211d21621133fdc170f2021d41b5b | runner SHA256=AD3B3166AD1B095CEB50219A88A938EF0E66B809C584CEBD57BBFF114887F354
+A1 | frontend> npm.cmd ci | exit=0 | elapsed=33.576 s
+A1 lockSHA256 before=EDFC111131821A993B8684AE5D5C717EFE11E523302A86F1CDED293BA39071AE after=EDFC111131821A993B8684AE5D5C717EFE11E523302A86F1CDED293BA39071AE
+A2-types | frontend> npm.cmd run typecheck | exit=0 | elapsed=10.515 s
+A2-test | frontend> npm.cmd test | exit=0 | elapsed=5.103 s
+A2-names | frontend> npm.cmd test -- --reporter=verbose | exit=0 | elapsed=4.876 s
+A3 | frontend> npm.cmd run build | exit=0 | elapsed=8.734 s
+pre/state.txt | SHA256=9b609922394d0a79bf753971e1cf136ccf7c9cdd5302456b572590f5f5b5ccbb
+initial | HEAD=70f0a422787b919d7443ab159a9bd1bc3a715eb0 | git --no-optional-locks status --porcelain=<empty>
+A1 before | HEAD=70f0a422787b919d7443ab159a9bd1bc3a715eb0 | git --no-optional-locks status --porcelain=<empty>
+A2-types before | HEAD=70f0a422787b919d7443ab159a9bd1bc3a715eb0 | git --no-optional-locks status --porcelain=<empty>
+A2-test before | HEAD=70f0a422787b919d7443ab159a9bd1bc3a715eb0 | git --no-optional-locks status --porcelain=<empty>
+A2-names before | HEAD=70f0a422787b919d7443ab159a9bd1bc3a715eb0 | git --no-optional-locks status --porcelain=<empty>
+A3 before | HEAD=70f0a422787b919d7443ab159a9bd1bc3a715eb0 | git --no-optional-locks status --porcelain=<empty>
+Pre end | HEAD=70f0a422787b919d7443ab159a9bd1bc3a715eb0 | git --no-optional-locks status --porcelain=<empty>
+pre/finished.json | SHA256=480c9e0ca8310b29c8ba1b4a71ac6736f4129a41a3475521aaf31af06ee10b41
+{
+  "tested": "70f0a422787b919d7443ab159a9bd1bc3a715eb0",
+  "baseline": "6031fedde8f211d21621133fdc170f2021d41b5b",
+  "phase": "Pre",
+  "complete": true,
+  "commands": {
+    "A1": 0,
+    "A2-types": 0,
+    "A2-test": 0,
+    "A2-names": 0,
+    "A3": 0
+  },
+  "issues": [],
+  "ended": "2026-11-30T17:29:17.3348594+00:00"
+}
+browser/summary.txt | SHA256=189f25b19f805b8bbf2de5f544b9c5889735b4a9421040f1ca992a2a723edbb7
+027 r1 | phase=Browser | T=70f0a422787b919d7443ab159a9bd1bc3a715eb0 | last successful full verify=6031fedde8f211d21621133fdc170f2021d41b5b | runner SHA256=AD3B3166AD1B095CEB50219A88A938EF0E66B809C584CEBD57BBFF114887F354
+database=ahc_m3_027_r1_browser | loopback=127.0.0.1:55431 | server_version_num=160013 | oid=79144 | nonstandard schemas=0 | user relations=0
+sbt run API + npm run dev listening; proxy world info matches; PIDs=18564/11880
+A4 | frontend> npx.cmd playwright test e2e/m3-friends.spec.ts | exit=0 | elapsed=82.124 s
+A4/A5 -> A6 retaining same API/Vite PIDs=18564/11880, 95s covers disconnect grace and sweep
+grace elapsed=95.035 s
+A6 | frontend> npx.cmd playwright test --workers=1 --config <scratch>\playwright027.cjs --trace=off e2e/m0-world.spec.ts e2e/m1-map.spec.ts e2e/m1-auth.spec.ts e2e/m1-profile.spec.ts e2e/m1-ws.spec.ts e2e/m1-walk.spec.ts | exit=0 | elapsed=246.869 s
+A8 copy before restore | collab/reports/attachments/000/r1-world-idle.png -> collab/reports/attachments/027/r1-regression-world-idle.png | sha256=0afa32247c464f883ad6d0eed013ad2c0a0288e9f6070f6cac4ba1fb9a775257
+A8 copy before restore | collab/reports/attachments/000/r1-bigmap-open.png -> collab/reports/attachments/027/r1-regression-bigmap-open.png | sha256=4d35059e15724890dcc1c32ce2755561b2af21e61a555aafb491fa8117277cb1
+Coordinator restore only these already archived files: collab/reports/attachments/000/r1-world-idle.png collab/reports/attachments/000/r1-bigmap-open.png
+ISSUE | Browser | Owned listener did not settle
+browser/state.txt | SHA256=c0bc62f1c7a1bbd6904da23643f17253627e3a73104d54d5d9b1cf558b0cbb9c
+initial | HEAD=70f0a422787b919d7443ab159a9bd1bc3a715eb0 | git --no-optional-locks status --porcelain=<empty>
+A4 before | HEAD=70f0a422787b919d7443ab159a9bd1bc3a715eb0 | git --no-optional-locks status --porcelain=<empty>
+A6 before | HEAD=70f0a422787b919d7443ab159a9bd1bc3a715eb0 | git --no-optional-locks status --porcelain=<empty>
+browser/finished.json | SHA256=3f59a981333bb6449f0e9141f3aaeaf6bcb0451182b61e4ea0ec4e48e035c0e3
+{
+  "tested": "70f0a422787b919d7443ab159a9bd1bc3a715eb0",
+  "baseline": "6031fedde8f211d21621133fdc170f2021d41b5b",
+  "phase": "Browser",
+  "complete": false,
+  "commands": {
+    "A4": 0,
+    "A5": 0,
+    "A6": 0
+  },
+  "issues": [
+    "Browser | Owned listener did not settle"
+  ],
+  "ended": "2026-11-30T17:38:22.4889840+00:00"
+}
+gate/summary.txt | SHA256=afb4804f0dd88729dced31bdd9f13e12d8e8e11624c93eb7d3f84852b002755b
+027 r1 | phase=Gate | T=70f0a422787b919d7443ab159a9bd1bc3a715eb0 | last successful full verify=6031fedde8f211d21621133fdc170f2021d41b5b | runner SHA256=FE6C5749A526C09E93F53007277B4BA6ED4C0AEED698867012594F9D61B166AE
+database=ahc_m3_027_r1_a7 | loopback=127.0.0.1:55431 | server_version_num=160013 | oid=79145 | nonstandard schemas=0 | user relations=0
+A7 | .> powershell.exe -NoProfile -File scripts/verify.ps1 | exit=1 | elapsed=70.916 s
+D-018 | last full pass=6031fedde8f211d21621133fdc170f2021d41b5b | candidate=70f0a422787b919d7443ab159a9bd1bc3a715eb0 | module=world | test=C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds | changed paths=backend/src/main/scala/ahc/services/world/api/WorldApi.scala,backend/src/test/scala/ahc/services/world/WorldSpec.scala
+D-019 | decision=5b74e5f52c76147cf71c72139999902ee46c7552 | 026 adjudicated path checkpoint (full verify failed)=b226ebae6f7b0ff21f9428c339f3cf83aa99d178 | 025->026 changed=backend/src/main/scala/ahc/services/world/api/WorldApi.scala,backend/src/test/scala/ahc/services/world/WorldSpec.scala | C5 enter/step/snapshotAll and test unchanged by Claude ruling | 026->T world source, WorldSpec, verify changed count=0 paths=
+Original output retained. Fresh empty PG16 database; identical full command and T. D-018/D-019: sole WorldSpec.C5 TimeoutException, audited 025->026 case and unchanged 026->027 world/WorldSpec/verify. One full rerun.
+database=ahc_m3_027_r1_retry | loopback=127.0.0.1:55431 | server_version_num=160013 | oid=79146 | nonstandard schemas=0 | user relations=0
+A7-retry | .> powershell.exe -NoProfile -File scripts/verify.ps1 | exit=1 | elapsed=63.328 s
+ISSUE | Gate | A7-retry failed or did not run
+gate/state.txt | SHA256=a9ea65d0b6475a1a4c2d8b135489c4534972aafc0082262f8262e7170271a78c
+initial | HEAD=70f0a422787b919d7443ab159a9bd1bc3a715eb0 | git --no-optional-locks status --porcelain=<empty>
+A7 before | HEAD=70f0a422787b919d7443ab159a9bd1bc3a715eb0 | git --no-optional-locks status --porcelain=<empty>
+A7-retry before | HEAD=70f0a422787b919d7443ab159a9bd1bc3a715eb0 | git --no-optional-locks status --porcelain=<empty>
+gate/finished.json | SHA256=88d807128f8f874bd30bb2d31e139fcbb59953fec97d4f5332dd04a9a1bbc697
+{
+  "tested": "70f0a422787b919d7443ab159a9bd1bc3a715eb0",
+  "baseline": "6031fedde8f211d21621133fdc170f2021d41b5b",
+  "phase": "Gate",
+  "complete": false,
+  "commands": {
+    "A7": 1,
+    "A7-retry": 1
+  },
+  "issues": [
+    "Gate | A7-retry failed or did not run"
+  ],
+  "ended": "2026-11-30T17:42:48.3754874+00:00"
+}
+final/summary.txt | SHA256=88d67f2079fc64cee3e4d98d1ea501eb02c10b65598ff03f18b61f8f64de5718
+027 r1 | phase=Final | T=70f0a422787b919d7443ab159a9bd1bc3a715eb0 | last successful full verify=6031fedde8f211d21621133fdc170f2021d41b5b | runner SHA256=A3D5D45B86CF3C80EE79687882FA5A5300DDA23069BFD20322C0158EFD539500
+Final | candidate=70f0a422787b919d7443ab159a9bd1bc3a715eb0 | retained Browser complete=false | A4/A5/A6=0 | browser/finished.json SHA256=3f59a981333bb6449f0e9141f3aaeaf6bcb0451182b61e4ea0ec4e48e035c0e3 | browser/cleanup-supplement.txt SHA256=f39abdaa9ec7b0bd8045958ca7052d7c0eae3ff498c8977c80dd5da3344141cd | supplemental host observation=2026-11-30T17:40:21.4714403+00:00 | Final host TCP recheck=2026-11-30T17:42:59.9870313+00:00 | listener count on 8080/5173=0
+ISSUE | gate phase marked incomplete
+final/state.txt | SHA256=828556962fbe125f8ac3685b1a419585948b3349cf55ac5be1ec82304413cd97
+initial | HEAD=70f0a422787b919d7443ab159a9bd1bc3a715eb0 | git --no-optional-locks status --porcelain=<empty>
+A8 | HEAD=70f0a422787b919d7443ab159a9bd1bc3a715eb0 | git --no-optional-locks status --porcelain=<empty>
+final/finished.json | SHA256=fbfafacd44729b4ed0708e037d43f2789117a0c63eff70d3e5337fe45ae2a2fa
+{
+  "tested": "70f0a422787b919d7443ab159a9bd1bc3a715eb0",
+  "baseline": "6031fedde8f211d21621133fdc170f2021d41b5b",
+  "phase": "Final",
+  "complete": false,
+  "commands": {
+    "A8": 0
+  },
+  "issues": [
+    "gate phase marked incomplete"
+  ],
+  "ended": "2026-11-30T17:43:00.4899293+00:00"
+}

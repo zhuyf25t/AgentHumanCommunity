@@ -1,0 +1,357 @@
+{
+  "role": "A",
+  "startUtcMs": 1796059868692,
+  "endUtcMs": 1796059944315,
+  "totals": {
+    "relations": 22,
+    "inbox": 22,
+    "history": 8
+  },
+  "buckets30s": [
+    {
+      "startUtcMs": 1796059868692,
+      "endUtcMs": 1796059898692,
+      "relations": 5,
+      "inbox": 5,
+      "history": 0,
+      "relationsPlusInbox": 10
+    },
+    {
+      "startUtcMs": 1796059898692,
+      "endUtcMs": 1796059928692,
+      "relations": 12,
+      "inbox": 12,
+      "history": 4,
+      "relationsPlusInbox": 24
+    },
+    {
+      "startUtcMs": 1796059928692,
+      "endUtcMs": 1796059944315,
+      "relations": 5,
+      "inbox": 5,
+      "history": 4,
+      "relationsPlusInbox": 10
+    }
+  ],
+  "quiet30s": {
+    "startUtcMs": 1796059875580,
+    "endUtcMs": 1796059905580,
+    "relations": 6,
+    "inbox": 6,
+    "history": 0
+  },
+  "requests": [
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059874160.28,
+      "elapsedMs": 5468.280029296875,
+      "phase": "①"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059874160.4941,
+      "elapsedMs": 5468.494140625,
+      "phase": "①"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059879406.802,
+      "elapsedMs": 10714.802001953125,
+      "phase": "quiet-30s"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059879406.965,
+      "elapsedMs": 10714.965087890625,
+      "phase": "quiet-30s"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059884444.184,
+      "elapsedMs": 15752.18408203125,
+      "phase": "quiet-30s"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059884444.4438,
+      "elapsedMs": 15752.44384765625,
+      "phase": "quiet-30s"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059889475.173,
+      "elapsedMs": 20783.173095703125,
+      "phase": "quiet-30s"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059889475.5608,
+      "elapsedMs": 20783.560791015625,
+      "phase": "quiet-30s"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059894518.6719,
+      "elapsedMs": 25826.671875,
+      "phase": "quiet-30s"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059894518.845,
+      "elapsedMs": 25826.844970703125,
+      "phase": "quiet-30s"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059899551.522,
+      "elapsedMs": 30859.52197265625,
+      "phase": "quiet-30s"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059899551.795,
+      "elapsedMs": 30859.794921875,
+      "phase": "quiet-30s"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059904581.858,
+      "elapsedMs": 35889.85791015625,
+      "phase": "quiet-30s"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059904582.13,
+      "elapsedMs": 35890.1298828125,
+      "phase": "quiet-30s"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059909603.477,
+      "elapsedMs": 40911.47705078125,
+      "phase": "②"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059909603.7249,
+      "elapsedMs": 40911.724853515625,
+      "phase": "②"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059909792.239,
+      "elapsedMs": 41100.239013671875,
+      "phase": "③"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059909792.4832,
+      "elapsedMs": 41100.483154296875,
+      "phase": "③"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059914839.637,
+      "elapsedMs": 46147.636962890625,
+      "phase": "④"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059914840.098,
+      "elapsedMs": 46148.097900390625,
+      "phase": "④"
+    },
+    {
+      "endpoint": "history",
+      "utcMs": 1796059915643.317,
+      "elapsedMs": 46951.31689453125,
+      "phase": "⑤"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059915727.917,
+      "elapsedMs": 47035.9169921875,
+      "phase": "⑤"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059915728.334,
+      "elapsedMs": 47036.333984375,
+      "phase": "⑤"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059916497.879,
+      "elapsedMs": 47805.87890625,
+      "phase": "⑤"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059916498.04,
+      "elapsedMs": 47806.0400390625,
+      "phase": "⑤"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059916548.1719,
+      "elapsedMs": 47856.171875,
+      "phase": "⑤"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059916548.6309,
+      "elapsedMs": 47856.630859375,
+      "phase": "⑤"
+    },
+    {
+      "endpoint": "history",
+      "utcMs": 1796059918733.658,
+      "elapsedMs": 50041.657958984375,
+      "phase": "⑥"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059918772.358,
+      "elapsedMs": 50080.35791015625,
+      "phase": "⑥"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059918772.613,
+      "elapsedMs": 50080.613037109375,
+      "phase": "⑥"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059919188.263,
+      "elapsedMs": 50496.262939453125,
+      "phase": "⑦"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059919188.4329,
+      "elapsedMs": 50496.432861328125,
+      "phase": "⑦"
+    },
+    {
+      "endpoint": "history",
+      "utcMs": 1796059921778.5298,
+      "elapsedMs": 53086.52978515625,
+      "phase": "⑦"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059924232.743,
+      "elapsedMs": 55540.742919921875,
+      "phase": "⑦"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059924233.239,
+      "elapsedMs": 55541.239013671875,
+      "phase": "⑦"
+    },
+    {
+      "endpoint": "history",
+      "utcMs": 1796059924803.505,
+      "elapsedMs": 56111.5048828125,
+      "phase": "⑦"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059924861.26,
+      "elapsedMs": 56169.260009765625,
+      "phase": "⑦"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059924861.482,
+      "elapsedMs": 56169.48193359375,
+      "phase": "⑦"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059937289.561,
+      "elapsedMs": 68597.56103515625,
+      "phase": "⑩"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059937289.768,
+      "elapsedMs": 68597.76806640625,
+      "phase": "⑩"
+    },
+    {
+      "endpoint": "history",
+      "utcMs": 1796059937290.076,
+      "elapsedMs": 68598.07592773438,
+      "phase": "⑩"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059938655.617,
+      "elapsedMs": 69963.61694335938,
+      "phase": "⑧"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059938655.887,
+      "elapsedMs": 69963.88696289062,
+      "phase": "⑧"
+    },
+    {
+      "endpoint": "history",
+      "utcMs": 1796059940341.646,
+      "elapsedMs": 71649.64599609375,
+      "phase": "⑧"
+    },
+    {
+      "endpoint": "history",
+      "utcMs": 1796059943357.757,
+      "elapsedMs": 74665.75708007812,
+      "phase": "⑧"
+    },
+    {
+      "endpoint": "history",
+      "utcMs": 1796059943621.345,
+      "elapsedMs": 74929.34497070312,
+      "phase": "⑧"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059943691.073,
+      "elapsedMs": 74999.07299804688,
+      "phase": "⑨"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059943691.219,
+      "elapsedMs": 74999.21899414062,
+      "phase": "⑨"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059943787.569,
+      "elapsedMs": 75095.56909179688,
+      "phase": "⑨"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059943787.878,
+      "elapsedMs": 75095.8779296875,
+      "phase": "⑨"
+    },
+    {
+      "endpoint": "relations",
+      "utcMs": 1796059944244.424,
+      "elapsedMs": 75552.42407226562,
+      "phase": "⑨"
+    },
+    {
+      "endpoint": "inbox",
+      "utcMs": 1796059944244.61,
+      "elapsedMs": 75552.61010742188,
+      "phase": "⑨"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+027 r1 | a1 | tested=70f0a422787b919d7443ab159a9bd1bc3a715eb0
+pre/A1/command.json | SHA256=1d20743cb558503bfc8278e9e1cd1f2f264ab463b7ae1b67721d228e1e5ea81d
+{
+  "tested": "70f0a422787b919d7443ab159a9bd1bc3a715eb0",
+  "baseline": "6031fedde8f211d21621133fdc170f2021d41b5b",
+  "step": "A1",
+  "workdir": "frontend",
+  "program": "npm.cmd",
+  "arguments": [
+    "ci"
+  ],
+  "database": "ahc_m3_027_r1_browser",
+  "start": "2026-11-30T17:28:13.5210791+00:00",
+  "end": "2026-11-30T17:28:47.0972007+00:00",
+  "seconds": 33.576,
+  "exitCode": 0
+}
+pre/A1/output.log | SHA256=37926147fa23f100dede1a2f7722d787b3e751b8eee31782bebbe720e913985b
+npm warn deprecated tsconfck@2.1.2: unmaintained
+
+added 452 packages in 33s
+
+132 packages are looking for funding
+  run `npm fund` for details

@@ -1,0 +1,67 @@
+{
+  "outcome": "passed",
+  "method": "native foreground tab on A's existing headless Chromium window",
+  "hiddenMs": 12181,
+  "hiddenCounts": {
+    "relations": 0,
+    "inbox": 0,
+    "history": 0
+  },
+  "resumeCounts": {
+    "relations": 1,
+    "inbox": 1,
+    "history": 1
+  },
+  "resumeFirstMs": {
+    "relations": 0.260986328125,
+    "inbox": 0.468017578125,
+    "history": 0.77587890625
+  },
+  "observations": [
+    {
+      "point": "before",
+      "state": "visible",
+      "utcMs": 1796059925083.4,
+      "doc": 1796059873055.2
+    },
+    {
+      "point": "after tab switch",
+      "state": "hidden",
+      "utcMs": 1796059925153.8,
+      "doc": 1796059873055.2
+    },
+    {
+      "point": "midpoint",
+      "state": "hidden",
+      "utcMs": 1796059931172.5,
+      "doc": 1796059873055.2
+    },
+    {
+      "point": "before return",
+      "state": "hidden",
+      "utcMs": 1796059937281.7,
+      "doc": 1796059873055.2
+    },
+    {
+      "point": "returned",
+      "state": "visible",
+      "utcMs": 1796059937321.9,
+      "doc": 1796059873055.2
+    }
+  ],
+  "changes": [
+    {
+      "state": "visible",
+      "utcMs": 1796059873088.7
+    },
+    {
+      "state": "hidden",
+      "utcMs": 1796059925108.3
+    },
+    {
+      "state": "visible",
+      "utcMs": 1796059937289.3
+    }
+  ],
+  "reason": "Each request start is evaluated against the native visibilitychange timestamps."
+}
