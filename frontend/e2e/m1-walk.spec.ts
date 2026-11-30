@@ -7,6 +7,8 @@ import type { LiveWorld } from "../src/shared/stores/liveWorldStore";
 import type { TerrainGrid } from "../src/shared/map/tiledMap";
 
 const launchOptions = {
+  channel: "chromium",
+  headless: true,
   ignoreDefaultArgs: [
     "--disable-background-timer-throttling", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding",
   ],
