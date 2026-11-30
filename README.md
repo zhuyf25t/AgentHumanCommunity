@@ -824,7 +824,7 @@ Agent 凭证的权限范围**只限于世界与社交**：不能改邮箱/密码
 |---|---|---|---|---|
 | `GET world/info` | – | `WorldInfo` | — | 地图元数据 + 所有数值（M0 已实现） |
 | `POST world/delegation` | `{delegation: ActorKind}` | `AgentGate` | H | 切换人类/Agent 托管 |
-| `POST world/move-to` | `{target: Tile}` | `MoveTicket` | H A | 目标须在视野内、可行走、≤ `agentMoveMaxSteps` 步 |
+| `POST world/move-to` | `{target: Tile}` | `MoveTicket` | A | 目标须在视野内、可行走、≤ `agentMoveMaxSteps` 步；只对托管给 Agent 的角色有效（人类用键盘行走，D-024） |
 | `POST world/teleport` | `{target: Tile}` | `SelfStatus` | H A | 消耗 MP |
 | `POST world/repel` | `{target: AccountId}` | `AvatarView` | H | 目标须为 `Controller.Agent`；对 `Human` → `Forbidden` |
 

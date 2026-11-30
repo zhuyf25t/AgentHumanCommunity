@@ -88,12 +88,12 @@ README §16：配对、托管切换、Agent 闸门、observe / move-to、遭遇�
 | 032 | [Agent 闸门：输入归位、托管切换、请求拦截与通知（后端）](tickets/032_be-gate_delegation-interception.md) | 031 ✔；044 ✔；010 / 019 ✔ `Gateway` / `TabSessions`；009 ✔ `avatars.delegation` | TODO | – | `WorldApi`（追加四个方法）、`WorldTables`、`world/objects`（`DelegationRequest`）、`WorldRoutes`、`Gateway`、`TabSessions`（仅 `presence`）、`agent/routes/AgentRoutes.scala`（新，仅 `gate`）、`Auth.scala`、`IdentityRoutes`（仅 `me`）、`ApiRouter`、`Main`、`GateSpec`（新）与各 Spec 装配处、`contract/openapi.json`、`src/generated/**` |
 | 033 | [Agent 角色生命周期：随闸门进出世界、`Controller.Agent(hp)` 与 Monitor 标签页（后端）](tickets/033_be-world_agent-avatar-lifecycle.md) | **032 DONE 后才可领取**（共用 `Gateway`、`TabSessions`、`WorldApi`）；不改契约 | TODO（等 032） | – | `world/objects/AgentState.scala`（新）、`WorldApi`（不追加 trait 方法）、`WorldTables`（`hp` 读写）、`TabSessions`（`connect` 参数与 `assignRoles`）、`Gateway`（`reconcile`）、`AgentAvatarSpec` / `AgentStateSpec`（新）、`TabSessionsSpec`、`GatewaySpec` / `GateSpec` / `WorldSpec`（仅装配） |
 | 037 | [Agent 工具清单 `tools.json`、`agent/tools` 与端点描述审校（契约）](tickets/037_ct-tools_tools-json.md) | **032 DONE 后才可领取**（契约链 031 → 032 → 037） | TODO（等 032） | – | `ContractExport`、`infrastructure/ToolManifest.scala`（新）、`shared/AgentText.scala`（新）、`AgentRoutes`（仅追加 `agent/tools`）、`ApiRouter`、各 `*Routes.scala` 中 A 端点的 summary / description 文本、`ContractToolsSpec`（新）、`ContractSchemaSpec`（仅追加公开操作）、`agent-skill/tools.json`（生成物）、`contract/openapi.json`、`src/generated/**` |
+| 034 | [`move-to`：A* 寻路、服务器 10 Hz 推进与途中遭遇（后端）](tickets/034_be-world_move-to-encounters.md) | **033 与 037 都 DONE 后才可领取**（`AgentState`；契约链 031 → 032 → 037 → 034）；[D-024](shared/decisions.md) | TODO（等 033、037） | – | `world/objects/{PathFinder,ViewRect}.scala`（新）、`AgentState`（追加路径字段）、`WorldApi`（`moveTo`、`advance`、`encounters`）、`WorldRoutes`（`move-to`）、`Main`（10 Hz 推进）、`PathFinderSpec`（新）、`WorldSpec` / 相关 Spec（追加或仅装配）、`contract/openapi.json`、`src/generated/**`、`agent-skill/tools.json` |
 
 ### 提案（未派发）
 
 | 提案 | 内容 | 实际依赖（具体产物或接口） |
 |---|---|---|
-| 034 | be-world：`move-to`（A*、10 Hz 推进、按格扣 MP）与遭遇缓冲 ✱ | 033；005；004 |
 | 035 | be-realtime：EventBus、`Relay`、HTTP 扣费后推 `Status`（原 026b 后端） | 033；025 / 026 |
 | 036 | be-agent：`agent/observe`（长轮询 + `ack`、提前返回）✱（`agent/tools` 已移到 037） | 032–035；026 `nearbyCircles`；027 `inbox` |
 | 038 | agent-skill：`ahc.mjs`、SKILL.md、约 30 题问卷、本地披露检查、`node --test` | 037；031；032 |
