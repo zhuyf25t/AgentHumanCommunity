@@ -71,7 +71,7 @@ class IdentitySpec extends CatsEffectSuite:
     val (xa, chat, social) = services()
     val identity = IdentityApi.live(xa)
     val (gateway, builder) = websocket()
-    ApiRouter.httpApp(Auth.live(identity), identity, ProfileApi.live(xa), WorldApi.m0Placeholder, gateway,
+    ApiRouter.httpApp(Auth.live(identity, gateway), identity, ProfileApi.live(xa), WorldApi.m0Placeholder, gateway,
       chat, social, cookieSecure = secure, publicOrigin = "http://localhost:5173")(builder)
 
   private case class Reply(status: Int, body: String, session: Option[ResponseCookie]):

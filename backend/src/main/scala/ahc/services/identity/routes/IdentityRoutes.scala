@@ -95,7 +95,7 @@ object IdentityRoutes:
       (sessionCookie(token.value, 30L * 24 * 60 * 60, cookieSecure), actor)
 
     List(
-      me.serverSecurityLogic(auth.authenticate).serverLogicSuccess(actor => _ => IO.pure(actor)),
+      me.serverSecurityLogic(auth.identify).serverLogicSuccess(actor => _ => IO.pure(actor)),
       register.serverLogic(req => identity.register(req).map(_.map(withSession))),
       login.serverLogic(req => identity.login(req).map(_.map(withSession))),
       logout.serverLogicSuccess { token =>

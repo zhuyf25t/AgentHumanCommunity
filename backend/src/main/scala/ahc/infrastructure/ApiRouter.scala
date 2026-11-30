@@ -1,5 +1,6 @@
 package ahc.infrastructure
 
+import ahc.services.agent.routes.AgentRoutes
 import ahc.services.chat.api.ChatApi
 import ahc.services.chat.routes.ChatRoutes
 import ahc.services.identity.api.IdentityApi
@@ -30,7 +31,8 @@ object ApiRouter:
 
   /** 所有对外端点的定义（不含逻辑），ContractExport 由此生成契约。 */
   val endpoints: List[AnyEndpoint] =
-    IdentityRoutes.endpoints ++ WorldRoutes.endpoints ++ ProfileRoutes.endpoints ++ ChatRoutes.endpoints ++ SocialRoutes.endpoints
+    IdentityRoutes.endpoints ++ WorldRoutes.endpoints ++ ProfileRoutes.endpoints ++ ChatRoutes.endpoints ++
+      SocialRoutes.endpoints ++ AgentRoutes.endpoints
 
   private val decodeFailures = new DecodeFailureHandler[IO]:
     private val fallback = DefaultDecodeFailureHandler[IO]
@@ -60,6 +62,7 @@ object ApiRouter:
       .options
     val routes = Http4sServerInterpreter[IO](options)
       .toRoutes(IdentityRoutes.serverEndpoints(auth, identity, cookieSecure) ++
-        WorldRoutes.serverEndpoints(auth, world) ++ ProfileRoutes.serverEndpoints(auth, profile) ++
-        ChatRoutes.serverEndpoints(auth, chat) ++ SocialRoutes.serverEndpoints(auth, social))
+        WorldRoutes.serverEndpoints(auth, world, gateway) ++ ProfileRoutes.serverEndpoints(auth, profile) ++
+        ChatRoutes.serverEndpoints(auth, chat) ++ SocialRoutes.serverEndpoints(auth, social) ++
+        AgentRoutes.serverEndpoints(auth, gateway))
     builder => Csrf((WsRoutes.routes(identity, gateway, publicOrigin, builder) <+> routes).orNotFound)

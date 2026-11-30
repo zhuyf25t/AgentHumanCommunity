@@ -1,5 +1,6 @@
 package ahc.services.world.tables
 
+import ahc.services.identity.objects.ActorKind
 import ahc.services.identity.objects.IdentityTypes.AccountId
 import ahc.services.world.objects.{AvatarState, GameRules, Tile}
 import ahc.shared.SharedTypes.{Mp, Timestamp}
@@ -21,6 +22,18 @@ private[world] object WorldTables:
         .query[(Int, Int, Double, OffsetDateTime)].unique.map { (x, y, mp, since) =>
           (Tile(x, y), Mp(mp), Timestamp.fromInstant(since.toInstant))
         }
+
+  def delegation(id: AccountId): ConnectionIO[ActorKind] =
+    sql"SELECT delegation = 'agent' FROM avatars WHERE account_id = ${id.value}".query[Boolean].option.map {
+      case Some(true) => ActorKind.Agent
+      case _          => ActorKind.Human
+    }
+
+  def setDelegation(id: AccountId, delegation: ActorKind): ConnectionIO[Unit] =
+    val stored = delegation match
+      case ActorKind.Human => "human"
+      case ActorKind.Agent => "agent"
+    sql"UPDATE avatars SET delegation = $stored WHERE account_id = ${id.value}".update.run.void
 
   def save(avatars: List[(AccountId, AvatarState)]): ConnectionIO[Unit] =
     val rows = avatars.map { (id, avatar) =>

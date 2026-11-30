@@ -23,7 +23,7 @@ class TabSessionsSpec extends munit.FunSuite:
     assertEquals(firstRole, Pilot)
     assertEquals(secondRole, Occupied)
     assertEquals(two.tabs, Vector(Tab(a, Pilot), Tab(b, Occupied)))
-    assertEquals(TabSessions.presence(two), Presence(ActorKind.Human, 2, None, None))
+    assertEquals(TabSessions.presence(two, ActorKind.Human, None), Presence(ActorKind.Human, 2, None, None))
     assertEquals(TabSessions.connect(two, a), (two, Pilot))
   }
 
@@ -72,10 +72,18 @@ class TabSessionsSpec extends munit.FunSuite:
     assert(!TabSessions.graceExpired(back, now.plusSeconds(100)))
   }
 
+  test("G17 presence combines world delegation and agent activity with tab count and grace") {
+    val seen = Some(now.plusSeconds(-4))
+    val (closed, _) = TabSessions.disconnect(one, a, now, rules)
+    assertEquals(TabSessions.presence(two, ActorKind.Agent, seen), Presence(ActorKind.Agent, 2, None, seen))
+    assertEquals(TabSessions.presence(closed, ActorKind.Agent, seen),
+      Presence(ActorKind.Agent, 0, Some(now.plusSeconds(rules.presenceGraceSec)), seen))
+  }
+
   test("T7 human control and agent offline always block; a world page or grace prevents NoWorldPage") {
     val (closed, _) = TabSessions.disconnect(one, a, now, rules)
     val liveBlockers = Set(AgentOffline, HumanControl)
-    assertEquals(Presence.blockers(TabSessions.presence(one), now, rules).toSet, liveBlockers)
-    assertEquals(Presence.blockers(TabSessions.presence(closed), now.plusSeconds(89), rules).toSet, liveBlockers)
-    assertEquals(Presence.blockers(TabSessions.presence(closed), now.plusSeconds(90), rules).toSet, liveBlockers + NoWorldPage)
+    assertEquals(Presence.blockers(TabSessions.presence(one, ActorKind.Human, None), now, rules).toSet, liveBlockers)
+    assertEquals(Presence.blockers(TabSessions.presence(closed, ActorKind.Human, None), now.plusSeconds(89), rules).toSet, liveBlockers)
+    assertEquals(Presence.blockers(TabSessions.presence(closed, ActorKind.Human, None), now.plusSeconds(90), rules).toSet, liveBlockers + NoWorldPage)
   }

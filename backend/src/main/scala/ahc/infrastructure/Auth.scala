@@ -1,7 +1,8 @@
 package ahc.infrastructure
 
 import ahc.services.identity.api.IdentityApi
-import ahc.services.identity.objects.Actor
+import ahc.services.identity.objects.{Actor, ActorKind}
+import ahc.services.realtime.api.Gateway
 import ahc.services.identity.objects.IdentityTypes.*
 import ahc.shared.CommandError
 import cats.effect.IO
@@ -12,6 +13,7 @@ import sttp.tapir.*
   */
 trait Auth: // [FROZEN]
   def authenticate(credentials: Auth.Credentials): IO[Either[CommandError, Actor]]
+  def identify(credentials: Auth.Credentials): IO[Either[CommandError, Actor]]
 
 object Auth:
   val sessionCookie = "ahc_session"
@@ -22,12 +24,27 @@ object Auth:
   val credentials: EndpointInput[Credentials] = // [FROZEN]
     cookie[Option[SessionToken]](sessionCookie).and(auth.bearer[Option[AgentToken]]())
 
-  def live(identity: IdentityApi): Auth = identity.actorFor(_) // [FROZEN]
+  def live(identity: IdentityApi, gateway: Gateway): Auth = new Auth: // [FROZEN]
+    private def resolve(credentials: Credentials, requireOpenGate: Boolean): IO[Either[CommandError, Actor]] =
+      identity.actorFor(credentials).flatMap {
+        case Right(actor) if actor.via == ActorKind.Agent =>
+          gateway.agentSeen(actor.account.id).map { gate =>
+            Either.cond(!requireOpenGate || gate.blockers.isEmpty, actor, CommandError.Paused(gate.blockers))
+          }
+        case result => IO.pure(result)
+      }
 
-  /** M0：还没有会话与 Agent 凭证的存储（由 M1 的 identity 工单实现）。任何请求都视为未认证。 */
-  val m0: Auth = _ => IO.pure(Left(CommandError.Unauthenticated))
+    def authenticate(credentials: Credentials): IO[Either[CommandError, Actor]] =
+      resolve(credentials, requireOpenGate = true)
 
-  /** 认证后要求人类会话；有效 Agent 凭证返回 Forbidden("humanOnly")。 */
+    def identify(credentials: Credentials): IO[Either[CommandError, Actor]] =
+      resolve(credentials, requireOpenGate = false)
+
+  val m0: Auth = new Auth:
+    def authenticate(credentials: Credentials): IO[Either[CommandError, Actor]] =
+      IO.pure(Left(CommandError.Unauthenticated))
+    def identify(credentials: Credentials): IO[Either[CommandError, Actor]] = authenticate(credentials)
+
+  /** H 专用端点先记 Agent 在线，再返回 Forbidden("humanOnly")。 */
   def humanOnly(auth: Auth)(credentials: Credentials): IO[Either[CommandError, Actor]] =
-    import ahc.services.identity.objects.ActorKind
-    auth.authenticate(credentials).map(_.filterOrElse(_.via == ActorKind.Human, CommandError.Forbidden("humanOnly")))
+    auth.identify(credentials).map(_.filterOrElse(_.via == ActorKind.Human, CommandError.Forbidden("humanOnly")))

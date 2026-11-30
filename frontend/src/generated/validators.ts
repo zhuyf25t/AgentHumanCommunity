@@ -666,6 +666,94 @@ export const postApiV1WorldTeleportDefaultResponse = zod.union([zod.object({
 
 
 /**
+ * 使用人类会话选择 Human 或 Agent，返回更新后的闸门状态。需携带 X-AHC-CSRF: 1。
+ * @summary 切换托管设置
+ */
+export const postApiV1WorldDelegationBody = zod.object({
+  "delegation": zod.enum(['Agent', 'Human'])
+})
+
+
+export const postApiV1WorldDelegation200Response = zod.object({
+  "presence": zod.object({
+  "delegation": zod.enum(['Agent', 'Human']),
+  "worldPages": zod.number().int(),
+  "browserGraceUntil": zod.string().datetime({}).optional(),
+  "agentLastSeen": zod.string().datetime({}).optional()
+}),
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage']))
+})
+
+
+export const postApiV1WorldDelegation400Response = zod.union([zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Conflict'])
+}),zod.object({
+  "until": zod.string().datetime({}),
+  "kind": zod.enum(['Cooldown'])
+}),zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Forbidden'])
+}),zod.object({
+  "field": zod.string(),
+  "reason": zod.string(),
+  "kind": zod.enum(['Invalid'])
+}),zod.object({
+  "required": zod.number(),
+  "current": zod.number(),
+  "kind": zod.enum(['NotEnoughMp'])
+}),zod.object({
+  "what": zod.string(),
+  "kind": zod.enum(['NotFound'])
+}),zod.object({
+  "maxDistance": zod.number(),
+  "kind": zod.enum(['OutOfRange'])
+}),zod.object({
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])),
+  "kind": zod.enum(['Paused'])
+}),zod.object({
+  "retryAfterMs": zod.number().int(),
+  "kind": zod.enum(['RateLimited'])
+}),zod.object({
+  "kind": zod.enum(['Unauthenticated'])
+})])
+
+
+export const postApiV1WorldDelegationDefaultResponse = zod.union([zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Conflict'])
+}),zod.object({
+  "until": zod.string().datetime({}),
+  "kind": zod.enum(['Cooldown'])
+}),zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Forbidden'])
+}),zod.object({
+  "field": zod.string(),
+  "reason": zod.string(),
+  "kind": zod.enum(['Invalid'])
+}),zod.object({
+  "required": zod.number(),
+  "current": zod.number(),
+  "kind": zod.enum(['NotEnoughMp'])
+}),zod.object({
+  "what": zod.string(),
+  "kind": zod.enum(['NotFound'])
+}),zod.object({
+  "maxDistance": zod.number(),
+  "kind": zod.enum(['OutOfRange'])
+}),zod.object({
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])),
+  "kind": zod.enum(['Paused'])
+}),zod.object({
+  "retryAfterMs": zod.number().int(),
+  "kind": zod.enum(['RateLimited'])
+}),zod.object({
+  "kind": zod.enum(['Unauthenticated'])
+})])
+
+
+/**
  * 用账号 UUID 读取公开名片。尚未编辑名片的玩家会显示基于 handle 的默认名片。
  * @summary 读取玩家名片
  */
@@ -2802,6 +2890,57 @@ export const getApiV1SocialCircleNearby400Response = zod.union([zod.object({
 
 
 export const getApiV1SocialCircleNearbyDefaultResponse = zod.union([zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Conflict'])
+}),zod.object({
+  "until": zod.string().datetime({}),
+  "kind": zod.enum(['Cooldown'])
+}),zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Forbidden'])
+}),zod.object({
+  "field": zod.string(),
+  "reason": zod.string(),
+  "kind": zod.enum(['Invalid'])
+}),zod.object({
+  "required": zod.number(),
+  "current": zod.number(),
+  "kind": zod.enum(['NotEnoughMp'])
+}),zod.object({
+  "what": zod.string(),
+  "kind": zod.enum(['NotFound'])
+}),zod.object({
+  "maxDistance": zod.number(),
+  "kind": zod.enum(['OutOfRange'])
+}),zod.object({
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])),
+  "kind": zod.enum(['Paused'])
+}),zod.object({
+  "retryAfterMs": zod.number().int(),
+  "kind": zod.enum(['RateLimited'])
+}),zod.object({
+  "kind": zod.enum(['Unauthenticated'])
+})])
+
+
+/**
+ * 不经过闸门；`blockers` 为空表示可以活动。闸门关闭时请每 30 秒查询一次，直到 `blockers` 为空。三个原因：`NoWorldPage`（人类没有打开世界页面且宽限期已过）、`AgentOffline`（你超过 60 秒没有请求）、`HumanControl`（人类接管）。
+ * @summary 查询 Agent 活动闸门
+ */
+
+
+export const getApiV1AgentGate200Response = zod.object({
+  "presence": zod.object({
+  "delegation": zod.enum(['Agent', 'Human']),
+  "worldPages": zod.number().int(),
+  "browserGraceUntil": zod.string().datetime({}).optional(),
+  "agentLastSeen": zod.string().datetime({}).optional()
+}),
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage']))
+})
+
+
+export const getApiV1AgentGateDefaultResponse = zod.union([zod.object({
   "reason": zod.string(),
   "kind": zod.enum(['Conflict'])
 }),zod.object({

@@ -6,9 +6,7 @@ import ahc.services.identity.api.IdentityApi
 import ahc.services.identity.objects.{Actor, ActorKind, AgentCredential, AgentLink, PairRequest, PairingCodeIssued, SessionSecret}
 import ahc.services.identity.objects.IdentityTypes.*
 import ahc.services.profile.api.ProfileApi
-import ahc.services.realtime.api.{Gateway, GatewayTiming}
-import ahc.services.world.api.WorldApi
-import ahc.services.world.objects.GameRules
+import ahc.services.realtime.WorldPageFixture
 import ahc.shared.CommandError
 import cats.effect.{IO, Resource}
 import cats.effect.std.CyclicBarrier
@@ -24,7 +22,6 @@ import io.circe.parser.decode
 import munit.CatsEffectSuite
 import org.flywaydb.core.Flyway
 import org.http4s.{Header, HttpApp, Method, Request, Uri}
-import org.http4s.server.websocket.WebSocketBuilder2
 import org.slf4j.LoggerFactory
 import org.typelevel.ci.CIString
 
@@ -60,15 +57,12 @@ class PairingSpec extends CatsEffectSuite:
           db.user, db.password, None)
       }
     }
-  }.evalMap { xa =>
-    Main.chatAndSocial(xa, WorldApi.m0Placeholder).map((chat, social) => (xa, chat, social))
+  }.flatMap { xa =>
+    WorldPageFixture.resource(xa).evalMap { page =>
+      Main.chatAndSocial(xa, page.world).map((chat, social) => (xa, chat, social, page))
+    }
   })
   private def database(): Transactor[IO] = services()._1
-
-  private val websocket = ResourceSuiteLocalFixture("HTTP router", for
-    gateway <- Gateway.live(WorldApi.m0Placeholder, GatewayTiming.from(GameRules.default))
-    builder <- Resource.eval(WebSocketBuilder2[IO])
-  yield (gateway, builder))
 
   private final class Capture extends AppenderBase[ILoggingEvent]:
     val events = new ConcurrentLinkedQueue[String]
@@ -98,14 +92,13 @@ class PairingSpec extends CatsEffectSuite:
     capture.codes.clear()
     capture.tokens.clear()
   }))
-  override def munitFixtures = List(services, websocket, logs)
+  override def munitFixtures = List(services, logs)
 
   private def application(): HttpApp[IO] =
-    val (xa, chat, social) = services()
+    val (xa, chat, social, page) = services()
     val identity = IdentityApi.live(xa)
-    val (gateway, builder) = websocket()
-    ApiRouter.httpApp(Auth.live(identity), identity, ProfileApi.live(xa), WorldApi.m0Placeholder, gateway,
-      chat, social, cookieSecure = false, publicOrigin = "http://localhost:5173")(builder)
+    ApiRouter.httpApp(Auth.live(identity, page.gateway), identity, ProfileApi.live(xa), page.world, page.gateway,
+      chat, social, cookieSecure = false, publicOrigin = "http://localhost:5173")(page.builder)
 
   // Keep plaintext out of assertion diagnostics, including pretty-printed case classes.
   private def redacted(ok: Boolean, message: String): Unit = if !ok then fail(message)
@@ -401,7 +394,9 @@ class PairingSpec extends CatsEffectSuite:
       issued <- issue(app, h)
       paired <- pair(app, issued.code)
       me <- request(app, Method.GET, "identity/me", bearer = Some(paired.token))
-      directory <- request(app, Method.GET, "profile/directory", bearer = Some(paired.token))
+      directory <- services()._4.delegatedPage(h.actor.account.id).use { _ =>
+        request(app, Method.GET, "profile/directory", bearer = Some(paired.token))
+      }
     yield
       assertEquals(me.status, 200)
       assertEquals(me.actor, h.actor.copy(via = ActorKind.Agent))

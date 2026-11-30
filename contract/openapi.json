@@ -600,6 +600,78 @@
         ]
       }
     },
+    "/api/v1/world/delegation" : {
+      "post" : {
+        "tags" : [
+          "world"
+        ],
+        "summary" : "切换托管设置",
+        "description" : "使用人类会话选择 Human 或 Agent，返回更新后的闸门状态。需携带 X-AHC-CSRF: 1。",
+        "operationId" : "postApiV1WorldDelegation",
+        "parameters" : [
+          {
+            "name" : "ahc_session",
+            "in" : "cookie",
+            "required" : false,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DelegationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgentGate"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          }
+        },
+        "security" : [
+          {
+            "sessionCookie" : [
+            ]
+          },
+          {
+            "agentBearer" : [
+            ]
+          }
+        ]
+      }
+    },
     "/api/v1/profile/card/{accountId}" : {
       "get" : {
         "tags" : [
@@ -2180,6 +2252,69 @@
           }
         ]
       }
+    },
+    "/api/v1/agent/gate" : {
+      "get" : {
+        "tags" : [
+          "agent",
+          "agent-tool"
+        ],
+        "summary" : "查询 Agent 活动闸门",
+        "description" : "不经过闸门；`blockers` 为空表示可以活动。闸门关闭时请每 30 秒查询一次，直到 `blockers` 为空。三个原因：`NoWorldPage`（人类没有打开世界页面且宽限期已过）、`AgentOffline`（你超过 60 秒没有请求）、`HumanControl`（人类接管）。",
+        "operationId" : "getApiV1AgentGate",
+        "parameters" : [
+          {
+            "name" : "ahc_session",
+            "in" : "cookie",
+            "required" : false,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgentGate"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid value for: cookie ahc_session",
+            "content" : {
+              "text/plain" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          }
+        },
+        "security" : [
+          {
+            "sessionCookie" : [
+            ]
+          },
+          {
+            "agentBearer" : [
+            ]
+          }
+        ]
+      }
     }
   },
   "components" : {
@@ -2287,6 +2422,25 @@
         "properties" : {
           "token" : {
             "type" : "string"
+          }
+        }
+      },
+      "AgentGate" : {
+        "title" : "AgentGate",
+        "type" : "object",
+        "required" : [
+          "presence",
+          "blockers"
+        ],
+        "properties" : {
+          "presence" : {
+            "$ref" : "#/components/schemas/Presence"
+          },
+          "blockers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Blocker"
+            }
           }
         }
       },
@@ -2689,6 +2843,18 @@
           "kind" : {
             "type" : "string",
             "const" : "Cooldown"
+          }
+        }
+      },
+      "DelegationRequest" : {
+        "title" : "DelegationRequest",
+        "type" : "object",
+        "required" : [
+          "delegation"
+        ],
+        "properties" : {
+          "delegation" : {
+            "$ref" : "#/components/schemas/ActorKind"
           }
         }
       },
@@ -3477,6 +3643,31 @@
           "y" : {
             "type" : "number",
             "format" : "double"
+          }
+        }
+      },
+      "Presence" : {
+        "title" : "Presence",
+        "type" : "object",
+        "required" : [
+          "delegation",
+          "worldPages"
+        ],
+        "properties" : {
+          "delegation" : {
+            "$ref" : "#/components/schemas/ActorKind"
+          },
+          "worldPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "browserGraceUntil" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "agentLastSeen" : {
+            "type" : "string",
+            "format" : "date-time"
           }
         }
       },

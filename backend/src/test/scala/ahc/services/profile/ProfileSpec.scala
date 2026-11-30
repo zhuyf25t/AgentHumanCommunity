@@ -3,12 +3,10 @@ package ahc.services.profile
 import ahc.Main
 import ahc.infrastructure.{ApiRouter, AppConfig, Auth}
 import ahc.services.identity.api.IdentityApi
-import ahc.services.identity.objects.IdentityTypes.{AgentToken, SessionToken}
+import ahc.services.identity.objects.IdentityTypes.{AccountId, AgentToken, SessionToken}
 import ahc.services.identity.objects.SessionSecret
 import ahc.services.profile.api.ProfileApi
-import ahc.services.realtime.api.{Gateway, GatewayTiming}
-import ahc.services.world.api.WorldApi
-import ahc.services.world.objects.GameRules
+import ahc.services.realtime.WorldPageFixture
 import ahc.shared.CommandError
 import cats.effect.{IO, Resource}
 import cats.syntax.all.*
@@ -20,7 +18,6 @@ import io.circe.parser.parse
 import munit.CatsEffectSuite
 import org.flywaydb.core.Flyway
 import org.http4s.{Header, Method, Request, Uri}
-import org.http4s.server.websocket.WebSocketBuilder2
 import org.typelevel.ci.CIString
 
 import java.sql.{DriverManager, Statement}
@@ -60,16 +57,14 @@ class ProfileSpec extends CatsEffectSuite:
         }.transact(xa)
       }
     }
-  }.evalMap { xa =>
-    Main.chatAndSocial(xa, WorldApi.m0Placeholder).map((chat, social) => (xa, chat, social))
+  }.flatMap { xa =>
+    WorldPageFixture.resource(xa).evalMap { page =>
+      Main.chatAndSocial(xa, page.world).map((chat, social) => (xa, chat, social, page))
+    }
   })
   private def database(): Transactor[IO] = services()._1
 
-  private val websocket = ResourceSuiteLocalFixture("HTTP router", for
-    gateway <- Gateway.live(WorldApi.m0Placeholder, GatewayTiming.from(GameRules.default))
-    builder <- Resource.eval(WebSocketBuilder2[IO])
-  yield (gateway, builder))
-  override def munitFixtures = List(services, websocket)
+  override def munitFixtures = List(services)
 
   private def session(member: Member): IO[Header.Raw] =
     SessionSecret.generate.flatMap { token =>
@@ -94,11 +89,10 @@ class ProfileSpec extends CatsEffectSuite:
 
   private def request(method: Method, path: String, auth: Option[Header.Raw] = None,
       body: Option[Json] = None, csrf: Boolean = false): IO[Reply] =
-    val (xa, chat, social) = services()
+    val (xa, chat, social, page) = services()
     val identity = IdentityApi.live(xa)
-    val (gateway, builder) = websocket()
-    val app = ApiRouter.httpApp(Auth.live(identity), identity, ProfileApi.live(xa), WorldApi.m0Placeholder, gateway,
-      chat, social, cookieSecure = false, publicOrigin = "http://localhost:5173")(builder)
+    val app = ApiRouter.httpApp(Auth.live(identity, page.gateway), identity, ProfileApi.live(xa), page.world, page.gateway,
+      chat, social, cookieSecure = false, publicOrigin = "http://localhost:5173")(page.builder)
     val base = Request[IO](method, Uri.unsafeFromString(s"/api/v1/profile/$path"))
     val entity = body.fold(base)(j => base.withEntity(j.noSpaces).putHeaders(Header.Raw(CIString("Content-Type"), "application/json")))
     val authenticated = auth.fold(entity)(h => entity.putHeaders(h))
@@ -225,7 +219,9 @@ class ProfileSpec extends CatsEffectSuite:
         .update.run.transact(database())
       auth <- session(observer)
       before <- get(observer, auth)
-      saved <- put(Header.Raw(CIString("Authorization"), s"Bearer ${token.value}"), edited)
+      saved <- services()._4.delegatedPage(AccountId(owner.id)).use { _ =>
+        put(Header.Raw(CIString("Authorization"), s"Bearer ${token.value}"), edited)
+      }
       read <- get(owner, auth)
       after <- get(observer, auth)
     yield

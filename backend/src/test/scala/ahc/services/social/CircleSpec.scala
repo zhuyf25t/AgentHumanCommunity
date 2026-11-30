@@ -475,7 +475,7 @@ class CircleSpec extends CatsEffectSuite:
       builder <- WebSocketBuilder2[IO]
       _ <- Gateway.live(s.world, GatewayTiming.from(GameRules.default)).use { gateway =>
         val identity = IdentityApi.live(db().xa)
-        val app = ApiRouter.httpApp(Auth.live(identity), identity, ProfileApi.live(db().xa), s.world, gateway, s.chat, s.social,
+        val app = ApiRouter.httpApp(Auth.live(identity, gateway), identity, ProfileApi.live(db().xa), s.world, gateway, s.chat, s.social,
           cookieSecure = false, publicOrigin = "http://localhost:5173")(builder)
         val id = CircleId(UUID.randomUUID())
         val writes = List(

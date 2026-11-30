@@ -45,5 +45,5 @@ object TabSessions: // [FROZEN]
   def graceExpired(s: AccountTabs, now: Timestamp): Boolean =
     s.tabs.isEmpty && s.graceUntil.exists(until => !now.isBefore(until))
 
-  def presence(s: AccountTabs): Presence =
-    Presence(ActorKind.Human, s.tabs.size, s.graceUntil, None)
+  def presence(s: AccountTabs, delegation: ActorKind, agentLastSeen: Option[Timestamp]): Presence =
+    Presence(delegation, s.tabs.size, s.graceUntil, agentLastSeen)

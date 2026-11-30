@@ -1,7 +1,8 @@
 package ahc.services.realtime
 
 import ahc.Load
-import ahc.services.identity.objects.Actor
+import ahc.infrastructure.{AppConfig, MapLoader}
+import ahc.services.identity.objects.{Actor, ActorKind}
 import ahc.services.identity.objects.IdentityTypes.AccountId
 import ahc.services.realtime.api.{Gateway, GatewayTiming}
 import ahc.services.realtime.objects.{ClientFrame, ServerFrame, TabRole}
@@ -12,15 +13,35 @@ import ahc.shared.SharedTypes.Timestamp
 import cats.effect.{Deferred, IO, Ref, Resource}
 import cats.effect.std.Queue
 import cats.syntax.all.*
+import doobie.Transactor
 import fs2.Stream
 import io.circe.parser.decode
 import io.circe.syntax.*
 import munit.CatsEffectSuite
+import org.http4s.server.websocket.WebSocketBuilder2
 import org.http4s.websocket.WebSocketFrame
 
 import java.time.Instant
 import java.util.UUID
 import scala.concurrent.duration.*
+
+private[services] final case class WorldPageFixture(world: WorldApi, gateway: Gateway, builder: WebSocketBuilder2[IO]):
+  def delegatedPage(account: AccountId): Resource[IO, Unit] =
+    for
+      _ <- gateway.session(account)
+      previous <- Resource.eval(world.delegation(account))
+      _ <- Resource.make(gateway.setDelegation(account, ActorKind.Agent))(_ => gateway.setDelegation(account, previous).void)
+    yield ()
+
+private[services] object WorldPageFixture:
+  def resource(xa: Transactor[IO]): Resource[IO, WorldPageFixture] =
+    for
+      config <- Resource.eval(AppConfig.load)
+      map <- Resource.eval(MapLoader.load(config.mapPath))
+      world <- Resource.eval(WorldApi.live(map, xa))
+      gateway <- Gateway.live(world, GatewayTiming.from(GameRules.default))
+      builder <- Resource.eval(WebSocketBuilder2[IO])
+    yield WorldPageFixture(world, gateway, builder)
 
 class GatewaySpec extends CatsEffectSuite:
   private val alice = AccountId(new UUID(0L, 1L))
@@ -37,6 +58,7 @@ class GatewaySpec extends CatsEffectSuite:
   )
 
   private class TestWorld(val state: Ref[IO, WorldState]) extends WorldApi:
+    export WorldApi.m0Placeholder.{delegation, setDelegation, agentSeen, agentLastSeen}
     def info = WorldApi.m0Placeholder.info
     def selfStatus(id: AccountId) = state.get.map(_.online.get(id))
     def avatars = state.get.map(_.online.values.map(_.avatar).toList)

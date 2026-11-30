@@ -1,11 +1,12 @@
 package ahc.services.world.api
 
-import ahc.services.identity.objects.Actor
+import ahc.services.identity.objects.{Actor, ActorKind}
 import ahc.services.identity.objects.IdentityTypes.AccountId
 import ahc.services.world.objects.*
 import ahc.services.world.tables.WorldTables
 import ahc.shared.{CommandError, KeyedLocks}
 import ahc.shared.SharedTypes.{Mp, Timestamp}
+import cats.data.OptionT
 import cats.effect.{IO, Ref}
 import cats.effect.kernel.Unique
 import cats.syntax.all.*
@@ -23,6 +24,10 @@ trait WorldApi: // [FROZEN]
   def snapshotAll: IO[Unit]
   def avatars: IO[List[AvatarView]] // [FROZEN]
   def spend(account: AccountId, cost: Mp): IO[Either[CommandError, SelfStatus]] // [FROZEN]
+  def delegation(account: AccountId): IO[ActorKind] // [FROZEN]
+  def setDelegation(account: AccountId, delegation: ActorKind): IO[Unit] // [FROZEN]
+  def agentSeen(account: AccountId): IO[Unit] // [FROZEN]
+  def agentLastSeen(account: AccountId): IO[Option[Timestamp]] // [FROZEN]
 
 object WorldApi:
   private final case class OnlineAvatar(
@@ -45,6 +50,10 @@ object WorldApi:
     def step(account: AccountId, to: Pos): IO[Either[CommandError, StepResult]] = IO.pure(Left(notInWorld))
     def teleport(actor: Actor, target: Tile): IO[Either[CommandError, SelfStatus]] = IO.pure(Left(notInWorld))
     def selfStatus(account: AccountId): IO[Option[SelfStatus]] = IO.pure(None)
+    def delegation(account: AccountId): IO[ActorKind] = IO.pure(ActorKind.Human)
+    def setDelegation(account: AccountId, delegation: ActorKind): IO[Unit] = IO.unit
+    def agentSeen(account: AccountId): IO[Unit] = IO.unit
+    def agentLastSeen(account: AccountId): IO[Option[Timestamp]] = IO.pure(None)
     def snapshotAll: IO[Unit] = IO.unit
     def avatars: IO[List[AvatarView]] = IO.pure(Nil)
     def spend(account: AccountId, cost: Mp): IO[Either[CommandError, SelfStatus]] = IO.pure(Left(notInWorld))
@@ -52,6 +61,8 @@ object WorldApi:
   def live(map: LoadedMap, xa: Transactor[IO], clock: IO[Timestamp] = Timestamp.now): IO[WorldApi] = // [FROZEN]
     for
       online <- Ref.of[IO, Map[AccountId, OnlineAvatar]](Map.empty)
+      delegations <- Ref.of[IO, Map[AccountId, ActorKind]](Map.empty)
+      lastSeen <- Ref.of[IO, Map[AccountId, Timestamp]](Map.empty)
       locks <- KeyedLocks.create[AccountId]
     yield new WorldApi:
       val info: IO[WorldInfo] = IO.pure(WorldInfo(map.meta, rules))
@@ -59,6 +70,32 @@ object WorldApi:
       def avatars: IO[List[AvatarView]] = online.get.map { current =>
         current.iterator.map { (account, avatar) => AvatarView(account, avatar.state.pos, Controller.Human) }.toList
       }
+
+      def delegation(account: AccountId): IO[ActorKind] =
+        val cached = OptionT(delegations.get.map(_.get(account)))
+        cached.getOrElseF(locks.withKey(account) {
+          cached.getOrElseF(WorldTables.delegation(account).transact(xa).flatTap { value =>
+            delegations.update(_.updated(account, value))
+          })
+        })
+
+      def setDelegation(account: AccountId, delegation: ActorKind): IO[Unit] = locks.withKey(account) {
+        clock.flatMap { now =>
+          val persist = WorldTables.loadOrCreate(account, map.meta.spawn, now, rules) *>
+            WorldTables.setDelegation(account, delegation)
+          IO.uncancelable { _ =>
+            persist.transact(xa) *> delegations.update(_.updated(account, delegation))
+          }
+        }
+      }
+
+      def agentSeen(account: AccountId): IO[Unit] = clock.flatMap { now =>
+        lastSeen.update { current =>
+          if current.get(account).exists(now.isBefore) then current else current.updated(account, now)
+        }
+      }
+
+      def agentLastSeen(account: AccountId): IO[Option[Timestamp]] = lastSeen.get.map(_.get(account))
 
       private def status(id: AccountId, state: AvatarState): SelfStatus =
         SelfStatus(AvatarView(id, state.pos, Controller.Human), state.mp, None)

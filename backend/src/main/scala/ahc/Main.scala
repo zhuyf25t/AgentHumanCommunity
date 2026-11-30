@@ -57,7 +57,7 @@ object Main extends IOApp.Simple:
         social.sweepCircles.handleErrorWith(error => IO.println(s"圈状态更新失败，将在下一轮重试（${error.getClass.getSimpleName}）"))
       }.compile.drain
       _ <- Resource.make(sweeps.start)(_.cancel)
-      app = ApiRouter.httpApp(Auth.live(identity), identity, ProfileApi.live(xa), world, gateway, chat, social,
+      app = ApiRouter.httpApp(Auth.live(identity, gateway), identity, ProfileApi.live(xa), world, gateway, chat, social,
         config.cookieSecure, config.publicOrigin)
       http <- HttpServer.resource(config, app)
     yield http

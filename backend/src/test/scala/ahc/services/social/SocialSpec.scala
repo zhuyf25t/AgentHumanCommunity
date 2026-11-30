@@ -40,6 +40,7 @@ private[social] final class SocialTestWorld(
     val positions: Ref[IO, List[AvatarView]], val balances: Ref[IO, Map[AccountId, Mp]]
 ) extends WorldApi:
   export WorldApi.m0Placeholder.{info, enter, leave, step, teleport, snapshotAll}
+  export WorldApi.m0Placeholder.{delegation, setDelegation, agentSeen, agentLastSeen}
   def avatars: IO[List[AvatarView]] = positions.get
   def balance(id: AccountId): IO[Mp] = balances.get.map(_.getOrElse(id, GameRules.default.mpMax))
   def selfStatus(id: AccountId): IO[Option[SelfStatus]] =
@@ -395,7 +396,7 @@ class SocialSpec extends CatsEffectSuite:
       builder <- WebSocketBuilder2[IO]
       _ <- Gateway.live(s.world, GatewayTiming.from(GameRules.default)).use { gateway =>
         val identity = IdentityApi.live(db())
-        val app = ApiRouter.httpApp(Auth.live(identity), identity, ProfileApi.live(db()), s.world, gateway, s.chat, s.social,
+        val app = ApiRouter.httpApp(Auth.live(identity, gateway), identity, ProfileApi.live(db()), s.world, gateway, s.chat, s.social,
           cookieSecure = false, publicOrigin = "http://localhost:5173")(builder)
         val cookie = Header.Raw(CIString("Cookie"), s"ahc_session=${session.value}")
         val csrf = Header.Raw(CIString("X-AHC-CSRF"), "1")

@@ -1,5 +1,6 @@
 package ahc.services.world.objects
 
+import ahc.services.identity.objects.ActorKind
 import ahc.shared.SharedTypes.{Mp, Timestamp}
 import io.circe.Codec
 import sttp.tapir.Schema
@@ -11,3 +12,4 @@ enum StepResult: // [FROZEN]
   case Corrected(pos: Pos)
 
 final case class TeleportRequest(target: Tile) derives Codec.AsObject, Schema // [FROZEN]
+final case class DelegationRequest(delegation: ActorKind) derives Codec.AsObject, Schema // [FROZEN]

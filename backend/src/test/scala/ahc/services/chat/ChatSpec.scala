@@ -9,9 +9,7 @@ import ahc.services.identity.objects.{Account, Actor, ActorKind, SessionSecret}
 import ahc.services.identity.objects.IdentityTypes.*
 import ahc.services.profile.api.ProfileApi
 import ahc.services.social.api.SocialApi
-import ahc.services.realtime.api.{Gateway, GatewayTiming}
-import ahc.services.world.api.WorldApi
-import ahc.services.world.objects.GameRules
+import ahc.services.realtime.WorldPageFixture
 import ahc.shared.CommandError
 import ahc.shared.SharedTypes.{IdempotencyKey, Mp, Timestamp}
 import cats.effect.{IO, Ref, Resource}
@@ -25,7 +23,6 @@ import io.circe.parser.decode
 import munit.CatsEffectSuite
 import org.flywaydb.core.Flyway
 import org.http4s.{Header, HttpApp, Method, Request, Uri}
-import org.http4s.server.websocket.WebSocketBuilder2
 import org.typelevel.ci.CIString
 
 import java.nio.charset.StandardCharsets
@@ -46,7 +43,7 @@ class ChatSpec extends CatsEffectSuite:
   private val allow = new TestAccess
 
   private case class Database(xa: Transactor[IO], cookie: Header.Raw, bearer: Header.Raw)
-  private val database = ResourceSuiteLocalFixture("isolated chat database", Resource.eval(AppConfig.load).flatMap { config =>
+  private val services = ResourceSuiteLocalFixture("isolated chat database", Resource.eval(AppConfig.load).flatMap { config =>
     val db = config.db
     val schema = "ahc_chat_" + UUID.randomUUID().toString.replace("-", "")
     def admin[A](f: Statement => A): IO[A] = IO.blocking {
@@ -79,20 +76,20 @@ class ChatSpec extends CatsEffectSuite:
       yield Database(xa, Header.Raw(CIString("Cookie"), s"ahc_session=${session.value}"),
         Header.Raw(CIString("Authorization"), s"Bearer ${agent.value}"))
     }
+  }.flatMap { db =>
+    WorldPageFixture.resource(db.xa).map(page => (db, page))
   })
-  private val websocket = ResourceSuiteLocalFixture("HTTP router", for
-    gateway <- Gateway.live(WorldApi.m0Placeholder, GatewayTiming.from(GameRules.default))
-    builder <- Resource.eval(WebSocketBuilder2[IO])
-  yield (gateway, builder))
-  override def munitFixtures = List(database, websocket)
+  override def munitFixtures = List(services)
+
+  private def database(): Database = services()._1
 
   private def chat(access: ConversationAccess = allow): ChatApi = ChatApi.live(database().xa, access)
   private def application(api: ChatApi): IO[HttpApp[IO]] =
     val identity = IdentityApi.live(database().xa)
-    val (gateway, builder) = websocket()
-    SocialApi.live(database().xa, api, WorldApi.m0Placeholder).map { social =>
-      ApiRouter.httpApp(Auth.live(identity), identity, ProfileApi.live(database().xa),
-        WorldApi.m0Placeholder, gateway, api, social, cookieSecure = false, publicOrigin = "http://localhost:5173")(builder)
+    val page = services()._2
+    SocialApi.live(database().xa, api, page.world).map { social =>
+      ApiRouter.httpApp(Auth.live(identity, page.gateway), identity, ProfileApi.live(database().xa),
+        page.world, page.gateway, api, social, cookieSecure = false, publicOrigin = "http://localhost:5173")(page.builder)
     }
 
   private case class Reply(status: Int, text: String):
@@ -161,7 +158,9 @@ class ChatSpec extends CatsEffectSuite:
       app <- application(api)
       c <- api.createConversation(ConversationCategory.Circle)
       first <- request(app, Method.POST, "send", Some(database().cookie), Some(sendJson(c, "human")))
-      second <- request(app, Method.POST, "send", Some(database().bearer), Some(sendJson(c, "agent")))
+      second <- services()._2.delegatedPage(id).use { _ =>
+        request(app, Method.POST, "send", Some(database().bearer), Some(sendJson(c, "agent")))
+      }
     yield
       val a = first.success[Message]
       val b = second.success[Message]

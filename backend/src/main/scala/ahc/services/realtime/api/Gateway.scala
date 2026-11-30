@@ -1,11 +1,12 @@
 package ahc.services.realtime.api
 
+import ahc.services.identity.objects.ActorKind
 import ahc.services.identity.objects.IdentityTypes.AccountId
 import ahc.services.realtime.objects.*
 import ahc.services.realtime.objects.RealtimeTypes.ConnectionId
 import ahc.services.world.api.WorldApi
 import ahc.services.world.objects.*
-import ahc.shared.KeyedLocks
+import ahc.shared.{Blocker, KeyedLocks}
 import ahc.shared.SharedTypes.Timestamp
 import cats.effect.{Deferred, IO, Ref, Resource}
 import cats.effect.std.{Mutex, Queue, Supervisor}
@@ -30,6 +31,8 @@ object GatewayTiming:
 trait Gateway: // [FROZEN]
   def session(account: AccountId): Resource[IO, (Stream[IO, WebSocketFrame], Pipe[IO, WebSocketFrame, Unit])]
   def gate(account: AccountId): IO[AgentGate]
+  def agentSeen(account: AccountId): IO[AgentGate]
+  def setDelegation(account: AccountId, delegation: ActorKind): IO[AgentGate]
 
 object Gateway:
   private val printer = Printer.noSpaces.copy(dropNullValues = true)
@@ -50,13 +53,14 @@ object Gateway:
 
   private case class Peer(account: AccountId, out: Outbox, lastSeen: Timestamp, texts: Vector[Timestamp],
                           previous: Ref[IO, Set[AccountId]])
-  private case class State(accounts: Map[AccountId, AccountTabs], peers: Map[ConnectionId, Peer]):
+  private case class State(accounts: Map[AccountId, AccountTabs], peers: Map[ConnectionId, Peer],
+                           lastBlockers: Map[AccountId, List[Blocker]]):
     def tabs(account: AccountId): AccountTabs = accounts.getOrElse(account, AccountTabs.empty)
 
   def live(world: WorldApi, timing: GatewayTiming, clock: IO[Timestamp] = Timestamp.now): Resource[IO, Gateway] = // [FROZEN]
     for
       info <- Resource.eval(world.info)
-      state <- Resource.eval(Ref.of[IO, State](State(Map.empty, Map.empty)))
+      state <- Resource.eval(Ref.of[IO, State](State(Map.empty, Map.empty, Map.empty)))
       locks <- Resource.eval(KeyedLocks.create[AccountId])
       gateway = new Live(world, info, timing, clock, state, locks)
       _ <- gateway.tasks
@@ -69,26 +73,42 @@ object Gateway:
     private def deadline(at: Timestamp, after: FiniteDuration): Timestamp =
       Timestamp.fromInstant(at.instant.plusNanos(after.toNanos))
 
-    private def currentGate(tabs: AccountTabs, now: Timestamp): AgentGate =
-      val presence = TabSessions.presence(tabs)
-      AgentGate(presence, Presence.blockers(presence, now, rules))
+    private def currentGate(account: AccountId, tabs: AccountTabs): IO[AgentGate] =
+      (world.delegation(account), world.agentLastSeen(account), clock).mapN { (delegation, seen, now) =>
+        val presence = TabSessions.presence(tabs, delegation, seen)
+        AgentGate(presence, Presence.blockers(presence, now, rules))
+      }
 
     def gate(account: AccountId): IO[AgentGate] =
-      locks.withKey(account)((state.get, clock).mapN((s, now) => currentGate(s.tabs(account), now)))
+      locks.withKey(account)(state.get.flatMap(s => currentGate(account, s.tabs(account))))
+
+    def agentSeen(account: AccountId): IO[AgentGate] =
+      locks.withKey(account)(world.agentSeen(account) *> state.get.flatMap(refreshGate(_, account)))
+
+    def setDelegation(account: AccountId, delegation: ActorKind): IO[AgentGate] =
+      locks.withKey(account)(world.setDelegation(account, delegation) *> state.get.flatMap(refreshGate(_, account)))
+
+    // Under the account lock, compare blockers only. A repeated request updates seen without sending a frame.
+    private def refreshGate(s: State, account: AccountId): IO[AgentGate] =
+      val tabs = s.tabs(account)
+      currentGate(account, tabs).flatTap { gate =>
+        notifyGate(s, account, gate).whenA(tabs.tabs.nonEmpty && !s.lastBlockers.get(account).contains(gate.blockers))
+      }
 
     private def roles(s: State, changes: List[(ConnectionId, TabRole)]): IO[Unit] =
       changes.traverse_((id, role) => s.peers.get(id).traverse_(_.out.send(ServerFrame.RoleChanged(role))))
 
-    private def notifyGate(s: State, account: AccountId, now: Timestamp,
+    private def notifyGate(s: State, account: AccountId, gate: AgentGate,
                            changes: List[(ConnectionId, TabRole)] = Nil): IO[Unit] =
-      val tabs = s.tabs(account)
-      val gate = ServerFrame.GateChanged(currentGate(tabs, now))
+      val frame = ServerFrame.GateChanged(gate)
       val roles = changes.toMap
-      tabs.tabs.traverse_ { tab =>
-        val out = s.peers(tab.id).out
-        roles.get(tab.id) match
-          case Some(role) => out.sendBatch(List(ServerFrame.RoleChanged(role), gate))
-          case None       => out.send(gate)
+      IO.uncancelable { _ =>
+        s.tabs(account).tabs.traverse_ { tab =>
+          val out = s.peers(tab.id).out
+          roles.get(tab.id) match
+            case Some(role) => out.sendBatch(List(ServerFrame.RoleChanged(role), frame))
+            case None       => out.send(frame)
+        } *> state.update(st => st.copy(lastBlockers = st.lastBlockers.updated(account, gate.blockers)))
       }
 
     // All callers hold this account's lock and re-check the current deadline before leaving.
@@ -110,10 +130,12 @@ object Gateway:
         previous <- Ref.of[IO, Set[AccountId]](Set.empty)
         peer = Peer(account, out, now, Vector.empty, previous)
         // The socket only becomes visible to ping/roster after its initial frame sequence is queued.
-        _ <- out.send(ServerFrame.Welcome(role, info, currentGate(tabs, now)))
+        gate <- currentGate(account, tabs)
+        _ <- out.send(ServerFrame.Welcome(role, info, gate))
         _ <- out.send(ServerFrame.Status(self))
-        _ <- notifyGate(State(s.accounts.updated(account, tabs), s.peers.updated(id, peer)), account, now)
-        _ <- state.update(st => State(st.accounts.updated(account, tabs), st.peers.updated(id, peer)))
+        withConnection = (st: State) => st.copy(accounts = st.accounts.updated(account, tabs), peers = st.peers.updated(id, peer))
+        _ <- notifyGate(withConnection(s), account, gate)
+        _ <- state.update(withConnection)
       yield ()
     }
 
@@ -123,8 +145,12 @@ object Gateway:
         s.peers.get(id).traverse_ { peer =>
           val (remaining, changes) = TabSessions.disconnect(s.tabs(peer.account), id, now, rules)
           val tabs = if remaining.tabs.isEmpty then remaining.copy(graceUntil = Some(deadline(now, timing.grace))) else remaining
-          state.updateAndGet(st => State(st.accounts.updated(peer.account, tabs), st.peers - id))
-            .flatMap(next => notifyGate(next, peer.account, now, changes))
+          state.updateAndGet { st =>
+            st.copy(accounts = st.accounts.updated(peer.account, tabs), peers = st.peers - id,
+              lastBlockers = if tabs.tabs.isEmpty then st.lastBlockers - peer.account else st.lastBlockers)
+          }.flatMap { next =>
+            currentGate(peer.account, tabs).flatMap(notifyGate(next, peer.account, _, changes)).whenA(tabs.tabs.nonEmpty)
+          }
         }
       }
 
@@ -205,6 +231,7 @@ object Gateway:
           else peer.out.closed.tryGet.flatMap(_.traverse_(_ => disconnect(tab.id, now)))
         }
         _ <- expireIfDue(account, now)
+        _ <- state.get.flatMap(next => refreshGate(next, account).void.whenA(next.tabs(account).tabs.nonEmpty))
       yield ()
     }
 
@@ -212,14 +239,12 @@ object Gateway:
       for
         s <- state.get
         now <- clock
-        expired = s.accounts.collect { case (account, tabs) if TabSessions.graceExpired(tabs, now) => account }.toSet
-        stale <- s.peers.values.toList.traverseFilter { peer =>
-          if timedOut(peer, now) then IO.pure(Option(peer.account))
-          else peer.out.closed.tryGet.map(_.as(peer.account))
-        }
+        candidates = s.accounts.collect {
+          case (account, tabs) if tabs.tabs.nonEmpty || TabSessions.graceExpired(tabs, now) => account
+        }.toSet
         // At most one supervised scan per account. An outstanding leave cannot stall later ticks for peers.
         start <- pending.modify { active =>
-          val fresh = (expired ++ stale) -- active
+          val fresh = candidates -- active
           (active ++ fresh, fresh.toList)
         }
         _ <- start.traverse_ { account =>
