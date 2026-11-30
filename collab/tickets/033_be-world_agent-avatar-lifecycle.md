@@ -152,3 +152,6 @@ object TabSessions: // [FROZEN] 签名变更：connect；新增 assignRoles
 1. **托管给 Agent 且 Agent 不在世界中时，人类在侧栏发消息 → `Conflict("notInWorld")`**：保留 026 的规则（发消息须在世界中）。040 的界面在这种状态下显示原因（"角色由 Agent 托管且不在世界中；切回人类即可发言"），不另开后门。
 2. **人类在托管给 Agent 时穿越 → 403 `Forbidden("delegatedToAgent")`**：同意（这是权限问题，不是闸门暂停）。
 3. **HP 离线期间也按 `vitals_at` 恢复**（与 MP 相同）：同意，不加迁移。
+## 10. 澄清（v1.1，2026-11-30，D-025）
+
+- 032 的 `GateSpec` G3 中"托管给 Agent 后第二页 `Welcome.role = Occupied`"这一处断言，按本工单 §4.2 改为 `Monitor`；只改这一处，回执贴出 diff。其他已有断言仍不得改。

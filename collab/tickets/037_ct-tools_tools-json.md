@@ -168,3 +168,6 @@ Codex 按上述规则改写现有描述；改写只动文字，不改语义。�
 
 1. **`world.info` 留在清单中**（唯一的无需登录工具）：同意。
 2. **`GET agent/tools` 由本工单提供**（无需登录、不经闸门、逐字节返回生成的文件）：同意；看板上 036 的提案相应去掉 `agent/tools`。
+## 10. 澄清（v1.1，2026-11-30，D-025）
+
+- `agent-skill/tools.json` 与 `GET agent/tools` 使用同一个**保留 `null`** 的 printer（§4.2 的显式 `null` 不得被删除），两者逐字节相同；`openapi.json` 与 WS 契约的 printer 维持原设置。`ContractToolsSpec` 追加一条断言：清单中至少一个工具的 `input` 为 `null`、至少一个的 `output` 为 `null`。

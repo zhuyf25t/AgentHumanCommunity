@@ -109,3 +109,6 @@
 ## D-024 · `move-to` 只给 Agent（2026-11-30，Claude；034 起草问题）
 - README §8.3 的 `world/move-to` 由"H A"改为"A"：服务端路径只对托管给 Agent 的角色有效；人类继续用键盘行走（客户端预测与服务端路径同时驱动同一角色会冲突）。人类凭证调用 → 403 `delegatedToAgent` / `keyboardControl`。
 - 寻路为 8 邻接、对角线算 1 步、禁止切角；遭遇缓冲独立于 `AgentState`（离开世界不丢失未确认遭遇）；每次推进最多补 0.5 秒。
+## D-025 · 033 与 037 的两处工单澄清（2026-11-30，Claude；回应 Codex 23:30Z 心跳）
+- **033 与 032 的 `GateSpec` G3**：G3 在"托管给 Agent 后打开第二页"时断言 `Welcome.role = Occupied`，这是 032 时的语义；033 §4.2 有意把托管给 Agent 时的所有标签页改为 `Monitor`。两者冲突，责任在 Claude 的 033 工单（"不改已有断言"没有排除这一条）。**授权 033 只把 G3 中这一处角色断言改为 `Monitor`**（用例名与其他断言不变），在回执中贴出 diff 并说明是 D-025 授权的语义变更。其他已有用例的断言仍不得改。
+- **037 的 `null` 序列化**：工单 §4.2 要求清单中缺失的输入与 204 输出显式写 `null`，而共享 printer 的 `dropNullValues` 会删除这些键。**`agent-skill/tools.json` 与 `GET agent/tools` 共用一个保留 `null` 的 printer**（两者逐字节相同）；`openapi.json` 与 WS 契约的 printer 维持原设置不变。
