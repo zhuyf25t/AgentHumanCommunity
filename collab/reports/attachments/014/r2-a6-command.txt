@@ -1,0 +1,22 @@
+{
+  "step": "A6",
+  "tested": "1031044d1b8125a4b3835518b52a3025b5c4c88e",
+  "db": "ahc_m1_014_r2_live",
+  "directory": "frontend",
+  "program": "npx",
+  "arguments": [
+    "playwright",
+    "test",
+    "--workers=2",
+    "e2e/m0-world.spec.ts",
+    "e2e/m1-map.spec.ts",
+    "e2e/m1-auth.spec.ts",
+    "e2e/m1-profile.spec.ts",
+    "e2e/m1-ws.spec.ts",
+    "e2e/m1-walk.spec.ts"
+  ],
+  "started": "2026-11-30T00:33:52.6061022+00:00",
+  "ended": "2026-11-30T00:36:33.9501260+00:00",
+  "preStatus": [],
+  "exitCode": 0
+}

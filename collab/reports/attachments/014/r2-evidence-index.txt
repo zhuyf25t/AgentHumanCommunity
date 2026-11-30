@@ -1,0 +1,28 @@
+候选 T=1031044d1b8125a4b3835518b52a3025b5c4c88e
+工作区=.scratch\codex\m1-014-r2
+归档时 git status --porcelain: <empty>
+A1 候选提交与验收前干净状态均已核对
+A2 | frontend> npm.cmd ci | exit=0 | 2026-11-30T00:30:30.6367574+00:00 .. 2026-11-30T00:30:53.6520188+00:00 | A2.log
+A3 | .> powershell -NoProfile -File scripts/verify.ps1 | exit=1 | 2026-11-30T00:30:54.0305452+00:00 .. 2026-11-30T00:32:19.7074916+00:00 | A3.log
+A3-retry | .> powershell -NoProfile -File scripts/verify.ps1 | exit=0 | 2026-11-30T00:32:20.1849906+00:00 .. 2026-11-30T00:33:17.5035225+00:00 | A3-retry.log
+A5-tests | .> node --test scripts/map/ | exit=0 | 2026-11-30T00:33:18.1473657+00:00 .. 2026-11-30T00:33:18.4314283+00:00 | A5-tests.log
+A5-check | .> node scripts/map/check-map.mjs | exit=0 | 2026-11-30T00:33:18.8362888+00:00 .. 2026-11-30T00:33:18.9944430+00:00 | A5-check.log
+A4 | contracts and generated files compared=147 | SHA-256 differences=0
+A6 | exit=0 | 11/30/2026 08:33:52 .. 11/30/2026 08:36:33
+A7 | exit=0 | 11/30/2026 08:38:09 .. 11/30/2026 08:48:02
+ok 1 e2e\m1-presence.spec.ts:238:1 › P1 隐藏世界标签页至少六分钟，观察者每十秒仍见 A，并且无需重连 (6.0m)
+ok 2 e2e\m1-presence.spec.ts:261:1 › P2 关闭最后一个世界页，宽限期内仍在场，100 秒内离开并保持 (1.8m)
+ok 3 e2e\m1-presence.spec.ts:293:1 › P3 关闭后 30 秒重新入场，原位置保留且观察者持续 120 秒看到 A (2.0m)
+A8 旧截图还原后工作区已核对为空
+A8 已记录完成 A7 后工作区为空
+A6 m1-walk | D 2s: 23 animation-frame samples; server Status=16, Correction=0; max reverse motion=0.0000 tile; HUD=(66,35)
+A7 Chromium A | actual argv lines=1 | lines with headless/three disallowed switches=0
+A7 Chromium B | actual argv lines=1 | lines with headless/three disallowed switches=0
+P1 | periodic samples=37 | first=0.000s | last=360.013s
+P2 | periodic samples=22 | first=0.024s | last=105.011s
+P3 | periodic samples=25 | first=0.019s | last=120.002s
+r2-regression-world-idle.png | bytes=35155 | sha256=9f8852fa355b15c614f1abe49b73e3cdb8ae7ed7707fb5921e7ec4b2cf30efb0
+r2-regression-bigmap-open.png | bytes=36830 | sha256=8032e1b450db3062cceaddd366c23680057ff50253481b232f0cae4d3b130ead
+r2-p1-back.png | bytes=39849 | sha256=fa7637187911321cd4ef940368f8ef844ba67aad9db8c3fbeab9f5505dd2097e
+r2-p2-during.png | bytes=39741 | sha256=b5980164ccbc1eedfade47ae39ffacdb10d5a0df0132e5cfdfb5ae4253e69ca5
+r2-p2-after.png | bytes=39764 | sha256=95af9979ba80b5d8a7aceb6810a545a28fde3de0f5a54d9d2b58d293a48dc677

@@ -1,0 +1,315 @@
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (<local path omitted>
+WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build fil<local path omitted>
+ahc.services.realtime.objects.RosterViewSpec:
+  + R1 rectangular bounds include both edges and exclude positions just outside 0.022s
+  + R2 gone contains only accounts previously visible and now absent 0.003s
+ahc.services.world.objects.WalkGridSpec:
+  + from rejects incorrect cell counts, including overflowing dimensions 0.022s
+  + from rejects nonpositive width or height 0.002s
+  + terrainAt uses row-major coordinates in a nonsquare grid 0.012s
+ahc.services.profile.objects.CardRulesSpec:
+  + P2 default face takes at most 16 handle characters and starts with an empty bio and tags 0.022s
+  + P4 validation accepts eight distinct case-sensitive tags without reordering 0.003s
+  + P4 validation rejects nine tags and rejects duplicates with a tags error 0.016s
+ahc.services.world.objects.VitalsSpec:
+  + V1 regeneration includes fractional seconds 0.005s
+  + V2 regeneration stops at maximum MP 0.001s
+  + V3 an earlier timestamp preserves MP 0.002s
+  + V4 walking with insufficient MP drains the balance to zero 0.001s
+  + V5 walking charges the actual distance 0.002s
+  + V6 teleport cost uses the distance to the destination tile center 0.001s
+  + V7 teleport cost stops at the configured ceiling 0.001s
+  + V8 spending requires sufficient MP and permits an exact balance 0.003s
+ahc.services.world.objects.PresenceSpec:
+  + present 0.003s
+  + grace active 0.001s
+  + grace expired 0.001s
+  + no page 0.0s
+  + never online 0.001s
+  + timeout boundary 0.001s
+  + before timeout 0.0s
+  + human control 0.001s
+  + all blockers 0.001s
+ahc.services.realtime.objects.TabSessionsSpec:
+  + T1 first connection pilots; second connection is occupied and both count as present 0.002s
+  + T2 takeover swaps both roles and preserves opening order 0.004s
+  + T3 takeover by the current pilot changes nothing 0.002s
+  + T4 disconnecting the pilot promotes only the earliest remaining connection 0.005s
+  + T5 grace starts on the last disconnect and expires exactly at 90 seconds 0.043s
+  + T6 reconnecting in the grace period clears the deadline and assigns pilot 0.004s
+  + T7 human control and agent offline always block; a world page or grace prevents NoWorldPage 0.008s
+M5: first TooFast at step 14; rejected steps 14, 16, 19, 22, 24, 27, 29
+ahc.services.world.objects.MovementSpec:
+  + M1 a two-tile step leaves one tile of allowance 0.024s
+  + M2 a 3.5-tile step is too fast and leaves the full bucket 0.006s
+  + M3 400ms refills an empty bucket by 1.2 tiles before spending one 0.005s
+  + M4 ten steps at walking speed tolerate alternating 50ms and 150ms intervals 0.003s
+  + M5 sustained five tiles per second is repeatedly rejected within three seconds 0.004s
+  + M6 a walkable endpoint beyond a one-tile wall is blocked 0.001s
+  + M7 a negative endpoint is outside the map even for a sub-sample step 0.001s
+  + M8 a wall takes precedence over excess speed 0.001s
+  + refill leaves the balance and timestamp alone when time moves backwards 0.0s
+  + segmentClear checks the start and rejects positions without a representable tile 0.003s
+Scala MessageChain.link = cccacf757f5cf7334627dc08ef049d5f7f99a06dbc784ab1881f960d79f9cf0c
+ahc.services.chat.objects.MessageChainSpec:
+  + canonical UTF-8 and link match the independent Node vector 0.083s
+  + complete chain 0.01s
+  + tampered body 0.005s
+  + resume from trusted second hash 0.003s
+  + sequence gap 0.003s
+ahc.shared.JsonConventionsSpec:
+  + Unauthenticated 0.006s
+  + NotEnoughMp 0.001s
+  + Paused 0.001s
+  + Human 0.0s
+  + Agent 0.001s
+  + ActorKind.Agent 0.001s
+  + whole seconds 0.0s
+  + submilliseconds 0.0s
+  + Handle validates during decode 0.008s
+  + MessageBody strips control and zero-width characters 0.001s
+  + HTTP printer omits empty optional fields 0.002s
+ahc.services.realtime.objects.FramesSpec:
+  + client 0 round trip 0.085s
+  + client 1 round trip 0.002s
+  + server 0 round trip 0.076s
+  + server 1 round trip 0.015s
+  + server 2 round trip 0.002s
+  + server 3 round trip 0.001s
+  + server 4 round trip 0.008s
+  + server 5 round trip 0.005s
+  + server 6 round trip 0.002s
+  + server 7 round trip 0.002s
+  + server 8 round trip 0.032s
+  + server 9 round trip 0.022s
+  + server 10 round trip 0.028s
+  + invalid 0 rejected by both decoders 0.002s
+  + invalid 1 rejected by both decoders 0.0s
+  + invalid 2 rejected by both decoders 0.008s
+  + invalid 3 rejected by both decoders 0.001s
+  + invalid 4 rejected by both decoders 0.0s
+  + invalid 5 rejected by both decoders 0.001s
+  + Human controller discards supplied hp 0.003s
+orientation -> 地图格式：需要合法的 JSON、orthogonal 朝向与 infinite=false
+square tile size -> 瓦片尺寸：tilewidth 与 tileheight 必须为相等的正整数
+terrain layer -> 地形图层：需要唯一的 terrain 瓦片图层，正宽高与地图一致，data 长度等于宽乘高
+tileset walkability -> 内嵌图块集：需要一个内嵌 tileset、有效的 firstgid、唯一 tile id 及一致的 terrain 与 walkable 属性
+unknown gid -> 地形 gid：必须为未翻转的正整数，且能在图块集中找到对应的 tile id
+required map property -> 地图属性：需要非空 version、attribution 字符串及整数 spawnX、spawnY
+unwalkable spawn -> 出生点必须在地图内并可行走
+ahc.infrastructure.MapLoaderSpec:
+  + A3 auditorium metadata, seven terrain counts, bounds and live WorldInfo 1.076s
+  + tileset metadata maps sparse local tile IDs relative to firstgid 0.003s
+  + A4 rejects orientation 0.003s
+  + A4 rejects square tile size 0.001s
+  + A4 rejects terrain layer 0.001s
+  + A4 rejects tileset walkability 0.001s
+  + A4 rejects unknown gid 0.001s
+  + A4 rejects required map property 0.001s
+  + A4 rejects unwalkable spawn 0.001s
+  + the seven validation failures are distinguishable and report the earliest stage 0.006s
+  + malformed JSON, infinite maps, external tilesets and reserved gids are rejected 0.007s
+  + load surfaces the parser reason as IllegalArgumentException 0.008s
+SLF4J(I): Connected with provider of type [ch.qos.logback.classic.spi.LogbackServiceProvider]
+08:32:28.822 [io-compute-blocker-11] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresq<local path omitted>
+08:32:28.894 [io-compute-blocker-11] INFO org.flywaydb.core.internal.database.base.Schema -- Creating schema "ahc_test" ...
+08:32:28.902 [io-compute-blocker-11] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "ahc_test"."flyway_schema_history" ...
+08:32:29.046 [io-compute-blocker-11] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "ahc_test": null
+08:32:29.082 [io-compute-blocker-11] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "ahc_test" to version "1 - init"
+08:32:29.086 [io-compute-blocker-11] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: extension "citext" already exists, skipping (SQL State: 42710 - Error Code: 0)
+08:32:29.281 [io-compute-blocker-11] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 1 migration to schema "ahc_test", now at version v1 (execution time 00:00.182s)
+S2 openapi.json (25): Agent.hp, GameRules.agentMoveMaxSteps, GameRules.agentTimeoutSec, GameRules.connectionTimeoutSec, GameRules.formingSec, GameRules.hpMax, GameRules.hpRegenPerMin, GameRules.inviteTtlSec, GameRules.knockoutCooldownSec, GameRules.observeMaxWaitSec, GameRules.presenceGraceSec, GameRules.repelDamage, GameRules.scatterGraceSec, GameRules.settleQuorum, GameRules.settledIdleExpireHours, GameRules.tempFriendTtlHours, GameRules.viewHalfHeight, GameRules.viewHalfWidth, GameRules.wsPingSec, MapMeta.height, MapMeta.tileSize, MapMeta.width, RateLimited.retryAfterMs, Tile.x, Tile.y
+S2 ws-frames.schema.json (26): Agent.hp, GameRules.agentMoveMaxSteps, GameRules.agentTimeoutSec, GameRules.connectionTimeoutSec, GameRules.formingSec, GameRules.hpMax, GameRules.hpRegenPerMin, GameRules.inviteTtlSec, GameRules.knockoutCooldownSec, GameRules.observeMaxWaitSec, GameRules.presenceGraceSec, GameRules.repelDamage, GameRules.scatterGraceSec, GameRules.settleQuorum, GameRules.settledIdleExpireHours, GameRules.tempFriendTtlHours, GameRules.viewHalfHeight, GameRules.viewHalfWidth, GameRules.wsPingSec, MapMeta.height, MapMeta.tileSize, MapMeta.width, Message.seq, Presence.worldPages, Tile.x, Tile.y
+ahc.infrastructure.MigrationSpec:
+  + V1 creates all tables and enforces circle, message, friendship and invitation invariants 1.959s
+08:32:29.578 [io-compute-blocker-7] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresq<local path omitted>
+08:32:29.601 [io-compute-blocker-7] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "ahc_profile_eaf1d81a9b914da6986bd4bb28b0ec0c"."flyway_schema_history" does not exist yet
+08:32:29.602 [io-compute-blocker-7] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 1 migration (execution time 00:00.007s)
+ahc.ContractSchemaSpec:
+  + S1 every array and map property is required 2.033s
+  + S2 list all integer properties by document and schema 0.106s
+  + 017 S1 no operation advertises anonymous access through an empty security requirement 0.098s
+  + 017 S2 components declare exactly the session cookie and agent bearer schemes 0.001s
+  + 017 S3 every operation using Auth.credentials requires either cookie or bearer in order 0.049s
+  + 017 S4 public world info and session lifecycle operations omit security 0.002s
+  + 017 S5 all other fields structurally match the original Tapir OpenAPI document 0.066s
+08:32:29.617 [io-compute-blocker-7] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "ahc_profile_eaf1d81a9b914da6986bd4bb28b0ec0c"."flyway_schema_history" ...
+08:32:29.691 [io-compute-blocker-7] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "ahc_profile_eaf1d81a9b914da6986bd4bb28b0ec0c": << Empty Schema >>
+08:32:29.708 [io-compute-blocker-7] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "ahc_profile_eaf1d81a9b914da6986bd4bb28b0ec0c" to version "1 - init"
+08:32:29.710 [io-compute-blocker-7] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: extension "citext" already exists, skipping (SQL State: 42710 - Error Code: 0)
+ahc.services.realtime.GatewaySpec:
+  + G1 first session sends Welcome(Pilot) then Status and enters the world once 0.682s
+  + G2 second session is Occupied and both tabs receive the two-page gate 0.039s
+  + G3 takeover notifies both tabs of their exchanged roles 0.038s
+  + G4 Occupied step is ignored before the next processed takeover 0.039s
+  + G5 Pilot accepted and blocked steps receive Status and Correction 0.028s
+  + G6 reconnecting within grace clears the deadline without leaving the world 0.027s
+  + G7 grace expiry calls leave once and the observing client receives Gone 0.064s
+  + G8 nearby players each see only the other human in their roster 0.042s
+  + G9 fifteen text frames are accepted in one second and the sixteenth closes with 1008 0.057s
+  + G10 server Ping keeps a Pong responder online while the silent peer times out 1.193s
+  + G11 undecodable client text closes with 1003 0.008s
+08:32:29.857 [io-compute-blocker-7] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 1 migration to schema "ahc_profile_eaf1d81a9b914da6986bd4bb28b0ec0c", now at version v1 (execution time 00:00.142s)
+08:32:29.963 [io-compute-blocker-6] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresq<local path omitted>
+08:32:29.983 [io-compute-blocker-6] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "ahc_identity_666bcf26d7cd4745a94ad62ae74f2b96"."flyway_schema_history" does not exist yet
+08:32:29.983 [io-compute-blocker-6] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 1 migration (execution time 00:00.005s)
+08:32:29.994 [io-compute-blocker-6] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "ahc_identity_666bcf26d7cd4745a94ad62ae74f2b96"."flyway_schema_history" ...
+08:32:30.068 [io-compute-blocker-6] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "ahc_identity_666bcf26d7cd4745a94ad62ae74f2b96": << Empty Schema >>
+08:32:30.082 [io-compute-blocker-6] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "ahc_identity_666bcf26d7cd4745a94ad62ae74f2b96" to version "1 - init"
+08:32:30.083 [io-compute-blocker-6] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: extension "citext" already exists, skipping (SQL State: 42710 - Error Code: 0)
+08:32:30.264 [io-compute-blocker-6] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 1 migration to schema "ahc_identity_666bcf26d7cd4745a94ad62ae74f2b96", now at version v1 (execution time 00:00.172s)
+08:32:30.366 [io-compute-blocker-3] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresq<local path omitted>
+08:32:30.384 [io-compute-blocker-3] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "ahc_world_b056140f447c444295a15699dc3b965c"."flyway_schema_history" does not exist yet
+08:32:30.385 [io-compute-blocker-3] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 1 migration (execution time 00:00.005s)
+08:32:30.400 [io-compute-blocker-3] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "ahc_world_b056140f447c444295a15699dc3b965c"."flyway_schema_history" ...
+08:32:30.472 [io-compute-blocker-3] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "ahc_world_b056140f447c444295a15699dc3b965c": << Empty Schema >>
+08:32:30.482 [io-compute-blocker-3] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "ahc_world_b056140f447c444295a15699dc3b965c" to version "1 - init"
+08:32:30.484 [io-compute-blocker-3] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: extension "citext" already exists, skipping (SQL State: 42710 - Error Code: 0)
+08:32:30.649 [io-compute-blocker-3] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 1 migration to schema "ahc_world_b056140f447c444295a15699dc3b965c", now at version v1 (execution time 00:00.157s)
+ahc.services.identity.objects.PasswordHashSpec:
+  + I13: PBKDF2-SHA256 matches the 1000-round zero-salt vector 0.116s
+  + I13: create uses fresh salts and the configured 600000 rounds 5.329s
+  + I13: malformed password records fail verification 0.002s
+ahc.services.profile.ProfileSpec:
+  + P1 all three profile endpoints require authentication 0.521s
+  + P2 another member can read the derived default face without creating a card row 0.227s
+  + P3 repeated PUT replaces one card and advances updated_at; GET reads the saved face 0.893s
+  + P4 excess and duplicate tags return Invalid(tags) and preserve the saved card 0.51s
+  + P5 invalid displayName, bio and sprite each return Invalid(body) 0.25s
+  + P6 PUT without CSRF is forbidden and does not insert a card 0.106s
+  + P7 unknown account is NotFound and malformed UUID is Invalid 0.145s
+  + P8 agent bearer writes its linked account's card and leaves another account untouched 0.479s
+  + P9 directory returns all 25 handles in order on two email-free pages and omits the final cursor 0.52s
+  + P10 malformed after handle returns Invalid 0.06s
+ahc.services.world.WorldSpec:
+  + W1 info returns the real auditorium and default game rules 0.064s
+  + W2 first enter creates one full-health human at the spawn center 0.213s
+  + W3 repeated enter preserves in-memory movement and a single avatar row 0.164s
+  + W4 two-tile walk charges one MP; a later walk settles elapsed regeneration first 0.125s
+  + W5 a short step into the auditorium is corrected without a charge 0.24s
+  + W6 step and teleport outside the world report notInWorld 0.061s
+  + W7 teleport charges the distance cost and immediately restores three tiles of allowance 0.147s
+  + W8 building and out-of-bounds teleports preserve the original state 0.135s
+  + W9 repeated teleports cannot overspend; rejected cost and current MP are exact 0.151s
+  + W10 leave persists a fractional position as a tile; reconnect settles ten offline seconds 0.222s
+  + W10 reconnect falls back to spawn when the stored tile has become a building 0.283s
+  + W11 snapshotAll persists both players' settled MP, positions and timestamp 0.444s
+  + W12 real teleport HTTP route distinguishes 401, 403, 409 and malformed-body 400 1.228s
+  + W13 twenty concurrent steps share one allowance and one final position 0.12s
+  + avatars lists online human players at their current positions and removes departed players 0.254s
+ahc.services.identity.IdentitySpec:
+  + I1 registration creates a Human actor, a cookie and a digest-only 30-day session 1.883s
+  + I2 duplicate email is case-insensitive 2.186s
+  + I3 duplicate handle reports a handle conflict 1.631s
+  + I4 malformed body and invalid email, handle, password or missing fields return Invalid 0.015s
+  + I5 correct login creates a distinct session and secure cookies when configured 1.432s
+  + I6 wrong password and unknown email return identical Unauthenticated responses 1.999s
+  + I7 valid session authenticates me as Human without a CSRF header 0.797s
+  + I8 missing, unknown and expired sessions are unauthenticated 0.789s
+  + I9 a session cookie and a bearer together return Invalid credentials 0.661s
+<private credential data omitted>
+  + I11 logout clears the cookie, deletes the session, and tolerates a repeated logout 0.879s
+  + I12 API writes require X-AHC-CSRF: 1 before routing or writing any account 0.049s
+[info] Passed: Total 149, Failed 0, Errors 0, Passed 149
+[success] Total time: 18 s, completed 2026年11月30日 08:32:43
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (<local path omitted>
+WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build fil<local path omitted>
+[info] running (fork) ahc.ContractExport ../contract
+[error] WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+[error] WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (fil<local path omitted>
+[error] WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+[error] WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[error] [WARNING] IOApp `main` is running on a thread other than the main thread.
+[error] This may prevent correct resource cleanup after `main` completes.
+[error] This condition could be caused by executing `run` in an interactive sbt session with `fork := false`.
+[error] Set `Compile / run / fork := true` in this project to resolve this.
+[error] To silence this warning set the system property:
+[error] `-Dcats.effect.warnOnNonMainThreadDetected=false`.
+[success] Total time: 4 s, completed 2026年11月30日 08:32:52
+
+> <email> gen:api
+> orval --config orval.config.ts && node scripts/gen-ws.mjs
+
+🍻 orval v7.21.0 - A swagger client generator for typescript
+Running afterAllFilesWrite hook...
+🎉 contract - Your OpenAPI spec has been converted into ready to use orval!
+Cleaning output folder
+🎉 WebSocket frames - Your OpenAPI spec has been converted into ready to use orval!
+
+> <email> typecheck
+> tsc --noEmit
+
+
+> <email> test
+> vitest run src
+
+
+ RUN  v2.1.9 frontend
+
+ ✓ src/pages/me/functions/cardForm.test.ts (13 tests) 14ms
+ ✓ src/pages/auth/functions/authForm.test.ts (28 tests) 19ms
+ ✓ src/shared/map/camera.test.ts (1 test) 7ms
+ ✓ src/pages/world/WorldPage/functions/bigMapState.test.ts (2 tests) 8ms
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts (10 tests) 13ms
+ ✓ src/shared/map/tiledMap.test.ts (4 tests) 25ms
+ ✓ src/shared/map/terrainPixels.test.ts (1 test) 19ms
+ ✓ src/infrastructure/contract.test.ts (4 tests) 23ms
+ ✓ src/infrastructure/wsFrames.test.ts (22 tests) 39ms
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts (6 tests) 13ms
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts (19 tests) 18ms
+
+ Test Files  11 passed (11)
+      Tests  110 passed (110)
+   Start at  08:33:08
+   Duration  1.57s (transform 1.04s, setup 0ms, collect 3.02s, tests 199ms, environment 5ms, prepare 4.43s)
+
+
+> <email> build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 850 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                               0.43 kB │ gzip:   0.32 kB
+dist/assets/index-C5VBUnIM.css               20.36 kB │ gzip:   5.60 kB
+dist/assets/CanvasPool-jMbwzvN_.js            2.75 kB │ gzip:   1.20 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: http<local path omitted>
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+dist/assets/canvasUtils-CSgb1dIZ.js           6.15 kB │ gzip:   1.91 kB
+dist/assets/getTexelRangeRects-BQJqOsme.js   11.52 kB │ gzip:   3.03 kB
+dist/assets/webworkerAll-C2hVNfWN.js         16.19 kB │ gzip:   5.08 kB
+dist/assets/CanvasRenderer-Dfrq54gn.js       18.52 kB │ gzip:   6.21 kB
+dist/assets/browserAll-cTO-i0Pb.js           44.27 kB │ gzip:  11.53 kB
+dist/assets/RenderTargetSystem-oF0eLJgF.js   55.40 kB │ gzip:  15.30 kB
+dist/assets/WebGPURenderer-BmRVj3_L.js       62.03 kB │ gzip:  17.78 kB
+dist/assets/WebGLRenderer-BH_R3otl.js        77.08 kB │ gzip:  21.15 kB
+dist/assets/index-BBGMVfhJ.js               764.43 kB │ gzip: 210.80 kB
+✓ built in 5.84s
+
+Step                                                Seconds ExitCode
+----                                                ------- --------
+backend> sbt test                                     23.58        0
+backend> sbt runMain ahc.ContractExport ../contract    9.13        0
+frontend> npm.cmd run gen:api                          6.85        0
+frontend> npm.cmd run typecheck                        6.95        0
+frontend> npm.cmd test                                 3.06        0
+frontend> npm.cmd run build                            7.36        0

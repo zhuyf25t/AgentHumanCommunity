@@ -1,0 +1,14 @@
+T=1031044d1b8125a4b3835518b52a3025b5c4c88e | worktree=. | database=ahc_m1_014_r2_live
+2026-11-30T00:33:40.1397147+00:00 | coordinator created database=ahc_m1_014_r2_live from template0 | pre-start non-system tables=0
+2026-11-30T00:33:52.2938614+00:00 | A6 services: API pid=20388, Vite pid=16376, database=ahc_m1_014_r2_live
+2026-11-30T00:33:52.6078050+00:00 | A6 | frontend> npx playwright test --workers=2 e2e/m0-world.spec.ts e2e/m1-map.spec.ts e2e/m1-auth.spec.ts e2e/m1-profile.spec.ts e2e/m1-ws.spec.ts e2e/m1-walk.spec.ts | HEAD=1031044d1b8125a4b3835518b52a3025b5c4c88e | pre-status=<empty>
+2026-11-30T00:36:33.9687359+00:00 | A6 | exit=0 | HEAD=1031044d1b8125a4b3835518b52a3025b5c4c88e | elapsed=161.34s
+2026-11-30T00:36:34.3970014+00:00 | A6 browsers exited; allowing the real 90s grace period plus the server sweep before measuring P2 zero
+2026-11-30T00:38:09.5590878+00:00 | A7 services: same API pid=20388, Vite pid=16376, database=ahc_m1_014_r2_live | grace elapsed=95.16s
+2026-11-30T00:38:09.6431200+00:00 | A7 | frontend> npx playwright test e2e/m1-presence.spec.ts | HEAD=1031044d1b8125a4b3835518b52a3025b5c4c88e | pre-status=<empty>
+2026-11-30T00:48:02.9848373+00:00 | A7 | exit=0 | HEAD=1031044d1b8125a4b3835518b52a3025b5c4c88e | elapsed=593.34s
+2026-11-30T00:48:03.0671797+00:00 | A7 | r1-presence-samples.txt | SHA256=32BD4D1771386F726046D76E7705AFE552BECD50F30F1344C1CC9C5CD2D70443
+2026-11-30T00:48:03.0690242+00:00 | A7 | r1-p1-back.png | SHA256=FA7637187911321CD4EF940368F8EF844BA67AAD9DB8C3FBEAB9F5505DD2097E
+2026-11-30T00:48:03.0707194+00:00 | A7 | r1-p2-during.png | SHA256=B5980164CCBC1EEDFADE47AE39FFACDB10D5A0DF0132E5CFDFB5AE4253E69CA5
+2026-11-30T00:48:03.0725909+00:00 | A7 | r1-p2-after.png | SHA256=95AF9979BA80B5D8A7ACEB6810A545A28FDE3DE0F5A54D9D2B58D293A48DC677
+2026-11-30T00:48:03.1736937+00:00 | Owned service cleanup complete
