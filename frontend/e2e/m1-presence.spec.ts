@@ -1,5 +1,5 @@
 import { expect, test, chromium, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync } from "node:fs";
 import { spawn, type ChildProcess } from "node:child_process";
 import { tmpdir } from "node:os";
@@ -22,6 +22,8 @@ declare global { interface Window { presenceAudit: Audit } }
 let a: BrowserContext, b: BrowserContext;
 let world: Page, observer: Page, cover: Page;
 let aId: string, bId: string, folder: string;
+let initialSession: string;
+let coverWorldSockets: number;
 
 type OwnedBrowser = { child: ChildProcess; profile: string; browser?: Browser };
 let playerProcess: OwnedBrowser | undefined;
@@ -117,7 +119,7 @@ async function register(context: BrowserContext) {
 }
 
 async function enter(context: BrowserContext) {
-  const page = context.pages().find(tab => tab.url() === "about:blank") ?? await context.newPage();
+  const page = await context.newPage();
   await page.goto(origin + "/");
   await expect(page.getByTestId("connection-state")).toHaveText("已连接");
   await expect.poll(() => page.evaluate(() => window.presenceAudit.welcomes)).toBe(1);
@@ -173,12 +175,34 @@ async function ready() {
   await expect.poll(() => world.evaluate(id => window.presenceAudit.peers.includes(id), bId)).toBe(true);
 }
 
-async function closeWorld() {
+async function playerSession() {
+  const cookie = (await a.cookies(origin)).find(item => item.name === "ahc_session");
+  if (!cookie?.value) throw new Error("A 缺少注册时的会话");
+  return createHash("sha256").update(cookie.value).digest("hex");
+}
+
+async function checkIsolation(phase: string, expectedWorldPages: number) {
+  const connected = playerProcess?.browser?.isConnected() === true;
+  const state = {
+    connected,
+    sameContext: cover.context() === a && a.pages().includes(cover),
+    sameSession: connected && await playerSession() === initialSession,
+    keepPage: cover.url() === origin + "/people" ? "/people" : "unexpected",
+    worldPages: a.pages().filter(page => new URL(page.url()).pathname === "/").length,
+    worldSocketsFromKeepPage: coverWorldSockets,
+  };
+  log("A isolation " + phase + ": " + JSON.stringify(state));
+  expect(state).toEqual({ connected: true, sameContext: true, sameSession: true,
+    keepPage: "/people", worldPages: expectedWorldPages, worldSocketsFromKeepPage: 0 });
+}
+
+async function closeWorld(phase: string) {
   const worldPages = a.pages().filter(p => new URL(p.url()).pathname === "/");
   expect(worldPages).toHaveLength(1);
   expect(worldPages[0] === world).toBe(true);
   await world.close();
   expect(a.pages().filter(p => new URL(p.url()).pathname === "/")).toHaveLength(0);
+  await checkIsolation(phase, 0);
 }
 
 test.beforeAll(async ({ baseURL, browser }, info) => {
@@ -194,11 +218,20 @@ test.beforeAll(async ({ baseURL, browser }, info) => {
   await Promise.all([observeSockets(a), observeSockets(b)]);
   [aId, bId] = await Promise.all([register(a), register(b)]);
   expect(aId === bId, "A 与 B 应是独立账号").toBe(false);
+  initialSession = await playerSession();
+  // Reserve Chromium's original startup tab for the entire suite. World pages always get their own tab.
+  cover = a.pages().find(page => page.url() === "about:blank")
+    ?? await a.waitForEvent("page", page => page.url() === "about:blank");
+  coverWorldSockets = 0;
+  cover.on("websocket", socket => {
+    const endpoint = new URL(socket.url());
+    if (endpoint.host === new URL(origin).host && endpoint.pathname === "/ws") coverWorldSockets++;
+  });
+  await cover.goto(origin + "/people");
   world = await enter(a);
   observer = await enter(b);
-  cover = await a.newPage();
-  await cover.goto(origin + "/people");
   expect((await windowOf(cover)).windowId).toBe((await windowOf(world)).windowId);
+  await checkIsolation("setup", 1);
   log("Separate native processes and profiles for A/B; A /people and A / are tabs in the same window. Counted only same-origin /ws.");
 });
 
@@ -239,6 +272,7 @@ test("P1 隐藏世界标签页至少六分钟，观察者每十秒仍见 A，并
   await ready();
   await world.bringToFront();
   await cover.bringToFront();
+  await checkIsolation("P1-cover", 1);
   const start = performance.now();
   let hiddenSamples = 0;
   for (let seconds = 0; seconds <= 360; seconds += 10) {
@@ -255,6 +289,7 @@ test("P1 隐藏世界标签页至少六分钟，观察者每十秒仍见 A，并
   const back = await sample("P1-back", start, world);
   expect(back.a).toMatchObject({ welcomes: 1, connection: "已连接" });
   await world.screenshot({ path: join(folder, "r1-p1-back.png"), fullPage: true, timeout: 15_000 });
+  await checkIsolation("P1-back", 1);
 });
 
 test("P2 关闭最后一个世界页，宽限期内仍在场，100 秒内离开并保持", async () => {
@@ -264,7 +299,7 @@ test("P2 关闭最后一个世界页，宽限期内仍在场，100 秒内离开�
   hasPlayer(initial);
   const start = performance.now();
   const closedAt = Date.now();
-  await closeWorld();
+  await closeWorld("P2-closed");
   let sawZero = false;
   for (let seconds = 0; seconds <= 105; seconds += 5) {
     await at(start, seconds);
@@ -286,11 +321,13 @@ test("P2 关闭最后一个世界页，宽限期内仍在场，100 秒内离开�
   expect(firstAbsent!.t).toBeGreaterThanOrEqual(85_000);
   expect(firstAbsent!.t).toBeLessThanOrEqual(100_000);
   expect(changes.filter(x => x.t >= firstAbsent!.t).every(x => !x.hasA)).toBe(true);
+  await checkIsolation("P2-end", 0);
 });
 
 test("P3 关闭后 30 秒重新入场，原位置保留且观察者持续 120 秒看到 A", async () => {
   test.setTimeout(170_000);
   if (world.isClosed()) world = await enter(a);
+  await checkIsolation("P3-start", 1);
   // Mark a real non-spawn tile before timing. A normal reload must receive it in the initial Status.
   const target = { x: 62, y: 35 };
   const response = await a.request.post(origin + "/api/v1/world/teleport", {
@@ -314,7 +351,7 @@ test("P3 关闭后 30 秒重新入场，原位置保留且观察者持续 120 �
   await expect.poll(() => world.evaluate(() => window.presenceAudit.lastServerTile)).toBe(tile);
   const start = performance.now();
   const closedAt = Date.now();
-  await closeWorld();
+  await closeWorld("P3-closed");
   for (let seconds = 0; seconds <= 120; seconds += 5) {
     await at(start, seconds);
     const s = await sample("P3", start, world.isClosed() ? undefined : world);
@@ -324,10 +361,12 @@ test("P3 关闭后 30 秒重新入场，原位置保留且观察者持续 120 �
       world = await enter(a);
       await expect(world.getByTestId("minimap-coords")).toHaveText(tile);
       await expect.poll(() => world.evaluate(() => window.presenceAudit.lastServerTile)).toBe(tile);
+      await checkIsolation("P3-reopened", 1);
       log("P3 reopened in same browser context; tile before/after=" + tile + "/" + await world.getByTestId("minimap-coords").innerText());
     }
   }
   const vanished = await observer.evaluate(({ id, since }) =>
     window.presenceAudit.changes.some(x => x.at >= since && !x.peers.includes(id)), { id: aId, since: closedAt });
+  log("P3 server Roster absent during observation=" + vanished);
   expect(vanished).toBe(false);
 });
