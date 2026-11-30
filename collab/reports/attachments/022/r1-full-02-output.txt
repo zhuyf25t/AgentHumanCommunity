@@ -1,0 +1,11 @@
+Running 3 tests using 1 worker
+
+(node:29872) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 e2e\m1-presence.spec.ts:270:1 鈥?P1 闅愯棌涓栫晫鏍囩椤佃嚦灏戝叚鍒嗛挓锛岃瀵熻€呮瘡鍗佺浠嶈 A锛屽苟涓旀棤闇€閲嶈繛 (6.0m)
+  ok 2 e2e\m1-presence.spec.ts:295:1 鈥?P2 鍏抽棴鏈€鍚庝竴涓笘鐣岄〉锛屽闄愭湡鍐呬粛鍦ㄥ満锛?00 绉掑唴绂诲紑骞朵繚鎸?(1.8m)
+  ok 3 e2e\m1-presence.spec.ts:327:1 鈥?P3 鍏抽棴鍚?30 绉掗噸鏂板叆鍦猴紝鍘熶綅缃繚鐣欎笖瑙傚療鑰呮寔缁?120 绉掔湅鍒?A (2.0m)
+
+  Slow test file: e2e\m1-presence.spec.ts (9.8m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  3 passed (9.9m)

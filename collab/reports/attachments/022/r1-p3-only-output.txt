@@ -1,0 +1,7 @@
+Running 1 test using 1 worker
+
+(node:23300) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 e2e\m1-presence.spec.ts:327:1 鈥?P3 鍏抽棴鍚?30 绉掗噸鏂板叆鍦猴紝鍘熶綅缃繚鐣欎笖瑙傚療鑰呮寔缁?120 绉掔湅鍒?A (2.0m)
+
+  1 passed (2.1m)

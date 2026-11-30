@@ -1,0 +1,10 @@
+16:45:47 [vite] (client) hmr update /src/pages/world/WorldPage/index.tsx, /src/styles.css
+16:45:49 [vite] (client) page reload e2e/m0-world.spec.ts
+16:45:49 [vite] (client) page reload e2e/m1-auth.spec.ts
+16:45:49 [vite] (client) page reload e2e/m1-map.spec.ts
+16:45:49 [vite] (client) page reload e2e/m1-presence.spec.ts
+16:45:49 [vite] (client) page reload e2e/m1-profile.spec.ts
+16:45:49 [vite] (client) page reload e2e/m1-walk.spec.ts
+16:45:49 [vite] (client) page reload e2e/m1-ws.spec.ts
+16:45:49 [vite] (client) page reload e2e/m2-load.spec.ts
+16:45:49 [vite] (client) page reload index.html

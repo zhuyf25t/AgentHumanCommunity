@@ -1,0 +1,9 @@
+{
+  "ticket": "022",
+  "round": 1,
+  "tested": "a92344b1565846e9ef7ff591d181729a0b0e4269",
+  "tree": ".scratch\\codex\\m3-022-r1",
+  "dbPrefix": "ahc_m2_022_r1",
+  "presenceSha256": "fe986cef1924fa8c4bde834ac709e212db1bceab5156c922fb54baa0851e3ae4",
+  "presenceGitBlob": "36ca46254ca799cf7e3c4d91c772300d238343cd"
+}

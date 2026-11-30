@@ -1,0 +1,28 @@
+2026-11-30T09:08:10.0786866+00:00 | full-01 | database=ahc_m2_022_r1_iso2_f1 | before services non-system tables=0 | T=a92344b1565846e9ef7ff591d181729a0b0e4269 | expected tests=3
+2026-11-30T09:08:10.0942839+00:00 | full-01 | frontend> npm run build -- --outDir site-1 | attempt=1 | Playwright not started
+2026-11-30T09:08:18.3473872+00:00 | full-01 | npm run build exit=0 | index SHA256=6600341EAADD64D32A84601A59064ACD54E2E2ADF96DDD02E51A1324FD5DAFC7 | output=full-01\site-01
+2026-11-30T09:08:30.1409388+00:00 | full-01 | Vite startup attempt=1 | backend pid=9292 | db=ahc_m2_022_r1_iso2_f1 | Playwright not started
+2026-11-30T09:08:31.5132344+00:00 | full-01 | localhost / and /people match static index; JS served; /api/v1/world/info equals real sbt backend; HMR client absent
+2026-11-30T09:08:31.5173081+00:00 | full-01 | backend> sbt run pid=9292; frontend> local vite preview --host localhost --port 5173 --strictPort pid=28808; AHC_PUBLIC_ORIGIN=http://localhost:5173
+2026-11-30T09:08:31.7804134+00:00 | full-01 | frontend> npx playwright test e2e/m1-presence.spec.ts
+2026-11-30T09:18:27.6109049+00:00 | full-01 | owned service cleanup checked | 8080 and 5173 have no listener
+2026-11-30T09:18:27.8322417+00:00 | full-01 | exit=0 | passed=3/3 | issues=0 | traces=0
+2026-11-30T09:18:28.3286014+00:00 | full-02 | database=ahc_m2_022_r1_iso2_f2 | before services non-system tables=0 | T=a92344b1565846e9ef7ff591d181729a0b0e4269 | expected tests=3
+2026-11-30T09:18:28.3323761+00:00 | full-02 | frontend> npm run build -- --outDir site-1 | attempt=1 | Playwright not started
+2026-11-30T09:18:38.0271184+00:00 | full-02 | npm run build exit=0 | index SHA256=6600341EAADD64D32A84601A59064ACD54E2E2ADF96DDD02E51A1324FD5DAFC7 | output=full-02\site-01
+2026-11-30T09:18:51.1232928+00:00 | full-02 | Vite startup attempt=1 | backend pid=29108 | db=ahc_m2_022_r1_iso2_f2 | Playwright not started
+2026-11-30T09:18:52.2181688+00:00 | full-02 | localhost / and /people match static index; JS served; /api/v1/world/info equals real sbt backend; HMR client absent
+2026-11-30T09:18:52.2203232+00:00 | full-02 | backend> sbt run pid=29108; frontend> local vite preview --host localhost --port 5173 --strictPort pid=26760; AHC_PUBLIC_ORIGIN=http://localhost:5173
+2026-11-30T09:18:52.3745010+00:00 | full-02 | frontend> npx playwright test e2e/m1-presence.spec.ts
+2026-11-30T09:28:48.9669701+00:00 | full-02 | owned service cleanup checked | 8080 and 5173 have no listener
+2026-11-30T09:28:49.1190067+00:00 | full-02 | exit=0 | passed=3/3 | issues=0 | traces=0
+2026-11-30T09:28:49.5690264+00:00 | p3-only | database=ahc_m2_022_r1_iso2_p3 | before services non-system tables=0 | T=a92344b1565846e9ef7ff591d181729a0b0e4269 | expected tests=1
+2026-11-30T09:28:49.5715611+00:00 | p3-only | frontend> npm run build -- --outDir site-1 | attempt=1 | Playwright not started
+2026-11-30T09:28:58.3945522+00:00 | p3-only | npm run build exit=0 | index SHA256=6600341EAADD64D32A84601A59064ACD54E2E2ADF96DDD02E51A1324FD5DAFC7 | output=p3-only\site-01
+2026-11-30T09:29:10.9845148+00:00 | p3-only | Vite startup attempt=1 | backend pid=5168 | db=ahc_m2_022_r1_iso2_p3 | Playwright not started
+2026-11-30T09:29:12.0752195+00:00 | p3-only | localhost / and /people match static index; JS served; /api/v1/world/info equals real sbt backend; HMR client absent
+2026-11-30T09:29:12.0773616+00:00 | p3-only | backend> sbt run pid=5168; frontend> local vite preview --host localhost --port 5173 --strictPort pid=24272; AHC_PUBLIC_ORIGIN=http://localhost:5173
+2026-11-30T09:29:12.2156675+00:00 | p3-only | frontend> npx playwright test e2e/m1-presence.spec.ts -g P3
+2026-11-30T09:31:22.5033941+00:00 | p3-only | owned service cleanup checked | 8080 and 5173 have no listener
+2026-11-30T09:31:22.6338793+00:00 | p3-only | exit=0 | passed=1/1 | issues=0 | traces=0
+2026-11-30T09:31:22.7839526+00:00 | 022 r1 completed | checks-passed | exit=0

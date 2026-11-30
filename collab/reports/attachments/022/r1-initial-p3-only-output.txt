@@ -1,0 +1,30 @@
+Running 1 test using 1 worker
+
+(node:11732) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 e2e\m1-presence.spec.ts:327:1 › P3 关闭后 30 秒重新入场，原位置保留且观察者持续 120 秒看到 A (1.3m)
+
+
+  1) e2e\m1-presence.spec.ts:327:1 › P3 关闭后 30 秒重新入场，原位置保留且观察者持续 120 秒看到 A ─────────────────────────
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "已连接"
+    Received: ""
+
+      155 |   log(phase + " +" + ((observationTime - started) / 1000).toFixed(3) + "s  B=" + JSON.stringify(bState)
+      156 |     + "  A=" + (aState ? JSON.stringify(aState) : "all world tabs closed"));
+    > 157 |   expect(bState.connection).toBe("已连接");
+          |                             ^
+      158 |   expect(bState.count).toBeGreaterThanOrEqual(0);
+      159 |   return { b: bState, a: aState };
+      160 | }
+        at sample (frontend\e2e\m1-presence.spec.ts:157:29)
+        at frontend\e2e\m1-presence.spec.ts:357:15
+
+    Error Context: test-results\m1-presence-P3-关闭后-30-秒重新入场，原位置保留且观察者持续-120-秒看到-A\error-context.md
+
+    Error Context: test-results\m1-presence-P3-关闭后-30-秒重新入场，原位置保留且观察者持续-120-秒看到-A\error-context.md
+
+  1 failed
+    e2e\m1-presence.spec.ts:327:1 › P3 关闭后 30 秒重新入场，原位置保留且观察者持续 120 秒看到 A ──────────────────────────

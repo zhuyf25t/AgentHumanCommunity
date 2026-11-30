@@ -1,0 +1,19 @@
+{
+  "tested": "a92344b1565846e9ef7ff591d181729a0b0e4269",
+  "step": "full-01",
+  "database": "ahc_m2_022_r1_f1",
+  "presenceSha256": "fe986cef1924fa8c4bde834ac709e212db1bceab5156c922fb54baa0851e3ae4",
+  "exitCode": 1,
+  "expected": 3,
+  "passCount": 0,
+  "failCount": 1,
+  "allPassed": false,
+  "issues": [
+    "incomplete P3 reopening/120s sample evidence",
+    "incomplete P1/P2 evidence",
+    "missing r1-p1-back.png",
+    "missing r1-p2-during.png",
+    "missing r1-p2-after.png"
+  ],
+  "localTraces": []
+}

@@ -1,0 +1,4 @@
+candidate Vite config: preview.proxy = server.proxy; /api -> HTTP 8080; /ws -> WebSocket 8080; localhost=::1,127.0.0.1
+Vite preview --host localhost actual bind [::1]:63972 IPv6
+.NET Invoke-WebRequest -NoProxy -TimeoutSec 8 [{"path":"/","status":200,"ms":427.7},{"path":"/people","status":200,"ms":5.9},{"path":"/api/ping","status":200,"ms":12.8},{"path":"/","status":200,"ms":4.3}]
+ephemeral preview [::1]:63972 -> ephemeral upstream 127.0.0.1:63970; Playwright API localhost / and /people = static bytes, /api/ping = mock JSON, localhost /ws upgrade = 101 (once)

@@ -1,0 +1,179 @@
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (<local path omitted>
+WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/backend/)
+
+Multiple main classes detected. Select one to run:
+ [1] ahc.ContractExport
+ [2] ahc.Main
+
+Enter number: 2
+[info] running (fork) ahc.Main
+[error] WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+[error] WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (file:/backend/target/bg-jobs/sbt_a8ebd578/target/5b59c6bc/469d8df1/scala3-library_3-3.3.5.jar)
+[error] WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+[error] WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[error] [WARNING] IOApp `main` is running on a thread other than the main thread.
+[error] This may prevent correct resource cleanup after `main` completes.
+[error] This condition could be caused by executing `run` in an interactive sbt session with `fork := false`.
+[error] Set `Compile / run / fork := true` in this project to resolve this.
+[error] To silence this warning set the system property:
+[error] `-Dcats.effect.warnOnNonMainThreadDetected=false`.
+[error] SLF4J(I): Connected with provider of type [ch.qos.logback.classic.spi.LogbackServiceProvider]
+[info] 16:43:01.042 [io-compute-blocker-0] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m2_022_r1_f2 (PostgreSQL 16.13)
+[info] 16:43:01.137 [io-compute-blocker-0] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "public"."flyway_schema_history" does not exist yet
+[info] 16:43:01.141 [io-compute-blocker-0] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 1 migration (execution time 00:00.021s)
+[info] 16:43:01.161 [io-compute-blocker-0] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "public"."flyway_schema_history" ...
+[info] 16:43:01.284 [io-compute-blocker-0] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "public": << Empty Schema >>
+[info] 16:43:01.320 [io-compute-blocker-0] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "1 - init"
+[info] 16:43:01.512 [io-compute-blocker-0] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 1 migration to schema "public", now at version v1 (execution time 00:00.170s)
+[info] 16:43:01.531 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- HikariPool-1 - configuration:
+[info] 16:43:01.537 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- allowPoolSuspension.............false
+[info] 16:43:01.537 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- autoCommit......................true
+[info] 16:43:01.537 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- catalog.........................none
+[info] 16:43:01.538 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- connectionInitSql...............none
+[info] 16:43:01.538 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- connectionTestQuery.............none
+[info] 16:43:01.541 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- connectionTimeout...............30000
+[info] 16:43:01.541 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- credentials.....................com.zaxxer.hikari.util.Credentials@4b316d63
+[info] 16:43:01.542 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- dataSource......................none
+[info] 16:43:01.542 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- dataSourceClassName.............none
+[info] 16:43:01.542 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- dataSourceJNDI..................none
+<private field omitted>
+[info] 16:43:01.543 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- driverClassName.................none
+[info] 16:43:01.543 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- exceptionOverride...............none
+[info] 16:43:01.544 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- exceptionOverrideClassName......none
+[info] 16:43:01.544 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- healthCheckProperties...........{}
+[info] 16:43:01.544 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- healthCheckRegistry.............none
+[info] 16:43:01.544 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- idleTimeout.....................600000
+[info] 16:43:01.552 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- initializationFailTimeout.......1
+[info] 16:43:01.553 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- isolateInternalQueries..........false
+[info] 16:43:01.553 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- jdbcUrl.........................jdbc:postgresql://127.0.0.1:55431/ahc_m2_022_r1_f2
+[info] 16:43:01.553 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- keepaliveTime...................120000
+[info] 16:43:01.553 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- leakDetectionThreshold..........0
+[info] 16:43:01.554 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- maxLifetime.....................1800000
+[info] 16:43:01.554 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- maximumPoolSize.................10
+[info] 16:43:01.554 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- metricRegistry..................none
+[info] 16:43:01.554 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- metricsTrackerFactory...........none
+[info] 16:43:01.554 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- minimumIdle.....................10
+[info] 16:43:01.554 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- password........................<masked>
+[info] 16:43:01.555 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- poolName........................"HikariPool-1"
+[info] 16:43:01.555 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- readOnly........................false
+[info] 16:43:01.555 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- registerMbeans..................false
+[info] 16:43:01.555 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- scheduledExecutor...............none
+[info] 16:43:01.555 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- schema..........................none
+[info] 16:43:01.555 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- threadFactory...................internal
+[info] 16:43:01.556 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- transactionIsolation............default
+[info] 16:43:01.556 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- username........................"ahc"
+[info] 16:43:01.556 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- validationTimeout...............5000
+[info] 16:43:01.994 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- HikariPool-1 - configuration:
+[info] 16:43:01.995 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- allowPoolSuspension.............false
+[info] 16:43:01.995 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- autoCommit......................true
+[info] 16:43:01.996 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- catalog.........................none
+[info] 16:43:01.996 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- connectionInitSql...............none
+[info] 16:43:01.996 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- connectionTestQuery.............none
+[info] 16:43:01.996 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- connectionTimeout...............30000
+[info] 16:43:01.996 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- credentials.....................com.zaxxer.hikari.util.Credentials@4b316d63
+[info] 16:43:01.996 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- dataSource......................none
+[info] 16:43:01.996 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- dataSourceClassName.............none
+[info] 16:43:01.997 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- dataSourceJNDI..................none
+<private field omitted>
+[info] 16:43:01.997 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- driverClassName.................none
+[info] 16:43:01.997 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- exceptionOverride...............none
+[info] 16:43:01.997 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- exceptionOverrideClassName......none
+[info] 16:43:01.997 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- healthCheckProperties...........{}
+[info] 16:43:01.997 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- healthCheckRegistry.............none
+[info] 16:43:01.997 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- idleTimeout.....................600000
+[info] 16:43:01.997 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- initializationFailTimeout.......1
+[info] 16:43:01.997 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- isolateInternalQueries..........false
+[info] 16:43:01.998 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- jdbcUrl.........................jdbc:postgresql://127.0.0.1:55431/ahc_m2_022_r1_f2
+[info] 16:43:01.998 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- keepaliveTime...................120000
+[info] 16:43:01.998 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- leakDetectionThreshold..........0
+[info] 16:43:01.998 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- maxLifetime.....................1800000
+[info] 16:43:01.998 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- maximumPoolSize.................10
+[info] 16:43:01.998 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- metricRegistry..................none
+[info] 16:43:01.998 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- metricsTrackerFactory...........none
+[info] 16:43:01.998 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- minimumIdle.....................10
+[info] 16:43:01.998 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- password........................<masked>
+[info] 16:43:01.999 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- poolName........................"HikariPool-1"
+[info] 16:43:01.999 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- readOnly........................false
+[info] 16:43:01.999 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- registerMbeans..................false
+[info] 16:43:01.999 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- scheduledExecutor...............none
+[info] 16:43:01.999 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- schema..........................none
+[info] 16:43:01.999 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- threadFactory...................internal
+[info] 16:43:01.999 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- transactionIsolation............default
+[info] 16:43:02.000 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- username........................"ahc"
+[info] 16:43:02.000 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.HikariConfig -- validationTimeout...............5000
+[info] 16:43:02.012 [io-compute-blocker-0] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-1 - Starting...
+[info] 16:43:02.024 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.util.DriverDataSource -- Loaded driver with class name org.postgresql.Driver for jdbcUrl=jdbc:postgresql://127.0.0.1:55431/ahc_m2_022_r1_f2
+[info] 16:43:02.034 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Attempting to create/setup new connection (test-id-3b6fbbad24cf)
+[info] 16:43:02.105 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Established new connection (test-id-3b6fbbad24cf)
+[info] 16:43:02.108 [io-compute-blocker-0] INFO com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@752db60
+[info] 16:43:02.111 [io-compute-blocker-0] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-1 - Start completed.
+[info] 16:43:02.213 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Pool stats (total=1/10, idle=1/10, active=0, waiting=0)
+[info] 16:43:02.214 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Attempting to create/setup new connection (test-id-abf7e9db34ba)
+[info] 16:43:02.292 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Established new connection (test-id-abf7e9db34ba)
+[info] 16:43:02.293 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@40a52b70
+[info] 16:43:02.324 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - After adding stats (total=2/10, idle=2/10, active=0, waiting=0)
+[info] 16:43:02.324 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Attempting to create/setup new connection (test-id-413f69373dd4)
+[info] 16:43:02.412 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Established new connection (test-id-413f69373dd4)
+[info] 16:43:02.413 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@4a5d4000
+[info] 16:43:02.445 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - After adding stats (total=3/10, idle=3/10, active=0, waiting=0)
+[info] 16:43:02.445 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Attempting to create/setup new connection (test-id-d233e34142e1)
+[info] 16:43:02.510 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Established new connection (test-id-d233e34142e1)
+[info] 16:43:02.510 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@f5fd72f
+[info] 16:43:02.541 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - After adding stats (total=4/10, idle=4/10, active=0, waiting=0)
+[info] 16:43:02.542 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Attempting to create/setup new connection (test-id-f5b74b8ffa10)
+[info] 16:43:02.616 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Established new connection (test-id-f5b74b8ffa10)
+[info] 16:43:02.616 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@66c8931f
+[info] 16:43:02.647 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - After adding stats (total=5/10, idle=5/10, active=0, waiting=0)
+[info] 16:43:02.647 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Attempting to create/setup new connection (test-id-6fe935a57eb2)
+[info] 16:43:02.732 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Established new connection (test-id-6fe935a57eb2)
+[info] 16:43:02.732 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@3e9a78af
+[info] 16:43:02.763 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - After adding stats (total=6/10, idle=6/10, active=0, waiting=0)
+[info] 16:43:02.764 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Attempting to create/setup new connection (test-id-d300e6aacb46)
+[info] 16:43:02.829 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Established new connection (test-id-d300e6aacb46)
+[info] 16:43:02.830 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@1ee7623c
+[info] 16:43:02.861 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - After adding stats (total=7/10, idle=7/10, active=0, waiting=0)
+[info] 16:43:02.861 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Attempting to create/setup new connection (test-id-e09107110610)
+[info] 16:43:02.929 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Established new connection (test-id-e09107110610)
+[info] 16:43:02.930 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@6f702860
+[info] 16:43:02.960 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - After adding stats (total=8/10, idle=8/10, active=0, waiting=0)
+[info] 16:43:02.960 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Attempting to create/setup new connection (test-id-4a6c76caf131)
+[info] 16:43:03.021 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Established new connection (test-id-4a6c76caf131)
+[info] 16:43:03.021 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@4d821efa
+[info] 16:43:03.052 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - After adding stats (total=9/10, idle=9/10, active=0, waiting=0)
+[info] 16:43:03.052 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Attempting to create/setup new connection (test-id-f289d203f5f5)
+[info] 16:43:03.120 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Established new connection (test-id-f289d203f5f5)
+[info] 16:43:03.120 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@203058e5
+[info] 16:43:03.152 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - After adding stats (total=10/10, idle=10/10, active=0, waiting=0)
+[info] 16:43:03.802 [io-compute-1] INFO org.http4s.ember.server.EmberServerBuilderCompanionPlatform -- Ember-Server service bound to address: 127.0.0.1:8080
+[info] 16:43:15.187 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Connection not added, stats (total=10/10, idle=8/10, active=2, waiting=0)
+[info] 16:43:15.284 [io-compute-blocker-4] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@752db60
+[info] 16:43:15.284 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@40a52b70
+[info] 16:43:16.304 [io-compute-blocker-5] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@752db60
+[info] 16:43:16.335 [io-compute-blocker-5] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@752db60
+[info] 16:43:16.382 [io-compute-blocker-1] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@752db60
+[info] 16:43:16.405 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@752db60
+[info] 16:43:16.432 [io-compute-blocker-10] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@752db60
+[info] 16:43:16.440 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@752db60
+[info] 16:43:16.840 [io-compute-blocker-4] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@752db60
+[info] 16:43:16.866 [io-compute-blocker-7] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@752db60
+[info] 16:43:17.083 [io-compute-blocker-7] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@752db60
+[info] 16:43:17.193 [io-compute-blocker-1] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@752db60
+[info] 16:43:18.097 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@752db60
+[info] 16:43:18.115 [io-compute-blocker-7] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@752db60
+[info] 16:43:18.318 [io-compute-blocker-8] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@752db60
+[info] 16:43:18.337 [io-compute-blocker-3] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@752db60
+[info] 16:43:29.337 [io-compute-blocker-3] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@752db60
+[info] 16:43:29.351 [io-compute-blocker-2] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@752db60
+[info] 16:43:29.357 [io-compute-blocker-3] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@752db60
+[info] 16:43:32.215 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Pool stats (total=10/10, idle=10/10, active=0, waiting=0)
+[info] 16:43:32.215 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Fill pool skipped, pool has sufficient level or currently being filled.
+[info] 16:43:32.414 [io-compute-blocker-13] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@752db60
+[info] 16:43:32.435 [io-compute-blocker-1] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@752db60
+[info] 16:43:46.482 [io-compute-blocker-7] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@752db60

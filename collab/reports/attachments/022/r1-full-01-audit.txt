@@ -1,0 +1,147 @@
+{
+  "sampleCounts": {
+    "P1": {
+      "expected": 37,
+      "observed": 37,
+      "firstSeconds": 0.0,
+      "lastSeconds": 360.003,
+      "observerConnected": 37,
+      "observerSawA": 37,
+      "worldConnected": 37
+    },
+    "P2": {
+      "expected": 22,
+      "observed": 22,
+      "firstSeconds": 0.052,
+      "lastSeconds": 105.007,
+      "observerConnected": 22,
+      "observerSawA": 19,
+      "worldConnected": 0
+    },
+    "P3": {
+      "expected": 25,
+      "observed": 25,
+      "firstSeconds": 0.084,
+      "lastSeconds": 120.01,
+      "observerConnected": 25,
+      "observerSawA": 25,
+      "worldConnected": 18
+    }
+  },
+  "argv": {
+    "A": {
+      "version": "159.0.8154.6",
+      "full": true,
+      "headless": false,
+      "excludedPresent": []
+    },
+    "B": {
+      "version": "159.0.8154.6",
+      "full": true,
+      "headless": true,
+      "excludedPresent": []
+    }
+  },
+  "isolation": {
+    "setup": {
+      "connected": true,
+      "sameContext": true,
+      "sameSession": true,
+      "keepPage": "/people",
+      "worldPages": 1,
+      "worldSocketsFromKeepPage": 0
+    },
+    "P1-cover": {
+      "connected": true,
+      "sameContext": true,
+      "sameSession": true,
+      "keepPage": "/people",
+      "worldPages": 1,
+      "worldSocketsFromKeepPage": 0
+    },
+    "P1-back": {
+      "connected": true,
+      "sameContext": true,
+      "sameSession": true,
+      "keepPage": "/people",
+      "worldPages": 1,
+      "worldSocketsFromKeepPage": 0
+    },
+    "P2-closed": {
+      "connected": true,
+      "sameContext": true,
+      "sameSession": true,
+      "keepPage": "/people",
+      "worldPages": 0,
+      "worldSocketsFromKeepPage": 0
+    },
+    "P2-end": {
+      "connected": true,
+      "sameContext": true,
+      "sameSession": true,
+      "keepPage": "/people",
+      "worldPages": 0,
+      "worldSocketsFromKeepPage": 0
+    },
+    "P3-start": {
+      "connected": true,
+      "sameContext": true,
+      "sameSession": true,
+      "keepPage": "/people",
+      "worldPages": 1,
+      "worldSocketsFromKeepPage": 0
+    },
+    "P3-closed": {
+      "connected": true,
+      "sameContext": true,
+      "sameSession": true,
+      "keepPage": "/people",
+      "worldPages": 0,
+      "worldSocketsFromKeepPage": 0
+    },
+    "P3-reopened": {
+      "connected": true,
+      "sameContext": true,
+      "sameSession": true,
+      "keepPage": "/people",
+      "worldPages": 1,
+      "worldSocketsFromKeepPage": 0
+    }
+  },
+  "p1HiddenSamples": 37,
+  "p2FirstZeroHudSeconds": 95.007,
+  "p2FirstAbsentServerRosterMs": 90211,
+  "p2Transitions": [
+    {
+      "t": 90211,
+      "hasA": false
+    }
+  ],
+  "p3ReopenSeconds": 30.021,
+  "p3TileBeforeAfter": [
+    "(62, 35)",
+    "(62, 35)"
+  ],
+  "p3AbsentDuringObservation": [
+    false
+  ],
+  "checksPassed": true,
+  "issues": [],
+  "viteObserved": {
+    "logArchived": true,
+    "hmrLines": 0,
+    "pageReloadLines": 0
+  },
+  "playwrightOutcome": {
+    "P1": "passed",
+    "P2": "passed",
+    "P3": "passed"
+  },
+  "playwrightPassed": {
+    "P1": true,
+    "P2": true,
+    "P3": true
+  },
+  "verified": true,
+  "auditIssues": []
+}

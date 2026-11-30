@@ -1,0 +1,10 @@
+Original runner output.log bytes=890 sha256=c9fa5535e3bfb58ce038d66f96c4d01812ec3d9b1e3be9930286442b98d16dbb
+storedEncoding=UTF-8 valid=true BOM=False CRLF=12 LF_without_CR=0 CR_without_LF=0
+leadingEmptyLF=1 trailingLF=1 exactReconstructionFromArchivedTextAndLineEndings=True
+The local source is retained byte-for-byte. The archive keeps the emitted title text, with the established privacy and LF normalization.
+testedSpecBlob=36ca46254ca799cf7e3c4d91c772300d238343cd
+testDeclarations=
+P1@270,P2@295,P3@327
+reporter phase=P1 line=270 ordinal=1 status=passed observedSeparator=U+9225 U+003F
+reporter phase=P2 line=295 ordinal=2 status=passed observedSeparator=U+9225 U+003F
+reporter phase=P3 line=327 ordinal=3 status=passed observedSeparator=U+9225 U+003F

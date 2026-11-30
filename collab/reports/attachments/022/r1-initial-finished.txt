@@ -1,0 +1,14 @@
+{
+  "ticket": "022",
+  "round": 1,
+  "tested": "a92344b1565846e9ef7ff591d181729a0b0e4269",
+  "presenceSha256": "fe986cef1924fa8c4bde834ac709e212db1bceab5156c922fb54baa0851e3ae4",
+  "verdict": "checks-failed",
+  "exitCode": 1,
+  "completed": "2026-11-30T08:45:53.6205505+00:00",
+  "runs": [
+    "full-01",
+    "full-02",
+    "p3-only"
+  ]
+}

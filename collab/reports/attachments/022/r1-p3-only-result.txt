@@ -1,0 +1,13 @@
+{
+  "tested": "a92344b1565846e9ef7ff591d181729a0b0e4269",
+  "step": "p3-only",
+  "database": "ahc_m2_022_r1_iso2_p3",
+  "presenceSha256": "fe986cef1924fa8c4bde834ac709e212db1bceab5156c922fb54baa0851e3ae4",
+  "exitCode": 0,
+  "expected": 1,
+  "passCount": 1,
+  "failCount": 0,
+  "allPassed": true,
+  "issues": [],
+  "localTraces": []
+}

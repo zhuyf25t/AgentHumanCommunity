@@ -1,0 +1,9 @@
+T=a92344b1565846e9ef7ff591d181729a0b0e4269
+preflight raw SHA-256=4fd25da92b97e27ef965807df44f39afad08156e0effd0a908edf4d7f30ed3d2
+chainRoot matches chainLeaf=True; chain exit=0; native window=True; CDP observer exit=0
+Chromium version=159.0.8154.6; verdict=True
+11/30/2026 09:07:54 | phase=initial | world visibility=visible | world focus=True | cover visibility=hidden | cover focus=False
+11/30/2026 09:07:55 | phase=background | world visibility=hidden | world focus=False | cover visibility=visible | cover focus=True
+11/30/2026 09:08:06 | phase=background+10s | world visibility=hidden | world focus=False | cover visibility=visible | cover focus=True
+11/30/2026 09:08:07 | phase=returned | world visibility=visible | world focus=True | cover visibility=hidden | cover focus=False
+screenshot pixels=1689x1182 expected RGB=28,110,190 observed RGB=28,110,190 match=True

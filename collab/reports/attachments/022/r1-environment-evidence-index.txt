@@ -1,0 +1,3 @@
+r1-environment-desktop.txt | bytes=872 | sha256=cb9a2c5f2b6a203370a697c4177280207935886016a3c15cd2aabd6701884d2f
+r1-environment-readiness.txt | bytes=756 | sha256=bee77b2c5cdc8fc7f5dd24cc0a875a031333c265b8327976fba0e493f67d67bd
+r1-environment-localhost-probe.txt | bytes=565 | sha256=dd338c64bfbfbc001b2ea4f3acb285ae5bbe5c143474ff1ce588b59a0f860dd5

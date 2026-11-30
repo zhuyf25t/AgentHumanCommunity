@@ -1,0 +1,10 @@
+T=a92344b1565846e9ef7ff591d181729a0b0e4269
+Preparation attempt: IPv4-only preview, native localhost health check timeout=2s. *No Playwright command ran*.
+full-01 | DB=ahc_m2_022_r1_iso_f1 | Playwright started=false | 服务未就绪 http://localhost:5173/
+full-02 | DB=ahc_m2_022_r1_iso_f2 | Playwright started=false | 服务未就绪 http://localhost:5173/
+p3-only | DB=ahc_m2_022_r1_iso_p3 | Playwright started=false | 服务未就绪 http://localhost:5173/
+Live HTTP measurements on the same preliminary server:
+127.0.0.1:5173/ | timeout=2s | HTTP 200 | 367ms
+localhost:5173/ | timeout=2s | TaskCanceledException | 2110ms
+localhost:5173/ | timeout=6s | HTTP 200 | 2059ms
+Subsequent preview binds localhost and uses up to 8 seconds for HTTP preparation.

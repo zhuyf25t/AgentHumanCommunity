@@ -1,0 +1,19 @@
+2026-11-30T08:41:27.8889490+00:00 | full-01 | database=ahc_m2_022_r1_f1 | before services non-system tables=0 | T=a92344b1565846e9ef7ff591d181729a0b0e4269 | expected tests=3
+2026-11-30T08:41:42.1721354+00:00 | full-01 | Vite startup attempt=1 | backend pid=19924 | db=ahc_m2_022_r1_f1 | Playwright not started
+2026-11-30T08:41:44.8048943+00:00 | full-01 | backend> sbt run pid=19924; frontend> npm run dev pid=29372
+2026-11-30T08:41:44.9514192+00:00 | full-01 | frontend> npx playwright test e2e/m1-presence.spec.ts
+2026-11-30T08:42:47.5922689+00:00 | full-01 | owned service cleanup checked | 8080 and 5173 have no listener
+2026-11-30T08:42:47.8066294+00:00 | full-01 | exit=1 | passed=0/3 | issues=5 | traces=0
+2026-11-30T08:42:48.3485990+00:00 | full-02 | database=ahc_m2_022_r1_f2 | before services non-system tables=0 | T=a92344b1565846e9ef7ff591d181729a0b0e4269 | expected tests=3
+2026-11-30T08:43:04.3853247+00:00 | full-02 | Vite startup attempt=1 | backend pid=29920 | db=ahc_m2_022_r1_f2 | Playwright not started
+2026-11-30T08:43:06.9614106+00:00 | full-02 | backend> sbt run pid=29920; frontend> npm run dev pid=26364
+2026-11-30T08:43:07.2302649+00:00 | full-02 | frontend> npx playwright test e2e/m1-presence.spec.ts
+2026-11-30T08:43:50.7596018+00:00 | full-02 | owned service cleanup checked | 8080 and 5173 have no listener
+2026-11-30T08:43:50.9875920+00:00 | full-02 | exit=1 | passed=0/3 | issues=5 | traces=0
+2026-11-30T08:43:51.5841185+00:00 | p3-only | database=ahc_m2_022_r1_p3 | before services non-system tables=0 | T=a92344b1565846e9ef7ff591d181729a0b0e4269 | expected tests=1
+2026-11-30T08:44:10.5444236+00:00 | p3-only | Vite startup attempt=1 | backend pid=30328 | db=ahc_m2_022_r1_p3 | Playwright not started
+2026-11-30T08:44:13.7934227+00:00 | p3-only | backend> sbt run pid=30328; frontend> npm run dev pid=5152
+2026-11-30T08:44:14.0897763+00:00 | p3-only | frontend> npx playwright test e2e/m1-presence.spec.ts -g P3
+2026-11-30T08:45:53.1684867+00:00 | p3-only | owned service cleanup checked | 8080 and 5173 have no listener
+2026-11-30T08:45:53.4016781+00:00 | p3-only | exit=1 | passed=0/1 | issues=1 | traces=0
+2026-11-30T08:45:53.6274283+00:00 | 022 r1 completed | checks-failed | exit=1

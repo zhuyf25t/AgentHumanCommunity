@@ -1,0 +1,130 @@
+{
+  "sampleCounts": {
+    "P1": {
+      "expected": 37,
+      "observed": 5,
+      "firstSeconds": 0.0,
+      "lastSeconds": 40.004,
+      "observerConnected": 5,
+      "observerSawA": 5,
+      "worldConnected": 5
+    },
+    "P2": {
+      "expected": 22,
+      "observed": 0,
+      "firstSeconds": null,
+      "lastSeconds": null,
+      "observerConnected": 0,
+      "observerSawA": 0,
+      "worldConnected": 0
+    },
+    "P3": {
+      "expected": 25,
+      "observed": 0,
+      "firstSeconds": null,
+      "lastSeconds": null,
+      "observerConnected": 0,
+      "observerSawA": 0,
+      "worldConnected": 0
+    }
+  },
+  "argv": {
+    "A": {
+      "version": "159.0.8154.6",
+      "full": true,
+      "headless": false,
+      "excludedPresent": []
+    },
+    "B": {
+      "version": "159.0.8154.6",
+      "full": true,
+      "headless": true,
+      "excludedPresent": []
+    }
+  },
+  "isolation": {
+    "setup": {
+      "connected": true,
+      "sameContext": true,
+      "sameSession": true,
+      "keepPage": "/people",
+      "worldPages": 1,
+      "worldSocketsFromKeepPage": 0
+    },
+    "P1-cover": {
+      "connected": true,
+      "sameContext": true,
+      "sameSession": true,
+      "keepPage": "/people",
+      "worldPages": 1,
+      "worldSocketsFromKeepPage": 0
+    }
+  },
+  "p1HiddenSamples": 1,
+  "p2FirstZeroHudSeconds": null,
+  "p2FirstAbsentServerRosterMs": null,
+  "p2Transitions": [],
+  "p3ReopenSeconds": null,
+  "p3TileBeforeAfter": [],
+  "p3AbsentDuringObservation": [],
+  "checksPassed": false,
+  "issues": [
+    "P3-start non-world page evidence incomplete",
+    "P3-closed non-world page evidence incomplete",
+    "P3-reopened non-world page evidence incomplete",
+    "P1-back non-world page evidence incomplete",
+    "P2-closed non-world page evidence incomplete",
+    "P2-end non-world page evidence incomplete",
+    "P1 sample count 5/37",
+    "P2 sample count 0/22",
+    "P3 sample count 0/25",
+    "P1 return or hidden count",
+    "P2 initial membership",
+    "P2 server Roster removal missing or outside 85–100s",
+    "P3 initial membership or tile",
+    "P3 reopen time absent or not at the 30s sample",
+    "P3 before/after tile or preflight evidence",
+    "P3 uninterrupted server Roster evidence missing or negative"
+  ],
+  "viteObserved": {
+    "logArchived": true,
+    "hmrLines": 0,
+    "pageReloadLines": 0
+  },
+  "playwrightOutcome": {
+    "P1": "failed",
+    "P2": "did not run",
+    "P3": "did not run"
+  },
+  "playwrightPassed": {
+    "P1": false,
+    "P2": false,
+    "P3": false
+  },
+  "verified": false,
+  "auditIssues": [
+    "P3-start non-world page evidence incomplete",
+    "P3-closed non-world page evidence incomplete",
+    "P3-reopened non-world page evidence incomplete",
+    "P1-back non-world page evidence incomplete",
+    "P2-closed non-world page evidence incomplete",
+    "P2-end non-world page evidence incomplete",
+    "P1 sample count 5/37",
+    "P2 sample count 0/22",
+    "P3 sample count 0/25",
+    "P1 return or hidden count",
+    "P2 initial membership",
+    "P2 server Roster removal missing or outside 85–100s",
+    "P3 initial membership or tile",
+    "P3 reopen time absent or not at the 30s sample",
+    "P3 before/after tile or preflight evidence",
+    "P3 uninterrupted server Roster evidence missing or negative",
+    "runner did not report all expected passing tests",
+    "P1 passing test output absent",
+    "P2 passing test output absent",
+    "P3 passing test output absent",
+    "missing p1-back.png",
+    "missing p2-during.png",
+    "missing p2-after.png"
+  ]
+}

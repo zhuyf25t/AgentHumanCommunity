@@ -1,0 +1,106 @@
+{
+  "sampleCounts": {
+    "P1": {
+      "expected": 0,
+      "observed": 0,
+      "firstSeconds": null,
+      "lastSeconds": null,
+      "observerConnected": 0,
+      "observerSawA": 0,
+      "worldConnected": 0
+    },
+    "P2": {
+      "expected": 0,
+      "observed": 0,
+      "firstSeconds": null,
+      "lastSeconds": null,
+      "observerConnected": 0,
+      "observerSawA": 0,
+      "worldConnected": 0
+    },
+    "P3": {
+      "expected": 25,
+      "observed": 25,
+      "firstSeconds": 0.094,
+      "lastSeconds": 120.009,
+      "observerConnected": 25,
+      "observerSawA": 25,
+      "worldConnected": 18
+    }
+  },
+  "argv": {
+    "A": {
+      "version": "159.0.8154.6",
+      "full": true,
+      "headless": false,
+      "excludedPresent": []
+    },
+    "B": {
+      "version": "159.0.8154.6",
+      "full": true,
+      "headless": true,
+      "excludedPresent": []
+    }
+  },
+  "isolation": {
+    "setup": {
+      "connected": true,
+      "sameContext": true,
+      "sameSession": true,
+      "keepPage": "/people",
+      "worldPages": 1,
+      "worldSocketsFromKeepPage": 0
+    },
+    "P3-start": {
+      "connected": true,
+      "sameContext": true,
+      "sameSession": true,
+      "keepPage": "/people",
+      "worldPages": 1,
+      "worldSocketsFromKeepPage": 0
+    },
+    "P3-closed": {
+      "connected": true,
+      "sameContext": true,
+      "sameSession": true,
+      "keepPage": "/people",
+      "worldPages": 0,
+      "worldSocketsFromKeepPage": 0
+    },
+    "P3-reopened": {
+      "connected": true,
+      "sameContext": true,
+      "sameSession": true,
+      "keepPage": "/people",
+      "worldPages": 1,
+      "worldSocketsFromKeepPage": 0
+    }
+  },
+  "p1HiddenSamples": 0,
+  "p2FirstZeroHudSeconds": null,
+  "p2FirstAbsentServerRosterMs": null,
+  "p2Transitions": [],
+  "p3ReopenSeconds": 30.016,
+  "p3TileBeforeAfter": [
+    "(62, 35)",
+    "(62, 35)"
+  ],
+  "p3AbsentDuringObservation": [
+    false
+  ],
+  "checksPassed": true,
+  "issues": [],
+  "viteObserved": {
+    "logArchived": true,
+    "hmrLines": 0,
+    "pageReloadLines": 0
+  },
+  "playwrightOutcome": {
+    "P3": "passed"
+  },
+  "playwrightPassed": {
+    "P3": true
+  },
+  "verified": true,
+  "auditIssues": []
+}
