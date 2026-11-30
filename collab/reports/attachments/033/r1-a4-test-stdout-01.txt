@@ -1,0 +1,28 @@
+
+> ahc-frontend@0.0.0 test
+> vitest run src
+
+
+[native line withheld; selected non-sensitive output follows its original ordering]
+
+ ✓ src/pages/me/functions/agentPage.test.ts (14 tests) 14ms
+ ✓ src/pages/world/WorldPage/functions/chat.test.ts (5 tests) 10ms
+ ✓ src/pages/me/functions/cardForm.test.ts (13 tests) 13ms
+ ✓ src/pages/world/WorldPage/functions/social.test.ts (42 tests) 51ms
+ ✓ src/pages/auth/functions/authForm.test.ts (28 tests) 15ms
+ ✓ src/pages/world/WorldPage/functions/circles.test.ts (18 tests) 13ms
+ ✓ src/shared/map/tiledMap.test.ts (4 tests) 23ms
+ ✓ src/infrastructure/contract.test.ts (4 tests) 23ms
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts (6 tests) 14ms
+ ✓ src/infrastructure/wsFrames.test.ts (22 tests) 46ms
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts (19 tests) 21ms
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts (10 tests) 10ms
+ ✓ src/shared/map/terrainPixels.test.ts (1 test) 13ms
+ ✓ src/shared/map/camera.test.ts (1 test) 5ms
+ ✓ src/pages/world/WorldPage/functions/bigMapState.test.ts (2 tests) 6ms
+
+ Test Files  15 passed (15)
+      Tests  189 passed (189)
+[native line withheld; selected non-sensitive output follows its original ordering]
+   Duration  2.49s (transform 1.54s, setup 0ms, collect 4.63s, tests 278ms, environment 8ms, prepare 6.55s)
+

@@ -1,0 +1,15 @@
+{
+  "tested": "0a5f2fbbb173ecc7474d5ad6c34914acb6d917a0",
+  "step": "A3-schema",
+  "directory": "backend",
+  "program": "sbt",
+  "arguments": [
+    "testOnly ahc.ContractSchemaSpec"
+  ],
+  "startUtc": "2026-11-30T23:48:02.2252660+00:00",
+  "endUtc": "2026-11-30T23:48:12.0147340+00:00",
+  "seconds": 9.789,
+  "exitCode": 0,
+  "invocationError": null,
+  "stdoutParts": 1
+}

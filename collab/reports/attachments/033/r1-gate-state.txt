@@ -1,0 +1,8 @@
+tested=0a5f2fbbb173ecc7474d5ad6c34914acb6d917a0
+phase=Gate
+initial | tested=0a5f2fbbb173ecc7474d5ad6c34914acb6d917a0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A6 before | tested=0a5f2fbbb173ecc7474d5ad6c34914acb6d917a0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+final | tested=0a5f2fbbb173ecc7474d5ad6c34914acb6d917a0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+032 T=7ac51b053a2fcbdd1e75168238f3728a3d7f14e0 | 033 claim=cd835ec8939ff3fd1086d28ebcd7136053c038cf | 033 T=0a5f2fbbb173ecc7474d5ad6c34914acb6d917a0
+Pre complete=True | Pre A2 exit=0 | Pre receipt SHA256=63e223894f9e2a89d8bd92641259713c48c1af7b4c6ba65991fd6cd79b4276a6
+database=ahc_m4_033_r1_a6 | loopback=127.0.0.1:55431 | server_version_num=160013 | oid=168483 | nonstandard schemas=0 | user relations=0 | psql exit=0

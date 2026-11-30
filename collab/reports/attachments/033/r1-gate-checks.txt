@@ -1,0 +1,19 @@
+tested=0a5f2fbbb173ecc7474d5ad6c34914acb6d917a0
+phase=Gate
+A7 immediately after original A6 | .> git --no-optional-locks status --porcelain | start=2026-11-30T23:53:18.1132052+00:00 | end=2026-11-30T23:53:18.3520722+00:00 | seconds=0.238 | native exit=0 | output=<empty>
+step=1 | backend> sbt test | seconds=65.25 | exit=0
+step=2 | backend> sbt loadTest | seconds=19.43 | exit=0
+step=3 | backend> sbt runMain ahc.ContractExport ../contract | seconds=10.32 | exit=0
+step=4 | frontend> npm.cmd run gen:api | seconds=6.86 | exit=0
+step=5 | frontend> npm.cmd run typecheck | seconds=10.76 | exit=0
+step=6 | frontend> npm.cmd test | seconds=3.89 | exit=0
+step=7 | frontend> npm.cmd run build | seconds=7.56 | exit=0
+MUnit total=265 passed=265 failed=0 errors=0
+MUnit total=3 passed=3 failed=0 errors=0
+retry screening only=none | no retry launched
+A6 | test-reports | fresh suites=27 | fresh reported cases=265
+A6 normal test JUnit cases=265
+A6 | load-test-reports | fresh suites=27 | fresh reported cases=3
+A6 load-test-reports empty 032 regression inventory for ahc.services.realtime.GateSpec
+A6 load-test-reports empty 032 regression inventory for ahc.services.realtime.objects.TabSessionsSpec
+Stopped at the first unsuccessful command or evidence check in this acceptance block

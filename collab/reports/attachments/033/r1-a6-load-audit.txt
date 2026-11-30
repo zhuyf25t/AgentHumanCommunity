@@ -1,0 +1,10 @@
+tested=0a5f2fbbb173ecc7474d5ad6c34914acb6d917a0 | 032 baseline=7ac51b053a2fcbdd1e75168238f3728a3d7f14e0 | native A6 exit=0 | original wrapper exit=1
+Source tags and native load-test-reports. First attempt; read-only recheck.
+ahc.services.realtime.GateSpec | 032 tagged tests=0 | native passing=0 | XML SHA256=3514a2450f0b4f3e958b72d23a8d940c1e6fb6f80fda3198f5048ae7a6357b10
+ahc.services.realtime.GatewaySpec | 032 tagged tests=1 | native passing=1 | XML SHA256=555defe4fb639a53a090fff8de0b4ad6ca3e3e52625d8b9b3df46896f893c080
+passed | C5/C6 fifty concurrent pilots complete twenty steps each in five seconds with snapshots, then leave
+ahc.services.realtime.objects.TabSessionsSpec | 032 tagged tests=0 | native passing=0 | XML SHA256=c8bc2d27a037dd4605249b563b0d7d82fd53d0e96bbc9a48d2f3209f45ec14d2
+ahc.services.world.WorldSpec | 032 tagged tests=2 | native passing=2 | XML SHA256=7f279667ed6fc7f2e085164bd62fe809123c67552eb09eeaf45dbf594147edb4
+passed | C1 a blocked leave writes once; B takes ten steps in 500ms during both leave and snapshot writes
+passed | C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds
+All 3 tagged cases passed. The two suites with zero tagged cases also had zero in 032. Their ordinary tests are recorded in the A6 named case evidence. Original receipts retained.
