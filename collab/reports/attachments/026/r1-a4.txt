@@ -1,0 +1,141 @@
+026 r1 | a4 | tested=b226ebae6f7b0ff21f9428c339f3cf83aa99d178 | baseline=6031fedde8f211d21621133fdc170f2021d41b5b
+pre/A4-ci/command.json | SHA256=f4652eb452275f3078801d89ef39ef36daa7215a17520f9fbe8641c60b8ee561
+{
+  "tested": "b226ebae6f7b0ff21f9428c339f3cf83aa99d178",
+  "baseline": "6031fedde8f211d21621133fdc170f2021d41b5b",
+  "step": "A4-ci",
+  "workdir": "frontend",
+  "program": "npm.cmd",
+  "arguments": [
+    "ci"
+  ],
+  "database": "ahc_m3_026_r1_a2",
+  "start": "2026-11-30T17:07:45.0290685+00:00",
+  "end": "2026-11-30T17:08:21.5458218+00:00",
+  "seconds": 36.517,
+  "exitCode": 0
+}
+pre/A4-ci/output.log | SHA256=ca8291b76a63ce5898cfec6fb8f0f17574548b9ab084cbf515d835ed803fb57b
+npm warn deprecated tsconfck@2.1.2: unmaintained
+
+added 452 packages in 36s
+
+132 packages are looking for funding
+  run `npm fund` for details
+pre/A4-gen1/command.json | SHA256=2d37e5834edc3b6d2c11d84c96813ab056656789ea070e2b91e1df3196147c40
+{
+  "tested": "b226ebae6f7b0ff21f9428c339f3cf83aa99d178",
+  "baseline": "6031fedde8f211d21621133fdc170f2021d41b5b",
+  "step": "A4-gen1",
+  "workdir": "frontend",
+  "program": "npm.cmd",
+  "arguments": [
+    "run",
+    "gen:api"
+  ],
+  "database": "ahc_m3_026_r1_a2",
+  "start": "2026-11-30T17:08:22.8043471+00:00",
+  "end": "2026-11-30T17:08:31.0058001+00:00",
+  "seconds": 8.201,
+  "exitCode": 0
+}
+pre/A4-gen1/output.log | SHA256=df8603a48aff67c91ae49cf3d4d2b52b0c74c38bf931d7a2ccea4d32d9ed333e
+
+> ahc-frontend@0.0.0 gen:api
+> orval --config orval.config.ts && node scripts/gen-ws.mjs
+
+🍻 orval v7.21.0 - A swagger client generator for typescript
+Running afterAllFilesWrite hook...
+🎉 contract - Your OpenAPI spec has been converted into ready to use orval!
+Cleaning output folder
+🎉 WebSocket frames - Your OpenAPI spec has been converted into ready to use orval!
+pre/A4-gen2/command.json | SHA256=cadc46d47fe59794a4f82fa67e10824bba8394f4592bb9ccb2d59953b7efd1ab
+{
+  "tested": "b226ebae6f7b0ff21f9428c339f3cf83aa99d178",
+  "baseline": "6031fedde8f211d21621133fdc170f2021d41b5b",
+  "step": "A4-gen2",
+  "workdir": "frontend",
+  "program": "npm.cmd",
+  "arguments": [
+    "run",
+    "gen:api"
+  ],
+  "database": "ahc_m3_026_r1_a2",
+  "start": "2026-11-30T17:08:31.1531525+00:00",
+  "end": "2026-11-30T17:08:40.0608002+00:00",
+  "seconds": 8.908,
+  "exitCode": 0
+}
+pre/A4-gen2/output.log | SHA256=df8603a48aff67c91ae49cf3d4d2b52b0c74c38bf931d7a2ccea4d32d9ed333e
+
+> ahc-frontend@0.0.0 gen:api
+> orval --config orval.config.ts && node scripts/gen-ws.mjs
+
+🍻 orval v7.21.0 - A swagger client generator for typescript
+Running afterAllFilesWrite hook...
+🎉 contract - Your OpenAPI spec has been converted into ready to use orval!
+Cleaning output folder
+🎉 WebSocket frames - Your OpenAPI spec has been converted into ready to use orval!
+pre/A4-types/command.json | SHA256=be622d1142189fa72f54e7f2c308b16d21f29ea76a69d1636bf6347b39492a1c
+{
+  "tested": "b226ebae6f7b0ff21f9428c339f3cf83aa99d178",
+  "baseline": "6031fedde8f211d21621133fdc170f2021d41b5b",
+  "step": "A4-types",
+  "workdir": "frontend",
+  "program": "npm.cmd",
+  "arguments": [
+    "run",
+    "typecheck"
+  ],
+  "database": "ahc_m3_026_r1_a2",
+  "start": "2026-11-30T17:08:40.4233517+00:00",
+  "end": "2026-11-30T17:08:50.6580523+00:00",
+  "seconds": 10.235,
+  "exitCode": 0
+}
+pre/A4-types/output.log | SHA256=265bf950856c0199a36892981a4a403d2757802eadf342e2fc139f8dbd1aaf65
+
+> ahc-frontend@0.0.0 typecheck
+> tsc --noEmit
+
+pre/A4-test/command.json | SHA256=1fbf134b4c36109a070f21d6fe0e448f10935ef88a177d010dba80067d4cb25a
+{
+  "tested": "b226ebae6f7b0ff21f9428c339f3cf83aa99d178",
+  "baseline": "6031fedde8f211d21621133fdc170f2021d41b5b",
+  "step": "A4-test",
+  "workdir": "frontend",
+  "program": "npm.cmd",
+  "arguments": [
+    "test"
+  ],
+  "database": "ahc_m3_026_r1_a2",
+  "start": "2026-11-30T17:08:50.9252944+00:00",
+  "end": "2026-11-30T17:08:54.7167567+00:00",
+  "seconds": 3.791,
+  "exitCode": 0
+}
+pre/A4-test/output.log | SHA256=7132e53a930ce17af715f6268150c1131c15d6973a130184a40bf65545274011
+
+> ahc-frontend@0.0.0 test
+> vitest run src
+
+
+ RUN  v2.1.9 [local-path]
+
+ ✓ src/shared/map/tiledMap.test.ts (4 tests) 19ms
+ ✓ src/pages/me/functions/cardForm.test.ts (13 tests) 16ms
+ ✓ [long-value].test.ts (28 tests) 17ms
+ ✓ src/shared/map/camera.test.ts (1 test) 7ms
+ ✓ [long-value].test.ts (2 tests) 9ms
+ ✓ [long-value].test.ts (10 tests) 13ms
+ ✓ src/shared/map/terrainPixels.test.ts (1 test) 21ms
+ ✓ src/infrastructure/contract.test.ts (4 tests) 22ms
+ ✓ src/infrastructure/wsFrames.test.ts (22 tests) 42ms
+ ✓ [long-value].test.ts (19 tests) 20ms
+ ✓ [long-value].test.ts (6 tests) 14ms
+
+ Test Files  11 passed (11)
+      Tests  110 passed (110)
+   Start at  01:08:52
+   Duration  1.95s (transform 1.27s, setup 0ms, collect 4.08s, tests 199ms, environment 6ms, prepare 5.06s)
+

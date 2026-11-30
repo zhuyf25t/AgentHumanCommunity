@@ -1,0 +1,5 @@
+开发阶段预检摘录。正式验收的提交与结果见各编号附件。
+026-precheck-integration1.log
+==> X ahc.services.world.WorldSpec.C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds  5.175s java.util.concurrent.TimeoutException: 5 seconds
+[error] Failed: Total 84, Failed 1, Errors 0, Passed 83
+passed precheck case IDs=K1, K10, K11, K12, K13, K14, K16, K2, K3, K4, K5, K6, K7, K8, K9, M1, M2, W1, W10, W11, W12, W13, W2, W3, W4, W5, W6, W7, W8, W9

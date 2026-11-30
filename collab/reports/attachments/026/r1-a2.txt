@@ -1,0 +1,322 @@
+026 r1 | a2 | tested=b226ebae6f7b0ff21f9428c339f3cf83aa99d178 | baseline=6031fedde8f211d21621133fdc170f2021d41b5b
+pre/A2/command.json | SHA256=5c15bd5e0a0adaa7e9856b82dfed5e94de529aaacb149c65c1c7d4f7cbddec06
+{
+  "tested": "b226ebae6f7b0ff21f9428c339f3cf83aa99d178",
+  "baseline": "6031fedde8f211d21621133fdc170f2021d41b5b",
+  "step": "A2",
+  "workdir": "backend",
+  "program": "sbt",
+  "arguments": [
+    "testOnly ahc.services.social.* ahc.services.chat.* ahc.infrastructure.MigrationSpec"
+  ],
+  "database": "ahc_m3_026_r1_a2",
+  "start": "2026-11-30T17:05:40.8453283+00:00",
+  "end": "2026-11-30T17:06:55.8043163+00:00",
+  "seconds": 74.959,
+  "exitCode": 0
+}
+pre/A2/named-tests.txt | SHA256=768b90f13117971ef424b4f652261177b202dc196df4d7b99597c92fb3026e5e
+ahc.infrastructure.MigrationSpec | passed | seconds=1.408 | V1 creates all tables and enforces circle, message, friendship and invitation invariants
+ahc.infrastructure.MigrationSpec | passed | seconds=2.46 | V2 upgrades existing circles and enforces per-creator idempotency with partial indexes
+ahc.services.chat.ChatSpec | passed | seconds=3.835 | C1 three Human cookie messages link from genesis and verify over HTTP
+ahc.services.chat.ChatSpec | passed | seconds=0.745 | C2 [omitted credential-bearing line]
+ahc.services.chat.ChatSpec | passed | seconds=1.758 | C3 twenty simultaneous sends produce exactly 1..20 and a verifiable persisted hash chain
+ahc.services.chat.ChatSpec | passed | seconds=1.187 | C4 same author's retries return the original row; changed text or conversation conflicts
+ahc.services.chat.ChatSpec | passed | seconds=0.621 | C4 simultaneous first use of one author's key in two conversations yields one winner
+ahc.services.chat.ChatSpec | passed | seconds=0.863 | C5 system post has null author_id, kind system and joins the same chain
+ahc.services.chat.ChatSpec | passed | seconds=1.832 | C6 full verification detects changed seq 2; trusted hash at 2 still verifies seq 3
+ahc.services.chat.ChatSpec | passed | seconds=4.872 | C7 descending history pages 25..16, 15..6, 5..1; default limit 20, bounds 1..50
+ahc.services.chat.ChatSpec | passed | seconds=2.557 | C8 markRead returns 204, never decreases and clamps to the latest sequence
+ahc.services.chat.ChatSpec | passed | seconds=1.836 | C9 all four endpoints distinguish denied, missing and unauthenticated; both writes require CSRF
+ahc.services.chat.ChatSpec | passed | seconds=1.764 | C9 send checks Write; history, markRead and verify check Read; policy errors pass through
+ahc.services.chat.ChatSpec | passed | seconds=1.148 | C10 HTTP send removes controls and zero-width characters; 500 code points fit, blank and 501 do not
+ahc.services.chat.ChatSpec | passed | seconds=0.914 | C11 persisted ordered risk flags survive history and participate in the message hash
+ahc.services.chat.ChatSpec | passed | seconds=0.74 | posted runs once per new player message across concurrent retries and excludes system messages
+ahc.services.chat.ChatSpec | passed | seconds=1.432 | inbox returns only readable conversations, newest first with empty last, counting own unread messages
+ahc.services.chat.ChatSpec | passed | seconds=2.252 | M2 charge new messages only; replays and system messages are free, rejected spends leave seq unchanged
+ahc.services.chat.ChatSpec | passed | seconds=0.702 | M2 simultaneous sends reusing the same author/key in different conversations incur one charge
+ahc.services.chat.objects.MessageChainSpec | passed | seconds=0.13 | canonical UTF-8 and link match the independent Node vector
+ahc.services.chat.objects.MessageChainSpec | passed | seconds=0.012 | complete chain
+ahc.services.chat.objects.MessageChainSpec | passed | seconds=0.003 | tampered body
+ahc.services.chat.objects.MessageChainSpec | passed | seconds=0.001 | resume from trusted second hash
+ahc.services.chat.objects.MessageChainSpec | passed | seconds=0.002 | sequence gap
+ahc.services.chat.objects.RiskFlagsSpec | passed | seconds=0.018 | R1 instruction phrases in Chinese and English ignore case and whitespace
+ahc.services.chat.objects.RiskFlagsSpec | passed | seconds=0.004 | R2 URL schemes, www, and listed domain suffixes match in the original text
+ahc.services.chat.objects.RiskFlagsSpec | passed | seconds=0.005 | R3 credential keywords ignore whitespace while token patterns stay within one segment
+ahc.services.chat.objects.RiskFlagsSpec | passed | seconds=0.002 | R3 ordinary 120 character English sentence without punctuation has no risk flags
+ahc.services.chat.objects.RiskFlagsSpec | passed | seconds=0.001 | R3 the same sentence with one 40 character base64 segment is credential like
+ahc.services.chat.objects.RiskFlagsSpec | passed | seconds=0.0 | R3 a credential keyword split by spaces is still credential like
+ahc.services.chat.objects.RiskFlagsSpec | passed | seconds=0.002 | R4 code markers and command forms respect word boundaries and required separators
+ahc.services.chat.objects.RiskFlagsSpec | passed | seconds=0.001 | multiple matches per class produce each flag once, in canonical order
+ahc.services.social.CircleSpec | passed | seconds=1.921 | K1 creation charges 15 MP and invites only unblocked players inside the circle
+ahc.services.social.CircleSpec | passed | seconds=2.158 | K2 concurrent replay shares one circle and one charge; a distinct key creates another circle
+ahc.services.social.CircleSpec | passed | seconds=3.175 | K3 expiry at exactly 60s dissolves a proposed circle, clears invitations, posts once
+ahc.services.social.CircleSpec | passed | seconds=2.09 | K4 first acceptance starts forming and the next acceptance preserves the deadline
+ahc.services.social.CircleSpec | passed | seconds=3.9 | K5 at the forming deadline only three present members settle a circle
+ahc.services.social.CircleSpec | passed | seconds=2.436 | K6 scatter grace resets after 29s of absence and dissolves only after 30 continuous seconds
+ahc.services.social.CircleSpec | passed | seconds=4.149 | K7 circle chat enforces membership, phase and range; members can read after dissolution
+ahc.services.social.CircleSpec | passed | seconds=3.163 | K8 joining requires an open settled circle, presence, range, and a new member
+ahc.services.social.CircleSpec | passed | seconds=3.095 | K9 leaving revokes read and write access; the final departure dissolves immediately
+ahc.services.social.CircleSpec | passed | seconds=4.167 | K10 creator alone renames or changes openness; changes produce the specified system records
+ahc.services.social.CircleSpec | passed | seconds=3.256 | K11 idle expiration uses the last message including system activity, not the creation time
+ahc.services.social.CircleSpec | passed | seconds=1.854 | K12 relations show current circles and invitations; inbox retains dissolved circle history
+ahc.services.social.CircleSpec | passed | seconds=1.825 | K13 accepting at expiration races sweep without producing a partial membership or duplicate transition
+ahc.services.social.CircleSpec | passed | seconds=3.117 | K13 concurrent open joins wait for the circle row lock and create five distinct memberships and messages
+ahc.services.social.CircleSpec | passed | seconds=0.418 | K14 all seven circle routes require authentication and every write requires CSRF
+ahc.services.social.CircleSpec | passed | seconds=2.871 | K16 nearby includes both phases inside the rectangular view, ordered by distance and circle id
+ahc.services.social.SocialSpec | passed | seconds=2.251 | S1 acquaintance at distance 3.9 creates a shared temporary friendship and first system message
+ahc.services.social.SocialSpec | passed | seconds=1.193 | S2 rejects distance 4.1, either offline actor, and self; exactly four is in range
+ahc.services.social.SocialSpec | passed | seconds=1.628 | S3 same key replays invitation; different key conflicts until the invitation expires
+ahc.services.social.SocialSpec | passed | seconds=2.428 | S4 expired invitation cannot be accepted; declining a fresh invitation closes it
+ahc.services.social.SocialSpec | passed | seconds=2.244 | S5 player message renews from sentAt; system message does not renew temporary friendship
+ahc.services.social.SocialSpec | passed | seconds=4.561 | S6 expired temporary friends retain read access, lose write access and reuse history on renewal
+ahc.services.social.SocialSpec | passed | seconds=3.373 | S7 promotion requires a temporary friend, mutual confirmation, and posts a permanent system message
+ahc.services.social.SocialSpec | passed | seconds=2.07 | S7 either participant at the permanent friend limit precludes a promotion invitation
+ahc.services.social.SocialSpec | passed | seconds=2.963 | S8 removal revokes both participants' read and write access and retains stored history
+ahc.services.social.SocialSpec | passed | seconds=4.054 | S9 blocking removes friendship and pending invitations; unblocking enables a fresh acquaintance
+ahc.services.social.SocialSpec | passed | seconds=4.995 | S10 inbox orders direct chats by latest message, including own messages in unread counts
+ahc.services.social.SocialSpec | passed | seconds=2.867 | S11 third party cannot read or discover a direct chat; circle and group access is closed
+ahc.services.social.SocialSpec | passed | seconds=2.502 | S12 simultaneous opposite invitations and accepts produce one friendship, one room and no orphan
+ahc.services.social.SocialSpec | passed | seconds=0.224 | S13 social and inbox endpoints require authentication and every social write requires CSRF
+ahc.services.social.SocialSpec | passed | seconds=2.138 | M1 only successful new acquaintance charges eight MP; insufficient MP creates no invitation
+025 r1 reviewed test names: baseline=42 matched=42 evidence commit=8cc8b8b6a3bff82dd7e214927291ecd96433e0e8
+K15: 025 S1-S13 regression verified
+026 migration coverage: ahc.infrastructure.MigrationSpec | V2 upgrades existing circles and enforces per-creator idempotency with partial indexes
+fresh JUnit cases=63 | failed/error/skipped=0 | expected missing=
+pre/A2/output.log | SHA256=27f8de609eaf64878aefb60c64b14bca95798e3d2e76f1cdacb36f62dec83ad7
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (file:/[local-path]
+WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from <T-worktree>\backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/[local-path]
+[info] compiling 23 Scala sources to <T-worktree>\backend\target\scala-3.3.4\test-classes ...
+[info] done compiling
+ahc.services.chat.objects.RiskFlagsSpec:
+  + R1 instruction phrases in Chinese and English ignore case and whitespace 0.018s
+  + R2 URL schemes, www, and listed domain suffixes match in the original text 0.004s
+  + R3 credential keywords ignore whitespace while token patterns stay within one segment 0.005s
+  + R3 ordinary 120 character English sentence without punctuation has no risk flags 0.002s
+  + R3 the same sentence with one 40 character base64 segment is credential like 0.001s
+  + R3 a credential keyword split by spaces is still credential like 0.0s
+  + R4 code markers and command forms respect word boundaries and required separators 0.002s
+  + multiple matches per class produce each flag once, in canonical order 0.001s
+Scala MessageChain.link = [long-value]
+ahc.services.chat.objects.MessageChainSpec:
+  + canonical UTF-8 and link match the independent Node vector 0.13s
+  + complete chain 0.012s
+  + tampered body 0.003s
+  + resume from trusted second hash 0.001s
+  + sequence gap 0.002s
+SLF4J(I): Connected with provider of type [ch.qos.logback.classic.spi.LogbackServiceProvider]
+01:06:10.199 [io-compute-blocker-1] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m3_026_r1_a2 (PostgreSQL 16.13)
+01:06:10.253 [io-compute-blocker-1] INFO org.flywaydb.core.internal.database.base.Schema -- Creating schema "ahc_test" ...
+01:06:10.261 [io-compute-blocker-1] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "ahc_test"."flyway_schema_history" ...
+01:06:10.366 [io-compute-blocker-1] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "ahc_test": null
+01:06:10.388 [io-compute-blocker-1] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "ahc_test" to version "1 - init"
+01:06:10.536 [io-compute-blocker-1] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "ahc_test" to version "2 - circle keys"
+01:06:10.553 [io-compute-blocker-1] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 2 migrations to schema "ahc_test", now at version v2 (execution time 00:00.146s)
+01:06:10.788 [io-compute-blocker-5] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m3_026_r1_a2 (PostgreSQL 16.13)
+01:06:10.805 [io-compute-blocker-5] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "[long-value]"."flyway_schema_history" does not exist yet
+01:06:10.806 [io-compute-blocker-5] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 2 migrations (execution time 00:00.005s)
+01:06:10.817 [io-compute-blocker-5] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "[long-value]"."flyway_schema_history" ...
+01:06:10.883 [io-compute-blocker-5] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "[long-value]": << Empty Schema >>
+01:06:10.890 [io-compute-blocker-5] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "[long-value]" to version "1 - init"
+01:06:10.892 [io-compute-blocker-5] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: extension "citext" already exists, skipping (SQL State: 42710 - Error Code: 0)
+01:06:11.019 [io-compute-blocker-5] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "[long-value]" to version "2 - circle keys"
+01:06:11.029 [io-compute-blocker-5] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 2 migrations to schema "[long-value]", now at version v2 (execution time 00:00.124s)
+01:06:11.439 [io-compute-blocker-0] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m3_026_r1_a2 (PostgreSQL 16.13)
+01:06:11.457 [io-compute-blocker-0] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "[long-value]"."flyway_schema_history" does not exist yet
+01:06:11.458 [io-compute-blocker-0] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 2 migrations (execution time 00:00.005s)
+01:06:11.471 [io-compute-blocker-0] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "[long-value]"."flyway_schema_history" ...
+01:06:11.543 [io-compute-blocker-0] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "[long-value]": << Empty Schema >>
+01:06:11.551 [io-compute-blocker-0] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "[long-value]" to version "1 - init"
+01:06:11.553 [io-compute-blocker-0] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: extension "citext" already exists, skipping (SQL State: 42710 - Error Code: 0)
+01:06:11.700 [io-compute-blocker-0] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "[long-value]" to version "2 - circle keys"
+01:06:11.713 [io-compute-blocker-0] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 2 migrations to schema "[long-value]", now at version v2 (execution time 00:00.145s)
+01:06:11.805 [io-compute-blocker-11] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m3_026_r1_a2 (PostgreSQL 16.13)
+01:06:11.826 [io-compute-blocker-11] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "[long-value]"."flyway_schema_history" does not exist yet
+01:06:11.827 [io-compute-blocker-11] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 2 migrations (execution time 00:00.006s)
+01:06:11.845 [io-compute-blocker-11] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "[long-value]"."flyway_schema_history" ...
+01:06:11.938 [io-compute-blocker-11] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "[long-value]": << Empty Schema >>
+01:06:11.947 [io-compute-blocker-11] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "[long-value]" to version "1 - init"
+01:06:11.949 [io-compute-blocker-11] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: extension "citext" already exists, skipping (SQL State: 42710 - Error Code: 0)
+01:06:12.126 [io-compute-blocker-11] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "[long-value]" to version "2 - circle keys"
+01:06:12.140 [io-compute-blocker-11] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 2 migrations to schema "[long-value]", now at version v2 (execution time 00:00.174s)
+01:06:12.265 [io-compute-blocker-15] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m3_026_r1_a2 (PostgreSQL 16.13)
+01:06:12.284 [io-compute-blocker-15] INFO org.flywaydb.core.internal.database.base.Schema -- Creating schema "[long-value]" ...
+01:06:12.290 [io-compute-blocker-15] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "[long-value]"."flyway_schema_history" ...
+01:06:12.407 [io-compute-blocker-15] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "[long-value]": null
+01:06:12.418 [io-compute-blocker-15] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "[long-value]" to version "1 - init"
+01:06:12.420 [io-compute-blocker-15] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: extension "citext" already exists, skipping (SQL State: 42710 - Error Code: 0)
+01:06:12.640 [io-compute-blocker-15] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 1 migration to schema "[long-value]", now at version v1 (execution time 00:00.214s)
+01:06:12.790 [io-compute-blocker-15] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m3_026_r1_a2 (PostgreSQL 16.13)
+01:06:12.827 [io-compute-blocker-15] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 3 migrations (execution time 00:00.012s)
+01:06:12.914 [io-compute-blocker-15] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "[long-value]": 1
+01:06:12.921 [io-compute-blocker-15] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "[long-value]" to version "2 - circle keys"
+01:06:12.948 [io-compute-blocker-15] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 1 migration to schema "[long-value]", now at version v2 (execution time 00:00.018s)
+ahc.infrastructure.MigrationSpec:
+  + V1 creates all tables and enforces circle, message, friendship and invitation invariants 1.408s
+  + V2 upgrades existing circles and enforces per-creator idempotency with partial indexes 2.46s
+C3-LINK seq=1 prev=0000000000000000000000000000000000000000000000000000000000000000 hash=a0fc49f9ba1a2f97cfd4e4a86b6483111690e238a37d0f5aa5e10f3316546990 recomputed=a0fc49f9ba1a2f97cfd4e4a86b6483111690e238a37d0f5aa5e10f3316546990
+C3-LINK seq=2 prev=a0fc49f9ba1a2f97cfd4e4a86b6483111690e238a37d0f5aa5e10f3316546990 hash=e533c8659a311e497040846cb63b2bcb86442982b273085357f9157218b7f7ab recomputed=e533c8659a311e497040846cb63b2bcb86442982b273085357f9157218b7f7ab
+C3-LINK seq=3 prev=e533c8659a311e497040846cb63b2bcb86442982b273085357f9157218b7f7ab hash=ba0f30c9c89de9008fe9d3e31ca9c3335c05c321bc538170effc0c8393da3a6f recomputed=ba0f30c9c89de9008fe9d3e31ca9c3335c05c321bc538170effc0c8393da3a6f
+C3-LINK seq=4 prev=ba0f30c9c89de9008fe9d3e31ca9c3335c05c321bc538170effc0c8393da3a6f hash=703d1be379fffb47fb385ea40b6f24aacc5be8b0e3366daa50476f08d47b8f55 recomputed=703d1be379fffb47fb385ea40b6f24aacc5be8b0e3366daa50476f08d47b8f55
+C3-LINK seq=5 prev=703d1be379fffb47fb385ea40b6f24aacc5be8b0e3366daa50476f08d47b8f55 hash=19e46192a4c798c885ec20d06d30700c40649a7bbcacecafc23264af56b07559 recomputed=19e46192a4c798c885ec20d06d30700c40649a7bbcacecafc23264af56b07559
+C3-LINK seq=6 prev=19e46192a4c798c885ec20d06d30700c40649a7bbcacecafc23264af56b07559 hash=773a110a0d4bfc2c01dd89270f4954ea5279ba73c584b140abb27cc166ffa718 recomputed=773a110a0d4bfc2c01dd89270f4954ea5279ba73c584b140abb27cc166ffa718
+C3-LINK seq=7 prev=773a110a0d4bfc2c01dd89270f4954ea5279ba73c584b140abb27cc166ffa718 hash=d518f7ddacdde98dfcd59540bbae64926fc1897f91e12b829e48f651d8eac1a8 recomputed=d518f7ddacdde98dfcd59540bbae64926fc1897f91e12b829e48f651d8eac1a8
+C3-LINK seq=8 prev=d518f7ddacdde98dfcd59540bbae64926fc1897f91e12b829e48f651d8eac1a8 hash=50873e469cec323b4375267787a5c09205e5a12f2ded41443d4004d084e8ad30 recomputed=50873e469cec323b4375267787a5c09205e5a12f2ded41443d4004d084e8ad30
+C3-LINK seq=9 prev=50873e469cec323b4375267787a5c09205e5a12f2ded41443d4004d084e8ad30 hash=80ae03bef75e780e6b3ddfc80da352bd76b6eecd080e0eca3231c57e7371a354 recomputed=80ae03bef75e780e6b3ddfc80da352bd76b6eecd080e0eca3231c57e7371a354
+C3-LINK seq=10 prev=80ae03bef75e780e6b3ddfc80da352bd76b6eecd080e0eca3231c57e7371a354 hash=f918c798837ea21681d2ca88026d9b73dc7b03777b5758bbfe10da60e3d3c902 recomputed=f918c798837ea21681d2ca88026d9b73dc7b03777b5758bbfe10da60e3d3c902
+C3-LINK seq=11 prev=f918c798837ea21681d2ca88026d9b73dc7b03777b5758bbfe10da60e3d3c902 hash=51a865f02e3aa64ef5fd03d8e24a44acdde8d89a83665bae12775227766f0da7 recomputed=51a865f02e3aa64ef5fd03d8e24a44acdde8d89a83665bae12775227766f0da7
+C3-LINK seq=12 prev=51a865f02e3aa64ef5fd03d8e24a44acdde8d89a83665bae12775227766f0da7 hash=143381a680ac13d00b0b13cacc5b991e511d86fcf87a1cb25d66edac82443da2 recomputed=143381a680ac13d00b0b13cacc5b991e511d86fcf87a1cb25d66edac82443da2
+C3-LINK seq=13 prev=143381a680ac13d00b0b13cacc5b991e511d86fcf87a1cb25d66edac82443da2 hash=7b3a401295a500e43e63f617a21b409dc6e247a49ef5621841b14e37c839e736 recomputed=7b3a401295a500e43e63f617a21b409dc6e247a49ef5621841b14e37c839e736
+C3-LINK seq=14 prev=7b3a401295a500e43e63f617a21b409dc6e247a49ef5621841b14e37c839e736 hash=b0b0af3586e8dede0405053e76399227a5346969b667f8680877296ddb19c323 recomputed=b0b0af3586e8dede0405053e76399227a5346969b667f8680877296ddb19c323
+C3-LINK seq=15 prev=b0b0af3586e8dede0405053e76399227a5346969b667f8680877296ddb19c323 hash=4afa31627c70861eb0b525f323af7e3398a3e61ccdbca5530315958704560797 recomputed=4afa31627c70861eb0b525f323af7e3398a3e61ccdbca5530315958704560797
+C3-LINK seq=16 prev=4afa31627c70861eb0b525f323af7e3398a3e61ccdbca5530315958704560797 hash=09549fda0403e07f5d11ae12061ab348f57f960033a0f0e42b75bfe9e27692fc recomputed=09549fda0403e07f5d11ae12061ab348f57f960033a0f0e42b75bfe9e27692fc
+C3-LINK seq=17 prev=09549fda0403e07f5d11ae12061ab348f57f960033a0f0e42b75bfe9e27692fc hash=cff25dbb1d50510ec0246d359af934b0fae4803e51a85e077281952910f8bc5f recomputed=cff25dbb1d50510ec0246d359af934b0fae4803e51a85e077281952910f8bc5f
+C3-LINK seq=18 prev=cff25dbb1d50510ec0246d359af934b0fae4803e51a85e077281952910f8bc5f hash=40685a5d591bd36c60dc947acca3742a65449e0b35cf05f371344f91b6586eca recomputed=40685a5d591bd36c60dc947acca3742a65449e0b35cf05f371344f91b6586eca
+C3-LINK seq=19 prev=40685a5d591bd36c60dc947acca3742a65449e0b35cf05f371344f91b6586eca hash=48939f0a90de192e20fb92b1d786292e7e047a9684206b1f1c050c4a50f68b37 recomputed=48939f0a90de192e20fb92b1d786292e7e047a9684206b1f1c050c4a50f68b37
+C3-LINK seq=20 prev=48939f0a90de192e20fb92b1d786292e7e047a9684206b1f1c050c4a50f68b37 hash=c072c4e5b9af42bb6c3c4951c9acf50c0b2a9b428be3da0f06953dc2e59fe74d recomputed=c072c4e5b9af42bb6c3c4951c9acf50c0b2a9b428be3da0f06953dc2e59fe74d
+ahc.services.chat.ChatSpec:
+  + C1 three Human cookie messages link from genesis and verify over HTTP 3.835s
+[omitted credential-bearing line]
+  + C3 twenty simultaneous sends produce exactly 1..20 and a verifiable persisted hash chain 1.758s
+  + C4 same author's retries return the original row; changed text or conversation conflicts 1.187s
+  + C4 simultaneous first use of one author's key in two conversations yields one winner 0.621s
+  + C5 system post has null author_id, kind system and joins the same chain 0.863s
+  + C6 full verification detects changed seq 2; trusted hash at 2 still verifies seq 3 1.832s
+  + C7 descending history pages 25..16, 15..6, 5..1; default limit 20, bounds 1..50 4.872s
+  + C8 markRead returns 204, never decreases and clamps to the latest sequence 2.557s
+  + C9 all four endpoints distinguish denied, missing and unauthenticated; both writes require CSRF 1.836s
+  + C9 send checks Write; history, markRead and verify check Read; policy errors pass through 1.764s
+  + C10 HTTP send removes controls and zero-width characters; 500 code points fit, blank and 501 do not 1.148s
+  + C11 persisted ordered risk flags survive history and participate in the message hash 0.914s
+  + posted runs once per new player message across concurrent retries and excludes system messages 0.74s
+  + inbox returns only readable conversations, newest first with empty last, counting own unread messages 1.432s
+  + M2 charge new messages only; replays and system messages are free, rejected spends leave seq unchanged 2.252s
+  + M2 simultaneous sends reusing the same author/key in different conversations incur one charge 0.702s
+ahc.services.social.SocialSpec:
+  + S1 acquaintance at distance 3.9 creates a shared temporary friendship and first system message 2.251s
+  + S2 rejects distance 4.1, either offline actor, and self; exactly four is in range 1.193s
+  + S3 same key replays invitation; different key conflicts until the invitation expires 1.628s
+  + S4 expired invitation cannot be accepted; declining a fresh invitation closes it 2.428s
+  + S5 player message renews from sentAt; system message does not renew temporary friendship 2.244s
+  + S6 expired temporary friends retain read access, lose write access and reuse history on renewal 4.561s
+  + S7 promotion requires a temporary friend, mutual confirmation, and posts a permanent system message 3.373s
+  + S7 either participant at the permanent friend limit precludes a promotion invitation 2.07s
+  + S8 removal revokes both participants' read and write access and retains stored history 2.963s
+  + S9 blocking removes friendship and pending invitations; unblocking enables a fresh acquaintance 4.054s
+  + S10 inbox orders direct chats by latest message, including own messages in unread counts 4.995s
+  + S11 third party cannot read or discover a direct chat; circle and group access is closed 2.867s
+  + S12 simultaneous opposite invitations and accepts produce one friendship, one room and no orphan 2.502s
+  + S13 social and inbox endpoints require authentication and every social write requires CSRF 0.224s
+  + M1 only successful new acquaintance charges eight MP; insufficient MP creates no invitation 2.138s
+ahc.services.social.CircleSpec:
+  + K1 creation charges 15 MP and invites only unblocked players inside the circle 1.921s
+  + K2 concurrent replay shares one circle and one charge; a distinct key creates another circle 2.158s
+  + K3 expiry at exactly 60s dissolves a proposed circle, clears invitations, posts once 3.175s
+  + K4 first acceptance starts forming and the next acceptance preserves the deadline 2.09s
+  + K5 at the forming deadline only three present members settle a circle 3.9s
+  + K6 scatter grace resets after 29s of absence and dissolves only after 30 continuous seconds 2.436s
+  + K7 circle chat enforces membership, phase and range; members can read after dissolution 4.149s
+  + K8 joining requires an open settled circle, presence, range, and a new member 3.163s
+  + K9 leaving revokes read and write access; the final departure dissolves immediately 3.095s
+  + K10 creator alone renames or changes openness; changes produce the specified system records 4.167s
+  + K11 idle expiration uses the last message including system activity, not the creation time 3.256s
+  + K12 relations show current circles and invitations; inbox retains dissolved circle history 1.854s
+  + K13 accepting at expiration races sweep without producing a partial membership or duplicate transition 1.825s
+  + K13 concurrent open joins wait for the circle row lock and create five distinct memberships and messages 3.117s
+  + K14 all seven circle routes require authentication and every write requires CSRF 0.418s
+  + K16 nearby includes both phases inside the rectangular view, ordered by distance and circle id 2.871s
+[info] Passed: Total 63, Failed 0, Errors 0, Passed 63
+[success] Total time: 69 s (01:09), completed 2026年12月1日 01:06:55
+pre/A2-world/command.json | SHA256=714df7eba6b0c8d88e1893ce24960536bfb8f6baf45482c12a6482f7992f2263
+{
+  "tested": "b226ebae6f7b0ff21f9428c339f3cf83aa99d178",
+  "baseline": "6031fedde8f211d21621133fdc170f2021d41b5b",
+  "step": "A2-world",
+  "workdir": "backend",
+  "program": "sbt",
+  "arguments": [
+    "testOnly ahc.services.world.WorldSpec"
+  ],
+  "database": "ahc_m3_026_r1_a2",
+  "start": "2026-11-30T17:06:56.3436400+00:00",
+  "end": "2026-11-30T17:07:21.2561348+00:00",
+  "seconds": 24.912,
+  "exitCode": 0
+}
+pre/A2-world/named-tests.txt | SHA256=b1e6676fac7d49a4cd255b6f31651fe46894fb4aff5a7f5753a18c23f621eeab
+ahc.services.world.WorldSpec | passed | seconds=0.182 | W1 info returns the real auditorium and default game rules
+ahc.services.world.WorldSpec | passed | seconds=0.268 | W2 first enter creates one full-health human at the spawn center
+ahc.services.world.WorldSpec | passed | seconds=0.188 | W3 repeated enter preserves in-memory movement and a single avatar row
+ahc.services.world.WorldSpec | passed | seconds=0.11 | W4 two-tile walk charges one MP; a later walk settles elapsed regeneration first
+ahc.services.world.WorldSpec | passed | seconds=0.125 | W5 a short step into the auditorium is corrected without a charge
+ahc.services.world.WorldSpec | passed | seconds=0.061 | W6 step and teleport outside the world report notInWorld
+ahc.services.world.WorldSpec | passed | seconds=0.112 | W7 teleport charges the distance cost and immediately restores three tiles of allowance
+ahc.services.world.WorldSpec | passed | seconds=0.119 | W8 building and out-of-bounds teleports preserve the original state
+ahc.services.world.WorldSpec | passed | seconds=0.121 | W9 repeated teleports cannot overspend; rejected cost and current MP are exact
+ahc.services.world.WorldSpec | passed | seconds=0.229 | W10 leave persists a fractional position as a tile; reconnect settles ten offline seconds
+ahc.services.world.WorldSpec | passed | seconds=0.277 | W10 reconnect falls back to spawn when the stored tile has become a building
+ahc.services.world.WorldSpec | passed | seconds=0.55 | W11 snapshotAll persists both players' settled MP, positions and timestamp
+ahc.services.world.WorldSpec | passed | seconds=1.757 | W12 real teleport HTTP route distinguishes 401, 403, 409 and malformed-body 400
+ahc.services.world.WorldSpec | passed | seconds=0.13 | W13 twenty concurrent steps share one allowance and one final position
+ahc.services.world.WorldSpec | passed | seconds=0.314 | avatars lists online human players at their current positions and removes departed players
+ahc.services.world.WorldSpec | passed | seconds=1.044 | C1 a blocked leave writes once; B takes ten steps in 500ms during both leave and snapshot writes
+ahc.services.world.WorldSpec | passed | seconds=0.28 | C2 one account's concurrent enter, twenty steps, teleport and leave have a legal serial result
+ahc.services.world.WorldSpec | passed | seconds=7.463 | C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds
+ahc.services.world.WorldSpec | passed | seconds=0.111 | 026 W1 spend debits the online balance and settles regeneration before a later charge
+ahc.services.world.WorldSpec | passed | seconds=0.117 | 026 W2 spend preserves insufficient MP and rejects an account outside the world
+ahc.services.world.WorldSpec | passed | seconds=0.144 | 026 W3 ten concurrent fifteen-MP charges against one full balance admit exactly six
+026 only | W1 | 026 W1 spend debits the online balance and settles regeneration before a later charge
+026 only | W2 | 026 W2 spend preserves insufficient MP and rejects an account outside the world
+026 only | W3 | 026 W3 ten concurrent fifteen-MP charges against one full balance admit exactly six
+fresh JUnit cases=21 | failed/error/skipped=0 | expected missing=
+pre/A2-world/output.log | SHA256=27a644643f5ea328a51851e908f7fcc2de4030da59d119dba57a87748e14e908
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (file:/[local-path]
+WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from <T-worktree>\backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/[local-path]
+SLF4J(I): Connected with provider of type [ch.qos.logback.classic.spi.LogbackServiceProvider]
+01:07:06.122 [io-compute-blocker-4] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m3_026_r1_a2 (PostgreSQL 16.13)
+01:07:06.183 [io-compute-blocker-4] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "[long-value]"."flyway_schema_history" does not exist yet
+01:07:06.187 [io-compute-blocker-4] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 2 migrations (execution time 00:00.019s)
+01:07:06.201 [io-compute-blocker-4] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "[long-value]"."flyway_schema_history" ...
+01:07:06.304 [io-compute-blocker-4] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "[long-value]": << Empty Schema >>
+01:07:06.328 [io-compute-blocker-4] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "[long-value]" to version "1 - init"
+01:07:06.333 [io-compute-blocker-4] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: extension "citext" already exists, skipping (SQL State: 42710 - Error Code: 0)
+01:07:06.476 [io-compute-blocker-4] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "[long-value]" to version "2 - circle keys"
+01:07:06.492 [io-compute-blocker-4] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 2 migrations to schema "[long-value]", now at version v2 (execution time 00:00.139s)
+ahc.services.world.WorldSpec:
+  + W1 info returns the real auditorium and default game rules 0.182s
+  + W2 first enter creates one full-health human at the spawn center 0.268s
+  + W3 repeated enter preserves in-memory movement and a single avatar row 0.188s
+  + W4 two-tile walk charges one MP; a later walk settles elapsed regeneration first 0.11s
+  + W5 a short step into the auditorium is corrected without a charge 0.125s
+  + W6 step and teleport outside the world report notInWorld 0.061s
+  + W7 teleport charges the distance cost and immediately restores three tiles of allowance 0.112s
+  + W8 building and out-of-bounds teleports preserve the original state 0.119s
+  + W9 repeated teleports cannot overspend; rejected cost and current MP are exact 0.121s
+  + W10 leave persists a fractional position as a tile; reconnect settles ten offline seconds 0.229s
+  + W10 reconnect falls back to spawn when the stored tile has become a building 0.277s
+  + W11 snapshotAll persists both players' settled MP, positions and timestamp 0.55s
+  + W12 real teleport HTTP route distinguishes 401, 403, 409 and malformed-body 400 1.757s
+  + W13 twenty concurrent steps share one allowance and one final position 0.13s
+  + avatars lists online human players at their current positions and removes departed players 0.314s
+  + C1 a blocked leave writes once; B takes ten steps in 500ms during both leave and snapshot writes 1.044s
+  + C2 one account's concurrent enter, twenty steps, teleport and leave have a legal serial result 0.28s
+  + C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds 7.463s
+  + 026 W1 spend debits the online balance and settles regeneration before a later charge 0.111s
+  + 026 W2 spend preserves insufficient MP and rejects an account outside the world 0.117s
+  + 026 W3 ten concurrent fifteen-MP charges against one full balance admit exactly six 0.144s
+[info] Passed: Total 21, Failed 0, Errors 0, Passed 21
+[success] Total time: 19 s, completed 2026年12月1日 01:07:21

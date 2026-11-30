@@ -1,0 +1,27 @@
+026 r1 | T=b226ebae6f7b0ff21f9428c339f3cf83aa99d178 | first parent=9827c1980413a5f1006018d3d6b51366a6892fe5
+git --no-optional-locks diff --name-status --no-renames 9827c1980413a5f1006018d3d6b51366a6892fe5 b226ebae6f7b0ff21f9428c339f3cf83aa99d178
+A	backend/src/main/resources/db/migration/V2__circle_keys.sql
+M	backend/src/main/scala/ahc/Main.scala
+M	backend/src/main/scala/ahc/services/chat/api/ChatApi.scala
+M	backend/src/main/scala/ahc/services/chat/api/ConversationAccess.scala
+M	backend/src/main/scala/ahc/services/chat/routes/ChatRoutes.scala
+M	backend/src/main/scala/ahc/services/chat/tables/ChatTables.scala
+M	backend/src/main/scala/ahc/services/social/api/SocialApi.scala
+M	backend/src/main/scala/ahc/services/social/objects/Requests.scala
+M	backend/src/main/scala/ahc/services/social/routes/SocialRoutes.scala
+M	backend/src/main/scala/ahc/services/social/tables/SocialTables.scala
+M	backend/src/main/scala/ahc/services/world/api/WorldApi.scala
+M	backend/src/test/scala/ahc/infrastructure/MigrationSpec.scala
+M	backend/src/test/scala/ahc/services/chat/ChatSpec.scala
+M	backend/src/test/scala/ahc/services/realtime/GatewaySpec.scala
+A	backend/src/test/scala/ahc/services/social/CircleSpec.scala
+M	backend/src/test/scala/ahc/services/social/SocialSpec.scala
+M	backend/src/test/scala/ahc/services/world/WorldSpec.scala
+M	contract/openapi.json
+A	frontend/src/generated/models/circleCreateRequest.ts
+A	frontend/src/generated/models/circleOpennessRequest.ts
+A	frontend/src/generated/models/circleRenameRequest.ts
+A	frontend/src/generated/models/circleRequest.ts
+A	frontend/src/generated/models/circleRespondRequest.ts
+M	frontend/src/generated/models/index.ts
+M	frontend/src/generated/validators.ts

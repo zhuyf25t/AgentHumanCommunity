@@ -1,0 +1,42 @@
+026 r1 | a1 | tested=b226ebae6f7b0ff21f9428c339f3cf83aa99d178 | baseline=6031fedde8f211d21621133fdc170f2021d41b5b
+pre/A1/command.json | SHA256=b6516599cbee13c080e41a8ab4733b4b97afc7ee1bb275ae09673f010eabf6db
+{
+  "tested": "b226ebae6f7b0ff21f9428c339f3cf83aa99d178",
+  "baseline": "6031fedde8f211d21621133fdc170f2021d41b5b",
+  "step": "A1",
+  "workdir": "backend",
+  "program": "sbt",
+  "arguments": [
+    "compile"
+  ],
+  "database": "ahc_m3_026_r1_a2",
+  "start": "2026-11-30T17:04:54.9986729+00:00",
+  "end": "2026-11-30T17:05:40.4184627+00:00",
+  "seconds": 45.42,
+  "exitCode": 0
+}
+pre/A1/tail10.txt | SHA256=4f3c41fe22dde86edf4e639fc195a4038bb8f1c5dd7bcc3df62b805d4441c7cf
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from <T-worktree>\backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/[local-path]
+[info] Executing in batch mode. For better performance use sbt's shell
+[info] compiling 66 Scala sources to <T-worktree>\backend\target\scala-3.3.4\classes ...
+[info] done compiling
+[success] Total time: 38 s, completed 2026年12月1日 01:05:40
+pre/A1/output.log | SHA256=de280d7320aa6d9aadb2fb092aeae495dabc9617c92eac27f3c6430314c48b3f
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (file:/[local-path]
+WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from <T-worktree>\backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/[local-path]
+[info] Executing in batch mode. For better performance use sbt's shell
+[info] compiling 66 Scala sources to <T-worktree>\backend\target\scala-3.3.4\classes ...
+[info] done compiling
+[success] Total time: 38 s, completed 2026年12月1日 01:05:40

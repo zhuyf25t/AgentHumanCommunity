@@ -1,0 +1,144 @@
+026 r1 | a3 | tested=b226ebae6f7b0ff21f9428c339f3cf83aa99d178 | baseline=6031fedde8f211d21621133fdc170f2021d41b5b
+pre/A3-export/command.json | SHA256=1f7c2ddc793cf98895c3b11e1b401141d3043cf12918105a6e931e82f02a7a34
+{
+  "tested": "b226ebae6f7b0ff21f9428c339f3cf83aa99d178",
+  "baseline": "6031fedde8f211d21621133fdc170f2021d41b5b",
+  "step": "A3-export",
+  "workdir": "backend",
+  "program": "sbt",
+  "arguments": [
+    "runMain ahc.ContractExport ../contract"
+  ],
+  "database": "ahc_m3_026_r1_a2",
+  "start": "2026-11-30T17:07:21.6658298+00:00",
+  "end": "2026-11-30T17:07:33.7998314+00:00",
+  "seconds": 12.134,
+  "exitCode": 0
+}
+pre/A3-export/output.log | SHA256=ae58c36feac77a67881c36bcc822ddcb10dcd01bde7a63a53378529e9634a26d
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (file:/[local-path]
+WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from <T-worktree>\backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/[local-path]
+[info] running (fork) ahc.ContractExport ../contract
+[error] WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+[error] WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (file:/[local-path]
+[error] WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+[error] WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[error] [WARNING] IOApp `main` is running on a thread other than the main thread.
+[error] This may prevent correct resource cleanup after `main` completes.
+[error] This condition could be caused by executing `run` in an interactive sbt session with `fork := false`.
+[error] Set `Compile / run / fork := true` in this project to resolve this.
+[error] To silence this warning set the system property:
+[error] `-Dcats.effect.[long-value]`.
+[success] Total time: 6 s, completed 2026年12月1日 01:07:33
+pre/A3-audit/command.json | SHA256=2b9bde21d2e87ec563981a6e19305ffe0b79cea73c667bcc4f7eaa078ad30bb7
+{
+  "tested": "b226ebae6f7b0ff21f9428c339f3cf83aa99d178",
+  "baseline": "6031fedde8f211d21621133fdc170f2021d41b5b",
+  "step": "A3-audit",
+  "workdir": ".",
+  "program": "node",
+  "arguments": [
+    "<scratch>\\contract026.cjs",
+    "<T-worktree>",
+    "6031fedde8f211d21621133fdc170f2021d41b5b",
+    "b226ebae6f7b0ff21f9428c339f3cf83aa99d178"
+  ],
+  "database": "ahc_m3_026_r1_a2",
+  "start": "2026-11-30T17:07:33.8137248+00:00",
+  "end": "2026-11-30T17:07:34.6117976+00:00",
+  "seconds": 0.798,
+  "exitCode": 0
+}
+pre/A3-audit/output.log | SHA256=40ee753ae92da001d012ba885bd3b8c5fe9f85e804b7d3ce6c5c841d72a0e4bb
+baseline=6031fedde8f211d21621133fdc170f2021d41b5b tested=b226ebae6f7b0ff21f9428c339f3cf83aa99d178
+OpenAPI baseline SHA256=71c9c3d6eed219debd4eade1ba173d7b3b29bc64f2cb9f6986ed1ce57c5c3173; committed SHA256=b163e4927b274337d43eafb51afbbfdf847c8fbb6e86d0c4cd78210984e960d1; re-export SHA256=b163e4927b274337d43eafb51afbbfdf847c8fbb6e86d0c4cd78210984e960d1
+WS baseline SHA256=f8acf782d5097983d18be3d173cf3549bf38ca14bb5ad040abd88198e244c49b; committed SHA256=f8acf782d5097983d18be3d173cf3549bf38ca14bb5ad040abd88198e244c49b; re-export SHA256=f8acf782d5097983d18be3d173cf3549bf38ca14bb5ad040abd88198e244c49b
+operations before=21 after=28 added=7 removed=0
+existing GET /api/v1/identity/me | structurally unchanged=true
+existing POST /api/v1/identity/register | structurally unchanged=true
+existing POST /api/v1/identity/login | structurally unchanged=true
+existing POST /api/v1/identity/logout | structurally unchanged=true
+existing GET /api/v1/world/info | structurally unchanged=true
+existing POST /api/v1/world/teleport | structurally unchanged=true
+existing GET /api/v1/profile/card/{accountId} | structurally unchanged=true
+existing PUT /api/v1/profile/card | structurally unchanged=true
+existing GET /api/v1/profile/directory | structurally unchanged=true
+existing POST /api/v1/chat/send | structurally unchanged=false
+[omitted credential-bearing line]
+existing GET /api/v1/chat/history | structurally unchanged=true
+existing POST /api/v1/chat/read | structurally unchanged=true
+existing GET /api/v1/chat/verify | structurally unchanged=true
+existing GET /api/v1/chat/inbox | structurally unchanged=true
+existing GET /api/v1/social/relations | structurally unchanged=true
+existing POST /api/v1/social/friend/acquaint | structurally unchanged=false
+[omitted credential-bearing line]
+existing POST /api/v1/social/friend/promote | structurally unchanged=true
+existing POST /api/v1/social/friend/respond | structurally unchanged=true
+existing POST /api/v1/social/friend/remove | structurally unchanged=true
+existing POST /api/v1/social/block | structurally unchanged=true
+existing POST /api/v1/social/unblock | structurally unchanged=true
+added GET /api/v1/social/circle/nearby | tags=["social","agent-tool"] | security=[{"sessionCookie":[]},{"agentBearer":[]}] | summary=查看附近的圈 | description=须在世界中。返回视野内尚未消散的圈，按距离由近到远排列。可在圈外查看，查询免费。
+[omitted credential-bearing line]
+[omitted credential-bearing line]
+[omitted credential-bearing line]
+[omitted credential-bearing line]
+[omitted credential-bearing line]
+[omitted credential-bearing line]
+V2 migration matches frozen ticket section 4.4 (line endings normalized)=true
+added schemas=["CircleCreateRequest","CircleOpennessRequest","CircleRenameRequest","CircleRequest","CircleRespondRequest"]
+removed schemas=[]
+audit=passed
+pre/A3-schema/command.json | SHA256=9c080f022cbd83e53cc7593d252bdf9ce6910a08da38fcdd01d9b5b42d759d68
+{
+  "tested": "b226ebae6f7b0ff21f9428c339f3cf83aa99d178",
+  "baseline": "6031fedde8f211d21621133fdc170f2021d41b5b",
+  "step": "A3-schema",
+  "workdir": "backend",
+  "program": "sbt",
+  "arguments": [
+    "testOnly ahc.ContractSchemaSpec"
+  ],
+  "database": "ahc_m3_026_r1_a2",
+  "start": "2026-11-30T17:07:34.8256163+00:00",
+  "end": "2026-11-30T17:07:44.8162571+00:00",
+  "seconds": 9.991,
+  "exitCode": 0
+}
+pre/A3-schema/named-tests.txt | SHA256=e5da903d0f0fa924a8dce33958bae6ed955e478684948cd4ac9deec567c65e25
+ahc.ContractSchemaSpec | passed | seconds=1.976 | S1 every array and map property is required
+ahc.ContractSchemaSpec | passed | seconds=0.061 | S2 list all integer properties by document and schema
+ahc.ContractSchemaSpec | passed | seconds=0.123 | 017 S1 no operation advertises anonymous access through an empty security requirement
+ahc.ContractSchemaSpec | passed | seconds=0.004 | [omitted credential-bearing line]
+ahc.ContractSchemaSpec | passed | seconds=0.083 | [omitted credential-bearing line]
+ahc.ContractSchemaSpec | passed | seconds=0.001 | 017 S4 public world info and session lifecycle operations omit security
+ahc.ContractSchemaSpec | passed | seconds=0.069 | 017 S5 all other fields structurally match the original Tapir OpenAPI document
+fresh JUnit cases=7 | failed/error/skipped=0 | expected missing=
+pre/A3-schema/output.log | SHA256=dbaf989ff248ee7fb7dd01c71d64d1c902992cd33e8474ad2ec68ed4ebeaab63
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (file:/[local-path]
+WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from <T-worktree>\backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/[local-path]
+S2 openapi.json (30): Agent.hp, Broken.at, GameRules.agentMoveMaxSteps, GameRules.agentTimeoutSec, GameRules.connectionTimeoutSec, GameRules.formingSec, GameRules.hpMax, GameRules.hpRegenPerMin, GameRules.inviteTtlSec, GameRules.knockoutCooldownSec, GameRules.observeMaxWaitSec, GameRules.presenceGraceSec, GameRules.repelDamage, GameRules.scatterGraceSec, GameRules.settleQuorum, GameRules.settledIdleExpireHours, GameRules.tempFriendTtlHours, GameRules.viewHalfHeight, GameRules.viewHalfWidth, GameRules.wsPingSec, InboxEntry.unread, Intact.upTo, MapMeta.height, MapMeta.tileSize, MapMeta.width, Message.seq, RateLimited.retryAfterMs, ReadRequest.upTo, Tile.x, Tile.y
+S2 ws-frames.schema.json (26): Agent.hp, GameRules.agentMoveMaxSteps, GameRules.agentTimeoutSec, GameRules.connectionTimeoutSec, GameRules.formingSec, GameRules.hpMax, GameRules.hpRegenPerMin, GameRules.inviteTtlSec, GameRules.knockoutCooldownSec, GameRules.observeMaxWaitSec, GameRules.presenceGraceSec, GameRules.repelDamage, GameRules.scatterGraceSec, GameRules.settleQuorum, GameRules.settledIdleExpireHours, GameRules.tempFriendTtlHours, GameRules.viewHalfHeight, GameRules.viewHalfWidth, GameRules.wsPingSec, MapMeta.height, MapMeta.tileSize, MapMeta.width, Message.seq, Presence.worldPages, Tile.x, Tile.y
+ahc.ContractSchemaSpec:
+  + S1 every array and map property is required 1.976s
+  + S2 list all integer properties by document and schema 0.061s
+  + 017 S1 no operation advertises anonymous access through an empty security requirement 0.123s
+[omitted credential-bearing line]
+[omitted credential-bearing line]
+  + 017 S4 public world info and session lifecycle operations omit security 0.001s
+  + 017 S5 all other fields structurally match the original Tapir OpenAPI document 0.069s
+[info] Passed: Total 7, Failed 0, Errors 0, Passed 7
+[success] Total time: 4 s, completed 2026年12月1日 01:07:44
