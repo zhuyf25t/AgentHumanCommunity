@@ -16,7 +16,7 @@ import ahc.services.social.objects.SocialTypes.{CircleId, GroupId}
 import ahc.services.world.api.WorldApi
 import ahc.services.world.objects.*
 import ahc.shared.CommandError
-import ahc.shared.SharedTypes.{IdempotencyKey, Timestamp}
+import ahc.shared.SharedTypes.{IdempotencyKey, Mp, Timestamp}
 import cats.effect.{IO, Ref, Resource}
 import cats.effect.std.CyclicBarrier
 import cats.syntax.all.*
@@ -35,6 +35,24 @@ import java.sql.{DriverManager, Statement}
 import java.time.Instant
 import java.util.UUID
 import scala.util.Using
+
+private[social] final class SocialTestWorld(
+    val positions: Ref[IO, List[AvatarView]], val balances: Ref[IO, Map[AccountId, Mp]]
+) extends WorldApi:
+  export WorldApi.m0Placeholder.{info, enter, leave, step, teleport, snapshotAll}
+  def avatars: IO[List[AvatarView]] = positions.get
+  def balance(id: AccountId): IO[Mp] = balances.get.map(_.getOrElse(id, GameRules.default.mpMax))
+  def selfStatus(id: AccountId): IO[Option[SelfStatus]] =
+    (avatars, balance(id)).mapN((views, mp) => views.find(_.accountId == id).map(SelfStatus(_, mp, None)))
+  def spend(id: AccountId, cost: Mp): IO[Either[CommandError, SelfStatus]] =
+    avatars.flatMap(_.find(_.accountId == id) match
+      case None => IO.pure(Left(CommandError.Conflict("notInWorld")))
+      case Some(view) => balances.modify { current =>
+        Vitals.spend(current.getOrElse(id, GameRules.default.mpMax), cost) match
+          case Left(error) => (current, Left(error))
+          case Right(mp) => (current.updated(id, mp), Right(SelfStatus(view, mp, None)))
+      }
+    )
 
 class SocialSpec extends CatsEffectSuite:
   private val start = Timestamp.fromInstant(Instant.parse("2026-01-01T00:00:00Z"))
@@ -70,12 +88,9 @@ class SocialSpec extends CatsEffectSuite:
   private def body(text: String): MessageBody = MessageBody.parse(text).fold(s => fail(s), identity)
   private def ok[A](r: Either[CommandError, A]): A = r.fold(e => fail(s"unexpected $e"), identity)
   private def avatar(who: Actor, x: Double): AvatarView = AvatarView(who.account.id, Pos(x, 0), Controller.Human)
-  private def standIn(positions: Ref[IO, List[AvatarView]]): WorldApi = new WorldApi:
-    export WorldApi.m0Placeholder.{info, enter, leave, step, teleport, selfStatus, snapshotAll}
-    def avatars: IO[List[AvatarView]] = positions.get
 
   private case class Scene(a: Actor, b: Actor, c: Actor, time: Ref[IO, Timestamp],
-      positions: Ref[IO, List[AvatarView]], world: WorldApi, social: SocialApi, chat: ChatApi):
+      positions: Ref[IO, List[AvatarView]], world: SocialTestWorld, social: SocialApi, chat: ChatApi):
     def invite(from: Actor, to: Actor, k: IdempotencyKey = key()) =
       social.acquaint(from, AcquaintRequest(to.account.id, k))
     def respond(to: Actor, from: Actor, subject: InvitationSubject = Acquaint, accept: Boolean = true) =
@@ -98,7 +113,8 @@ class SocialSpec extends CatsEffectSuite:
       }.transact(db())
       time <- Ref.of[IO, Timestamp](start)
       positions <- Ref.of[IO, List[AvatarView]](List(avatar(a, 0), avatar(b, 3.9), avatar(c, 2)))
-      world = standIn(positions)
+      balances <- Ref.of[IO, Map[AccountId, Mp]](Map.empty)
+      world = new SocialTestWorld(positions, balances)
       // Both facades use the real tables and clock. Social needs only the two internal chat operations.
       internalChat = ChatApi.live(db(), ConversationAccess.denyAll, time.get)
       social <- SocialApi.live(db(), internalChat, world, time.get)
@@ -405,4 +421,33 @@ class SocialSpec extends CatsEffectSuite:
         }
       }
     yield ()
+  }
+
+  test("M1 only successful new acquaintance charges eight MP; insufficient MP creates no invitation") {
+    for
+      s <- scene("m01")
+      _ <- s.world.balances.set(Map(s.a.account.id -> Mp(50), s.c.account.id -> Mp(7)))
+      k = key()
+      original <- s.invite(s.a, s.b, k).map(ok)
+      firstBalance <- s.world.balance(s.a.account.id)
+      replay <- s.invite(s.a, s.b, k).map(ok)
+      pending <- s.invite(s.a, s.b)
+      _ <- s.positions.set(List(avatar(s.a, 0), avatar(s.b, 1), avatar(s.c, 5)))
+      far <- s.invite(s.a, s.c)
+      afterFailures <- s.world.balance(s.a.account.id)
+      _ <- s.positions.set(List(avatar(s.a, 0), avatar(s.b, 1), avatar(s.c, 2)))
+      poor <- s.invite(s.c, s.b)
+      lowBalance <- s.world.balance(s.c.account.id)
+      cRelations <- s.social.relations(s.c)
+      bRelations <- s.social.relations(s.b)
+    yield
+      assertEquals(firstBalance, Mp(42))
+      assertEquals(replay, original)
+      assertEquals(pending.swap.toOption, Some(CommandError.Conflict("invitationPending")))
+      assertEquals(far.swap.toOption, Some(CommandError.OutOfRange(4.0)))
+      assertEquals(afterFailures, firstBalance)
+      assertEquals(poor.swap.toOption, Some(CommandError.NotEnoughMp(Mp(8), Mp(7))))
+      assertEquals(lowBalance, Mp(7))
+      assert(cRelations.outgoing.isEmpty)
+      assertEquals(bRelations.incoming, List(original))
   }

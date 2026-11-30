@@ -510,3 +510,46 @@ class WorldSpec extends CatsEffectSuite:
         assertEqualsDouble(mp, 99.0, 1e-9)
       }
   }
+
+  test("026 W1 spend debits the online balance and settles regeneration before a later charge") {
+    for
+      s <- scenario("spend01")
+      entered <- s.world.enter(s.id)
+      initial <- s.world.spend(s.id, Mp(50)).map(success)
+      charged <- s.world.spend(s.id, Mp(15)).map(success)
+      current <- s.world.selfStatus(s.id)
+      _ <- s.clock.update(_.plusSeconds(1))
+      regenerated <- s.world.spend(s.id, Mp(38)).map(success)
+    yield
+      assertEquals(initial, entered.copy(mp = Mp(50)))
+      assertEquals(charged, entered.copy(mp = Mp(35)))
+      assertEquals(current, Some(charged))
+      assertEquals(regenerated, entered.copy(mp = Mp(1)))
+  }
+
+  test("026 W2 spend preserves insufficient MP and rejects an account outside the world") {
+    for
+      s <- scenario("spend02")
+      offline <- s.world.spend(s.id, Mp(1))
+      _ <- s.world.enter(s.id)
+      before <- s.world.spend(s.id, Mp(90)).map(success)
+      denied <- s.world.spend(s.id, Mp(15))
+      after <- s.world.selfStatus(s.id)
+    yield
+      assertEquals(offline.swap.toOption, Some(CommandError.Conflict("notInWorld")))
+      assertEquals(before.mp, Mp(10))
+      assertEquals(denied.swap.toOption, Some(CommandError.NotEnoughMp(Mp(15), Mp(10))))
+      assertEquals(after, Some(before))
+  }
+
+  test("026 W3 ten concurrent fifteen-MP charges against one full balance admit exactly six") {
+    for
+      s <- scenario("spend03")
+      _ <- s.world.enter(s.id)
+      results <- (1 to 10).toList.parTraverse(_ => s.world.spend(s.id, Mp(15)))
+      after <- s.world.selfStatus(s.id)
+    yield
+      assertEquals(results.collect { case Right(self) => self.mp.value }.sorted, List(10d, 25d, 40d, 55d, 70d, 85d))
+      assertEquals(results.collect { case Left(error) => error }, List.fill(4)(CommandError.NotEnoughMp(Mp(15), Mp(10))))
+      assertEquals(after.map(_.mp), Some(Mp(10)))
+  }

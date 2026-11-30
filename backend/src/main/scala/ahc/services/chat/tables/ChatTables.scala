@@ -142,3 +142,14 @@ private[chat] object ChatTables:
         val c = ConversationId(id)
         InboxEntry(c, channels(c), unread, last.map(_.message))
       })
+
+  def lastMessageAt(conversations: List[ConversationId]): ConnectionIO[Map[ConversationId, Timestamp]] =
+    if conversations.isEmpty then Map.empty[ConversationId, Timestamp].pure[ConnectionIO]
+    else
+      val ids = conversations.map(_.value).toArray
+      sql"""SELECT requested.id, last.sent_at FROM unnest($ids::uuid[]) AS requested(id)
+            CROSS JOIN LATERAL (
+              SELECT sent_at FROM messages WHERE conversation_id = requested.id ORDER BY seq DESC LIMIT 1
+            ) last""".query[(UUID, OffsetDateTime)].to[List].map(_.iterator.map { (id, at) =>
+        ConversationId(id) -> Timestamp.fromInstant(at.toInstant)
+      }.toMap)

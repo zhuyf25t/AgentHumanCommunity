@@ -5,7 +5,7 @@ import ahc.services.identity.objects.IdentityTypes.AccountId
 import ahc.services.world.objects.*
 import ahc.services.world.tables.WorldTables
 import ahc.shared.{CommandError, KeyedLocks}
-import ahc.shared.SharedTypes.Timestamp
+import ahc.shared.SharedTypes.{Mp, Timestamp}
 import cats.effect.{IO, Ref}
 import cats.effect.kernel.Unique
 import cats.syntax.all.*
@@ -22,6 +22,7 @@ trait WorldApi: // [FROZEN]
   def selfStatus(account: AccountId): IO[Option[SelfStatus]]
   def snapshotAll: IO[Unit]
   def avatars: IO[List[AvatarView]] // [FROZEN]
+  def spend(account: AccountId, cost: Mp): IO[Either[CommandError, SelfStatus]] // [FROZEN]
 
 object WorldApi:
   private final case class OnlineAvatar(
@@ -46,6 +47,7 @@ object WorldApi:
     def selfStatus(account: AccountId): IO[Option[SelfStatus]] = IO.pure(None)
     def snapshotAll: IO[Unit] = IO.unit
     def avatars: IO[List[AvatarView]] = IO.pure(Nil)
+    def spend(account: AccountId, cost: Mp): IO[Either[CommandError, SelfStatus]] = IO.pure(Left(notInWorld))
 
   def live(map: LoadedMap, xa: Transactor[IO], clock: IO[Timestamp] = Timestamp.now): IO[WorldApi] = // [FROZEN]
     for
@@ -118,6 +120,22 @@ object WorldApi:
                   val next = state.copy(pos = target.center, mp = mp, allowance = Movement.fresh(state.vitalsAt, rules))
                   (next, Right(status(id, next)))
           }.map(_.getOrElse(Left(notInWorld)))
+        }
+      }
+
+      def spend(account: AccountId, cost: Mp): IO[Either[CommandError, SelfStatus]] = locks.withKey(account) {
+        clock.flatMap { now =>
+          online.modify { current =>
+            current.get(account) match
+              case None => (current, Left(notInWorld))
+              case Some(avatar) =>
+                val state = settled(avatar.state, now)
+                Vitals.spend(state.mp, cost) match
+                  case Left(error) => (current, Left(error))
+                  case Right(balance) =>
+                    val next = state.copy(mp = balance)
+                    (current.updated(account, avatar.copy(state = next)), Right(status(account, next)))
+          }
         }
       }
 

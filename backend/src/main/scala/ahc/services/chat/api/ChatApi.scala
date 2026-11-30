@@ -7,10 +7,12 @@ import ahc.services.identity.objects.Actor
 import ahc.shared.CommandError
 import ahc.shared.SharedTypes.{IdempotencyKey, Timestamp}
 import cats.effect.{IO, Ref}
-import doobie.Transactor
+import cats.syntax.all.*
+import doobie.{ConnectionIO, Transactor}
 import doobie.implicits.*
 
 import java.util.UUID
+import scala.util.control.NoStackTrace
 
 /** 会话的类别用于 conversations.kind，圈与群的会话映射由 social 保存。 */
 enum ConversationCategory: // [FROZEN]
@@ -25,8 +27,11 @@ trait ChatApi: // [FROZEN]
   def verify(actor: Actor, conversation: ConversationId, from: Option[(MessageSeq, ChainHash)]): IO[Either[CommandError, ChainVerdict]]
 
   def inbox(actor: Actor): IO[List[InboxEntry]] // [FROZEN]
+  def lastMessageAt(conversations: List[ConversationId]): IO[Map[ConversationId, Timestamp]] // [FROZEN]
 
 object ChatApi:
+  private final case class ChargeRejected(error: CommandError) extends RuntimeException with NoStackTrace
+
   def live(xa: Transactor[IO], access: ConversationAccess, clock: IO[Timestamp] = Timestamp.now): ChatApi = new ChatApi: // [FROZEN]
     def createConversation(category: ConversationCategory): IO[ConversationId] =
       for
@@ -49,7 +54,13 @@ object ChatApi:
 
     private def append(conversation: ConversationId, author: Author, body: MessageBody, key: Option[IdempotencyKey],
                        timeOfInsert: IO[Timestamp]): IO[Either[CommandError, Message]] =
-      xa.liftF(lift => ChatTables.append(conversation, author, body, key, lift(timeOfInsert)))
+      // 同一发送者和幂等键可能跨会话争用。先串行化这一键，再在会话行锁内查重、扣费、写入。
+      val lockKey = (author, key) match
+        case (Author.Player(id, _), Some(k)) =>
+          val name = s"chat/send/${id.value}/${k.value}"
+          sql"SELECT 1 FROM pg_advisory_xact_lock(hashtextextended($name, 0))".query[Int].unique.void
+        case _ => ().pure[ConnectionIO]
+      xa.liftF(lift => lockKey *> ChatTables.append(conversation, author, body, key, lift(timeOfInsert)))
 
     def postSystem(conversation: ConversationId, body: MessageBody): IO[Message] =
       append(conversation, Author.System, body, None, clock).flatMap {
@@ -60,12 +71,18 @@ object ChatApi:
     def send(actor: Actor, request: SendRequest): IO[Either[CommandError, Message]] =
       authorized(actor, request.conversation, AccessMode.Write) {
         // append 仅在持有会话行锁、准备插入时才取时钟；同键重试直接返回已存消息。
-        // 跨会话争用同一键可能进入插入分支后返回 Conflict，所以还须检查事务结果。
         IO.uncancelable { _ =>
           for
             inserting <- Ref.of[IO, Boolean](false)
+            timeOfInsert = access.charge(actor, request.conversation).flatMap {
+              case Left(error) => IO.raiseError[Timestamp](ChargeRejected(error))
+              case Right(())   => inserting.set(true) *> clock
+            }
             result <- append(request.conversation, Author.Player(actor.account.id, actor.via),
-              request.body, Some(request.key), inserting.set(true) *> clock)
+              request.body, Some(request.key), timeOfInsert).recover {
+              // doobie 已回滚事务；其他数据库或运行错误继续上抛。
+              case ChargeRejected(error) => Left(error)
+            }
             _ <- result match
               case Right(message) => inserting.get.flatMap { fresh =>
                 if fresh then access.posted(request.conversation, actor.account.id, message.sentAt) else IO.unit
@@ -97,3 +114,6 @@ object ChatApi:
 
     def inbox(actor: Actor): IO[List[InboxEntry]] =
       access.readable(actor).flatMap(channels => ChatTables.inbox(actor.account.id, channels).transact(xa))
+
+    def lastMessageAt(conversations: List[ConversationId]): IO[Map[ConversationId, Timestamp]] =
+      ChatTables.lastMessageAt(conversations).transact(xa)

@@ -13,7 +13,7 @@ import ahc.services.realtime.api.{Gateway, GatewayTiming}
 import ahc.services.world.api.WorldApi
 import ahc.services.world.objects.GameRules
 import ahc.shared.CommandError
-import ahc.shared.SharedTypes.{IdempotencyKey, Timestamp}
+import ahc.shared.SharedTypes.{IdempotencyKey, Mp, Timestamp}
 import cats.effect.{IO, Ref, Resource}
 import cats.effect.std.CyclicBarrier
 import cats.syntax.all.*
@@ -40,6 +40,7 @@ class ChatSpec extends CatsEffectSuite:
   private val human = Actor(Account(id, email, handle), ActorKind.Human)
   private class TestAccess extends ConversationAccess:
     def check(actor: Actor, c: ConversationId, mode: AccessMode): IO[Either[CommandError, Unit]] = IO.pure(Right(()))
+    def charge(actor: Actor, c: ConversationId): IO[Either[CommandError, Unit]] = IO.pure(Right(()))
     def posted(c: ConversationId, author: AccountId, at: Timestamp): IO[Unit] = IO.unit
     def readable(actor: Actor): IO[List[(ConversationId, ConversationKind)]] = IO.pure(Nil)
   private val allow = new TestAccess
@@ -451,4 +452,74 @@ class ChatSpec extends CatsEffectSuite:
         InboxEntry(early, ConversationKind.Direct, 0, Some(first)),
         InboxEntry(empty, ConversationKind.Direct, 0, None)
       ))
+  }
+
+  test("M2 charge new messages only; replays and system messages are free, rejected spends leave seq unchanged") {
+    // None models a sender outside the world.
+    for
+      balance <- Ref.of[IO, Option[Mp]](Some(Mp(2.5)))
+      policy = new TestAccess:
+        override def charge(actor: Actor, c: ConversationId): IO[Either[CommandError, Unit]] =
+          balance.modify {
+            case None => (None, Left(CommandError.Conflict("notInWorld")))
+            case some @ Some(mp) if mp.value < 1 => (some, Left(CommandError.NotEnoughMp(Mp(1), mp)))
+            case Some(mp) => (Some(mp - Mp(1)), Right(()))
+          }
+      api = chat(policy)
+      c <- api.createConversation(ConversationCategory.Direct)
+      empty <- api.createConversation(ConversationCategory.Direct)
+      before <- api.lastMessageAt(List(c, empty))
+      system <- api.postSystem(c, body("system notice"))
+      afterSystem <- api.lastMessageAt(List(c, empty))
+      systemBalance <- balance.get
+      req = SendRequest(c, body("player message"), key())
+      first <- api.send(human, req).map(value)
+      replay <- api.send(human, req).map(value)
+      afterReplay <- balance.get
+      second <- api.send(human, req.copy(key = key())).map(value)
+      rejected = req.copy(key = key())
+      low <- api.send(human, rejected)
+      remains <- balance.get
+      _ <- balance.set(None)
+      offline <- api.send(human, rejected)
+      history <- api.history(human, c, None, 10).map(value)
+      afterRejected <- api.lastMessageAt(List(c, empty))
+      _ <- balance.set(Some(Mp(1)))
+      retried <- api.send(human, rejected).map(value)
+    yield
+      assertEquals(before, Map.empty[ConversationId, Timestamp])
+      assertEquals(afterSystem, Map(c -> system.sentAt))
+      assertEquals(systemBalance, Some(Mp(2.5)))
+      assertEquals(first, replay)
+      assertEquals(afterReplay, Some(Mp(1.5)))
+      assertEquals(low, Left(CommandError.NotEnoughMp(Mp(1), Mp(0.5))))
+      assertEquals(remains, Some(Mp(0.5)))
+      assertEquals(offline, Left(CommandError.Conflict("notInWorld")))
+      assertEquals(history, List(second, first, system))
+      assertEquals(afterRejected, Map(c -> second.sentAt))
+      assertEquals(retried.seq.value, second.seq.value + 1)
+  }
+
+  test("M2 simultaneous sends reusing the same author/key in different conversations incur one charge") {
+    for
+      charges <- Ref.of[IO, Int](0)
+      gate <- CyclicBarrier[IO](2)
+      policy = new TestAccess:
+        override def charge(actor: Actor, c: ConversationId): IO[Either[CommandError, Unit]] =
+          charges.update(_ + 1).as(Right(()))
+      one = chat(policy)
+      two = chat(policy)
+      c1 <- one.createConversation(ConversationCategory.Direct)
+      c2 <- two.createConversation(ConversationCategory.Direct)
+      shared = key()
+      r <- (gate.await *> one.send(human, SendRequest(c1, body("one"), shared)),
+        gate.await *> two.send(human, SendRequest(c2, body("two"), shared))).parTupled
+      total <- charges.get
+      firstRows <- countMessages(c1)
+      secondRows <- countMessages(c2)
+    yield
+      assertEquals(List(r._1, r._2).count(_.isRight), 1)
+      assertEquals(List(r._1, r._2).flatMap(_.swap.toOption), List(CommandError.Conflict("idempotencyKey")))
+      assertEquals(total, 1)
+      assertEquals(firstRows + secondRows, 1L)
   }

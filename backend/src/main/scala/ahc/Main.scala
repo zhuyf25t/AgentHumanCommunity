@@ -27,6 +27,8 @@ object Main extends IOApp.Simple:
       access = new ConversationAccess:
         def check(actor: Actor, conversation: ConversationId, mode: AccessMode): IO[Either[CommandError, Unit]] =
           ready.get.flatMap(_.check(actor, conversation, mode))
+        def charge(actor: Actor, conversation: ConversationId): IO[Either[CommandError, Unit]] =
+          ready.get.flatMap(_.charge(actor, conversation))
         def posted(conversation: ConversationId, author: AccountId, at: Timestamp): IO[Unit] =
           ready.get.flatMap(_.posted(conversation, author, at))
         def readable(actor: Actor): IO[List[(ConversationId, ConversationKind)]] =
@@ -51,6 +53,10 @@ object Main extends IOApp.Simple:
       identity = IdentityApi.live(xa)
       services <- Resource.eval(chatAndSocial(xa, world))
       (chat, social) = services
+      sweeps = Stream.awakeEvery[IO](SocialApi.sweepInterval).evalMap { _ =>
+        social.sweepCircles.handleErrorWith(error => IO.println(s"圈状态更新失败，将在下一轮重试（${error.getClass.getSimpleName}）"))
+      }.compile.drain
+      _ <- Resource.make(sweeps.start)(_.cancel)
       app = ApiRouter.httpApp(Auth.live(identity), identity, ProfileApi.live(xa), world, gateway, chat, social,
         config.cookieSecure, config.publicOrigin)
       http <- HttpServer.resource(config, app)

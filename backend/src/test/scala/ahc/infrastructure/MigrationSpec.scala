@@ -68,3 +68,41 @@ class MigrationSpec extends CatsEffectSuite:
     assertEquals(st.executeUpdate(circle("proposed", "now()", "NULL")), 1)
     assertEquals(st.executeUpdate(circle("settled", "NULL", "'open'")), 1)
     assertEquals(st.executeUpdate(message("human", a)), 1)
+
+  test("V2 upgrades existing circles and enforces per-creator idempotency with partial indexes") {
+    AppConfig.load.flatMap { config => IO.blocking {
+      val db = config.db
+      val schema = "ahc_circle_migration_" + java.util.UUID.randomUUID().toString.replace("-", "")
+      Using.resource(DriverManager.getConnection(db.url, db.user, db.password)) { connection =>
+        Using.resource(connection.createStatement()) { st =>
+          st.execute("SELECT pg_advisory_lock(16188001)")
+          try
+            def migrations = Flyway.configure().dataSource(db.url, db.user, db.password).schemas(schema)
+              .locations("classpath:db/migration").cleanDisabled(true).validateOnMigrate(true)
+            migrations.target("1").load().migrate()
+            st.execute(s"SET search_path TO $schema, public")
+            checkRows(st)
+            migrations.load().migrate()
+            def scalar(query: String): String = Using.resource(st.executeQuery(query)) { rows =>
+              assert(rows.next())
+              rows.getString(1)
+            }
+            assertEquals(scalar("SELECT count(*) FROM circles WHERE idempotency_key IS NULL"), "2")
+            val a = "'00000000-0000-0000-0000-000000000001'"
+            val b = "'00000000-0000-0000-0000-000000000002'"
+            val key = "'11111111-1111-4111-8111-111111111111'"
+            def insert(creator: String): Int = st.executeUpdate(
+              s"""WITH room AS (INSERT INTO conversations VALUES (gen_random_uuid(),'circle',now()) RETURNING id)
+                 |INSERT INTO circles (id,conversation_id,creator_id,center_x,center_y,name,phase,deadline,created_at,idempotency_key)
+                 |SELECT gen_random_uuid(),id,$creator,1,1,'circle','proposed',now(),now(),$key FROM room""".stripMargin)
+            assertEquals(insert(a), 1)
+            assertEquals(intercept[SQLException](insert(a)).getSQLState, "23505")
+            assertEquals(insert(b), 1)
+            val liveIndex = scalar(s"SELECT indexdef FROM pg_indexes WHERE schemaname='$schema' AND indexname='circles_live_idx'")
+            assert(liveIndex.contains("(phase)") && liveIndex.contains("WHERE") && liveIndex.contains("<> 'dissolved'"))
+          finally st.execute(s"DROP SCHEMA IF EXISTS $schema CASCADE")
+        }
+      }
+      ()
+    }}
+  }

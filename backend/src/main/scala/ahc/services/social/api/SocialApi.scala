@@ -7,16 +7,20 @@ import ahc.services.identity.objects.Actor
 import ahc.services.identity.objects.IdentityTypes.AccountId
 import ahc.services.profile.api.ProfileApi
 import ahc.services.social.objects.*
+import ahc.services.social.objects.SocialTypes.*
 import ahc.services.social.tables.SocialTables
 import ahc.services.world.api.WorldApi
-import ahc.services.world.objects.GameRules
+import ahc.services.world.objects.{GameRules, Pos}
 import ahc.shared.{CommandError, KeyedLocks}
 import ahc.shared.SharedTypes.{IdempotencyKey, Timestamp}
 import cats.data.EitherT
-import cats.effect.IO
+import cats.effect.{IO, Ref}
 import cats.syntax.all.*
-import doobie.Transactor
+import doobie.{ConnectionIO, Transactor}
 import doobie.implicits.*
+
+import java.util.UUID
+import scala.concurrent.duration.*
 
 trait SocialApi: // [FROZEN]
   def relations(actor: Actor): IO[Relations]
@@ -26,13 +30,28 @@ trait SocialApi: // [FROZEN]
   def remove(actor: Actor, request: OtherRequest): IO[Either[CommandError, Unit]]
   def block(actor: Actor, request: OtherRequest): IO[Either[CommandError, Unit]]
   def unblock(actor: Actor, request: OtherRequest): IO[Either[CommandError, Unit]]
+  def createCircle(actor: Actor, request: CircleCreateRequest): IO[Either[CommandError, Circle]]
+  def respondCircle(actor: Actor, request: CircleRespondRequest): IO[Either[CommandError, Circle]]
+  def joinCircle(actor: Actor, request: CircleRequest): IO[Either[CommandError, Circle]]
+  def leaveCircle(actor: Actor, request: CircleRequest): IO[Either[CommandError, Unit]]
+  def renameCircle(actor: Actor, request: CircleRenameRequest): IO[Either[CommandError, Circle]]
+  def setOpenness(actor: Actor, request: CircleOpennessRequest): IO[Either[CommandError, Circle]]
+  def nearbyCircles(actor: Actor): IO[Either[CommandError, List[Circle]]]
+  def sweepCircles: IO[Unit]
   def access: ConversationAccess
 
 object SocialApi:
+  val sweepInterval: FiniteDuration = 1.second // [FROZEN]
   def live(xa: Transactor[IO], chat: ChatApi, world: WorldApi, clock: IO[Timestamp] = Timestamp.now): IO[SocialApi] = // [FROZEN]
-    KeyedLocks.create[AccountId].map(locks => new Live(xa, chat, world, clock, locks))
+    for
+      accounts <- KeyedLocks.create[AccountId]
+      circles <- KeyedLocks.create[CircleId]
+      scattered <- Ref.of[IO, Map[CircleId, Timestamp]](Map.empty)
+    yield new Live(xa, chat, world, clock, accounts, circles, scattered)
 
-  private final class Live(xa: Transactor[IO], chat: ChatApi, world: WorldApi, clock: IO[Timestamp], locks: KeyedLocks[AccountId])
+  private final class Live(xa: Transactor[IO], chat: ChatApi, world: WorldApi, clock: IO[Timestamp],
+                           locks: KeyedLocks[AccountId], circleLocks: KeyedLocks[CircleId],
+                           scattered: Ref[IO, Map[CircleId, Timestamp]])
       extends SocialApi:
     private type Result[A] = EitherT[IO, CommandError, A]
     private val profiles = ProfileApi.live(xa)
@@ -81,7 +100,11 @@ object SocialApi:
       for
         existing <- EitherT.liftF(SocialTables.pending(from, to, subject, now).transact(xa))
         _ <- guard(existing.isEmpty, CommandError.Conflict("invitationPending"))
-        _ <- EitherT.liftF(SocialTables.saveInvite(invitation, key).transact(xa))
+        _ <- EitherT(IO.uncancelable { _ =>
+          val debit = if subject == InvitationSubject.Acquaint then world.spend(from, rules.acquaintCost).map(_.void)
+                      else IO.pure(Right(()): Either[CommandError, Unit])
+          debit.flatMap(_.traverse(_ => SocialTables.saveInvite(invitation, key).transact(xa)))
+        })
       yield invitation
 
     def acquaint(actor: Actor, request: AcquaintRequest): IO[Either[CommandError, Invitation]] =
@@ -172,13 +195,221 @@ object SocialApi:
       val me = actor.account.id
       withPair(me, request.other)(SocialTables.unblock(me, request.other).transact(xa).as(Right(())))
 
+    private val notInWorld = CommandError.Conflict("notInWorld")
+    private val noCircle = CommandError.NotFound("circle")
+    private type CircleEdit = EitherT[ConnectionIO, CommandError, List[String]]
+
+    private def inRange(circle: Circle, pos: Option[Pos]): Either[CommandError, Unit] =
+      pos.toRight(notInWorld).flatMap { p =>
+        Either.cond(p.distanceTo(circle.center.center) <= rules.circleRadius, (), CommandError.OutOfRange(rules.circleRadius))
+      }
+
+    private def announcement(c: ConversationId, text: String): IO[Unit] =
+      IO.fromEither(MessageBody.parse(text).leftMap(IllegalStateException(_))).flatMap(chat.postSystem(c, _)).void
+
+    def createCircle(actor: Actor, request: CircleCreateRequest): IO[Either[CommandError, Circle]] =
+      val me = actor.account.id
+      locks.withKey(me) {
+        SocialTables.circleByKey(me, request.key).transact(xa).flatMap {
+          case Some(existing) => IO.pure(Right(existing))
+          case None => (for
+            online <- EitherT.liftF(world.avatars)
+            creator <- EitherT.fromOption[IO](online.find(_.accountId == me), notInWorld: CommandError)
+            center = creator.pos.tile
+            recipients = online.collect {
+              case avatar if avatar.accountId != me && avatar.pos.distanceTo(center.center) <= rules.circleRadius => avatar.accountId
+            }
+            now <- EitherT.liftF(clock)
+            id <- EitherT.liftF(IO(CircleId(UUID.randomUUID())))
+            circle <- EitherT(circleLocks.withKey(id) { IO.uncancelable { _ =>
+              (for
+                _ <- EitherT(world.spend(me, rules.circleCreateCost))
+                conversation <- EitherT.liftF(chat.createConversation(ConversationCategory.Circle))
+                result = Circle(id, conversation, me, center, request.name, CirclePhase.Proposed(now.plusSeconds(rules.inviteTtlSec)), List(me))
+                _ <- EitherT.liftF(SocialTables.createCircle(result, request.key, now, recipients).transact(xa))
+                _ <- EitherT.liftF(announcement(conversation, s"${actor.account.handle.value} 画了一个圈「${request.name.value}」"))
+              yield result).value
+            } })
+          yield circle).value
+        }
+      }
+
+    // Serialize post-commit announcements in the same order as the changes. The DB row
+    // lock, not this in-process lock, is what protects the phase and member transaction.
+    private def editCircle(id: CircleId)(edit: (Circle, Timestamp) => CircleEdit): IO[Either[CommandError, Circle]] =
+      circleLocks.withKey(id) {
+        IO.uncancelable { _ =>
+          clock.flatMap { now =>
+            val update = for
+              circle <- EitherT.fromOptionF(SocialTables.lockCircle(id), noCircle: CommandError)
+              notices <- edit(circle, now)
+              updated <- EitherT.fromOptionF(SocialTables.lockCircle(id), noCircle: CommandError)
+            yield (updated, notices)
+            update.value.transact(xa).flatMap(_.traverse { (circle, notices) =>
+              val clear = if circle.phase == CirclePhase.Dissolved then scattered.update(_ - id) else IO.unit
+              clear *> notices.traverse_(announcement(circle.conversation, _)).as(circle)
+            })
+          }
+        }
+      }
+
+    def respondCircle(actor: Actor, request: CircleRespondRequest): IO[Either[CommandError, Circle]] =
+      val me = actor.account.id
+      editCircle(request.circle) { (circle, now) =>
+        for
+          _ <- EitherT.cond[ConnectionIO](circle.phase != CirclePhase.Dissolved, (), CommandError.NotFound("invitation"): CommandError)
+          consumed <- EitherT.liftF(SocialTables.consumeCircleInvitation(circle.id, me, now))
+          _ <- EitherT.cond[ConnectionIO](consumed, (), CommandError.NotFound("invitation"): CommandError)
+          notices <- if !request.accept || circle.members.contains(me) then EitherT.rightT[ConnectionIO, CommandError](List.empty[String])
+                     else EitherT.liftF {
+                       val advance = circle.phase match
+                         case CirclePhase.Proposed(_) => SocialTables.setPhase(circle.id, CirclePhase.Forming(now.plusSeconds(rules.formingSec)))
+                         case _ => ().pure[ConnectionIO]
+                       (SocialTables.addMember(circle.id, me, now) *> advance).as(List(s"${actor.account.handle.value} 加入了圈"))
+                     }
+        yield notices
+      }
+
+    def joinCircle(actor: Actor, request: CircleRequest): IO[Either[CommandError, Circle]] =
+      val me = actor.account.id
+      world.avatars.flatMap { online =>
+        val position = online.find(_.accountId == me).map(_.pos)
+        editCircle(request.circle) { (circle, now) =>
+          for
+            _ <- EitherT.cond[ConnectionIO](circle.phase == CirclePhase.Settled(Openness.Open), (), CommandError.Forbidden("circleClosed"): CommandError)
+            _ <- EitherT.fromEither[ConnectionIO](inRange(circle, position))
+            _ <- EitherT.cond[ConnectionIO](!circle.members.contains(me), (), CommandError.Conflict("alreadyMember"): CommandError)
+            _ <- EitherT.liftF(SocialTables.addMember(circle.id, me, now))
+            _ <- EitherT.liftF(SocialTables.consumeCircleInvitation(circle.id, me, now))
+          yield List(s"${actor.account.handle.value} 加入了圈")
+        }
+      }
+
+    def leaveCircle(actor: Actor, request: CircleRequest): IO[Either[CommandError, Unit]] =
+      val me = actor.account.id
+      editCircle(request.circle) { (circle, _) =>
+        val dissolve = circle.phase != CirclePhase.Dissolved && circle.members.size == 1
+        for
+          _ <- EitherT.cond[ConnectionIO](circle.members.contains(me), (), CommandError.Conflict("notMember"): CommandError)
+          _ <- EitherT.liftF(SocialTables.removeMember(circle.id, me))
+          _ <- EitherT.liftF(SocialTables.setPhase(circle.id, CirclePhase.Dissolved).whenA(dissolve))
+        yield List(s"${actor.account.handle.value} 离开了圈") ++ Option.when(dissolve)("圈已消散")
+      }.map(_.void)
+
+    def renameCircle(actor: Actor, request: CircleRenameRequest): IO[Either[CommandError, Circle]] =
+      editCircle(request.circle) { (circle, _) =>
+        for
+          _ <- EitherT.cond[ConnectionIO](circle.creator == actor.account.id, (), CommandError.Forbidden("notCreator"): CommandError)
+          _ <- EitherT.cond[ConnectionIO](circle.phase != CirclePhase.Dissolved, (), CommandError.Conflict("circleDissolved"): CommandError)
+          _ <- EitherT.liftF(SocialTables.rename(circle.id, request.name))
+        yield List(s"${actor.account.handle.value} 把圈改名为「${request.name.value}」")
+      }
+
+    def setOpenness(actor: Actor, request: CircleOpennessRequest): IO[Either[CommandError, Circle]] =
+      editCircle(request.circle) { (circle, _) =>
+        for
+          _ <- EitherT.cond[ConnectionIO](circle.creator == actor.account.id, (), CommandError.Forbidden("notCreator"): CommandError)
+          _ <- EitherT.cond[ConnectionIO](circle.phase.isInstanceOf[CirclePhase.Settled], (), CommandError.Conflict("notSettled"): CommandError)
+          _ <- EitherT.liftF(SocialTables.setPhase(circle.id, CirclePhase.Settled(request.openness)))
+        yield List(if request.openness == Openness.Open then "圈已设为开放" else "圈已设为不开放")
+      }
+
+    def nearbyCircles(actor: Actor): IO[Either[CommandError, List[Circle]]] =
+      (for
+        online <- EitherT.liftF(world.avatars)
+        viewer <- EitherT.fromOption[IO](online.find(_.accountId == actor.account.id).map(_.pos), notInWorld: CommandError)
+        circles <- EitherT.liftF(SocialTables.liveCircles.transact(xa))
+      yield circles.map(_._1).filter { c =>
+        val center = c.center.center
+        math.abs(center.x - viewer.x) <= rules.viewHalfWidth && math.abs(center.y - viewer.y) <= rules.viewHalfHeight
+      }.sortBy(c => (viewer.distanceTo(c.center.center), c.id.value.toString))).value
+
+    // Return the new phase, if any, and the next continuous-scatter start time.
+    private def advance(circle: Circle, now: Timestamp, positions: Map[AccountId, Pos],
+                        since: Option[Timestamp], idle: Boolean): (Option[CirclePhase], Option[Timestamp]) =
+      circle.phase match
+        case CirclePhase.Proposed(expiry) =>
+          (Option.when(!now.isBefore(expiry))(CirclePhase.Dissolved), None)
+        case CirclePhase.Forming(deadline) =>
+          val present = circle.members.count(id => positions.get(id).exists(_.distanceTo(circle.center.center) <= rules.circleRadius))
+          if !now.isBefore(deadline) then
+            val phase = if present >= rules.settleQuorum then CirclePhase.Settled(Openness.Closed) else CirclePhase.Dissolved
+            (Some(phase), None)
+          else if present >= 2 then (None, None)
+          else
+            val start = since.getOrElse(now)
+            if now.isBefore(start.plusSeconds(rules.scatterGraceSec)) then (None, Some(start))
+            else (Some(CirclePhase.Dissolved), None)
+        case CirclePhase.Settled(_) => (Option.when(idle)(CirclePhase.Dissolved), None)
+        case CirclePhase.Dissolved  => (None, None)
+
+    def sweepCircles: IO[Unit] =
+      for
+        now <- clock
+        online <- world.avatars
+        positions = online.iterator.map(v => v.accountId -> v.pos).toMap
+        live <- SocialTables.liveCircles.transact(xa)
+        settled = live.collect { case (circle, _) if circle.phase.isInstanceOf[CirclePhase.Settled] => circle.conversation }
+        last <- if settled.isEmpty then IO.pure(Map.empty[ConversationId, Timestamp]) else chat.lastMessageAt(settled)
+        cutoff = now.plusSeconds(-3600L * rules.settledIdleExpireHours)
+        _ <- live.traverse_ { (observed, created) =>
+          val id = observed.id
+          val c = observed.conversation
+          val mayBeIdle = observed.phase.isInstanceOf[CirclePhase.Settled] && !cutoff.isBefore(last.getOrElse(c, created))
+          circleLocks.withKey(id) { IO.uncancelable { _ =>
+            for
+              // A concurrent join, rename or message may have refreshed an idle candidate since the batch read.
+              idle <- if mayBeIdle then chat.lastMessageAt(List(c)).map(times => !cutoff.isBefore(times.getOrElse(c, created)))
+                      else IO.pure(false)
+              since <- scattered.get.map(_.get(id))
+              decision <- SocialTables.lockCircle(id).flatMap {
+                case None => (Option.empty[CirclePhase], Option.empty[Timestamp]).pure[ConnectionIO]
+                case Some(current) =>
+                  val transition = advance(current, now, positions, since, idle)
+                  transition._1.traverse_(SocialTables.setPhase(id, _)).as(transition)
+              }.transact(xa)
+              (phase, start) = decision
+              _ <- scattered.update(_.updatedWith(id)(_ => start))
+              _ <- phase.traverse_ {
+                case CirclePhase.Dissolved => announcement(c, "圈已消散")
+                case CirclePhase.Settled(_) => announcement(c, "圈凝固为黄圈")
+                case _ => IO.unit
+              }
+            yield ()
+          } }
+        }
+      yield ()
+
     val access: ConversationAccess = new ConversationAccess:
       def check(actor: Actor, conversation: ConversationId, mode: AccessMode): IO[Either[CommandError, Unit]] =
-        clock.flatMap(now => SocialTables.allowed(actor.account.id, conversation, mode, now).transact(xa))
-          .map(ok => Either.cond(ok, (), CommandError.Forbidden("conversation")))
+        val me = actor.account.id
+        SocialTables.circleByConversation(conversation).transact(xa).flatMap {
+          case Some(found) =>
+            // A newly committed circle already appears in nearby/relations. Wait for its
+            // initial system message before allowing a racing player to append or read.
+            circleLocks.withKey(found.id) {
+              SocialTables.circleByConversation(conversation).transact(xa).flatMap {
+                case Some(circle) if circle.members.contains(me) =>
+                  if mode == AccessMode.Read then IO.pure(Right(()))
+                  else if circle.phase == CirclePhase.Dissolved then IO.pure(Left(CommandError.Conflict("circleDissolved")))
+                  else world.avatars.map(online => inRange(circle, online.find(_.accountId == me).map(_.pos)))
+                case _ => IO.pure(Left(CommandError.Forbidden("conversation")))
+              }
+            }
+          case None =>
+            clock.flatMap(now => SocialTables.allowed(me, conversation, mode, now).transact(xa))
+              .map(ok => Either.cond(ok, (), CommandError.Forbidden("conversation")))
+        }
+
+      def charge(actor: Actor, conversation: ConversationId): IO[Either[CommandError, Unit]] =
+        world.spend(actor.account.id, rules.messageCost).map(_.void)
 
       def posted(conversation: ConversationId, author: AccountId, at: Timestamp): IO[Unit] =
         SocialTables.extend(conversation, author, tempExpiry(at)).transact(xa)
 
       def readable(actor: Actor): IO[List[(ConversationId, ConversationKind)]] =
-        SocialTables.readable(actor.account.id).transact(xa).map(_.map(c => (c, ConversationKind.Direct)))
+        val me = actor.account.id
+        (for
+          direct <- SocialTables.readable(me)
+          circles <- SocialTables.readableCircles(me)
+        yield direct.map(c => (c, ConversationKind.Direct)) ++ circles).transact(xa)

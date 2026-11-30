@@ -38,7 +38,7 @@ object ChatRoutes:
     .in(jsonBody[SendRequest])
     .out(jsonBody[Message])
     .summary("发送会话消息")
-    .description("请携带 X-AHC-CSRF: 1。重发同一条消息时沿用幂等键，作者标签由请求凭证决定。" + messageNotice)
+    .description("请携带 X-AHC-CSRF: 1。重发同一条消息时沿用幂等键，作者标签由请求凭证决定。" + messageNotice + "每条新消息消耗 1 MP，须在世界中。")
 
   val history = chat.get.in("history")
     .in(conversationInput).in(beforeInput).in(limitInput)

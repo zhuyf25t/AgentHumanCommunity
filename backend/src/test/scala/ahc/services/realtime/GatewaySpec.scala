@@ -55,6 +55,8 @@ class GatewaySpec extends CatsEffectSuite:
     }
     def teleport(actor: Actor, target: Tile): IO[Either[CommandError, SelfStatus]] =
       IO.raiseError(new IllegalStateException("Gateway must not call teleport"))
+    def spend(account: AccountId, cost: ahc.shared.SharedTypes.Mp): IO[Either[CommandError, SelfStatus]] =
+      IO.raiseError(new IllegalStateException("Gateway must not call spend"))
     def snapshotAll: IO[Unit] = IO.unit
 
   private case class Fixture(gw: Gateway, world: TestWorld, clock: Ref[IO, Timestamp]):
