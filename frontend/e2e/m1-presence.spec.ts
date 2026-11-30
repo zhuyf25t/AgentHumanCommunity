@@ -11,7 +11,7 @@ const removed = [
   "--disable-backgrounding-occluded-windows",
   "--disable-renderer-backgrounding",
 ];
-test.use({ browserName: "chromium", headless: false, launchOptions: { ignoreDefaultArgs: removed }, viewport: { width: 1440, height: 900 } });
+test.use({ browserName: "chromium", headless: false, launchOptions: { ignoreDefaultArgs: removed }, viewport: null });
 test.describe.configure({ mode: "serial" });
 
 type Audit = {
@@ -27,11 +27,37 @@ type OwnedBrowser = { child: ChildProcess; profile: string; browser?: Browser };
 const owned: OwnedBrowser[] = [];
 let origin: string;
 
-async function launchNative(executable: string, label: string) {
+type Rect = { left: number; top: number; width: number; height: number };
+async function readDisplay(tab: Page) {
+  return tab.evaluate(() => {
+    const display = screen as Screen & { availLeft: number; availTop: number };
+    return {
+      screenCss: { width: display.width, height: display.height },
+      workArea: { left: display.availLeft, top: display.availTop, width: display.availWidth, height: display.availHeight },
+      devicePixelRatio, effectiveDpi: 96 * devicePixelRatio,
+      screenPixelsFromCss: { width: Math.round(display.width * devicePixelRatio), height: Math.round(display.height * devicePixelRatio) },
+    };
+  });
+}
+
+function screenLayout(area: Rect) {
+  // Leave room for native window borders. Stack on narrower displays to keep pages usable.
+  const gap = 16;
+  const sideBySide = area.width >= 2 * 500 + 3 * gap;
+  const width = sideBySide ? Math.floor((area.width - 3 * gap) / 2) : area.width - 2 * gap;
+  const height = sideBySide ? area.height - 2 * gap : Math.floor((area.height - 3 * gap) / 2);
+  const first = { left: area.left + gap, top: area.top + gap, width, height };
+  const second = { ...first, left: first.left + (sideBySide ? width + gap : 0),
+    top: first.top + (sideBySide ? 0 : height + gap) };
+  return { area, first, second };
+}
+
+async function launchNative(executable: string, label: string, frame: Rect) {
   const profile = mkdtempSync(join(tmpdir(), "ahc-presence-" + label + "-"));
   // The dynamically allocated loopback port is written by Chromium into this fresh private profile.
   const child = spawn(executable, [
     "--enable-automation", "--no-first-run", "--no-default-browser-check", "--disable-sync",
+    `--window-position=${frame.left},${frame.top}`, `--window-size=${frame.width},${frame.height}`,
     "--remote-debugging-address=127.0.0.1", "--remote-debugging-port=0", "--user-data-dir=" + profile, "about:blank",
   ], { stdio: "ignore", windowsHide: false });
   const item: OwnedBrowser = { child, profile };
@@ -106,7 +132,6 @@ async function register(context: BrowserContext) {
 
 async function enter(context: BrowserContext) {
   const page = context.pages().find(tab => tab.url() === "about:blank") ?? await context.newPage();
-  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(origin + "/");
   await expect(page.getByTestId("connection-state")).toHaveText("已连接");
   await expect.poll(() => page.evaluate(() => window.presenceAudit.welcomes)).toBe(1);
@@ -117,6 +142,41 @@ async function windowOf(tab: Page) {
   const session = await tab.context().newCDPSession(tab);
   try { return await session.send("Browser.getWindowForTarget"); }
   finally { await session.detach(); }
+}
+
+async function verifyLayout(primaryArea: Rect) {
+  async function geometry(tab: Page) {
+    const [native, viewport] = await Promise.all([windowOf(tab), tab.evaluate(() => ({
+      width: innerWidth, height: innerHeight, devicePixelRatio,
+      screenWidth: screen.width, screenHeight: screen.height, availWidth: screen.availWidth, availHeight: screen.availHeight,
+    }))]);
+    return { ...native, viewport };
+  }
+  let previous = "";
+  await expect(async () => {
+    const windows = await Promise.all([geometry(world), geometry(observer)]);
+    const line = "CDP Browser.getWindowForTarget + actual CSS viewport [A,B]: " + JSON.stringify(windows);
+    if (line !== previous) { log(line); previous = line; }
+    function checkedRect({ bounds, viewport }: Awaited<ReturnType<typeof geometry>>) {
+      const { left, top, width, height } = bounds;
+      if (left === undefined || top === undefined || width === undefined || height === undefined) {
+        throw new Error("Chromium 缺少原生窗口矩形");
+      }
+      expect(bounds.windowState).toBe("normal");
+      expect(viewport.width).toBeGreaterThan(0);
+      expect(viewport.height).toBeGreaterThan(0);
+      expect(width).toBeGreaterThanOrEqual(viewport.width);
+      expect(height).toBeGreaterThanOrEqual(viewport.height);
+      expect(left).toBeGreaterThanOrEqual(primaryArea.left);
+      expect(top).toBeGreaterThanOrEqual(primaryArea.top);
+      expect(left + width).toBeLessThanOrEqual(primaryArea.left + primaryArea.width);
+      expect(top + height).toBeLessThanOrEqual(primaryArea.top + primaryArea.height);
+      return { left, top, right: left + width, bottom: top + height };
+    }
+    const a = checkedRect(windows[0]), b = checkedRect(windows[1]);
+    expect(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top,
+      "A 与 B 的原生窗口应互不遮挡").toBe(true);
+  }).toPass({ timeout: 5_000 });
 }
 
 async function visible(tab: Page) {
@@ -182,30 +242,27 @@ test.beforeAll(async ({ baseURL }, info) => {
   origin = new URL(baseURL).origin;
   folder = process.env.AHC_E2E_EVIDENCE_DIR ?? info.outputPath("presence");
   mkdirSync(folder, { recursive: true });
-  log("\n" + new Date().toISOString() + " | headed Chromium 1440×900; native page visibility; connectOverCDP(noDefaults:true)");
-  // Playwright enables focus emulation on regular contexts. Each isolated browser's DEFAULT
-  // context supports noDefaults and therefore reports Chromium's actual visibility transitions.
-  a = await launchNative(chromium.executablePath(), "A");
-  b = await launchNative(chromium.executablePath(), "B");
+  log("\n" + new Date().toISOString() + " | headed Chromium; native viewport and visibility; connectOverCDP(noDefaults:true)");
+  // Read the real display before creating B. The default CDP context has no viewport or focus emulation.
+  a = await launchNative(chromium.executablePath(), "A", { left: 16, top: 16, width: 640, height: 480 });
+  const blank = a.pages().find(tab => tab.url() === "about:blank") ?? await a.newPage();
+  const desktop = await readDisplay(blank);
+  const layout = screenLayout(desktop.workArea);
+  log("Native Chromium display (CSS px, scale and derived physical resolution): " + JSON.stringify(desktop));
+  log("Native window layout (DIP): " + JSON.stringify(layout));
+  const session = await a.newCDPSession(blank);
+  try {
+    const { windowId, bounds } = await session.send("Browser.getWindowForTarget");
+    if (bounds.windowState !== "normal") await session.send("Browser.setWindowBounds", { windowId, bounds: { windowState: "normal" } });
+    await session.send("Browser.setWindowBounds", { windowId, bounds: layout.first });
+  } finally { await session.detach(); }
+  b = await launchNative(chromium.executablePath(), "B", layout.second);
   await Promise.all([observeSockets(a), observeSockets(b)]);
   [aId, bId] = await Promise.all([register(a), register(b)]);
   world = await enter(a);
   observer = await enter(b);
-  const screenSize = await observer.evaluate(() => ({ w: screen.availWidth, h: screen.availHeight }));
-  const offset = Math.min(160, Math.floor(screenSize.w / 5));
-  for (const [tab, left] of [[world, 0], [observer, offset]] as const) {
-    const session = await tab.context().newCDPSession(tab);
-    try {
-      const { windowId } = await session.send("Browser.getWindowForTarget");
-      await session.send("Browser.setWindowBounds", { windowId, bounds: { windowState: "normal" } });
-      await session.send("Browser.setWindowBounds", { windowId, bounds: {
-        left, top: 0, width: Math.min(1460, screenSize.w - offset), height: Math.min(1020, screenSize.h),
-      } });
-    } finally { await session.detach(); }
-    expect(await tab.evaluate(() => [innerWidth, innerHeight])).toEqual([1440, 900]);
-  }
+  await verifyLayout(layout.area);
   cover = await a.newPage();
-  await cover.setViewportSize({ width: 1440, height: 900 });
   await cover.goto(origin + "/people");
   expect((await windowOf(cover)).windowId).toBe((await windowOf(world)).windowId);
   log("Separate native processes and profiles for A/B; A /people and A / are tabs in the same window. Counted only same-origin /ws.");
@@ -239,7 +296,6 @@ test("P1 隐藏世界标签页至少六分钟，观察者每十秒仍见 A，并
   test.setTimeout(420_000);
   await ready();
   await cover.bringToFront();
-  await observer.bringToFront();
   await expect.poll(() => visible(world)).toBe("hidden");
   const start = performance.now();
   for (let seconds = 0; seconds <= 360; seconds += 10) {
