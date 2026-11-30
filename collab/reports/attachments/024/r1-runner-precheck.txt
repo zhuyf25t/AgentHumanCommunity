@@ -1,0 +1,7 @@
+024 r1 | first runner invocation before any acceptance command | tested=a59978af0c5c4f90ca622e5e9227f643dcdab5db
+summary.txt | sha256=175adb6948417e9093e670e48132843846bbb1caeefe5db528170f4eaddffabc
+024 r1 | tested=a59978af0c5c4f90ca622e5e9227f643dcdab5db | before=09614b67c3437b9117ca4165c9141bad83a314bc | runner SHA256=3FCB34AFD5AF3FFC44E2A2CDD162C26F7C4240023B26A964C9C985A8559E6961 | contract auditor SHA256=49B20F74C6113A4E4C27C4372BD86D574969D1A34CFE348D52FEE6E393F08515
+contract/test-vectors Git tree before=8dcaa82683632bdf50c610b078ebd6e0d3047c32 after=8dcaa82683632bdf50c610b078ebd6e0d3047c32 | message-chain.json checkout SHA256=C2EB7B9409D56F8F7D2476C1CE2BE2B3ACECD490A3DDFC12CF6C7F2A1054F4F8
+ISSUE | execution | A positional parameter cannot be found that accepts argument 'Run 'A1' 'backend' 'sbt' @('compile');Get-Content (Join-Path $raw 'A1/output.log') -Tail 10 | ForEach-Object{Line (Join-Path $raw 'A1/tail10.txt') $_}'.
+state.txt | sha256=3be86b187b030d3e4d841cb3fa3a512ee7c40554c3cc9625f8e0ad9cfe41d685
+initial | HEAD=a59978af0c5c4f90ca622e5e9227f643dcdab5db | git --no-optional-locks status --porcelain=<empty>
