@@ -1,5 +1,5 @@
 // 左上角玩家卡片：头像、名字、HP、MP、模式（README §11.1）。
-// 未登录时预览满 MP；在线角色的 MP 使用服务器最近一次状态。
+// 未登录时预览满 MP；在线角色从最近一次状态估算回复与消耗。
 import { useState } from "react";
 import { Link } from "react-router";
 import type { GameRules } from "@/infrastructure/contract";
@@ -7,6 +7,7 @@ import { postEmpty } from "@/infrastructure/httpClient";
 import type { CommandState } from "@/shared/commandState";
 import { useLiveWorld } from "@/shared/stores/liveWorldStore";
 import { setSession, type SessionState } from "@/shared/stores/sessionStore";
+import { useMpEstimate } from "../hooks/useMpEstimate";
 
 type Props = { session: SessionState; rules: GameRules | null };
 
@@ -24,7 +25,8 @@ function sessionLabel(session: SessionState): string {
 export function PlayerCardHud({ session, rules }: Props) {
   const { self } = useLiveWorld();
   const mpMax = rules?.mpMax ?? 0;
-  const mp = session.kind === "signedIn" ? self?.mp ?? null : mpMax;
+  const estimate = useMpEstimate(rules);
+  const mp = session.kind === "signedIn" ? (self ? estimate : null) : mpMax;
   const mpPercent = mp !== null && mpMax > 0 ? 100 * Math.min(1, Math.max(0, mp / mpMax)) : 0;
   const [logout, setLogout] = useState<CommandState<null>>({ kind: "idle" });
 

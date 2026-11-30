@@ -1,0 +1,29 @@
+import { create } from "zustand";
+import { getWorldInfoSnap } from "./worldStore";
+
+export type MpLedger = { base: number; baseAt: number; spent: number } | null;
+
+const store = create<{ ledger: MpLedger }>(() => ({ ledger: null }));
+export const useMpLedger = (): MpLedger => store((state) => state.ledger);
+export const getMpLedgerSnap = (): MpLedger => store.getState().ledger;
+
+export function rebaseMp(mp: number, nowMs = Date.now()): void {
+  store.setState({ ledger: { base: mp, baseAt: nowMs, spent: 0 } });
+}
+
+export function resetMp(current: number, nowMs = Date.now()): void {
+  rebaseMp(current, nowMs);
+}
+
+export function recordSpend(cost: number): void {
+  const ledger = getMpLedgerSnap();
+  if (!ledger) return;
+  let baseAt = ledger.baseAt;
+  const rules = getWorldInfoSnap()?.rules;
+  if (rules && rules.mpRegenPerSec > 0) {
+    // 满槽以后经过的时间不能抵扣本次消耗。保留上次 Status 的 MP 与累计支出。
+    const timeToFull = 1000 * (rules.mpMax - ledger.base + ledger.spent) / rules.mpRegenPerSec;
+    baseAt = Math.max(baseAt, Date.now() - timeToFull);
+  }
+  store.setState({ ledger: { ...ledger, baseAt, spent: ledger.spent + cost } });
+}

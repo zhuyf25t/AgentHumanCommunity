@@ -3,6 +3,8 @@ import type { Invitation } from "@/infrastructure/contract";
 import { socialClient } from "@/infrastructure/socialClient";
 import type { CommandState } from "@/shared/commandState";
 import { useCards } from "@/shared/stores/cardStore";
+import { recordSpend, resetMp } from "@/shared/stores/mpStore";
+import { getWorldInfoSnap } from "@/shared/stores/worldStore";
 import { getSessionSnap, setSession } from "@/shared/stores/sessionStore";
 import { useSocial } from "@/shared/stores/socialStore";
 import { palette } from "@/shared/theme";
@@ -40,9 +42,13 @@ export function AcquaintPicker({ open, nearby, onClose, refresh }: Props) {
       const result = action.kind === "invite" ? await socialClient.acquaint(id, action.key) : await socialClient.block(id);
       if (getSessionSnap() !== session) return;
       record(id, action, result);
-      if (result.kind === "succeeded") refresh();
-      else if (result.failure.kind === "command" && result.failure.error.kind === "Unauthenticated") {
-        setSession({ kind: "anonymous" });
+      if (result.kind === "succeeded") {
+        const rules = getWorldInfoSnap()?.rules;
+        if (action.kind === "invite" && rules) recordSpend(rules.acquaintCost);
+        refresh();
+      } else if (result.failure.kind === "command") {
+        if (result.failure.error.kind === "NotEnoughMp") resetMp(result.failure.error.current);
+        if (result.failure.error.kind === "Unauthenticated") setSession({ kind: "anonymous" });
       }
     } finally {
       inFlight.current.delete(id);

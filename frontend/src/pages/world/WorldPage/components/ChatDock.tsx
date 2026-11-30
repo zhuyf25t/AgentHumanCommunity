@@ -2,9 +2,12 @@ import { useLayoutEffect, useRef } from "react";
 import type { Message } from "@/infrastructure/contract";
 import { useCards } from "@/shared/stores/cardStore";
 import { setChat, useChat } from "@/shared/stores/chatStore";
+import { useLiveWorld } from "@/shared/stores/liveWorldStore";
+import { useWorldInfo } from "@/shared/stores/worldStore";
 import { useSocial } from "@/shared/stores/socialStore";
 import { palette } from "@/shared/theme";
 import { authorLabel, codePoints, riskNotes } from "../functions/chat";
+import { chatWritability, type Writability } from "../functions/circles";
 import { socialErrorText } from "../functions/social";
 import type { ConversationController } from "../hooks/useConversation";
 import { usePlayerNames } from "../hooks/usePlayerNames";
@@ -16,6 +19,14 @@ const labels = [
 ] as const;
 
 const emptyMessages: readonly Message[] = [];
+
+const readOnlyText: Record<Extract<Writability, { writable: false }>["reason"], string> = {
+  outOfCircle: "回到圈内才能发言",
+  dissolved: "圈已消散，只能查看记录",
+  notMember: "你已不在这个圈",
+  expiredFriend: "好友关系已失效，再次搭话后可继续聊天",
+  unknown: "暂时无法确认会话权限",
+};
 
 type Props = { accountId: string | null; conversation: ConversationController };
 
@@ -83,11 +94,17 @@ export function ChatDock({ accountId, conversation }: Props) {
   const chat = useChat();
   const { inbox, relations } = useSocial();
   const cards = useCards();
+  const { localPos } = useLiveWorld();
+  const rules = useWorldInfo()?.rules;
   const expanded = accountId !== null && chat.expanded;
   const messages = (chat.open && chat.messages.get(chat.open)) || emptyMessages;
   const friends = new Map(relations?.friends.map((friend) => [friend.conversation, friend]));
-  const directs = inbox.filter((entry) => entry.channel.kind === "Direct");
-  const rows = directs.map((entry) => {
+  const circles = new Map(relations?.circles.map((circle) => [circle.conversation, circle]));
+  const channels = inbox.filter((entry) => entry.channel.kind === "Direct" || entry.channel.kind === "InCircle");
+  const rows = channels.map((entry) => {
+    if (entry.channel.kind === "InCircle") {
+      return { entry, circleName: circles.get(entry.conversation)?.name ?? "已消散的圈", peer: undefined, expired: false };
+    }
     const friend = friends.get(entry.conversation);
     const expired = !friend || (friend.tier.kind === "Temporary" && Date.parse(friend.tier.expiresAt) <= Date.now());
     let peer = friend?.other;
@@ -96,7 +113,7 @@ export function ChatDock({ accountId, conversation }: Props) {
         author.kind === "Player" && author.id !== accountId)?.author;
       if (author?.kind === "Player") peer = author.id;
     }
-    return { entry, peer, expired };
+    return { entry, peer, expired, circleName: undefined };
   });
 
   const ids = new Set<string>();
@@ -112,10 +129,29 @@ export function ChatDock({ accountId, conversation }: Props) {
 
   const selected = rows.find(({ entry }) => entry.conversation === chat.open);
   const friend = chat.open ? friends.get(chat.open) : undefined;
+  const circle = chat.open ? circles.get(chat.open) : undefined;
+  const readable = !!(selected || friend || circle);
+  const channel = selected?.entry.channel.kind ?? (circle ? "InCircle" : friend ? "Direct" : undefined);
+  // 退出圈或删除好友后，两份列表都可能移除当前项，仍需区分两种只读提示。
+  const lastChannel = useRef<{ id: string; kind: string } | null>(null);
+  useLayoutEffect(() => {
+    if (chat.open && channel) lastChannel.current = { id: chat.open, kind: channel };
+  }, [chat.open, channel]);
+  const direct = (channel ?? (lastChannel.current?.id === chat.open ? lastChannel.current?.kind : undefined)) === "Direct";
+  const access = chat.open && rules
+    ? chatWritability(chat.open, inbox, relations, localPos, rules.circleRadius, Date.now())
+    : { writable: false, reason: "unknown" } as const;
+  let reason = access.writable ? undefined : access.reason;
+  if (direct && reason === "notMember") reason = "expiredFriend";
   const error = conversation.error;
-  const unavailable = error?.kind === "command" && error.error.kind === "Forbidden" && error.error.reason === "conversation";
-  const writable = !!friend && !relations?.blocked.includes(friend.other) && !unavailable &&
-    (friend.tier.kind === "Permanent" || Date.parse(friend.tier.expiresAt) > Date.now());
+  const command = error?.kind === "command" ? error.error : null;
+  const denied = command?.kind === "Forbidden" && command.reason === "conversation";
+  const dissolved = command?.kind === "Conflict" && command.reason === "circleDissolved";
+  if (denied) reason = direct ? "expiredFriend" : "notMember";
+  if (dissolved) reason = "dissolved";
+  const writable = reason === undefined;
+  const serverText = command?.kind === "OutOfRange" && !direct ? readOnlyText.outOfCircle
+    : error ? socialErrorText(error) : null;
   const count = codePoints(conversation.draft);
   const canSend = writable && !conversation.sending && count > 0 && count <= 500;
   const unread = inbox.reduce((sum, entry) => sum + entry.unread, 0);
@@ -144,14 +180,14 @@ export function ChatDock({ accountId, conversation }: Props) {
       </header>
       {expanded && accountId && (
         <>
-          <nav aria-label="私聊会话" className="max-h-24 shrink-0 overflow-y-auto border-y border-ink/30 bg-paper-deep/65 px-2 py-1">
+          <nav aria-label="聊天会话" className="max-h-24 shrink-0 overflow-y-auto border-y border-ink/30 bg-paper-deep/65 px-2 py-1">
             {rows.length === 0 && <p className="py-1 text-xs opacity-70">暂无会话。</p>}
-            {rows.map(({ entry, peer, expired }) => (
-              <button key={entry.conversation} type="button" data-testid="conversation-item" data-conversation={entry.conversation}
+            {rows.map(({ entry, peer, expired, circleName }) => (
+              <button key={entry.conversation} type="button" data-testid="conversation-item" data-conversation={entry.conversation} data-channel={entry.channel.kind}
                 aria-pressed={entry.conversation === chat.open}
                 className="flex w-full items-center gap-2 px-2 py-1 text-left text-xs hover:bg-paper aria-pressed:bg-paper aria-pressed:font-bold"
                 onClick={() => setChat((state) => ({ ...state, open: entry.conversation, expanded: true }))}>
-                <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{peer ? nameOf(peer) : "已过期的私聊"}</span>
+                <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{circleName !== undefined ? "◯ " + circleName : peer ? nameOf(peer) : "已过期的私聊"}</span>
                 {expired && peer && <span className="font-normal opacity-70">已过期</span>}
                 <span data-testid="conversation-unread" aria-label={`未读 ${entry.unread} 条`}>{entry.unread}</span>
               </button>
@@ -159,17 +195,19 @@ export function ChatDock({ accountId, conversation }: Props) {
           </nav>
           {chat.open ? (
             <>
-              <MessageHistory key={chat.open} messages={selected || friend ? messages : emptyMessages}
+              <MessageHistory key={chat.open} messages={readable ? messages : emptyMessages}
                 accountId={accountId} nameOf={nameOf} conversation={conversation}
-                canLoadEarlier={!!(selected || friend) && (messages[0]?.seq ?? 0) > 1 && !chat.reachedStart.has(chat.open)} />
+                canLoadEarlier={readable && (messages[0]?.seq ?? 0) > 1 && !chat.reachedStart.has(chat.open)} />
               <div className="shrink-0 border-t border-ink/30 px-2.5 py-2">
-                {!writable && (
+                {reason && (
                   <p data-testid="chat-readonly" className="mb-1 text-xs">
-                    <span data-testid={unavailable ? "chat-error" : undefined}>好友关系已失效，再次搭话后可继续聊天</span>
+                    <span data-testid={denied || dissolved || serverText === readOnlyText[reason] ? "chat-error" : undefined}>
+                      {readOnlyText[reason]}
+                    </span>
                   </p>
                 )}
-                {error && !unavailable && (
-                  <p role="alert" data-testid="chat-error" className="mb-1 text-xs">{socialErrorText(error)}</p>
+                {serverText && !denied && !dissolved && (!reason || readOnlyText[reason] !== serverText) && (
+                  <p role="alert" data-testid="chat-error" className="mb-1 text-xs">{serverText}</p>
                 )}
                 <div className="flex items-end gap-2">
                   <textarea rows={2} data-testid="chat-input" aria-label="消息正文" placeholder="输入消息…"

@@ -3,7 +3,11 @@ import type { Message } from "@/infrastructure/contract";
 import { socialClient } from "@/infrastructure/socialClient";
 import type { CommandState, Failure, Outcome } from "@/shared/commandState";
 import { getChatSnap, setChat, useChat } from "@/shared/stores/chatStore";
+import { getLiveWorldSnap } from "@/shared/stores/liveWorldStore";
+import { recordSpend, resetMp } from "@/shared/stores/mpStore";
+import { getWorldInfoSnap } from "@/shared/stores/worldStore";
 import { getSocialSnap } from "@/shared/stores/socialStore";
+import { chatWritability } from "../functions/circles";
 import { codePoints, mergeMessages, readTarget } from "../functions/chat";
 import { expireSession, isAccount, useVisiblePoll } from "./useSocialSync";
 
@@ -131,8 +135,9 @@ export function useConversation(accountId: string | null, refresh: () => void): 
   }
   async function send() {
     if (!open || !isAccount(accountId) || !viewing(open) || editor.sending || !draft.trim() || codePoints(draft) > 500) return;
-    const relations = getSocialSnap().relations;
-    if (!relations?.friends.some((f) => f.conversation === open && !relations.blocked.includes(f.other))) return;
+    const { inbox, relations } = getSocialSnap();
+    const rules = getWorldInfoSnap()?.rules;
+    if (!rules || !chatWritability(open, inbox, relations, getLiveWorldSnap().localPos, rules.circleRadius, Date.now()).writable) return;
     if (editor.attempted?.text !== draft) editor.attempted = { text: draft, key: crypto.randomUUID() };
     editor.sending = true;
     setSending({ kind: "submitting" });
@@ -140,8 +145,12 @@ export function useConversation(accountId: string | null, refresh: () => void): 
     editor.sending = false;
     if (!owner.mounted || !isAccount(accountId)) return;
     if (result.kind === "failed" && expireSession(result.failure, accountId)) return;
+    if (result.kind === "failed" && result.failure.kind === "command" && result.failure.error.kind === "NotEnoughMp") {
+      resetMp(result.failure.error.current);
+    }
     if (editor.active) setSending(result);
     if (result.kind === "succeeded") {
+      recordSpend(rules.messageCost);
       if (editor.active) {
         editor.attempted = null;
         updateDraft("");

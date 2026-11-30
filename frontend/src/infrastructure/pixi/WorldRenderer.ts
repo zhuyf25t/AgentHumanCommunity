@@ -4,11 +4,15 @@ import { terrainPixels } from "@/shared/map/terrainPixels";
 import type { TerrainGrid } from "@/shared/map/tiledMap";
 import type { AvatarView, Pos } from "@/infrastructure/contract";
 import { palette } from "@/shared/theme";
+import type { CircleStyle } from "@/pages/world/WorldPage/functions/circles";
 
+export type CircleShape = { id: string; cx: number; cy: number; radius: number; style: CircleStyle };
 type Controller = AvatarView["controller"];
 
 export class WorldRenderer {
   private readonly terrain = new Sprite();
+  private readonly circleLayer = new Graphics();
+  private circles: ReadonlyArray<CircleShape> = [];
   private readonly others = new Graphics();
   private readonly player = new Sprite(Texture.WHITE);
   private readonly resizeObserver: ResizeObserver;
@@ -18,7 +22,7 @@ export class WorldRenderer {
   private constructor(private readonly app: Application, host: HTMLElement) {
     this.player.tint = palette.human;
     this.player.anchor.set(0.5);
-    app.stage.addChild(this.terrain, this.others, this.player);
+    app.stage.addChild(this.terrain, this.circleLayer, this.others, this.player);
     this.resizeObserver = new ResizeObserver(() => {
       app.renderer.resize(host.clientWidth, host.clientHeight);
       this.draw();
@@ -66,8 +70,38 @@ export class WorldRenderer {
     this.tilePx = grid.tileSize * 3;
     this.terrain.scale.set(this.tilePx);
     this.others.scale.set(this.tilePx);
+    this.drawCircleLayer();
     this.player.setSize(this.tilePx, this.tilePx);
     this.draw();
+  }
+
+  setCircles(circles: ReadonlyArray<CircleShape>): void {
+    this.circles = circles;
+    this.drawCircleLayer();
+    this.draw();
+  }
+
+  private drawCircleLayer(): void {
+    const layer = this.circleLayer.clear();
+    if (!this.tilePx) return;
+    for (const { cx, cy, radius, style } of this.circles) {
+      // 像地形一样随相机平移。格坐标先换算为屏幕像素，使描边始终宽 2 px。
+      const x = cx * this.tilePx;
+      const y = cy * this.tilePx;
+      const r = radius * this.tilePx;
+      const stroke = { color: style.color, width: 2 };
+      if (style.dashed) {
+        const segments = 24;
+        const angle = 2 * Math.PI / segments;
+        for (let i = 0; i < segments; i += 2) {
+          layer.beginPath().arc(x, y, r, i * angle, (i + 1) * angle).stroke(stroke);
+        }
+      } else {
+        layer.beginPath().circle(x, y, r);
+        if (style.fillAlpha > 0) layer.fill({ color: style.color, alpha: style.fillAlpha });
+        layer.stroke(stroke);
+      }
+    }
   }
 
   setAvatars(avatars: ReadonlyArray<{ pos: Pos; controller: Controller }>): void {
@@ -89,6 +123,7 @@ export class WorldRenderer {
     const screen = this.app.screen;
     const origin = cameraOrigin(this.center, screen, this.tilePx);
     this.terrain.position.set(origin.x, origin.y);
+    this.circleLayer.position.set(origin.x, origin.y);
     this.others.position.set(origin.x, origin.y);
     this.player.position.set(screen.width / 2, screen.height / 2);
     this.app.render();

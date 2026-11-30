@@ -1,4 +1,7 @@
 import {
+  CircleCreateRequestSchema, CircleRenameRequestSchema, CircleSchema, NearbyCirclesSchema,
+  type Circle, type CircleCreateRequest, type CircleOpennessRequest, type CircleRenameRequest,
+  type CircleRequest, type CircleRespondRequest, type Openness,
   AcquaintRequestSchema, HistorySchema, InboxSchema, InvitationSchema, MessageSchema, RelationsSchema, SendRequestSchema,
   type AcquaintRequest, type InboxEntry, type Invitation, type Message, type OtherRequest, type PromoteRequest,
   type ReadRequest, type Relations, type RespondRequest, type SendRequest,
@@ -66,5 +69,39 @@ export const socialClient = {
 
   markRead(conversation: string, upTo: number): Promise<Outcome<null>> {
     return sendJsonNoContent(`${chat}/read`, { conversation, upTo } satisfies ReadRequest);
+  },
+
+  async createCircle(name: string, key: string): Promise<Outcome<Circle>> {
+    const request = CircleCreateRequestSchema.safeParse({ name, key } satisfies CircleCreateRequest);
+    return request.success
+      ? sendJson("POST", `${social}/circle/create`, request.data, CircleSchema)
+      : invalidRequest();
+  },
+
+  respondCircle(circle: string, accept: boolean): Promise<Outcome<Circle>> {
+    return sendJson("POST", `${social}/circle/respond`, { circle, accept } satisfies CircleRespondRequest, CircleSchema);
+  },
+
+  joinCircle(circle: string): Promise<Outcome<Circle>> {
+    return sendJson("POST", `${social}/circle/join`, { circle } satisfies CircleRequest, CircleSchema);
+  },
+
+  leaveCircle(circle: string): Promise<Outcome<null>> {
+    return sendJsonNoContent(`${social}/circle/leave`, { circle } satisfies CircleRequest);
+  },
+
+  async renameCircle(circle: string, name: string): Promise<Outcome<Circle>> {
+    const request = CircleRenameRequestSchema.safeParse({ circle, name } satisfies CircleRenameRequest);
+    return request.success
+      ? sendJson("POST", `${social}/circle/rename`, request.data, CircleSchema)
+      : invalidRequest();
+  },
+
+  setOpenness(circle: string, openness: Openness): Promise<Outcome<Circle>> {
+    return sendJson("POST", `${social}/circle/openness`, { circle, openness } satisfies CircleOpennessRequest, CircleSchema);
+  },
+
+  nearbyCircles(): Promise<Outcome<Circle[]>> {
+    return getJson(`${social}/circle/nearby`, NearbyCirclesSchema);
   },
 };

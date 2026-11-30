@@ -40,3 +40,14 @@ export {
   postApiV1ChatSendBody as SendRequestSchema,
   postApiV1SocialFriendAcquaintBody as AcquaintRequestSchema,
 } from "../generated/validators";
+
+export type {
+  Circle, CirclePhase, Openness,
+  CircleCreateRequest, CircleRespondRequest, CircleRequest, CircleRenameRequest, CircleOpennessRequest,
+} from "../generated/models";
+export {
+  postApiV1SocialCircleCreate200Response as CircleSchema,
+  getApiV1SocialCircleNearby200Response as NearbyCirclesSchema,
+  postApiV1SocialCircleCreateBody as CircleCreateRequestSchema,
+  postApiV1SocialCircleRenameBody as CircleRenameRequestSchema,
+} from "../generated/validators";

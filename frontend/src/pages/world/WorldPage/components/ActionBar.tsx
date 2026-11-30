@@ -3,10 +3,12 @@ import type { TabRole } from "@/infrastructure/contract";
 import { setChat, useChat } from "@/shared/stores/chatStore";
 import type { Nearby } from "../functions/social";
 import { AcquaintPicker } from "./AcquaintPicker";
+import { CircleDrawDialog } from "./CircleDrawDialog";
 
 type Props = {
   onOpenBigMap: () => void;
   signedIn: boolean;
+  inWorld: boolean;
   role: TabRole | null;
   nearby: readonly Nearby[];
   refresh: () => void;
@@ -14,14 +16,19 @@ type Props = {
 
 const later = "将在后续里程碑接入";
 
-export function ActionBar({ onOpenBigMap, signedIn, role, nearby, refresh }: Props) {
+export function ActionBar({ onOpenBigMap, signedIn, inWorld, role, nearby, refresh }: Props) {
   const { expanded } = useChat();
   const [open, setOpen] = useState(false);
+  const [drawKey, setDrawKey] = useState<string | null>(null);
   const pickerAnchor = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const canInteract = signedIn && role === "Pilot";
-  const disabledReason = role === "Occupied" || role === "Monitor" ? "已在另一个窗口游玩"
-    : !canInteract ? "未连接" : nearby.length === 0 ? "附近 4 格内没有人" : undefined;
+  const connectionReason = role === "Occupied" || role === "Monitor" ? "已在另一个窗口游玩" : !canInteract ? "未连接" : undefined;
+  const disabledReason = connectionReason ?? (nearby.length === 0 ? "附近 4 格内没有人" : undefined);
+  const drawDisabled = connectionReason ?? (!inWorld ? "未连接" : undefined);
+  useEffect(() => {
+    if (drawDisabled) setDrawKey(null);
+  }, [drawDisabled]);
 
   useEffect(() => {
     if (!canInteract) setOpen(false);
@@ -62,7 +69,11 @@ export function ActionBar({ onOpenBigMap, signedIn, role, nearby, refresh }: Pro
           aria-expanded={signedIn && expanded} onClick={() => setChat(state => ({ ...state, expanded: !state.expanded }))}>
           聊天
         </button>
-        <button type="button" className="pixel-button" disabled title={later}>画圈</button>
+        <button type="button" data-testid="circle-draw" className="pixel-button" disabled={!!drawDisabled}
+          title={drawDisabled} aria-haspopup="dialog" aria-expanded={!!drawKey}
+          onClick={() => { setOpen(false); setDrawKey(crypto.randomUUID()); }}>画圈</button>
+        {drawKey && !drawDisabled && <CircleDrawDialog key={drawKey} requestKey={drawKey} refresh={refresh}
+          onClose={() => setDrawKey(current => current === drawKey ? null : current)} />}
         <div ref={pickerAnchor}>
           <button ref={trigger} type="button" data-testid="acquaint-button" className="pixel-button" title={disabledReason}
             disabled={disabledReason !== undefined} aria-haspopup="dialog" aria-expanded={canInteract && open}

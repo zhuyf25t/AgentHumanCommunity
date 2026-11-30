@@ -111,3 +111,18 @@ it("U6 历史轮询成功后等待三秒，传输失败后执行同一退避规�
   expect(pollDelayMs(0, 3000)).toBe(3000);
   expect(pollDelayMs(1, 3000)).toBe(10_000);
 });
+
+const circleErrorCases: [CommandError, string][] = [
+  [{ kind: "NotEnoughMp", required: 15, current: 7.9 }, "MP 不足（需要 15，当前 7）"],
+  [{ kind: "OutOfRange", maxDistance: 4 }, "距离太远（需在 4 格内）"],
+  [{ kind: "Conflict", reason: "circleDissolved" }, "圈已消散"],
+  [{ kind: "Conflict", reason: "alreadyMember" }, "你已在这个圈里"],
+  [{ kind: "Conflict", reason: "notMember" }, "你不在这个圈里"],
+  [{ kind: "Conflict", reason: "notSettled" }, "只有黄圈可以设置开放"],
+  [{ kind: "Forbidden", reason: "circleClosed" }, "这个圈不开放加入"],
+  [{ kind: "Forbidden", reason: "notCreator" }, "只有画圈的人可以这样做"],
+  [{ kind: "NotFound", what: "circle" }, "圈不存在"],
+];
+it.each(circleErrorCases)("U18 圈命令错误 %j 显示 %s", (error, expected) => {
+  expect(socialErrorText({ kind: "command", error })).toBe(expected);
+});

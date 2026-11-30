@@ -1,0 +1,384 @@
+import { chromium, expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
+import { randomBytes, randomUUID } from "node:crypto";
+import { appendFileSync, mkdirSync, realpathSync, writeFileSync } from "node:fs";
+import { basename, join } from "node:path";
+import { ActorSchema, CircleSchema, ClientFrameSchema, RelationsSchema, ServerFrameSchema, type Circle, type GameRules, type Pos } from "../src/infrastructure/contract";
+
+const viewport = { width: 1440, height: 900 };
+const excluded = ["--disable-background-timer-throttling", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding"];
+test.use({ browserName: "chromium", viewport, launchOptions: {
+  channel: "chromium", headless: true, args: ["--enable-automation"], ignoreDefaultArgs: excluded,
+} });
+
+type Role = "A" | "B" | "C" | "D";
+type Status = { at: number; pos: Pos; mp: number; account: string };
+type Wire = { statuses: Status[]; steps: Pos[]; rules?: GameRules };
+type Player = { role: Role; page: Page; context: BrowserContext; wire: Wire; handle: string };
+type Stage = { name: string; start: number; end?: number; result: string; hud?: number; details: string[] };
+const delay = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
+const within = (deadline: number) => ({ timeout: Math.max(1, deadline - Date.now()) });
+const utc = (ms: number) => new Date(ms).toISOString();
+const distance = (a: Pos, b: Pos) => Math.hypot(a.x - b.x, a.y - b.y);
+const latest = (p: Player) => p.wire.statuses.at(-1)!;
+
+async function checkBrowser(browser: Browser) {
+  const cdp = await browser.newBrowserCDPSession();
+  try {
+    const { arguments: [executable, ...args] } = await cdp.send("Browser.getBrowserCommandLine");
+    expect(executable && realpathSync(executable)).toBe(realpathSync(chromium.executablePath()));
+    expect(args.some(arg => arg === "--headless" || arg === "--headless=new")).toBe(true);
+    for (const flag of excluded) expect(args.some(arg => arg.split("=")[0] === flag)).toBe(false);
+    return `${basename(executable!)} ${browser.version()} headless=true excluded_flags_absent=true`;
+  } finally { await cdp.detach(); }
+}
+
+class Evidence {
+  phase = "setup";
+  stages: Stage[] = [];
+  statusFile: string;
+  constructor(readonly dir: string) {
+    mkdirSync(dir, { recursive: true });
+    this.statusFile = join(dir, "r1-circle-status.tsv");
+    writeFileSync(this.statusFile, "utc\tphase\trole\tevent\tx\ty\tserver_mp\tdetails\n");
+  }
+  event(at: number, role: Role, kind: string, pos?: Pos, mp?: number, details = "") {
+    appendFileSync(this.statusFile, [utc(at), this.phase, role, kind, pos?.x, pos?.y, mp, details].join("\t") + "\n");
+  }
+  save(a: Player) {
+    const header = "stage\tresult\tstart_utc\tend_utc\telapsed_ms\tA_HUD_MP\tnext_A_Status_utc\tnext_A_Status_MP\tgap_ms\tdetails";
+    const rows = this.stages.map(s => {
+      const next = s.end === undefined ? undefined : a.wire.statuses.find(status => status.at > s.end!);
+      return [s.name, s.result, utc(s.start), s.end && utc(s.end), s.end && s.end - s.start, s.hud,
+        next && utc(next.at), next?.mp, next && next.at - s.end!, s.details.join(" | ")].join("\t");
+    });
+    writeFileSync(join(this.dir, "r1-circle-steps.tsv"), [header, ...rows].join("\n") + "\n");
+  }
+  async stage(a: Player, name: string, run: (notes: string[]) => Promise<void>) {
+    const row: Stage = { name, result: "running", start: Date.now(), details: [] };
+    this.phase = name;
+    this.stages.push(row);
+    this.save(a);
+    await test.step(name, async () => {
+      try {
+        await run(row.details);
+        row.hud = await hudMp(a.page);
+        row.result = "passed";
+      } catch (error) {
+        row.result = "failed";
+        row.hud = await hudMp(a.page).catch(() => undefined);
+        throw error;
+      } finally {
+        row.end = Date.now();
+        this.save(a);
+        console.log(`${name}: ${row.result} ${row.end - row.start}ms; A HUD MP=${row.hud ?? "unavailable"}; ${row.details.join(" | ")}`);
+      }
+    });
+  }
+}
+
+async function player(browser: Browser, role: Role, origin: string, evidence: Evidence): Promise<Player> {
+  const context = await browser.newContext({ baseURL: origin, viewport });
+  await context.addInitScript(() => performance.setResourceTimingBufferSize(4096));
+  const page = await context.newPage();
+  const wire: Wire = { statuses: [], steps: [] };
+  page.on("websocket", socket => {
+    const url = new URL(socket.url());
+    if (url.host !== new URL(origin).host || url.pathname !== "/ws") return;
+    socket.on("framereceived", ({ payload }) => {
+      const frame = ServerFrameSchema.parse(JSON.parse(payload.toString()));
+      if (frame.kind === "Welcome") wire.rules = frame.info.rules;
+      if (frame.kind !== "Status") return;
+      const status = { at: Date.now(), pos: frame.self.avatar.pos, mp: frame.self.mp, account: frame.self.avatar.accountId };
+      wire.statuses.push(status);
+      evidence.event(status.at, role, "Status", status.pos, status.mp);
+    });
+    socket.on("framesent", ({ payload }) => {
+      const frame = ClientFrameSchema.parse(JSON.parse(payload.toString()));
+      if (frame.kind !== "Step") return;
+      wire.steps.push(frame.pos);
+      evidence.event(Date.now(), role, "Step", frame.pos);
+    });
+  });
+  return { role, page, context, wire, handle: "circ_" + randomBytes(5).toString("hex") };
+}
+
+async function enter(p: Player) {
+  const { page, handle } = p;
+  const registration = await p.context.request.post("/api/v1/identity/register", {
+    headers: { "X-AHC-CSRF": "1" }, data: { handle, email: handle + "@example.invalid", password: randomUUID() },
+  });
+  expect(registration.status()).toBe(200);
+  const actor = ActorSchema.parse(await registration.json());
+  await page.goto("/");
+  await expect(page.getByTestId("connection-state")).toHaveText("已连接");
+  await expect(page.getByTestId("world-canvas")).toBeVisible();
+  await expect(page.getByTestId("minimap-coords")).toHaveText("(61, 35)");
+  await expect.poll(() => latest(p)?.account).toBe(actor.account.id);
+  expect(await page.evaluate(() => [innerWidth, innerHeight, document.visibilityState])).toEqual([1440, 900, "visible"]);
+}
+
+async function hudMp(page: Page) {
+  const raw = await page.getByTestId("mp-value").innerText({ timeout: 1000 });
+  const m = /^(\d+)\s*\/\s*\d+$/.exec(raw.trim());
+  if (!m) throw new Error("无法读取 HUD MP：" + raw);
+  return Number(m[1]);
+}
+
+async function ledgerReading(p: Player) {
+  const rules = p.wire.rules;
+  if (!rules) throw new Error("未收到 Welcome 中的规则");
+  return p.page.evaluate(async ({ mpMax, mpRegenPerSec }) => {
+    const resource = performance.getEntriesByType("resource").filter(e => new URL(e.name).pathname === "/src/shared/stores/mpStore.ts").at(-1);
+    if (!resource) throw new Error("当前页面未加载 MP 账本");
+    const { getMpLedgerSnap } = await import(resource.name) as typeof import("../src/shared/stores/mpStore");
+    const ledger = getMpLedgerSnap();
+    if (!ledger) throw new Error("当前页面未收到 MP 快照");
+    const at = Date.now();
+    const estimate = Math.max(0, Math.min(mpMax, ledger.base + (at - ledger.baseAt) / 1000 * mpRegenPerSec - ledger.spent));
+    const hud = document.querySelector('[data-testid="mp-value"]')?.textContent;
+    return { at, hud, estimate, ...ledger };
+  }, rules);
+}
+
+async function walk(p: Player, key: "a" | "d", evidence: Evidence) {
+  const { page } = p;
+  await page.bringToFront();
+  await expect.poll(() => page.evaluate(() => document.visibilityState)).toBe("visible");
+  await page.getByTestId("world-canvas").click({ position: { x: 535, y: 410 } });
+  const before = latest(p);
+  const ledger = await ledgerReading(p);
+  const cursor = p.wire.statuses.length;
+  const start = Date.now();
+  evidence.event(ledger.at, p.role, "pre_walk_ledger", before.pos, undefined, JSON.stringify(ledger));
+  await page.keyboard.down(key);
+  try { await delay(2500); } finally { await page.keyboard.up(key); }
+  const releasedAt = Date.now();
+  await expect.poll(() => p.wire.statuses.length).toBeGreaterThan(cursor);
+  const first = p.wire.statuses[cursor]!;
+  expect(distance(before.pos, first.pos)).toBeGreaterThan(0);
+  const delta = first.mp - ledger.estimate;
+  const details = `key=${key} pre_ledger_utc=${utc(ledger.at)} pre_hud=${ledger.hud} pre_estimate=${ledger.estimate} first_status_utc=${utc(first.at)} first_server_mp=${first.mp} delta=${delta} from_keydown_ms=${first.at - start}`;
+  evidence.event(first.at, p.role, "first_movement_Status_comparison", first.pos, first.mp, details);
+  return { details, releasedAt };
+}
+
+function element(p: Player, testId: string, circle: Circle) {
+  return p.page.locator(`[data-testid="${testId}"][data-circle="${circle.id}"]`);
+}
+function circleItem(p: Player, circle: Circle) {
+  return p.page.locator(`[data-testid="conversation-item"][data-channel="InCircle"][data-conversation="${circle.conversation}"]`);
+}
+async function openChat(p: Player, circle: Circle) {
+  const toggle = p.page.getByTestId("chat-toggle");
+  if (await toggle.getAttribute("aria-expanded") !== "true") await toggle.click();
+  const item = circleItem(p, circle);
+  await expect(item).toContainText("测试圈");
+  await item.click();
+  await expect(item).toHaveAttribute("aria-pressed", "true");
+}
+async function shot(p: Player, evidence: Evidence, name: string) {
+  await p.page.bringToFront();
+  await p.page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => resolve())));
+  await p.page.screenshot({ path: join(evidence.dir, "r1-" + name + ".png"), fullPage: true, timeout: 15_000 });
+}
+function humanMessage(p: Player, text: string, deadline: number) {
+  const row = p.page.getByTestId("message").filter({ has: p.page.getByText(text, { exact: true }) });
+  return expect(row.getByTestId("message-label")).toHaveText("人类", within(deadline));
+}
+
+test("四人画圈、凝固、开放加入、圈聊与离圈只读", async ({ browser, baseURL }, info) => {
+  test.setTimeout(360_000);
+  if (!baseURL) throw new Error("缺少 Vite baseURL");
+  const evidence = new Evidence(process.env.AHC_E2E_EVIDENCE_DIR ?? info.outputPath("circles"));
+  const origin = new URL(baseURL).origin;
+  const [a, b, c, d] = await Promise.all([
+    player(browser, "A", origin, evidence), player(browser, "B", origin, evidence),
+    player(browser, "C", origin, evidence), player(browser, "D", origin, evidence),
+  ]);
+  const all = [a, b, c, d];
+  let circle: Circle;
+  let cAcceptedAt = 0;
+  const row = (p: Player) => element(p, "circle-row", circle);
+  const visible = (p: Player) => element(p, "visible-circle", circle);
+  const marker = (p: Player) => p.page.getByTestId("minimap").locator(`[data-testid="minimap-circle"][data-circle="${circle.id}"]`);
+  const invite = (p: Player) => p.page.locator(`[data-testid="invitation-prompt"][data-subject="ToCircle"][data-circle="${circle.id}"]`);
+  const banner = (p: Player) => element(p, "circle-banner", circle);
+  const center = () => ({ x: circle.center.x + 0.5, y: circle.center.y + 0.5 });
+  const inside = (p: Player) => distance(latest(p).pos, center()) <= p.wire.rules!.circleRadius;
+  const members = (p: Player, n: number) => expect(row(p).getByTestId("circle-members")).toHaveText(String(n), { timeout: 7000 });
+  const send = async (p: Player, text: string) => {
+    const input = p.page.getByTestId("chat-input");
+    await expect(input).toBeEnabled();
+    await input.fill(text);
+    const start = Date.now();
+    await input.press("Enter");
+    return start;
+  };
+  const readOnly = async (p: Player) => {
+    await expect(p.page.getByTestId("chat-input")).toBeDisabled();
+    await expect(p.page.getByTestId("chat-readonly")).toHaveText("回到圈内才能发言");
+  };
+
+  try {
+    await evidence.stage(a, "① 四人进入、D 离开", async notes => {
+      notes.push(await checkBrowser(browser));
+      await Promise.all(all.map(enter));
+      expect(new Set(all.map(p => latest(p).account)).size).toBe(4);
+      notes.push((await walk(d, "d", evidence)).details);
+      await expect.poll(() => distance(latest(d).pos, latest(a).pos)).toBeGreaterThan(a.wire.rules!.circleRadius);
+      await expect(d.page.getByTestId("minimap-circle")).toHaveCount(0);
+      notes.push("A/D 服务端出生点距离=" + distance(latest(d).pos, latest(a).pos));
+    });
+
+    await evidence.stage(a, "② 画圈、扣费与邀请", async notes => {
+      await a.page.getByTestId("circle-draw").click();
+      const dialog = a.page.getByTestId("circle-draw-dialog");
+      await dialog.getByTestId("circle-name-input").fill("测试圈");
+      const confirm = dialog.getByTestId("circle-draw-confirm");
+      await expect(confirm).toBeEnabled();
+      const start = Date.now();
+      let actualHud = NaN, spendAt = 0;
+      const [response] = await Promise.all([
+        a.page.waitForResponse(r => new URL(r.url()).pathname === "/api/v1/social/circle/create" && r.request().method() === "POST"),
+        expect.poll(async () => {
+          actualHud = await hudMp(a.page);
+          if (actualHud <= 86) spendAt = Date.now();
+          return actualHud;
+        }, { ...within(start + 5000), intervals: [25, 50, 100] }).toBeLessThanOrEqual(86),
+        confirm.click(),
+      ]);
+      expect(response.status()).toBe(200);
+      circle = CircleSchema.parse(await response.json());
+      expect(circle.name).toBe("测试圈");
+      expect(circle.creator).toBe(latest(a).account);
+      expect(circle.phase.kind).toBe("Proposed");
+      notes.push(`扣费 HUD=${actualHud}，${spendAt - start}ms；circle=${circle.id}`);
+      await Promise.all([
+        expect(visible(a)).toHaveAttribute("data-phase", "Proposed"),
+        expect(row(a)).toHaveAttribute("data-phase", "Proposed"),
+        ...[b, c].map(p => expect(invite(p)).toBeVisible(within(start + 7000))),
+        (async () => {
+          // An entire poll initiated after creation rules out a stale empty UI on D.
+          const req = await d.page.waitForRequest(r => new URL(r.url()).pathname === "/api/v1/social/relations" && r.method() === "GET",
+            { timeout: 8000 });
+          const response = await req.response();
+          expect(response?.status()).toBe(200);
+          const relations = RelationsSchema.parse(await response!.json());
+          expect(relations.incoming.some(i => i.subject.kind === "ToCircle" && i.subject.circle === circle.id)).toBe(false);
+          await expect(invite(d)).toHaveCount(0);
+          await expect(visible(d)).toHaveAttribute("data-phase", "Proposed");
+          await expect(marker(d)).toHaveCount(0);
+        })(),
+      ]);
+      await shot(a, evidence, "draw");
+    });
+
+    await evidence.stage(a, "③ B、C 接受", async notes => {
+      const start = Date.now();
+      await invite(b).getByTestId("invitation-accept").click();
+      await expect(row(a)).toHaveAttribute("data-phase", "Forming", within(start + 7000));
+      const phase = row(a).getByTestId("circle-phase");
+      await expect(phase).toHaveText(/^凝固中\s*\d+s$/, within(start + 7000));
+      const countdown = Number((await phase.innerText()).match(/\d+/)![0]);
+      expect(countdown).toBeGreaterThan(0);
+      expect(countdown).toBeLessThanOrEqual(120);
+      notes.push(`B 接受到 A 显示 Forming=${Date.now() - start}ms，剩余 ${countdown}s`);
+      const [accepted] = await Promise.all([
+        c.page.waitForResponse(r => new URL(r.url()).pathname === "/api/v1/social/circle/respond" && r.request().method() === "POST")
+          .then(r => { cAcceptedAt = Date.now(); return r; }),
+        invite(c).getByTestId("invitation-accept").click(),
+      ]);
+      expect(accepted.status()).toBe(200);
+      await members(a, 3);
+      await expect(visible(a)).toHaveAttribute("data-phase", "Forming");
+      await shot(a, evidence, "forming");
+    });
+
+    await evidence.stage(a, "④ 三人原地等待凝固", async notes => {
+      await expect(row(a)).toHaveAttribute("data-phase", "Settled", within(cAcceptedAt + 140_000));
+      notes.push(`C 接受响应 UTC=${utc(cAcceptedAt)}；A 首次读到 Settled 距接受=${Date.now() - cAcceptedAt}ms`);
+      await expect(row(a).getByTestId("circle-phase")).toHaveText("黄圈·不开放");
+      await Promise.all([a, b, c].map(p => expect(visible(p)).toHaveAttribute("data-phase", "Settled", { timeout: 7000 })));
+      expect([a, b, c].map(p => p.wire.steps.length)).toEqual([0, 0, 0]);
+      await expect(marker(a)).toHaveAttribute("data-phase", "Settled");
+      await expect(marker(d)).toHaveCount(0);
+      await shot(a, evidence, "settled");
+    });
+
+    await evidence.stage(a, "⑤ A 开放黄圈", async () => {
+      await row(a).getByTestId("circle-menu").click();
+      const action = row(a).getByTestId("circle-openness");
+      await expect(action).toHaveText("设为开放");
+      const start = Date.now();
+      await action.click();
+      await expect(row(a).getByTestId("circle-phase")).toHaveText("黄圈·开放", within(start + 7000));
+    });
+
+    await evidence.stage(a, "⑥ D 返回并加入", async notes => {
+      await expect(marker(d)).toHaveCount(0);
+      expect(inside(d)).toBe(false);
+      const movement = await walk(d, "a", evidence);
+      notes.push(movement.details);
+      const returned = movement.releasedAt;
+      await expect(banner(d)).toHaveAttribute("data-kind", "joinable", within(returned + 4000));
+      expect(inside(d)).toBe(true);
+      await expect(marker(d)).toHaveCount(0);
+      await shot(d, evidence, "join");
+      await banner(d).getByTestId("circle-join").click();
+      await Promise.all([expect(row(d)).toBeVisible(), expect(banner(d)).toHaveAttribute("data-kind", "member"),
+        expect(marker(d)).toHaveAttribute("data-phase", "Settled")]);
+    });
+
+    await evidence.stage(a, "⑦ B 发送圈聊", async notes => {
+      await Promise.all(all.map(p => openChat(p, circle)));
+      for (const p of all) {
+        const first = p.page.getByTestId("message").first();
+        await expect(first).toHaveAttribute("data-seq", "1");
+        await expect(first.getByTestId("message-label")).toHaveText("系统");
+        await expect(first.getByTestId("message-body")).toHaveText(a.handle + " 画了一个圈「测试圈」");
+      }
+      const start = await send(b, "大家好");
+      await Promise.all([a, c, d].map(p => humanMessage(p, "大家好", start + 5000)));
+      notes.push(`A/C/D 均看到“大家好”与人类标签，${Date.now() - start}ms`);
+      await humanMessage(b, "大家好", Date.now() + 5000);
+      await shot(b, evidence, "circle-chat");
+    });
+
+    await evidence.stage(a, "⑧ C 离圈后只读", async notes => {
+      notes.push((await walk(c, "d", evidence)).details);
+      await expect.poll(() => inside(c)).toBe(false);
+      await readOnly(c);
+      await shot(c, evidence, "out-of-circle");
+    });
+
+    await evidence.stage(a, "⑨ D 发言并退出", async () => {
+      const text = "我还在圈里，向圈外的朋友问好";
+      const sentAt = await send(d, text);
+      await humanMessage(c, text, sentAt + 5000);
+      await readOnly(c);
+      await expect(circleItem(d, circle)).toBeVisible();
+      // Collapse the dock for the channel menu; reopen it to verify the actual conversation list.
+      await d.page.getByTestId("chat-toggle").click();
+      await row(d).getByTestId("circle-menu").click();
+      await row(d).getByTestId("circle-leave").click();
+      await row(d).getByTestId("confirm-ok").click();
+      await expect(row(d)).toHaveCount(0);
+      await d.page.getByTestId("chat-toggle").click();
+      await expect(d.page.getByTestId("chat-toggle")).toHaveAttribute("aria-expanded", "true");
+      await expect(circleItem(d, circle)).toHaveCount(0);
+      await members(a, 3);
+      expect(a.wire.steps).toHaveLength(0);
+      expect(b.wire.steps).toHaveLength(0);
+    });
+
+    await evidence.stage(a, "附加 创建者走出圈后同样只读", async notes => {
+      await expect(a.page.getByTestId("chat-input")).toBeEnabled();
+      notes.push((await walk(a, "d", evidence)).details);
+      await expect.poll(() => inside(a)).toBe(false);
+      await readOnly(a);
+    });
+  } finally {
+    evidence.save(a);
+    await Promise.all(all.map(p => p.context.close()));
+  }
+});

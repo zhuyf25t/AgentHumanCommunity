@@ -71,12 +71,24 @@ export function socialErrorText(failure: Failure): string {
   const error = failure.error;
   switch (error.kind) {
     case "OutOfRange": return `距离太远（需在 ${error.maxDistance} 格内）`;
-    case "Conflict": return conflictMessages.get(error.reason) ?? fallbackMessage;
+    case "NotEnoughMp": return `MP 不足（需要 ${error.required}，当前 ${Math.floor(error.current)}）`;
+    case "Conflict":
+      switch (error.reason) {
+        case "circleDissolved": return "圈已消散";
+        case "alreadyMember": return "你已在这个圈里";
+        case "notMember": return "你不在这个圈里";
+        case "notSettled": return "只有黄圈可以设置开放";
+        default: return conflictMessages.get(error.reason) ?? fallbackMessage;
+      }
     case "Forbidden":
+      if (error.reason === "circleClosed") return "这个圈不开放加入";
+      if (error.reason === "notCreator") return "只有画圈的人可以这样做";
       if (error.reason === "blocked") return "无法向对方发送邀请";
       if (error.reason === "conversation") return "好友关系已失效，再次搭话后可继续聊天";
       return fallbackMessage;
-    case "NotFound": return error.what === "invitation" ? "邀请已过期" : fallbackMessage;
+    case "NotFound":
+      if (error.what === "circle") return "圈不存在";
+      return error.what === "invitation" ? "邀请已过期" : fallbackMessage;
     case "RateLimited": return "操作太频繁，请稍后再试";
     case "Invalid": return error.reason;
     default: return fallbackMessage;

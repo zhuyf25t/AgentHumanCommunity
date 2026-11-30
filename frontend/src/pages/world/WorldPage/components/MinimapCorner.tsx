@@ -2,6 +2,8 @@
 import { useLayoutEffect, useRef } from "react";
 import type { TerrainGrid } from "@/shared/map/tiledMap";
 import { terrainPixels } from "@/shared/map/terrainPixels";
+import { useSocial } from "@/shared/stores/socialStore";
+import { circleStyle } from "../functions/circles";
 import type { MapMeta, Tile } from "@/infrastructure/contract";
 import { minimapHeightPx, minimapWidthPx, tileToFraction } from "../functions/mapProjection";
 
@@ -30,6 +32,7 @@ export function TerrainPreview({ grid, testId }: { grid: TerrainGrid; testId: st
 }
 
 export function MinimapCorner({ map, grid, you, onOpen }: Props) {
+  const { relations } = useSocial();
   const widthPx = minimapWidthPx;
   const heightPx = minimapHeightPx(map);
   const marker = map !== null && you !== null ? tileToFraction(you, map) : null;
@@ -43,6 +46,19 @@ export function MinimapCorner({ map, grid, you, onOpen }: Props) {
         style={{ width: widthPx, height: heightPx }}
       >
         {grid !== null && <TerrainPreview grid={grid} testId="minimap-canvas" />}
+        {map && relations?.circles.map((circle) => {
+          const style = circleStyle(circle.phase);
+          if (!style) return null;
+          const { fx, fy } = tileToFraction(circle.center, map);
+          return (
+            <span key={circle.id} data-testid="minimap-circle" data-circle={circle.id} data-phase={circle.phase.kind}
+              title={circle.name} className="pointer-events-none absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 border-2"
+              style={{
+                left: `${fx * 100}%`, top: `${fy * 100}%`, borderColor: style.color,
+                backgroundColor: style.dashed ? "transparent" : style.color,
+              }} />
+          );
+        })}
         {marker !== null && (
           <span
             data-testid="minimap-you"

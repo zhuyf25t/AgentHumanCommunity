@@ -3,9 +3,12 @@ import { socialClient } from "@/infrastructure/socialClient";
 import type { CommandState, Outcome } from "@/shared/commandState";
 import { useCards, type CardEntry } from "@/shared/stores/cardStore";
 import { setChat } from "@/shared/stores/chatStore";
-import { getSessionSnap, setSession } from "@/shared/stores/sessionStore";
+import { getSessionSnap, setSession, useSession } from "@/shared/stores/sessionStore";
 import { setSocial, useSocial } from "@/shared/stores/socialStore";
 import { friendRows, remainingLabel, socialErrorText, type FriendRow } from "../functions/social";
+import { circleNameError, circleRows, circleStyle, phaseLabel, type CircleRow } from "../functions/circles";
+import { useCircleClock } from "./CircleBanner";
+import { useCircleCommand } from "./CircleDrawDialog";
 import { usePlayerNames } from "../hooks/usePlayerNames";
 
 function Section({ title, empty }: { title: string; empty: string }) {
@@ -161,11 +164,94 @@ export function FriendColumn({ refresh }: { refresh: () => void }) {
   );
 }
 
-export function ChannelColumn({ top }: { top: number }) {
+type CircleMenu = "closed" | "menu" | "rename" | "leave";
+
+function CircleItem({ row, now, refresh }: { row: CircleRow; now: number; refresh: () => void }) {
+  const { circle, unread, isCreator } = row;
+  const [mode, setMode] = useState<CircleMenu>("closed");
+  const [draft, setDraft] = useState("");
+  const { command, run, clear } = useCircleCommand(refresh);
+  const busy = command.kind === "submitting";
+  const error = circleNameError(draft);
+  const color = circleStyle(circle.phase)?.color;
+  const nextOpenness = circle.phase.kind === "Settled" && circle.phase.openness === "Closed" ? "Open" : "Closed";
+  function changeMode(next: CircleMenu) {
+    clear();
+    if (next === "rename") setDraft(circle.name);
+    setMode(next);
+  }
   return (
-    <aside data-testid="channel-column" className="pixel-panel absolute right-3 w-48 p-2" style={{ top }}>
+    <li data-testid="circle-row" data-circle={circle.id} data-phase={circle.phase.kind} className="border-b border-ink/20 py-1.5 last:border-none">
+      <div className="flex items-start gap-1">
+        <button type="button" className="min-w-0 flex-1 text-left hover:underline"
+          onClick={() => setChat(chat => ({ ...chat, expanded: true, open: circle.conversation }))}>
+          <span className="flex items-center gap-1">
+            <span className="inline-block size-2.5 shrink-0 border border-ink" style={{ backgroundColor: color }} aria-hidden="true" />
+            <strong className="break-all">{circle.name}</strong>
+            {unread > 0 && <span data-testid="circle-unread" className="ml-auto shrink-0 font-bold">✉{unread}</span>}
+          </span>
+          <span className="mt-0.5 flex flex-wrap items-center justify-between gap-x-2 opacity-80">
+            <span data-testid="circle-phase" className="tabular-nums">{phaseLabel(circle.phase, now)}</span>
+            <span><span data-testid="circle-members">{circle.members.length}</span> 人</span>
+          </span>
+        </button>
+        <button type="button" data-testid="circle-menu" className="shrink-0 px-1 font-bold" disabled={busy}
+          aria-expanded={mode !== "closed"} aria-label={circle.name + "的圈操作"}
+          onClick={() => changeMode(mode === "closed" ? "menu" : "closed")}>⋯</button>
+      </div>
+      {mode === "menu" && <div className="mt-1 grid gap-1">
+        {isCreator && <button type="button" data-testid="circle-rename" className={menuButton} disabled={busy}
+          onClick={() => changeMode("rename")}>改名</button>}
+        {isCreator && circle.phase.kind === "Settled" &&
+          <button type="button" data-testid="circle-openness" className={menuButton} disabled={busy}
+            onClick={() => void run(() => socialClient.setOpenness(circle.id, nextOpenness), () => setMode("closed"))}>
+            {nextOpenness === "Open" ? "设为开放" : "设为不开放"}
+          </button>}
+        <button type="button" data-testid="circle-leave" className={menuButton} disabled={busy}
+          onClick={() => changeMode("leave")}>离开圈</button>
+      </div>}
+      {mode === "rename" && <form className="mt-2 grid gap-1.5" onSubmit={event => {
+        event.preventDefault();
+        if (!error && !busy) void run(() => socialClient.renameCircle(circle.id, draft.trim()), () => setMode("closed"));
+      }}>
+        <label className="grid gap-1">新圈名
+          <input autoFocus data-testid="circle-rename-input" value={draft} disabled={busy} aria-invalid={!!error}
+            className="w-full border border-ink bg-white px-1 py-1"
+            onChange={event => { setDraft(event.target.value); clear(); }} />
+        </label>
+        {error && <p role="alert">{error}</p>}
+        <div className="flex gap-1">
+          <button type="submit" data-testid="circle-rename-confirm" className="pixel-button" disabled={busy || !!error}>确认改名</button>
+          <button type="button" className="pixel-button" disabled={busy} onClick={() => changeMode("menu")}>取消</button>
+        </div>
+      </form>}
+      {mode === "leave" && <div className="mt-2 grid gap-1.5">
+        <p>确定离开圈「{circle.name}」吗？</p>
+        <div className="flex gap-1">
+          <button type="button" data-testid="confirm-ok" className="pixel-button" disabled={busy}
+            onClick={() => void run(() => socialClient.leaveCircle(circle.id), () => setMode("closed"))}>确认离开</button>
+          <button type="button" data-testid="confirm-cancel" className="pixel-button" disabled={busy}
+            onClick={() => changeMode("menu")}>取消</button>
+        </div>
+      </div>}
+      {mode !== "closed" && command.kind === "failed" && <p role="alert" className="mt-1">{socialErrorText(command.failure)}</p>}
+    </li>
+  );
+}
+
+export function ChannelColumn({ top, refresh }: { top: number; refresh: () => void }) {
+  const { relations, inbox } = useSocial();
+  const session = useSession();
+  const rows = session.kind === "signedIn" && relations ? circleRows(relations, inbox, session.actor.account.id) : [];
+  const now = useCircleClock(rows.some(({ circle }) => circle.phase.kind === "Proposed" || circle.phase.kind === "Forming"));
+  return (
+    <aside data-testid="channel-column" className="pixel-panel absolute right-3 w-48 overflow-y-auto p-2 text-[11px]"
+      style={{ top, maxHeight: `calc(100% - ${top + 70}px)` }}>
       <h2 className="mb-2 text-sm">圈 / 群</h2>
-      <Section title="● 临时（圈）" empty="在人群中「画圈」。" />
+      {rows.length > 0 ? <section className="mb-2">
+        <h3 className="mb-1 border-b-2 border-ink/30 text-xs">● 临时（圈）</h3>
+        <ul>{rows.map(row => <CircleItem key={row.circle.id} row={row} now={now} refresh={refresh} />)}</ul>
+      </section> : <Section title="● 临时（圈）" empty="在人群中「画圈」。" />}
       <Section title="● 永久（群）" empty="由黄圈结成。" />
     </aside>
   );

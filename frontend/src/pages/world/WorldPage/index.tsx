@@ -6,6 +6,7 @@ import { useSocial } from "@/shared/stores/socialStore";
 import { useWorldInfo } from "@/shared/stores/worldStore";
 import { ActionBar } from "./components/ActionBar";
 import { BigMapOverlay } from "./components/BigMapOverlay";
+import { CircleBanner } from "./components/CircleBanner";
 import { ChatDock } from "./components/ChatDock";
 import { InvitationPrompts } from "./components/InvitationPrompts";
 import { MinimapCorner } from "./components/MinimapCorner";
@@ -17,6 +18,7 @@ import { minimapHeightPx } from "./functions/mapProjection";
 import { closedBigMap, selectTile, toggleBigMap, zoomBigMap, type BigMapState } from "./functions/bigMapState";
 import { nearbyPlayers } from "./functions/social";
 import { useConversation } from "./hooks/useConversation";
+import { useNearbyCircles } from "./hooks/useNearbyCircles";
 import { useSocialSync } from "./hooks/useSocialSync";
 import { useBigMapHotkey } from "./hooks/useBigMapHotkey";
 import { useLoadSession } from "./hooks/useLoadSession";
@@ -32,10 +34,15 @@ export default function WorldPage() {
   const session = useSession();
   const accountId = session.kind === "signedIn" ? session.actor.account.id : null;
   const send = useWorldConnection(accountId);
-  const refresh = useSocialSync(accountId);
+  const { localPos, connection, others } = useLiveWorld();
+  const refreshSocial = useSocialSync(accountId);
+  const refreshNearby = useNearbyCircles(accountId, connection.kind === "live");
+  const refresh = useCallback(() => {
+    refreshSocial();
+    refreshNearby();
+  }, [refreshSocial, refreshNearby]);
   const conversation = useConversation(accountId, refresh);
   const { relations } = useSocial();
-  const { localPos, connection, others } = useLiveWorld();
   const role = session.kind === "signedIn" && connection.kind === "live" ? connection.role : null;
   const occupied = role === "Occupied";
   const blocked = useMemo(() => new Set(relations?.blocked ?? []), [relations?.blocked]);
@@ -65,9 +72,13 @@ export default function WorldPage() {
         <PlayerCardHud session={session} rules={worldInfo?.rules ?? null} />
         <FriendColumn refresh={refresh} />
         <MinimapCorner grid={terrain.grid} map={map} you={tile} onOpen={toggle} />
-        <ChannelColumn top={minimapHeight + 60} />
-        <ActionBar onOpenBigMap={toggle} signedIn={accountId !== null} role={role} nearby={nearby} refresh={refresh} />
-        <InvitationPrompts refresh={refresh} />
+        <ChannelColumn top={minimapHeight + 60} refresh={refresh} />
+        <ActionBar onOpenBigMap={toggle} signedIn={accountId !== null} role={role}
+          inWorld={connection.kind === "live" && localPos !== null} nearby={nearby} refresh={refresh} />
+        <div className="pointer-events-none absolute left-1/2 top-12 z-10 grid w-72 max-w-[90%] -translate-x-1/2 gap-2">
+          <InvitationPrompts refresh={refresh} />
+          <CircleBanner refresh={refresh} />
+        </div>
         <ChatDock accountId={accountId} conversation={conversation} />
         {bigMap.kind === "open" && worldInfo && (
           <BigMapOverlay
