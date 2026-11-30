@@ -95,3 +95,7 @@ export async function sendJsonNoContent(path: string, body: unknown): Promise<Ou
     return { kind: "failed", failure: transport(cause instanceof Error ? cause.message : String(cause)) };
   }
 }
+
+export function postEmptyJson<T>(path: string, schema: ZodType<T>): Promise<Outcome<T>> {
+  return exchange(path, { method: "POST", headers: { Accept: "application/json", ...csrfHeader } }, schema);
+}

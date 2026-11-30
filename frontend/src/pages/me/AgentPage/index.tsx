@@ -1,0 +1,234 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link } from "react-router";
+import { AgentLinkSchema, PairingCodeIssuedSchema, type AgentLink, type PairingCodeIssued } from "@/infrastructure/contract";
+import { getJson, postEmpty, postEmptyJson } from "@/infrastructure/httpClient";
+import { useLoadSession } from "@/pages/world/WorldPage/hooks/useLoadSession";
+import { useVisiblePoll } from "@/pages/world/WorldPage/hooks/useSocialSync";
+import type { CommandState, Outcome } from "@/shared/commandState";
+import { skillUrl } from "@/shared/config";
+import { getSessionSnap, setSession, useSession } from "@/shared/stores/sessionStore";
+import { agentErrorText, countdownLabel, pairingPrompt, pairingView } from "../functions/agentPage";
+import "./agent.css";
+
+const linkPath = "/api/v1/identity/agent";
+type Issued = PairingCodeIssued & { issuedAtMs: number; wasPaired: boolean };
+type Panel = { link: AgentLink | null; issued: Issued | null; notice: "expired" | "paired" | null };
+const emptyPanel: Panel = { link: null, issued: null, notice: null };
+
+function CodeDetails({ issued, now, disabled }: { issued: Issued; now: number; disabled: boolean }) {
+  const [copy, setCopy] = useState<"idle" | "writing" | "copied" | "manual">("idle");
+  const input = useRef<HTMLTextAreaElement>(null);
+  const text = pairingPrompt(skillUrl, window.location.origin, issued.code, issued.expiresAt);
+  useEffect(() => {
+    if (copy !== "copied") return;
+    const timer = window.setTimeout(() => setCopy("idle"), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copy]);
+
+  async function copyPrompt() {
+    if (disabled || copy === "writing" || Date.parse(issued.expiresAt) <= Date.now()) return;
+    setCopy("writing");
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopy("copied");
+    } catch {
+      input.current?.focus();
+      input.current?.select();
+      setCopy("manual");
+    }
+  }
+
+  return <section className="agent-code-panel" aria-labelledby="agent-code-label">
+    <div className="agent-code-line">
+      <h2 id="agent-code-label">一次性配对码</h2>
+      <span className="agent-timer">剩余 <time data-testid="agent-countdown">{countdownLabel(issued.expiresAt, now)}</time></span>
+    </div>
+    <p className="agent-code" data-testid="agent-code">{issued.code}</p>
+    <label className="agent-label" htmlFor="agent-prompt">发给你的 Agent</label>
+    <textarea id="agent-prompt" data-testid="agent-prompt" className="agent-prompt" rows={5}
+      readOnly spellCheck={false} autoComplete="off" value={text} />
+    <div className="agent-actions">
+      <button type="button" className="pixel-button" data-testid="agent-copy" disabled={disabled || copy === "writing"}
+        onClick={() => void copyPrompt()}>复制</button>
+      {copy === "copied" && <span role="status" data-testid="agent-copied">已复制</span>}
+      {copy === "manual" && <span role="status">请手动选择文字复制</span>}
+    </div>
+  </section>;
+}
+
+function PairingControls({ accountId }: { accountId: string }) {
+  const [panel, setPanel] = useState<Panel>(emptyPanel);
+  const [command, setCommand] = useState<CommandState<null>>({ kind: "idle" });
+  const [confirm, setConfirm] = useState<"replace" | "revoke" | null>(null);
+  const [, tick] = useState(0);
+  const request = useRef<symbol | null>(null);
+  const busy = command.kind === "submitting";
+  const allowsRequest = useCallback(() => {
+    const session = getSessionSnap();
+    return session.kind === "signedIn" && session.actor.via === "Human" && session.actor.account.id === accountId;
+  }, [accountId]);
+
+  const run = useCallback(async <T,>(send: () => Promise<Outcome<T>>, done: (value: T) => void, start?: () => void) => {
+    if (request.current !== null || !allowsRequest()) return;
+    const token = Symbol();
+    request.current = token;
+    setCommand({ kind: "submitting" });
+    start?.();
+    try {
+      const result = await send();
+      if (request.current !== token || !allowsRequest()) return;
+      if (result.kind === "succeeded") {
+        setCommand({ kind: "succeeded", result: null });
+        done(result.result);
+      } else {
+        setCommand(result);
+        const error = result.failure.kind === "command" ? result.failure.error : null;
+        if (error?.kind === "Unauthenticated" || error?.kind === "Forbidden") {
+          setPanel(emptyPanel);
+          setConfirm(null);
+          if (error.kind === "Unauthenticated") setSession({ kind: "anonymous" });
+        }
+      }
+    } finally {
+      if (request.current === token) request.current = null;
+    }
+  }, [allowsRequest]);
+
+  const readLink = useCallback(() => run(() => getJson(linkPath, AgentLinkSchema), link => {
+    const checkedAt = Date.now();
+    setPanel(previous => {
+      const issued = previous.issued;
+      if (issued && link.paired && (!issued.wasPaired || pairingView(link, issued, checkedAt).kind === "paired")) {
+        return { link, issued: null, notice: "paired" };
+      }
+      return { ...previous, link };
+    });
+  }), [run]);
+
+  useEffect(() => {
+    let mounted = true;
+    queueMicrotask(() => { if (mounted) void readLink(); });
+    function forget() {
+      request.current = null;
+      setPanel(emptyPanel);
+      setCommand({ kind: "idle" });
+      setConfirm(null);
+    }
+    function restore(event: PageTransitionEvent) {
+      if (event.persisted) { forget(); void readLink(); }
+    }
+    window.addEventListener("pagehide", forget);
+    window.addEventListener("pageshow", restore);
+    return () => {
+      mounted = false;
+      request.current = null;
+      window.removeEventListener("pagehide", forget);
+      window.removeEventListener("pageshow", restore);
+    };
+  }, [readLink]);
+
+  const { issued, link, notice } = panel;
+  useEffect(() => { setConfirm(null); }, [link?.paired, link?.pairedAt]);
+  const now = Date.now();
+  const view = link ? pairingView(link, issued, now) : null;
+  const active = view?.kind === "codeActive";
+  const expires = issued ? Date.parse(issued.expiresAt) : null;
+  useEffect(() => {
+    if (expires === null) return;
+    function update() {
+      if (expires !== null && Date.now() >= expires) {
+        setPanel(previous => previous.issued && Date.parse(previous.issued.expiresAt) === expires
+          ? { ...previous, issued: null, notice: "expired" } : previous);
+      } else {
+        tick(value => value + 1);
+      }
+    }
+    const timer = window.setInterval(update, 1000);
+    document.addEventListener("visibilitychange", update);
+    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", update); };
+  }, [expires]);
+  const poll = useCallback(async (current: () => boolean) => {
+    if (current() && expires !== null && Date.now() < expires) await readLink();
+    return false; // Pairing checks use a fixed three-second interval.
+  }, [expires, readLink]);
+  useVisiblePoll(active ? accountId : null, 3000, poll);
+
+  function generate() {
+    if (!link) return;
+    const wasPaired = link.paired;
+    void run(() => postEmptyJson("/api/v1/identity/pairing-code", PairingCodeIssuedSchema), result => {
+      // The backend issues codes for exactly ten minutes. Compare pairedAt on the same server clock.
+      const issuedAtMs = Date.parse(result.expiresAt) - 600_000;
+      setPanel(previous => ({ ...previous, issued: { ...result, issuedAtMs, wasPaired }, notice: null }));
+    }, () => {
+      setConfirm(null);
+      setPanel(previous => ({ ...previous, issued: null, notice: null }));
+    });
+  }
+
+  function revoke() {
+    void run(() => postEmpty(linkPath + "/revoke"), () => {
+      setPanel({ link: { paired: false }, issued: null, notice: null });
+    }, () => { setConfirm(null); });
+  }
+
+  const pairedTime = link?.paired && link.pairedAt ? new Date(link.pairedAt).toLocaleString() : null;
+  return <div className="agent-controls">
+    {link ? <>
+      <section className="agent-status-box" aria-labelledby="agent-status-title">
+        <h2 id="agent-status-title">配对状态</h2>
+        <p data-testid="agent-status" data-paired={link.paired} className="agent-status">
+          <span className="agent-indicator" aria-hidden="true" />
+          {link.paired ? (pairedTime ? "已配对 · " + pairedTime : "已配对") : "还没有配对 Agent"}
+        </p>
+        <div className="agent-actions">
+          <button className="pixel-button agent-primary" type="button" data-testid="agent-generate" disabled={busy || confirm !== null}
+            onClick={() => link.paired ? setConfirm("replace") : generate()}>
+            {link.paired ? "重新配对（会替换现在的 Agent）" : "生成配对码"}
+          </button>
+          {link.paired && <button className="pixel-button" type="button" data-testid="agent-revoke" disabled={busy || confirm !== null}
+            onClick={() => setConfirm("revoke")}>吊销</button>}
+        </div>
+        {confirm && <div role="group" aria-label="确认操作" className="agent-confirm">
+          <p>{confirm === "revoke" ? "吊销后 Agent 立即失去访问权限，需要重新配对" : "新的 Agent 完成配对后，会替换现在的 Agent。继续生成配对码？"}</p>
+          <div className="agent-actions">
+            <button type="button" className="pixel-button" data-testid="confirm-ok" disabled={busy}
+              onClick={confirm === "revoke" ? revoke : generate}>{confirm === "revoke" ? "确认吊销" : "确认重新配对"}</button>
+            <button type="button" className="pixel-button" data-testid="confirm-cancel" disabled={busy}
+              onClick={() => setConfirm(null)}>取消</button>
+          </div>
+        </div>}
+      </section>
+      {active && issued && <CodeDetails key={issued.issuedAtMs} issued={issued} now={now} disabled={busy} />}
+      {(view?.kind === "codeExpired" || notice === "expired") &&
+        <p className="agent-notice" role="status" data-testid="agent-expired">配对码已过期，请重新生成</p>}
+      {notice === "paired" && <p className="agent-notice" role="status" data-testid="agent-paired-notice">Agent 已配对</p>}
+    </> : command.kind !== "failed" && <p role="status">正在读取配对状态…</p>}
+    {command.kind === "failed" && <div className="agent-failure">
+      <p role="alert" data-testid="agent-error">{agentErrorText(command.failure)}</p>
+      <button className="pixel-button" type="button" data-testid="agent-retry" onClick={() => void readLink()}>重试</button>
+    </div>}
+  </div>;
+}
+
+export default function AgentPage() {
+  useLoadSession();
+  const session = useSession();
+  return <main className="agent-page" data-testid="agent-page">
+    <div className="agent-frame">
+      <nav className="agent-nav" aria-label="Agent 页面导航"><Link to="/">← 返回世界</Link></nav>
+      <section className="pixel-panel agent-sheet" aria-labelledby="agent-title">
+        <header className="agent-heading">
+          <h1 id="agent-title">我的 Agent</h1>
+          {session.kind === "signedIn" && <span className="agent-handle">@{session.actor.account.handle}</span>}
+        </header>
+        {session.kind === "unknown" && <p className="agent-session" role="status">正在确认登录状态…</p>}
+        {session.kind === "anonymous" && <p className="agent-session" data-testid="need-login">请先登录 <Link to="/login">登录</Link></p>}
+        {session.kind === "signedIn" && (session.actor.via === "Human"
+          ? <PairingControls key={session.actor.account.id} accountId={session.actor.account.id} />
+          : <p className="agent-session agent-failure" role="alert" data-testid="agent-error">只能在浏览器中操作</p>)}
+        <p className="agent-footnote">配对码只能使用一次，10 分钟有效。再次生成会使上一个码失效。一个账号只能有一个 Agent。浏览器不会保存配对码或 Agent 凭证。</p>
+      </section>
+    </div>
+  </main>;
+}

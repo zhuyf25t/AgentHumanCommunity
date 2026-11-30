@@ -74,6 +74,7 @@ export function PlayerCardHud({ session, rules }: Props) {
             <nav aria-label="玩家名片" className="flex gap-2 underline underline-offset-2">
               <Link to="/me/card" data-testid="hud-my-card">我的名片</Link>
               <Link to="/people" data-testid="hud-people">用户列表</Link>
+              <Link to="/me/agent" data-testid="hud-my-agent">我的 Agent</Link>
             </nav>
           )}
         </div>

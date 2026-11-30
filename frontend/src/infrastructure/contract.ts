@@ -51,3 +51,9 @@ export {
   postApiV1SocialCircleCreateBody as CircleCreateRequestSchema,
   postApiV1SocialCircleRenameBody as CircleRenameRequestSchema,
 } from "../generated/validators";
+
+export type { PairingCodeIssued, AgentLink } from "../generated/models";
+export {
+  postApiV1IdentityPairingCode200Response as PairingCodeIssuedSchema,
+  getApiV1IdentityAgent200Response as AgentLinkSchema,
+} from "../generated/validators";
