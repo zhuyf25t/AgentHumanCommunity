@@ -56,7 +56,9 @@ M1 的全部提案都已派发。
 
 **M3 规划**在 019 进行期间开始（搭话 / 临时好友、私聊、消息链、圈的完整生命周期、圈聊、左右栏）。
 
-## M3 相遇（规划中）
+## M3 相遇
+
+**M3 已发布**（2026-11-30T20:55Z）：`main` = `b5dc0ff5af223b7974444401f3b0d4b8f4579922`，附注标签 `m3`。验收见 [029_r1](reviews/029_r1.md)。Agent 颜色标签的端到端证明移到 M4 验收；实时推送 026b 与负载复测列为 M4 候选（029_r1 §3）。
 
 README §16：搭话 / 临时好友、私聊、消息链、圈的完整生命周期、圈聊、左右栏、人 / Agent 颜色标签；验收标志：三个账号完成"绿圈 → 黄圈"全过程。永久群与永久好友在 M5。
 
@@ -66,7 +68,6 @@ README §16：搭话 / 临时好友、私聊、消息链、圈的完整生命周
 
 | # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
 |---|---|---|---|---|---|
-| 029 | [M3 里程碑验收：三个账号完成"绿圈 → 黄圈" + 私聊与消息链 + M0–M2 回归](tickets/029_qa-m3_milestone-acceptance.md) | 024–028、030 ✔ 全部 DONE；T = M3 候选 M | TODO | – | `frontend/e2e/m3-acceptance.spec.ts`（新）、`collab/shared/runbook.md` |
 
 ### 提案（未派发）
 
@@ -108,3 +109,4 @@ README §16：搭话 / 临时好友、私聊、消息链、圈的完整生命周
 | 026 | [圈的完整生命周期、圈聊权限与 MP 扣费（后端）](tickets/026_be-social_circle-lifecycle-mp.md) | r1 BLOCKED（负载超时，[D-019 / D-020](shared/decisions.md)）→ [r2 DONE](reviews/026_r2.md) | `2d2042dbeecbf230be164bcdeb510efd7872d46a`（实现 `b226eba`） |
 | 027 | [好友栏、搭话与邀请、私聊窗、收件箱（前端）](tickets/027_fe-social_friends-chat-dock.md) | r1 BLOCKED（负载超时，D-020）→ [r2 DONE](reviews/027_r2.md) | `b094e958c3df79e95c2794fb4eca196a37cfa2b4`（实现 `70f0a42`） |
 | 028 | [画圈、圈的渲染、圈邀请、右栏与圈聊、MP 显示（前端）](tickets/028_fe-social_circles-render-chat.md) | [r1 DONE](reviews/028_r1.md)（`loadTest` 单步复跑一次） | `ed96fa73f986747aed4713347ff44aa4fac26eb1` |
+| 029 | [M3 里程碑验收：三个账号完成"绿圈 → 黄圈" + 私聊与消息链 + M0–M2 回归](tickets/029_qa-m3_milestone-acceptance.md) | [r1 DONE](reviews/029_r1.md) | M = `b5dc0ff5af223b7974444401f3b0d4b8f4579922`（已发布为 `main` / `m3`） |
