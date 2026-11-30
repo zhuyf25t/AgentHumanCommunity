@@ -1,0 +1,71 @@
+025 r1 | summary | tested=6031fedde8f211d21621133fdc170f2021d41b5b | baseline=b3e26d0f6ca222df1bafa6aca220e3b4de31b871
+pre/summary.txt | SHA256=9e7080ec85196229efd8939b1ec6237052896854027ecdcf3048085aeec1f4d8
+025 r1 | phase=Pre | T=6031fedde8f211d21621133fdc170f2021d41b5b | accepted baseline=b3e26d0f6ca222df1bafa6aca220e3b4de31b871 | runner SHA256=C8533571CCD392D7EEDFE2CD77B89B3942FD8F586A8B9AB9483AC3B54205DA82 | audit SHA256=9C89B92D7E35B9D1D6701EA7A5C4EA1A2022C390DB6716D10CEA7ADBF7332B1C
+A1 | backend> sbt compile | exit=0 | elapsed=42.189 s
+database=ahc_m3_025_r1_a2 | loopback=127.0.0.1:55431 | server_version_num=160013 | oid=65840 | nonstandard schemas=0 | user relations=0
+A2 | backend> sbt testOnly ahc.services.social.* ahc.services.chat.* | exit=0 | elapsed=52.065 s
+A3-export | backend> sbt runMain ahc.ContractExport ../contract | exit=0 | elapsed=11.236 s
+A3-audit | .> node <scratch>\contract025.cjs <T-worktree> b3e26d0f6ca222df1bafa6aca220e3b4de31b871 6031fedde8f211d21621133fdc170f2021d41b5b | exit=0 | elapsed=0.511 s
+A3-schema | backend> sbt testOnly ahc.ContractSchemaSpec | exit=0 | elapsed=10.232 s
+A4-ci | frontend> npm.cmd ci | exit=0 | elapsed=35.483 s
+A4-baseline | .> node <scratch>\contract025.cjs <T-worktree> b3e26d0f6ca222df1bafa6aca220e3b4de31b871 6031fedde8f211d21621133fdc170f2021d41b5b generated | exit=0 | elapsed=0.67 s
+A4-gen1 | frontend> npm.cmd run gen:api | exit=0 | elapsed=8.068 s
+A4-gen2 | frontend> npm.cmd run gen:api | exit=0 | elapsed=8.48 s
+A4 generated file/length/bytes SHA256 | checkout=DCFDCA73143C311AAD14E214C75022505AC4C36894D3AF4D2B51CB704665AE34 | first=DCFDCA73143C311AAD14E214C75022505AC4C36894D3AF4D2B51CB704665AE34 | second=DCFDCA73143C311AAD14E214C75022505AC4C36894D3AF4D2B51CB704665AE34
+A4-types | frontend> npm.cmd run typecheck | exit=0 | elapsed=9.433 s
+A4-test | frontend> npm.cmd test | exit=0 | elapsed=3.792 s
+pre/state.txt | SHA256=09eb91dcef93d7b4e5f44b7b95a4dae92f57d8a8374d4104f9b333bea147aaad
+initial | HEAD=6031fedde8f211d21621133fdc170f2021d41b5b | git --no-optional-locks status --porcelain=<empty>
+A1 before | HEAD=6031fedde8f211d21621133fdc170f2021d41b5b | git --no-optional-locks status --porcelain=<empty>
+A2 before | HEAD=6031fedde8f211d21621133fdc170f2021d41b5b | git --no-optional-locks status --porcelain=<empty>
+A3-export before | HEAD=6031fedde8f211d21621133fdc170f2021d41b5b | git --no-optional-locks status --porcelain=<empty>
+A3-schema before | HEAD=6031fedde8f211d21621133fdc170f2021d41b5b | git --no-optional-locks status --porcelain=<empty>
+A4-ci before | HEAD=6031fedde8f211d21621133fdc170f2021d41b5b | git --no-optional-locks status --porcelain=<empty>
+A4-baseline before | HEAD=6031fedde8f211d21621133fdc170f2021d41b5b | git --no-optional-locks status --porcelain=<empty>
+A4-gen1 before | HEAD=6031fedde8f211d21621133fdc170f2021d41b5b | git --no-optional-locks status --porcelain=<empty>
+A4-types before | HEAD=6031fedde8f211d21621133fdc170f2021d41b5b | git --no-optional-locks status --porcelain=<empty>
+A4-test before | HEAD=6031fedde8f211d21621133fdc170f2021d41b5b | git --no-optional-locks status --porcelain=<empty>
+A1-A4 end | HEAD=6031fedde8f211d21621133fdc170f2021d41b5b | git --no-optional-locks status --porcelain=<empty>
+pre/finished.json | SHA256=35bac524e85231223ad09b7e0e31b548351c8f6799cb300717308eafaa680ce4
+{
+  "tested": "6031fedde8f211d21621133fdc170f2021d41b5b",
+  "baseline": "b3e26d0f6ca222df1bafa6aca220e3b4de31b871",
+  "phase": "Pre",
+  "complete": true,
+  "commands": {
+    "A1": 0,
+    "A2": 0,
+    "A3-export": 0,
+    "A3-audit": 0,
+    "A3-schema": 0,
+    "A4-ci": 0,
+    "A4-baseline": 0,
+    "A4-gen1": 0,
+    "A4-gen2": 0,
+    "A4-types": 0,
+    "A4-test": 0
+  },
+  "issues": [],
+  "ended": "2026-11-30T16:27:28.4267978+00:00"
+}
+final/summary.txt | SHA256=a22eaab1e4643ba2263c0fa6e06d2460ac95ad7e86eb064046ef9eccfb97de0e
+025 r1 | phase=Final | T=6031fedde8f211d21621133fdc170f2021d41b5b | accepted baseline=b3e26d0f6ca222df1bafa6aca220e3b4de31b871 | runner SHA256=C8533571CCD392D7EEDFE2CD77B89B3942FD8F586A8B9AB9483AC3B54205DA82 | audit SHA256=9C89B92D7E35B9D1D6701EA7A5C4EA1A2022C390DB6716D10CEA7ADBF7332B1C
+database=ahc_m3_025_r1_a6 | loopback=127.0.0.1:55431 | server_version_num=160013 | oid=65842 | nonstandard schemas=0 | user relations=0
+A6 | .> powershell.exe -NoProfile -File scripts/verify.ps1 | exit=0 | elapsed=67.891 s
+final/state.txt | SHA256=62495b44a1d1598d92e46542ceecbfe8674744bf9d19fc17bf71ee68df678df2
+initial | HEAD=6031fedde8f211d21621133fdc170f2021d41b5b | git --no-optional-locks status --porcelain=<empty>
+A6 before | HEAD=6031fedde8f211d21621133fdc170f2021d41b5b | git --no-optional-locks status --porcelain=<empty>
+A7 | HEAD=6031fedde8f211d21621133fdc170f2021d41b5b | git --no-optional-locks status --porcelain=<empty>
+final/finished.json | SHA256=579906e2b42f082d3812ec7f694a8e7c93a2d40f0e0d67b66aa096849b8114b2
+{
+  "tested": "6031fedde8f211d21621133fdc170f2021d41b5b",
+  "baseline": "b3e26d0f6ca222df1bafa6aca220e3b4de31b871",
+  "phase": "Final",
+  "complete": true,
+  "commands": {
+    "A6": 0,
+    "A7": 0
+  },
+  "issues": [],
+  "ended": "2026-11-30T16:34:41.5669657+00:00"
+}

@@ -1,0 +1,159 @@
+025 r1 | a2 | tested=6031fedde8f211d21621133fdc170f2021d41b5b | baseline=b3e26d0f6ca222df1bafa6aca220e3b4de31b871
+pre/A2/command.json | SHA256=a3933b0e6db2bf10efd4c3d0dd5afae510eb232b108082ba5b1eddfb33b278f4
+{
+  "tested": "6031fedde8f211d21621133fdc170f2021d41b5b",
+  "baseline": "b3e26d0f6ca222df1bafa6aca220e3b4de31b871",
+  "step": "A2",
+  "workdir": "backend",
+  "program": "sbt",
+  "arguments": [
+    "testOnly ahc.services.social.* ahc.services.chat.*"
+  ],
+  "database": "ahc_m3_025_r1_a2",
+  "start": "2026-11-30T16:25:04.5959269+00:00",
+  "end": "2026-11-30T16:25:56.6610473+00:00",
+  "seconds": 52.065,
+  "exitCode": 0
+}
+pre/A2/named-tests.txt | SHA256=b479c4ea523770d11ebaa765c17d954f6aeeca79dedf53d5fe5496b81d1f3e27
+ahc.services.chat.ChatSpec | passed | seconds=2.554 | C1 three Human cookie messages link from genesis and verify over HTTP
+ahc.services.chat.ChatSpec | passed | seconds=0.575 | C2 [omitted credential-bearing line]
+ahc.services.chat.ChatSpec | passed | seconds=1.438 | C3 twenty simultaneous sends produce exactly 1..20 and a verifiable persisted hash chain
+ahc.services.chat.ChatSpec | passed | seconds=0.932 | C4 same author's retries return the original row; changed text or conversation conflicts
+ahc.services.chat.ChatSpec | passed | seconds=0.405 | C4 simultaneous first use of one author's key in two conversations yields one winner
+ahc.services.chat.ChatSpec | passed | seconds=0.684 | C5 system post has null author_id, kind system and joins the same chain
+ahc.services.chat.ChatSpec | passed | seconds=1.282 | C6 full verification detects changed seq 2; trusted hash at 2 still verifies seq 3
+ahc.services.chat.ChatSpec | passed | seconds=3.375 | C7 descending history pages 25..16, 15..6, 5..1; default limit 20, bounds 1..50
+ahc.services.chat.ChatSpec | passed | seconds=1.652 | C8 markRead returns 204, never decreases and clamps to the latest sequence
+ahc.services.chat.ChatSpec | passed | seconds=1.381 | C9 all four endpoints distinguish denied, missing and unauthenticated; both writes require CSRF
+ahc.services.chat.ChatSpec | passed | seconds=1.102 | C9 send checks Write; history, markRead and verify check Read; policy errors pass through
+ahc.services.chat.ChatSpec | passed | seconds=0.767 | C10 HTTP send removes controls and zero-width characters; 500 code points fit, blank and 501 do not
+ahc.services.chat.ChatSpec | passed | seconds=0.596 | C11 persisted ordered risk flags survive history and participate in the message hash
+ahc.services.chat.ChatSpec | passed | seconds=0.491 | posted runs once per new player message across concurrent retries and excludes system messages
+ahc.services.chat.ChatSpec | passed | seconds=0.815 | inbox returns only readable conversations, newest first with empty last, counting own unread messages
+ahc.services.chat.objects.MessageChainSpec | passed | seconds=0.136 | canonical UTF-8 and link match the independent Node vector
+ahc.services.chat.objects.MessageChainSpec | passed | seconds=0.013 | complete chain
+ahc.services.chat.objects.MessageChainSpec | passed | seconds=0.004 | tampered body
+ahc.services.chat.objects.MessageChainSpec | passed | seconds=0.003 | resume from trusted second hash
+ahc.services.chat.objects.MessageChainSpec | passed | seconds=0.003 | sequence gap
+ahc.services.chat.objects.RiskFlagsSpec | passed | seconds=0.021 | R1 instruction phrases in Chinese and English ignore case and whitespace
+ahc.services.chat.objects.RiskFlagsSpec | passed | seconds=0.005 | R2 URL schemes, www, and listed domain suffixes match in the original text
+ahc.services.chat.objects.RiskFlagsSpec | passed | seconds=0.006 | R3 credential keywords ignore whitespace while token patterns stay within one segment
+ahc.services.chat.objects.RiskFlagsSpec | passed | seconds=0.002 | R3 ordinary 120 character English sentence without punctuation has no risk flags
+ahc.services.chat.objects.RiskFlagsSpec | passed | seconds=0.001 | R3 the same sentence with one 40 character base64 segment is credential like
+ahc.services.chat.objects.RiskFlagsSpec | passed | seconds=0.001 | R3 a credential keyword split by spaces is still credential like
+ahc.services.chat.objects.RiskFlagsSpec | passed | seconds=0.001 | R4 code markers and command forms respect word boundaries and required separators
+ahc.services.chat.objects.RiskFlagsSpec | passed | seconds=0.001 | multiple matches per class produce each flag once, in canonical order
+ahc.services.social.SocialSpec | passed | seconds=1.513 | S1 acquaintance at distance 3.9 creates a shared temporary friendship and first system message
+ahc.services.social.SocialSpec | passed | seconds=0.746 | S2 rejects distance 4.1, either offline actor, and self; exactly four is in range
+ahc.services.social.SocialSpec | passed | seconds=1.13 | S3 same key replays invitation; different key conflicts until the invitation expires
+ahc.services.social.SocialSpec | passed | seconds=1.964 | S4 expired invitation cannot be accepted; declining a fresh invitation closes it
+ahc.services.social.SocialSpec | passed | seconds=1.581 | S5 player message renews from sentAt; system message does not renew temporary friendship
+ahc.services.social.SocialSpec | passed | seconds=2.666 | S6 expired temporary friends retain read access, lose write access and reuse history on renewal
+ahc.services.social.SocialSpec | passed | seconds=1.983 | S7 promotion requires a temporary friend, mutual confirmation, and posts a permanent system message
+ahc.services.social.SocialSpec | passed | seconds=1.296 | S7 either participant at the permanent friend limit precludes a promotion invitation
+ahc.services.social.SocialSpec | passed | seconds=1.657 | S8 removal revokes both participants' read and write access and retains stored history
+ahc.services.social.SocialSpec | passed | seconds=2.557 | S9 blocking removes friendship and pending invitations; unblocking enables a fresh acquaintance
+ahc.services.social.SocialSpec | passed | seconds=2.696 | S10 inbox orders direct chats by latest message, including own messages in unread counts
+ahc.services.social.SocialSpec | passed | seconds=1.459 | S11 third party cannot read or discover a direct chat; circle and group access is closed
+ahc.services.social.SocialSpec | passed | seconds=1.513 | S12 simultaneous opposite invitations and accepts produce one friendship, one room and no orphan
+ahc.services.social.SocialSpec | passed | seconds=0.153 | S13 social and inbox endpoints require authentication and every social write requires CSRF
+024 r2 reviewed test names: baseline=26 matched=26 evidence commit=1e0da0975afca7118d3c87690dc931b54376bdcd
+fresh JUnit cases=42 | failed/error/skipped=0 | expected missing=
+pre/A2/output.log | SHA256=09b38e2a8d221edf6daada6dcafb5a8828bdd10ef5caa116f675e23113e59129
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (file:/[local-path]
+WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from <T-worktree>\backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/[local-path]
+[info] compiling 22 Scala sources to <T-worktree>\backend\target\scala-3.3.4\test-classes ...
+[info] done compiling
+ahc.services.chat.objects.RiskFlagsSpec:
+  + R1 instruction phrases in Chinese and English ignore case and whitespace 0.021s
+  + R2 URL schemes, www, and listed domain suffixes match in the original text 0.005s
+  + R3 credential keywords ignore whitespace while token patterns stay within one segment 0.006s
+  + R3 ordinary 120 character English sentence without punctuation has no risk flags 0.002s
+  + R3 the same sentence with one 40 character base64 segment is credential like 0.001s
+  + R3 a credential keyword split by spaces is still credential like 0.001s
+  + R4 code markers and command forms respect word boundaries and required separators 0.001s
+  + multiple matches per class produce each flag once, in canonical order 0.001s
+Scala MessageChain.link = [long-value]
+ahc.services.chat.objects.MessageChainSpec:
+  + canonical UTF-8 and link match the independent Node vector 0.136s
+  + complete chain 0.013s
+  + tampered body 0.004s
+  + resume from trusted second hash 0.003s
+  + sequence gap 0.003s
+SLF4J(I): Connected with provider of type [ch.qos.logback.classic.spi.LogbackServiceProvider]
+00:25:32.228 [io-compute-blocker-7] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m3_025_r1_a2 (PostgreSQL 16.13)
+00:25:32.303 [io-compute-blocker-7] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "[long-value]"."flyway_schema_history" does not exist yet
+00:25:32.307 [io-compute-blocker-7] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 1 migration (execution time 00:00.023s)
+00:25:32.329 [io-compute-blocker-7] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "[long-value]"."flyway_schema_history" ...
+00:25:32.436 [io-compute-blocker-7] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "[long-value]": << Empty Schema >>
+00:25:32.460 [io-compute-blocker-7] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "[long-value]" to version "1 - init"
+00:25:32.626 [io-compute-blocker-7] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 1 migration to schema "[long-value]", now at version v1 (execution time 00:00.154s)
+00:25:33.029 [io-compute-blocker-10] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m3_025_r1_a2 (PostgreSQL 16.13)
+00:25:33.046 [io-compute-blocker-10] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "[long-value]"."flyway_schema_history" does not exist yet
+00:25:33.047 [io-compute-blocker-10] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 1 migration (execution time 00:00.005s)
+00:25:33.061 [io-compute-blocker-10] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "[long-value]"."flyway_schema_history" ...
+00:25:33.148 [io-compute-blocker-10] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "[long-value]": << Empty Schema >>
+00:25:33.158 [io-compute-blocker-10] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "[long-value]" to version "1 - init"
+00:25:33.162 [io-compute-blocker-10] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: extension "citext" already exists, skipping (SQL State: 42710 - Error Code: 0)
+00:25:33.322 [io-compute-blocker-10] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 1 migration to schema "[long-value]", now at version v1 (execution time 00:00.155s)
+C3-LINK seq=1 prev=0000000000000000000000000000000000000000000000000000000000000000 hash=6bddd396dbde9d90304a2adc84b6d984d45dd494edd96cdf120bc3531b301991 recomputed=6bddd396dbde9d90304a2adc84b6d984d45dd494edd96cdf120bc3531b301991
+C3-LINK seq=2 prev=6bddd396dbde9d90304a2adc84b6d984d45dd494edd96cdf120bc3531b301991 hash=d4f73c17166df754bd0d1174eb691a92fc759c82290330c4483c72ca6f2638b3 recomputed=d4f73c17166df754bd0d1174eb691a92fc759c82290330c4483c72ca6f2638b3
+C3-LINK seq=3 prev=d4f73c17166df754bd0d1174eb691a92fc759c82290330c4483c72ca6f2638b3 hash=16092bf2d4a52b2b0d01a0867d68771e0f77c8cd64d573867b6540ae66167490 recomputed=16092bf2d4a52b2b0d01a0867d68771e0f77c8cd64d573867b6540ae66167490
+C3-LINK seq=4 prev=16092bf2d4a52b2b0d01a0867d68771e0f77c8cd64d573867b6540ae66167490 hash=1ba0b9d401d47178fcb9fa2194bf1ac9a75de5771730306ded0b37e149db4e67 recomputed=1ba0b9d401d47178fcb9fa2194bf1ac9a75de5771730306ded0b37e149db4e67
+C3-LINK seq=5 prev=1ba0b9d401d47178fcb9fa2194bf1ac9a75de5771730306ded0b37e149db4e67 hash=327b7e32d1fd7b7459bee7e9cdeaf614a0b86fc08644305c9b3b699ed7cd464b recomputed=327b7e32d1fd7b7459bee7e9cdeaf614a0b86fc08644305c9b3b699ed7cd464b
+C3-LINK seq=6 prev=327b7e32d1fd7b7459bee7e9cdeaf614a0b86fc08644305c9b3b699ed7cd464b hash=7d904c109a44a90ea04d471734e538803c647a9be990e10222bcf4442bf0254a recomputed=7d904c109a44a90ea04d471734e538803c647a9be990e10222bcf4442bf0254a
+C3-LINK seq=7 prev=7d904c109a44a90ea04d471734e538803c647a9be990e10222bcf4442bf0254a hash=deb64a250c48431b45e4a5028d92a18294df78b5c4bd038a7896176f39a485f5 recomputed=deb64a250c48431b45e4a5028d92a18294df78b5c4bd038a7896176f39a485f5
+C3-LINK seq=8 prev=deb64a250c48431b45e4a5028d92a18294df78b5c4bd038a7896176f39a485f5 hash=af60810a4158c9a922dbb8d456524e8d2867653d8813d9959443c61dd31d7538 recomputed=af60810a4158c9a922dbb8d456524e8d2867653d8813d9959443c61dd31d7538
+C3-LINK seq=9 prev=af60810a4158c9a922dbb8d456524e8d2867653d8813d9959443c61dd31d7538 hash=48310084ebceeb10764015bda5a4bb640f4ac712d4412137b78ae97a24fa82d5 recomputed=48310084ebceeb10764015bda5a4bb640f4ac712d4412137b78ae97a24fa82d5
+C3-LINK seq=10 prev=48310084ebceeb10764015bda5a4bb640f4ac712d4412137b78ae97a24fa82d5 hash=0c392e42ed1e0ab121760f84e82bb667818a2a097ca7e7829b3516eba1d24148 recomputed=0c392e42ed1e0ab121760f84e82bb667818a2a097ca7e7829b3516eba1d24148
+C3-LINK seq=11 prev=0c392e42ed1e0ab121760f84e82bb667818a2a097ca7e7829b3516eba1d24148 hash=b77116fa6e5c5029125ff4ebd61bd8ddb587d6b28bb6056410b0654aad9556d8 recomputed=b77116fa6e5c5029125ff4ebd61bd8ddb587d6b28bb6056410b0654aad9556d8
+C3-LINK seq=12 prev=b77116fa6e5c5029125ff4ebd61bd8ddb587d6b28bb6056410b0654aad9556d8 hash=f61a68ab50f49839d7cc3ff2269db5460323a99ed77118a46def76dcddfa89ab recomputed=f61a68ab50f49839d7cc3ff2269db5460323a99ed77118a46def76dcddfa89ab
+C3-LINK seq=13 prev=f61a68ab50f49839d7cc3ff2269db5460323a99ed77118a46def76dcddfa89ab hash=b14322e78cef0dec0cf3bde56f0cd26a1e2835aea90b451069ad07328939e1dc recomputed=b14322e78cef0dec0cf3bde56f0cd26a1e2835aea90b451069ad07328939e1dc
+C3-LINK seq=14 prev=b14322e78cef0dec0cf3bde56f0cd26a1e2835aea90b451069ad07328939e1dc hash=119ca7ce80624e497d12b45048f88bc860d0632bd24e8c1c04471d240c5ff8e4 recomputed=119ca7ce80624e497d12b45048f88bc860d0632bd24e8c1c04471d240c5ff8e4
+C3-LINK seq=15 prev=119ca7ce80624e497d12b45048f88bc860d0632bd24e8c1c04471d240c5ff8e4 hash=6be7128ce5124669016b4acd1586cf97c2175306ef619b846c257f1820b10a0b recomputed=6be7128ce5124669016b4acd1586cf97c2175306ef619b846c257f1820b10a0b
+C3-LINK seq=16 prev=6be7128ce5124669016b4acd1586cf97c2175306ef619b846c257f1820b10a0b hash=d9f36c88b9d6c73fc223a9682ab9ef2557ffcadf87edf487d11dfcbe14adfdf6 recomputed=d9f36c88b9d6c73fc223a9682ab9ef2557ffcadf87edf487d11dfcbe14adfdf6
+C3-LINK seq=17 prev=d9f36c88b9d6c73fc223a9682ab9ef2557ffcadf87edf487d11dfcbe14adfdf6 hash=648a6d2bf6ce86f9a683ee2f508c8024092da00f18fce5361e08118bd57e43e3 recomputed=648a6d2bf6ce86f9a683ee2f508c8024092da00f18fce5361e08118bd57e43e3
+C3-LINK seq=18 prev=648a6d2bf6ce86f9a683ee2f508c8024092da00f18fce5361e08118bd57e43e3 hash=062fac34f4d44bf972ec1acca0e474f061f05a6af5f5f571e74817b1d148bcea recomputed=062fac34f4d44bf972ec1acca0e474f061f05a6af5f5f571e74817b1d148bcea
+C3-LINK seq=19 prev=062fac34f4d44bf972ec1acca0e474f061f05a6af5f5f571e74817b1d148bcea hash=99ae06ecb608ef3d4172876cbdd8d82e3d480c151f3b307145fb081e14c5f162 recomputed=99ae06ecb608ef3d4172876cbdd8d82e3d480c151f3b307145fb081e14c5f162
+C3-LINK seq=20 prev=99ae06ecb608ef3d4172876cbdd8d82e3d480c151f3b307145fb081e14c5f162 hash=8c181f2a61e2642bc63e046ad3374f07f6b4ea30b049ef9a40dff94332f8ca8e recomputed=8c181f2a61e2642bc63e046ad3374f07f6b4ea30b049ef9a40dff94332f8ca8e
+ahc.services.chat.ChatSpec:
+  + C1 three Human cookie messages link from genesis and verify over HTTP 2.554s
+[omitted credential-bearing line]
+  + C3 twenty simultaneous sends produce exactly 1..20 and a verifiable persisted hash chain 1.438s
+  + C4 same author's retries return the original row; changed text or conversation conflicts 0.932s
+  + C4 simultaneous first use of one author's key in two conversations yields one winner 0.405s
+  + C5 system post has null author_id, kind system and joins the same chain 0.684s
+  + C6 full verification detects changed seq 2; trusted hash at 2 still verifies seq 3 1.282s
+  + C7 descending history pages 25..16, 15..6, 5..1; default limit 20, bounds 1..50 3.375s
+  + C8 markRead returns 204, never decreases and clamps to the latest sequence 1.652s
+  + C9 all four endpoints distinguish denied, missing and unauthenticated; both writes require CSRF 1.381s
+  + C9 send checks Write; history, markRead and verify check Read; policy errors pass through 1.102s
+  + C10 HTTP send removes controls and zero-width characters; 500 code points fit, blank and 501 do not 0.767s
+  + C11 persisted ordered risk flags survive history and participate in the message hash 0.596s
+  + posted runs once per new player message across concurrent retries and excludes system messages 0.491s
+  + inbox returns only readable conversations, newest first with empty last, counting own unread messages 0.815s
+ahc.services.social.SocialSpec:
+  + S1 acquaintance at distance 3.9 creates a shared temporary friendship and first system message 1.513s
+  + S2 rejects distance 4.1, either offline actor, and self; exactly four is in range 0.746s
+  + S3 same key replays invitation; different key conflicts until the invitation expires 1.13s
+  + S4 expired invitation cannot be accepted; declining a fresh invitation closes it 1.964s
+  + S5 player message renews from sentAt; system message does not renew temporary friendship 1.581s
+  + S6 expired temporary friends retain read access, lose write access and reuse history on renewal 2.666s
+  + S7 promotion requires a temporary friend, mutual confirmation, and posts a permanent system message 1.983s
+  + S7 either participant at the permanent friend limit precludes a promotion invitation 1.296s
+  + S8 removal revokes both participants' read and write access and retains stored history 1.657s
+  + S9 blocking removes friendship and pending invitations; unblocking enables a fresh acquaintance 2.557s
+  + S10 inbox orders direct chats by latest message, including own messages in unread counts 2.696s
+  + S11 third party cannot read or discover a direct chat; circle and group access is closed 1.459s
+  + S12 simultaneous opposite invitations and accepts produce one friendship, one room and no orphan 1.513s
+  + S13 social and inbox endpoints require authentication and every social write requires CSRF 0.153s
+[info] Passed: Total 42, Failed 0, Errors 0, Passed 42
+[success] Total time: 47 s, completed 2026年12月1日 00:25:56

@@ -1,0 +1,17 @@
+T=6031fedde8f211d21621133fdc170f2021d41b5b | dedicated PG16 from template0 | database/version/oid/nondefault schemas/user relations=ahc_m3_025_r1_a5|160013|65841|0|0
+http://127.0.0.1:18255 | compiled candidate Java main=ahc.Main | started=2026-11-30T16:27:46.3415563+00:00 | ended=2026-11-30T16:28:13.3618440+00:00 | process stopped=True
+
+025 A5 | 2026-11-30T16:27:52.340Z | T=6031fedde8f211d21621133fdc170f2021d41b5b | worktree initially clean
+Backend origin=http://127.0.0.1:18255; curl.exe HTTP via two synthetic accounts. One Chromium context/page per account retains its own session and native /ws socket. Passwords and authentication headers omitted.
+Chromium 159.0.8154.6 headless; launch defaults except removed --disable-background-timer-throttling, --disable-backgrounding-occluded-windows, --disable-renderer-backgrounding
+curl A POST /api/v1/identity/register X-AHC-CSRF=[redacted] request={"handle":"a5a4dd840bbaa","email":"[redacted]","password":"[redacted]"}
+HTTP 200 Set-Cookie=[redacted] body={"account":{"id":"33f3c536-7c8f-47ef-8b95-f19c625cc94e","email":"[redacted]","handle":"a5a4dd840bbaa"},"via":"Human"}
+curl B POST /api/v1/identity/register X-AHC-CSRF=[redacted] request={"handle":"a5b2712b1cc8a","email":"[redacted]","password":"[redacted]"}
+HTTP 200 Set-Cookie=[redacted] body={"account":{"id":"6ee39c6d-fdc9-4382-9f04-a559d4223b5b","email":"[redacted]","handle":"a5b2712b1cc8a"},"via":"Human"}
+FAIL | stage=world /ws Welcome, Status and Roster | page.waitForFunction: Timeout 16000ms exceeded.
+
+025 A5 client-only differential diagnostic | isolated Chromium 159 headless and ephemeral loopback HTTP listener (port 58131). No AHC server, account or real session involved.
+Each case used a fresh browser context with the same synthetic Strict, HttpOnly, host-only cookie. WebSocket target=/ws. Only the method used to load /probe changed.
+1. Playwright page.route + route.fulfill document. Browser reported location.origin=http://127.0.0.1:58131; context cookie present. Chromium console: net::ERR_BLOCKED_BY_LOCAL_NETWORK_ACCESS_CHECKS. The listener saw no upgrade.
+2. Real HTTP /probe document from that listener. Browser reported the same location.origin and cookie present. Listener received an upgrade: origin=http://127.0.0.1:58131, synthetic cookie observed by listener. Listener deliberately replied 400; this diagnostic observed the request and did not implement a WebSocket server.
+Implication: an intercepted HTML document and a genuine network document sharing the same URL origin need not have the same loopback network access. For the real A5, navigate to a genuine backend world/info document before opening the native same-origin /ws socket. Keep cookie policy and Chromium network protections enabled.

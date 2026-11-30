@@ -1,0 +1,76 @@
+T=6031fedde8f211d21621133fdc170f2021d41b5b | dedicated PG16 from template0 | database/version/oid/nondefault schemas/user relations=ahc_m3_025_r1_a5_2|160013|67512|0|0
+http://127.0.0.1:18255 | compiled candidate Java main=ahc.Main | started=2026-11-30T16:32:41.9116860+00:00 | ended=2026-11-30T16:32:55.3815689+00:00 | process stopped=True
+
+025 A5 | 2026-11-30T16:32:46.367Z | T=6031fedde8f211d21621133fdc170f2021d41b5b | worktree initially clean
+Backend origin=http://127.0.0.1:18255; curl.exe HTTP via two synthetic accounts. One Chromium context/page per account retains its own session and native /ws socket. Passwords and authentication headers omitted.
+Chromium 159.0.8154.6 headless; launch defaults except removed --disable-background-timer-throttling, --disable-backgrounding-occluded-windows, --disable-renderer-backgrounding
+curl A POST /api/v1/identity/register X-AHC-CSRF=[redacted] request={"handle":"a5a71c6d2c698","email":"[redacted]","password":"[redacted]"}
+HTTP 200 Set-Cookie=[redacted] body={"account":{"id":"32551429-fe2b-4b33-b3e5-f1dd9d4f9c37","email":"[redacted]","handle":"a5a71c6d2c698"},"via":"Human"}
+curl B POST /api/v1/identity/register X-AHC-CSRF=[redacted] request={"handle":"a5ba8adfcc809","email":"[redacted]","password":"[redacted]"}
+HTTP 200 Set-Cookie=[redacted] body={"account":{"id":"6342b332-d746-4747-a20b-d6b9088b7e8a","email":"[redacted]","handle":"a5ba8adfcc809"},"via":"Human"}
+curl A GET /api/v1/identity/me Cookie=[redacted]
+HTTP 200 body={"account":{"id":"32551429-fe2b-4b33-b3e5-f1dd9d4f9c37","email":"[redacted]","handle":"a5a71c6d2c698"},"via":"Human"}
+A context jar: count=1 session matches curl=true httpOnly=true sameSite=Strict
+A browser navigation GET world/info=200; document origin=http://127.0.0.1:18255; same-origin fetch identity/me=200 matches curl actor=true
+A /ws CDP {"created":true,"sent":true,"origin":"http://127.0.0.1:18255","cookie":"matching session","status":101,"networkErrors":[],"pageErrors":[]}; page={"open":true,"error":false,"closeCode":null,"received":{"Welcome":1,"Status":1,"GateChanged":1},"role":"Pilot","avatar":true}
+curl B GET /api/v1/identity/me Cookie=[redacted]
+HTTP 200 body={"account":{"id":"6342b332-d746-4747-a20b-d6b9088b7e8a","email":"[redacted]","handle":"a5ba8adfcc809"},"via":"Human"}
+B context jar: count=1 session matches curl=true httpOnly=true sameSite=Strict
+B browser navigation GET world/info=200; document origin=http://127.0.0.1:18255; same-origin fetch identity/me=200 matches curl actor=true
+B /ws CDP {"created":true,"sent":true,"origin":"http://127.0.0.1:18255","cookie":"matching session","status":101,"networkErrors":[],"pageErrors":[]}; page={"open":true,"error":false,"closeCode":null,"received":{"Welcome":1,"Status":1,"GateChanged":1,"Roster":1},"role":"Pilot","avatar":true}
+S1 measured positions from server Status and cross-checked both Human Roster views: A={"x":61.5,"y":35.5} B={"x":65.4,"y":35.5} distance=3.9
+curl A POST /api/v1/social/friend/acquaint Cookie=[redacted] X-AHC-CSRF=[redacted] request={"to":"6342b332-d746-4747-a20b-d6b9088b7e8a","key":"[redacted]"}
+HTTP 200 body={"from":"32551429-fe2b-4b33-b3e5-f1dd9d4f9c37","to":"6342b332-d746-4747-a20b-d6b9088b7e8a","subject":{"kind":"Acquaint"},"expiresAt":"2026-11-30T16:33:52.155Z"}
+curl B GET /api/v1/social/relations Cookie=[redacted]
+HTTP 200 body={"friends":[],"circles":[],"groups":[],"incoming":[{"from":"32551429-fe2b-4b33-b3e5-f1dd9d4f9c37","to":"6342b332-d746-4747-a20b-d6b9088b7e8a","subject":{"kind":"Acquaint"},"expiresAt":"2026-11-30T16:33:52.155Z"}],"outgoing":[],"blocked":[]}
+curl B POST /api/v1/social/friend/respond Cookie=[redacted] X-AHC-CSRF=[redacted] request={"from":"32551429-fe2b-4b33-b3e5-f1dd9d4f9c37","subject":{"kind":"Acquaint"},"accept":true}
+HTTP 200 body={"friends":[{"other":"32551429-fe2b-4b33-b3e5-f1dd9d4f9c37","conversation":"7026ca5c-bab0-44b6-ad93-449fa8d73abf","tier":{"expiresAt":"2026-12-01T16:32:52.338Z","kind":"Temporary"}}],"circles":[],"groups":[],"incoming":[],"outgoing":[],"blocked":[]}
+curl A GET /api/v1/social/relations Cookie=[redacted]
+HTTP 200 body={"friends":[{"other":"6342b332-d746-4747-a20b-d6b9088b7e8a","conversation":"7026ca5c-bab0-44b6-ad93-449fa8d73abf","tier":{"expiresAt":"2026-12-01T16:32:52.338Z","kind":"Temporary"}}],"circles":[],"groups":[],"incoming":[],"outgoing":[],"blocked":[]}
+curl A GET /api/v1/chat/history?conversation=7026ca5c-bab0-44b6-ad93-449fa8d73abf Cookie=[redacted]
+HTTP 200 body=[{"conversation":"7026ca5c-bab0-44b6-ad93-449fa8d73abf","seq":1,"author":{"kind":"System"},"body":"a5a71c6d2c698 与 a5ba8adfcc809 成为临时好友","flags":[],"sentAt":"2026-11-30T16:32:52.396Z","hash":"e927811a7594e412a9f66eee40e47fa46c30b4a364a1c72d80267e0328ad5682"}]
+curl A POST /api/v1/chat/send Cookie=[redacted] X-AHC-CSRF=[redacted] request={"conversation":"7026ca5c-bab0-44b6-ad93-449fa8d73abf","body":"A5 hello from A","key":"[redacted]"}
+HTTP 200 body={"conversation":"7026ca5c-bab0-44b6-ad93-449fa8d73abf","seq":2,"author":{"id":"32551429-fe2b-4b33-b3e5-f1dd9d4f9c37","via":"Human","kind":"Player"},"body":"A5 hello from A","flags":[],"sentAt":"2026-11-30T16:32:52.673Z","hash":"70ae972212e033a911e314b8a013e4a52b99c8f16fd0f5215d5ffca88ba3ffd2"}
+curl B POST /api/v1/chat/send Cookie=[redacted] X-AHC-CSRF=[redacted] request={"conversation":"7026ca5c-bab0-44b6-ad93-449fa8d73abf","body":"A5 hello from B","key":"[redacted]"}
+HTTP 200 body={"conversation":"7026ca5c-bab0-44b6-ad93-449fa8d73abf","seq":3,"author":{"id":"6342b332-d746-4747-a20b-d6b9088b7e8a","via":"Human","kind":"Player"},"body":"A5 hello from B","flags":[],"sentAt":"2026-11-30T16:32:52.766Z","hash":"e28fa93f51deb953d428d4312915795c8b694e1a2f7c23e62384eae40c837b82"}
+curl A GET /api/v1/social/relations Cookie=[redacted]
+HTTP 200 body={"friends":[{"other":"6342b332-d746-4747-a20b-d6b9088b7e8a","conversation":"7026ca5c-bab0-44b6-ad93-449fa8d73abf","tier":{"expiresAt":"2026-12-01T16:32:52.766Z","kind":"Temporary"}}],"circles":[],"groups":[],"incoming":[],"outgoing":[],"blocked":[]}
+curl A GET /api/v1/chat/inbox Cookie=[redacted]
+HTTP 200 body=[{"conversation":"7026ca5c-bab0-44b6-ad93-449fa8d73abf","channel":{"kind":"Direct"},"unread":3,"last":{"conversation":"7026ca5c-bab0-44b6-ad93-449fa8d73abf","seq":3,"author":{"id":"6342b332-d746-4747-a20b-d6b9088b7e8a","via":"Human","kind":"Player"},"body":"A5 hello from B","flags":[],"sentAt":"2026-11-30T16:32:52.766Z","hash":"e28fa93f51deb953d428d4312915795c8b694e1a2f7c23e62384eae40c837b82"}}]
+curl B GET /api/v1/chat/inbox Cookie=[redacted]
+HTTP 200 body=[{"conversation":"7026ca5c-bab0-44b6-ad93-449fa8d73abf","channel":{"kind":"Direct"},"unread":3,"last":{"conversation":"7026ca5c-bab0-44b6-ad93-449fa8d73abf","seq":3,"author":{"id":"6342b332-d746-4747-a20b-d6b9088b7e8a","via":"Human","kind":"Player"},"body":"A5 hello from B","flags":[],"sentAt":"2026-11-30T16:32:52.766Z","hash":"e28fa93f51deb953d428d4312915795c8b694e1a2f7c23e62384eae40c837b82"}}]
+curl A POST /api/v1/chat/read Cookie=[redacted] X-AHC-CSRF=[redacted] request={"conversation":"7026ca5c-bab0-44b6-ad93-449fa8d73abf","upTo":2}
+HTTP 204 body=<empty>
+curl A GET /api/v1/chat/inbox Cookie=[redacted]
+HTTP 200 body=[{"conversation":"7026ca5c-bab0-44b6-ad93-449fa8d73abf","channel":{"kind":"Direct"},"unread":1,"last":{"conversation":"7026ca5c-bab0-44b6-ad93-449fa8d73abf","seq":3,"author":{"id":"6342b332-d746-4747-a20b-d6b9088b7e8a","via":"Human","kind":"Player"},"body":"A5 hello from B","flags":[],"sentAt":"2026-11-30T16:32:52.766Z","hash":"e28fa93f51deb953d428d4312915795c8b694e1a2f7c23e62384eae40c837b82"}}]
+curl B GET /api/v1/chat/inbox Cookie=[redacted]
+HTTP 200 body=[{"conversation":"7026ca5c-bab0-44b6-ad93-449fa8d73abf","channel":{"kind":"Direct"},"unread":3,"last":{"conversation":"7026ca5c-bab0-44b6-ad93-449fa8d73abf","seq":3,"author":{"id":"6342b332-d746-4747-a20b-d6b9088b7e8a","via":"Human","kind":"Player"},"body":"A5 hello from B","flags":[],"sentAt":"2026-11-30T16:32:52.766Z","hash":"e28fa93f51deb953d428d4312915795c8b694e1a2f7c23e62384eae40c837b82"}}]
+curl A POST /api/v1/social/friend/promote Cookie=[redacted] X-AHC-CSRF=[redacted] request={"to":"6342b332-d746-4747-a20b-d6b9088b7e8a"}
+HTTP 200 body={"from":"32551429-fe2b-4b33-b3e5-f1dd9d4f9c37","to":"6342b332-d746-4747-a20b-d6b9088b7e8a","subject":{"kind":"Promote"},"expiresAt":"2026-11-30T16:33:53.686Z"}
+curl B GET /api/v1/social/relations Cookie=[redacted]
+HTTP 200 body={"friends":[{"other":"32551429-fe2b-4b33-b3e5-f1dd9d4f9c37","conversation":"7026ca5c-bab0-44b6-ad93-449fa8d73abf","tier":{"expiresAt":"2026-12-01T16:32:52.766Z","kind":"Temporary"}}],"circles":[],"groups":[],"incoming":[{"from":"32551429-fe2b-4b33-b3e5-f1dd9d4f9c37","to":"6342b332-d746-4747-a20b-d6b9088b7e8a","subject":{"kind":"Promote"},"expiresAt":"2026-11-30T16:33:53.686Z"}],"outgoing":[],"blocked":[]}
+curl B POST /api/v1/social/friend/respond Cookie=[redacted] X-AHC-CSRF=[redacted] request={"from":"32551429-fe2b-4b33-b3e5-f1dd9d4f9c37","subject":{"kind":"Promote"},"accept":true}
+HTTP 200 body={"friends":[{"other":"32551429-fe2b-4b33-b3e5-f1dd9d4f9c37","conversation":"7026ca5c-bab0-44b6-ad93-449fa8d73abf","tier":{"kind":"Permanent"}}],"circles":[],"groups":[],"incoming":[],"outgoing":[],"blocked":[]}
+curl A GET /api/v1/social/relations Cookie=[redacted]
+HTTP 200 body={"friends":[{"other":"6342b332-d746-4747-a20b-d6b9088b7e8a","conversation":"7026ca5c-bab0-44b6-ad93-449fa8d73abf","tier":{"kind":"Permanent"}}],"circles":[],"groups":[],"incoming":[],"outgoing":[],"blocked":[]}
+curl B GET /api/v1/chat/history?conversation=7026ca5c-bab0-44b6-ad93-449fa8d73abf Cookie=[redacted]
+HTTP 200 body=[{"conversation":"7026ca5c-bab0-44b6-ad93-449fa8d73abf","seq":4,"author":{"kind":"System"},"body":"a5a71c6d2c698 与 a5ba8adfcc809 成为永久好友","flags":[],"sentAt":"2026-11-30T16:32:53.895Z","hash":"93ee8f6ca1f9a24f587e6ed2c9f3c021fca5497265d8c4376ba5311d5d0f417e"},{"conversation":"7026ca5c-bab0-44b6-ad93-449fa8d73abf","seq":3,"author":{"id":"6342b332-d746-4747-a20b-d6b9088b7e8a","via":"Human","kind":"Player"},"body":"A5 hello from B","flags":[],"sentAt":"2026-11-30T16:32:52.766Z","hash":"e28fa93f51deb953d428d4312915795c8b694e1a2f7c23e62384eae40c837b82"},{"conversation":"7026ca5c-bab0-44b6-ad93-449fa8d73abf","seq":2,"author":{"id":"32551429-fe2b-4b33-b3e5-f1dd9d4f9c37","via":"Human","kind":"Player"},"body":"A5 hello from A","flags":[],"sentAt":"2026-11-30T16:32:52.673Z","hash":"70ae972212e033a911e314b8a013e4a52b99c8f16fd0f5215d5ffca88ba3ffd2"},{"conversation":"7026ca5c-bab0-44b6-ad93-449fa8d73abf","seq":1,"author":{"kind":"System"},"body":"a5a71c6d2c698 与 a5ba8adfcc809 成为临时好友","flags":[],"sentAt":"2026-11-30T16:32:52.396Z","hash":"e927811a7594e412a9f66eee40e47fa46c30b4a364a1c72d80267e0328ad5682"}]
+curl A POST /api/v1/social/friend/remove Cookie=[redacted] X-AHC-CSRF=[redacted] request={"other":"6342b332-d746-4747-a20b-d6b9088b7e8a"}
+HTTP 204 body=<empty>
+curl A GET /api/v1/social/relations Cookie=[redacted]
+HTTP 200 body={"friends":[],"circles":[],"groups":[],"incoming":[],"outgoing":[],"blocked":[]}
+curl A GET /api/v1/chat/inbox Cookie=[redacted]
+HTTP 200 body=[]
+curl A GET /api/v1/chat/history?conversation=7026ca5c-bab0-44b6-ad93-449fa8d73abf Cookie=[redacted]
+HTTP 403 body={"reason":"conversation","kind":"Forbidden"}
+curl A POST /api/v1/chat/send Cookie=[redacted] X-AHC-CSRF=[redacted] request={"conversation":"7026ca5c-bab0-44b6-ad93-449fa8d73abf","body":"after removal","key":"[redacted]"}
+HTTP 403 body={"reason":"conversation","kind":"Forbidden"}
+curl B GET /api/v1/social/relations Cookie=[redacted]
+HTTP 200 body={"friends":[],"circles":[],"groups":[],"incoming":[],"outgoing":[],"blocked":[]}
+curl B GET /api/v1/chat/inbox Cookie=[redacted]
+HTTP 200 body=[]
+curl B GET /api/v1/chat/history?conversation=7026ca5c-bab0-44b6-ad93-449fa8d73abf Cookie=[redacted]
+HTTP 403 body={"reason":"conversation","kind":"Forbidden"}
+curl B POST /api/v1/chat/send Cookie=[redacted] X-AHC-CSRF=[redacted] request={"conversation":"7026ca5c-bab0-44b6-ad93-449fa8d73abf","body":"after removal","key":"[redacted]"}
+HTTP 403 body={"reason":"conversation","kind":"Forbidden"}
+PASS | verified 31 curl responses; both authenticated /ws pages remained open through the final state; worktree clean at T
