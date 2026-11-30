@@ -20,7 +20,7 @@
 |---|---|---|---|---|---|
 | 015 | [M0 里程碑验收](tickets/015_qa-m0_milestone-acceptance.md) | 001、002 DONE ✔；候选提交 M（上方）✔ | DONE（[r1](reviews/015_r1.md)） | — | 只写 `collab/reports/015_*` 与附件；在 M 的独立工作区中运行，不改任何已提交文件 |
 
-**运行说明**：`verify.ps1` 第六步在 Codex 机器上偶发 `ERR_DLOPEN_FAILED`（Rollup 原生模块被占用，001 r2 与 015 r1 各一次）。此后各工单遇到时允许在同一 T 上原样复跑一次并附两次输出；复跑仍失败则 `BLOCKED`。
+**运行说明**：使用**有头**浏览器的验收必须在不被其他人操作的独立桌面上运行，回执写明所用桌面（评审 023_r1 §3）。`verify.ps1` 第六步在 Codex 机器上偶发 `ERR_DLOPEN_FAILED`（Rollup 原生模块被占用，001 r2 与 015 r1 各一次）。此后各工单遇到时允许在同一 T 上原样复跑一次并附两次输出；复跑仍失败则 `BLOCKED`。
 
 ## M1 一个人的校园
 
@@ -53,7 +53,6 @@ M1 的全部提案都已派发。
 
 | # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
 |---|---|---|---|---|---|
-| 023 | [诊断：后台世界页期间角色被移动](tickets/023_fe-world_diagnose-hidden-page-movement.md) | 022 ✔ 与其首组证据 | TODO（可领取） | — | 只新增 `e2e/diag-hidden-movement.spec.ts`；不改产品代码 |
 
 **M3 规划**在 019 进行期间开始（搭话 / 临时好友、私聊、消息链、圈的完整生命周期、圈聊、左右栏）。
 
@@ -81,6 +80,7 @@ M1 的全部提案都已派发。
 | 018 | [行走速度与帧率无关](tickets/018_fe-world_frame-rate-independent-walk.md) | [r1 DONE](reviews/018_r1.md) | `3e511fde33257b0f6ecd54c05b8ebe3ba2101024` |
 | 019 | [并发加固：按账号加锁](tickets/019_be-concurrency_per-account-locking.md) | [r1 DONE](reviews/019_r1.md) | `895ca04a321a3c6d7c8fdf28bfe964a1efcdbdee` |
 | 021 | [稳定行走与在场回归用例](tickets/021_qa-e2e_stabilize-walk-and-presence.md) | [r1 REWORK](reviews/021_r1.md) → [r2 DONE](reviews/021_r2.md) | `93ebb00a4124bffd502876c7c7b786eda33c5857` |
+| 023 | [诊断：后台世界页期间角色被移动](tickets/023_fe-world_diagnose-hidden-page-movement.md) | [r1 DONE](reviews/023_r1.md)（无产品缺陷） | `8c5f63b04cf144d34dc3d2d401351d05c3e9374a` |
 | 022 | [在场用例的场景隔离](tickets/022_qa-e2e_presence-scenario-isolation.md) | [r1 DONE](reviews/022_r1.md) | `a92344b1565846e9ef7ff591d181729a0b0e4269` |
 | 020 | [M2 验收：10 名玩家负载 + M1 回归](tickets/020_qa-m2_multiplayer-load-acceptance.md) | [r1 REWORK](reviews/020_r1.md) → [r2 DONE](reviews/020_r2.md) | M = `27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c`（已发布为 `main` / `m2`） |
 | 014 | [M1 里程碑验收](tickets/014_qa-m1_milestone-acceptance.md) | [r1 REWORK](reviews/014_r1.md) → [r2 DONE](reviews/014_r2.md) | M = `1031044d1b8125a4b3835518b52a3025b5c4c88e`（已发布为 `main` / `m1`） |
