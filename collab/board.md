@@ -66,13 +66,12 @@ README §16：搭话 / 临时好友、私聊、消息链、圈的完整生命周
 
 | # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
 |---|---|---|---|---|---|
-| 024 | [会话与消息链（后端核心）](tickets/024_be-chat_conversations-hash-chain.md) | M2 ✔；001 ✔ `messages` 等表；000 ✔ `MessageChain` 与测试向量；007 ✔ `Actor.via` | REWORK（[r1](reviews/024_r1.md)：只改风险标记的判定对象，工单 v2）；r2 BLOCKED 已裁定（[D-018](shared/decisions.md)：同一 T 复跑完整 A6 一次） | r2 BLOCKED（T = ``b3e26d0``，`WorldSpec.C5` 全量超时）→ 待复跑后改 SUBMITTED | `chat/{objects/RiskFlags,objects/Requests,tables,api,routes}`、`ConversationAccess`（仅 `denyAll`）、`ApiRouter`、`Main`、两个 Spec、测试调用处、`contract/openapi.json`、`src/generated/**` |
+| 025 | [搭话、临时 / 永久好友、屏蔽、私聊权限与收件箱（后端）](tickets/025_be-social_friends-invitations-access.md) | 024 ✔ `ChatApi.createConversation` / `postSystem`；009 / 019 ✔ `WorldApi.avatars`、`KeyedLocks`；001 ✔ `friendships` / `invitations` / `blocks` 表；000 ✔ `Relations` 等类型 | TODO | – | `social/{objects/Requests,tables,api,routes}`（新建）、`ConversationAccess`（追加两个方法）、`ChatApi`（`posted` 回调与 `inbox`）、`ChatTables`（仅收件箱查询）、`ChatRoutes`（`GET inbox`）、`ApiRouter`、`Main`、`SocialSpec`、`ChatSpec`、测试调用处、`contract/openapi.json`、`src/generated/**` |
 
 ### 提案（未派发）
 
 | 提案 | 内容 | 实际依赖（具体产物或接口） |
 |---|---|---|
-| 025 | be-social：搭话 / 临时好友 / 升级邀请与回应、屏蔽、`Relations`、私聊会话、`ConversationAccess` 的真实实现、`chat/inbox`（会话—频道映射） | 024 的 `ChatApi.createConversation` / `postSystem`；009 的 `playersWithin`（距离判定）；契约串行在 024 之后 |
 | 026 | be-social：圈的完整生命周期（Proposed → Forming → Settled / Dissolved，由世界 tick 推进，圈内发言须人在圈内）与 `WorldApi` 的 MP 扣费接口（画圈、搭话、发消息） | 025；009 / 019 的世界状态与按账号加锁；契约串行在 025 之后 |
 | 027 | fe：左栏好友、右栏圈与群、聊天窗（人 / Agent / 系统颜色标签）、搭话与邀请提示 | 025 的契约 |
 | 028 | fe：画圈与圈的渲染（虚线 / 绿 / 黄）、圈内交互、圈聊 | 026 的契约与 `SocialEvent` 推送 |
@@ -106,3 +105,4 @@ README §16：搭话 / 临时好友、私聊、消息链、圈的完整生命周
 | 022 | [在场用例的场景隔离](tickets/022_qa-e2e_presence-scenario-isolation.md) | [r1 DONE](reviews/022_r1.md) | `a92344b1565846e9ef7ff591d181729a0b0e4269` |
 | 020 | [M2 验收：10 名玩家负载 + M1 回归](tickets/020_qa-m2_multiplayer-load-acceptance.md) | [r1 REWORK](reviews/020_r1.md) → [r2 DONE](reviews/020_r2.md) | M = `27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c`（已发布为 `main` / `m2`） |
 | 014 | [M1 里程碑验收](tickets/014_qa-m1_milestone-acceptance.md) | [r1 REWORK](reviews/014_r1.md) → [r2 DONE](reviews/014_r2.md) | M = `1031044d1b8125a4b3835518b52a3025b5c4c88e`（已发布为 `main` / `m1`） |
+| 024 | [会话与消息链（后端核心）](tickets/024_be-chat_conversations-hash-chain.md) | [r1 REWORK](reviews/024_r1.md) → [r2 DONE](reviews/024_r2.md)（A6 按 D-018 复跑一次） | `b3e26d0f6ca222df1bafa6aca220e3b4de31b871` |
