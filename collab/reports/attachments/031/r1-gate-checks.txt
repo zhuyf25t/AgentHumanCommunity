@@ -1,0 +1,16 @@
+tested=e829f255d95d55566ef58b3db782c240d4f8e774
+phase=Gate
+A7 immediately after original A6 | .> git --no-optional-locks status --porcelain | start=2026-11-30T21:25:31.6966175+00:00 | end=2026-11-30T21:25:31.8948358+00:00 | seconds=0.197 | native exit=0 | output=<empty>
+step=1 | backend> sbt test | seconds=64.73 | exit=0
+step=2 | backend> sbt loadTest | seconds=20.2 | exit=1
+step=3 | backend> sbt runMain ahc.ContractExport ../contract | not observed after last native row
+step=4 | frontend> npm.cmd run gen:api | not observed after last native row
+step=5 | frontend> npm.cmd run typecheck | not observed after last native row
+step=6 | frontend> npm.cmd test | not observed after last native row
+step=7 | frontend> npm.cmd run build | not observed after last native row
+MUnit total=228 passed=228 failed=0 errors=0
+MUnit total=3 passed=2 failed=1 errors=0
+retry screening only=step 2 only; candidate for one unchanged loadTest at T in a different new DB after independent review | no retry launched
+native failure signal | ==> X ahc.services.world.WorldSpec.C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds  5.134s java.util.concurrent.TimeoutException: 5 seconds
+A6 native exit=1
+A6 original full verify did not complete all seven passing steps

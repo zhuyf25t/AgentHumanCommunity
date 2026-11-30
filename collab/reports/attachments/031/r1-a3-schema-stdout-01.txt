@@ -1,0 +1,21 @@
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/[local-path]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+  + S1 every array and map property is required 3.172s
+  + S2 list all integer properties by document and schema 0.08s
+  + 017 S1 no operation advertises anonymous access through an empty security requirement 0.138s
+  + 017 S2 components declare exactly the session cookie and agent bearer schemes 0.003s
+  + 017 S3 every operation using Auth.credentials requires either cookie or bearer in order 0.072s
+  + 017 S4 public world info and session lifecycle operations omit security 0.002s
+  + 017 S5 all other fields structurally match the original Tapir OpenAPI document 0.089s
+[info] Passed: Total 7, Failed 0, Errors 0, Passed 7
+[success] Total time: 6 s, completed 2026��12��1�� 05:22:42

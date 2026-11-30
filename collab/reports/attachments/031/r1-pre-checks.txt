@@ -1,0 +1,6 @@
+tested=e829f255d95d55566ef58b3db782c240d4f8e774
+phase=Pre
+A2 | [info] Passed: Total 28, Failed 0, Errors 0, Passed 28
+A3-schema | [info] Passed: Total 7, Failed 0, Errors 0, Passed 7
+A4-ci package-lock.json | before=edfc111131821a993b8684ae5d5c717efe11e523302a86f1cded293ba39071ae | after=edfc111131821a993b8684ae5d5c717efe11e523302a86f1cded293ba39071ae
+A4 generated manifests byte-identical=True | both complete outputs checked byte-for-byte against every T blob

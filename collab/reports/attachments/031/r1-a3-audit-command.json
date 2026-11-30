@@ -1,0 +1,17 @@
+{
+  "tested": "e829f255d95d55566ef58b3db782c240d4f8e774",
+  "step": "A3-audit",
+  "directory": ".",
+  "program": "node",
+  "arguments": [
+    "../m4-031-checks/Contract-031.cjs",
+    "e829f255d95d55566ef58b3db782c240d4f8e774",
+    "contract"
+  ],
+  "startUtc": "2026-11-30T21:22:43.5249890+00:00",
+  "endUtc": "2026-11-30T21:22:44.0541738+00:00",
+  "seconds": 0.529,
+  "exitCode": 0,
+  "invocationError": null,
+  "stdoutParts": 1
+}

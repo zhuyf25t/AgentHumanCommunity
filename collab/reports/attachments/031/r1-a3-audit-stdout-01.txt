@@ -1,0 +1,36 @@
+artifact contract/openapi.json | m3SHA256=b163e4927b274337d43eafb51afbbfdf847c8fbb6e86d0c4cd78210984e960d1 | TSHA256=2d64d951c0350578dc8b50839296a15e70c6dc274ad9c99acbab2e174f33e978 | exportedSHA256=2d64d951c0350578dc8b50839296a15e70c6dc274ad9c99acbab2e174f33e978 | exported equals T bytes=true | exported equals M3 bytes=false
+artifact contract/ws-frames.schema.json | m3SHA256=f8acf782d5097983d18be3d173cf3549bf38ca14bb5ad040abd88198e244c49b | TSHA256=f8acf782d5097983d18be3d173cf3549bf38ca14bb5ad040abd88198e244c49b | exportedSHA256=f8acf782d5097983d18be3d173cf3549bf38ca14bb5ad040abd88198e244c49b | exported equals T bytes=true | exported equals M3 bytes=true
+baseline operations=28 tested operations=32 added=4 removed=0
+global security unchanged=true; security scheme declarations unchanged=true
+existing GET /api/v1/identity/me | security unchanged=true | entire operation unchanged=true
+existing POST /api/v1/identity/register | security unchanged=true | entire operation unchanged=true
+existing POST /api/v1/identity/login | security unchanged=true | entire operation unchanged=true
+existing POST /api/v1/identity/logout | security unchanged=true | entire operation unchanged=true
+existing GET /api/v1/world/info | security unchanged=true | entire operation unchanged=true
+existing POST /api/v1/world/teleport | security unchanged=true | entire operation unchanged=true
+existing GET /api/v1/profile/card/{accountId} | security unchanged=true | entire operation unchanged=true
+existing PUT /api/v1/profile/card | security unchanged=true | entire operation unchanged=true
+existing GET /api/v1/profile/directory | security unchanged=true | entire operation unchanged=true
+existing POST /api/v1/chat/send | security unchanged=true | entire operation unchanged=true
+existing GET /api/v1/chat/history | security unchanged=true | entire operation unchanged=true
+existing POST /api/v1/chat/read | security unchanged=true | entire operation unchanged=true
+existing GET /api/v1/chat/verify | security unchanged=true | entire operation unchanged=true
+existing GET /api/v1/chat/inbox | security unchanged=true | entire operation unchanged=true
+existing GET /api/v1/social/relations | security unchanged=true | entire operation unchanged=true
+existing POST /api/v1/social/friend/acquaint | security unchanged=true | entire operation unchanged=true
+existing POST /api/v1/social/friend/promote | security unchanged=true | entire operation unchanged=true
+existing POST /api/v1/social/friend/respond | security unchanged=true | entire operation unchanged=true
+existing POST /api/v1/social/friend/remove | security unchanged=true | entire operation unchanged=true
+existing POST /api/v1/social/block | security unchanged=true | entire operation unchanged=true
+existing POST /api/v1/social/unblock | security unchanged=true | entire operation unchanged=true
+existing POST /api/v1/social/circle/create | security unchanged=true | entire operation unchanged=true
+existing POST /api/v1/social/circle/respond | security unchanged=true | entire operation unchanged=true
+existing POST /api/v1/social/circle/join | security unchanged=true | entire operation unchanged=true
+existing POST /api/v1/social/circle/leave | security unchanged=true | entire operation unchanged=true
+existing POST /api/v1/social/circle/rename | security unchanged=true | entire operation unchanged=true
+existing POST /api/v1/social/circle/openness | security unchanged=true | entire operation unchanged=true
+existing GET /api/v1/social/circle/nearby | security unchanged=true | entire operation unchanged=true
+added GET /api/v1/identity/agent | tags=["identity"] | security=[{"sessionCookie":[]},{"agentBearer":[]}] | agent-tool=false | Chinese summary=true | Chinese description=true | Cache-Control response header declared=false
+added POST /api/v1/identity/agent/pair | tags=["identity"] | security=none | agent-tool=false | Chinese summary=true | Chinese description=true | Cache-Control response header declared=true
+added POST /api/v1/identity/agent/revoke | tags=["identity"] | security=[{"sessionCookie":[]},{"agentBearer":[]}] | agent-tool=false | Chinese summary=true | Chinese description=true | Cache-Control response header declared=false
+added POST /api/v1/identity/pairing-code | tags=["identity"] | security=[{"sessionCookie":[]},{"agentBearer":[]}] | agent-tool=false | Chinese summary=true | Chinese description=true | Cache-Control response header declared=true

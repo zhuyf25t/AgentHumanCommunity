@@ -1,0 +1,40 @@
+tested=e829f255d95d55566ef58b3db782c240d4f8e774
+A2 | ahc.services.identity.PairingSpec | P1 issuing a pairing code persists only its digest and a ten-minute deadline | seconds=2.562 | passed
+A2 | ahc.services.identity.PairingSpec | P2 issuing a replacement invalidates the previous code | seconds=1.358 | passed
+A2 | ahc.services.identity.PairingSpec | P3 anonymous pairing consumes the code and authenticates its owner as Agent | seconds=1.4 | passed
+A2 | ahc.services.identity.PairingSpec | P4 used, expired and unknown code responses are byte-identical | seconds=1.476 | passed
+A2 | ahc.services.identity.PairingSpec | P5 ten simultaneous requests consume one issued code exactly once | seconds=1.44 | passed
+A2 | ahc.services.identity.PairingSpec | P6 replacing a link invalidates its previous credential and renews paired_at | seconds=1.484 | passed
+A2 | ahc.services.identity.PairingSpec | P7 revocation is idempotent and the previous credential is invalid | seconds=1.659 | passed
+A2 | ahc.services.identity.PairingSpec | P8 human sees pairing state and the database pairing timestamp | seconds=1.287 | passed
+A2 | ahc.services.identity.PairingSpec | P9 all three human-only routes enforce credential type before changing pairing state | seconds=2.484 | passed
+A2 | ahc.services.identity.PairingSpec | P10 a paired Agent can use identity/me and profile/directory | seconds=1.131 | passed
+A2 | ahc.services.identity.PairingSpec | P11 all three pairing POSTs reject a missing CSRF header without writing | seconds=1.427 | passed
+A2 | ahc.services.identity.PairingSpec | P12 logs emitted during P1–P7 contain no pairing-code or bearer-token plaintext | seconds=0.004 | passed
+A2 | ahc.services.identity.PairingSpec | P13 deleting a test account cascades its active link and outstanding pairing code | seconds=1.276 | passed
+A2 | ahc.services.identity.PairingSpec | tests=13 | failures=0 | errors=0 | skipped=0 | fresh XML SHA256=028962ba5a6c6437ba54cfcd2c74b84ab0f3aa727daa2b578fd1ca727c41b7c5
+A2 | ahc.services.identity.IdentitySpec | I1 registration creates a Human actor, a cookie and a digest-only 30-day session | seconds=2.38 | passed
+A2 | ahc.services.identity.IdentitySpec | I2 duplicate email is case-insensitive | seconds=1.674 | passed
+A2 | ahc.services.identity.IdentitySpec | I3 duplicate handle reports a handle conflict | seconds=1.752 | passed
+A2 | ahc.services.identity.IdentitySpec | I4 malformed body and invalid email, handle, password or missing fields return Invalid | seconds=0.039 | passed
+A2 | ahc.services.identity.IdentitySpec | I5 correct login creates a distinct session and secure cookies when configured | seconds=1.837 | passed
+A2 | ahc.services.identity.IdentitySpec | I6 wrong password and unknown email return identical Unauthenticated responses | seconds=2.598 | passed
+A2 | ahc.services.identity.IdentitySpec | I7 valid session authenticates me as Human without a CSRF header | seconds=0.897 | passed
+A2 | ahc.services.identity.IdentitySpec | I8 missing, unknown and expired sessions are unauthenticated | seconds=1.008 | passed
+A2 | ahc.services.identity.IdentitySpec | I9 a session cookie and a bearer together return Invalid credentials | seconds=0.809 | passed
+A2 | ahc.services.identity.IdentitySpec | I10 a linked bearer authenticates the same account as Agent | seconds=0.993 | passed
+A2 | ahc.services.identity.IdentitySpec | I11 logout clears the cookie, deletes the session, and tolerates a repeated logout | seconds=1.154 | passed
+A2 | ahc.services.identity.IdentitySpec | I12 API writes require X-AHC-CSRF: 1 before routing or writing any account | seconds=0.081 | passed
+A2 | ahc.services.identity.IdentitySpec | tests=12 | failures=0 | errors=0 | skipped=0 | fresh XML SHA256=bf4764a1248fc978f2c73949d36282fa71061c838d54f76d22ae2bbba22d6fd2
+A2 | ahc.services.identity.objects.PasswordHashSpec | I13: PBKDF2-SHA256 matches the 1000-round zero-salt vector | seconds=0.111 | passed
+A2 | ahc.services.identity.objects.PasswordHashSpec | I13: create uses fresh salts and the configured 600000 rounds | seconds=3.665 | passed
+A2 | ahc.services.identity.objects.PasswordHashSpec | I13: malformed password records fail verification | seconds=0.002 | passed
+A2 | ahc.services.identity.objects.PasswordHashSpec | tests=3 | failures=0 | errors=0 | skipped=0 | fresh XML SHA256=774d82af5b6257ba293f1841d7572dab2521790126f124c70a7797c7bac6666a
+A3-schema | ahc.ContractSchemaSpec | S1 every array and map property is required | seconds=3.172 | passed
+A3-schema | ahc.ContractSchemaSpec | S2 list all integer properties by document and schema | seconds=0.08 | passed
+A3-schema | ahc.ContractSchemaSpec | 017 S1 no operation advertises anonymous access through an empty security requirement | seconds=0.138 | passed
+A3-schema | ahc.ContractSchemaSpec | 017 S2 components declare exactly the session cookie and agent bearer schemes | seconds=0.003 | passed
+A3-schema | ahc.ContractSchemaSpec | 017 S3 every operation using Auth.credentials requires either cookie or bearer in order | seconds=0.072 | passed
+A3-schema | ahc.ContractSchemaSpec | 017 S4 public world info and session lifecycle operations omit security | seconds=0.002 | passed
+A3-schema | ahc.ContractSchemaSpec | 017 S5 all other fields structurally match the original Tapir OpenAPI document | seconds=0.089 | passed
+A3-schema | ahc.ContractSchemaSpec | tests=7 | failures=0 | errors=0 | skipped=0 | fresh XML SHA256=1c33671350fd3792ba70db3c084631857dbd678cc9f9645076c7ba4ab38fcfec

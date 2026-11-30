@@ -1,0 +1,31 @@
+tested=e829f255d95d55566ef58b3db782c240d4f8e774
+M3=b5dc0ff5af223b7974444401f3b0d4b8f4579922
+phase=Pre
+initial | tested=e829f255d95d55566ef58b3db782c240d4f8e774 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A1 before | tested=e829f255d95d55566ef58b3db782c240d4f8e774 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A1 after | tested=e829f255d95d55566ef58b3db782c240d4f8e774 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A2 before | tested=e829f255d95d55566ef58b3db782c240d4f8e774 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A2 after | tested=e829f255d95d55566ef58b3db782c240d4f8e774 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A3-export before | tested=e829f255d95d55566ef58b3db782c240d4f8e774 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A3-export after | tested=e829f255d95d55566ef58b3db782c240d4f8e774 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A3-schema before | tested=e829f255d95d55566ef58b3db782c240d4f8e774 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A3-schema after | tested=e829f255d95d55566ef58b3db782c240d4f8e774 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A3-audit before | tested=e829f255d95d55566ef58b3db782c240d4f8e774 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A3-audit after | tested=e829f255d95d55566ef58b3db782c240d4f8e774 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A4-ci before | tested=e829f255d95d55566ef58b3db782c240d4f8e774 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A4-ci after | tested=e829f255d95d55566ef58b3db782c240d4f8e774 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A4-gen1 before | tested=e829f255d95d55566ef58b3db782c240d4f8e774 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A4-gen1 after | tested=e829f255d95d55566ef58b3db782c240d4f8e774 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A4-manifest1 before | tested=e829f255d95d55566ef58b3db782c240d4f8e774 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A4-manifest1 after | tested=e829f255d95d55566ef58b3db782c240d4f8e774 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A4-gen2 before | tested=e829f255d95d55566ef58b3db782c240d4f8e774 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A4-gen2 after | tested=e829f255d95d55566ef58b3db782c240d4f8e774 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A4-manifest2 before | tested=e829f255d95d55566ef58b3db782c240d4f8e774 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A4-manifest2 after | tested=e829f255d95d55566ef58b3db782c240d4f8e774 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A4-typecheck before | tested=e829f255d95d55566ef58b3db782c240d4f8e774 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A4-typecheck after | tested=e829f255d95d55566ef58b3db782c240d4f8e774 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A4-test before | tested=e829f255d95d55566ef58b3db782c240d4f8e774 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A4-test after | tested=e829f255d95d55566ef58b3db782c240d4f8e774 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+final | tested=e829f255d95d55566ef58b3db782c240d4f8e774 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+M3=b5dc0ff5af223b7974444401f3b0d4b8f4579922 | ancestor of T | T is ancestor of origin/work=e829f255d95d55566ef58b3db782c240d4f8e774
+database=ahc_m4_031_r1_tests | loopback=127.0.0.1:55431 | server_version_num=160013 | oid=133389 | nonstandard schemas=0 | user relations=0 | psql exit=0

@@ -1,0 +1,63 @@
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/[local-path]
+[info] compiling 25 Scala sources to backend\target\scala-3.3.4\test-classes ...
+[info] done compiling
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+  + I13: PBKDF2-SHA256 matches the 1000-round zero-salt vector 0.111s
+  + I13: create uses fresh salts and the configured 600000 rounds 3.665s
+  + I13: malformed password records fail verification 0.002s
+[native line withheld; selected non-sensitive output follows its original ordering]
+  + I1 registration creates a Human actor, a cookie and a digest-only 30-day session 2.38s
+  + I2 duplicate email is case-insensitive 1.674s
+  + I3 duplicate handle reports a handle conflict 1.752s
+  + I4 malformed body and invalid email, handle, password or missing fields return Invalid 0.039s
+  + I5 correct login creates a distinct session and secure cookies when configured 1.837s
+  + I6 wrong password and unknown email return identical Unauthenticated responses 2.598s
+  + I7 valid session authenticates me as Human without a CSRF header 0.897s
+  + I8 missing, unknown and expired sessions are unauthenticated 1.008s
+  + I9 a session cookie and a bearer together return Invalid credentials 0.809s
+  + I10 a linked bearer authenticates the same account as Agent 0.993s
+  + I11 logout clears the cookie, deletes the session, and tolerates a repeated logout 1.154s
+  + I12 API writes require X-AHC-CSRF: 1 before routing or writing any account 0.081s
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+  + P1 issuing a pairing code persists only its digest and a ten-minute deadline 2.562s
+  + P2 issuing a replacement invalidates the previous code 1.358s
+  + P3 anonymous pairing consumes the code and authenticates its owner as Agent 1.4s
+  + P4 used, expired and unknown code responses are byte-identical 1.476s
+  + P5 ten simultaneous requests consume one issued code exactly once 1.44s
+  + P6 replacing a link invalidates its previous credential and renews paired_at 1.484s
+  + P7 revocation is idempotent and the previous credential is invalid 1.659s
+  + P8 human sees pairing state and the database pairing timestamp 1.287s
+  + P9 all three human-only routes enforce credential type before changing pairing state 2.484s
+  + P10 a paired Agent can use identity/me and profile/directory 1.131s
+  + P11 all three pairing POSTs reject a missing CSRF header without writing 1.427s
+[native line withheld; selected non-sensitive output follows its original ordering]
+  + P13 deleting a test account cascades its active link and outstanding pairing code 1.276s
+[info] Passed: Total 28, Failed 0, Errors 0, Passed 28
+[success] Total time: 52 s, completed 2026��12��1�� 05:22:18

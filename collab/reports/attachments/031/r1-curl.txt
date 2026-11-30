@@ -1,0 +1,47 @@
+031 A5 | T=e829f255d95d55566ef58b3db782c240d4f8e774 | PostgreSQL16 database=ahc_m4_031_r1_curl OID=133390 | 127.0.0.1:8080 owned JVM PID=3036
+Windows curl.exe 8.13.0 | fixed argv: --disable --config - | loopback, direct connection, no redirects, no credential jar; POST X-AHC-CSRF: 1. UTC.
+01 | 2026-11-30T21:20:50.815Z | POST /api/v1/identity/register | auth=none | HTTP 200 | Cache-Control=<absent> | bodyBytes=142 | elapsed_ms=927
+  body={"account":{"id":"<test account>","email":"<test email>","handle":"<test handle>"},"via":"Human"}
+  issued ahc_session value withheld; HttpOnly=true; only H receives the cookie
+  PASS
+02 | 2026-11-30T21:20:50.922Z | GET /api/v1/identity/agent | auth=H | HTTP 200 | Cache-Control=<absent> | bodyBytes=16 | elapsed_ms=101
+  body={"paired":false}
+  PASS
+03 | 2026-11-30T21:20:51.017Z | POST /api/v1/identity/pairing-code | auth=H | HTTP 200 | Cache-Control=no-store | bodyBytes=58 | elapsed_ms=91
+  body={"code":"79******","expiresAt":"2026-11-30T21:30:51.000Z"}
+  PASS
+04 | 2026-11-30T21:20:51.177Z | POST /api/v1/identity/agent/pair | auth=none | HTTP 200 | Cache-Control=no-store | bodyBytes=55 | elapsed_ms=158
+  body={"token":"1i<redacted>"}
+  PASS
+05 | 2026-11-30T21:20:51.260Z | GET /api/v1/identity/me | auth=issued token 1 | HTTP 200 | Cache-Control=<absent> | bodyBytes=142 | elapsed_ms=81
+  body={"account":{"id":"<test account>","email":"<test email>","handle":"<test handle>"},"via":"Agent"}
+  same id, handle and email as registered H; via=Agent
+  PASS
+06 | 2026-11-30T21:20:51.347Z | POST /api/v1/identity/pairing-code | auth=issued token 1 | HTTP 403 | Cache-Control=<absent> | bodyBytes=41 | elapsed_ms=84
+  body={"kind":"Forbidden","reason":"humanOnly"}
+  PASS
+07 | 2026-11-30T21:20:51.446Z | POST /api/v1/identity/agent/pair | auth=none; same previously redeemed code | HTTP 404 | Cache-Control=<absent> | bodyBytes=40 | elapsed_ms=96
+  body={"kind":"NotFound","what":"pairingCode"}
+  PASS
+08 | 2026-11-30T21:20:51.551Z | POST /api/v1/identity/pairing-code | auth=H | HTTP 200 | Cache-Control=no-store | bodyBytes=58 | elapsed_ms=102
+  body={"code":"9K******","expiresAt":"2026-11-30T21:30:51.527Z"}
+  PASS
+09 | 2026-11-30T21:20:51.657Z | POST /api/v1/identity/agent/pair | auth=none | HTTP 200 | Cache-Control=no-store | bodyBytes=55 | elapsed_ms=104
+  body={"token":"J_<redacted>"}
+  PASS
+10 | 2026-11-30T21:20:51.751Z | GET /api/v1/identity/me | auth=replaced token 1 | HTTP 401 | Cache-Control=<absent> | bodyBytes=26 | elapsed_ms=92
+  body={"kind":"Unauthenticated"}
+  PASS
+11 | 2026-11-30T21:20:51.851Z | POST /api/v1/identity/agent/revoke | auth=H | HTTP 204 | Cache-Control=<absent> | bodyBytes=0 | elapsed_ms=97
+  body=<empty>
+  PASS
+12 | 2026-11-30T21:20:51.931Z | GET /api/v1/identity/me | auth=revoked token 2 | HTTP 401 | Cache-Control=<absent> | bodyBytes=26 | elapsed_ms=77
+  body={"kind":"Unauthenticated"}
+  PASS
+13 | 2026-11-30T21:20:52.021Z | GET /api/v1/identity/agent | auth=H | HTTP 200 | Cache-Control=<absent> | bodyBytes=16 | elapsed_ms=88
+  body={"paired":false}
+  PASS
+Sequence complete | 13/13 requests passed
+db-initial.json | PG16 OID=133390 | successful migrations=2 | owned HTTP JVM PID=3036 | matching PG client sockets=10
+db-final.json | PG16 OID=133390 | successful migrations=2 | owned HTTP JVM PID=3036 | matching PG client sockets=10
+T=e829f255d95d55566ef58b3db782c240d4f8e774 | stage_end_utc=2026-11-30T21:20:53.9966429+00:00 | curl exit=0 | job closed=true | remaining 8080 listeners=0 | overall pass=True

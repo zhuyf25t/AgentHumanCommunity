@@ -1,0 +1,15 @@
+{
+  "tested": "e829f255d95d55566ef58b3db782c240d4f8e774",
+  "step": "A4-test",
+  "directory": "frontend",
+  "program": "npm.cmd",
+  "arguments": [
+    "test"
+  ],
+  "startUtc": "2026-11-30T21:23:56.9975467+00:00",
+  "endUtc": "2026-11-30T21:24:01.7159424+00:00",
+  "seconds": 4.718,
+  "exitCode": 0,
+  "invocationError": null,
+  "stdoutParts": 1
+}

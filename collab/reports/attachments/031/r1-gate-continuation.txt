@@ -1,0 +1,14 @@
+031 A6 / A7 | T=e829f255d95d55566ef58b3db782c240d4f8e774 | initial git status --porcelain=<empty>
+Step 1 previously passed (228/228); original step 2 exit 1, only C5 (5.134 s / 5 s). Same world module, tests, build.sbt and verify.ps1 as released M3.
+Fresh database|OID|server_version_num|nonstandard schemas|user relations=ahc_m4_031_r1_load_retry|138751|160013|0|0
+step=2 | backend> sbt loadTest | start=2026-11-30T21:27:27.0005304+00:00 | end=2026-11-30T21:27:44.3577552+00:00 | seconds=17.358 | native exit=0
+[info] Passed: Total 3, Failed 0, Errors 0, Passed 3
+step=3 | backend> sbt runMain ahc.ContractExport ../contract | start=2026-11-30T21:27:44.3742880+00:00 | end=2026-11-30T21:27:53.0023297+00:00 | seconds=8.628 | native exit=0
+step=4 | frontend> npm.cmd run gen:api | start=2026-11-30T21:27:53.0033755+00:00 | end=2026-11-30T21:27:59.9717395+00:00 | seconds=6.968 | native exit=0
+step=5 | frontend> npm.cmd run typecheck | start=2026-11-30T21:27:59.9727489+00:00 | end=2026-11-30T21:28:09.7488596+00:00 | seconds=9.776 | native exit=0
+step=6 | frontend> npm.cmd test | start=2026-11-30T21:28:09.7497924+00:00 | end=2026-11-30T21:28:13.3784903+00:00 | seconds=3.629 | native exit=0
+ Test Files  14 passed (14)
+      Tests  175 passed (175)
+step=7 | frontend> npm.cmd run build | start=2026-11-30T21:28:13.3816821+00:00 | end=2026-11-30T21:28:20.8922255+00:00 | seconds=7.511 | native exit=0
+✓ built in 5.68s
+A7 after continuation | git --no-optional-locks status --porcelain | exit=0 | lines=0 | HEAD=e829f255d95d55566ef58b3db782c240d4f8e774

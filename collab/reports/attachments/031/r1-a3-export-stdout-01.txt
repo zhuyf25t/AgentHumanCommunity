@@ -1,0 +1,21 @@
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/[local-path]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[success] Total time: 5 s, completed 2026��12��1�� 05:22:30

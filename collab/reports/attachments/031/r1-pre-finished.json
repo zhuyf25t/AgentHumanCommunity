@@ -1,0 +1,205 @@
+{
+  "tested": "e829f255d95d55566ef58b3db782c240d4f8e774",
+  "baseline": "b5dc0ff5af223b7974444401f3b0d4b8f4579922",
+  "phase": "Pre",
+  "startedUtc": "2026-11-30T21:21:10.6401708+00:00",
+  "endedUtc": "2026-11-30T21:24:02.3011655+00:00",
+  "database": "ahc_m4_031_r1_tests",
+  "complete": true,
+  "commands": {
+    "A1": {
+      "tested": "e829f255d95d55566ef58b3db782c240d4f8e774",
+      "step": "A1",
+      "directory": "backend",
+      "program": "sbt",
+      "arguments": [
+        "compile"
+      ],
+      "startUtc": "2026-11-30T21:21:11.9015888+00:00",
+      "endUtc": "2026-11-30T21:21:20.8286679+00:00",
+      "seconds": 8.923,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A2": {
+      "tested": "e829f255d95d55566ef58b3db782c240d4f8e774",
+      "step": "A2",
+      "directory": "backend",
+      "program": "sbt",
+      "arguments": [
+        "testOnly ahc.services.identity.*"
+      ],
+      "startUtc": "2026-11-30T21:21:21.4411562+00:00",
+      "endUtc": "2026-11-30T21:22:18.7017836+00:00",
+      "seconds": 57.259,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1,
+      "database": "ahc_m4_031_r1_tests"
+    },
+    "A3-export": {
+      "tested": "e829f255d95d55566ef58b3db782c240d4f8e774",
+      "step": "A3-export",
+      "directory": "backend",
+      "program": "sbt",
+      "arguments": [
+        "runMain ahc.ContractExport ../contract"
+      ],
+      "startUtc": "2026-11-30T21:22:19.4733317+00:00",
+      "endUtc": "2026-11-30T21:22:30.5677025+00:00",
+      "seconds": 11.094,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A3-schema": {
+      "tested": "e829f255d95d55566ef58b3db782c240d4f8e774",
+      "step": "A3-schema",
+      "directory": "backend",
+      "program": "sbt",
+      "arguments": [
+        "testOnly ahc.ContractSchemaSpec"
+      ],
+      "startUtc": "2026-11-30T21:22:30.9986829+00:00",
+      "endUtc": "2026-11-30T21:22:42.9375359+00:00",
+      "seconds": 11.938,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A3-audit": {
+      "tested": "e829f255d95d55566ef58b3db782c240d4f8e774",
+      "step": "A3-audit",
+      "directory": ".",
+      "program": "node",
+      "arguments": [
+        "../m4-031-checks/Contract-031.cjs",
+        "e829f255d95d55566ef58b3db782c240d4f8e774",
+        "contract"
+      ],
+      "startUtc": "2026-11-30T21:22:43.5249890+00:00",
+      "endUtc": "2026-11-30T21:22:44.0541738+00:00",
+      "seconds": 0.529,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A4-ci": {
+      "tested": "e829f255d95d55566ef58b3db782c240d4f8e774",
+      "step": "A4-ci",
+      "directory": "frontend",
+      "program": "npm.cmd",
+      "arguments": [
+        "ci"
+      ],
+      "startUtc": "2026-11-30T21:22:44.4324021+00:00",
+      "endUtc": "2026-11-30T21:23:23.7035013+00:00",
+      "seconds": 39.27,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A4-gen1": {
+      "tested": "e829f255d95d55566ef58b3db782c240d4f8e774",
+      "step": "A4-gen1",
+      "directory": "frontend",
+      "program": "npm.cmd",
+      "arguments": [
+        "run",
+        "gen:api"
+      ],
+      "startUtc": "2026-11-30T21:23:24.1251364+00:00",
+      "endUtc": "2026-11-30T21:23:32.7772414+00:00",
+      "seconds": 8.651,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A4-manifest1": {
+      "tested": "e829f255d95d55566ef58b3db782c240d4f8e774",
+      "step": "A4-manifest1",
+      "directory": ".",
+      "program": "node",
+      "arguments": [
+        "../m4-031-checks/Contract-031.cjs",
+        "e829f255d95d55566ef58b3db782c240d4f8e774",
+        "generated"
+      ],
+      "startUtc": "2026-11-30T21:23:33.2406011+00:00",
+      "endUtc": "2026-11-30T21:23:33.7718698+00:00",
+      "seconds": 0.53,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A4-gen2": {
+      "tested": "e829f255d95d55566ef58b3db782c240d4f8e774",
+      "step": "A4-gen2",
+      "directory": "frontend",
+      "program": "npm.cmd",
+      "arguments": [
+        "run",
+        "gen:api"
+      ],
+      "startUtc": "2026-11-30T21:23:34.5903562+00:00",
+      "endUtc": "2026-11-30T21:23:43.3656573+00:00",
+      "seconds": 8.774,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A4-manifest2": {
+      "tested": "e829f255d95d55566ef58b3db782c240d4f8e774",
+      "step": "A4-manifest2",
+      "directory": ".",
+      "program": "node",
+      "arguments": [
+        "../m4-031-checks/Contract-031.cjs",
+        "e829f255d95d55566ef58b3db782c240d4f8e774",
+        "generated"
+      ],
+      "startUtc": "2026-11-30T21:23:43.8450779+00:00",
+      "endUtc": "2026-11-30T21:23:44.3080655+00:00",
+      "seconds": 0.462,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A4-typecheck": {
+      "tested": "e829f255d95d55566ef58b3db782c240d4f8e774",
+      "step": "A4-typecheck",
+      "directory": "frontend",
+      "program": "npm.cmd",
+      "arguments": [
+        "run",
+        "typecheck"
+      ],
+      "startUtc": "2026-11-30T21:23:44.9689588+00:00",
+      "endUtc": "2026-11-30T21:23:56.4949037+00:00",
+      "seconds": 11.525,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A4-test": {
+      "tested": "e829f255d95d55566ef58b3db782c240d4f8e774",
+      "step": "A4-test",
+      "directory": "frontend",
+      "program": "npm.cmd",
+      "arguments": [
+        "test"
+      ],
+      "startUtc": "2026-11-30T21:23:56.9975467+00:00",
+      "endUtc": "2026-11-30T21:24:01.7159424+00:00",
+      "seconds": 4.718,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    }
+  },
+  "issues": [],
+  "runnerSHA256": "e6cbe8ab83f0bdb039ed660abfc530a039608e3e29af7bd83bfa3e195f48c4f1",
+  "contractAuditSHA256": "cc7c801fa780fa4cd818aeae7359141ec56c0bccca246ffeef5bc2b825c7c465",
+  "sharedRunnerSHA256": "7362ba0afcb62ad3ecc853e31a2a087b413fc5bfc5e4547a4a8be957a685532e"
+}
