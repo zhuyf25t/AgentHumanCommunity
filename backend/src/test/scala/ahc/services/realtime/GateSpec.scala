@@ -7,7 +7,7 @@ import ahc.services.identity.objects.{Actor, ActorKind, AgentCredential, Pairing
 import ahc.services.identity.objects.IdentityTypes.AccountId
 import ahc.services.profile.api.ProfileApi
 import ahc.services.realtime.api.{Gateway, GatewayTiming}
-import ahc.services.realtime.objects.{ClientFrame, ServerFrame, TabRole}
+import ahc.services.realtime.objects.{ServerFrame, TabRole}
 import ahc.services.world.api.WorldApi
 import ahc.services.world.objects.*
 import ahc.shared.{Blocker, CommandError}
@@ -19,7 +19,7 @@ import cats.syntax.all.*
 import doobie.Transactor
 import doobie.implicits.*
 import doobie.postgres.implicits.*
-import fs2.{Pipe, Stream}
+import fs2.Stream
 import io.circe.{Decoder, Json}
 import io.circe.parser.decode
 import io.circe.syntax.*
@@ -147,7 +147,7 @@ class GateSpec extends CatsEffectSuite:
     Stream.repeatEval(queue.take).collect(choose).take(1).compile.lastOrError.timeout(5.seconds)
 
   private case class Page(welcome: ServerFrame.Welcome, firstStatus: SelfStatus, frames: Queue[IO, ServerFrame],
-      pongs: Queue[IO, Timestamp], receive: Pipe[IO, WebSocketFrame, Unit]):
+      pongs: Queue[IO, Timestamp]):
     def nextGate: IO[AgentGate] = until(frames) { case ServerFrame.GateChanged(gate) => gate }
 
     // A Pong at each intermediate time keeps the tab live as simulated time moves.
@@ -158,16 +158,16 @@ class GateSpec extends CatsEffectSuite:
         }
       }
 
-    // A successful zero-distance Pilot step queues Status after every earlier frame.
-    // Drain to this marker so absence, counts and ordering never rely on an empty queue.
-    def pendingGates: IO[List[AgentGate]] =
-      val move: ClientFrame = ClientFrame.Step(firstStatus.avatar.pos)
-      val step = WebSocketFrame.Text(move.asJson.noSpaces)
-      Stream.emit(step: WebSocketFrame).through(receive).compile.drain *>
-        Stream.repeatEval(frames.take).takeThrough {
-          case _: ServerFrame.Status => false
-          case _ => true
-        }.collect { case ServerFrame.GateChanged(gate) => gate }.compile.toList.timeout(5.seconds)
+    // A temporary second page brackets the observation with real, ordered gate frames.
+    // Both markers work for Pilot and Monitor without moving the avatar or advancing time.
+    def pendingGates(s: Scenario): IO[List[AgentGate]] =
+      def untilPageCount(count: Int): IO[List[AgentGate]] =
+        Stream.repeatEval(frames.take).collect { case ServerFrame.GateChanged(gate) => gate }
+          .takeWhile(_.presence.worldPages != count).compile.toList.timeout(5.seconds)
+      for
+        beforeJoin <- s.gateway.session(s.id).use(_ => untilPageCount(2))
+        beforeLeave <- untilPageCount(1)
+      yield beforeJoin ++ beforeLeave
 
   private def page(s: Scenario): Resource[IO, Page] =
     for
@@ -186,7 +186,7 @@ class GateSpec extends CatsEffectSuite:
       _ <- Resource.make(pump.start)(_.cancel)
       welcome <- Resource.eval(until(frames) { case w: ServerFrame.Welcome => w })
       initial <- Resource.eval(until(frames) { case ServerFrame.Status(status) => status })
-      tab = Page(welcome, initial, frames, pongs, receive)
+      tab = Page(welcome, initial, frames, pongs)
       _ <- Resource.eval(tab.nextGate.map(g => assertEquals(g, welcome.gate)))
     yield tab
 
@@ -240,7 +240,7 @@ class GateSpec extends CatsEffectSuite:
             pilotFrame <- p.nextGate
             occupiedFrame <- other.nextGate
           yield
-            assertEquals(other.welcome.role, TabRole.Occupied)
+            assertEquals(other.welcome.role, TabRole.Monitor)
             assertEquals(joined.presence.worldPages, 2)
             assertEquals(closed.blockers, List(HumanControl))
             assertEquals(pilotFrame, closed)
@@ -262,7 +262,7 @@ class GateSpec extends CatsEffectSuite:
         _ <- (1 to 12).toList.traverse_ { _ =>
           p.advance(s, 30) *> s.agent(directory).map(r => assertEquals(r.status, 200))
         }
-        extra <- p.pendingGates
+        extra <- p.pendingGates(s)
         gate <- s.gateway.gate(s.id)
       yield
         assertEquals(extra, List.empty[AgentGate])
@@ -311,14 +311,14 @@ class GateSpec extends CatsEffectSuite:
     openPage(s).use { p =>
       for
         _ <- p.advance(s, 59)
-        early <- p.pendingGates
+        early <- p.pendingGates(s)
         _ <- p.advance(s, 1)
         offline <- p.nextGate
         _ <- p.advance(s, 5)
-        later <- p.pendingGates
+        later <- p.pendingGates(s)
         active <- s.agent(directory)
         online <- p.nextGate
-        extra <- p.pendingGates
+        extra <- p.pendingGates(s)
       yield
         assertEquals(early, List.empty[AgentGate])
         assertEquals(offline.blockers, List(AgentOffline))
@@ -340,7 +340,7 @@ class GateSpec extends CatsEffectSuite:
         toAgent <- s.delegate(ActorKind.Agent)
         opened <- p.nextGate
         allowed <- s.agent(directory)
-        extra <- p.pendingGates
+        extra <- p.pendingGates(s)
       yield
         assertEquals(closed, toHuman)
         assertEquals(closed.blockers, List(HumanControl))
@@ -385,6 +385,7 @@ class GateSpec extends CatsEffectSuite:
       initial <- s.world.delegation(s.id)
       _ <- s.delegate(ActorKind.Agent)
       after <- row
+      _ <- s.agent("agent/gate").map(_.expect[AgentGate])
       _ <- page(s).use { p =>
         IO {
           assertEquals(p.firstStatus.avatar.pos, spawn.center)
@@ -484,7 +485,7 @@ class GateSpec extends CatsEffectSuite:
         change = barrier.await *> (IO.monotonic, s.delegate(ActorKind.Human), IO.monotonic).tupled
         both <- (List.fill(20)(read).parSequence, change).parTupled.timeout(5.seconds)
         (reads, (switchStart, delegated, switchEnd)) = both
-        gates <- p.pendingGates
+        gates <- p.pendingGates(s)
         finalGate <- s.gateway.gate(s.id)
         after <- s.agent(directory)
       yield

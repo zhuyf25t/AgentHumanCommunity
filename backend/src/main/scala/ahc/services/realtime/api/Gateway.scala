@@ -53,14 +53,19 @@ object Gateway:
 
   private case class Peer(account: AccountId, out: Outbox, lastSeen: Timestamp, texts: Vector[Timestamp],
                           previous: Ref[IO, Set[AccountId]])
+  // Reference equality lets an optimistic reader detect publications with the same blockers.
+  private final class GatePublication(val blockers: List[Blocker])
+
   private case class State(accounts: Map[AccountId, AccountTabs], peers: Map[ConnectionId, Peer],
-                           lastBlockers: Map[AccountId, List[Blocker]]):
+                           published: Map[AccountId, GatePublication], reconciling: Set[AccountId]):
     def tabs(account: AccountId): AccountTabs = accounts.getOrElse(account, AccountTabs.empty)
+    def hasCurrentBlockers(account: AccountId, gate: AgentGate): Boolean =
+      published.get(account).fold(!accounts.contains(account))(_.blockers == gate.blockers)
 
   def live(world: WorldApi, timing: GatewayTiming, clock: IO[Timestamp] = Timestamp.now): Resource[IO, Gateway] = // [FROZEN]
     for
       info <- Resource.eval(world.info)
-      state <- Resource.eval(Ref.of[IO, State](State(Map.empty, Map.empty, Map.empty)))
+      state <- Resource.eval(Ref.of[IO, State](State(Map.empty, Map.empty, Map.empty, Set.empty)))
       locks <- Resource.eval(KeyedLocks.create[AccountId])
       gateway = new Live(world, info, timing, clock, state, locks)
       _ <- gateway.tasks
@@ -73,8 +78,8 @@ object Gateway:
     private def deadline(at: Timestamp, after: FiniteDuration): Timestamp =
       Timestamp.fromInstant(at.instant.plusNanos(after.toNanos))
 
-    private def currentGate(account: AccountId, tabs: AccountTabs): IO[AgentGate] =
-      (world.delegation(account), world.agentLastSeen(account), clock).mapN { (delegation, seen, now) =>
+    private def currentGate(account: AccountId, tabs: AccountTabs, time: IO[Timestamp] = clock): IO[AgentGate] =
+      (world.delegation(account), world.agentLastSeen(account), time).mapN { (delegation, seen, now) =>
         val presence = TabSessions.presence(tabs, delegation, seen)
         AgentGate(presence, Presence.blockers(presence, now, rules))
       }
@@ -83,73 +88,124 @@ object Gateway:
       locks.withKey(account)(state.get.flatMap(s => currentGate(account, s.tabs(account))))
 
     def agentSeen(account: AccountId): IO[AgentGate] =
-      locks.withKey(account)(world.agentSeen(account) *> state.get.flatMap(refreshGate(_, account)))
+      for
+        _ <- world.agentSeen(account)
+        before <- state.get
+        gate <- currentGate(account, before.tabs(account))
+        matchesPublication = !before.reconciling.contains(account) && before.hasCurrentBlockers(account, gate)
+        online <- if matchesPublication && gate.blockers.isEmpty then world.selfStatus(account).map(_.isDefined)
+                  else IO.pure(true)
+        after <- state.get
+        latestTabs = after.tabs(account)
+        stable = !after.reconciling.contains(account) &&
+          before.published.get(account) == after.published.get(account) &&
+          gate.presence.worldPages == latestTabs.tabs.size &&
+          gate.presence.browserGraceUntil == latestTabs.graceUntil
+        result <- if matchesPublication && online && stable then IO.pure(gate)
+                  else locks.withKey(account)(whileReconciling(account)(reconcileLatest(account)))
+      yield result
 
     def setDelegation(account: AccountId, delegation: ActorKind): IO[AgentGate] =
-      locks.withKey(account)(world.setDelegation(account, delegation) *> state.get.flatMap(refreshGate(_, account)))
-
-    // Under the account lock, compare blockers only. A repeated request updates seen without sending a frame.
-    private def refreshGate(s: State, account: AccountId): IO[AgentGate] =
-      val tabs = s.tabs(account)
-      currentGate(account, tabs).flatTap { gate =>
-        notifyGate(s, account, gate).whenA(tabs.tabs.nonEmpty && !s.lastBlockers.get(account).contains(gate.blockers))
+      locks.withKey(account) {
+        whileReconciling(account) {
+          IO.uncancelable(_ => world.setDelegation(account, delegation) *> reconcileLatest(account))
+        }
       }
+
+    // Mark the account before computing a gate that may trigger a world mutation.
+    // An Agent request racing an in-flight leave must wait and recheck under the account lock.
+    private def whileReconciling[A](account: AccountId)(action: IO[A]): IO[A] =
+      Resource.make(state.update(s => s.copy(reconciling = s.reconciling + account))) { _ =>
+        state.update(s => s.copy(reconciling = s.reconciling - account))
+      }.use(_ => action)
+
+    private def reconcileLatest(account: AccountId): IO[AgentGate] =
+      (state.get, clock).tupled.flatMap((s, now) => reconcile(account, now, s.tabs(account)))
 
     private def roles(s: State, changes: List[(ConnectionId, TabRole)]): IO[Unit] =
       changes.traverse_((id, role) => s.peers.get(id).traverse_(_.out.send(ServerFrame.RoleChanged(role))))
 
-    private def notifyGate(s: State, account: AccountId, gate: AgentGate,
-                           changes: List[(ConnectionId, TabRole)] = Nil): IO[Unit] =
-      val frame = ServerFrame.GateChanged(gate)
+    private def notifyGate(tabs: AccountTabs, peers: Map[ConnectionId, Peer], gate: Option[AgentGate],
+                           changes: List[(ConnectionId, TabRole)], entered: Option[SelfStatus],
+                           joining: Option[ConnectionId]): IO[Unit] =
+      val gateFrames = gate.map(ServerFrame.GateChanged.apply).toList
+      val statusFrames = entered.map(ServerFrame.Status.apply).toList
       val roles = changes.toMap
-      IO.uncancelable { _ =>
-        s.tabs(account).tabs.traverse_ { tab =>
-          val out = s.peers(tab.id).out
-          roles.get(tab.id) match
-            case Some(role) => out.sendBatch(List(ServerFrame.RoleChanged(role), frame))
-            case None       => out.send(frame)
-        } *> state.update(st => st.copy(lastBlockers = st.lastBlockers.updated(account, gate.blockers)))
+      tabs.tabs.traverse_ { tab =>
+        val roleFrames = roles.get(tab.id).map(ServerFrame.RoleChanged.apply).toList
+        val frames = roleFrames ++ gateFrames ++ (if joining.contains(tab.id) then Nil else statusFrames)
+        peers(tab.id).out.sendBatch(frames).whenA(frames.nonEmpty)
       }
+
+    // The caller holds the Gateway account lock and marks the account as reconciling.
+    private def reconcile(account: AccountId, now: Timestamp, tabs: AccountTabs,
+                          changes: List[(ConnectionId, TabRole)] = Nil, presenceChanged: Boolean = false,
+                          joining: Option[(ConnectionId, Peer)] = None): IO[AgentGate] =
+      for
+        previous <- state.get
+        gate <- currentGate(account, tabs, IO.pure(now))
+        delegation = gate.presence.delegation
+        shouldBeOnline = delegation match
+          case ActorKind.Agent => gate.blockers.isEmpty
+          case ActorKind.Human => tabs.tabs.nonEmpty || tabs.graceUntil.exists(now.isBefore)
+        current <- world.selfStatus(account)
+        entered <- if shouldBeOnline && current.isEmpty then world.enter(account).map(Some(_)) else IO.pure(None)
+        _ <- world.leave(account).whenA(!shouldBeOnline && current.nonEmpty)
+        // A Human TakeOver changes the Pilot without changing which tab opened first.
+        needsRoles = tabs.tabs.exists(tab => (tab.role == TabRole.Monitor) != (delegation == ActorKind.Agent))
+        (assigned, reassigned) = if needsRoles then TabSessions.assignRoles(tabs, delegation) else (tabs, Nil)
+        gateChanged = presenceChanged || !previous.hasCurrentBlockers(account, gate)
+        _ <- IO.uncancelable { _ =>
+          val peers = joining.fold(previous.peers) { (id, peer) => previous.peers.updated(id, peer) }
+          joining.traverse_ { (_, peer) =>
+            val welcome = ServerFrame.Welcome(assigned.tabs.last.role, info, gate)
+            val status = entered.orElse(current).filter(_ => shouldBeOnline).map(ServerFrame.Status.apply)
+            peer.out.sendBatch(welcome :: status.toList)
+          } *> notifyGate(assigned, peers, Option.when(gateChanged)(gate), changes ++ reassigned, entered, joining.map(_._1)) *>
+            state.update { s =>
+              val nextPeers = joining.fold(s.peers) { (id, peer) => s.peers.updated(id, peer) }
+              if assigned == AccountTabs.empty then
+                s.copy(accounts = s.accounts - account, peers = nextPeers, published = s.published - account)
+              else
+                s.copy(accounts = s.accounts.updated(account, assigned), peers = nextPeers,
+                  published = s.published.updated(account, new GatePublication(gate.blockers)))
+            }
+        }
+      yield gate
 
     // All callers hold this account's lock and re-check the current deadline before leaving.
     private def expireIfDue(account: AccountId, now: Timestamp): IO[Unit] =
       state.get.flatMap { s =>
-        (world.leave(account) *> state.update(st => st.copy(accounts = st.accounts - account)))
-          .whenA(TabSessions.graceExpired(s.tabs(account), now))
+        reconcile(account, now, AccountTabs.empty).void.whenA(TabSessions.graceExpired(s.tabs(account), now))
       }
 
     private def connect(id: ConnectionId, account: AccountId, out: Outbox): IO[Unit] = locks.withKey(account) {
-      for
-        now <- clock
-        _ <- expireIfDue(account, now)
-        s <- state.get
-        old = s.tabs(account)
-        self <- if old == AccountTabs.empty then world.enter(account)
-                else world.selfStatus(account).flatMap(_.fold(world.enter(account))(IO.pure))
-        (tabs, role) = TabSessions.connect(old, id)
-        previous <- Ref.of[IO, Set[AccountId]](Set.empty)
-        peer = Peer(account, out, now, Vector.empty, previous)
-        // The socket only becomes visible to ping/roster after its initial frame sequence is queued.
-        gate <- currentGate(account, tabs)
-        _ <- out.send(ServerFrame.Welcome(role, info, gate))
-        _ <- out.send(ServerFrame.Status(self))
-        withConnection = (st: State) => st.copy(accounts = st.accounts.updated(account, tabs), peers = st.peers.updated(id, peer))
-        _ <- notifyGate(withConnection(s), account, gate)
-        _ <- state.update(withConnection)
-      yield ()
+      whileReconciling(account) {
+        for
+          now <- clock
+          _ <- expireIfDue(account, now)
+          s <- state.get
+          delegation <- world.delegation(account)
+          (tabs, _) = TabSessions.connect(s.tabs(account), id, delegation)
+          previous <- Ref.of[IO, Set[AccountId]](Set.empty)
+          connectedAt <- clock
+          peer = Peer(account, out, connectedAt, Vector.empty, previous)
+          // Ping and roster only see the new socket after its initial frames have been queued.
+          _ <- reconcile(account, connectedAt, tabs, presenceChanged = true, joining = Some(id -> peer))
+        yield ()
+      }
     }
 
     // Called under the account lock. A policy close and subsequent resource finalization are idempotent.
     private def disconnect(id: ConnectionId, now: Timestamp): IO[Unit] =
       state.get.flatMap { s =>
         s.peers.get(id).traverse_ { peer =>
-          val (remaining, changes) = TabSessions.disconnect(s.tabs(peer.account), id, now, rules)
-          val tabs = if remaining.tabs.isEmpty then remaining.copy(graceUntil = Some(deadline(now, timing.grace))) else remaining
-          state.updateAndGet { st =>
-            st.copy(accounts = st.accounts.updated(peer.account, tabs), peers = st.peers - id,
-              lastBlockers = if tabs.tabs.isEmpty then st.lastBlockers - peer.account else st.lastBlockers)
-          }.flatMap { next =>
-            currentGate(peer.account, tabs).flatMap(notifyGate(next, peer.account, _, changes)).whenA(tabs.tabs.nonEmpty)
+          whileReconciling(peer.account) {
+            val (remaining, changes) = TabSessions.disconnect(s.tabs(peer.account), id, now, rules)
+            val tabs = if remaining.tabs.isEmpty then remaining.copy(graceUntil = Some(deadline(now, timing.grace))) else remaining
+            state.update { st =>
+              st.copy(accounts = st.accounts.updated(peer.account, tabs), peers = st.peers - id)
+            } *> reconcile(peer.account, now, tabs, changes, presenceChanged = true).void
           }
         }
       }
@@ -230,18 +286,21 @@ object Gateway:
           if timedOut(peer, now) then close(tab.id, peer, closeFrame(1001), now)
           else peer.out.closed.tryGet.flatMap(_.traverse_(_ => disconnect(tab.id, now)))
         }
-        _ <- expireIfDue(account, now)
-        _ <- state.get.flatMap(next => refreshGate(next, account).void.whenA(next.tabs(account).tabs.nonEmpty))
+        current <- state.get
+        tabs = current.tabs(account)
+        _ <- if TabSessions.graceExpired(tabs, now) then whileReconciling(account)(expireIfDue(account, now))
+             else if tabs == AccountTabs.empty then IO.unit
+             else currentGate(account, tabs, IO.pure(now)).flatMap { gate =>
+               whileReconciling(account)(reconcileLatest(account).void).whenA(!current.hasCurrentBlockers(account, gate))
+             }
       yield ()
     }
 
     private def sweep(supervisor: Supervisor[IO], pending: Ref[IO, Set[AccountId]]): IO[Unit] =
       for
         s <- state.get
-        now <- clock
-        candidates = s.accounts.collect {
-          case (account, tabs) if tabs.tabs.nonEmpty || TabSessions.graceExpired(tabs, now) => account
-        }.toSet
+        // Agent liveness also applies while the last WorldPage is in browser grace.
+        candidates = s.accounts.keySet
         // At most one supervised scan per account. An outstanding leave cannot stall later ticks for peers.
         start <- pending.modify { active =>
           val fresh = candidates -- active

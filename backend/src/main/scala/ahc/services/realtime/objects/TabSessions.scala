@@ -13,12 +13,26 @@ object AccountTabs:
   val empty: AccountTabs = AccountTabs(Vector.empty, None)
 
 object TabSessions: // [FROZEN]
-  def connect(s: AccountTabs, id: ConnectionId): (AccountTabs, TabRole) =
+  def connect(s: AccountTabs, id: ConnectionId, delegation: ActorKind): (AccountTabs, TabRole) =
     s.tabs.find(_.id == id) match
       case Some(tab) => (s, tab.role)
       case None =>
-        val role = if s.tabs.isEmpty then TabRole.Pilot else TabRole.Occupied
+        val role = delegation match
+          case ActorKind.Agent => TabRole.Monitor
+          case ActorKind.Human => if s.tabs.isEmpty then TabRole.Pilot else TabRole.Occupied
         (AccountTabs(s.tabs :+ Tab(id, role), None), role)
+
+  def assignRoles(s: AccountTabs, delegation: ActorKind): (AccountTabs, List[(ConnectionId, TabRole)]) =
+    val tabs = s.tabs.zipWithIndex.map { case (tab, index) =>
+      val role = delegation match
+        case ActorKind.Agent => TabRole.Monitor
+        case ActorKind.Human => if index == 0 then TabRole.Pilot else TabRole.Occupied
+      tab.copy(role = role)
+    }
+    val changes = s.tabs.zip(tabs).collect {
+      case (before, after) if before.role != after.role => after.id -> after.role
+    }
+    (s.copy(tabs = tabs), changes.toList)
 
   def disconnect(s: AccountTabs, id: ConnectionId, now: Timestamp, rules: GameRules): (AccountTabs, List[(ConnectionId, TabRole)]) =
     s.tabs.find(_.id == id) match
