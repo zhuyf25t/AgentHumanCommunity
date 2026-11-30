@@ -7,7 +7,7 @@
 | 里程碑 | M3 |
 | 层-模块 | be-chat |
 | 依赖 | M2 已发布；001（表 `conversations`、`messages`、`conversation_reads`）；000（`Message`、`Author`、`RiskFlag`、`ChainVerdict`、`MessageChain`、`ChatTypes`、`ConversationAccess`、测试向量 `message-chain.json`）；007（`Auth`、`Actor.via`、CSRF） |
-| 版本 | v1（2026-11-30） |
+| 版本 | v2（2026-11-30）：修正 §2 风险标记的判定对象（评审 024_r1）——v1 规定"对去除空白后的正文"判定全部规则，会把普通英文长句误判为 `CredentialLike`。见 §2 表下的"判定对象" |
 
 ## 1. 目标
 
@@ -26,6 +26,11 @@ chat 模块成为一个可用的"公共记录本"：其他模块可以创建会�
   | `CredentialLike` | 含 `password`、`passwd`、`密码`、`api key`、`apikey`、`token`、`secret`、`私钥`；或匹配 `sk-[A-Za-z0-9]{16,}`、`gh[pousr]_[A-Za-z0-9]{20,}`、长度 ≥ 32 的连续 `[A-Za-z0-9+/=_-]` 串 |
   | `CodeLike` | 含 ```` ``` ````；或匹配 `\b(rm\s+-rf|curl\s|wget\s|powershell|bash\s+-c|sudo\s|eval\(|exec\()`、`<script` |
   标记按上表顺序输出、去重。
+  **判定对象（v2）**：
+  - `InstructionLike` 的短语、`CredentialLike` 的**关键词**（password … 私钥）：对**去除空白并转小写后**的正文判定（防止用空格拆开关键词绕过）。`api key` 与 `apikey` 因此等价。
+  - `CredentialLike` 的**模式**（`sk-…`、`gh?_…`、长度 ≥ 32 的连续串）：对**原文按空白切分后的每一个片段**分别判定，**不得**跨越空白拼接——否则普通的长句会被拼成一个"长串"。
+  - `ContainsUrl`、`CodeLike` 的正则：只对**原文**判定（` ``` ` 与 `<script` 的子串检查可以对去空白正文做）。
+  - 新增测试：120 个字符、没有标点的英文句子（例如 `this is a perfectly ordinary sentence about walking to the auditorium with my friends this afternoon`）不得带 `CredentialLike`；同一句话中夹一个 40 字符的 base64 片段则必须带 `CredentialLike`；`p a s s w o r d` 仍命中 `CredentialLike`。
 - **MP 费用不在本工单**：README §2.3 中发消息的 MP 消耗由后续工单在 world 侧提供扣费接口后接入。
 - **Agent 闸门不在本工单**（M4）。
 

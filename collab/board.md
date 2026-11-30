@@ -66,7 +66,7 @@ README §16：搭话 / 临时好友、私聊、消息链、圈的完整生命周
 
 | # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
 |---|---|---|---|---|---|
-| 024 | [会话与消息链（后端核心）](tickets/024_be-chat_conversations-hash-chain.md) | M2 ✔；001 ✔ `messages` 等表；000 ✔ `MessageChain` 与测试向量；007 ✔ `Actor.via` | TODO（可领取） | — | `chat/{objects/RiskFlags,objects/Requests,tables,api,routes}`、`ConversationAccess`（仅 `denyAll`）、`ApiRouter`、`Main`、两个 Spec、测试调用处、`contract/openapi.json`、`src/generated/**` |
+| 024 | [会话与消息链（后端核心）](tickets/024_be-chat_conversations-hash-chain.md) | M2 ✔；001 ✔ `messages` 等表；000 ✔ `MessageChain` 与测试向量；007 ✔ `Actor.via` | REWORK（[r1](reviews/024_r1.md)：只改风险标记的判定对象，工单 v2） | r1 SUBMITTED（T = ``a59978a``） | `chat/{objects/RiskFlags,objects/Requests,tables,api,routes}`、`ConversationAccess`（仅 `denyAll`）、`ApiRouter`、`Main`、两个 Spec、测试调用处、`contract/openapi.json`、`src/generated/**` |
 
 ### 提案（未派发）
 
