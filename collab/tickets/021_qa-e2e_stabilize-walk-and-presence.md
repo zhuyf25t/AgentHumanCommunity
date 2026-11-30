@@ -7,7 +7,7 @@
 | 里程碑 | M2（阻塞 020 的修复） |
 | 层-模块 | qa-e2e |
 | 依赖 | 020 r1 的失败证据（`collab/reports/020_r1.md` §2、§4，附件 `r1-a5-*`、`r1-presence-samples.txt`）；019 DONE |
-| 版本 | v1（2026-11-30） |
+| 版本 | v2（2026-11-30）：按评审 021_r1 修订——在场用例的观察者改为无头，P1 不再要求任何窗口保持可见；目录用例纳入白名单，改为只断言本用例自己的账号。见 §2.1 |
 
 ## 1. 问题
 
@@ -22,10 +22,22 @@
   - 若诊断表明是**产品**问题：不要修改产品代码，执行状态 `BLOCKED`，在回执中给出根因、复现步骤与 trace，由 Claude 开修复工单。
 - 不提高整例超时来掩盖问题；若确需调整，必须给出各阶段实测耗时作为依据。
 
+### 2.1 v2 的修订（评审 021_r1）
+
+- **在场用例不再依赖桌面**：
+  - 观察者 B 改为**无头**完整 Chromium（与 `m1-walk` 相同的入口）；B 是否可见与被测性质无关——它通过自己的 WebSocket 接收 `Roster`，读取 `nearby-count`（用 `page.evaluate` 读 DOM 文本）不需要 B 在前台。删除"B 必须 `visible`"的前提断言。
+  - 玩家 A 仍是**有头**进程，去掉三个反节流参数，P1 中 A 的世界页通过同窗口切换到另一个标签页进入后台。保留"至少采样到一次 A 世界页 `hidden`"的断言。A 的窗口即使被其他窗口遮挡，世界页也仍然是 `hidden`，不影响结论。
+  - P1 结束时把 A 的世界页切回前台后，只断言 `connection-state = 已连接` 且 `Welcome` 计数仍为 1（不再断言 `visible`，因为桌面上的其他窗口可能遮挡 A 的窗口）。
+  - 删除窗口矩形不相交的前提断言与相关布局代码（保留在回执里作为诊断记录即可）。
+  - P1 的 6 分钟、每 10 秒采样，P2 的 85 / 100 秒边界，P3 的 30 秒重开与 120 秒观察，全部保持不变。
+- **目录用例**（`m1-profile.spec.ts`）：不再断言用户列表的**总数**或某页的**确切张数**（同一数据库中并行用例会注册其他账号）。改为断言：本用例注册的全部账号都出现在列表中、顺序符合 handle 升序、翻页后第一页与第二页不重叠、`directory-first` 回到第一页后第一张卡片与最初相同。C6、C7、C9 的业务含义不变。
+- **行走用例**：保留 r1 中已验证的修正（完整 Chromium 的无头入口、阶段日志、置前后截图）。
+
 ## 3. 允许修改的文件（白名单）
 
 - `frontend/e2e/m1-presence.spec.ts`
 - `frontend/e2e/m1-walk.spec.ts`
+- `frontend/e2e/m1-profile.spec.ts`（v2 新增）
 - `collab/shared/runbook.md`（补充有头测试的窗口布局要求）
 - `collab/reports/021_rK.md`、`collab/reports/attachments/021/**`
 
@@ -43,7 +55,7 @@
 |---|---|---|---|
 | A1 | 诊断：在 T 之前的提交（即 020 的候选 `b175b5c`）上加阶段日志运行 `npx playwright test --workers=2 e2e/m0-world.spec.ts e2e/m1-map.spec.ts e2e/m1-auth.spec.ts e2e/m1-profile.spec.ts e2e/m1-ws.spec.ts e2e/m1-walk.spec.ts` 直到复现或连续 3 次通过 | 给出各阶段耗时表；复现时给出 trace 与根因判断（测试 / 产品） | `rK-diagnosis.txt`、trace |
 | A2 | 在 T 上运行 A1 的同一条命令，**连续 3 次** | 3 次都 16/16 | 测试输出；每次的阶段耗时表 |
-| A3 | 在 T 上运行 `npx playwright test e2e/m1-presence.spec.ts`，**连续 2 次** | 2 次都 P1–P3 全部通过；窗口矩形不相交的断言通过 | 测试输出；窗口矩形与屏幕分辨率；采样序列 |
+| A3 | 在 T 上运行 `npx playwright test e2e/m1-presence.spec.ts`，**连续 2 次** | 2 次都 P1–P3 全部通过（v2：B 无头、A 有头） | 测试输出；两个浏览器回读的启动参数（证明 A 有头且三个反节流参数已去掉）；采样序列 |
 | A4 | 被覆盖的截图先复制到本工单附件目录，再 `git restore` | 工作区干净 | `status` 输出 |
 
 ## 6. 回执要求
