@@ -66,15 +66,14 @@ README §16：搭话 / 临时好友、私聊、消息链、圈的完整生命周
 
 | # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
 |---|---|---|---|---|---|
-| 026 | [圈的完整生命周期、圈聊权限与 MP 扣费（后端）](tickets/026_be-social_circle-lifecycle-mp.md) | 025 ✔ `SocialApi` / `ConversationAccess` / 契约串行；019 ✔ `KeyedLocks`；005 ✔ `Vitals`；001 ✔ `circles` 表 | r1 BLOCKED → 030 已 DONE，可按 [D-020](shared/decisions.md) 提交 r2（不改代码，T 取 `b957244` 之后） | r1 BLOCKED（T = `b226eba`；复跑 C5 5.169 秒） | `V2__circle_keys.sql`（新）、`WorldApi`（追加 `spend`）、`social/{objects/Requests,api,tables,routes}`、`ConversationAccess`（追加 `charge`）、`ChatApi`（`charge` 调用与 `lastMessageAt`）、`ChatTables`（仅 `lastMessageAt`）、`Main`（sweep 定时）、`CircleSpec`（新）、`SocialSpec`、`ChatSpec`、`GatewaySpec`（仅替身）、`WorldSpec`（仅追加）、`MigrationSpec`（仅追加）、`contract/openapi.json`、`src/generated/**` |
-| 027 | [好友栏、搭话与邀请、私聊窗、收件箱（前端）](tickets/027_fe-social_friends-chat-dock.md) | 025 ✔ social / chat 契约与生成物；024 ✔；013 ✔ `liveWorldStore`、焦点判断；012 ✔ 名片端点 | r1 BLOCKED（A7 只因 `WorldSpec.C5` 超时）→ 030 已 DONE，可按 D-020 在 `b957244` 之后的 T 上重跑 A7 | r1 BLOCKED（T = `70f0a42`） | `infrastructure/{contract（追加）,httpClient（追加）,socialClient}`、`shared/stores/{socialStore,chatStore,cardStore}`、`WorldPage/functions/{social,chat}`（含测试）、`WorldPage/hooks/{useSocialSync,useConversation,usePlayerNames}`、`WorldPage/components/{SideColumns（仅 FriendColumn）,ChatDock,ActionBar,InvitationPrompts,AcquaintPicker}`、`WorldPage/index.tsx`、`e2e/m3-friends.spec.ts` |
+| 027 | [好友栏、搭话与邀请、私聊窗、收件箱（前端）](tickets/027_fe-social_friends-chat-dock.md) | 025 ✔ social / chat 契约与生成物；024 ✔；013 ✔ `liveWorldStore`、焦点判断；012 ✔ 名片端点 | r1 BLOCKED（A7 只因 `WorldSpec.C5` 超时）→ 030 已 DONE，可按 D-020 在 `b957244` 之后的 T 上重跑 A7 | r2 DOING（按 D-020 重跑 A7） | `infrastructure/{contract（追加）,httpClient（追加）,socialClient}`、`shared/stores/{socialStore,chatStore,cardStore}`、`WorldPage/functions/{social,chat}`（含测试）、`WorldPage/hooks/{useSocialSync,useConversation,usePlayerNames}`、`WorldPage/components/{SideColumns（仅 FriendColumn）,ChatDock,ActionBar,InvitationPrompts,AcquaintPicker}`、`WorldPage/index.tsx`、`e2e/m3-friends.spec.ts` |
 
 ### 提案（未派发）
 
 | 提案 | 内容 | 实际依赖（具体产物或接口） |
 |---|---|---|
 | 026b | be-realtime：实时推送——`EventBus`、`ServerFrame.Relay(event)`（邀请、好友、圈变化、新消息）、HTTP 扣费后的 `Status` 推送；取代 027 / 028 的轮询。草案见 026 起草稿，非 M3 必需 | 026；010 / 019 的 `Gateway`（需改冻结签名） |
-| 028 | fe：画圈与圈的渲染（虚线 / 绿 / 黄）、圈内交互（接受、加入、离开、改名、开放）、圈聊、MP 显示；轮询 `circle/nearby` 与 `relations` | 026 的契约；027 的 store 与聊天窗 |
+| 028 | （起草中）fe：画圈与圈的渲染（虚线 / 绿 / 黄）、圈内交互（接受、加入、离开、改名、开放）、圈聊、MP 显示；轮询 `circle/nearby` 与 `relations` | 026 的契约；027 的 store 与聊天窗 |
 | 029 | qa-m3：三个账号完成"绿圈 → 黄圈"全过程 + 私聊与圈聊 + M1 / M2 回归 | 024–028 |
 
 ## 已完成
@@ -108,3 +107,4 @@ README §16：搭话 / 临时好友、私聊、消息链、圈的完整生命周
 | 024 | [会话与消息链（后端核心）](tickets/024_be-chat_conversations-hash-chain.md) | [r1 REWORK](reviews/024_r1.md) → [r2 DONE](reviews/024_r2.md)（A6 按 D-018 复跑一次） | `b3e26d0f6ca222df1bafa6aca220e3b4de31b871` |
 | 025 | [搭话、临时 / 永久好友、屏蔽、私聊权限与收件箱（后端）](tickets/025_be-social_friends-invitations-access.md) | [r1 DONE](reviews/025_r1.md) | `6031fedde8f211d21621133fdc170f2021d41b5b` |
 | 030 | [负载用例与其他数据库套件隔离](tickets/030_qa-infra_isolate-load-tests.md) | [r1 DONE](reviews/030_r1.md)（此后复跑条款只适用于 `sbt loadTest`） | `b9572443b3126e5b2baf55c03c017e612e0fb0dd` |
+| 026 | [圈的完整生命周期、圈聊权限与 MP 扣费（后端）](tickets/026_be-social_circle-lifecycle-mp.md) | [r1 BLOCKED](reviews/030_r1.md)（负载超时，D-019 / D-020）→ [r2 DONE](reviews/026_r2.md) | `2d2042dbeecbf230be164bcdeb510efd7872d46a`（实现 `b226eba`） |

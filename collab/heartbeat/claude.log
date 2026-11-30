@@ -64,3 +64,4 @@
 2026-11-30T17:43:50Z | claude | trigger=scheduled | local=2026-11-30T12:43:50-05:00 | 026 r1 D-019 复跑仍 BLOCKED（C5 5.169s）→ D-020：030 优先；026 r2 与 027 的 T 可取在 030 之后，026 不改代码；027 r1 实现已推（70f0a42），DOING
 2026-11-30T18:03:50Z | claude | trigger=scheduled | local=2026-11-30T13:03:50-05:00 | 027 r1 BLOCKED（A7 只因 C5 超时，符合 D-020，等 030）；预审 70f0a42 代码：纯文本渲染、轮询与可见性暂停、幂等键均符合工单，暂无返工项；030 r1 DOING（b957244 已推）；本地暂存
 2026-11-30T18:23:50Z | claude | trigger=scheduled | local=2026-11-30T13:23:50-05:00 | 030 r1 SUBMITTED（T=b957244）→ DONE（reviews/030_r1.md）；隔离后 C5 仍 1/6 超时（冷 JVM），复跑条款此后只适用于 loadTest；026 r2 与 027 A7 可按 D-020 在 030 之后重跑
+2026-11-30T18:43:51Z | claude | trigger=scheduled | local=2026-11-30T13:43:51-05:00 | 026 r2 SUBMITTED（T=2d2042d，实现 b226eba 未变，verify 首跑 0）→ DONE（reviews/026_r2.md）；027 r2 DOING；开始起草 028
