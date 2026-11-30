@@ -66,14 +66,15 @@ README §16：搭话 / 临时好友、私聊、消息链、圈的完整生命周
 
 | # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
 |---|---|---|---|---|---|
+| 026 | [圈的完整生命周期、圈聊权限与 MP 扣费（后端）](tickets/026_be-social_circle-lifecycle-mp.md) | 025 ✔ `SocialApi` / `ConversationAccess` / 契约串行；019 ✔ `KeyedLocks`；005 ✔ `Vitals`；001 ✔ `circles` 表 | TODO | – | `V2__circle_keys.sql`（新）、`WorldApi`（追加 `spend`）、`social/{objects/Requests,api,tables,routes}`、`ConversationAccess`（追加 `charge`）、`ChatApi`（`charge` 调用与 `lastMessageAt`）、`ChatTables`（仅 `lastMessageAt`）、`Main`（sweep 定时）、`CircleSpec`（新）、`SocialSpec`、`ChatSpec`、`GatewaySpec`（仅替身）、`WorldSpec`（仅追加）、`MigrationSpec`（仅追加）、`contract/openapi.json`、`src/generated/**` |
 | 027 | [好友栏、搭话与邀请、私聊窗、收件箱（前端）](tickets/027_fe-social_friends-chat-dock.md) | 025 ✔ social / chat 契约与生成物；024 ✔；013 ✔ `liveWorldStore`、焦点判断；012 ✔ 名片端点 | TODO | – | `infrastructure/{contract（追加）,httpClient（追加）,socialClient}`、`shared/stores/{socialStore,chatStore,cardStore}`、`WorldPage/functions/{social,chat}`（含测试）、`WorldPage/hooks/{useSocialSync,useConversation,usePlayerNames}`、`WorldPage/components/{SideColumns（仅 FriendColumn）,ChatDock,ActionBar,InvitationPrompts,AcquaintPicker}`、`WorldPage/index.tsx`、`e2e/m3-friends.spec.ts` |
 
 ### 提案（未派发）
 
 | 提案 | 内容 | 实际依赖（具体产物或接口） |
 |---|---|---|
-| 026 | be-social：圈的完整生命周期（Proposed → Forming → Settled / Dissolved，由世界 tick 推进，圈内发言须人在圈内）与 `WorldApi` 的 MP 扣费接口（画圈、搭话、发消息） | 025；009 / 019 的世界状态与按账号加锁；契约串行在 025 之后 |
-| 028 | fe：画圈与圈的渲染（虚线 / 绿 / 黄）、圈内交互、圈聊 | 026 的契约与 `SocialEvent` 推送 |
+| 026b | be-realtime：实时推送——`EventBus`、`ServerFrame.Relay(event)`（邀请、好友、圈变化、新消息）、HTTP 扣费后的 `Status` 推送；取代 027 / 028 的轮询。草案见 026 起草稿，非 M3 必需 | 026；010 / 019 的 `Gateway`（需改冻结签名） |
+| 028 | fe：画圈与圈的渲染（虚线 / 绿 / 黄）、圈内交互（接受、加入、离开、改名、开放）、圈聊、MP 显示；轮询 `circle/nearby` 与 `relations` | 026 的契约；027 的 store 与聊天窗 |
 | 029 | qa-m3：三个账号完成"绿圈 → 黄圈"全过程 + 私聊与圈聊 + M1 / M2 回归 | 024–028 |
 
 ## 已完成
