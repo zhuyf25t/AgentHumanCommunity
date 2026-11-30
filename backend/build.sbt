@@ -16,7 +16,13 @@ val doobieVersion     = "1.0.0-RC8"
 val flywayVersion     = "11.20.3"
 val jdbcVersion       = "42.7.15"
 
+lazy val LoadTests = config("loadTests") extend Test
+val excludeLoad = Tests.Argument(TestFrameworks.MUnit, "--exclude-tags=Load")
+
 lazy val root = (project in file("."))
+  .configs(LoadTests)
+  .settings(LoadTests / testListeners := Nil)
+  .settings(inConfig(LoadTests)(Defaults.testTasks ++ testReportSettings))
   .settings(
     name := "ahc-backend",
     scalacOptions ++= Seq("-deprecation", "-feature", "-unchecked", "-Wunused:imports", "-Xmax-inlines:128"),
@@ -40,5 +46,33 @@ lazy val root = (project in file("."))
       "org.scalameta"                 %% "munit"               % munitVersion   % Test,
       "org.typelevel"                 %% "munit-cats-effect"   % munitCEVersion % Test
     ),
-    Compile / run / fork := true
+    Compile / run / fork := true,
+    Test / testOptions += excludeLoad,
+    // DriverManager 的自动发现只执行一次，而同一会话的测试可以使用不同的类加载器。
+    Test / testOptions += Tests.Setup { (loader: ClassLoader) =>
+      Class.forName("org.postgresql.Driver", true, loader)
+      ()
+    },
+    LoadTests / fullClasspath := (Test / fullClasspath).value,
+    LoadTests / definedTests := (Test / definedTests).value,
+    LoadTests / testOptions := (Test / testOptions).value.filterNot(_ == excludeLoad) :+
+      Tests.Argument(TestFrameworks.MUnit, "--include-tags=Load"),
+    LoadTests / parallelExecution := false,
+    LoadTests / testReportsDirectory := target.value / "load-test-reports",
+    LoadTests / testListeners += {
+      val log = streams.value.log
+      new TestReportListener {
+        private def record(phase: String, suite: String): Unit = {
+          val utc = java.time.Instant.now()
+          val monotonicNs = System.nanoTime()
+          log.info(s"AHC_LOAD_SUITE phase=$phase suite=$suite utc=$utc monotonicNs=$monotonicNs")
+        }
+        def startGroup(suite: String): Unit = record("start", suite)
+        def testEvent(event: TestEvent): Unit = ()
+        def endGroup(suite: String, result: sbt.protocol.testing.TestResult): Unit = record("end", suite)
+        def endGroup(suite: String, error: Throwable): Unit = record("end", suite)
+      }
+    }
   )
+
+addCommandAlias("loadTest", "LoadTests / test")

@@ -1,5 +1,6 @@
 package ahc.services.realtime
 
+import ahc.Load
 import ahc.services.identity.objects.Actor
 import ahc.services.identity.objects.IdentityTypes.AccountId
 import ahc.services.realtime.api.{Gateway, GatewayTiming}
@@ -390,7 +391,7 @@ class GatewaySpec extends CatsEffectSuite:
     }
   }
 
-  test("C5/C6 fifty concurrent pilots complete twenty steps each in five seconds with snapshots, then leave") {
+  test("C5/C6 fifty concurrent pilots complete twenty steps each in five seconds with snapshots, then leave".tag(Load)) {
     val accounts = (1 to 50).toList.map(n => AccountId(new UUID(0L, n.toLong)))
     val quiet = timing.copy(ping = 30.seconds, timeout = 1.minute, roster = 5.seconds)
     def target(index: Int, step: Int): Pos = Pos(spawn.x + step / 32.0, spawn.y + index / 128.0)

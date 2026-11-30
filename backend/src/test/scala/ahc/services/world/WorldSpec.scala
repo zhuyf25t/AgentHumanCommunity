@@ -1,5 +1,6 @@
 package ahc.services.world
 
+import ahc.Load
 import ahc.Main
 import ahc.infrastructure.{ApiRouter, AppConfig, Auth, MapLoader}
 import ahc.services.identity.api.IdentityApi
@@ -395,7 +396,7 @@ class WorldSpec extends CatsEffectSuite:
         sql"DROP TABLE c1_avatar_updates".update.run
     Resource.make(IO.defer(install.transact(database()).void))(_ => uninstall.transact(database()).void)
 
-  test("C1 a blocked leave writes once; B takes ten steps in 500ms during both leave and snapshot writes") {
+  test("C1 a blocked leave writes once; B takes ten steps in 500ms during both leave and snapshot writes".tag(Load)) {
     recordC1Updates.use { _ =>
       for
         a <- scenario("c1_blocked")
@@ -469,7 +470,7 @@ class WorldSpec extends CatsEffectSuite:
       assertEqualsDouble(persisted.mp, storedStatus.mp.value, 1e-9)
   }
 
-  test("C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds") {
+  test("C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds".tag(Load)) {
     val players = (1 to 50).toList.map(i => (UUID.randomUUID(), s"c5_player_$i", if i % 2 == 0 then 1 else -1))
     def position(direction: Int, i: Int): Pos = Pos(spawn.center.x + direction * i / 10.0, spawn.center.y)
     for

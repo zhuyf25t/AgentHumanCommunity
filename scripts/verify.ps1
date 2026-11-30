@@ -2,6 +2,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $steps = @(
     @{ Directory = 'backend'; Command = 'sbt'; Arguments = @('test') }
+    @{ Directory = 'backend'; Command = 'sbt'; Arguments = @('loadTest') }
     @{ Directory = 'backend'; Command = 'sbt'; Arguments = @('runMain ahc.ContractExport ../contract') }
     @{ Directory = 'frontend'; Command = 'npm.cmd'; Arguments = @('run', 'gen:api') }
     @{ Directory = 'frontend'; Command = 'npm.cmd'; Arguments = @('run', 'typecheck') }
