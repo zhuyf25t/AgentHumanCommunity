@@ -48,11 +48,12 @@ M1 的全部提案都已派发。
 
 ## M2 多人同屏（重新界定，见决策 D-015）
 
-**里程碑闸门**：019 DONE 后领取 020；**M2 候选提交 M = 020 的受测提交 T**（020 只新增负载测试文件）。020 通过并经 Claude 验收后：`main` 快进到 M，打标签 `m2`。
+**里程碑闸门**：019 DONE 后领取 020；**M2 候选提交 M = 020 r2 的受测提交 T**（领取时的 `origin/work`，须包含 021 与 `b175b5c`）。020 通过并经 Claude 验收后：`main` 快进到 M，打标签 `m2`。
 
 | # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
 |---|---|---|---|---|---|
-| 020 | [M2 验收：10 名玩家负载 + M1 回归](tickets/020_qa-m2_multiplayer-load-acceptance.md) | 019 ✔ | TODO（**可领取**） | — | 只新增 `frontend/e2e/m2-load.spec.ts`；报告、附件、runbook |
+| 021 | [诊断并稳定行走与在场两个回归用例](tickets/021_qa-e2e_stabilize-walk-and-presence.md) | 020 r1 的失败证据；019 ✔ | TODO（可领取，优先） | — | `e2e/m1-presence.spec.ts`、`e2e/m1-walk.spec.ts`、runbook |
+| 020 | [M2 验收：10 名玩家负载 + M1 回归](tickets/020_qa-m2_multiplayer-load-acceptance.md) | **021 DONE**（r2 的前提） | REWORK（[r1](reviews/020_r1.md)：负载 L1–L6 全部通过；两个回归用例待 021） | r1 BLOCKED（T = `b175b5c`） | r2 不新增文件；在领取时 `origin/work` 的独立工作区与空库上重跑 A1–A8 |
 
 **M3 规划**在 019 进行期间开始（搭话 / 临时好友、私聊、消息链、圈的完整生命周期、圈聊、左右栏）。
 
