@@ -107,4 +107,4 @@ README §16：搭话 / 临时好友、私聊、消息链、圈的完整生命周
 | 024 | [会话与消息链（后端核心）](tickets/024_be-chat_conversations-hash-chain.md) | [r1 REWORK](reviews/024_r1.md) → [r2 DONE](reviews/024_r2.md)（A6 按 D-018 复跑一次） | `b3e26d0f6ca222df1bafa6aca220e3b4de31b871` |
 | 025 | [搭话、临时 / 永久好友、屏蔽、私聊权限与收件箱（后端）](tickets/025_be-social_friends-invitations-access.md) | [r1 DONE](reviews/025_r1.md) | `6031fedde8f211d21621133fdc170f2021d41b5b` |
 | 030 | [负载用例与其他数据库套件隔离](tickets/030_qa-infra_isolate-load-tests.md) | [r1 DONE](reviews/030_r1.md)（此后复跑条款只适用于 `sbt loadTest`） | `b9572443b3126e5b2baf55c03c017e612e0fb0dd` |
-| 026 | [圈的完整生命周期、圈聊权限与 MP 扣费（后端）](tickets/026_be-social_circle-lifecycle-mp.md) | [r1 BLOCKED](reviews/030_r1.md)（负载超时，D-019 / D-020）→ [r2 DONE](reviews/026_r2.md) | `2d2042dbeecbf230be164bcdeb510efd7872d46a`（实现 `b226eba`） |
+| 026 | [圈的完整生命周期、圈聊权限与 MP 扣费（后端）](tickets/026_be-social_circle-lifecycle-mp.md) | r1 BLOCKED（负载超时，[D-019 / D-020](shared/decisions.md)）→ [r2 DONE](reviews/026_r2.md) | `2d2042dbeecbf230be164bcdeb510efd7872d46a`（实现 `b226eba`） |
