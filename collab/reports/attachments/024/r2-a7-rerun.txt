@@ -1,0 +1,9 @@
+024 r2 | A7 after full rerun 1/1 under D-018
+initial | HEAD=b3e26d0f6ca222df1bafa6aca220e3b4de31b871 | git --no-optional-locks status --porcelain=<empty>
+A6 before | HEAD=b3e26d0f6ca222df1bafa6aca220e3b4de31b871 | git --no-optional-locks status --porcelain=<empty>
+A7 | HEAD=b3e26d0f6ca222df1bafa6aca220e3b4de31b871 | git --no-optional-locks status --porcelain=<empty>
+
+git --no-optional-locks rev-parse HEAD
+b3e26d0f6ca222df1bafa6aca220e3b4de31b871
+git --no-optional-locks status --porcelain
+<empty output>
