@@ -1,0 +1,13 @@
+Baseline=b175b5ce5d28ae39285005f1baf66517236ac0b6 | instrumented walk SHA256=f1ea98122d4aad6f0cd44a490e3fb44899bb1260e56ad3366b0acea30a8631e1 | suite result=walk-failure-observed
+基线首轮 15/16，行走在 119864.2ms 耗尽原 120s 时限。接管耗时 97655.6ms，其中旧标签页截图外层 50810.9ms；两侧角色提示已正确切换。首次前台修正仍在默认 Headless Shell 上失败；同版本空白 WebGL2 探针对照为 SwiftShader 软件光栅与完整 Chromium 的 Intel UHD / Direct3D 11。只切换到配套完整原生无头入口后，九阶段稳定在约 17–19 秒，所有原行走断言与截图保留。最终候选 A2 行走三轮均通过，整套有一次独立目录回归失败；两次真正有头在场检查未通过。具体对照 SHA、桌面观测及推断边界见回执。
+baseline-01
+stage | terminating event | elapsed stage ms | elapsed case ms | last completed action
+进入 | END | 3098.4 | 3098.4 | 进入截图已写入
+东行 | END | 3291.0 | 6389.8 | 东行断言通过、截图已写入
+刷新 | END | 1792.1 | 8182.2 | 刷新后服务端与 HUD 坐标已核对
+撞墙 | END | 6715.6 | 14898.1 | 撞墙断言通过、截图已写入
+第一次穿越 | END | 1398.9 | 16297.3 | 穿越扣费已核对、截图已写入
+接管 | END | 97655.6 | 113953.2 | 原标签页接管截图已写入
+接管后移动 | timedOut | 5910.4 | 119864.2 | 接管标签页已置前
+last journal event at 119864.2 ms; 120000 - last timestamp = 135.8 ms
+r1-baseline-01-trace-01.zip | raw bytes=8770939 | raw SHA256=7f87fcc64dea504621662fff50c6532db7f39a50a7971e3049485f9a7bc8df61 | projected contexts=2 actions=139 completed=138 unfinished=1 unknown methods skipped=1 | Playwright viewer actions=91

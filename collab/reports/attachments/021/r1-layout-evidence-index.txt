@@ -1,0 +1,45 @@
+Candidate bac51108aaba8378b299b63ad5532aeafa0386a7 | phase=Candidate | walkSHA256=d59e2e5eec680d8c12c03d62f97f694261dd145ef1ed11a42ac6f32850564c65
+A2 三次 16/16；A3 两次均 P1 失败、P2/P3 未运行。两次在场运行的原始结果均列出 0 份 trace；保存真实错误、采样和窗口记录。
+三轮相似的业务截图保留在各自原始运行目录的 shots/。以下 SHA-256 为此次发布文件的实际字节；索引本身不计入。
+r1-layout-candidate-01-bigmap-open.png | bytes=36830 | sha256=8032e1b450db3062cceaddd366c23680057ff50253481b232f0cae4d3b130ead
+r1-layout-candidate-01-world-idle.png | bytes=35155 | sha256=9f8852fa355b15c614f1abe49b73e3cdb8ae7ed7707fb5921e7ec4b2cf30efb0
+r1-layout-candidate-02-bigmap-open.png | bytes=36830 | sha256=8032e1b450db3062cceaddd366c23680057ff50253481b232f0cae4d3b130ead
+r1-layout-candidate-02-world-idle.png | bytes=35155 | sha256=9f8852fa355b15c614f1abe49b73e3cdb8ae7ed7707fb5921e7ec4b2cf30efb0
+r1-layout-candidate-03-bigmap-open.png | bytes=36830 | sha256=8032e1b450db3062cceaddd366c23680057ff50253481b232f0cae4d3b130ead
+r1-layout-candidate-03-world-idle.png | bytes=35155 | sha256=9f8852fa355b15c614f1abe49b73e3cdb8ae7ed7707fb5921e7ec4b2cf30efb0
+r1-layout-a4-restore.txt | bytes=4613 | sha256=2d2360500b970de926d68d144cc6d3d66d9afea3d68269b74486d04f9c05eb30
+r1-layout-candidate-01-command.txt | bytes=546 | sha256=3e6eb2d72ab60a56ccd1e810720af0af6e5c2ebe5a0c8acae6939260b7e0fbce
+r1-layout-candidate-01-output.txt | bytes=4087 | sha256=5898c65725c97acf5c3e8684f5ba6b7545bb96fcd563c0638be194b1b1f4d521
+r1-layout-candidate-01-result.txt | bytes=366 | sha256=1d7e204fce83fc994bd72273947f42792a50f2a10e9da6bcffdbf36bdbc039cd
+r1-layout-candidate-01-stages.txt | bytes=7431 | sha256=fd220e26273e2e6052c8ce2703f62161344ada1355174f5a095dcf75f5f1ecce
+r1-layout-candidate-01-state.txt | bytes=726 | sha256=02c9150caa3b5ceaba8163c1fe802f0f5688a8d38ccd4afccda063e8ff33af72
+r1-layout-candidate-02-command.txt | bytes=546 | sha256=4cf13bf25d01501994255cd28d303f6499762bad70cfb7e33fad042428b252c3
+r1-layout-candidate-02-output.txt | bytes=4086 | sha256=745afc87af77a96c19e0c051063619726873595ca3a3471bebfa65843ec987d6
+r1-layout-candidate-02-result.txt | bytes=366 | sha256=f10375489d3060723f74a8d92e63d1756d3184b267b759bdbb53629949ff8163
+r1-layout-candidate-02-stages.txt | bytes=7424 | sha256=3c37a42701384bb376739135be93ecf8dadfa648a4924a239d7faecf51675a5c
+r1-layout-candidate-02-state.txt | bytes=726 | sha256=a4fb3d72599df8b77ccbee71b704a86d1e1d867bf821b8d1882b11471a68dc36
+r1-layout-candidate-03-command.txt | bytes=546 | sha256=47d871453c5c4fe355a3b91c43283c9a28e62f414fe984561d8658799a4386d9
+r1-layout-candidate-03-output.txt | bytes=4088 | sha256=5e9740a840f9dd94812d6464cafada0c3c3d8e77fb714ecc2ace8ffd6ef5d3ea
+r1-layout-candidate-03-result.txt | bytes=366 | sha256=ecf8b6a5b34c3a5f3cd1fd73e1fcb8dcf5987d883ecdfb22f88036f83f857bf6
+r1-layout-candidate-03-stages.txt | bytes=7431 | sha256=6fe4d60dff6b4776ba60eb95d8c1350c5197ee9cee0d01297949c3da966788a9
+r1-layout-candidate-03-state.txt | bytes=726 | sha256=e554b2531d7ff8162c9700e2af94ffb7e3ae7f076b83b749f76cf5755c346e92
+r1-layout-finished.txt | bytes=390 | sha256=0f0671002965061f267e3e80ccb950632b1ca2234f099734b6c0f995c68c8079
+r1-layout-manifest.txt | bytes=309 | sha256=20ba642c2530e73c2ce81f06b27ee8e98d092b082d731501e3eb2c9fc7d20f26
+r1-layout-phase-state.txt | bytes=448 | sha256=840d65a13c0249109c5e0b52223ccf78bb5a98e1c3b141ee061de5aa249a4006
+r1-layout-presence-01-command.txt | bytes=393 | sha256=04e0f3880342f94a5c5d6f5f6116e45b6f91375bd9b17ffaee6059a834ed73f5
+r1-layout-presence-01-failure.txt | bytes=303 | sha256=62c614cd5d89bf0b011a6bd32fe7ba2c0f46dd9cc4446404ed89266b08b040da
+r1-layout-presence-01-output.txt | bytes=2051 | sha256=d850d9d174fe54722e0d4ac5bb882765ff81a8d4c599e07a2854b6d95eab1265
+r1-layout-presence-01-result.txt | bytes=372 | sha256=82144f71c127a5f9082fec08efea8f057cde6a70ccd50612d2527d4242fd9851
+r1-layout-presence-01-samples.txt | bytes=2365 | sha256=da0c1fee14fc3906a0d2628c96facd6974a75cbbc659a66adf1650adcedc7be5
+r1-layout-presence-01-state.txt | bytes=723 | sha256=32c8de51d08e117628e143f6831413662494b5f3d4bcadd1c680b681db94f204
+r1-layout-presence-01-windows.txt | bytes=1708 | sha256=2024cce1e129d1c1be71f22ebb634d33c754b7920546cf51e50862ff2b867740
+r1-layout-presence-02-command.txt | bytes=393 | sha256=89ad14861f44d026c64c0249ae4916630c93a9a537cc19bd75ded93abd46274a
+r1-layout-presence-02-failure.txt | bytes=303 | sha256=62c614cd5d89bf0b011a6bd32fe7ba2c0f46dd9cc4446404ed89266b08b040da
+r1-layout-presence-02-output.txt | bytes=2052 | sha256=acfe667b3e8c2c5c37f594aabd116b19cf8fa237960112f1028240a79b987462
+r1-layout-presence-02-result.txt | bytes=372 | sha256=2b9f2fd8276d50b1e27121ba5e1a42c5d00420ad2a9265ab4955f81d0dfe64d5
+r1-layout-presence-02-samples.txt | bytes=2365 | sha256=192664a3eb2cb5567db93d2c8fc11ca326f5ac1ba2a8a5c74ff6a64375c9e598
+r1-layout-presence-02-state.txt | bytes=723 | sha256=81d60c0e531efca4c197e98de454f9097477a433e40f8c680395e79cb61c043c
+r1-layout-presence-02-windows.txt | bytes=1708 | sha256=79128acc7ca970f54d85097679a31859f7de31f8b7f512c77169dd0ce2cf5bcd
+r1-layout-stage-timings.txt | bytes=2351 | sha256=de0a05e62a3ec899e54876fe2ca09c2b0578b05b1d6f72cf03f3b9aea329e3c2
+r1-layout-summary.txt | bytes=2974 | sha256=f8fc353c4e01b9371a1990ba6ddf221cb8851b751a24be26874a3dfa7ae8525c
+r1-layout-test-counts.txt | bytes=570 | sha256=b4d887dab92de5eac512f764d4cd7d658f72625d0b6613edded02db990cef777

@@ -1,0 +1,33 @@
+Running 3 tests using 1 worker
+
+(node:25304) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 e2e\m1-presence.spec.ts:295:1 › P1 隐藏世界标签页至少六分钟，观察者每十秒仍见 A，并且无需重连 (12.0s)
+  -  2 e2e\m1-presence.spec.ts:321:1 › P2 关闭最后一个世界页，宽限期内仍在场，100 秒内离开并保持
+  -  3 e2e\m1-presence.spec.ts:353:1 › P3 关闭后 30 秒重新入场，原位置保留且观察者持续 120 秒看到 A
+
+
+  1) e2e\m1-presence.spec.ts:295:1 › P1 隐藏世界标签页至少六分钟，观察者每十秒仍见 A，并且无需重连 ─────────────────────────────
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "visible"
+    Received: "hidden"
+
+      206 |   log(phase + " +" + ((observationTime - started) / 1000).toFixed(3) + "s  B=" + JSON.stringify(bState)
+      207 |     + "  A=" + (aState ? JSON.stringify(aState) : "all world tabs closed"));
+    > 208 |   expect(bState.visibility).toBe("visible");
+          |                             ^
+      209 |   expect(bState.connection).toBe("已连接");
+      210 |   expect(bState.count).toBeGreaterThanOrEqual(0);
+      211 |   return { b: bState, a: aState };
+        at sample (frontend\e2e\m1-presence.spec.ts:208:29)
+        at frontend\e2e\m1-presence.spec.ts:307:15
+
+    Error Context: test-results\m1-presence-P1-隐藏世界标签页至少六分钟，观察者每十秒仍见-A，并且无需重连\error-context.md
+
+    Error Context: test-results\m1-presence-P1-隐藏世界标签页至少六分钟，观察者每十秒仍见-A，并且无需重连\error-context.md
+
+  1 failed
+    e2e\m1-presence.spec.ts:295:1 › P1 隐藏世界标签页至少六分钟，观察者每十秒仍见 A，并且无需重连 ──────────────────────────────
+  2 did not run

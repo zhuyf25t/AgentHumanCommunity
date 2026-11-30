@@ -1,0 +1,7 @@
+tested=bac51108aaba8378b299b63ad5532aeafa0386a7 | phase=Candidate | walkSHA256=d59e2e5eec680d8c12c03d62f97f694261dd145ef1ed11a42ac6f32850564c65
+step | database | exit | passed | failed | did not run | expected | elapsed seconds
+candidate-01 | ahc_m2_021_r1native_c1 | 0 | 16 | 0 | 0 | 16 | 140.569
+candidate-02 | ahc_m2_021_r1native_c2 | 0 | 16 | 0 | 0 | 16 | 135.354
+candidate-03 | ahc_m2_021_r1native_c3 | 0 | 16 | 0 | 0 | 16 | 143.098
+presence-01 | ahc_m2_021_r1native_p1 | 1 | 0 | 1 | 2 | 3 | 20.728
+presence-02 | ahc_m2_021_r1native_p2 | 1 | 0 | 1 | 2 | 3 | 20.658

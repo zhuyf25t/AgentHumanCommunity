@@ -1,0 +1,6 @@
+tested=489d9a2e35848815afef666f13bcb264c69b298e | step=candidate-01 | database=ahc_m2_021_r1_c1
+Raw Playwright trace.zip remained local | bytes=102953 | SHA256=ecc804e4851b504189dc0b18e7d563eb1ec23f85c3de710a5a3353012445f717
+Projected archive: r1-initial-candidate-01-trace-01.zip | bytes=3617 | SHA256=7f45925750b2947c78cfb8dbec730206317840d337d7698a83f34296be45c7ae
+ZIP members: context-1.trace, context-2.trace. Playwright TraceLoader read 88 testRunner and 44 library actions; 131 finished, one library Frame.click remained open. One unrecognized source method was omitted.
+Playwright TraceModel merged 88 actions; resources=0, attachments=0, pages=0, DOM snapshots=false. All action params were empty. Sequence and recorded clocks checked on decode.
+Longest merged action Frame.click = 93170.7 ms. Next Page.screenshot = 6720.1 ms. The runner completion record can coexist with an unfinished library action.

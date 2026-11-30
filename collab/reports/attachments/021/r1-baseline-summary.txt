@@ -1,0 +1,5 @@
+2026-11-30T04:42:54.9113635+00:00 | baseline-01 | database=ahc_m2_021_r1_b1 | before services non-system tables=0 | T=b175b5ce5d28ae39285005f1baf66517236ac0b6 | expected tests=16
+2026-11-30T04:43:10.7417758+00:00 | baseline-01 | backend> sbt run pid=22888; frontend> npm run dev pid=22884
+2026-11-30T04:43:10.9412858+00:00 | baseline-01 | frontend> npx playwright test --workers=2 e2e/m0-world.spec.ts e2e/m1-map.spec.ts e2e/m1-auth.spec.ts e2e/m1-profile.spec.ts e2e/m1-ws.spec.ts e2e/m1-walk.spec.ts
+2026-11-30T04:47:29.4557808+00:00 | baseline-01 | exit=1 | passed=15/16 | walk=failed | issues=0 | traces=1
+2026-11-30T04:47:29.6300454+00:00 | Baseline completed | walk-failure-observed | exit=0

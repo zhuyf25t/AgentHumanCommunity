@@ -1,0 +1,46 @@
+baseline-01
+stage | terminating event | elapsed stage ms | elapsed case ms | last completed action
+进入 | END | 3098.4 | 3098.4 | 进入截图已写入
+东行 | END | 3291.0 | 6389.8 | 东行断言通过、截图已写入
+刷新 | END | 1792.1 | 8182.2 | 刷新后服务端与 HUD 坐标已核对
+撞墙 | END | 6715.6 | 14898.1 | 撞墙断言通过、截图已写入
+第一次穿越 | END | 1398.9 | 16297.3 | 穿越扣费已核对、截图已写入
+接管 | END | 97655.6 | 113953.2 | 原标签页接管截图已写入
+接管后移动 | timedOut | 5910.4 | 119864.2 | 接管标签页已置前
+last journal event at 119864.2 ms; 120000 - last timestamp = 135.8 ms
+candidate-01
+stage | terminating event | elapsed stage ms | elapsed case ms | last completed action
+进入 | END | 4246.5 | 4246.5 | 进入截图已写入
+东行 | END | 2240.2 | 6487.2 | 东行断言通过、截图已写入
+刷新 | END | 793.2 | 7281.0 | 刷新后服务端与 HUD 坐标已核对
+撞墙 | END | 6150.5 | 13431.8 | 撞墙断言通过、截图已写入
+第一次穿越 | END | 392.7 | 13825.0 | 穿越扣费已核对、截图已写入
+接管 | END | 993.8 | 14819.2 | 已关闭原占用标签页
+接管后移动 | END | 1045.1 | 15864.8 | 接管后服务端位移已核对
+第二次穿越 | END | 268.7 | 16133.9 | HUD 穿越落点已核对
+双人视野 | END | 2784.7 | 18918.8 | 双人像素断言已通过
+last journal event at 18918.8 ms; 120000 - last timestamp = 101081.2 ms
+candidate-02
+stage | terminating event | elapsed stage ms | elapsed case ms | last completed action
+进入 | END | 2574.4 | 2574.4 | 进入截图已写入
+东行 | END | 2145.3 | 4719.9 | 东行断言通过、截图已写入
+刷新 | END | 755.9 | 5476.1 | 刷新后服务端与 HUD 坐标已核对
+撞墙 | END | 6168.9 | 11645.4 | 撞墙断言通过、截图已写入
+第一次穿越 | END | 444.2 | 12089.8 | 穿越扣费已核对、截图已写入
+接管 | END | 1438.0 | 13528.1 | 已关闭原占用标签页
+接管后移动 | END | 1053.6 | 14582.1 | 接管后服务端位移已核对
+第二次穿越 | END | 321.6 | 14904.0 | HUD 穿越落点已核对
+双人视野 | END | 4186.9 | 19091.3 | 双人像素断言已通过
+last journal event at 19091.3 ms; 120000 - last timestamp = 100908.7 ms
+candidate-03
+stage | terminating event | elapsed stage ms | elapsed case ms | last completed action
+进入 | END | 2493.6 | 2493.6 | 进入截图已写入
+东行 | END | 2174.1 | 4667.9 | 东行断言通过、截图已写入
+刷新 | END | 785.4 | 5453.8 | 刷新后服务端与 HUD 坐标已核对
+撞墙 | END | 6245.1 | 11699.2 | 撞墙断言通过、截图已写入
+第一次穿越 | END | 445.0 | 12144.6 | 穿越扣费已核对、截图已写入
+接管 | END | 1227.0 | 13372.2 | 已关闭原占用标签页
+接管后移动 | END | 1075.2 | 14447.9 | 接管后服务端位移已核对
+第二次穿越 | END | 325.6 | 14773.8 | HUD 穿越落点已核对
+双人视野 | END | 4166.7 | 18941.0 | 双人像素断言已通过
+last journal event at 18941.0 ms; 120000 - last timestamp = 101059 ms

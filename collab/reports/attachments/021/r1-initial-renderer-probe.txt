@@ -1,0 +1,2 @@
+SwiftShader Device (Subzero)
+Intel(R) UHD Graphics

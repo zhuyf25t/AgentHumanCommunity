@@ -1,0 +1,16 @@
+{
+  "tested": "b175b5ce5d28ae39285005f1baf66517236ac0b6",
+  "step": "baseline-01",
+  "database": "ahc_m2_021_r1_b1",
+  "walkSha256": "f1ea98122d4aad6f0cd44a490e3fb44899bb1260e56ad3366b0acea30a8631e1",
+  "exitCode": 1,
+  "expected": 16,
+  "passCount": 15,
+  "failCount": 1,
+  "walkOutcome": "failed",
+  "allPassed": false,
+  "issues": [],
+  "localTraces": [
+    "test-results\\m1-walk-A4-注册、连续行走、撞墙、穿越、标签页接管及双人视野\\trace.zip"
+  ]
+}

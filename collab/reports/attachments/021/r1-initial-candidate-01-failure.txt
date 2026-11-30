@@ -1,0 +1,10 @@
+# Test info
+
+- Name: m1-walk.spec.ts >> A4 注册、连续行走、撞墙、穿越、标签页接管及双人视野
+- Location: e2e\m1-walk.spec.ts:185:1
+
+# Error details
+
+```
+Test timeout of 120000ms exceeded.
+```

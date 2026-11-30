@@ -1,0 +1,13 @@
+# Test info
+
+- Name: m1-presence.spec.ts >> P1 隐藏世界标签页至少六分钟，观察者每十秒仍见 A，并且无需重连
+- Location: e2e\m1-presence.spec.ts:295:1
+
+# Error details
+
+```
+Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: "visible"
+Received: "hidden"
+```

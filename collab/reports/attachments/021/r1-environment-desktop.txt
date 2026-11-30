@@ -1,0 +1,75 @@
+021  |  原生 Chromium 空白页与 Windows 桌面对照
+四份本地记录的观测时间均为 UTC。A、B 是两个具有独立 CDP 连接的原生浏览器窗口；三列依次为 A 原始页、A 窗口的第二个标签页、B 窗口的页。各页取 document.visibilityState 和 document.hasFocus()。
+A-selected 表示选中 A 的第二个标签页；B-foreground 表示在该阶段开始时将 B 置前一次。阶段名称描述实际操作，持续状态由后续的每次独立读数给出。探测使用空白页，未进入项目世界页，未取 Roster、会话或连接计数；正式 P1 的结果见相应候选的记录。
+
+输入证据  |  源文件  |  首条/末条带时间戳的记录（UTC）  |  字节数  |  SHA-256
+021-native-window-focus-probe.txt | 2026-11-30T05:12:18.368Z .. 2026-11-30T05:12:54.368Z | bytes=953 | sha256=9d32d9c480aabfe8db95b349254274911ddbf0f576f02a971c959807aa39d50c
+021-focus-os-scenes.txt | 2026-11-30T05:14:06.985Z .. 2026-11-30T05:14:42.878Z | bytes=1129 | sha256=14dce2a84e1545c89cd399a992f90eb39be1f74fb726c0e639f0c855c986e64d
+021-focus-os-observation.txt | 2026-11-30T05:14:03.501Z .. 2026-11-30T05:14:51.494Z | bytes=4463 | sha256=9f08c5eaf09f679022db99b8ffa2e78635d53232775a9b98b6150bdbeeb9973a
+021-pin-observed-scenes.txt | 2026-11-30T05:21:20.6554122Z .. 2026-11-30T05:21:59.334Z | bytes=2529 | sha256=74672ce0f7403edc81f3e530cb845a1808b9af67e1a1ad3205e190b6058ecac3
+
+第一次空白页焦点对照
+UTC | 操作 | 距该操作 | A 原页 visibility/focus | A 第二页 visibility/focus | B 页 visibility/focus
+2026-11-30T05:12:18.368Z | A-selected | +0s | hidden/false | visible/true | hidden/true
+2026-11-30T05:12:20.335Z | A-selected | +2s | hidden/false | visible/true | hidden/false
+2026-11-30T05:12:30.324Z | A-selected | +12s | hidden/false | hidden/false | hidden/false
+2026-11-30T05:12:36.326Z | A-selected | +18s | hidden/false | hidden/false | hidden/false
+2026-11-30T05:12:36.377Z | B-foreground | +0s | hidden/false | hidden/false | visible/true
+2026-11-30T05:12:38.373Z | B-foreground | +2s | hidden/false | hidden/false | hidden/false
+2026-11-30T05:12:48.372Z | B-foreground | +12s | hidden/false | hidden/false | hidden/false
+2026-11-30T05:12:54.368Z | B-foreground | +18s | hidden/false | hidden/false | hidden/false
+
+第二次空白页焦点对照（同期有 Win32 采样）
+UTC | 操作 | 距该操作 | A 原页 visibility/focus | A 第二页 visibility/focus | B 页 visibility/focus
+2026-11-30T05:14:06.985Z | A-selected | +0s | hidden/false | visible/true | visible/true
+2026-11-30T05:14:08.842Z | A-selected | +2s | hidden/false | hidden/true | hidden/false
+2026-11-30T05:14:16.839Z | A-selected | +10s | hidden/false | hidden/true | hidden/false
+2026-11-30T05:14:24.854Z | A-selected | +18s | hidden/false | hidden/true | hidden/false
+2026-11-30T05:14:24.882Z | B-foreground | +0s | hidden/false | hidden/true | hidden/true
+2026-11-30T05:14:26.876Z | B-foreground | +2s | hidden/false | hidden/true | hidden/true
+2026-11-30T05:14:34.874Z | B-foreground | +10s | hidden/false | hidden/true | hidden/true
+2026-11-30T05:14:42.878Z | B-foreground | +18s | hidden/false | hidden/true | hidden/true
+
+Win32 对齐采样  |  选取两个测试窗口均已出现、且时间最接近该次 CDP 采样的一行。两种接口独立计时，保留各自 UTC 和带符号的时间差（Win32 减 CDP）。
+点序为可见框的中心、左上、右上、左下、右下，四角向内 12 个物理像素。命中分类为 A/B/other/none。other 只表示测试窗之外的窗口。五个点的命中情况只描述这些位置，无法判断整个窗口是否被覆盖。
+CDP 操作/偏移 | CDP UTC | Win32 UTC | 差 ms | desktop | foreground | A min/cloaked | A 五点 | B min/cloaked | B 五点
+A-selected +0s | 2026-11-30T05:14:06.985Z | 2026-11-30T05:14:07.500Z | 515 | Default | B | no/no | A/A/B/none/none | no/no | B/B/none/none/none
+A-selected +2s | 2026-11-30T05:14:08.842Z | 2026-11-30T05:14:09.491Z | 649 | Default | other | no/no | other/other/other/none/none | no/no | other/other/none/none/none
+A-selected +10s | 2026-11-30T05:14:16.839Z | 2026-11-30T05:14:17.494Z | 655 | Default | other | no/no | other/other/other/none/none | no/no | other/other/none/none/none
+A-selected +18s | 2026-11-30T05:14:24.854Z | 2026-11-30T05:14:25.489Z | 635 | Default | other | no/no | other/other/other/none/none | no/no | other/other/none/none/none
+B-foreground +0s | 2026-11-30T05:14:24.882Z | 2026-11-30T05:14:25.489Z | 607 | Default | other | no/no | other/other/other/none/none | no/no | other/other/none/none/none
+B-foreground +2s | 2026-11-30T05:14:26.876Z | 2026-11-30T05:14:27.493Z | 617 | Default | other | no/no | other/other/other/none/none | no/no | other/other/none/none/none
+B-foreground +10s | 2026-11-30T05:14:34.874Z | 2026-11-30T05:14:35.492Z | 618 | Default | other | no/no | other/other/other/none/none | no/no | other/other/none/none/none
+B-foreground +18s | 2026-11-30T05:14:42.878Z | 2026-11-30T05:14:41.487Z | -1391 | Default | other | no/no | other/other/other/none/none | no/no | other/other/none/none/none
+
+第三次空白页对照  |  WS_EX_TOPMOST 的设置返回值与只读检查
+每个测试窗口各调用一次 SetWindowPos。下表四个偏移是该次调用后的四次 WS_EX_TOPMOST 只读检查；每行的 success 重述同一次调用的返回值。
+UTC | 测试窗口 | 动作/目标偏移(ms) | 实际经过(ms) | 实测值或结果
+2026-11-30T05:21:20.6554122Z | 两窗 | desktop | - | Default/unlocked
+2026-11-30T05:21:21.2544648Z | A | 设置前读取 | - | WS_EX_TOPMOST=False
+2026-11-30T05:21:21.2550608Z | B | 设置前读取 | - | WS_EX_TOPMOST=False
+2026-11-30T05:21:21.2716584Z | A | 0 | 6 | SetWindowPos=success; WS_EX_TOPMOST=False
+2026-11-30T05:21:21.3776235Z | A | 100 | 114 | SetWindowPos=success; WS_EX_TOPMOST=False
+2026-11-30T05:21:21.5776490Z | A | 300 | 314 | SetWindowPos=success; WS_EX_TOPMOST=False
+2026-11-30T05:21:22.0849503Z | A | 800 | 805 | SetWindowPos=success; WS_EX_TOPMOST=False
+2026-11-30T05:21:22.0903327Z | A | 窗口判定 | - | unconfirmed
+2026-11-30T05:21:22.0936096Z | B | 0 | 0 | SetWindowPos=success; WS_EX_TOPMOST=False
+2026-11-30T05:21:22.1950202Z | B | 100 | 102 | SetWindowPos=success; WS_EX_TOPMOST=False
+2026-11-30T05:21:22.3993910Z | B | 300 | 306 | SetWindowPos=success; WS_EX_TOPMOST=False
+2026-11-30T05:21:22.8992137Z | B | 800 | 806 | SetWindowPos=success; WS_EX_TOPMOST=False
+2026-11-30T05:21:22.8997895Z | B | 窗口判定 | - | unconfirmed
+2026-11-30T05:21:22.9122317Z | 两窗 | 置顶检查停止 | - | WS_EX_TOPMOST unconfirmed for A,B
+置顶检查退出码 1。随后继续读取空白页。
+
+第三次对照的空白页采样（置顶未确认）
+UTC | 操作 | 距该操作 | A 原页 visibility/focus | A 第二页 visibility/focus | B 页 visibility/focus
+2026-11-30T05:21:23.306Z | A-selected | +0s | hidden/false | hidden/true | hidden/true
+2026-11-30T05:21:25.285Z | A-selected | +2s | hidden/false | hidden/true | hidden/true
+2026-11-30T05:21:33.295Z | A-selected | +10s | hidden/false | hidden/true | hidden/true
+2026-11-30T05:21:41.290Z | A-selected | +18s | hidden/false | hidden/false | hidden/false
+2026-11-30T05:21:41.337Z | B-foreground | +0s | hidden/false | hidden/false | visible/true
+2026-11-30T05:21:43.325Z | B-foreground | +2s | hidden/false | hidden/false | hidden/false
+2026-11-30T05:21:51.335Z | B-foreground | +10s | hidden/false | hidden/false | hidden/false
+2026-11-30T05:21:59.334Z | B-foreground | +18s | hidden/false | hidden/false | hidden/false
+
+第二次对照中，B 在 B-foreground +10 秒的读数为 hidden/true；第三次对照中，B 在 B-foreground +0 秒为 visible/true，+2、+10 与 +18 秒均为 hidden/false。页面可见性、文档焦点与 OS 前台窗口是三个分别实测的值。

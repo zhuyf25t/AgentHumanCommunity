@@ -1,0 +1,60 @@
+Chromium 159.0.8154.6 headless 1440×900; real HTTP + WebSocket via Vite
+D 2s: 16 animation-frame samples; server Status=10, Correction=0; max reverse motion=0.0000 tile; HUD=(66,35)
+D elapsed_ms,local_x,local_y,HUD,local_terrain,HUD_terrain,walkable
+0.3	61.5000	35.5000	(61, 35)	Grass	Grass	true
+20.6	61.5832	35.5000	(61, 35)	Grass	Grass	true
+107.5	61.7500	35.5000	(61, 35)	Grass	Grass	true
+254.0	62.1250	35.5000	(62, 35)	Grass	Grass	true
+347.9	62.3332	35.5000	(62, 35)	Grass	Grass	true
+556.3	62.8753	35.5000	(62, 35)	Grass	Grass	true
+703.0	63.2500	35.5000	(63, 35)	Grass	Grass	true
+903.7	63.7500	35.5000	(63, 35)	Grass	Grass	true
+1053.4	64.0833	35.5000	(64, 35)	Grass	Grass	true
+1264.6	64.6250	35.5000	(64, 35)	Grass	Grass	true
+1494.8	65.1665	35.5000	(65, 35)	Path	Path	true
+1775.9	65.8332	35.5000	(65, 35)	Path	Path	true
+2055.6	66.5415	35.5000	(66, 35)	Path	Path	true
+2362.7	66.5415	35.5000	(66, 35)	Path	Path	true
+2609.6	66.5415	35.5000	(66, 35)	Path	Path	true
+2834.3	66.5415	35.5000	(66, 35)	Path	Path	true
+Reload: old HUD=(66,35); first server Status=(66.54150000000001,35.5)
+A elapsed_ms,local_x,local_y,HUD,local_terrain,HUD_terrain,walkable
+0.0	66.5415	35.5000	(66, 35)	Path	Path	true
+7.0	66.5415	35.5000	(66, 35)	Path	Path	true
+23.5	66.5415	35.5000	(66, 35)	Path	Path	true
+40.1	66.5415	35.5000	(66, 35)	Path	Path	true
+68.6	66.5415	35.5000	(66, 35)	Path	Path	true
+213.4	66.2083	35.5000	(66, 35)	Path	Path	true
+311.0	65.9998	35.5000	(65, 35)	Path	Path	true
+497.0	65.5415	35.5000	(65, 35)	Path	Path	true
+746.3	64.9165	35.5000	(64, 35)	Grass	Grass	true
+971.2	64.3333	35.5000	(64, 35)	Grass	Grass	true
+1237.4	63.7500	35.5000	(63, 35)	Grass	Grass	true
+1537.6	62.9585	35.5000	(62, 35)	Grass	Grass	true
+1783.0	62.3750	35.5000	(62, 35)	Grass	Grass	true
+2072.8	61.6253	35.5000	(61, 35)	Grass	Grass	true
+2401.2	60.7920	35.5000	(60, 35)	Path	Path	true
+2693.6	60.0835	35.5000	(60, 35)	Path	Path	true
+2962.3	59.3753	35.5000	(59, 35)	Grass	Grass	true
+3267.9	58.6250	35.5000	(58, 35)	Grass	Grass	true
+3562.3	57.9170	35.5000	(57, 35)	Grass	Grass	true
+3883.2	57.0838	35.5000	(57, 35)	Grass	Grass	true
+4243.3	57.9170	35.5000	(57, 35)	Grass	Grass	true
+4518.0	57.1670	35.5000	(57, 35)	Grass	Grass	true
+4672.6	57.1670	35.5000	(57, 35)	Grass	Grass	true
+4829.2	57.1670	35.5000	(57, 35)	Grass	Grass	true
+5005.5	57.0003	35.5000	(57, 35)	Grass	Grass	true
+5277.9	57.0003	35.5000	(57, 35)	Grass	Grass	true
+5380.3	57.0003	35.5000	(57, 35)	Grass	Grass	true
+5528.8	57.0003	35.5000	(57, 35)	Grass	Grass	true
+5576.0	57.0003	35.5000	(57, 35)	Grass	Grass	true
+5945.9	57.0003	35.5000	(57, 35)	Grass	Grass	true
+6038.8	57.0003	35.5000	(57, 35)	Grass	Grass	true
+6230.8	57.0003	35.5000	(57, 35)	Grass	Grass	true
+6312.6	57.0003	35.5000	(57, 35)	Grass	Grass	true
+6446.9	57.0003	35.5000	(57, 35)	Grass	Grass	true
+6517.2	57.0003	35.5000	(57, 35)	Grass	Grass	true
+6526.5	57.0003	35.5000	(57, 35)	Grass	Grass	true
+6599.8	57.0003	35.5000	(57, 35)	Grass	Grass	true
+A 6s: 37 samples, all walkable; final local x=57.000250000000044; west neighbor (56,35)=Building; held against edge for last 500ms
+Teleport (51,59): calculated=22.4622, shown=23, HUD MP=99→77, server MP=77.53777996502649

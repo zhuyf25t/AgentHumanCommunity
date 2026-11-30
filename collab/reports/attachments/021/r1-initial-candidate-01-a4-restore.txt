@@ -1,0 +1,8 @@
+A4 | copy before restore | collab/reports/attachments/000/r1-world-idle.png -> collab\reports\attachments\021\r1-candidate-01-world-idle.png | SHA256=9F8852FA355B15C614F1ABE49B73E3CDB8AE7ED7707FB5921E7EC4B2CF30EFB0
+A4 | copy before restore | collab/reports/attachments/000/r1-bigmap-open.png -> collab\reports\attachments\021\r1-candidate-01-bigmap-open.png | SHA256=8032E1B450DB3062CCEADDD366C23680057FF50253481B232F0CAE4D3B130EAD
+A4 | restored from 489d9a2e35848815afef666f13bcb264c69b298e | collab/reports/attachments/000/r1-world-idle.png | SHA256=BA2DCD5A8F4EA49D9EECCB8EE395DF82018EC518767A83D562B08D1792EDD4E8
+A4 | restored from 489d9a2e35848815afef666f13bcb264c69b298e | collab/reports/attachments/000/r1-bigmap-open.png | SHA256=ACE044D331D540555AC55DB8815A11A7D53967E7D294998B3DFD397457DA9E4F
+candidate-01 after cleanup | git --no-optional-locks rev-parse HEAD=489d9a2e35848815afef666f13bcb264c69b298e | git --no-optional-locks status --porcelain=<empty> | walkSHA256=eb1321c127b52d2a8e32e6c95e505ea1d97cb06cfa172df62e1ccecdc7b3504a
+
+归档改名 | r1-candidate-01-world-idle.png -> r1-initial-candidate-01-world-idle.png | SHA256=9F8852FA355B15C614F1ABE49B73E3CDB8AE7ED7707FB5921E7EC4B2CF30EFB0
+归档改名 | r1-candidate-01-bigmap-open.png -> r1-initial-candidate-01-bigmap-open.png | SHA256=8032E1B450DB3062CCEADDD366C23680057FF50253481B232F0CAE4D3B130EAD

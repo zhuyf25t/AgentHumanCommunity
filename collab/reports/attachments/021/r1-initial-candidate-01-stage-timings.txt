@@ -1,0 +1,12 @@
+candidate-01
+stage | terminating event | elapsed stage ms | elapsed case ms | last completed action
+进入 | END | 3462.6 | 3462.6 | 进入截图已写入
+东行 | END | 4417.0 | 7879.8 | 东行断言通过、截图已写入
+刷新 | END | 2198.0 | 10078.5 | 刷新后服务端与 HUD 坐标已核对
+撞墙 | END | 8070.9 | 18150.0 | 撞墙断言通过、截图已写入
+第一次穿越 | END | 2958.7 | 21109.1 | 穿越扣费已核对、截图已写入
+接管 | timedOut | 98770.9 | 119880.4 | 占用提示已核对、截图已写入
+接管 | OK (after timedOut) | 104201.2 | 125310.6 | 接管按钮已点击
+last journal event at 125310.6 ms; 120000 - last timestamp = -5310.6 ms
+
+119880.4 ms 是已记录的 timedOut。125310.6 ms 的 OK 行属于同一阶段在超时后返回的点击动作。

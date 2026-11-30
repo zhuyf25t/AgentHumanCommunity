@@ -1,0 +1,100 @@
+Baseline | T=b175b5ce5d28ae39285005f1baf66517236ac0b6 | tree=.scratch\codex\m2-021-baseline | walk SHA256=f1ea98122d4aad6f0cd44a490e3fb44899bb1260e56ad3366b0acea30a8631e1 | verdict=walk-failure-observed
+baseline-01 | exit=1 | passed=15/16 | failed=1 | walk=failed
+r1-baseline-01-trace-01.zip | raw bytes=8770939 | raw SHA256=7f87fcc64dea504621662fff50c6532db7f39a50a7971e3049485f9a7bc8df61 | projected contexts=2 actions=139 completed=138 unfinished=1 unknown methods skipped=1 | Playwright viewer actions=91
+Candidate | T=a199cac47a57853236e247e60a80c0acabbc98a3 | tree=.scratch\codex\m2-021-final | walk SHA256=d59e2e5eec680d8c12c03d62f97f694261dd145ef1ed11a42ac6f32850564c65 | verdict=candidate-checks-failed
+candidate-01 | exit=1 | passed=15/16 | failed=1 | walk=passed
+candidate-01 | no relevant retained Playwright trace in test-results
+candidate-02 | exit=0 | passed=16/16 | failed=0 | walk=passed
+candidate-02 | no retained trace or error-context directory
+candidate-03 | exit=0 | passed=16/16 | failed=0 | walk=passed
+candidate-03 | no retained trace or error-context directory
+presence-01 | exit=1 | passed=0/3 | failed=1 | walk=not-applicable
+presence-01 | no relevant retained Playwright trace in test-results
+presence-02 | exit=1 | passed=0/3 | failed=1 | walk=not-applicable
+presence-02 | no relevant retained Playwright trace in test-results
+r1-baseline-manifest.txt | bytes=304 | sha256=a98b815f7cb2395758d1aff8e3e8995f13de7e1bf1626c02e76c1c304c702415
+r1-baseline-summary.txt | bytes=698 | sha256=19a0d069010f2b444934d02bd28351291320e05c7ad6c91ebc6330f6b1928155
+r1-baseline-state.txt | bytes=496 | sha256=75538d930ef8eb675d16c9e7df2d769c6b497ded9190b394a62e2111562772b2
+r1-baseline-finished.txt | bytes=308 | sha256=62efd8bff85994ea7bd430d0664fdbc915d9225193a88a3fd5558f72e4ff35b4
+r1-baseline-01-command.txt | bytes=539 | sha256=c51080745671893525081514a12830b986fe2da83f6a18acccd200d78f51194c
+r1-baseline-01-result.txt | bytes=478 | sha256=28c4fcc1a3f932703b2efa3b27fb75741af37ae9581bbea2adace3a9ed007b68
+r1-baseline-01-output.txt | bytes=5664 | sha256=7606b8162cad37c666f95e7ba11ab7ed49d3dac2f12efba7ec6c620a1e8d0b02
+r1-baseline-01-state.txt | bytes=795 | sha256=c604d1d776de7682d33a4364241479e8446bfbaed7a4e096bdda70266eacf417
+r1-baseline-01-stages.txt | bytes=4522 | sha256=a0f5eb022b18ddbc10b3c920893e47d67b805fb3c2fc3b9c7b92b0fd18f1f7d0
+r1-baseline-01-walk-metrics.txt | bytes=4305 | sha256=60c823f25250b40d9aa971e204f3c24c1ae694665907dfe3eb8798f55a72512d
+r1-baseline-01-failure.txt | bytes=342 | sha256=8595c211cec402ca8a2d416050e2a383c943e3a75fb8dba828585d64ed8dc31a
+r1-candidate-manifest.txt | bytes=306 | sha256=0d1530839b90cc2418a10679c8ff7dde942af15ee1be723e38b3e4c7818f82bd
+r1-candidate-summary.txt | bytes=2964 | sha256=bc0a6fe6521270313923da7cfe3b665c29b419985f1dc57ad536057f5ad6cb55
+r1-candidate-state.txt | bytes=448 | sha256=05904b570e53254a84ee3cdf735b9eb1134e7b2c2dd9d01dfeb60ef2de88b787
+r1-candidate-finished.txt | bytes=390 | sha256=bbb08fb7ae81c2ef3350d30280b7ec76db5ab01ad4f2cf0cbffdb7b8be1e8da1
+r1-candidate-01-command.txt | bytes=544 | sha256=a34d36c44d9c536a714492a3d1b9ede53b18143535a8b2c43389ab8163cc61d6
+r1-candidate-01-result.txt | bytes=365 | sha256=2200a4ae70c9f7c0a938476397195bee3db820a5ab748de15c770431e5b7a37a
+r1-candidate-01-output.txt | bytes=5642 | sha256=d436a99d196d62742ff1e7ffe57c63ebf4313dd680e7f1d0ae621b9af2841961
+r1-candidate-01-state.txt | bytes=726 | sha256=9a71d9a89d01744e1a0cea6d48a391b8cda02c2a6b45596c84cbd6af56d4fbe9
+r1-candidate-01-stages.txt | bytes=7431 | sha256=625750f80f14d305df4f411ec8caed9ec395a451fc6cad42ecc6a927d4c6a67d
+r1-candidate-01-walk-metrics.txt | bytes=24680 | sha256=bac2790c80dfb3f3389e07e47b3af2103235662b1bd4cfd0ea9c8e1b8242ac01
+r1-candidate-02-command.txt | bytes=544 | sha256=b99224fdf5814ba686c376842ea3c14407c5e59105783fedef111abc10af8d54
+r1-candidate-02-result.txt | bytes=364 | sha256=dead80be498592bffe4c45a396320ee1c5e6b5ab8804ffe09f64607c0ce96264
+r1-candidate-02-output.txt | bytes=4085 | sha256=54e8b861fb757242933ef03e434a3361fc1f34ed974af16215032bdd5b2b9510
+r1-candidate-02-state.txt | bytes=726 | sha256=168be48ff720ad016c41d9cd9f4496bbbf7e4d140a8551970281edc2cd3a27f2
+r1-candidate-02-stages.txt | bytes=7434 | sha256=7db3729c0b4608968b012542745984e3e5a0a2aad8163c5f8434837936c732be
+r1-candidate-02-walk-metrics.txt | bytes=24532 | sha256=7c481de7cf7e90bb0587e7b15e9f6e7f107788e062f681af37d395f82ef9e318
+r1-candidate-03-command.txt | bytes=544 | sha256=7f1da9349fdc51ff338ee5c4a7848bf435a982603ac191189a3e1058e9d7d49f
+r1-candidate-03-result.txt | bytes=364 | sha256=325689da897fc84a3d608febea03ccf7b6b76780937c9507ab8871dd19e03c56
+r1-candidate-03-output.txt | bytes=4087 | sha256=637353850e3aea6bef164fc50d059d617caf308737182f3b7f5a5f7eb6d5638d
+r1-candidate-03-state.txt | bytes=726 | sha256=60eb5cf5dd68115e26c7005d5f6c9f291d91ed09f79ac522c15f9d7237fe09ee
+r1-candidate-03-stages.txt | bytes=7430 | sha256=da1e1e540dede7ed7496427c0b43a183cffe4c69acffd3c1da74e257e1e58a91
+r1-candidate-03-walk-metrics.txt | bytes=24672 | sha256=da6995d5ea80a86d7c2581d43f68bb596fab6cb21dc7c420ec6211b458796967
+r1-presence-01-command.txt | bytes=391 | sha256=1cebf79ff9e25779044670fb5f2210e2e3dac853ecee2155ddc5a792dd17f42f
+r1-presence-01-result.txt | bytes=370 | sha256=f4de2f2bcd59c84014dc63b79d8ce9ca85c2b7100e599eb14571014333d8b1d8
+r1-presence-01-output.txt | bytes=2236 | sha256=b782c2f7ccac5d30f86307f6f6dd442a92b37fba3e2d267f55effe65271640e3
+r1-presence-01-state.txt | bytes=723 | sha256=3d0876d1c2901e15627f80f86b4e04f9152cb1afb1ca817792e8a9b8c6f6a62e
+r1-presence-01-samples.txt | bytes=1940 | sha256=b14bf9a58258686f5148d07d782967e75f604fb79b9e454540e8fbaf667545b4
+r1-presence-01-windows.txt | bytes=1707 | sha256=30bc8f91646b526bbf4228504ec07d08e0a326f732212dfca639b4019ccc7f5a
+r1-presence-01-failure.txt | bytes=505 | sha256=9b23d5bc26d7505ec5b2432cc1fe98bb342570cb5e89e41202ea4d31f1d9b348
+r1-presence-02-command.txt | bytes=391 | sha256=3647b81926518cdd32d05b870e0542bc94e42bbfd895d8377a10021292427ea8
+r1-presence-02-result.txt | bytes=370 | sha256=3eeb8e865f3c0697caaf4420c62433b910c08b347a484cf324b1942e0c987178
+r1-presence-02-output.txt | bytes=2052 | sha256=04fe421e3359943104e1db018fad338dbe356fcbeabc20d1167cfcca97362f95
+r1-presence-02-state.txt | bytes=723 | sha256=f559648eaf0115a95fc5fad2446b6130fb02393f42beecf3cea6379a5b4668dc
+r1-presence-02-samples.txt | bytes=2473 | sha256=6c0cfde97507248bec8bf2e3d01ad5212ddacbd297b6e6a635db5c544e48702a
+r1-presence-02-windows.txt | bytes=1709 | sha256=f783c7c0ffff0370ae957b4765668c2f481e15e3f29dbc1d3f0bf9e77a0bf4db
+r1-presence-02-failure.txt | bytes=303 | sha256=62c614cd5d89bf0b011a6bd32fe7ba2c0f46dd9cc4446404ed89266b08b040da
+r1-diagnosis.txt | bytes=1737 | sha256=5865611c5a2dcfa94d387f10bbd9d71ae9f1d27078b2389e03a88bc4260a36ad
+r1-stage-timings.txt | bytes=3061 | sha256=fd6d339d1e4e4bd8d9edcdc0b503461ab895c4b70968f7b85f7d971a53cddc94
+r1-a4-restore.txt | bytes=4746 | sha256=8ee833fd47d177ab89b5cb9842474e62909950e79bfab89e46e26968740fa4fc
+r1-baseline-01-world-idle.png | bytes=35155 | sha256=9f8852fa355b15c614f1abe49b73e3cdb8ae7ed7707fb5921e7ec4b2cf30efb0
+r1-baseline-01-bigmap-open.png | bytes=36830 | sha256=8032e1b450db3062cceaddd366c23680057ff50253481b232f0cae4d3b130ead
+r1-baseline-01-enter.png | bytes=37647 | sha256=4c395fe8e3550caa6a814e1f8ac54431eb0be7d3ceeb3b40b7ad35b97ce34848
+r1-baseline-01-walking.png | bytes=37690 | sha256=dcbc87fe9e72e3b80d4d59593f1607bd05794518d07459dd0c4ba3418b451b96
+r1-baseline-01-wall.png | bytes=37728 | sha256=e1ce619c853657a40e99ab974f738943d60a447e1df756357991f0de5e7d6e83
+r1-baseline-01-teleport.png | bytes=37533 | sha256=3aea5c67e7612fa2802d3218334cea109d23f0f9091454145832417e2669d0c0
+r1-baseline-01-tab2-occupied.png | bytes=39038 | sha256=3b90893d1d6bd446c09613a573a93f715f3ebff155091aa3994847dd4e24e36c
+r1-baseline-01-tab1-taken.png | bytes=38533 | sha256=d579635e7d0c444ccd820b43b199e65a9720c75194ca78b61bf7c0d0eba311ae
+r1-candidate-01-world-idle.png | bytes=35155 | sha256=9f8852fa355b15c614f1abe49b73e3cdb8ae7ed7707fb5921e7ec4b2cf30efb0
+r1-candidate-01-bigmap-open.png | bytes=36830 | sha256=8032e1b450db3062cceaddd366c23680057ff50253481b232f0cae4d3b130ead
+r1-candidate-01-enter.png | bytes=37757 | sha256=2a061f5edca3d73c832ca35bb7e6039fb1adeca32c472ba4bba445d77aa0d912
+r1-candidate-01-walking.png | bytes=37801 | sha256=049c05dd70b7e0ec947c0c91b474735244aaab6e75ebf7fef8c4a86d2cc08762
+r1-candidate-01-wall.png | bytes=37825 | sha256=c410f08354be9908e0797ba5f258a4470b95f5e0882eb24e7b46f5558ad831f1
+r1-candidate-01-teleport.png | bytes=37683 | sha256=1de98664ec638098a16488261747198b01a787a78f325afe05ff9db1fe81fd98
+r1-candidate-01-tab2-occupied.png | bytes=38949 | sha256=e735a1844ff8dc1db6f211de154ced6c2e254cf39e88b5cb273ebc145df6ad49
+r1-candidate-01-tab1-taken.png | bytes=38457 | sha256=a8f700cffbaf1dbc1a757989f89c466ef156cc4a6ea731d19d2059e1bfe038d1
+r1-candidate-01-two-players.png | bytes=37591 | sha256=7ae92a33faebf68a9dfa84f68eda13dfb4a84ad10e4a6aa86ecdf2c0fd1a190f
+r1-candidate-02-world-idle.png | bytes=35155 | sha256=9f8852fa355b15c614f1abe49b73e3cdb8ae7ed7707fb5921e7ec4b2cf30efb0
+r1-candidate-02-bigmap-open.png | bytes=36830 | sha256=8032e1b450db3062cceaddd366c23680057ff50253481b232f0cae4d3b130ead
+r1-candidate-02-enter.png | bytes=37899 | sha256=c87c22e982e34783fe7e819c5cf60e6f7988ea3836c2c1ccc002adf51cc42b9c
+r1-candidate-02-walking.png | bytes=37943 | sha256=a98b70b1649f2455cd41c123ea1000d072c8116666fc65b23967adffda32bfca
+r1-candidate-02-wall.png | bytes=37971 | sha256=15e0b3e5ba56f4091198e7b76c0a2fdf428f4a59fd22c389a3c1035cc6126a7e
+r1-candidate-02-teleport.png | bytes=37793 | sha256=9de255c9a98aa8997b65263218df4ba46171f39dc9391db66de1e4b6c20095dd
+r1-candidate-02-tab2-occupied.png | bytes=38999 | sha256=6ca622892f3af3601c8e0a804d885007fd88d6505d5603ae8a278636ad073494
+r1-candidate-02-tab1-taken.png | bytes=38557 | sha256=23cf9296db13da4427993566f69859a26002bf4d271442305ef727b8c6a7fe41
+r1-candidate-02-two-players.png | bytes=37913 | sha256=82c30aa654f4f5326a68822777ccb96dd53fb02fd705bff6130474db349cfab1
+r1-candidate-03-world-idle.png | bytes=35155 | sha256=9f8852fa355b15c614f1abe49b73e3cdb8ae7ed7707fb5921e7ec4b2cf30efb0
+r1-candidate-03-bigmap-open.png | bytes=36830 | sha256=8032e1b450db3062cceaddd366c23680057ff50253481b232f0cae4d3b130ead
+r1-candidate-03-enter.png | bytes=38024 | sha256=e626ef32dc150c7a0c6a7796aaf7d0fd011c17f03699ef493e73b5f93311a5df
+r1-candidate-03-walking.png | bytes=38071 | sha256=bb9ee8d634f64cdca373886635cd4a633788560fb1b6d28865cf42f169ff7df3
+r1-candidate-03-wall.png | bytes=38093 | sha256=bec78ff7356445bb59c845ddad9003ad7cdde2a4c29e7d6b966bf8c17b674791
+r1-candidate-03-teleport.png | bytes=37938 | sha256=7514dbea3fcab12cbb0b2275b817650541e9bf0e99ef05e4c3436ffd1af25443
+r1-candidate-03-tab2-occupied.png | bytes=39089 | sha256=5fd7462c535c1939a271da4c0775c859b2259b700dac024929343a4654bc999f
+r1-candidate-03-tab1-taken.png | bytes=38642 | sha256=98d3664f5c288c10ef00842b28b2ea43f810640512cdf86b270512940e9145d5
+r1-candidate-03-two-players.png | bytes=37849 | sha256=431bedcf1694ca246a6343a6f6a2a73c1cc6e4ff0432a7a3b5514a5ee0f51266
+r1-baseline-01-trace-01.zip | bytes=3741 | sha256=6e1330132977adf669c77dc84bea1e2361b6b87b1fa0ebb6b31ac8ed2dcc85a5

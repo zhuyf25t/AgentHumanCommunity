@@ -1,0 +1,18 @@
+Initial candidate 489d9a2e35848815afef666f13bcb264c69b298e | candidate-01 only | exit=1, passed=15/16, failed=1
+首个候选的第二轮开始前终止。此组证据保留其第一次正式结果。
+host-samples 保存主机总体 CPU 百分比与可用内存；renderer-probe 按原探测顺序仅保留 GPU 名称。
+r1-initial-candidate-01-world-idle.png | bytes=35155 | sha256=9f8852fa355b15c614f1abe49b73e3cdb8ae7ed7707fb5921e7ec4b2cf30efb0
+r1-initial-candidate-01-bigmap-open.png | bytes=36830 | sha256=8032e1b450db3062cceaddd366c23680057ff50253481b232f0cae4d3b130ead
+r1-initial-candidate-01-a4-restore.txt | bytes=1370 | sha256=e2090229804f516a9501122e6adca69f6f66ffbb1417477e46c1448dc68d9da6
+r1-initial-candidate-01-command.txt | bytes=539 | sha256=deb383ea1aa3f7b8c1ca111d084328e1a8ed9bb342a00769ab256b51b462f539
+r1-initial-candidate-01-failure.txt | bytes=215 | sha256=c856ed4ed71f890b4040e923470c2a6aac73f0755ed79a7a754bee1c1917de7f
+r1-initial-candidate-01-output.txt | bytes=5617 | sha256=70e3874ebfd090a8fe4b1f8df7ab354fc4f443d521d3d3f410f2a23dd9f33060
+r1-initial-candidate-01-result.txt | bytes=479 | sha256=a8a50b3cf46cfe59c19b5fd0d70360ffc9621c481794190d972034d3bab6b5f7
+r1-initial-candidate-01-stage-timings.txt | bytes=800 | sha256=5e51b5fb3b02b4ff9044c6126aa2375319648427915b00853659a1fe137bbb5b
+r1-initial-candidate-01-stages.txt | bytes=4019 | sha256=e94e69f31a0faab54979bf32ed658a90810dcbeb75f6091b6057309875290ca7
+r1-initial-candidate-01-state.txt | bytes=726 | sha256=27fbf2ecf99979d521dbc9fd541acb4c7987400266db909f618f1ad597a9a1aa
+r1-initial-candidate-01-trace-01.zip | bytes=3617 | sha256=7f45925750b2947c78cfb8dbec730206317840d337d7698a83f34296be45c7ae
+r1-initial-candidate-01-trace-check.txt | bytes=913 | sha256=793009d9cf3250ab39a86bda9caf99c1c83d396b5f8ad45ebbcc1b9d523f20b2
+r1-initial-candidate-01-walk-metrics.txt | bytes=3149 | sha256=e242732d852899829ee4d6660d9b2f4cc1fbb534f77a4cdfb0d2ea677a5e58dd
+r1-initial-host-samples.txt | bytes=535 | sha256=18b2b3cf80e0473ef6fb98de5676755f83e5df0f226aeb7c81aae53a2b40e57e
+r1-initial-renderer-probe.txt | bytes=51 | sha256=5b9eb7d1127b8a8b94e7aa4f523976aa38d194bf68390789bde8f87216ec24c6

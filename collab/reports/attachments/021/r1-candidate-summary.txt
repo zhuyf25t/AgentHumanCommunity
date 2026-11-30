@@ -1,0 +1,21 @@
+2026-11-30T05:22:07.9265167+00:00 | candidate-01 | database=ahc_m2_021_r1full_c1 | before services non-system tables=0 | T=a199cac47a57853236e247e60a80c0acabbc98a3 | expected tests=16
+2026-11-30T05:22:23.7073826+00:00 | candidate-01 | backend> sbt run pid=11856; frontend> npm run dev pid=24196
+2026-11-30T05:22:23.8439333+00:00 | candidate-01 | frontend> npx playwright test --workers=2 e2e/m0-world.spec.ts e2e/m1-map.spec.ts e2e/m1-auth.spec.ts e2e/m1-profile.spec.ts e2e/m1-ws.spec.ts e2e/m1-walk.spec.ts
+2026-11-30T05:24:49.7840466+00:00 | candidate-01 | exit=1 | passed=15/16 | walk=passed | issues=0 | traces=0
+2026-11-30T05:24:50.2423640+00:00 | candidate-02 | database=ahc_m2_021_r1full_c2 | before services non-system tables=0 | T=a199cac47a57853236e247e60a80c0acabbc98a3 | expected tests=16
+2026-11-30T05:25:06.3661430+00:00 | candidate-02 | backend> sbt run pid=17468; frontend> npm run dev pid=14328
+2026-11-30T05:25:06.5188189+00:00 | candidate-02 | frontend> npx playwright test --workers=2 e2e/m0-world.spec.ts e2e/m1-map.spec.ts e2e/m1-auth.spec.ts e2e/m1-profile.spec.ts e2e/m1-ws.spec.ts e2e/m1-walk.spec.ts
+2026-11-30T05:27:31.0843667+00:00 | candidate-02 | exit=0 | passed=16/16 | walk=passed | issues=0 | traces=0
+2026-11-30T05:27:31.5295822+00:00 | candidate-03 | database=ahc_m2_021_r1full_c3 | before services non-system tables=0 | T=a199cac47a57853236e247e60a80c0acabbc98a3 | expected tests=16
+2026-11-30T05:27:47.1173992+00:00 | candidate-03 | backend> sbt run pid=28412; frontend> npm run dev pid=21952
+2026-11-30T05:27:47.2599788+00:00 | candidate-03 | frontend> npx playwright test --workers=2 e2e/m0-world.spec.ts e2e/m1-map.spec.ts e2e/m1-auth.spec.ts e2e/m1-profile.spec.ts e2e/m1-ws.spec.ts e2e/m1-walk.spec.ts
+2026-11-30T05:30:11.2187243+00:00 | candidate-03 | exit=0 | passed=16/16 | walk=passed | issues=0 | traces=0
+2026-11-30T05:30:11.5779926+00:00 | presence-01 | database=ahc_m2_021_r1full_p1 | before services non-system tables=0 | T=a199cac47a57853236e247e60a80c0acabbc98a3 | expected tests=3
+2026-11-30T05:30:22.5562385+00:00 | presence-01 | backend> sbt run pid=5284; frontend> npm run dev pid=17560
+2026-11-30T05:30:22.6554220+00:00 | presence-01 | frontend> npx playwright test e2e/m1-presence.spec.ts
+2026-11-30T05:30:36.6861128+00:00 | presence-01 | exit=1 | passed=0/3 | walk=not-applicable | issues=0 | traces=0
+2026-11-30T05:30:37.0072117+00:00 | presence-02 | database=ahc_m2_021_r1full_p2 | before services non-system tables=0 | T=a199cac47a57853236e247e60a80c0acabbc98a3 | expected tests=3
+2026-11-30T05:30:48.8376863+00:00 | presence-02 | backend> sbt run pid=27936; frontend> npm run dev pid=11956
+2026-11-30T05:30:48.9397921+00:00 | presence-02 | frontend> npx playwright test e2e/m1-presence.spec.ts
+2026-11-30T05:31:09.9294256+00:00 | presence-02 | exit=1 | passed=0/3 | walk=not-applicable | issues=0 | traces=0
+2026-11-30T05:31:10.0389082+00:00 | Candidate completed | candidate-checks-failed | exit=1
