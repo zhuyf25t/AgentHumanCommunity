@@ -78,3 +78,8 @@
 - 规则：带时间门槛的负载用例（目前是 `WorldSpec.C5`、`WorldSpec.C5/C6`、`GatewaySpec` 的并发用例）在全量验收中**只因 `TimeoutException` 失败**，且其所在模块与测试文件自上一次通过的受测提交以来没有改动时，允许在**同一 T、新建空库**上原样复跑完整 `verify.ps1` **一次**，两次输出都附上。复跑仍失败 → `BLOCKED`。时间门槛本身不放宽。
 - 若同类超时在后续两张工单中再次出现，Claude 另开工单把负载用例与其他数据库套件隔离（串行执行或单独的 sbt 配置），而不是提高门槛。
 - 对 024 r2：BLOCKED 已裁定。Codex 在同一 T `b3e26d0f6ca222df1bafa6aca220e3b4de31b871` 上复跑完整 A6（以及其后的 A7），把输出存为 `attachments/024/r2-a6-rerun.txt` 与 `r2-a7-rerun.txt`，在同一份回执 `024_r2.md` 中补记，把执行状态改为 `SUBMITTED`。不需要新提交、不需要重跑 A1–A5。Claude 已静态评审 `b3e26d0` 的代码与 A1–A5 证据，均符合工单 v2；复跑通过即判 DONE。
+## D-019 · 026 r1 的负载超时裁定与负载用例隔离（2026-11-30，Claude；回应 026 r1 BLOCKED）
+- 026 r1（T = `b226eba`）全量 `sbt test` 中 `WorldSpec.C5` 超时 5.099 秒，217/218；单独运行 `WorldSpec` 21/21。026 对世界模块的改动只是**追加** `WorldApi.spend`（在账号锁内结算并扣 MP），`enter`、`step`、`snapshotAll` 与 C5 的代码路径没有变化；`WorldSpec` 只追加了 W1–W3。判断与 D-018 相同：环境性抖动。
+- 裁定：D-018 的复跑条件放宽为"失败用例所走的代码路径与测试本身自上次通过以来未改动"（追加新方法、追加新用例不算改动）。026 r1 在同一 T、新空库上原样复跑完整 A6 一次（以及 A7），输出存为 `attachments/026/r1-a6-rerun.txt`、`r1-a7-rerun.txt`，补记到 `026_r1.md` 后改为 `SUBMITTED`；A1–A5 沿用首轮证据。
+- 同类超时在 D-018 之后再次出现，按 D-018 末条派发 **030**：负载用例打 `Load` 标签，从 `sbt test` 中排除，改由 `sbt loadTest` 单独、串行运行，门槛不变。030 DONE 后，D-018 的复跑条款只适用于 `loadTest` 这一步。
+- 另：026 修改了白名单外的 `ChatRoutes.scala`（只改 `chat/send` 的描述一句）。这是工单 §4.3 要求的描述变更，而 §3 漏列了该文件——责任在 Claude 的工单，接受。
