@@ -1,0 +1,21 @@
+039 r1 | T=33eca1871a8301f3a9a10bb69cf1bfa6e9013dc9 | PostgreSQL16 ahc_m4_039_r1_browser OID=139135
+A5
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-039-browser/playwright.cjs e2e/m0-world.spec.ts e2e/m1-auth.spec.ts e2e/m1-profile.spec.ts
+UTC 2026-11-30T22:04:52.804Z .. 2026-11-30T22:05:30.331Z | seconds=37.527 | native exit=0
+Playwright registered=8 expected=8 native completed=8 passed=8 | suite duration_ms=35364.386999999995
+m0-world.spec.ts | expected=1 native first-attempt passing=1 | duration_ms=2321
+  T source line=7 | world status, minimap and big map use the live contract | native status=passed | start=2026-11-30T22:04:55.796Z | duration_ms=2321 | retry=0
+m1-auth.spec.ts | expected=4 native first-attempt passing=4 | duration_ms=10907
+  T source line=68 | F3–F5 匿名世界、注册、刷新、登出，以及使用原账号再次登录 | native status=passed | start=2026-11-30T22:04:59.792Z | duration_ms=4734 | retry=0
+  T source line=97 | F6 已注册账号输错密码时留在登录页并显示错误 | native status=passed | start=2026-11-30T22:05:05.387Z | duration_ms=2209 | retry=0
+  T source line=107 | F7 新邮箱使用已占用的 handle 时显示冲突提示 | native status=passed | start=2026-11-30T22:05:07.619Z | duration_ms=2123 | retry=0
+  T source line=117 | F8 大写 handle 只提示字段错误，改正后才发送注册请求 | native status=passed | start=2026-11-30T22:05:09.767Z | duration_ms=1841 | retry=0
+m1-profile.spec.ts | expected=3 native first-attempt passing=3 | duration_ms=18372
+  T source line=40 | C8、C9 匿名直达两个页面时提示登录，世界页隐藏名片和目录入口 | native status=passed | start=2026-11-30T22:05:11.652Z | duration_ms=1431 | retry=0
+  T source line=53 | C3–C5、C9 登录后从世界打开名片，保存全部字段并刷新，拒绝九个标签 | native status=passed | start=2026-11-30T22:05:13.104Z | duration_ms=2552 | retry=0
+  T source line=96 | C6、C7、C9 从世界浏览公开名片，使用服务端游标翻页并返回第一页 | native status=passed | start=2026-11-30T22:05:15.680Z | duration_ms=14389 | retry=0
+raw A5/command.json | bytes=630 | sha256=efed1a99ed27d6f54ffbcd811da50176c34cfd1ecbd073f1c9ca5bba89b908a9
+raw A5/output.log | bytes=336 | sha256=54d8eb819ca3d73bd97dd50cfe37ed471c2c7d770df0ecb6ec3705a8e808f11f
+raw A5/cases.jsonl | bytes=2842 | sha256=0c4df385ff34ac997bfce7a88c5a23c788f2858fd1f7269ec3bbbf19a8a70b33
+raw A5/browser-launches.jsonl | bytes=2466 | sha256=6a73be9d690b611af6c4f848980a3f2289d2d14fbedb3e7aa986a78a6fc035f7
+raw A5/os-browser.jsonl | bytes=2556 | sha256=bb656bdf1d5a473418763722c7ac03153ef4c43c394191f3dade7126e2e2e4dc

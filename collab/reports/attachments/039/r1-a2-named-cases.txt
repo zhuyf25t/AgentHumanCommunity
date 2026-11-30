@@ -1,0 +1,17 @@
+tested=7c0101c705577341c9de1ab6675cec2b81029e46 | supplemental named run | src/pages/me/functions/agentPage.test.ts | stdout, native code and UTC in r1-a2-names-command.json | separate from original npm test
+src/pages/me/functions/agentPage.test.ts | U1 | U1 剩余 600000 毫秒时显示 10:00 | passed | ms=1.76869999999997
+src/pages/me/functions/agentPage.test.ts | U1 | U1 剩余 59200 毫秒时显示 01:00 | passed | ms=0.241200000000049
+src/pages/me/functions/agentPage.test.ts | U1 | U1 剩余 400 毫秒时显示 00:01 | passed | ms=0.155600000000049
+src/pages/me/functions/agentPage.test.ts | U1 | U1 剩余 0 毫秒时显示 00:00 | passed | ms=0.150700000000029
+src/pages/me/functions/agentPage.test.ts | U1 | U1 剩余 -1 毫秒时显示 00:00 | passed | ms=0.133199999999988
+src/pages/me/functions/agentPage.test.ts | U2 | U2 提示词原样保留三行模板，以本地时区显示补零的小时和分钟 | passed | ms=0.261399999999981
+src/pages/me/functions/agentPage.test.ts | U3 | U3 无码时以 paired 标志显示配对状态，缺少可选时间时保留已配对 | passed | ms=1.21529999999996
+src/pages/me/functions/agentPage.test.ts | U3 | U3 有效码保留配对标志，旧配对或与发码同毫秒的配对不会使它作废 | passed | ms=0.447499999999991
+src/pages/me/functions/agentPage.test.ts | U3 | U3 到期即隐藏码，收到晚于发码的配对结果时优先显示已配对 | passed | ms=0.498500000000035
+src/pages/me/functions/agentPage.test.ts | U4 | U4 失败 {"kind":"command","error":{"kind":"Unauthenticated"}} 显示 登录已失效，请重新登录 | passed | ms=0.19539999999995
+src/pages/me/functions/agentPage.test.ts | U4 | U4 失败 {"kind":"command","error":{"kind":"Forbidden","reason":"humanOnly"}} 显示 只能在浏览器中操作 | passed | ms=0.081299999999942
+src/pages/me/functions/agentPage.test.ts | U4 | U4 失败 {"kind":"command","error":{"kind":"Forbidden","reason":"csrf"}} 显示 网络或服务器异常，请稍后再试 | passed | ms=0.10329999999999
+src/pages/me/functions/agentPage.test.ts | U4 | U4 失败 {"kind":"command","error":{"kind":"NotFound","what":"account"}} 显示 网络或服务器异常，请稍后再试 | passed | ms=0.0793999999999642
+src/pages/me/functions/agentPage.test.ts | U4 | U4 失败 {"kind":"transport","message":"offline"} 显示 网络或服务器异常，请稍后再试 | passed | ms=0.109900000000039
+actual cases=14 | passed=14 | full npm test file count=14
+private native JSON SHA256=e1eeb2875069620f422da8075c78c0d587afc7b2b431aa5fbc33cbf563256dd4

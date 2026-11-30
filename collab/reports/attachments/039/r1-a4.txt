@@ -1,0 +1,32 @@
+039 r1 | T=7c0101c705577341c9de1ab6675cec2b81029e46 | PostgreSQL16 ahc_m4_039_r1_browser_v2 OID=139514
+A4
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-039-browser/playwright.cjs e2e/m4-pairing.spec.ts
+UTC 2026-11-30T22:10:36.119Z .. 2026-11-30T22:11:02.992Z | seconds=26.873 | native exit=0
+Playwright registered=1 expected=1 native completed=1 passed=1 | suite duration_ms=24243.048
+m4-pairing.spec.ts | expected=1 native first-attempt passing=1 | duration_ms=21009
+  T source line=103 | 我的 Agent：配对提示、独立凭证、自动检测、吊销、刷新、过期与取消替换 | native status=passed | start=2026-11-30T22:10:40.478Z | duration_ms=21009 | retry=0
+raw A4/command.json | bytes=578 | sha256=2266745bce703d458c12a6bc688c40f470527eafb7af23419fef86f71fb28646
+raw A4/output.log | bytes=244 | sha256=f7d26c9f908d58ae7b3698a15d704be83e9fe6e15503d936e666cf0b3e1a6e8c
+raw A4/cases.jsonl | bytes=495 | sha256=5626d0e82be7dcddc641195efb742cc9db61d665f2478599850b79db3f294e17
+raw A4/browser-launches.jsonl | bytes=1255 | sha256=9d7bc8c5bf7f22353a3ccc88b1df1dc33053027a10984bd975489b716a0df443
+raw A4/os-browser.jsonl | bytes=1300 | sha256=9dfe02c1d179b199405b05d60aba185d9db68c6a348dda761b8a1116618005e8
+r1-unpaired.png | 1440×900 | bytes=29894 | sha256=fddcbec8e4c7aee64ecaf8a8a8fa407df52cd99ac9cb79b0accb74eab6826bee
+r1-code.png | 1440×900 | bytes=53774 | sha256=278f42a74aadeaeae8bf05aa4d0ce57b12b5c4dd5f0afd7ad7748f40914853c8
+r1-paired.png | 1440×900 | bytes=33443 | sha256=ae598acf3385d8a915a81e6545575fcb45eec7df92929cdde33d1cfa42b9621a
+r1-expired.png | 1440×900 | bytes=32000 | sha256=037431217c10cd129cea2d8a732f5802b552bffac2adb0e196988651ace55177
+raw A4/shots/r1-pairing-steps.txt | bytes=4031 | sha256=3a816e1392e8dfaba6e9d024982b39dfcb72aff4d44dd110327b0f0541706f80
+spec timing | 2026-11-30T22:10:45.349Z elapsed_ms=2826.4 POLL phase=② method=GET endpoint=identity/agent ordinal=1
+spec timing | 2026-11-30T22:10:45.564Z elapsed_ms=3041.0 POLL phase=③ method=GET endpoint=identity/agent ordinal=2
+spec timing | 2026-11-30T22:10:48.594Z elapsed_ms=6070.7 POLL phase=③ method=GET endpoint=identity/agent ordinal=3
+spec timing | 2026-11-30T22:10:51.617Z elapsed_ms=9094.0 POLL phase=③ method=GET endpoint=identity/agent ordinal=4
+spec timing | 2026-11-30T22:10:51.631Z elapsed_ms=9107.6 POLL_INTERVALS active_before_pair_ms=3023.3
+spec timing | 2026-11-30T22:10:54.647Z elapsed_ms=12123.7 POLL phase=④ method=GET endpoint=identity/agent ordinal=5
+spec timing | 2026-11-30T22:10:54.829Z elapsed_ms=12306.4 PAIR_TRANSITION pair_response_elapsed_ms=9197.6 ui_observed_elapsed_ms=12188.5 response_to_ui_ms=2990.9 observation_period_ms=40 via=Agent cookies=0
+spec timing | 2026-11-30T22:10:55.038Z elapsed_ms=12515.3 POLL phase=⑥ method=GET endpoint=identity/agent ordinal=6
+spec timing | 2026-11-30T22:10:55.284Z elapsed_ms=12761.2 POLL phase=⑥ method=GET endpoint=identity/agent ordinal=7
+spec timing | 2026-11-30T22:10:55.452Z elapsed_ms=12929.1 POLL phase=⑦ method=GET endpoint=identity/agent ordinal=8
+spec timing | 2026-11-30T22:10:55.795Z elapsed_ms=13271.6 POLL phase=⑧ method=GET endpoint=identity/agent ordinal=9
+spec timing | 2026-11-30T22:10:55.888Z elapsed_ms=13365.3 POLL phase=⑧ method=GET endpoint=identity/agent ordinal=10
+spec timing | 2026-11-30T22:10:58.910Z elapsed_ms=16387.4 POLL phase=⑧ method=GET endpoint=identity/agent ordinal=11
+spec timing | 2026-11-30T22:11:02.597Z elapsed_ms=20074.3 POLL phase=附加 method=GET endpoint=identity/agent ordinal=12
+spec timing | 2026-11-30T22:11:02.688Z elapsed_ms=20164.8 POLL phase=附加 method=GET endpoint=identity/agent ordinal=13

@@ -1,0 +1,10 @@
+039 A4 | real HTTP | one human browser context + independent cookie-free Agent API context | elapsed_ms: Node monotonic clock
+2026-11-30T22:04:44.881Z elapsed_ms=70.8 BROWSER exe=chrome.exe version=159.0.8154.6 headless=true excluded_flags_absent=true viewport=1440x900
+2026-11-30T22:04:44.886Z elapsed_ms=76.1 STEP ① 匿名访问 BEGIN
+2026-11-30T22:04:45.706Z elapsed_ms=895.9 STEP ① 匿名访问 PASS
+2026-11-30T22:04:45.708Z elapsed_ms=897.2 STEP ② 注册后从世界进入 BEGIN
+2026-11-30T22:04:47.432Z elapsed_ms=2621.3 POLL phase=② method=GET endpoint=identity/agent ordinal=1
+2026-11-30T22:04:47.563Z elapsed_ms=2752.6 STEP ② 注册后从世界进入 PASS
+2026-11-30T22:04:47.563Z elapsed_ms=2753.1 STEP ③ 配对码、倒计时和复制 BEGIN
+2026-11-30T22:04:47.649Z elapsed_ms=2838.6 POLL phase=③ method=GET endpoint=identity/agent ordinal=2
+2026-11-30T22:04:49.910Z elapsed_ms=5099.2 STEP ③ 配对码、倒计时和复制 FAIL 剪贴板内容与完整提示词不一致

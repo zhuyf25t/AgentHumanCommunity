@@ -1,0 +1,40 @@
+039 A4 | real HTTP | one human browser context + independent cookie-free Agent API context | elapsed_ms: Node monotonic clock
+2026-11-30T22:10:42.578Z elapsed_ms=55.5 BROWSER exe=chrome.exe version=159.0.8154.6 headless=true excluded_flags_absent=true viewport=1440x900
+2026-11-30T22:10:42.582Z elapsed_ms=59.0 STEP ① 匿名访问 BEGIN
+2026-11-30T22:10:43.343Z elapsed_ms=820.4 STEP ① 匿名访问 PASS
+2026-11-30T22:10:43.344Z elapsed_ms=821.2 STEP ② 注册后从世界进入 BEGIN
+2026-11-30T22:10:45.349Z elapsed_ms=2826.4 POLL phase=② method=GET endpoint=identity/agent ordinal=1
+2026-11-30T22:10:45.477Z elapsed_ms=2953.9 STEP ② 注册后从世界进入 PASS
+2026-11-30T22:10:45.478Z elapsed_ms=2954.6 STEP ③ 配对码、倒计时和复制 BEGIN
+2026-11-30T22:10:45.564Z elapsed_ms=3041.0 POLL phase=③ method=GET endpoint=identity/agent ordinal=2
+2026-11-30T22:10:47.819Z elapsed_ms=5296.4 COUNTDOWN initial_s=600 after_2s=598 copied_equal=true screenshot_code_and_prompt_masked=true
+2026-11-30T22:10:48.594Z elapsed_ms=6070.7 POLL phase=③ method=GET endpoint=identity/agent ordinal=3
+2026-11-30T22:10:51.617Z elapsed_ms=9094.0 POLL phase=③ method=GET endpoint=identity/agent ordinal=4
+2026-11-30T22:10:51.631Z elapsed_ms=9107.6 POLL_INTERVALS active_before_pair_ms=3023.3
+2026-11-30T22:10:51.631Z elapsed_ms=9108.3 STEP ③ 配对码、倒计时和复制 PASS
+2026-11-30T22:10:51.632Z elapsed_ms=9108.9 STEP ④ 独立 Agent 配对并检测页面转换 BEGIN
+2026-11-30T22:10:54.647Z elapsed_ms=12123.7 POLL phase=④ method=GET endpoint=identity/agent ordinal=5
+2026-11-30T22:10:54.829Z elapsed_ms=12306.4 PAIR_TRANSITION pair_response_elapsed_ms=9197.6 ui_observed_elapsed_ms=12188.5 response_to_ui_ms=2990.9 observation_period_ms=40 via=Agent cookies=0
+2026-11-30T22:10:54.830Z elapsed_ms=12306.9 STEP ④ 独立 Agent 配对并检测页面转换 PASS
+2026-11-30T22:10:54.830Z elapsed_ms=12307.5 STEP ⑤ 吊销并验证旧凭证 BEGIN
+2026-11-30T22:10:54.987Z elapsed_ms=12463.7 REVOKED confirm_to_ui_ms=101.6 old_me_http=401
+2026-11-30T22:10:54.987Z elapsed_ms=12464.4 STEP ⑤ 吊销并验证旧凭证 PASS
+2026-11-30T22:10:54.988Z elapsed_ms=12465.0 STEP ⑥ 重新发码后刷新 BEGIN
+2026-11-30T22:10:55.038Z elapsed_ms=12515.3 POLL phase=⑥ method=GET endpoint=identity/agent ordinal=6
+2026-11-30T22:10:55.284Z elapsed_ms=12761.2 POLL phase=⑥ method=GET endpoint=identity/agent ordinal=7
+2026-11-30T22:10:55.382Z elapsed_ms=12859.1 STEP ⑥ 重新发码后刷新 PASS
+2026-11-30T22:10:55.383Z elapsed_ms=12859.7 STEP ⑦ 页面时钟前移 10 分 01 秒 BEGIN
+2026-11-30T22:10:55.452Z elapsed_ms=12929.1 POLL phase=⑦ method=GET endpoint=identity/agent ordinal=8
+2026-11-30T22:10:55.577Z elapsed_ms=13053.8 CLOCK installed_before_navigation=true fast_forward_ms=601000 server_clock_unchanged=true
+2026-11-30T22:10:55.580Z elapsed_ms=13057.1 STEP ⑦ 页面时钟前移 10 分 01 秒 PASS
+2026-11-30T22:10:55.581Z elapsed_ms=13057.6 STEP ⑧ 已配对时取消替换 BEGIN
+2026-11-30T22:10:55.795Z elapsed_ms=13271.6 POLL phase=⑧ method=GET endpoint=identity/agent ordinal=9
+2026-11-30T22:10:55.888Z elapsed_ms=13365.3 POLL phase=⑧ method=GET endpoint=identity/agent ordinal=10
+2026-11-30T22:10:58.910Z elapsed_ms=16387.4 POLL phase=⑧ method=GET endpoint=identity/agent ordinal=11
+2026-11-30T22:11:02.163Z elapsed_ms=19640.4 CANCEL pairing_code_post_delta=0 observed_ms=3100
+2026-11-30T22:11:02.164Z elapsed_ms=19640.8 STEP ⑧ 已配对时取消替换 PASS
+2026-11-30T22:11:02.164Z elapsed_ms=19641.1 STEP 附加 状态读取失败与重试 BEGIN
+2026-11-30T22:11:02.597Z elapsed_ms=20074.3 POLL phase=附加 method=GET endpoint=identity/agent ordinal=12
+2026-11-30T22:11:02.688Z elapsed_ms=20164.8 POLL phase=附加 method=GET endpoint=identity/agent ordinal=13
+2026-11-30T22:11:02.712Z elapsed_ms=20188.6 TESTIDS verified_page_markers=15 verified_hud_link=1 console_and_navigation_checked=true
+2026-11-30T22:11:02.712Z elapsed_ms=20189.1 STEP 附加 状态读取失败与重试 PASS

@@ -1,0 +1,27 @@
+
+> ahc-frontend@0.0.0 build
+> vite build
+
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+✓ 872 modules transformed.
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+✓ built in 5.93s

@@ -1,0 +1,4 @@
+tested=7c0101c705577341c9de1ab6675cec2b81029e46 | copies made before restoration
+collab/reports/attachments/000/r1-bigmap-open.png | original git blob=02383031f916ece9f2a56f9c759326cdc644dbbc | archived=r1-regression-bigmap-open.png | archived SHA-256=4d35059e15724890dcc1c32ce2755561b2af21e61a555aafb491fa8117277cb1
+collab/reports/attachments/000/r1-world-idle.png | original git blob=d51994861716a800f3dd61e42ff47610a485bbdb | archived=r1-regression-world-idle.png | archived SHA-256=0afa32247c464f883ad6d0eed013ad2c0a0288e9f6070f6cac4ba1fb9a775257
+git restore --source=HEAD --worktree limited to the two paths above; both Git blobs then matched HEAD. git status --porcelain returned exit 0 and no output.

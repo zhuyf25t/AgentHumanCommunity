@@ -1,0 +1,17 @@
+tested=7c0101c705577341c9de1ab6675cec2b81029e46
+A2 original full npm test Vitest | src/infrastructure/contract.test.ts | tests=4 | failed=0 | file duration=20ms
+A2 original full npm test Vitest | src/infrastructure/wsFrames.test.ts | tests=22 | failed=0 | file duration=38ms
+A2 original full npm test Vitest | src/pages/auth/functions/authForm.test.ts | tests=28 | failed=0 | file duration=14ms
+A2 original full npm test Vitest | src/pages/me/functions/agentPage.test.ts | tests=14 | failed=0 | file duration=9ms
+A2 original full npm test Vitest | src/pages/me/functions/cardForm.test.ts | tests=13 | failed=0 | file duration=12ms
+A2 original full npm test Vitest | src/pages/world/WorldPage/functions/bigMapState.test.ts | tests=2 | failed=0 | file duration=5ms
+A2 original full npm test Vitest | src/pages/world/WorldPage/functions/chat.test.ts | tests=5 | failed=0 | file duration=9ms
+A2 original full npm test Vitest | src/pages/world/WorldPage/functions/circles.test.ts | tests=18 | failed=0 | file duration=18ms
+A2 original full npm test Vitest | src/pages/world/WorldPage/functions/liveReducer.test.ts | tests=6 | failed=0 | file duration=12ms
+A2 original full npm test Vitest | src/pages/world/WorldPage/functions/mapProjection.test.ts | tests=10 | failed=0 | file duration=11ms
+A2 original full npm test Vitest | src/pages/world/WorldPage/functions/pilot.test.ts | tests=19 | failed=0 | file duration=16ms
+A2 original full npm test Vitest | src/pages/world/WorldPage/functions/social.test.ts | tests=42 | failed=0 | file duration=45ms
+A2 original full npm test Vitest | src/shared/map/camera.test.ts | tests=1 | failed=0 | file duration=5ms
+A2 original full npm test Vitest | src/shared/map/terrainPixels.test.ts | tests=1 | failed=0 | file duration=12ms
+A2 original full npm test Vitest | src/shared/map/tiledMap.test.ts | tests=4 | failed=0 | file duration=18ms
+A2 original full npm test Vitest | files observed=15/15 | test count from file rows=189 | complete passing coverage=True

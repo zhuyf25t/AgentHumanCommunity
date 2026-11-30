@@ -1,0 +1,23 @@
+{
+  "test": "Real Windows clipboard round trip with three public synthetic lines",
+  "utc": "2026-11-30T22:06:58.674Z",
+  "os": "win32 10.0.19044",
+  "browser": "159.0.8154.6",
+  "executable": "chrome.exe",
+  "bundledFullChromium": true,
+  "headless": true,
+  "excludedBackgroundFlagsAbsent": true,
+  "isolatedLocalPort": 59528,
+  "rawEqual": false,
+  "normalizedEqual": true,
+  "exactlyLfToCrlf": true,
+  "expectedLength": 51,
+  "actualLength": 53,
+  "expectedCrlf": 0,
+  "actualCrlf": 2,
+  "expectedLoneLf": 2,
+  "actualLoneLf": 0,
+  "preservedLeadingTrailingAndDoubleSpaces": true,
+  "clipboardReadOnlyAfterSuccessfulOwnWrite": true,
+  "clearedOnlyOwned": true
+}

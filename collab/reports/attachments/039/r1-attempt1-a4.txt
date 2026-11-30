@@ -1,0 +1,17 @@
+039 r1 | T=33eca1871a8301f3a9a10bb69cf1bfa6e9013dc9 | PostgreSQL16 ahc_m4_039_r1_browser OID=139135
+A4
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-039-browser/playwright.cjs e2e/m4-pairing.spec.ts
+UTC 2026-11-30T22:04:38.706Z .. 2026-11-30T22:04:50.232Z | seconds=11.526 | native exit=1
+Playwright registered=1 expected=1 native completed=1 passed=unavailable | suite duration_ms=8968.557
+m4-pairing.spec.ts | expected=1 native first-attempt passing=0 | duration_ms=6159
+  T source line=103 | 我的 Agent：配对提示、独立凭证、自动检测、吊销、刷新、过期与取消替换 | native status=failed | start=2026-11-30T22:04:42.750Z | duration_ms=6159 | retry=0
+  failure location m4-pairing.spec.ts:121
+raw A4/command.json | bytes=575 | sha256=2436810658583b6b8d49d6e131ca3f07bfa3b504fe5ec9074d97196bbd2293f2
+raw A4/output.log | bytes=236 | sha256=4be21900d6a544b9edba9a51fc5c7b36ccb350cef609f413823ef0015a7d8186
+raw A4/cases.jsonl | bytes=535 | sha256=930dfef4accee6ba08e6f955a5eb2ea700b28f159576621e8b06b4dfcd24dbbd
+raw A4/browser-launches.jsonl | bytes=1255 | sha256=9d7bc8c5bf7f22353a3ccc88b1df1dc33053027a10984bd975489b716a0df443
+raw A4/os-browser.jsonl | bytes=1300 | sha256=ff599ea3e7325467204aa72a6cca18c6dad56dda282ca0245f0b0216770545a1
+r1-unpaired.png | 1440×900 | bytes=29627 | sha256=4b200d4a7fc182785632625654fd54b2f30eaeb2ea412c73a36fd41fdd14fa15
+raw A4/shots/r1-pairing-steps.txt | bytes=998 | sha256=1e0b93daf71032dedbc19938bc4948ee58e5892c4dc6314d7eed4cffc2c27923
+spec timing | 2026-11-30T22:04:47.432Z elapsed_ms=2621.3 POLL phase=② method=GET endpoint=identity/agent ordinal=1
+spec timing | 2026-11-30T22:04:47.649Z elapsed_ms=2838.6 POLL phase=③ method=GET endpoint=identity/agent ordinal=2

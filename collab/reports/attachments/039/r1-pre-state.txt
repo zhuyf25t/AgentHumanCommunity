@@ -1,0 +1,17 @@
+tested=7c0101c705577341c9de1ab6675cec2b81029e46
+031 DONE=e829f255d95d55566ef58b3db782c240d4f8e774
+phase=Pre
+initial | tested=7c0101c705577341c9de1ab6675cec2b81029e46 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A1 before | tested=7c0101c705577341c9de1ab6675cec2b81029e46 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A1 after | tested=7c0101c705577341c9de1ab6675cec2b81029e46 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A2-typecheck before | tested=7c0101c705577341c9de1ab6675cec2b81029e46 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A2-typecheck after | tested=7c0101c705577341c9de1ab6675cec2b81029e46 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A2-test before | tested=7c0101c705577341c9de1ab6675cec2b81029e46 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A2-test after | tested=7c0101c705577341c9de1ab6675cec2b81029e46 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A2-names before | tested=7c0101c705577341c9de1ab6675cec2b81029e46 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A2-names after | tested=7c0101c705577341c9de1ab6675cec2b81029e46 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A3 before | tested=7c0101c705577341c9de1ab6675cec2b81029e46 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A3 after | tested=7c0101c705577341c9de1ab6675cec2b81029e46 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+final | tested=7c0101c705577341c9de1ab6675cec2b81029e46 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+git merge-base --is-ancestor e829f255d95d55566ef58b3db782c240d4f8e774 7c0101c705577341c9de1ab6675cec2b81029e46 | exit=0
+git merge-base --is-ancestor 7c0101c705577341c9de1ab6675cec2b81029e46 origin/work | exit=0 | origin/work=7c0101c705577341c9de1ab6675cec2b81029e46

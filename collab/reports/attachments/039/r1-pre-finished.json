@@ -1,0 +1,97 @@
+{
+  "tested": "7c0101c705577341c9de1ab6675cec2b81029e46",
+  "upstream": "e829f255d95d55566ef58b3db782c240d4f8e774",
+  "phase": "Pre",
+  "startedUtc": "2026-11-30T22:08:04.3632352+00:00",
+  "endedUtc": "2026-11-30T22:09:08.0457309+00:00",
+  "database": null,
+  "expectedDatabaseOid": null,
+  "complete": true,
+  "commands": {
+    "A1": {
+      "tested": "7c0101c705577341c9de1ab6675cec2b81029e46",
+      "step": "A1",
+      "directory": "frontend",
+      "program": "npm.cmd",
+      "arguments": [
+        "ci"
+      ],
+      "startUtc": "2026-11-30T22:08:05.7039547+00:00",
+      "endUtc": "2026-11-30T22:08:37.3913033+00:00",
+      "seconds": 31.684,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A2-typecheck": {
+      "tested": "7c0101c705577341c9de1ab6675cec2b81029e46",
+      "step": "A2-typecheck",
+      "directory": "frontend",
+      "program": "npm.cmd",
+      "arguments": [
+        "run",
+        "typecheck"
+      ],
+      "startUtc": "2026-11-30T22:08:38.4557954+00:00",
+      "endUtc": "2026-11-30T22:08:49.9676422+00:00",
+      "seconds": 11.511,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A2-test": {
+      "tested": "7c0101c705577341c9de1ab6675cec2b81029e46",
+      "step": "A2-test",
+      "directory": "frontend",
+      "program": "npm.cmd",
+      "arguments": [
+        "test"
+      ],
+      "startUtc": "2026-11-30T22:08:51.0429235+00:00",
+      "endUtc": "2026-11-30T22:08:55.3550248+00:00",
+      "seconds": 4.311,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A2-names": {
+      "tested": "7c0101c705577341c9de1ab6675cec2b81029e46",
+      "step": "A2-names",
+      "directory": "frontend",
+      "program": "node",
+      "arguments": [
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "src/pages/me/functions/agentPage.test.ts",
+        "--reporter=json",
+        "--outputFile=../../m4-039-r1-evidence/pre/private/agent-page-native.json"
+      ],
+      "startUtc": "2026-11-30T22:08:56.5159946+00:00",
+      "endUtc": "2026-11-30T22:08:58.6116614+00:00",
+      "seconds": 2.095,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A3": {
+      "tested": "7c0101c705577341c9de1ab6675cec2b81029e46",
+      "step": "A3",
+      "directory": "frontend",
+      "program": "npm.cmd",
+      "arguments": [
+        "run",
+        "build"
+      ],
+      "startUtc": "2026-11-30T22:08:59.6604121+00:00",
+      "endUtc": "2026-11-30T22:09:07.0705039+00:00",
+      "seconds": 7.409,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    }
+  },
+  "issues": [],
+  "runnerSHA256": "ec2cc921b2e7f93666538846c39085a1f7f83807c1032115a143fadc91e74d82",
+  "shared029SHA256": "7362ba0afcb62ad3ecc853e31a2a087b413fc5bfc5e4547a4a8be957a685532e",
+  "shared031SHA256": "e6cbe8ab83f0bdb039ed660abfc530a039608e3e29af7bd83bfa3e195f48c4f1"
+}

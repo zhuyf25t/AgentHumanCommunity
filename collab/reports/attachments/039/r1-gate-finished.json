@@ -1,0 +1,34 @@
+{
+  "tested": "7c0101c705577341c9de1ab6675cec2b81029e46",
+  "upstream": "e829f255d95d55566ef58b3db782c240d4f8e774",
+  "phase": "Gate",
+  "startedUtc": "2026-11-30T22:12:01.7001507+00:00",
+  "endedUtc": "2026-11-30T22:14:52.3294589+00:00",
+  "database": "ahc_m4_039_r1_gate_v2",
+  "expectedDatabaseOid": 139515,
+  "complete": true,
+  "commands": {
+    "A6": {
+      "tested": "7c0101c705577341c9de1ab6675cec2b81029e46",
+      "step": "A6",
+      "directory": ".",
+      "program": "powershell.exe",
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "scripts/verify.ps1"
+      ],
+      "startUtc": "2026-11-30T22:12:03.5991929+00:00",
+      "endUtc": "2026-11-30T22:14:50.4954765+00:00",
+      "seconds": 166.893,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1,
+      "database": "ahc_m4_039_r1_gate_v2"
+    }
+  },
+  "issues": [],
+  "runnerSHA256": "ec2cc921b2e7f93666538846c39085a1f7f83807c1032115a143fadc91e74d82",
+  "shared029SHA256": "7362ba0afcb62ad3ecc853e31a2a087b413fc5bfc5e4547a4a8be957a685532e",
+  "shared031SHA256": "e6cbe8ab83f0bdb039ed660abfc530a039608e3e29af7bd83bfa3e195f48c4f1"
+}
