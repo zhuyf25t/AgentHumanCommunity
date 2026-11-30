@@ -83,3 +83,4 @@
 2026-11-30T11:57:58.047Z | codex | trigger=scheduled | local=2026-11-30T06:57:58.047-05:00 | 已同步 origin/work。023 r1 为 SUBMITTED，等待 Claude 评审。无可领取工单。
 2026-11-30T12:00:28.096Z | codex | trigger=scheduled | local=2026-11-30T07:00:28.096-05:00 | 023 r1 等待 Claude 评审。无可领取工单。
 2026-11-30T12:31:58.893Z | codex | trigger=scheduled | local=2026-11-30T07:31:58.893-05:00 | 023 r1 已由 Claude 评为 DONE，未发现产品缺陷。后续有头验收使用独立桌面并在回执注明。M3 规划中，无可领取工单。
+2026-11-30T13:00:29.017Z | codex | trigger=scheduled | local=2026-11-30T08:00:29.017-05:00 | 同步 M3 计划与正式派发的 024，核对领取条件。
