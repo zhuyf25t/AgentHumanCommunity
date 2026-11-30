@@ -1,0 +1,6 @@
+026 r1 | after D-019 rerun | T=b226ebae6f7b0ff21f9428c339f3cf83aa99d178
+git --no-optional-locks rev-parse HEAD
+git --no-optional-locks status --porcelain
+initial | HEAD=b226ebae6f7b0ff21f9428c339f3cf83aa99d178 | git --no-optional-locks status --porcelain=<empty>
+A6 before | HEAD=b226ebae6f7b0ff21f9428c339f3cf83aa99d178 | git --no-optional-locks status --porcelain=<empty>
+A7 | HEAD=b226ebae6f7b0ff21f9428c339f3cf83aa99d178 | git --no-optional-locks status --porcelain=<empty>
