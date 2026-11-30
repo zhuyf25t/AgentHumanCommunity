@@ -1,0 +1,18 @@
+# Test info
+
+- Name: m1-walk.spec.ts >> A4 注册、连续行走、撞墙、穿越、标签页接管及双人视野
+- Location: e2e\m1-walk.spec.ts:134:1
+
+# Error details
+
+```
+Test timeout of 120000ms exceeded.
+```
+
+```
+Error: locator.fill: Test timeout of 120000ms exceeded.
+Call log:
+  - waiting for getByTestId('coord-x')
+    - locator resolved to <input value="" inputmode="numeric" data-testid="coord-x" class="pixel-panel w-20 px-1"/>
+
+```

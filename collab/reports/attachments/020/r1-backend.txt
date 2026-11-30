@@ -1,0 +1,538 @@
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (<local path omitted>
+WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/backend/)
+
+Multiple main classes detected. Select one to run:
+ [1] ahc.ContractExport
+ [2] ahc.Main
+
+Enter number: 2
+[info] running (fork) ahc.Main
+[error] WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+[error] WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (file:/backend/target/bg-jobs/sbt_6b357d9d/target/5b59c6bc/469d8df1/scala3-library_3-3.3.5.jar)
+[error] WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+[error] WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[error] [WARNING] IOApp `main` is running on a thread other than the main thread.
+[error] This may prevent correct resource cleanup after `main` completes.
+[error] This condition could be caused by executing `run` in an interactive sbt session with `fork := false`.
+[error] Set `Compile / run / fork := true` in this project to resolve this.
+[error] To silence this warning set the system property:
+[error] `-Dcats.effect.warnOnNonMainThreadDetected=false`.
+[error] SLF4J(I): Connected with provider of type [ch.qos.logback.classic.spi.LogbackServiceProvider]
+[info] 11:40:08.029 [io-compute-blocker-6] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m2_020_r1 (PostgreSQL 16.13)
+[info] 11:40:08.116 [io-compute-blocker-6] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "public"."flyway_schema_history" does not exist yet
+[info] 11:40:08.120 [io-compute-blocker-6] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 1 migration (execution time 00:00.022s)
+[info] 11:40:08.140 [io-compute-blocker-6] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "public"."flyway_schema_history" ...
+[info] 11:40:08.239 [io-compute-blocker-6] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "public": << Empty Schema >>
+[info] 11:40:08.271 [io-compute-blocker-6] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "1 - init"
+[info] 11:40:08.466 [io-compute-blocker-6] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 1 migration to schema "public", now at version v1 (execution time 00:00.173s)
+[info] 11:40:08.487 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- HikariPool-1 - configuration:
+[info] 11:40:08.493 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- allowPoolSuspension.............false
+[info] 11:40:08.493 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- autoCommit......................true
+[info] 11:40:08.494 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- catalog.........................none
+[info] 11:40:08.494 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- connectionInitSql...............none
+[info] 11:40:08.495 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- connectionTestQuery.............none
+[info] 11:40:08.500 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- connectionTimeout...............30000
+[info] 11:40:08.501 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- credentials.....................com.zaxxer.hikari.util.Credentials@679af220
+[info] 11:40:08.501 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- dataSource......................none
+[info] 11:40:08.501 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- dataSourceClassName.............none
+[info] 11:40:08.502 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- dataSourceJNDI..................none
+<private field omitted>
+[info] 11:40:08.503 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- driverClassName.................none
+[info] 11:40:08.504 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- exceptionOverride...............none
+[info] 11:40:08.504 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- exceptionOverrideClassName......none
+[info] 11:40:08.505 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- healthCheckProperties...........{}
+[info] 11:40:08.505 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- healthCheckRegistry.............none
+[info] 11:40:08.505 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- idleTimeout.....................600000
+[info] 11:40:08.506 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- initializationFailTimeout.......1
+[info] 11:40:08.506 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- isolateInternalQueries..........false
+[info] 11:40:08.507 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- jdbcUrl.........................jdbc:postgresql://127.0.0.1:55431/ahc_m2_020_r1
+[info] 11:40:08.507 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- keepaliveTime...................120000
+[info] 11:40:08.508 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- leakDetectionThreshold..........0
+[info] 11:40:08.508 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- maxLifetime.....................1800000
+[info] 11:40:08.509 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- maximumPoolSize.................10
+[info] 11:40:08.509 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- metricRegistry..................none
+[info] 11:40:08.509 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- metricsTrackerFactory...........none
+[info] 11:40:08.509 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- minimumIdle.....................10
+[info] 11:40:08.509 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- password........................<masked>
+[info] 11:40:08.511 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- poolName........................"HikariPool-1"
+[info] 11:40:08.511 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- readOnly........................false
+[info] 11:40:08.512 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- registerMbeans..................false
+[info] 11:40:08.512 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- scheduledExecutor...............none
+[info] 11:40:08.512 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- schema..........................none
+[info] 11:40:08.513 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- threadFactory...................internal
+[info] 11:40:08.513 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- transactionIsolation............default
+[info] 11:40:08.513 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- username........................"ahc"
+[info] 11:40:08.514 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- validationTimeout...............5000
+[info] 11:40:08.968 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- HikariPool-1 - configuration:
+[info] 11:40:08.969 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- allowPoolSuspension.............false
+[info] 11:40:08.970 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- autoCommit......................true
+[info] 11:40:08.970 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- catalog.........................none
+[info] 11:40:08.970 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- connectionInitSql...............none
+[info] 11:40:08.970 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- connectionTestQuery.............none
+[info] 11:40:08.970 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- connectionTimeout...............30000
+[info] 11:40:08.970 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- credentials.....................com.zaxxer.hikari.util.Credentials@679af220
+[info] 11:40:08.971 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- dataSource......................none
+[info] 11:40:08.971 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- dataSourceClassName.............none
+[info] 11:40:08.971 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- dataSourceJNDI..................none
+<private field omitted>
+[info] 11:40:08.971 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- driverClassName.................none
+[info] 11:40:08.971 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- exceptionOverride...............none
+[info] 11:40:08.972 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- exceptionOverrideClassName......none
+[info] 11:40:08.972 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- healthCheckProperties...........{}
+[info] 11:40:08.972 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- healthCheckRegistry.............none
+[info] 11:40:08.972 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- idleTimeout.....................600000
+[info] 11:40:08.972 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- initializationFailTimeout.......1
+[info] 11:40:08.972 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- isolateInternalQueries..........false
+[info] 11:40:08.972 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- jdbcUrl.........................jdbc:postgresql://127.0.0.1:55431/ahc_m2_020_r1
+[info] 11:40:08.973 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- keepaliveTime...................120000
+[info] 11:40:08.973 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- leakDetectionThreshold..........0
+[info] 11:40:08.973 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- maxLifetime.....................1800000
+[info] 11:40:08.973 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- maximumPoolSize.................10
+[info] 11:40:08.973 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- metricRegistry..................none
+[info] 11:40:08.973 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- metricsTrackerFactory...........none
+[info] 11:40:08.973 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- minimumIdle.....................10
+[info] 11:40:08.974 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- password........................<masked>
+[info] 11:40:08.974 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- poolName........................"HikariPool-1"
+[info] 11:40:08.974 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- readOnly........................false
+[info] 11:40:08.974 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- registerMbeans..................false
+[info] 11:40:08.974 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- scheduledExecutor...............none
+[info] 11:40:08.974 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- schema..........................none
+[info] 11:40:08.974 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- threadFactory...................internal
+[info] 11:40:08.974 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- transactionIsolation............default
+[info] 11:40:08.974 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- username........................"ahc"
+[info] 11:40:08.975 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.HikariConfig -- validationTimeout...............5000
+[info] 11:40:08.986 [io-compute-blocker-6] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-1 - Starting...
+[info] 11:40:08.993 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.util.DriverDataSource -- Loaded driver with class name org.postgresql.Driver for jdbcUrl=jdbc:postgresql://127.0.0.1:55431/ahc_m2_020_r1
+[info] 11:40:08.999 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Attempting to create/setup new connection (test-id-c811b6a6ae5a)
+[info] 11:40:09.063 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Established new connection (test-id-c811b6a6ae5a)
+[info] 11:40:09.067 [io-compute-blocker-6] INFO com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:09.068 [io-compute-blocker-6] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-1 - Start completed.
+[info] 11:40:09.169 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Pool stats (total=1/10, idle=1/10, active=0, waiting=0)
+[info] 11:40:09.170 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Attempting to create/setup new connection (test-id-3f81ccfcb575)
+[info] 11:40:09.230 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Established new connection (test-id-3f81ccfcb575)
+[info] 11:40:09.230 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@56402caa
+[info] 11:40:09.262 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - After adding stats (total=2/10, idle=2/10, active=0, waiting=0)
+[info] 11:40:09.262 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Attempting to create/setup new connection (test-id-15bc0f45314d)
+[info] 11:40:09.326 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Established new connection (test-id-15bc0f45314d)
+[info] 11:40:09.326 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@5cb847da
+[info] 11:40:09.357 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - After adding stats (total=3/10, idle=3/10, active=0, waiting=0)
+[info] 11:40:09.357 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Attempting to create/setup new connection (test-id-aa88a74ab30f)
+[info] 11:40:09.512 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Established new connection (test-id-aa88a74ab30f)
+[info] 11:40:09.512 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@19bac229
+[info] 11:40:09.544 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - After adding stats (total=4/10, idle=4/10, active=0, waiting=0)
+[info] 11:40:09.544 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Attempting to create/setup new connection (test-id-0b639e7ff732)
+[info] 11:40:09.593 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Established new connection (test-id-0b639e7ff732)
+[info] 11:40:09.593 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@4e4898c8
+[info] 11:40:09.624 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - After adding stats (total=5/10, idle=5/10, active=0, waiting=0)
+[info] 11:40:09.624 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Attempting to create/setup new connection (test-id-6fd3cb895f44)
+[info] 11:40:09.668 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Established new connection (test-id-6fd3cb895f44)
+[info] 11:40:09.668 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@28e91e4b
+[info] 11:40:09.700 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - After adding stats (total=6/10, idle=6/10, active=0, waiting=0)
+[info] 11:40:09.700 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Attempting to create/setup new connection (test-id-7c2e0e7e0895)
+[info] 11:40:09.745 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Established new connection (test-id-7c2e0e7e0895)
+[info] 11:40:09.745 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@36f11a1b
+[info] 11:40:09.776 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - After adding stats (total=7/10, idle=7/10, active=0, waiting=0)
+[info] 11:40:09.776 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Attempting to create/setup new connection (test-id-dc3c749e6986)
+[info] 11:40:09.824 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Established new connection (test-id-dc3c749e6986)
+[info] 11:40:09.825 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@79953d66
+[info] 11:40:09.856 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - After adding stats (total=8/10, idle=8/10, active=0, waiting=0)
+[info] 11:40:09.856 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Attempting to create/setup new connection (test-id-3297d24b87f8)
+[info] 11:40:09.903 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Established new connection (test-id-3297d24b87f8)
+[info] 11:40:09.903 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@73917444
+[info] 11:40:09.934 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - After adding stats (total=9/10, idle=9/10, active=0, waiting=0)
+[info] 11:40:09.934 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Attempting to create/setup new connection (test-id-df978a3225f8)
+[info] 11:40:09.985 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Established new connection (test-id-df978a3225f8)
+[info] 11:40:09.985 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@136a273b
+[info] 11:40:10.016 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - After adding stats (total=10/10, idle=10/10, active=0, waiting=0)
+[info] 11:40:10.267 [io-compute-4] INFO org.http4s.ember.server.EmberServerBuilderCompanionPlatform -- Ember-Server service bound to address: 127.0.0.1:8080
+[info] 11:40:26.715 [io-compute-blocker-4] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:26.925 [io-compute-blocker-14] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@56402caa
+[info] 11:40:26.927 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:26.968 [io-compute-blocker-4] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:27.082 [io-compute-blocker-12] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:28.677 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:28.999 [io-compute-blocker-14] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:29.030 [io-compute-blocker-2] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:29.111 [io-compute-blocker-12] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:29.729 [io-compute-blocker-13] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:29.791 [io-compute-blocker-1] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:30.026 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:30.051 [io-compute-blocker-1] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:34.105 [io-compute-blocker-2] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:36.027 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:36.057 [io-compute-blocker-2] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@56402caa
+[info] 11:40:36.067 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:36.083 [io-compute-blocker-8] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:36.099 [io-compute-blocker-3] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:36.107 [io-compute-blocker-12] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:36.482 [io-compute-blocker-7] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:36.508 [io-compute-blocker-10] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:36.581 [io-compute-blocker-2] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:36.889 [io-compute-blocker-11] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:36.904 [io-compute-blocker-14] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:36.924 [io-compute-blocker-12] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:36.937 [io-compute-blocker-3] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:36.950 [io-compute-blocker-7] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:36.955 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:37.660 [io-compute-blocker-8] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:37.689 [io-compute-blocker-14] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:37.699 [io-compute-blocker-14] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:37.706 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:38.383 [io-compute-blocker-10] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:38.430 [io-compute-blocker-11] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:38.436 [io-compute-blocker-4] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:39.171 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Pool stats (total=10/10, idle=10/10, active=0, waiting=0)
+[info] 11:40:39.171 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Fill pool skipped, pool has sufficient level or currently being filled.
+[info] 11:40:39.255 [io-compute-blocker-3] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:39.273 [io-compute-blocker-4] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:39.430 [io-compute-blocker-12] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:39.444 [io-compute-blocker-3] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:39.448 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:39.736 [io-compute-blocker-7] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:39.880 [io-compute-blocker-13] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:39.926 [io-compute-blocker-5] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:39.989 [io-compute-blocker-4] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:39.997 [io-compute-blocker-1] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:40.330 [io-compute-blocker-13] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:40.942 [io-compute-blocker-4] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:40.944 [io-compute-blocker-12] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@56402caa
+[info] 11:40:40.953 [io-compute-blocker-14] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:40.955 [io-compute-blocker-3] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@56402caa
+[info] 11:40:40.966 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:40.971 [io-compute-blocker-8] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:41.930 [io-compute-blocker-7] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:42.373 [io-compute-blocker-7] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:42.804 [io-compute-blocker-4] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:43.524 [io-compute-blocker-8] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:43.605 [io-compute-blocker-1] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:44.334 [io-compute-blocker-1] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:44.943 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:45.009 [io-compute-blocker-9] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:45.020 [io-compute-blocker-9] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:45.023 [io-compute-blocker-2] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@56402caa
+[info] 11:40:45.032 [io-compute-blocker-15] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:45.039 [io-compute-blocker-2] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@56402caa
+[info] 11:40:45.923 [io-compute-blocker-9] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:46.724 [io-compute-blocker-13] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:47.629 [io-compute-blocker-2] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:47.979 [io-compute-blocker-7] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:48.032 [io-compute-blocker-2] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:48.041 [io-compute-blocker-9] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:48.046 [io-compute-blocker-3] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:48.053 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:48.419 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:49.966 [io-compute-blocker-7] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:51.977 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:52.212 [io-compute-blocker-14] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:52.226 [io-compute-blocker-3] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:52.261 [io-compute-blocker-11] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:53.355 [io-compute-blocker-5] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:55.541 [io-compute-blocker-8] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:57.540 [io-compute-blocker-9] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:40:59.131 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:00.415 [io-compute-blocker-1] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:00.486 [io-compute-blocker-8] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:01.836 [io-compute-blocker-5] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:01.944 [io-compute-blocker-10] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:01.989 [io-compute-blocker-14] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:02.049 [io-compute-blocker-12] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:04.199 [io-compute-blocker-8] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:06.772 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:07.266 [io-compute-blocker-4] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:07.285 [io-compute-blocker-11] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:07.336 [io-compute-blocker-10] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:07.342 [io-compute-blocker-10] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:07.386 [io-compute-blocker-7] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:07.392 [io-compute-blocker-10] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:07.870 [io-compute-blocker-12] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:07.874 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:08.153 [io-compute-blocker-2] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:08.208 [io-compute-blocker-5] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:09.173 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Pool stats (total=10/10, idle=10/10, active=0, waiting=0)
+[info] 11:41:09.174 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Fill pool skipped, pool has sufficient level or currently being filled.
+[info] 11:41:09.234 [io-compute-blocker-7] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:09.243 [io-compute-blocker-12] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:09.250 [io-compute-blocker-7] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:09.287 [io-compute-blocker-1] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:09.296 [io-compute-blocker-8] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:14.480 [io-compute-blocker-5] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:15.970 [io-compute-blocker-2] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:15.981 [io-compute-blocker-11] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:17.323 [io-compute-blocker-5] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:20.855 [io-compute-blocker-3] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:23.780 [io-compute-blocker-5] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:25.153 [io-compute-blocker-11] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:25.191 [io-compute-blocker-3] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:26.394 [io-compute-blocker-8] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:26.414 [io-compute-blocker-2] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:29.997 [io-compute-blocker-11] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:33.255 [io-compute-blocker-9] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:34.394 [io-compute-blocker-3] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:34.454 [io-compute-blocker-1] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:36.397 [io-compute-blocker-4] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:36.431 [io-compute-blocker-12] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:39.175 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Pool stats (total=10/10, idle=10/10, active=0, waiting=0)
+[info] 11:41:39.175 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Fill pool skipped, pool has sufficient level or currently being filled.
+[info] 11:41:39.227 [io-compute-blocker-7] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:39.271 [io-compute-blocker-12] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:39.285 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:39.295 [io-compute-blocker-13] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:39.334 [io-compute-blocker-2] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:39.345 [io-compute-blocker-12] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:39.382 [io-compute-blocker-12] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:39.389 [io-compute-blocker-11] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:39.397 [io-compute-blocker-10] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:39.435 [io-compute-blocker-2] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:41:57.966 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@56402caa is alive
+[info] 11:42:00.846 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@28e91e4b is alive
+[info] 11:42:00.853 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@79953d66 is alive
+[info] 11:42:01.622 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@136a273b is alive
+[info] 11:42:01.695 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@4e4898c8 is alive
+[info] 11:42:03.050 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@36f11a1b is alive
+[info] 11:42:04.235 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@5cb847da is alive
+[info] 11:42:04.465 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@11dc6035 is alive
+[info] 11:42:06.284 [io-compute-blocker-3] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:42:07.324 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@73917444 is alive
+[info] 11:42:08.342 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@19bac229 is alive
+[info] 11:42:09.190 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Pool stats (total=10/10, idle=10/10, active=0, waiting=0)
+[info] 11:42:09.190 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Fill pool skipped, pool has sufficient level or currently being filled.
+[info] 11:42:09.205 [io-compute-blocker-4] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:42:09.209 [io-compute-blocker-4] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:42:09.241 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:42:09.248 [io-compute-blocker-7] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:42:09.254 [io-compute-blocker-10] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@56402caa
+[info] 11:42:09.260 [io-compute-blocker-4] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:42:09.266 [io-compute-blocker-13] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:42:09.298 [io-compute-blocker-2] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:42:09.303 [io-compute-blocker-12] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:42:09.309 [io-compute-blocker-1] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:42:11.266 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:42:16.296 [io-compute-blocker-5] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:42:39.191 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Pool stats (total=10/10, idle=10/10, active=0, waiting=0)
+[info] 11:42:39.191 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Fill pool skipped, pool has sufficient level or currently being filled.
+[info] 11:42:39.236 [io-compute-blocker-4] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:42:39.281 [io-compute-blocker-10] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:42:39.290 [io-compute-blocker-10] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:42:39.300 [io-compute-blocker-2] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:42:39.306 [io-compute-blocker-2] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:42:39.355 [io-compute-blocker-5] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:42:48.258 [io-compute-blocker-2] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[error] 2026-11-30T03:42:53.679Z [WARNING] Your app's responsiveness to a new asynchronous event (such as a new connection, an upstream response, or a timer) was in excess of 100 milliseconds. Your CPU is probably starving. Consider increasing the granularity of your delays or adding more cedes. This may also be a sign that you are unintentionally running blocking I/O operations (such as File or InetAddress) without the blocking combinator.
+[info] 11:42:57.243 [io-compute-blocker-8] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@56402caa
+[info] 11:42:57.244 [io-compute-blocker-10] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:43:00.423 [io-compute-blocker-11] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:43:01.430 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:43:02.155 [io-compute-blocker-12] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:43:02.166 [io-compute-blocker-5] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:43:02.859 [io-compute-blocker-12] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:43:02.875 [io-compute-blocker-10] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:43:05.307 [io-compute-blocker-9] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:43:07.241 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:43:09.192 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Pool stats (total=10/10, idle=10/10, active=0, waiting=0)
+[info] 11:43:09.192 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Fill pool skipped, pool has sufficient level or currently being filled.
+[info] 11:43:09.203 [io-compute-blocker-16] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:43:09.207 [io-compute-blocker-9] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:43:09.212 [io-compute-blocker-8] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:43:09.216 [io-compute-blocker-4] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:43:39.193 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Pool stats (total=10/10, idle=10/10, active=0, waiting=0)
+[info] 11:43:39.193 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Fill pool skipped, pool has sufficient level or currently being filled.
+[info] 11:43:39.215 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:43:39.223 [io-compute-blocker-9] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:43:39.230 [io-compute-blocker-8] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:43:39.236 [io-compute-blocker-9] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:43:46.691 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@56402caa is alive
+[info] 11:43:51.881 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@79953d66 is alive
+[info] 11:43:52.024 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@28e91e4b is alive
+[info] 11:43:53.243 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@136a273b is alive
+[info] 11:43:53.797 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@4e4898c8 is alive
+[info] 11:43:56.332 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@36f11a1b is alive
+[info] 11:43:59.118 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@5cb847da is alive
+[info] 11:43:59.861 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@11dc6035 is alive
+[info] 11:44:04.741 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@73917444 is alive
+[info] 11:44:07.172 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@19bac229 is alive
+[info] 11:44:09.195 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Pool stats (total=10/10, idle=10/10, active=0, waiting=0)
+[info] 11:44:09.195 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Fill pool skipped, pool has sufficient level or currently being filled.
+[info] 11:44:09.216 [io-compute-blocker-13] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:44:09.222 [io-compute-blocker-12] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:44:09.228 [io-compute-blocker-7] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:44:09.233 [io-compute-blocker-9] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:44:24.252 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:44:38.250 [io-compute-blocker-4] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:44:39.196 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Pool stats (total=10/10, idle=10/10, active=0, waiting=0)
+[info] 11:44:39.196 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Fill pool skipped, pool has sufficient level or currently being filled.
+[info] 11:44:39.214 [io-compute-blocker-2] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:44:39.218 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:45:09.196 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Pool stats (total=10/10, idle=10/10, active=0, waiting=0)
+[info] 11:45:09.196 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Fill pool skipped, pool has sufficient level or currently being filled.
+[info] 11:45:09.214 [io-compute-blocker-1] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:45:09.218 [io-compute-blocker-1] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:45:35.416 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@56402caa is alive
+[info] 11:45:39.197 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Pool stats (total=10/10, idle=10/10, active=0, waiting=0)
+[info] 11:45:39.197 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Fill pool skipped, pool has sufficient level or currently being filled.
+[info] 11:45:39.204 [io-compute-blocker-7] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:45:39.208 [io-compute-blocker-1] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:45:42.909 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@79953d66 is alive
+[info] 11:45:43.201 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@28e91e4b is alive
+[info] 11:45:44.863 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@136a273b is alive
+[info] 11:45:45.899 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@4e4898c8 is alive
+[info] 11:45:49.616 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@36f11a1b is alive
+[info] 11:45:53.999 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@5cb847da is alive
+[info] 11:45:55.258 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@11dc6035 is alive
+[info] 11:46:02.157 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@73917444 is alive
+[info] 11:46:06.003 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@19bac229 is alive
+[info] 11:46:06.240 [io-compute-blocker-8] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:46:06.240 [io-compute-blocker-12] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@56402caa
+[info] 11:46:09.198 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Pool stats (total=10/10, idle=10/10, active=0, waiting=0)
+[info] 11:46:09.198 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Fill pool skipped, pool has sufficient level or currently being filled.
+[info] 11:46:17.601 [io-compute-blocker-7] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:46:18.110 [io-compute-blocker-4] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:46:18.120 [io-compute-blocker-7] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:46:18.206 [io-compute-blocker-11] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:46:18.213 [io-compute-blocker-4] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:46:19.807 [io-compute-blocker-3] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:46:21.290 [io-compute-blocker-2] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:46:22.724 [io-compute-blocker-7] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:46:24.011 [io-compute-blocker-12] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:46:25.302 [io-compute-blocker-7] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:46:26.623 [io-compute-blocker-9] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:46:27.935 [io-compute-blocker-10] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:46:29.333 [io-compute-blocker-10] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:46:30.812 [io-compute-blocker-9] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:46:32.071 [io-compute-blocker-10] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:46:32.514 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:46:32.517 [io-compute-blocker-17] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@56402caa
+[info] 11:46:32.522 [io-compute-blocker-2] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:46:32.524 [io-compute-blocker-1] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@56402caa
+[info] 11:46:32.532 [io-compute-blocker-7] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:46:32.532 [io-compute-blocker-17] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@4e4898c8
+[info] 11:46:32.535 [io-compute-blocker-5] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@19bac229
+[info] 11:46:32.535 [io-compute-blocker-18] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@5cb847da
+[info] 11:46:32.537 [io-compute-blocker-4] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@36f11a1b
+[info] 11:46:32.538 [io-compute-blocker-5] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@28e91e4b
+[info] 11:46:32.544 [io-compute-blocker-3] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@136a273b
+[info] 11:46:32.546 [io-compute-blocker-1] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@56402caa
+[info] 11:46:32.546 [io-compute-blocker-17] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@79953d66
+[info] 11:46:32.553 [io-compute-blocker-10] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@73917444
+[info] 11:46:32.555 [io-compute-blocker-3] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@4e4898c8
+[info] 11:46:32.581 [io-compute-blocker-5] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@19bac229
+[info] 11:46:32.584 [io-compute-blocker-1] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:46:32.586 [io-compute-blocker-19] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@5cb847da
+[info] 11:46:32.594 [io-compute-blocker-5] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:46:32.602 [io-compute-blocker-21] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@56402caa
+[info] 11:46:39.202 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Pool stats (total=10/10, idle=9/10, active=1, waiting=0)
+[info] 11:46:39.203 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Fill pool skipped, pool has sufficient level or currently being filled.
+[info] 11:46:39.207 [io-compute-blocker-25] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:46:39.214 [io-compute-blocker-2] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:46:39.221 [io-compute-blocker-4] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:46:39.226 [io-compute-blocker-3] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:46:39.230 [io-compute-blocker-5] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:46:39.234 [io-compute-blocker-7] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:46:39.240 [io-compute-blocker-7] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:46:39.245 [io-compute-blocker-17] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:46:39.249 [io-compute-blocker-8] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:46:39.253 [io-compute-blocker-7] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:46:39.285 [io-compute-blocker-7] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:47:09.204 [io-compute-blocker-9] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:47:09.205 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Pool stats (total=10/10, idle=10/10, active=0, waiting=0)
+[info] 11:47:09.205 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Fill pool skipped, pool has sufficient level or currently being filled.
+[info] 11:47:09.210 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:47:09.214 [io-compute-blocker-7] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:47:09.217 [io-compute-blocker-11] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:47:09.221 [io-compute-blocker-3] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:47:09.225 [io-compute-blocker-11] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:47:09.229 [io-compute-blocker-8] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:47:09.232 [io-compute-blocker-2] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:47:09.235 [io-compute-blocker-7] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:47:09.242 [io-compute-blocker-2] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:47:09.247 [io-compute-blocker-3] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:47:24.140 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@56402caa is alive
+[info] 11:47:33.937 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@79953d66 is alive
+[info] 11:47:34.378 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@28e91e4b is alive
+[info] 11:47:36.487 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@136a273b is alive
+[info] 11:47:38.003 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@4e4898c8 is alive
+[info] 11:47:39.203 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:47:39.207 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Pool stats (total=10/10, idle=9/10, active=1, waiting=0)
+[info] 11:47:39.207 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Fill pool skipped, pool has sufficient level or currently being filled.
+[info] 11:47:39.207 [io-compute-blocker-11] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:47:39.212 [io-compute-blocker-1] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:47:39.216 [io-compute-blocker-12] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:47:39.220 [io-compute-blocker-8] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:47:39.224 [io-compute-blocker-1] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:47:39.228 [io-compute-blocker-8] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:47:39.232 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:47:39.235 [io-compute-blocker-4] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:47:39.238 [io-compute-blocker-3] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:47:39.243 [io-compute-blocker-8] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:47:42.898 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@36f11a1b is alive
+[info] 11:47:48.881 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@5cb847da is alive
+[info] 11:47:50.654 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@11dc6035 is alive
+[info] 11:47:59.573 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@73917444 is alive
+[info] 11:48:04.834 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@19bac229 is alive
+[info] 11:48:09.208 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Pool stats (total=10/10, idle=9/10, active=1, waiting=0)
+[info] 11:48:09.208 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Fill pool skipped, pool has sufficient level or currently being filled.
+[info] 11:48:09.219 [io-compute-blocker-2] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:48:09.228 [io-compute-blocker-2] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:48:09.234 [io-compute-blocker-3] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:48:09.239 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:48:09.243 [io-compute-blocker-8] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:48:09.246 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:48:09.250 [io-compute-blocker-3] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:48:09.252 [io-compute-blocker-2] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:48:09.255 [io-compute-blocker-1] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:48:09.258 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:48:09.260 [io-compute-blocker-9] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:48:39.208 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Pool stats (total=10/10, idle=9/10, active=1, waiting=0)
+[info] 11:48:39.208 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Fill pool skipped, pool has sufficient level or currently being filled.
+[info] 11:48:39.210 [io-compute-blocker-5] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:48:39.217 [io-compute-blocker-11] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:48:39.225 [io-compute-blocker-11] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:48:39.232 [io-compute-blocker-8] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:48:39.237 [io-compute-blocker-5] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:48:39.242 [io-compute-blocker-6] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:48:39.245 [io-compute-blocker-1] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:48:39.249 [io-compute-blocker-8] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:48:39.252 [io-compute-blocker-11] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:48:39.255 [io-compute-blocker-9] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:48:39.258 [io-compute-blocker-1] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:49:07.239 [HikariPool-1:connection-adder] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Connection not added, stats (total=10/10, idle=0/10, active=10, waiting=1)
+[info] 11:49:07.242 [io-compute-blocker-9] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:49:07.243 [io-compute-blocker-33] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@4e4898c8
+[info] 11:49:07.243 [io-compute-blocker-7] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@56402caa
+[info] 11:49:07.243 [io-compute-blocker-11] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@5cb847da
+[info] 11:49:07.243 [io-compute-blocker-1] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@19bac229
+[info] 11:49:07.243 [io-compute-blocker-32] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@36f11a1b
+[info] 11:49:07.243 [io-compute-blocker-2] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@136a273b
+[info] 11:49:07.244 [io-compute-blocker-12] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@79953d66
+[info] 11:49:07.244 [io-compute-blocker-26] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@73917444
+[info] 11:49:07.244 [io-compute-blocker-5] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:49:07.244 [io-compute-blocker-9] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@28e91e4b
+[info] 11:49:09.209 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Pool stats (total=10/10, idle=10/10, active=0, waiting=0)
+[info] 11:49:09.209 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Fill pool skipped, pool has sufficient level or currently being filled.
+[info] 11:49:12.865 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@56402caa is alive
+[info] 11:49:17.448 [io-compute-blocker-5] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:49:17.478 [io-compute-blocker-28] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:49:17.934 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:49:17.943 [io-compute-blocker-9] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:49:17.998 [io-compute-blocker-8] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:49:18.012 [io-compute-blocker-0] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:49:18.671 [io-compute-blocker-11] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:49:18.680 [io-compute-blocker-1] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:49:18.786 [io-compute-blocker-5] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:49:18.791 [io-compute-blocker-7] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:49:19.525 [io-compute-blocker-5] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:49:19.532 [io-compute-blocker-5] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:49:19.549 [io-compute-blocker-26] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:49:19.552 [io-compute-blocker-5] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:49:19.560 [io-compute-blocker-11] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:49:19.564 [io-compute-blocker-11] DEBUG com.zaxxer.hikari.pool.PoolBase -- HikariPool-1 - Reset (autoCommit) on connection org.postgresql.jdbc.PgConnection@11dc6035
+[info] 11:49:24.965 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@79953d66 is alive
+[info] 11:49:25.556 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@28e91e4b is alive
+[info] 11:49:28.109 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@136a273b is alive
+[info] 11:49:30.105 [HikariPool-1:housekeeper] DEBUG com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - keepalive: connection org.postgresql.jdbc.PgConnection@4e4898c8 is alive

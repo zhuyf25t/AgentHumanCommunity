@@ -1,0 +1,3 @@
+T=b175b5ce5d28ae39285005f1baf66517236ac0b6 | step=A6 | process=listener on TCP 8080 (java/javaw) | PID=25332 | logical processors=12 (Win32_ComputerSystem.NumberOfLogicalProcessors)
+A6 browser command lifetime including startup and teardown. Samples at ~5s plus final partial interval. one_core_pct=100*JVM CPU seconds/monotonic interval seconds; host_capacity_pct=one_core_pct/logical processors. Means are duration weighted.
+intervals=17 wall_s=83.419 cpu_s=29.2344 mean_one_core_pct=35.045 mean_host_capacity_pct=2.920 peak_interval_host_capacity_pct=6.890

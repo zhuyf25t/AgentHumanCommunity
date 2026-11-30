@@ -1,0 +1,38 @@
+T=b175b5ce5d28ae39285005f1baf66517236ac0b6 | tree=.scratch\codex\m2-020-r1 | live=ahc_m2_020_r1 | core=ahc_m2_020_r1_core
+SHA-256 与字节数对应提交用附件。索引本身不计入。
+A2 | 11/30/2026 11:36:58 .. 11/30/2026 11:37:21 | seconds=22.724 | exit=0
+A3 | 11/30/2026 11:37:22 .. 11/30/2026 11:38:52 | seconds=90.478 | exit=1
+A3-retry | 11/30/2026 11:38:53 .. 11/30/2026 11:39:57 | seconds=64.875 | exit=0
+A5 | 11/30/2026 11:40:13 .. 11/30/2026 11:44:36 | seconds=262.617 | exit=1
+A6 | 11/30/2026 11:46:13 .. 11/30/2026 11:47:36 | seconds=83.428 | exit=0
+A7 | 11/30/2026 11:49:12 .. 11/30/2026 11:49:30 | seconds=18.096 | exit=1
+Missing PNG: r1-p1-back.png
+Missing PNG: r1-p2-during.png
+Missing PNG: r1-p2-after.png
+r1-summary.txt | bytes=4289 | sha256=273cd36ad1b97807ed81e29b4b18b3012c5da2d662e52d30e2fb4ee358e7290b
+r1-finished.txt | bytes=100 | sha256=1dd1d71a22b591ea51cae5374179fa869087f7bc19cc78c51a4858c4ce128b35
+r1-a1-status.txt | bytes=314 | sha256=8587158746d38d8f0d9aa479358ec810ef952d2d40cbe96861fc1c0676d9d217
+r1-a4-status.txt | bytes=138 | sha256=6214f65f2f67c2e0beff24d839f9ae1c94ed29bd0094e651977d46df1b55121a
+r1-a8-restore.txt | bytes=1099 | sha256=7b889b07b452ab7d994421ec5d5370fee9a26cbf85d866af3858b4dce49dd9ee
+r1-a2-output.txt | bytes=143 | sha256=0111b18091e25ed96e6f13992da29cd1ae4043e4ae22f0eae2d6489ea4f3eda7
+r1-a3-output.txt | bytes=24324 | sha256=299be56d35d56621f34d05ae35620942281d8cae56c7eaa3cf24ec472110c388
+r1-a3-test-counts.txt | bytes=2748 | sha256=003e45d277691889eb7b93c56abd3f21f4ac0138cc1a6743a3eee7a94ef6e9f1
+r1-a3-retry-output.txt | bytes=24673 | sha256=c743e2ae5b937d3c0a06ce902df6530c830fe6ff6b9ad160816999ed0068e87b
+r1-a3-retry-test-counts.txt | bytes=2754 | sha256=cbc0bd752a7b5cce9e78d9911062fd979b4fee0990db9ebe95ec6c7bf4d1157f
+r1-a5-output.txt | bytes=5065 | sha256=a813ab58dc36bc78706618870dc8f6c6c145659327f77d556a3f138898c27623
+r1-a6-output.txt | bytes=333 | sha256=2bf1715e9911ee41cfa454a354f62442192e518578624a5a9652c1faa5b7cf86
+r1-a7-output.txt | bytes=2051 | sha256=7935c45d06bfeee93661dd801b5ad8ced25a065a6cee397dd9464a2b9ec7dd68
+r1-commands.txt | bytes=2371 | sha256=35608bcda9620434fee557500a70c9df722808f5ea16559522851a56583628b1
+r1-a5-ws-frames.txt | bytes=3539 | sha256=09a8c5fcf0c5fa9fe2ed52eea7a64d8bc29a74c34c278a23814388fd021a38e7
+r1-a5-walk-metrics.txt | bytes=5560 | sha256=4f5efda255d57a0c4dbea003738e597a0f8675ccd1595ae4d9a111f529afd043
+r1-a5-failure.txt | bytes=446 | sha256=d06c4df75dc0ea7c9277ec2d82e26826dce8b81a6871df8a60f4a5bc3b684d36
+r1-a6-cpu-samples.txt | bytes=1617 | sha256=e9dcca004632ba021a6a0301d462b63988d0d4a1981ab12ede5448cec9d8233d
+r1-a6-cpu-summary.txt | bytes=560 | sha256=8c51bfbe871c6a1bda336751189d3f15fa2629c3b89b8dd393506c961b80fed1
+r1-load-stats.txt | bytes=257998 | sha256=7b9a07673b01f84cc15a4d6fccec0d989ddae3a151e5917e296a3865c90a4408
+r1-presence-samples.txt | bytes=1279 | sha256=5a39d9470423086749856f4b97e1272c7a19451f6329562ca5944f24cf2915e1
+r1-backend.txt | bytes=86641 | sha256=224c147812492bad2b0ab56119eb68d2af6f145da35225374451f3efeaba257d
+r1-vite.txt | bytes=20788 | sha256=d05937757fd8444fe9e32b5f61d6c2175c2d5c2f0a957d377f3c838c65c4dedc
+r1-a5-tab1-taken.png | bytes=38517 | sha256=f8d6738251481f9623ca270a34e872a7323174991219505bee30f59de2a3dfde
+r1-load-observer.png | bytes=37536 | sha256=3b2bee037d6d3ee7898e9327672624abadc96e2feb31b4ac604b24ed22124006
+r1-regression-world-idle.png | bytes=35155 | sha256=9f8852fa355b15c614f1abe49b73e3cdb8ae7ed7707fb5921e7ec4b2cf30efb0
+r1-regression-bigmap-open.png | bytes=36830 | sha256=8032e1b450db3062cceaddd366c23680057ff50253481b232f0cae4d3b130ead

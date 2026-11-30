@@ -1,0 +1,67 @@
+Running 16 tests using 2 workers
+
+(node:18756) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:12868) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Chromium 159.0.8154.6
+Chromium 159.0.8154.6
+  ok  2 e2e\m1-map.spec.ts:65:1 › 匹配的地图在世界、小地图和大地图显示真实地形及居中角色 (1.8s)
+  ok  1 e2e\m0-world.spec.ts:7:1 › world status, minimap and big map use the live contract (2.3s)
+  ok  3 e2e\m1-map.spec.ts:83:1 › 地图版本不匹配时显示双方版本，坐标与大地图定位仍可用 (2.5s)
+(node:25088) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Chromium 159.0.8154.6
+(node:23264) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  5 e2e\m1-profile.spec.ts:50:1 › C8、C9 匿名直达两个页面时提示登录，世界页隐藏名片和目录入口 (1.8s)
+Chromium 159.0.8154.6
+  ok  6 e2e\m1-profile.spec.ts:63:1 › C3–C5、C9 登录后从世界打开名片，保存全部字段并刷新，拒绝九个标签 (11.4s)
+  ok  4 e2e\m1-auth.spec.ts:68:1 › F3–F5 匿名世界、注册、刷新、登出，以及使用原账号再次登录 (16.0s)
+  ok  8 e2e\m1-auth.spec.ts:97:1 › F6 已注册账号输错密码时留在登录页并显示错误 (2.6s)
+  ok  9 e2e\m1-auth.spec.ts:107:1 › F7 新邮箱使用已占用的 handle 时显示冲突提示 (2.1s)
+  ok 10 e2e\m1-auth.spec.ts:117:1 › F8 大写 handle 只提示字段错误，改正后才发送注册请求 (1.8s)
+(node:13400) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+D 2s: 16 animation-frame samples; server Status=12, Correction=0; max reverse motion=0.0000 tile; HUD=(66,35)
+Reload: old HUD=(66,35); first server Status=(66.37474999999996,35.5)
+A 6s: 86 samples, all walkable; final local x=57.04149999999996; west neighbor (56,35)=Building; held against edge for last 500ms
+Teleport (51,59): calculated=22.4631, shown=23, HUD MP=99→77, server MP=77.53685521690258
+  ok  7 e2e\m1-profile.spec.ts:106:1 › C6、C7、C9 从世界浏览公开名片，使用服务端游标翻页并返回第一页 (31.4s)
+(node:24048) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 12 e2e\m1-ws.spec.ts:146:1 › B1 匿名页的 WebSocket 握手失败且未收到任何帧 (1.5s)
+  ok 13 e2e\m1-ws.spec.ts:155:1 › B2 同账号的两个标签页接收初始角色并接管 (5.2s)
+  ok 14 e2e\m1-ws.spec.ts:167:1 › B3 在出生地附近的两个账号能看到对方的人类角色 (9.0s)
+  x  11 e2e\m1-walk.spec.ts:134:1 › A4 注册、连续行走、撞墙、穿越、标签页接管及双人视野 (2.1m)
+(node:22100) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 15 e2e\m1-ws.spec.ts:188:1 › B4 宽限期内角色可见，真实 90 秒到期后收到 Gone 并从 Roster 消失 (1.7m)
+  ok 16 e2e\m1-ws.spec.ts:203:1 › B5 宽限内重新连接，原截止时间过后观察者仍未收到 Gone (1.6m)
+
+
+  1) e2e\m1-walk.spec.ts:134:1 › A4 注册、连续行走、撞墙、穿越、标签页接管及双人视野 ───────────────────────────────────────
+
+    Test timeout of 120000ms exceeded.
+
+    Error: locator.fill: Test timeout of 120000ms exceeded.
+    Call log:
+      - waiting for getByTestId('coord-x')
+        - locator resolved to <input value="" inputmode="numeric" data-testid="coord-x" class="pixel-panel w-20 px-1"/>
+
+
+      103 |   await page.getByTestId("minimap").getByRole("button").click();
+      104 |   const map = page.getByTestId("big-map");
+    > 105 |   await page.getByTestId("coord-x").fill(String(x));
+          |                                     ^
+      106 |   await page.getByTestId("coord-y").fill(String(y));
+      107 |   await map.getByRole("button", { name: "定位" }).click();
+      108 |   await expect(page.getByTestId("selected-label")).toContainText(`(${x}, ${y})`);
+        at teleport (frontend\e2e\m1-walk.spec.ts:105:37)
+        at frontend\e2e\m1-walk.spec.ts:222:22
+
+    Error Context: test-results\m1-walk-A4-注册、连续行走、撞墙、穿越、标签页接管及双人视野\error-context.md
+
+  1 failed
+    e2e\m1-walk.spec.ts:134:1 › A4 注册、连续行走、撞墙、穿越、标签页接管及双人视野 ────────────────────────────────────────
+  15 passed (4.3m)

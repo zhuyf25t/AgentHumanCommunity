@@ -1,0 +1,36 @@
+T=b175b5ce5d28ae39285005f1baf66517236ac0b6 | tree=.scratch\codex\m2-020-r1 | live=ahc_m2_020_r1 | core=ahc_m2_020_r1_core
+A1 | git --no-optional-locks rev-parse HEAD=b175b5ce5d28ae39285005f1baf66517236ac0b6 | git --no-optional-locks status --porcelain=<empty>
+A2 before | git --no-optional-locks rev-parse HEAD=b175b5ce5d28ae39285005f1baf66517236ac0b6 | git --no-optional-locks status --porcelain=<empty>
+A2 | frontend> npm.cmd ci | exit=0 | seconds=22.724
+A2 after | git --no-optional-locks rev-parse HEAD=b175b5ce5d28ae39285005f1baf66517236ac0b6 | git --no-optional-locks status --porcelain=<empty>
+Database ahc_m2_020_r1_core | non-system tables before use=0 | local PostgreSQL port=55431
+A3 before | git --no-optional-locks rev-parse HEAD=b175b5ce5d28ae39285005f1baf66517236ac0b6 | git --no-optional-locks status --porcelain=<empty>
+A3 | .> powershell -NoProfile -File scripts/verify.ps1 | exit=1 | seconds=90.478
+A3 after | git --no-optional-locks rev-parse HEAD=b175b5ce5d28ae39285005f1baf66517236ac0b6 | git --no-optional-locks status --porcelain=<empty>
+A3 step six ERR_DLOPEN_FAILED, first five steps passed; repeating identical verification once
+A3-retry before | git --no-optional-locks rev-parse HEAD=b175b5ce5d28ae39285005f1baf66517236ac0b6 | git --no-optional-locks status --porcelain=<empty>
+A3-retry | .> powershell -NoProfile -File scripts/verify.ps1 | exit=0 | seconds=64.875
+A3-retry after | git --no-optional-locks rev-parse HEAD=b175b5ce5d28ae39285005f1baf66517236ac0b6 | git --no-optional-locks status --porcelain=<empty>
+A4 | git --no-optional-locks rev-parse HEAD=b175b5ce5d28ae39285005f1baf66517236ac0b6 | git --no-optional-locks status --porcelain=<empty>
+Live startup | git --no-optional-locks rev-parse HEAD=b175b5ce5d28ae39285005f1baf66517236ac0b6 | git --no-optional-locks status --porcelain=<empty>
+Database ahc_m2_020_r1 | non-system tables before use=0 | local PostgreSQL port=55431
+A5/A6/A7 | backend> sbt run pid=19620 | frontend> npm run dev pid=13520 | db=ahc_m2_020_r1
+A5 before | git --no-optional-locks rev-parse HEAD=b175b5ce5d28ae39285005f1baf66517236ac0b6 | git --no-optional-locks status --porcelain=<empty>
+A5 | frontend> npx.cmd playwright test --workers=2 e2e/m0-world.spec.ts e2e/m1-map.spec.ts e2e/m1-auth.spec.ts e2e/m1-profile.spec.ts e2e/m1-ws.spec.ts e2e/m1-walk.spec.ts | exit=1 | seconds=262.617
+A5 after | git --no-optional-locks rev-parse HEAD=b175b5ce5d28ae39285005f1baf66517236ac0b6 | git --no-optional-locks status --porcelain= M collab/reports/attachments/000/r1-bigmap-open.png |  M collab/reports/attachments/000/r1-world-idle.png
+After A5 screenshots | git --no-optional-locks rev-parse HEAD=b175b5ce5d28ae39285005f1baf66517236ac0b6 | git --no-optional-locks status --porcelain=<empty>
+A5 to A6 | waiting 95 s after previous browser command to clear 90 s disconnect grace plus server sweep; same API PID=19620 and Vite PID=13520, db=ahc_m2_020_r1
+A5 to A6 | same undisturbed services healthy; elapsed=95.019s
+A6 before | git --no-optional-locks rev-parse HEAD=b175b5ce5d28ae39285005f1baf66517236ac0b6 | git --no-optional-locks status --porcelain=<empty>
+A6 | frontend> npx.cmd playwright test --workers=1 e2e/m2-load.spec.ts | exit=0 | seconds=83.428
+A6 after | git --no-optional-locks rev-parse HEAD=b175b5ce5d28ae39285005f1baf66517236ac0b6 | git --no-optional-locks status --porcelain=<empty>
+A6 to A7 | waiting 95 s after previous browser command to clear 90 s disconnect grace plus server sweep; same API PID=19620 and Vite PID=13520, db=ahc_m2_020_r1
+A6 to A7 | same undisturbed services healthy; elapsed=95.011s
+A7 before | git --no-optional-locks rev-parse HEAD=b175b5ce5d28ae39285005f1baf66517236ac0b6 | git --no-optional-locks status --porcelain=<empty>
+A7 | frontend> npx.cmd playwright test e2e/m1-presence.spec.ts | exit=1 | seconds=18.096
+A7 after | git --no-optional-locks rev-parse HEAD=b175b5ce5d28ae39285005f1baf66517236ac0b6 | git --no-optional-locks status --porcelain=<empty>
+Owned API and Vite service launch trees stopped.
+A8 final | git --no-optional-locks rev-parse HEAD=b175b5ce5d28ae39285005f1baf66517236ac0b6 | git --no-optional-locks status --porcelain=<empty>
+Issue | A5 exit=1
+Issue | A7 exit=1
+T=b175b5ce5d28ae39285005f1baf66517236ac0b6 | completed=2026-11-30T03:49:30.9279197+00:00 | issues=2

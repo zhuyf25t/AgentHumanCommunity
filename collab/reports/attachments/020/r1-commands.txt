@@ -1,0 +1,101 @@
+{
+  "tested": "b175b5ce5d28ae39285005f1baf66517236ac0b6",
+  "step": "A2",
+  "directory": "frontend",
+  "program": "npm.cmd",
+  "arguments": [
+    "ci"
+  ],
+  "database": "ahc_m2_020_r1_core",
+  "started": "2026-11-30T03:36:58.7497056+00:00",
+  "ended": "2026-11-30T03:37:21.4742027+00:00",
+  "seconds": 22.724,
+  "exitCode": 0
+}
+{
+  "tested": "b175b5ce5d28ae39285005f1baf66517236ac0b6",
+  "step": "A3",
+  "directory": ".",
+  "program": "powershell",
+  "arguments": [
+    "-NoProfile",
+    "-File",
+    "scripts/verify.ps1"
+  ],
+  "database": "ahc_m2_020_r1_core",
+  "started": "2026-11-30T03:37:22.1598240+00:00",
+  "ended": "2026-11-30T03:38:52.6379259+00:00",
+  "seconds": 90.478,
+  "exitCode": 1
+}
+{
+  "tested": "b175b5ce5d28ae39285005f1baf66517236ac0b6",
+  "step": "A3-retry",
+  "directory": ".",
+  "program": "powershell",
+  "arguments": [
+    "-NoProfile",
+    "-File",
+    "scripts/verify.ps1"
+  ],
+  "database": "ahc_m2_020_r1_core",
+  "started": "2026-11-30T03:38:53.0950163+00:00",
+  "ended": "2026-11-30T03:39:57.9695597+00:00",
+  "seconds": 64.875,
+  "exitCode": 0
+}
+{
+  "tested": "b175b5ce5d28ae39285005f1baf66517236ac0b6",
+  "step": "A5",
+  "directory": "frontend",
+  "program": "npx.cmd",
+  "arguments": [
+    "playwright",
+    "test",
+    "--workers=2",
+    "e2e/m0-world.spec.ts",
+    "e2e/m1-map.spec.ts",
+    "e2e/m1-auth.spec.ts",
+    "e2e/m1-profile.spec.ts",
+    "e2e/m1-ws.spec.ts",
+    "e2e/m1-walk.spec.ts"
+  ],
+  "database": "ahc_m2_020_r1",
+  "started": "2026-11-30T03:40:13.4467606+00:00",
+  "ended": "2026-11-30T03:44:36.0637346+00:00",
+  "seconds": 262.617,
+  "exitCode": 1
+}
+{
+  "tested": "b175b5ce5d28ae39285005f1baf66517236ac0b6",
+  "step": "A6",
+  "directory": "frontend",
+  "program": "npx.cmd",
+  "arguments": [
+    "playwright",
+    "test",
+    "--workers=1",
+    "e2e/m2-load.spec.ts"
+  ],
+  "database": "ahc_m2_020_r1",
+  "started": "2026-11-30T03:46:13.2934828+00:00",
+  "ended": "2026-11-30T03:47:36.7214686+00:00",
+  "seconds": 83.428,
+  "exitCode": 0
+}
+{
+  "tested": "b175b5ce5d28ae39285005f1baf66517236ac0b6",
+  "step": "A7",
+  "directory": "frontend",
+  "program": "npx.cmd",
+  "arguments": [
+    "playwright",
+    "test",
+    "e2e/m1-presence.spec.ts"
+  ],
+  "database": "ahc_m2_020_r1",
+  "started": "2026-11-30T03:49:12.2968763+00:00",
+  "ended": "2026-11-30T03:49:30.3929823+00:00",
+  "seconds": 18.096,
+  "exitCode": 1
+}
