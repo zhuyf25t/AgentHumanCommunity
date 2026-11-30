@@ -18,6 +18,24 @@ const changes = {
   html: "/index.html",
 } as const;
 
+type ViteFiles = { windows: boolean; files: { route: string; absolute: string }[] };
+
+// This same function runs in Chromium before a message leaves the page, and in Node before an HTTP response is logged.
+function safeVitePath(value: unknown, catalog: ViteFiles): string {
+  if (value === "*") return "*";
+  if (typeof value !== "string") return "other";
+  let path: string;
+  try {
+    path = decodeURIComponent(value.split(/[?#]/, 1)[0] ?? "").replaceAll("\\", "/");
+  } catch { return "other"; }
+  const direct = catalog.files.find(file => file.route === path);
+  if (direct) return direct.route;
+  if (!path.startsWith("/@fs/")) return "other";
+  let actual = path.slice("/@fs/".length);
+  if (catalog.windows) actual = actual.replace(/^\/(?=[A-Za-z]:\/)/, "").toLowerCase();
+  return catalog.files.find(file => file.absolute === actual)?.route ?? "other";
+}
+
 // Serialize only game coordinates, never entire frames, requests, keyboard input or URLs.
 type ScreenState = { role: string; hasPeer: boolean; peerX: number | null; peerY: number | null; rosterAt: number | null };
 declare global {
@@ -26,7 +44,7 @@ declare global {
     recordMovementDiagnostic: (event: Data) => Promise<void>;
   }
 }
-function instrument({ origin, peer }: { origin: string; peer: string }) {
+function instrument({ origin, peer, catalog }: { origin: string; peer: string; catalog: ViteFiles }, normalize: typeof safeVitePath) {
   if (window !== window.top || location.origin !== origin) return;
   const state: ScreenState = { role: "unknown", hasPeer: false, peerX: null, peerY: null, rosterAt: null };
   window.movementDiagnostic = state;
@@ -64,7 +82,7 @@ function instrument({ origin, peer }: { origin: string; peer: string }) {
             if (typeof e.data !== "string") return;
             try {
               const m = JSON.parse(e.data);
-              const safePath = (path: unknown) => typeof path === "string" && ["/src/styles.css", "/src/pages/world/WorldPage/index.tsx", "/index.html", "*"].includes(path) ? path : "other";
+              const safePath = (path: unknown) => normalize(path, catalog);
               if (m.type === "update" && Array.isArray(m.updates)) {
                 for (const u of m.updates) report("vite", { kind: "update", path: safePath(u.path), accepted: safePath(u.acceptedPath) });
               } else if (m.type === "full-reload") report("vite", { kind: "full-reload", path: safePath(m.path) });
@@ -117,6 +135,13 @@ class Journal {
   labels = new Map<Page, string>();
   attachments = new Map<Page, Promise<void>>();
   private start = performance.now();
+  private viteCatalog: ViteFiles = {
+    windows: process.platform === "win32",
+    files: Object.values(changes).map(route => {
+      const absolute = realpathSync(resolve(process.cwd(), "." + route)).replaceAll("\\", "/");
+      return { route, absolute: process.platform === "win32" ? absolute.toLowerCase() : absolute };
+    }),
+  };
   private nextExtra = 0;
   constructor(readonly folder: string, readonly origin: string, readonly mode: Mode) {
     mkdirSync(folder, { recursive: true });
@@ -141,7 +166,9 @@ class Journal {
       const { event, ...data } = record;
       this.write("page", this.label(page, player), String(event), data);
     });
-    await context.addInitScript(instrument, { origin: this.origin, peer });
+    // Init scripts execute in a separate JS realm. Pass both closed-over inputs and the shared, self-contained normalizer.
+    const inputs = JSON.stringify({ origin: this.origin, peer, catalog: this.viteCatalog });
+    await context.addInitScript({ content: "(" + instrument.toString() + ")(" + inputs + ", " + safeVitePath.toString() + ")" });
     const attach = (page: Page) => {
       if (!this.attachments.has(page)) this.attachments.set(page, this.attachPage(page, player).catch(() => {
         this.write("node", this.label(page, player), "instrumentation-lost");
@@ -163,8 +190,9 @@ class Journal {
     page.on("response", async res => {
       const url = new URL(res.url());
       if (url.origin !== this.origin) return;
-      if (Object.values(changes).some(path => path === url.pathname) && url.searchParams.has("t")) {
-        this.write("node", tab(), "module-response", { path: url.pathname, status: res.status() });
+      const path = safeVitePath(url.pathname, this.viteCatalog);
+      if (path !== "other" && path !== "*" && url.searchParams.has("t")) {
+        this.write("node", tab(), "module-response", { path, status: res.status() });
       }
       if (url.pathname !== "/api/v1/world/teleport") return;
       let pos;
