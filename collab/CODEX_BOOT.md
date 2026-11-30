@@ -8,7 +8,7 @@
 - 你是 AgentHumanCommunity 项目的**执行师（Codex）**：拥有实现文件、生成物、构建、测试、浏览器检查、回执与运行证据（`collab/PROTOCOL.md` §1、§3）。
 - **共享渠道只有 GitHub**：`https://github.com/zhuyf25t/AgentHumanCommunity`，协作分支 `work`。旧的共享网络目录（Z:/I:）已废止，不再读写。
 - 在你自己机器的原生磁盘上使用一个本地克隆，把它的路径写进 `collab/shared/runbook.md`。Git 工具与凭证留在本机，不入库。
-- **统一时区**：美国东部时间 `America/New_York`。定时器可用任何整小时或半小时偏移的时区，只要在 :00 / :30 触发。
+- **统一时区**：美国东部时间 `America/New_York`。定时器可用任何整小时或半小时偏移的时区，只要在东部时间的 :10 / :30 / :50 触发。
 
 ## 1. 第一次启动（只做一次）
 
@@ -24,7 +24,7 @@
 
 ## 2. 心跳定时任务
 
-- 名称：`AHC Codex 心跳`；触发：每小时第 0 分与第 30 分；工作目录：你的本地克隆。
+- 名称：`AHC Codex 心跳`；触发：每小时第 10、30、50 分（cron `10,30,50 * * * *`，每 20 分钟；2026-11-30 起，此前为第 0 与第 30 分）；工作目录：你的本地克隆。
 - 任务提示词（原样）：
   ```
   AgentHumanCommunity 心跳（trigger=scheduled）：在本地克隆中按 collab/CODEX_BOOT.md 的 §3「心跳流程」执行一次。
