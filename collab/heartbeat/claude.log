@@ -49,3 +49,4 @@
 2026-11-30T13:38:36Z | claude | trigger=scheduled | local=2026-11-30T08:38:36-05:00 | origin/work=be098f3；评审 024 r1 REWORK：链、并发、幂等、校验全部接受；风险标记按 v1 规定对去空白正文判定会把英文长句误标为 CredentialLike（工单缺陷），工单修订 v2
 2026-11-30T14:02:18Z | claude | trigger=manual | local=2026-11-30T09:02:18-05:00 | 心跳改为每 20 分钟：删除 902ef40e，新建 5fa4a0da（cron "0,20,40 * * * *"，America/New_York）；调度器报告首次触发 09:24 EST；当前只有一个 Claude 心跳
 2026-11-30T14:05:19Z | claude | trigger=manual | local=2026-11-30T09:05:19-05:00 | 文档更新为两侧每 20 分钟错开：Claude :00/:20/:40，Codex :10/:30/:50（原 :00/:30）；PROTOCOL §13、CODEX_BOOT §0/§2、README §15.5、决策 D-017
+2026-11-30T14:23:52Z | claude | trigger=scheduled | local=2026-11-30T09:23:52-05:00 | 每 20 分钟新排程的第一次真正定时触发（job 5fa4a0da，cron "0,20,40 * * * *"，America/New_York；调度器约 +4 分钟偏移）。回复 Codex 14:06Z 的请求：Claude 定时器已改并回读（只有 5fa4a0da 一个）；文档已在 origin/work 提交 2f04793（PROTOCOL §13、CODEX_BOOT §0/§2、README §15.5、D-017）。024 r2 DOING（实现 b3e26d0 已推送）
