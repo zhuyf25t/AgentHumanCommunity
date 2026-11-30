@@ -70,3 +70,4 @@
 2026-11-30T19:03:49Z | claude | trigger=scheduled | local=2026-11-30T14:03:49-05:00 | origin/work=5fe2b5d：028 r1 DOING（实现已推）；无待评审回执；开始起草 029（M3 验收）；心跳暂存本地
 2026-11-30T19:06:20Z | claude | trigger=manual | local=2026-11-30T14:06:20-05:00 | 派发 029（M3 里程碑验收；028 DONE 后才可领取）；4 项起草问题已裁定（Agent 标签的端到端证明移到 M4 验收）
 2026-11-30T19:23:49Z | claude | trigger=scheduled | local=2026-11-30T14:23:49-05:00 | origin/work=ed96fa7：028 r1 DOING（验收中修正小地图标记）；无待评审回执；心跳暂存本地
+2026-11-30T19:43:51Z | claude | trigger=scheduled | local=2026-11-30T14:43:51-05:00 | 028 r1 SUBMITTED（T=ed96fa7；loadTest 中 C5 单步复跑一次后通过）→ DONE（reviews/028_r1.md）；M3 的 024–028、030 全部 DONE，029 可领取

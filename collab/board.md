@@ -66,8 +66,7 @@ README §16：搭话 / 临时好友、私聊、消息链、圈的完整生命周
 
 | # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
 |---|---|---|---|---|---|
-| 028 | [画圈、圈的渲染、圈邀请、右栏与圈聊、MP 显示（前端）](tickets/028_fe-social_circles-render-chat.md) | 026 ✔ 圈的契约与 `circle/nearby`；027 ✔（改 027 的 `useConversation`、`ChatDock`、`SideColumns`、`InvitationPrompts`、`AcquaintPicker`、`social.ts`） | TODO | – | `contract.ts` / `socialClient.ts` / `social.ts`（追加）、`pixi/WorldRenderer.ts`（追加 `setCircles`）、`shared/stores/{circleStore,mpStore}`、`functions/circles`（含测试）、`hooks/{useNearbyCircles,useMpEstimate}`、`components/{CircleDrawDialog,CircleBanner}`（新）、`useConversation`、`ActionBar`、`SideColumns`（仅 `ChannelColumn`）、`InvitationPrompts`、`AcquaintPicker`、`ChatDock`、`MinimapCorner`、`WorldViewport`、`PlayerCardHud`（仅 MP 来源）、`index.tsx`、`e2e/m3-circles.spec.ts` |
-| 029 | [M3 里程碑验收：三个账号完成"绿圈 → 黄圈" + 私聊与消息链 + M0–M2 回归](tickets/029_qa-m3_milestone-acceptance.md) | **024–028、030 全部 DONE 后才可领取**；T = M3 候选 M | TODO（等 028） | – | `frontend/e2e/m3-acceptance.spec.ts`（新）、`collab/shared/runbook.md` |
+| 029 | [M3 里程碑验收：三个账号完成"绿圈 → 黄圈" + 私聊与消息链 + M0–M2 回归](tickets/029_qa-m3_milestone-acceptance.md) | 024–028、030 ✔ 全部 DONE；T = M3 候选 M | TODO | – | `frontend/e2e/m3-acceptance.spec.ts`（新）、`collab/shared/runbook.md` |
 
 ### 提案（未派发）
 
@@ -108,3 +107,4 @@ README §16：搭话 / 临时好友、私聊、消息链、圈的完整生命周
 | 030 | [负载用例与其他数据库套件隔离](tickets/030_qa-infra_isolate-load-tests.md) | [r1 DONE](reviews/030_r1.md)（此后复跑条款只适用于 `sbt loadTest`） | `b9572443b3126e5b2baf55c03c017e612e0fb0dd` |
 | 026 | [圈的完整生命周期、圈聊权限与 MP 扣费（后端）](tickets/026_be-social_circle-lifecycle-mp.md) | r1 BLOCKED（负载超时，[D-019 / D-020](shared/decisions.md)）→ [r2 DONE](reviews/026_r2.md) | `2d2042dbeecbf230be164bcdeb510efd7872d46a`（实现 `b226eba`） |
 | 027 | [好友栏、搭话与邀请、私聊窗、收件箱（前端）](tickets/027_fe-social_friends-chat-dock.md) | r1 BLOCKED（负载超时，D-020）→ [r2 DONE](reviews/027_r2.md) | `b094e958c3df79e95c2794fb4eca196a37cfa2b4`（实现 `70f0a42`） |
+| 028 | [画圈、圈的渲染、圈邀请、右栏与圈聊、MP 显示（前端）](tickets/028_fe-social_circles-render-chat.md) | [r1 DONE](reviews/028_r1.md)（`loadTest` 单步复跑一次） | `ed96fa73f986747aed4713347ff44aa4fac26eb1` |
