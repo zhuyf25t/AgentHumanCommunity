@@ -1,0 +1,16 @@
+tested=b9572443b3126e5b2baf55c03c017e612e0fb0dd
+Prepare | frontend> npm.cmd ci | exit=0 | UTC=2026-11-30T17:57:03.7434655+00:00 → 2026-11-30T17:57:40.4696033+00:00 | db=ahc_m3_030_r1_a2
+A1 | backend> sbt compile | exit=0 | UTC=2026-11-30T17:57:41.1023710+00:00 → 2026-11-30T17:58:44.1687257+00:00 | db=ahc_m3_030_r1_a2
+A2 | backend> sbt test | exit=0 | UTC=2026-11-30T17:58:44.8792517+00:00 → 2026-11-30T18:00:15.4764591+00:00 | db=ahc_m3_030_r1_a2
+A3-1 | backend> sbt loadTest | exit=0 | UTC=2026-11-30T18:00:16.6316850+00:00 → 2026-11-30T18:00:39.0450262+00:00 | db=ahc_m3_030_r1_load1
+A3-2 | backend> sbt loadTest | exit=0 | UTC=2026-11-30T18:00:39.8854658+00:00 → 2026-11-30T18:01:02.3955570+00:00 | db=ahc_m3_030_r1_load2
+A3-3 | backend> sbt loadTest | exit=0 | UTC=2026-11-30T18:01:03.0886330+00:00 → 2026-11-30T18:01:24.7672222+00:00 | db=ahc_m3_030_r1_load3
+A5-1 | .> powershell.exe -NoProfile -File scripts/verify.ps1 | exit=1 | UTC=2026-11-30T18:01:25.5321317+00:00 → 2026-11-30T18:02:49.9409112+00:00 | db=ahc_m3_030_r1_verify1
+A5-2 | .> powershell.exe -NoProfile -File scripts/verify.ps1 | exit=0 | UTC=2026-11-30T18:02:50.8590043+00:00 → 2026-11-30T18:05:04.4811746+00:00 | db=ahc_m3_030_r1_verify2
+A6 | git --no-optional-locks status --porcelain | exit=0 | UTC=见状态记录 → 见状态记录 | db=—
+database=ahc_m3_030_r1_a2 | loopback=127.0.0.1:55431 | server_version_num=160013 | oid=90129 | nonstandard schemas=0 | user relations=0
+database=ahc_m3_030_r1_load1 | loopback=127.0.0.1:55431 | server_version_num=160013 | oid=90130 | nonstandard schemas=0 | user relations=0
+database=ahc_m3_030_r1_load2 | loopback=127.0.0.1:55431 | server_version_num=160013 | oid=90131 | nonstandard schemas=0 | user relations=0
+database=ahc_m3_030_r1_load3 | loopback=127.0.0.1:55431 | server_version_num=160013 | oid=90132 | nonstandard schemas=0 | user relations=0
+database=ahc_m3_030_r1_verify1 | loopback=127.0.0.1:55431 | server_version_num=160013 | oid=90133 | nonstandard schemas=0 | user relations=0
+database=ahc_m3_030_r1_verify2 | loopback=127.0.0.1:55431 | server_version_num=160013 | oid=90134 | nonstandard schemas=0 | user relations=0

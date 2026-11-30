@@ -1,0 +1,302 @@
+030 r1 | summary | tested=b9572443b3126e5b2baf55c03c017e612e0fb0dd
+summary.txt | SHA256=729a758ba45b07b9a862773166806476b5bed499c4bfa89e5bbb6a71ba1fea98
+030 r1 | tested=b9572443b3126e5b2baf55c03c017e612e0fb0dd | runnerSHA256=AFFA68C711959CEE5FEC312684AE5F0747343E819611F0EA858AD58AFF5AA3A7 | auditorSHA256=39C40CB73303A415F1CF645B30B0A069C3CF1E592B788D53C9B97973A1635397
+Prepare | frontend> npm.cmd ci | exit=0 | command wall seconds=36.721
+A1 | backend> sbt compile | exit=0 | command wall seconds=63.062
+database=ahc_m3_030_r1_a2 | loopback=127.0.0.1:55431 | server_version_num=160013 | oid=90129 | nonstandard schemas=0 | user relations=0
+A2 | backend> sbt test | exit=0 | command wall seconds=90.594
+database=ahc_m3_030_r1_load1 | loopback=127.0.0.1:55431 | server_version_num=160013 | oid=90130 | nonstandard schemas=0 | user relations=0
+A3-1 | backend> sbt loadTest | exit=0 | command wall seconds=22.409
+database=ahc_m3_030_r1_load2 | loopback=127.0.0.1:55431 | server_version_num=160013 | oid=90131 | nonstandard schemas=0 | user relations=0
+A3-2 | backend> sbt loadTest | exit=0 | command wall seconds=22.508
+database=ahc_m3_030_r1_load3 | loopback=127.0.0.1:55431 | server_version_num=160013 | oid=90132 | nonstandard schemas=0 | user relations=0
+A3-3 | backend> sbt loadTest | exit=0 | command wall seconds=21.676
+database=ahc_m3_030_r1_verify1 | loopback=127.0.0.1:55431 | server_version_num=160013 | oid=90133 | nonstandard schemas=0 | user relations=0
+A5-1 | .> powershell.exe -NoProfile -File scripts/verify.ps1 | exit=1 | command wall seconds=84.406
+ISSUE | A5-1 exit=1; original retained, no automatic rerun
+ISSUE | A5-1 load JUnit results incomplete or unsuccessful
+ISSUE | A5-1 verify.ps1 table incomplete/failed
+ISSUE | A5-1 expected 2 successful MUnit summary lines, got 1
+database=ahc_m3_030_r1_verify2 | loopback=127.0.0.1:55431 | server_version_num=160013 | oid=90134 | nonstandard schemas=0 | user relations=0
+A5-2 | .> powershell.exe -NoProfile -File scripts/verify.ps1 | exit=0 | command wall seconds=133.62
+state.txt | SHA256=8f55f82fb387f10c02e0e54321ddc49020891e8b843eed552de6ec9d4538d64e
+initial | HEAD=b9572443b3126e5b2baf55c03c017e612e0fb0dd | git --no-optional-locks status --porcelain=<empty>
+Prepare before | HEAD=b9572443b3126e5b2baf55c03c017e612e0fb0dd | git --no-optional-locks status --porcelain=<empty>
+A1 before | HEAD=b9572443b3126e5b2baf55c03c017e612e0fb0dd | git --no-optional-locks status --porcelain=<empty>
+A2 before | HEAD=b9572443b3126e5b2baf55c03c017e612e0fb0dd | git --no-optional-locks status --porcelain=<empty>
+A3-1 before | HEAD=b9572443b3126e5b2baf55c03c017e612e0fb0dd | git --no-optional-locks status --porcelain=<empty>
+A3-2 before | HEAD=b9572443b3126e5b2baf55c03c017e612e0fb0dd | git --no-optional-locks status --porcelain=<empty>
+A3-3 before | HEAD=b9572443b3126e5b2baf55c03c017e612e0fb0dd | git --no-optional-locks status --porcelain=<empty>
+A5-1 before | HEAD=b9572443b3126e5b2baf55c03c017e612e0fb0dd | git --no-optional-locks status --porcelain=<empty>
+A5-2 before | HEAD=b9572443b3126e5b2baf55c03c017e612e0fb0dd | git --no-optional-locks status --porcelain=<empty>
+A6 | HEAD=b9572443b3126e5b2baf55c03c017e612e0fb0dd | git --no-optional-locks status --porcelain=<empty>
+finished.json | SHA256=15786e1172c4332ccfe5b0495ac9d411d91246bbc88aa1ca533ba371036ffafd
+{
+  "tested": "b9572443b3126e5b2baf55c03c017e612e0fb0dd",
+  "complete": false,
+  "commands": {
+    "Prepare": 0,
+    "A1": 0,
+    "A2": 0,
+    "A3-1": 0,
+    "A3-2": 0,
+    "A3-3": 0,
+    "A5-1": 1,
+    "A5-2": 0,
+    "A6": 0
+  },
+  "issues": [
+    "A5-1 exit=1; original retained, no automatic rerun",
+    "A5-1 load JUnit results incomplete or unsuccessful",
+    "A5-1 verify.ps1 table incomplete/failed",
+    "A5-1 expected 2 successful MUnit summary lines, got 1"
+  ],
+  "ended": "2026-11-30T18:05:05.2472414+00:00"
+}
+load-inventory.txt | SHA256=0ac3f385b4baa03e6e87ac162a5c4c29381a2b148d928b6b80eac053d33dd8c2
+ahc.services.world.WorldSpec | C1 a blocked leave writes once; B takes ten steps in 500ms during both leave and snapshot writes | two separately timed walk(10) regions, each bounded by 500 ms
+ahc.services.world.WorldSpec | C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds | one timed workload bounded by 5000 ms
+ahc.services.realtime.GatewaySpec | C5/C6 fifty concurrent pilots complete twenty steps each in five seconds with snapshots, then leave | one timed load region bounded by 5000 ms
+MUnit/JUnit wall time includes setup/checks/teardown. No separate stopwatch value was emitted for the inner conditions. A passing test places the timed operations within the stated bounds; numerical margin is not observable.
+baseline.txt | SHA256=58928d91efc4262c0c4039c8ba8e73152ea3db2abb3a0c21cf0acb45fae7db55
+Starting count 218 from 027 full sbt test; candidate=b9572443b3126e5b2baf55c03c017e612e0fb0dd; previous JUnit inventory commit=70f0a422787b919d7443ab159a9bd1bc3a715eb0.
+previous case | ahc.ContractSchemaSpec | 017 S1 no operation advertises anonymous access through an empty security requirement
+previous case | [omitted credential-bearing line]
+previous case | [omitted credential-bearing line]
+previous case | ahc.ContractSchemaSpec | 017 S4 public world info and session lifecycle operations omit security
+previous case | ahc.ContractSchemaSpec | 017 S5 all other fields structurally match the original Tapir OpenAPI document
+previous case | ahc.ContractSchemaSpec | S1 every array and map property is required
+previous case | ahc.ContractSchemaSpec | S2 list all integer properties by document and schema
+previous case | ahc.infrastructure.MapLoaderSpec | A3 auditorium metadata, seven terrain counts, bounds and live WorldInfo
+previous case | ahc.infrastructure.MapLoaderSpec | A4 rejects orientation
+previous case | ahc.infrastructure.MapLoaderSpec | A4 rejects required map property
+previous case | ahc.infrastructure.MapLoaderSpec | A4 rejects square tile size
+previous case | ahc.infrastructure.MapLoaderSpec | A4 rejects terrain layer
+previous case | ahc.infrastructure.MapLoaderSpec | A4 rejects tileset walkability
+previous case | ahc.infrastructure.MapLoaderSpec | A4 rejects unknown gid
+previous case | ahc.infrastructure.MapLoaderSpec | A4 rejects unwalkable spawn
+previous case | ahc.infrastructure.MapLoaderSpec | load surfaces the parser reason as IllegalArgumentException
+previous case | ahc.infrastructure.MapLoaderSpec | malformed JSON, infinite maps, external tilesets and reserved gids are rejected
+previous case | ahc.infrastructure.MapLoaderSpec | the seven validation failures are distinguishable and report the earliest stage
+previous case | ahc.infrastructure.MapLoaderSpec | tileset metadata maps sparse local tile IDs relative to firstgid
+previous case | ahc.infrastructure.MigrationSpec | V1 creates all tables and enforces circle, message, friendship and invitation invariants
+previous case | ahc.infrastructure.MigrationSpec | V2 upgrades existing circles and enforces per-creator idempotency with partial indexes
+previous case | ahc.services.chat.ChatSpec | C1 three Human cookie messages link from genesis and verify over HTTP
+previous case | ahc.services.chat.ChatSpec | C10 HTTP send removes controls and zero-width characters; 500 code points fit, blank and 501 do not
+previous case | ahc.services.chat.ChatSpec | C11 persisted ordered risk flags survive history and participate in the message hash
+previous case | [omitted credential-bearing line]
+previous case | ahc.services.chat.ChatSpec | C3 twenty simultaneous sends produce exactly 1..20 and a verifiable persisted hash chain
+previous case | ahc.services.chat.ChatSpec | C4 same author's retries return the original row; changed text or conversation conflicts
+previous case | ahc.services.chat.ChatSpec | C4 simultaneous first use of one author's key in two conversations yields one winner
+previous case | ahc.services.chat.ChatSpec | C5 system post has null author_id, kind system and joins the same chain
+previous case | ahc.services.chat.ChatSpec | C6 full verification detects changed seq 2; trusted hash at 2 still verifies seq 3
+previous case | ahc.services.chat.ChatSpec | C7 descending history pages 25..16, 15..6, 5..1; default limit 20, bounds 1..50
+previous case | ahc.services.chat.ChatSpec | C8 markRead returns 204, never decreases and clamps to the latest sequence
+previous case | ahc.services.chat.ChatSpec | C9 all four endpoints distinguish denied, missing and unauthenticated; both writes require CSRF
+previous case | ahc.services.chat.ChatSpec | C9 send checks Write; history, markRead and verify check Read; policy errors pass through
+previous case | ahc.services.chat.ChatSpec | inbox returns only readable conversations, newest first with empty last, counting own unread messages
+previous case | ahc.services.chat.ChatSpec | M2 charge new messages only; replays and system messages are free, rejected spends leave seq unchanged
+previous case | ahc.services.chat.ChatSpec | M2 simultaneous sends reusing the same author/key in different conversations incur one charge
+previous case | ahc.services.chat.ChatSpec | posted runs once per new player message across concurrent retries and excludes system messages
+previous case | ahc.services.chat.objects.MessageChainSpec | canonical UTF-8 and link match the independent Node vector
+previous case | ahc.services.chat.objects.MessageChainSpec | complete chain
+previous case | ahc.services.chat.objects.MessageChainSpec | resume from trusted second hash
+previous case | ahc.services.chat.objects.MessageChainSpec | sequence gap
+previous case | ahc.services.chat.objects.MessageChainSpec | tampered body
+previous case | ahc.services.chat.objects.RiskFlagsSpec | multiple matches per class produce each flag once, in canonical order
+previous case | ahc.services.chat.objects.RiskFlagsSpec | R1 instruction phrases in Chinese and English ignore case and whitespace
+previous case | ahc.services.chat.objects.RiskFlagsSpec | R2 URL schemes, www, and listed domain suffixes match in the original text
+previous case | ahc.services.chat.objects.RiskFlagsSpec | R3 a credential keyword split by spaces is still credential like
+previous case | ahc.services.chat.objects.RiskFlagsSpec | R3 credential keywords ignore whitespace while token patterns stay within one segment
+previous case | ahc.services.chat.objects.RiskFlagsSpec | R3 ordinary 120 character English sentence without punctuation has no risk flags
+previous case | ahc.services.chat.objects.RiskFlagsSpec | R3 the same sentence with one 40 character base64 segment is credential like
+previous case | ahc.services.chat.objects.RiskFlagsSpec | R4 code markers and command forms respect word boundaries and required separators
+previous case | ahc.services.identity.IdentitySpec | I1 registration creates a Human actor, a cookie and a digest-only 30-day session
+previous case | [omitted credential-bearing line]
+previous case | ahc.services.identity.IdentitySpec | I11 logout clears the cookie, deletes the session, and tolerates a repeated logout
+previous case | [omitted credential-bearing line]
+previous case | ahc.services.identity.IdentitySpec | I2 duplicate email is case-insensitive
+previous case | ahc.services.identity.IdentitySpec | I3 duplicate handle reports a handle conflict
+previous case | ahc.services.identity.IdentitySpec | I4 malformed body and invalid email, handle, password or missing fields return Invalid
+previous case | ahc.services.identity.IdentitySpec | I5 correct login creates a distinct session and secure cookies when configured
+previous case | ahc.services.identity.IdentitySpec | I6 wrong password and unknown email return identical Unauthenticated responses
+previous case | ahc.services.identity.IdentitySpec | I7 valid session authenticates me as Human without a CSRF header
+previous case | ahc.services.identity.IdentitySpec | I8 missing, unknown and expired sessions are unauthenticated
+previous case | [omitted credential-bearing line]
+previous case | ahc.services.identity.objects.PasswordHashSpec | I13: create uses fresh salts and the configured 600000 rounds
+previous case | ahc.services.identity.objects.PasswordHashSpec | I13: malformed password records fail verification
+previous case | ahc.services.identity.objects.PasswordHashSpec | I13: PBKDF2-SHA256 matches the 1000-round zero-salt vector
+previous case | ahc.services.profile.objects.CardRulesSpec | P2 default face takes at most 16 handle characters and starts with an empty bio and tags
+previous case | ahc.services.profile.objects.CardRulesSpec | P4 validation accepts eight distinct case-sensitive tags without reordering
+previous case | ahc.services.profile.objects.CardRulesSpec | P4 validation rejects nine tags and rejects duplicates with a tags error
+previous case | ahc.services.profile.ProfileSpec | P1 all three profile endpoints require authentication
+previous case | ahc.services.profile.ProfileSpec | P10 malformed after handle returns Invalid
+previous case | ahc.services.profile.ProfileSpec | P2 another member can read the derived default face without creating a card row
+previous case | ahc.services.profile.ProfileSpec | P3 repeated PUT replaces one card and advances updated_at; GET reads the saved face
+previous case | ahc.services.profile.ProfileSpec | P4 excess and duplicate tags return Invalid(tags) and preserve the saved card
+previous case | ahc.services.profile.ProfileSpec | P5 invalid displayName, bio and sprite each return Invalid(body)
+previous case | ahc.services.profile.ProfileSpec | P6 PUT without CSRF is forbidden and does not insert a card
+previous case | ahc.services.profile.ProfileSpec | P7 unknown account is NotFound and malformed UUID is Invalid
+previous case | [omitted credential-bearing line]
+previous case | ahc.services.profile.ProfileSpec | P9 directory returns all 25 handles in order on two email-free pages and omits the final cursor
+previous case | ahc.services.realtime.GatewaySpec | C3 a blocked enter lets another pilot connect, acknowledge ten steps and receive periodic rosters
+previous case | ahc.services.realtime.GatewaySpec | C4 at the exact grace deadline a reconnect waits for the in-flight leave, 50 times
+previous case | ahc.services.realtime.GatewaySpec | C5/C6 fifty concurrent pilots complete twenty steps each in five seconds with snapshots, then leave
+previous case | ahc.services.realtime.GatewaySpec | G1 first session sends Welcome(Pilot) then Status and enters the world once
+previous case | ahc.services.realtime.GatewaySpec | G10 server Ping keeps a Pong responder online while the silent peer times out
+previous case | ahc.services.realtime.GatewaySpec | G11 undecodable client text closes with 1003
+previous case | ahc.services.realtime.GatewaySpec | G2 second session is Occupied and both tabs receive the two-page gate
+previous case | ahc.services.realtime.GatewaySpec | G3 takeover notifies both tabs of their exchanged roles
+previous case | ahc.services.realtime.GatewaySpec | G4 Occupied step is ignored before the next processed takeover
+previous case | ahc.services.realtime.GatewaySpec | G5 Pilot accepted and blocked steps receive Status and Correction
+previous case | ahc.services.realtime.GatewaySpec | G6 reconnecting within grace clears the deadline without leaving the world
+previous case | ahc.services.realtime.GatewaySpec | G7 grace expiry calls leave once and the observing client receives Gone
+previous case | ahc.services.realtime.GatewaySpec | G8 nearby players each see only the other human in their roster
+previous case | ahc.services.realtime.GatewaySpec | G9 fifteen text frames are accepted in one second and the sixteenth closes with 1008
+previous case | ahc.services.realtime.objects.FramesSpec | client 0 round trip
+previous case | ahc.services.realtime.objects.FramesSpec | client 1 round trip
+previous case | ahc.services.realtime.objects.FramesSpec | Human controller discards supplied hp
+previous case | ahc.services.realtime.objects.FramesSpec | invalid 0 rejected by both decoders
+previous case | ahc.services.realtime.objects.FramesSpec | invalid 1 rejected by both decoders
+previous case | ahc.services.realtime.objects.FramesSpec | invalid 2 rejected by both decoders
+previous case | ahc.services.realtime.objects.FramesSpec | invalid 3 rejected by both decoders
+previous case | ahc.services.realtime.objects.FramesSpec | invalid 4 rejected by both decoders
+previous case | ahc.services.realtime.objects.FramesSpec | invalid 5 rejected by both decoders
+previous case | ahc.services.realtime.objects.FramesSpec | server 0 round trip
+previous case | ahc.services.realtime.objects.FramesSpec | server 1 round trip
+previous case | ahc.services.realtime.objects.FramesSpec | server 10 round trip
+previous case | ahc.services.realtime.objects.FramesSpec | server 2 round trip
+previous case | ahc.services.realtime.objects.FramesSpec | server 3 round trip
+previous case | ahc.services.realtime.objects.FramesSpec | server 4 round trip
+previous case | ahc.services.realtime.objects.FramesSpec | server 5 round trip
+previous case | ahc.services.realtime.objects.FramesSpec | server 6 round trip
+previous case | ahc.services.realtime.objects.FramesSpec | server 7 round trip
+previous case | ahc.services.realtime.objects.FramesSpec | server 8 round trip
+previous case | ahc.services.realtime.objects.FramesSpec | server 9 round trip
+previous case | ahc.services.realtime.objects.RosterViewSpec | R1 rectangular bounds include both edges and exclude positions just outside
+previous case | ahc.services.realtime.objects.RosterViewSpec | R2 gone contains only accounts previously visible and now absent
+previous case | ahc.services.realtime.objects.TabSessionsSpec | T1 first connection pilots; second connection is occupied and both count as present
+previous case | ahc.services.realtime.objects.TabSessionsSpec | T2 takeover swaps both roles and preserves opening order
+previous case | ahc.services.realtime.objects.TabSessionsSpec | T3 takeover by the current pilot changes nothing
+previous case | ahc.services.realtime.objects.TabSessionsSpec | T4 disconnecting the pilot promotes only the earliest remaining connection
+previous case | ahc.services.realtime.objects.TabSessionsSpec | T5 grace starts on the last disconnect and expires exactly at 90 seconds
+previous case | ahc.services.realtime.objects.TabSessionsSpec | T6 reconnecting in the grace period clears the deadline and assigns pilot
+previous case | ahc.services.realtime.objects.TabSessionsSpec | T7 human control and agent offline always block; a world page or grace prevents NoWorldPage
+previous case | ahc.services.social.CircleSpec | K1 creation charges 15 MP and invites only unblocked players inside the circle
+previous case | ahc.services.social.CircleSpec | K10 creator alone renames or changes openness; changes produce the specified system records
+previous case | ahc.services.social.CircleSpec | K11 idle expiration uses the last message including system activity, not the creation time
+previous case | ahc.services.social.CircleSpec | K12 relations show current circles and invitations; inbox retains dissolved circle history
+previous case | ahc.services.social.CircleSpec | K13 accepting at expiration races sweep without producing a partial membership or duplicate transition
+previous case | ahc.services.social.CircleSpec | K13 concurrent open joins wait for the circle row lock and create five distinct memberships and messages
+previous case | ahc.services.social.CircleSpec | K14 all seven circle routes require authentication and every write requires CSRF
+previous case | ahc.services.social.CircleSpec | K16 nearby includes both phases inside the rectangular view, ordered by distance and circle id
+previous case | ahc.services.social.CircleSpec | K2 concurrent replay shares one circle and one charge; a distinct key creates another circle
+previous case | ahc.services.social.CircleSpec | K3 expiry at exactly 60s dissolves a proposed circle, clears invitations, posts once
+previous case | ahc.services.social.CircleSpec | K4 first acceptance starts forming and the next acceptance preserves the deadline
+previous case | ahc.services.social.CircleSpec | K5 at the forming deadline only three present members settle a circle
+previous case | ahc.services.social.CircleSpec | K6 scatter grace resets after 29s of absence and dissolves only after 30 continuous seconds
+previous case | ahc.services.social.CircleSpec | K7 circle chat enforces membership, phase and range; members can read after dissolution
+previous case | ahc.services.social.CircleSpec | K8 joining requires an open settled circle, presence, range, and a new member
+previous case | ahc.services.social.CircleSpec | K9 leaving revokes read and write access; the final departure dissolves immediately
+previous case | ahc.services.social.SocialSpec | M1 only successful new acquaintance charges eight MP; insufficient MP creates no invitation
+previous case | ahc.services.social.SocialSpec | S1 acquaintance at distance 3.9 creates a shared temporary friendship and first system message
+previous case | ahc.services.social.SocialSpec | S10 inbox orders direct chats by latest message, including own messages in unread counts
+previous case | ahc.services.social.SocialSpec | S11 third party cannot read or discover a direct chat; circle and group access is closed
+previous case | ahc.services.social.SocialSpec | S12 simultaneous opposite invitations and accepts produce one friendship, one room and no orphan
+previous case | ahc.services.social.SocialSpec | S13 social and inbox endpoints require authentication and every social write requires CSRF
+previous case | ahc.services.social.SocialSpec | S2 rejects distance 4.1, either offline actor, and self; exactly four is in range
+previous case | ahc.services.social.SocialSpec | S3 same key replays invitation; different key conflicts until the invitation expires
+previous case | ahc.services.social.SocialSpec | S4 expired invitation cannot be accepted; declining a fresh invitation closes it
+previous case | ahc.services.social.SocialSpec | S5 player message renews from sentAt; system message does not renew temporary friendship
+previous case | ahc.services.social.SocialSpec | S6 expired temporary friends retain read access, lose write access and reuse history on renewal
+previous case | ahc.services.social.SocialSpec | S7 either participant at the permanent friend limit precludes a promotion invitation
+previous case | ahc.services.social.SocialSpec | S7 promotion requires a temporary friend, mutual confirmation, and posts a permanent system message
+previous case | ahc.services.social.SocialSpec | S8 removal revokes both participants' read and write access and retains stored history
+previous case | ahc.services.social.SocialSpec | S9 blocking removes friendship and pending invitations; unblocking enables a fresh acquaintance
+previous case | ahc.services.world.objects.MovementSpec | M1 a two-tile step leaves one tile of allowance
+previous case | ahc.services.world.objects.MovementSpec | M2 a 3.5-tile step is too fast and leaves the full bucket
+previous case | ahc.services.world.objects.MovementSpec | M3 400ms refills an empty bucket by 1.2 tiles before spending one
+previous case | ahc.services.world.objects.MovementSpec | M4 ten steps at walking speed tolerate alternating 50ms and 150ms intervals
+previous case | ahc.services.world.objects.MovementSpec | M5 sustained five tiles per second is repeatedly rejected within three seconds
+previous case | ahc.services.world.objects.MovementSpec | M6 a walkable endpoint beyond a one-tile wall is blocked
+previous case | ahc.services.world.objects.MovementSpec | M7 a negative endpoint is outside the map even for a sub-sample step
+previous case | ahc.services.world.objects.MovementSpec | M8 a wall takes precedence over excess speed
+previous case | ahc.services.world.objects.MovementSpec | refill leaves the balance and timestamp alone when time moves backwards
+previous case | ahc.services.world.objects.MovementSpec | segmentClear checks the start and rejects positions without a representable tile
+previous case | ahc.services.world.objects.PresenceSpec | all blockers
+previous case | ahc.services.world.objects.PresenceSpec | before timeout
+previous case | ahc.services.world.objects.PresenceSpec | grace active
+previous case | ahc.services.world.objects.PresenceSpec | grace expired
+previous case | ahc.services.world.objects.PresenceSpec | human control
+previous case | ahc.services.world.objects.PresenceSpec | never online
+previous case | ahc.services.world.objects.PresenceSpec | no page
+previous case | ahc.services.world.objects.PresenceSpec | present
+previous case | ahc.services.world.objects.PresenceSpec | timeout boundary
+previous case | ahc.services.world.objects.VitalsSpec | V1 regeneration includes fractional seconds
+previous case | ahc.services.world.objects.VitalsSpec | V2 regeneration stops at maximum MP
+previous case | ahc.services.world.objects.VitalsSpec | V3 an earlier timestamp preserves MP
+previous case | ahc.services.world.objects.VitalsSpec | V4 walking with insufficient MP drains the balance to zero
+previous case | ahc.services.world.objects.VitalsSpec | V5 walking charges the actual distance
+previous case | ahc.services.world.objects.VitalsSpec | V6 teleport cost uses the distance to the destination tile center
+previous case | ahc.services.world.objects.VitalsSpec | V7 teleport cost stops at the configured ceiling
+previous case | ahc.services.world.objects.VitalsSpec | V8 spending requires sufficient MP and permits an exact balance
+previous case | ahc.services.world.objects.WalkGridSpec | from rejects incorrect cell counts, including overflowing dimensions
+previous case | ahc.services.world.objects.WalkGridSpec | from rejects nonpositive width or height
+previous case | ahc.services.world.objects.WalkGridSpec | terrainAt uses row-major coordinates in a nonsquare grid
+previous case | ahc.services.world.WorldSpec | 026 W1 spend debits the online balance and settles regeneration before a later charge
+previous case | ahc.services.world.WorldSpec | 026 W2 spend preserves insufficient MP and rejects an account outside the world
+previous case | ahc.services.world.WorldSpec | 026 W3 ten concurrent fifteen-MP charges against one full balance admit exactly six
+previous case | ahc.services.world.WorldSpec | avatars lists online human players at their current positions and removes departed players
+previous case | ahc.services.world.WorldSpec | C1 a blocked leave writes once; B takes ten steps in 500ms during both leave and snapshot writes
+previous case | ahc.services.world.WorldSpec | C2 one account's concurrent enter, twenty steps, teleport and leave have a legal serial result
+previous case | ahc.services.world.WorldSpec | C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds
+previous case | ahc.services.world.WorldSpec | W1 info returns the real auditorium and default game rules
+previous case | ahc.services.world.WorldSpec | W10 leave persists a fractional position as a tile; reconnect settles ten offline seconds
+previous case | ahc.services.world.WorldSpec | W10 reconnect falls back to spawn when the stored tile has become a building
+previous case | ahc.services.world.WorldSpec | W11 snapshotAll persists both players' settled MP, positions and timestamp
+previous case | ahc.services.world.WorldSpec | W12 real teleport HTTP route distinguishes 401, 403, 409 and malformed-body 400
+previous case | ahc.services.world.WorldSpec | W13 twenty concurrent steps share one allowance and one final position
+previous case | ahc.services.world.WorldSpec | W2 first enter creates one full-health human at the spawn center
+previous case | ahc.services.world.WorldSpec | W3 repeated enter preserves in-memory movement and a single avatar row
+previous case | ahc.services.world.WorldSpec | W4 two-tile walk charges one MP; a later walk settles elapsed regeneration first
+previous case | ahc.services.world.WorldSpec | W5 a short step into the auditorium is corrected without a charge
+previous case | ahc.services.world.WorldSpec | W6 step and teleport outside the world report notInWorld
+previous case | ahc.services.world.WorldSpec | W7 teleport charges the distance cost and immediately restores three tiles of allowance
+previous case | ahc.services.world.WorldSpec | W8 building and out-of-bounds teleports preserve the original state
+previous case | ahc.services.world.WorldSpec | W9 repeated teleports cannot overspend; rejected cost and current MP are exact
+previous case | ahc.shared.JsonConventionsSpec | ActorKind.Agent
+previous case | ahc.shared.JsonConventionsSpec | Agent
+previous case | ahc.shared.JsonConventionsSpec | Handle validates during decode
+previous case | ahc.shared.JsonConventionsSpec | HTTP printer omits empty optional fields
+previous case | ahc.shared.JsonConventionsSpec | Human
+previous case | ahc.shared.JsonConventionsSpec | MessageBody strips control and zero-width characters
+previous case | ahc.shared.JsonConventionsSpec | NotEnoughMp
+previous case | ahc.shared.JsonConventionsSpec | Paused
+previous case | ahc.shared.JsonConventionsSpec | submilliseconds
+previous case | ahc.shared.JsonConventionsSpec | Unauthenticated
+previous case | ahc.shared.JsonConventionsSpec | whole seconds
+previous case | ahc.shared.KeyedLocksSpec | a failed holder hands its key to a waiting operation and the entry is reclaimed
+previous case | ahc.shared.KeyedLocksSpec | C6: 50 different keys can be held together and their entries are reclaimed
+previous case | ahc.shared.KeyedLocksSpec | same-key waiters stay serialized across cancellation of a waiter and the holder
+Prepare/command.json | SHA256=3a5152c9c5bf95218d9f36d35e6ede55d2b497a3ecf41d4a07cef6900ae2231a
+{
+  "tested": "b9572443b3126e5b2baf55c03c017e612e0fb0dd",
+  "step": "Prepare",
+  "directory": "frontend",
+  "program": "npm.cmd",
+  "arguments": [
+    "ci"
+  ],
+  "database": "ahc_m3_030_r1_a2",
+  "start": "2026-11-30T17:57:03.7434655+00:00",
+  "end": "2026-11-30T17:57:40.4696033+00:00",
+  "seconds": 36.721,
+  "exitCode": 0
+}
+Prepare/output.log | SHA256=ca8291b76a63ce5898cfec6fb8f0f17574548b9ab084cbf515d835ed803fb57b
+npm warn deprecated tsconfck@2.1.2: unmaintained
+
+added 452 packages in 36s
+
+132 packages are looking for funding
+  run `npm fund` for details

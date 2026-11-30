@@ -1,0 +1,193 @@
+030 r1 | a3-1 | tested=b9572443b3126e5b2baf55c03c017e612e0fb0dd
+A3-1/command.json | SHA256=7999bd3e43564e22cd24c42f0f44c3206a397740c87fd6d7cc7355834e15d5a8
+{
+  "tested": "b9572443b3126e5b2baf55c03c017e612e0fb0dd",
+  "step": "A3-1",
+  "directory": "backend",
+  "program": "sbt",
+  "arguments": [
+    "loadTest"
+  ],
+  "database": "ahc_m3_030_r1_load1",
+  "start": "2026-11-30T18:00:16.6316850+00:00",
+  "end": "2026-11-30T18:00:39.0450262+00:00",
+  "seconds": 22.409,
+  "exitCode": 0
+}
+A3-1/output.log | SHA256=7537933153f55597953c30eccc195543776582a847057b5cd7e6b09d30b4089e
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (file:/[local-path]
+WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from <T-worktree>\backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/[local-path]
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.realtime.GatewaySpec utc=2026-11-30T18:00:24.646712100Z monotonicNs=203629711854000
+ahc.services.realtime.GatewaySpec:
+  + C5/C6 fifty concurrent pilots complete twenty steps each in five seconds with snapshots, then leave 1.776s
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.realtime.GatewaySpec utc=2026-11-30T18:00:27.030877500Z monotonicNs=203632096474200
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.chat.objects.MessageChainSpec utc=2026-11-30T18:00:27.069493200Z monotonicNs=203632135385600
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.chat.objects.MessageChainSpec utc=2026-11-30T18:00:27.106487900Z monotonicNs=203632171915900
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.realtime.objects.FramesSpec utc=2026-11-30T18:00:27.107485500Z monotonicNs=203632172628100
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.realtime.objects.FramesSpec utc=2026-11-30T18:00:27.125420900Z monotonicNs=203632190964600
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.identity.IdentitySpec utc=2026-11-30T18:00:27.126641100Z monotonicNs=203632192221500
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.identity.IdentitySpec utc=2026-11-30T18:00:27.146644100Z monotonicNs=203632212362000
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.realtime.objects.TabSessionsSpec utc=2026-11-30T18:00:27.147637900Z monotonicNs=203632213224300
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.realtime.objects.TabSessionsSpec utc=2026-11-30T18:00:27.158649200Z monotonicNs=203632223956900
+[info] AHC_LOAD_SUITE phase=start suite=ahc.shared.JsonConventionsSpec utc=2026-11-30T18:00:27.159639600Z monotonicNs=203632225104100
+[info] AHC_LOAD_SUITE phase=end suite=ahc.shared.JsonConventionsSpec utc=2026-11-30T18:00:27.363832300Z monotonicNs=203632429566900
+[info] AHC_LOAD_SUITE phase=start suite=ahc.shared.KeyedLocksSpec utc=2026-11-30T18:00:27.364830600Z monotonicNs=203632430204300
+[info] AHC_LOAD_SUITE phase=end suite=ahc.shared.KeyedLocksSpec utc=2026-11-30T18:00:27.372349300Z monotonicNs=203632437366100
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.chat.objects.RiskFlagsSpec utc=2026-11-30T18:00:27.372349300Z monotonicNs=203632437910100
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.chat.objects.RiskFlagsSpec utc=2026-11-30T18:00:27.379928900Z monotonicNs=203632444991400
+[info] AHC_LOAD_SUITE phase=start suite=ahc.infrastructure.MigrationSpec utc=2026-11-30T18:00:27.379928900Z monotonicNs=203632445528200
+[info] AHC_LOAD_SUITE phase=end suite=ahc.infrastructure.MigrationSpec utc=2026-11-30T18:00:27.386926700Z monotonicNs=203632452018200
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.realtime.objects.RosterViewSpec utc=2026-11-30T18:00:27.386926700Z monotonicNs=203632452584900
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.realtime.objects.RosterViewSpec utc=2026-11-30T18:00:27.392925Z monotonicNs=203632458460300
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.world.objects.PresenceSpec utc=2026-11-30T18:00:27.393930800Z monotonicNs=203632459045400
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.world.objects.PresenceSpec utc=2026-11-30T18:00:27.400924500Z monotonicNs=203632466615800
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.chat.ChatSpec utc=2026-11-30T18:00:27.401924600Z monotonicNs=203632467276300
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.chat.ChatSpec utc=2026-11-30T18:00:27.418968700Z monotonicNs=203632484442300
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.world.objects.MovementSpec utc=2026-11-30T18:00:27.419923900Z monotonicNs=203632485064000
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.world.objects.MovementSpec utc=2026-11-30T18:00:27.427572100Z monotonicNs=203632492760300
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.profile.ProfileSpec utc=2026-11-30T18:00:27.427572100Z monotonicNs=203632493240100
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.profile.ProfileSpec utc=2026-11-30T18:00:27.439533100Z monotonicNs=203632505388900
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.world.WorldSpec utc=2026-11-30T18:00:27.441143Z monotonicNs=203632506082800
+SLF4J(I): Connected with provider of type [ch.qos.logback.classic.spi.LogbackServiceProvider]
+02:00:28.540 [io-compute-blocker-10] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m3_030_r1_load1 (PostgreSQL 16.13)
+02:00:28.598 [io-compute-blocker-10] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "[long-value]"."flyway_schema_history" does not exist yet
+02:00:28.601 [io-compute-blocker-10] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 2 migrations (execution time 00:00.019s)
+02:00:28.615 [io-compute-blocker-10] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "[long-value]"."flyway_schema_history" ...
+02:00:28.714 [io-compute-blocker-10] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "[long-value]": << Empty Schema >>
+02:00:28.743 [io-compute-blocker-10] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "[long-value]" to version "1 - init"
+02:00:28.907 [io-compute-blocker-10] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "[long-value]" to version "2 - circle keys"
+02:00:28.927 [io-compute-blocker-10] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 2 migrations to schema "[long-value]", now at version v2 (execution time 00:00.158s)
+ahc.services.world.WorldSpec:
+  + C1 a blocked leave writes once; B takes ten steps in 500ms during both leave and snapshot writes 1.198s
+  + C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds 8.107s
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.world.WorldSpec utc=2026-11-30T18:00:38.762750400Z monotonicNs=203643828415800
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.social.SocialSpec utc=2026-11-30T18:00:38.763755Z monotonicNs=203643829588700
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.social.SocialSpec utc=2026-11-30T18:00:38.775745600Z monotonicNs=203643841259700
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.world.objects.VitalsSpec utc=2026-11-30T18:00:38.776745900Z monotonicNs=203643841774600
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.world.objects.VitalsSpec utc=2026-11-30T18:00:38.783311600Z monotonicNs=203643848265000
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.identity.objects.PasswordHashSpec utc=2026-11-30T18:00:38.783311600Z monotonicNs=203643848821000
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.identity.objects.PasswordHashSpec utc=2026-11-30T18:00:38.790311600Z monotonicNs=203643856036700
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.world.objects.WalkGridSpec utc=2026-11-30T18:00:38.791313200Z monotonicNs=203643856835000
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.world.objects.WalkGridSpec utc=2026-11-30T18:00:38.798346300Z monotonicNs=203643864214400
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.profile.objects.CardRulesSpec utc=2026-11-30T18:00:38.799332400Z monotonicNs=203643864817300
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.profile.objects.CardRulesSpec utc=2026-11-30T18:00:38.805345900Z monotonicNs=203643870609700
+[info] AHC_LOAD_SUITE phase=start suite=ahc.infrastructure.MapLoaderSpec utc=2026-11-30T18:00:38.805345900Z monotonicNs=203643871199900
+[info] AHC_LOAD_SUITE phase=end suite=ahc.infrastructure.MapLoaderSpec utc=2026-11-30T18:00:38.814890200Z monotonicNs=203643880158500
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.social.CircleSpec utc=2026-11-30T18:00:38.814890200Z monotonicNs=203643880719100
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.social.CircleSpec utc=2026-11-30T18:00:38.831528300Z monotonicNs=203643896486600
+[info] AHC_LOAD_SUITE phase=start suite=ahc.ContractSchemaSpec utc=2026-11-30T18:00:38.831528300Z monotonicNs=203643897025800
+[info] AHC_LOAD_SUITE phase=end suite=ahc.ContractSchemaSpec utc=2026-11-30T18:00:38.838555800Z monotonicNs=203643904133700
+[info] Passed: Total 3, Failed 0, Errors 0, Passed 3
+[success] Total time: 16 s, completed 2026年12月1日 02:00:38
+A3-1/load-cases.txt | SHA256=1af355c192b3e1b313a74e393d6255352d0884e5dcfec2676d17af0231c98ed4
+A3-1 | tested=b9572443b3126e5b2baf55c03c017e612e0fb0dd | source=backend/target/load-test-reports/TEST-*.xml | times are entire testcase wall time | current command start=2026-11-30T18:00:16.6316850+00:00
+suite=ahc.ContractSchemaSpec rawFile=TEST-ahc.ContractSchemaSpec.xml sha256=234b1a2a411595d33543aae23b9562c66ac8c446037f0c095f6cf10bbfd79108 junit timestamp=2026-12-01T02:00:38 junit durationSeconds=0.0 nodes=0
+suite=ahc.infrastructure.MapLoaderSpec rawFile=TEST-ahc.infrastructure.MapLoaderSpec.xml sha256=b5151f05b44e0b6e4ed8c446c64f804a2ed47ef4eeb2a9103275ec5b4cd5c25a junit timestamp=2026-12-01T02:00:38 junit durationSeconds=0.0 nodes=0
+suite=ahc.infrastructure.MigrationSpec rawFile=TEST-ahc.infrastructure.MigrationSpec.xml sha256=8d28887659490e10496f162dd1c64b1e11aca60cc0dedcb5040f66eb90c88831 junit timestamp=2026-12-01T02:00:27 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.chat.ChatSpec rawFile=TEST-ahc.services.chat.ChatSpec.xml sha256=cbfef4491883b6f57872566ffeb8b64718a6b77cc1c95b24cd496483fa94a6e0 junit timestamp=2026-12-01T02:00:27 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.chat.objects.MessageChainSpec rawFile=TEST-ahc.services.chat.objects.MessageChainSpec.xml sha256=b4ad0d95335ea27f6281775e01c71ea4993dea322b20991c2a90927fc4607e10 junit timestamp=2026-12-01T02:00:27 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.chat.objects.RiskFlagsSpec rawFile=TEST-ahc.services.chat.objects.RiskFlagsSpec.xml sha256=aa7c50a2988346537a053afc13f44c8aee7e5fc3472dd694ec6e232aea60c3b5 junit timestamp=2026-12-01T02:00:27 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.identity.IdentitySpec rawFile=TEST-ahc.services.identity.IdentitySpec.xml sha256=9e4230c57db507d21f443b6601e7f7422d3b90c6f9faf4d999caaba6f956150f junit timestamp=2026-12-01T02:00:27 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.identity.objects.PasswordHashSpec rawFile=TEST-ahc.services.identity.objects.PasswordHashSpec.xml sha256=f7a48db12456670628fb8595df2ba3175195ff2606f612d86d8356ac724b4b55 junit timestamp=2026-12-01T02:00:38 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.profile.objects.CardRulesSpec rawFile=TEST-ahc.services.profile.objects.CardRulesSpec.xml sha256=c07e86c57dea9915a6ac6dd3f91c456bac64b0f47e9f15c48794baad7cb0c429 junit timestamp=2026-12-01T02:00:38 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.profile.ProfileSpec rawFile=TEST-ahc.services.profile.ProfileSpec.xml sha256=7a6df2fbbe32582f2b4ed8a604927920fe740d04216738f94b33c4e81279ce33 junit timestamp=2026-12-01T02:00:27 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.realtime.GatewaySpec rawFile=TEST-ahc.services.realtime.GatewaySpec.xml sha256=b9b2dac6e32e64937a3b08f47a1181f6381bcfad5b1c898e934d53e3965201f3 junit timestamp=2026-12-01T02:00:24 junit durationSeconds=1.776 nodes=1
+passed | wholeCaseMs=1776.000 | ahc.services.realtime.GatewaySpec | C5/C6 fifty concurrent pilots complete twenty steps each in five seconds with snapshots, then leave
+suite=ahc.services.realtime.objects.FramesSpec rawFile=TEST-ahc.services.realtime.objects.FramesSpec.xml sha256=f588d7a26be4ca1db6ca891af62eff1de5f1f2f5b2bb22afc37b77150360b5a8 junit timestamp=2026-12-01T02:00:27 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.realtime.objects.RosterViewSpec rawFile=TEST-ahc.services.realtime.objects.RosterViewSpec.xml sha256=d1d6b836915f119f4fd1bb1ed084ec6bfd012ad5cfb7958085ab51bb66f4fdfe junit timestamp=2026-12-01T02:00:27 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.realtime.objects.TabSessionsSpec rawFile=TEST-ahc.services.realtime.objects.TabSessionsSpec.xml sha256=c412ee42086b7102f57d8e2bda08b478ca040bd170dfe2ac53c8e2ed74389cda junit timestamp=2026-12-01T02:00:27 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.social.CircleSpec rawFile=TEST-ahc.services.social.CircleSpec.xml sha256=66f3ff8b0b758162386c52be86982997ba9a4383fb6290160c425beeef78e6c7 junit timestamp=2026-12-01T02:00:38 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.social.SocialSpec rawFile=TEST-ahc.services.social.SocialSpec.xml sha256=b6263a319a147538d332bf15ccf4add6beacc4ba50f7eb62c70df6aa2187a5c1 junit timestamp=2026-12-01T02:00:38 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.world.objects.MovementSpec rawFile=TEST-ahc.services.world.objects.MovementSpec.xml sha256=afcb05432fa51f8358be0c671f7fcc161d4136193ab01666810f02ecba0add7e junit timestamp=2026-12-01T02:00:27 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.world.objects.PresenceSpec rawFile=TEST-ahc.services.world.objects.PresenceSpec.xml sha256=f0aacb848cc86480a75a6b7899deaa563997613cf4548cfe1f856f88898d71cc junit timestamp=2026-12-01T02:00:27 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.world.objects.VitalsSpec rawFile=TEST-ahc.services.world.objects.VitalsSpec.xml sha256=639c2ed60d356518cac8d4366efb84cc7515337bd137f4158d5e18dc50ca20cf junit timestamp=2026-12-01T02:00:38 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.world.objects.WalkGridSpec rawFile=TEST-ahc.services.world.objects.WalkGridSpec.xml sha256=655cd560d7086f359fc23a4097a49845b62368ba5042b4c67783048222cb719a junit timestamp=2026-12-01T02:00:38 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.world.WorldSpec rawFile=TEST-ahc.services.world.WorldSpec.xml sha256=a924fb5ea3b43dafad5524570382cfad53d719e99a8ae046ec74795b7847e73d junit timestamp=2026-12-01T02:00:27 junit durationSeconds=9.305 nodes=2
+passed | wholeCaseMs=1198.000 | ahc.services.world.WorldSpec | C1 a blocked leave writes once; B takes ten steps in 500ms during both leave and snapshot writes
+passed | wholeCaseMs=8107.000 | ahc.services.world.WorldSpec | C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds
+suite=ahc.shared.JsonConventionsSpec rawFile=TEST-ahc.shared.JsonConventionsSpec.xml sha256=ae690c270e9a26c2e24f322fddf38153ee2e199f4979f872b99a0889f3e055c9 junit timestamp=2026-12-01T02:00:27 junit durationSeconds=0.0 nodes=0
+suite=ahc.shared.KeyedLocksSpec rawFile=TEST-ahc.shared.KeyedLocksSpec.xml sha256=7513fcfd11ba17ec9242b3f27f2dface62703e078474f2231ac0363f9c60803b junit timestamp=2026-12-01T02:00:27 junit durationSeconds=0.0 nodes=0
+expected=3 | JUnit declared=3 | recorded=3 | unique=3 | failed/error/skipped=0 | tagged matches=3
+A3-1/load-timings.txt | SHA256=711b9613fad3f5323d7c3c26e1cc5e53ed25ab3e9c567a36542247e96dc94aaf
+passed | wholeCaseMs=1776.000 | ahc.services.realtime.GatewaySpec | C5/C6 fifty concurrent pilots complete twenty steps each in five seconds with snapshots, then leave | inner rule: one timed load region bounded by 5000 ms | internalElapsedMs=unmeasured | exactHeadroomMs=unmeasured
+passed | wholeCaseMs=1198.000 | ahc.services.world.WorldSpec | C1 a blocked leave writes once; B takes ten steps in 500ms during both leave and snapshot writes | inner rule: two separately timed walk(10) regions, each bounded by 500 ms | internalElapsedMs=unmeasured | exactHeadroomMs=unmeasured
+passed | wholeCaseMs=8107.000 | ahc.services.world.WorldSpec | C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds | inner rule: one timed workload bounded by 5000 ms | internalElapsedMs=unmeasured | exactHeadroomMs=unmeasured
+A3-1/timeline.txt | SHA256=6a6d5435b2c3c1fa3f15028d3dd8856c775b65e8045a5b4bd43a3bcc208ce34c
+tested=b9572443b3126e5b2baf55c03c017e612e0fb0dd | A3-1 | JVM group callbacks | UTC=Instant | monotonicNs=System.nanoTime, independently scoped to this JVM
+start ahc.services.realtime.GatewaySpec utc=2026-11-30T18:00:24.646712100Z monotonicNs=203629711854000
+end ahc.services.realtime.GatewaySpec utc=2026-11-30T18:00:27.030877500Z monotonicNs=203632096474200
+start ahc.services.chat.objects.MessageChainSpec utc=2026-11-30T18:00:27.069493200Z monotonicNs=203632135385600
+end ahc.services.chat.objects.MessageChainSpec utc=2026-11-30T18:00:27.106487900Z monotonicNs=203632171915900
+start ahc.services.realtime.objects.FramesSpec utc=2026-11-30T18:00:27.107485500Z monotonicNs=203632172628100
+end ahc.services.realtime.objects.FramesSpec utc=2026-11-30T18:00:27.125420900Z monotonicNs=203632190964600
+start ahc.services.identity.IdentitySpec utc=2026-11-30T18:00:27.126641100Z monotonicNs=203632192221500
+end ahc.services.identity.IdentitySpec utc=2026-11-30T18:00:27.146644100Z monotonicNs=203632212362000
+start ahc.services.realtime.objects.TabSessionsSpec utc=2026-11-30T18:00:27.147637900Z monotonicNs=203632213224300
+end ahc.services.realtime.objects.TabSessionsSpec utc=2026-11-30T18:00:27.158649200Z monotonicNs=203632223956900
+start ahc.shared.JsonConventionsSpec utc=2026-11-30T18:00:27.159639600Z monotonicNs=203632225104100
+end ahc.shared.JsonConventionsSpec utc=2026-11-30T18:00:27.363832300Z monotonicNs=203632429566900
+start ahc.shared.KeyedLocksSpec utc=2026-11-30T18:00:27.364830600Z monotonicNs=203632430204300
+end ahc.shared.KeyedLocksSpec utc=2026-11-30T18:00:27.372349300Z monotonicNs=203632437366100
+start ahc.services.chat.objects.RiskFlagsSpec utc=2026-11-30T18:00:27.372349300Z monotonicNs=203632437910100
+end ahc.services.chat.objects.RiskFlagsSpec utc=2026-11-30T18:00:27.379928900Z monotonicNs=203632444991400
+start ahc.infrastructure.MigrationSpec utc=2026-11-30T18:00:27.379928900Z monotonicNs=203632445528200
+end ahc.infrastructure.MigrationSpec utc=2026-11-30T18:00:27.386926700Z monotonicNs=203632452018200
+start ahc.services.realtime.objects.RosterViewSpec utc=2026-11-30T18:00:27.386926700Z monotonicNs=203632452584900
+end ahc.services.realtime.objects.RosterViewSpec utc=2026-11-30T18:00:27.392925Z monotonicNs=203632458460300
+start ahc.services.world.objects.PresenceSpec utc=2026-11-30T18:00:27.393930800Z monotonicNs=203632459045400
+end ahc.services.world.objects.PresenceSpec utc=2026-11-30T18:00:27.400924500Z monotonicNs=203632466615800
+start ahc.services.chat.ChatSpec utc=2026-11-30T18:00:27.401924600Z monotonicNs=203632467276300
+end ahc.services.chat.ChatSpec utc=2026-11-30T18:00:27.418968700Z monotonicNs=203632484442300
+start ahc.services.world.objects.MovementSpec utc=2026-11-30T18:00:27.419923900Z monotonicNs=203632485064000
+end ahc.services.world.objects.MovementSpec utc=2026-11-30T18:00:27.427572100Z monotonicNs=203632492760300
+start ahc.services.profile.ProfileSpec utc=2026-11-30T18:00:27.427572100Z monotonicNs=203632493240100
+end ahc.services.profile.ProfileSpec utc=2026-11-30T18:00:27.439533100Z monotonicNs=203632505388900
+start ahc.services.world.WorldSpec utc=2026-11-30T18:00:27.441143Z monotonicNs=203632506082800
+end ahc.services.world.WorldSpec utc=2026-11-30T18:00:38.762750400Z monotonicNs=203643828415800
+start ahc.services.social.SocialSpec utc=2026-11-30T18:00:38.763755Z monotonicNs=203643829588700
+end ahc.services.social.SocialSpec utc=2026-11-30T18:00:38.775745600Z monotonicNs=203643841259700
+start ahc.services.world.objects.VitalsSpec utc=2026-11-30T18:00:38.776745900Z monotonicNs=203643841774600
+end ahc.services.world.objects.VitalsSpec utc=2026-11-30T18:00:38.783311600Z monotonicNs=203643848265000
+start ahc.services.identity.objects.PasswordHashSpec utc=2026-11-30T18:00:38.783311600Z monotonicNs=203643848821000
+end ahc.services.identity.objects.PasswordHashSpec utc=2026-11-30T18:00:38.790311600Z monotonicNs=203643856036700
+start ahc.services.world.objects.WalkGridSpec utc=2026-11-30T18:00:38.791313200Z monotonicNs=203643856835000
+end ahc.services.world.objects.WalkGridSpec utc=2026-11-30T18:00:38.798346300Z monotonicNs=203643864214400
+start ahc.services.profile.objects.CardRulesSpec utc=2026-11-30T18:00:38.799332400Z monotonicNs=203643864817300
+end ahc.services.profile.objects.CardRulesSpec utc=2026-11-30T18:00:38.805345900Z monotonicNs=203643870609700
+start ahc.infrastructure.MapLoaderSpec utc=2026-11-30T18:00:38.805345900Z monotonicNs=203643871199900
+end ahc.infrastructure.MapLoaderSpec utc=2026-11-30T18:00:38.814890200Z monotonicNs=203643880158500
+start ahc.services.social.CircleSpec utc=2026-11-30T18:00:38.814890200Z monotonicNs=203643880719100
+end ahc.services.social.CircleSpec utc=2026-11-30T18:00:38.831528300Z monotonicNs=203643896486600
+start ahc.ContractSchemaSpec utc=2026-11-30T18:00:38.831528300Z monotonicNs=203643897025800
+end ahc.ContractSchemaSpec utc=2026-11-30T18:00:38.838555800Z monotonicNs=203643904133700
+suite=ahc.services.realtime.GatewaySpec | measuredIntervalNs=2384620200 | containsLoadTests=True
+suite=ahc.services.chat.objects.MessageChainSpec | measuredIntervalNs=36530300 | containsLoadTests=False
+suite=ahc.services.realtime.objects.FramesSpec | measuredIntervalNs=18336500 | containsLoadTests=False
+suite=ahc.services.identity.IdentitySpec | measuredIntervalNs=20140500 | containsLoadTests=False
+suite=ahc.services.realtime.objects.TabSessionsSpec | measuredIntervalNs=10732600 | containsLoadTests=False
+suite=ahc.shared.JsonConventionsSpec | measuredIntervalNs=204462800 | containsLoadTests=False
+suite=ahc.shared.KeyedLocksSpec | measuredIntervalNs=7161800 | containsLoadTests=False
+suite=ahc.services.chat.objects.RiskFlagsSpec | measuredIntervalNs=7081300 | containsLoadTests=False
+suite=ahc.infrastructure.MigrationSpec | measuredIntervalNs=6490000 | containsLoadTests=False
+suite=ahc.services.realtime.objects.RosterViewSpec | measuredIntervalNs=5875400 | containsLoadTests=False
+suite=ahc.services.world.objects.PresenceSpec | measuredIntervalNs=7570400 | containsLoadTests=False
+suite=ahc.services.chat.ChatSpec | measuredIntervalNs=17166000 | containsLoadTests=False
+suite=ahc.services.world.objects.MovementSpec | measuredIntervalNs=7696300 | containsLoadTests=False
+suite=ahc.services.profile.ProfileSpec | measuredIntervalNs=12148800 | containsLoadTests=False
+suite=ahc.services.world.WorldSpec | measuredIntervalNs=11322333000 | containsLoadTests=True
+suite=ahc.services.social.SocialSpec | measuredIntervalNs=11671000 | containsLoadTests=False
+suite=ahc.services.world.objects.VitalsSpec | measuredIntervalNs=6490400 | containsLoadTests=False
+suite=ahc.services.identity.objects.PasswordHashSpec | measuredIntervalNs=7215700 | containsLoadTests=False
+suite=ahc.services.world.objects.WalkGridSpec | measuredIntervalNs=7379400 | containsLoadTests=False
+suite=ahc.services.profile.objects.CardRulesSpec | measuredIntervalNs=5792400 | containsLoadTests=False
+suite=ahc.infrastructure.MapLoaderSpec | measuredIntervalNs=8958600 | containsLoadTests=False
+suite=ahc.services.social.CircleSpec | measuredIntervalNs=15767500 | containsLoadTests=False
+suite=ahc.ContractSchemaSpec | measuredIntervalNs=7107900 | containsLoadTests=False
+pairedGroups=23 taggedGroups=2 overlapOfTaggedGroups=False overlapOfAllGroups=False

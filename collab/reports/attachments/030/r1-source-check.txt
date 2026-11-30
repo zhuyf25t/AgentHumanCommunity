@@ -1,0 +1,11 @@
+tested=b9572443b3126e5b2baf55c03c017e612e0fb0dd
+claim=db64022af64c95e1f4b51a7798f6431fb6a08e9c
+git --no-optional-locks diff --name-status db64022af64c95e1f4b51a7798f6431fb6a08e9c b9572443b3126e5b2baf55c03c017e612e0fb0dd
+M	backend/build.sbt
+A	backend/src/test/scala/ahc/LoadTag.scala
+M	backend/src/test/scala/ahc/services/realtime/GatewaySpec.scala
+M	backend/src/test/scala/ahc/services/world/WorldSpec.scala
+M	scripts/verify.ps1
+
+backend/src/test/scala/ahc/services/realtime/GatewaySpec.scala | count=1 | claimBlob=63f21f321b62a45705ac5b2240b6b60eb3e7d9d0 | testedBlob=2b7e103ed86db4140f2c54f0c496cf02173b5f4d | claimSHA256=f64dfefba9185fb8a5eb7f78151a41914a96c6d6aba6e53bc1233a4705300243 | strippedSHA256=f64dfefba9185fb8a5eb7f78151a41914a96c6d6aba6e53bc1233a4705300243 | equal=true
+backend/src/test/scala/ahc/services/world/WorldSpec.scala | count=2 | claimBlob=6f4b08b719094b9d688cd068d80a44a33f279487 | testedBlob=7ecf845b1d4e0454cd14a54fca3380c2d98c354c | claimSHA256=5336feb15a952a22cdbc2c2a8caede987e1ffc8b5c83c3c94bbfcd43e1d19335 | strippedSHA256=5336feb15a952a22cdbc2c2a8caede987e1ffc8b5c83c3c94bbfcd43e1d19335 | equal=true

@@ -1,0 +1,15 @@
+diagnosticOnly=true | T=b9572443b3126e5b2baf55c03c017e612e0fb0dd | sbt loadTest | exit=0 | pre/post Git clean
+database=ahc_m3_030_r1_diag2 | loopback=127.0.0.1:55431 | server_version_num=160013 | oid=112390 | nonstandard schemas=0 | user relations=0
+Measure030v2env.ps1 sha256=410cc04e598f4358ccd43b0950bacea6e5a666eb0c44f95894d685605257755c
+v2/Probe030.java sha256=448ab788c247d622a880abbdbc68e04b79f52558baf4af9dc5a4249343b8fa19
+Read030.java sha256=29adf5064b9cfe9df8dea27eda8a96ab076f252e5ba03e0b63351a40f89ee679
+v2/agent030.jar sha256=2ad656aece27e1959dc5a801672627124f492bfc8ffd39aa702cb3cf4b0c537a
+v2/read030.jar sha256=2c9b10453cb23725009c0bffb8cbb9fe073397659986cb040f18b3a7a31db802
+030-PROBE-SITES ahc/services/realtime/GatewaySpec {436=Gateway.C5-load, 439=Gateway.C6-leave-guard, 443=Gateway.C6-grace-guard}
+030-PROBE-SITES ahc/services/world/WorldSpec {409=World.C1, 497=World.C5}
+030-PROBE-SAMPLE region=World.C1-leave elapsedNs=1200700 budgetMs=500 marginMs=498.799
+030-PROBE-SAMPLE region=World.C1-snapshot elapsedNs=582500 budgetMs=500 marginMs=499.418
+030-PROBE-SAMPLE region=World.C5 elapsedNs=3465074800 budgetMs=5000 marginMs=1534.925
+030-PROBE-SAMPLE region=Gateway.C5-load elapsedNs=845698900 budgetMs=5000 marginMs=4154.301
+030-PROBE-SAMPLE region=Gateway.C6-leave-guard elapsedNs=28757000 budgetMs=5000 marginMs=4971.243
+030-PROBE-SAMPLE region=Gateway.C6-grace-guard elapsedNs=10948600 budgetMs=5000 marginMs=4989.051

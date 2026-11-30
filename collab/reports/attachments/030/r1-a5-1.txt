@@ -1,0 +1,810 @@
+030 r1 | a5-1 | tested=b9572443b3126e5b2baf55c03c017e612e0fb0dd
+A5-1/command.json | SHA256=10cf10b885599de45a21eac25940b936140ef5eeecedeec991ba8cdbec05c409
+{
+  "tested": "b9572443b3126e5b2baf55c03c017e612e0fb0dd",
+  "step": "A5-1",
+  "directory": ".",
+  "program": "powershell.exe",
+  "arguments": [
+    "-NoProfile",
+    "-File",
+    "scripts/verify.ps1"
+  ],
+  "database": "ahc_m3_030_r1_verify1",
+  "start": "2026-11-30T18:01:25.5321317+00:00",
+  "end": "2026-11-30T18:02:49.9409112+00:00",
+  "seconds": 84.406,
+  "exitCode": 1
+}
+A5-1/output.log | SHA256=58440c41d8f3e110850ee5819c554f60365dc8ab393cf286cc471c9fe1be3b4b
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (file:/[local-path]
+WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from <T-worktree>\backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/[local-path]
+ahc.services.world.objects.WalkGridSpec:
+  + from rejects incorrect cell counts, including overflowing dimensions 0.026s
+  + from rejects nonpositive width or height 0.002s
+  + terrainAt uses row-major coordinates in a nonsquare grid 0.017s
+ahc.services.chat.objects.RiskFlagsSpec:
+  + R1 instruction phrases in Chinese and English ignore case and whitespace 0.026s
+  + R2 URL schemes, www, and listed domain suffixes match in the original text 0.004s
+  + R3 credential keywords ignore whitespace while token patterns stay within one segment 0.006s
+  + R3 ordinary 120 character English sentence without punctuation has no risk flags 0.002s
+  + R3 the same sentence with one 40 character base64 segment is credential like 0.003s
+  + R3 a credential keyword split by spaces is still credential like 0.001s
+  + R4 code markers and command forms respect word boundaries and required separators 0.004s
+  + multiple matches per class produce each flag once, in canonical order 0.001s
+ahc.services.profile.objects.CardRulesSpec:
+  + P2 default face takes at most 16 handle characters and starts with an empty bio and tags 0.026s
+  + P4 validation accepts eight distinct case-sensitive tags without reordering 0.003s
+  + P4 validation rejects nine tags and rejects duplicates with a tags error 0.014s
+ahc.services.world.objects.VitalsSpec:
+  + V1 regeneration includes fractional seconds 0.006s
+  + V2 regeneration stops at maximum MP 0.002s
+  + V3 an earlier timestamp preserves MP 0.048s
+  + V4 walking with insufficient MP drains the balance to zero 0.002s
+  + V5 walking charges the actual distance 0.003s
+  + V6 teleport cost uses the distance to the destination tile center 0.003s
+  + V7 teleport cost stops at the configured ceiling 0.001s
+  + V8 spending requires sufficient MP and permits an exact balance 0.005s
+ahc.services.realtime.objects.RosterViewSpec:
+  + R1 rectangular bounds include both edges and exclude positions just outside 0.02s
+  + R2 gone contains only accounts previously visible and now absent 0.101s
+ahc.services.world.objects.PresenceSpec:
+  + present 0.003s
+  + grace active 0.001s
+  + grace expired 0.001s
+  + no page 0.001s
+  + never online 0.0s
+  + timeout boundary 0.0s
+  + before timeout 0.001s
+  + human control 0.0s
+  + all blockers 0.001s
+ahc.services.realtime.objects.TabSessionsSpec:
+  + T1 first connection pilots; second connection is occupied and both count as present 0.003s
+  + T2 takeover swaps both roles and preserves opening order 0.032s
+  + T3 takeover by the current pilot changes nothing 0.007s
+  + T4 disconnecting the pilot promotes only the earliest remaining connection 0.003s
+  + T5 grace starts on the last disconnect and expires exactly at 90 seconds 0.008s
+  + T6 reconnecting in the grace period clears the deadline and assigns pilot 0.003s
+  + T7 human control and agent offline always block; a world page or grace prevents NoWorldPage 0.004s
+M5: first TooFast at step 14; rejected steps 14, 16, 19, 22, 24, 27, 29
+ahc.services.world.objects.MovementSpec:
+  + M1 a two-tile step leaves one tile of allowance 0.009s
+  + M2 a 3.5-tile step is too fast and leaves the full bucket 0.006s
+  + M3 400ms refills an empty bucket by 1.2 tiles before spending one 0.005s
+  + M4 ten steps at walking speed tolerate alternating 50ms and 150ms intervals 0.005s
+  + M5 sustained five tiles per second is repeatedly rejected within three seconds 0.009s
+  + M6 a walkable endpoint beyond a one-tile wall is blocked 0.001s
+  + M7 a negative endpoint is outside the map even for a sub-sample step 0.001s
+  + M8 a wall takes precedence over excess speed 0.002s
+  + refill leaves the balance and timestamp alone when time moves backwards 0.001s
+  + segmentClear checks the start and rejects positions without a representable tile 0.006s
+Scala MessageChain.link = [long-value]
+ahc.services.chat.objects.MessageChainSpec:
+  + canonical UTF-8 and link match the independent Node vector 0.155s
+  + complete chain 0.016s
+  + tampered body 0.008s
+  + resume from trusted second hash 0.003s
+  + sequence gap 0.004s
+ahc.shared.JsonConventionsSpec:
+  + Unauthenticated 0.019s
+  + NotEnoughMp 0.001s
+  + Paused 0.001s
+  + Human 0.001s
+  + Agent 0.002s
+  + ActorKind.Agent 0.002s
+  + whole seconds 0.001s
+  + submilliseconds 0.003s
+  + Handle validates during decode 0.012s
+  + MessageBody strips control and zero-width characters 0.002s
+  + HTTP printer omits empty optional fields 0.003s
+ahc.services.realtime.objects.FramesSpec:
+  + client 0 round trip 0.147s
+  + client 1 round trip 0.001s
+  + server 0 round trip 0.14s
+  + server 1 round trip 0.064s
+  + server 2 round trip 0.003s
+  + server 3 round trip 0.003s
+  + server 4 round trip 0.008s
+  + server 5 round trip 0.006s
+  + server 6 round trip 0.008s
+  + server 7 round trip 0.007s
+  + server 8 round trip 0.055s
+  + server 9 round trip 0.03s
+  + server 10 round trip 0.051s
+  + invalid 0 rejected by both decoders 0.003s
+  + invalid 1 rejected by both decoders 0.0s
+  + invalid 2 rejected by both decoders 0.011s
+  + invalid 3 rejected by both decoders 0.001s
+  + invalid 4 rejected by both decoders 0.0s
+  + invalid 5 rejected by both decoders 0.003s
+  + Human controller discards supplied hp 0.002s
+ahc.shared.KeyedLocksSpec:
+  + C6: 50 different keys can be held together and their entries are reclaimed 0.658s
+  + same-key waiters stay serialized across cancellation of a waiter and the holder 0.047s
+  + a failed holder hands its key to a waiting operation and the entry is reclaimed 0.043s
+orientation -> 地图格式：需要合法的 JSON、orthogonal 朝向与 infinite=false
+square tile size -> 瓦片尺寸：tilewidth 与 tileheight 必须为相等的正整数
+terrain layer -> 地形图层：需要唯一的 terrain 瓦片图层，正宽高与地图一致，data 长度等于宽乘高
+tileset walkability -> 内嵌图块集：需要一个内嵌 tileset、有效的 firstgid、唯一 tile id 及一致的 terrain 与 walkable 属性
+unknown gid -> 地形 gid：必须为未翻转的正整数，且能在图块集中找到对应的 tile id
+required map property -> 地图属性：需要非空 version、attribution 字符串及整数 spawnX、spawnY
+unwalkable spawn -> 出生点必须在地图内并可行走
+ahc.infrastructure.MapLoaderSpec:
+  + A3 auditorium metadata, seven terrain counts, bounds and live WorldInfo 0.834s
+  + tileset metadata maps sparse local tile IDs relative to firstgid 0.004s
+  + A4 rejects orientation 0.011s
+  + A4 rejects square tile size 0.01s
+  + A4 rejects terrain layer 0.011s
+  + A4 rejects tileset walkability 0.009s
+  + A4 rejects unknown gid 0.004s
+  + A4 rejects required map property 0.004s
+  + A4 rejects unwalkable spawn 0.003s
+  + the seven validation failures are distinguishable and report the earliest stage 0.022s
+  + malformed JSON, infinite maps, external tilesets and reserved gids are rejected 0.02s
+  + load surfaces the parser reason as IllegalArgumentException 0.012s
+SLF4J(I): Connected with provider of type [ch.qos.logback.classic.spi.LogbackServiceProvider]
+02:01:36.970 [io-compute-blocker-2] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m3_030_r1_verify1 (PostgreSQL 16.13)
+02:01:37.073 [io-compute-blocker-2] INFO org.flywaydb.core.internal.database.base.Schema -- Creating schema "ahc_test" ...
+02:01:37.084 [io-compute-blocker-2] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "ahc_test"."flyway_schema_history" ...
+02:01:37.255 [io-compute-blocker-2] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "ahc_test": null
+02:01:37.297 [io-compute-blocker-2] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "ahc_test" to version "1 - init"
+02:01:37.601 [io-compute-blocker-2] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "ahc_test" to version "2 - circle keys"
+02:01:37.628 [io-compute-blocker-2] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 2 migrations to schema "ahc_test", now at version v2 (execution time 00:00.294s)
+02:01:38.107 [io-compute-blocker-0] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m3_030_r1_verify1 (PostgreSQL 16.13)
+02:01:38.137 [io-compute-blocker-0] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "[long-value]"."flyway_schema_history" does not exist yet
+02:01:38.138 [io-compute-blocker-0] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 2 migrations (execution time 00:00.010s)
+02:01:38.160 [io-compute-blocker-0] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "[long-value]"."flyway_schema_history" ...
+S2 openapi.json (30): Agent.hp, Broken.at, GameRules.agentMoveMaxSteps, GameRules.agentTimeoutSec, GameRules.connectionTimeoutSec, GameRules.formingSec, GameRules.hpMax, GameRules.hpRegenPerMin, GameRules.inviteTtlSec, GameRules.knockoutCooldownSec, GameRules.observeMaxWaitSec, GameRules.presenceGraceSec, GameRules.repelDamage, GameRules.scatterGraceSec, GameRules.settleQuorum, GameRules.settledIdleExpireHours, GameRules.tempFriendTtlHours, GameRules.viewHalfHeight, GameRules.viewHalfWidth, GameRules.wsPingSec, InboxEntry.unread, Intact.upTo, MapMeta.height, MapMeta.tileSize, MapMeta.width, Message.seq, RateLimited.retryAfterMs, ReadRequest.upTo, Tile.x, Tile.y
+02:01:38.302 [io-compute-blocker-0] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "[long-value]": << Empty Schema >>
+S2 ws-frames.schema.json (26): Agent.hp, GameRules.agentMoveMaxSteps, GameRules.agentTimeoutSec, GameRules.connectionTimeoutSec, GameRules.formingSec, GameRules.hpMax, GameRules.hpRegenPerMin, GameRules.inviteTtlSec, GameRules.knockoutCooldownSec, GameRules.observeMaxWaitSec, GameRules.presenceGraceSec, GameRules.repelDamage, GameRules.scatterGraceSec, GameRules.settleQuorum, GameRules.settledIdleExpireHours, GameRules.tempFriendTtlHours, GameRules.viewHalfHeight, GameRules.viewHalfWidth, GameRules.wsPingSec, MapMeta.height, MapMeta.tileSize, MapMeta.width, Message.seq, Presence.worldPages, Tile.x, Tile.y
+02:01:38.322 [io-compute-blocker-0] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "[long-value]" to version "1 - init"
+02:01:38.326 [io-compute-blocker-0] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: extension "citext" already exists, skipping (SQL State: 42710 - Error Code: 0)
+ahc.services.realtime.GatewaySpec:
+  + G1 first session sends Welcome(Pilot) then Status and enters the world once 0.713s
+  + G2 second session is Occupied and both tabs receive the two-page gate 0.098s
+  + G3 takeover notifies both tabs of their exchanged roles 0.059s
+  + G4 Occupied step is ignored before the next processed takeover 0.061s
+  + G5 Pilot accepted and blocked steps receive Status and Correction 0.045s
+  + G6 reconnecting within grace clears the deadline without leaving the world 0.041s
+  + G7 grace expiry calls leave once and the observing client receives Gone 0.092s
+  + G8 nearby players each see only the other human in their roster 0.046s
+  + G9 fifteen text frames are accepted in one second and the sixteenth closes with 1008 0.066s
+  + G10 server Ping keeps a Pong responder online while the silent peer times out 1.207s
+  + G11 undecodable client text closes with 1003 0.008s
+  + C3 a blocked enter lets another pilot connect, acknowledge ten steps and receive periodic rosters 0.09s
+  + C4 at the exact grace deadline a reconnect waits for the in-flight leave, 50 times 0.756s
+02:01:38.592 [io-compute-blocker-0] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "[long-value]" to version "2 - circle keys"
+02:01:38.613 [io-compute-blocker-0] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 2 migrations to schema "[long-value]", now at version v2 (execution time 00:00.260s)
+02:01:38.763 [io-compute-blocker-10] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m3_030_r1_verify1 (PostgreSQL 16.13)
+ahc.ContractSchemaSpec:
+  + S1 every array and map property is required 3.064s
+  + S2 list all integer properties by document and schema 0.159s
+  + 017 S1 no operation advertises anonymous access through an empty security requirement 0.181s
+[omitted credential-bearing line]
+[omitted credential-bearing line]
+  + 017 S4 public world info and session lifecycle operations omit security 0.003s
+  + 017 S5 all other fields structurally match the original Tapir OpenAPI document 0.135s
+02:01:38.790 [io-compute-blocker-10] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "[long-value]"."flyway_schema_history" does not exist yet
+02:01:38.792 [io-compute-blocker-10] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 2 migrations (execution time 00:00.008s)
+02:01:38.811 [io-compute-blocker-10] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "[long-value]"."flyway_schema_history" ...
+02:01:38.930 [io-compute-blocker-10] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "[long-value]": << Empty Schema >>
+02:01:38.942 [io-compute-blocker-10] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "[long-value]" to version "1 - init"
+02:01:38.944 [io-compute-blocker-10] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: extension "citext" already exists, skipping (SQL State: 42710 - Error Code: 0)
+02:01:39.236 [io-compute-blocker-10] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "[long-value]" to version "2 - circle keys"
+02:01:39.256 [io-compute-blocker-10] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 2 migrations to schema "[long-value]", now at version v2 (execution time 00:00.288s)
+02:01:39.388 [io-compute-blocker-4] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m3_030_r1_verify1 (PostgreSQL 16.13)
+02:01:39.417 [io-compute-blocker-4] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "[long-value]"."flyway_schema_history" does not exist yet
+02:01:39.418 [io-compute-blocker-4] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 2 migrations (execution time 00:00.008s)
+02:01:39.440 [io-compute-blocker-4] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "[long-value]"."flyway_schema_history" ...
+02:01:39.569 [io-compute-blocker-4] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "[long-value]": << Empty Schema >>
+02:01:39.584 [io-compute-blocker-4] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "[long-value]" to version "1 - init"
+02:01:39.587 [io-compute-blocker-4] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: extension "citext" already exists, skipping (SQL State: 42710 - Error Code: 0)
+02:01:39.827 [io-compute-blocker-4] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "[long-value]" to version "2 - circle keys"
+02:01:39.844 [io-compute-blocker-4] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 2 migrations to schema "[long-value]", now at version v2 (execution time 00:00.237s)
+02:01:39.992 [io-compute-blocker-7] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m3_030_r1_verify1 (PostgreSQL 16.13)
+02:01:40.025 [io-compute-blocker-7] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "[long-value]"."flyway_schema_history" does not exist yet
+02:01:40.025 [io-compute-blocker-7] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 2 migrations (execution time 00:00.010s)
+02:01:40.049 [io-compute-blocker-7] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "[long-value]"."flyway_schema_history" ...
+02:01:40.182 [io-compute-blocker-7] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "[long-value]": << Empty Schema >>
+02:01:40.198 [io-compute-blocker-7] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "[long-value]" to version "1 - init"
+02:01:40.201 [io-compute-blocker-7] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: extension "citext" already exists, skipping (SQL State: 42710 - Error Code: 0)
+02:01:40.481 [io-compute-blocker-7] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "[long-value]" to version "2 - circle keys"
+02:01:40.501 [io-compute-blocker-7] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 2 migrations to schema "[long-value]", now at version v2 (execution time 00:00.276s)
+02:01:40.669 [io-compute-blocker-3] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m3_030_r1_verify1 (PostgreSQL 16.13)
+02:01:40.705 [io-compute-blocker-3] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "[long-value]"."flyway_schema_history" does not exist yet
+02:01:40.707 [io-compute-blocker-3] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 2 migrations (execution time 00:00.011s)
+02:01:40.740 [io-compute-blocker-3] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "[long-value]"."flyway_schema_history" ...
+02:01:40.926 [io-compute-blocker-3] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "[long-value]": << Empty Schema >>
+02:01:40.940 [io-compute-blocker-3] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "[long-value]" to version "1 - init"
+02:01:40.942 [io-compute-blocker-3] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: extension "citext" already exists, skipping (SQL State: 42710 - Error Code: 0)
+02:01:41.238 [io-compute-blocker-3] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "[long-value]" to version "2 - circle keys"
+02:01:41.261 [io-compute-blocker-3] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 2 migrations to schema "[long-value]", now at version v2 (execution time 00:00.289s)
+02:01:41.464 [io-compute-blocker-18] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m3_030_r1_verify1 (PostgreSQL 16.13)
+02:01:41.504 [io-compute-blocker-18] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "[long-value]"."flyway_schema_history" does not exist yet
+02:01:41.506 [io-compute-blocker-18] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 2 migrations (execution time 00:00.013s)
+02:01:41.531 [io-compute-blocker-18] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "[long-value]"."flyway_schema_history" ...
+02:01:41.707 [io-compute-blocker-18] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "[long-value]": << Empty Schema >>
+02:01:41.722 [io-compute-blocker-18] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "[long-value]" to version "1 - init"
+02:01:41.724 [io-compute-blocker-18] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: extension "citext" already exists, skipping (SQL State: 42710 - Error Code: 0)
+02:01:42.075 [io-compute-blocker-18] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "[long-value]" to version "2 - circle keys"
+02:01:42.099 [io-compute-blocker-18] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 2 migrations to schema "[long-value]", now at version v2 (execution time 00:00.347s)
+02:01:42.351 [io-compute-blocker-12] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m3_030_r1_verify1 (PostgreSQL 16.13)
+02:01:42.383 [io-compute-blocker-12] INFO org.flywaydb.core.internal.database.base.Schema -- Creating schema "[long-value]" ...
+02:01:42.392 [io-compute-blocker-12] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "[long-value]"."flyway_schema_history" ...
+02:01:42.620 [io-compute-blocker-12] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "[long-value]": null
+02:01:42.632 [io-compute-blocker-12] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "[long-value]" to version "1 - init"
+02:01:42.636 [io-compute-blocker-12] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: extension "citext" already exists, skipping (SQL State: 42710 - Error Code: 0)
+02:01:42.940 [io-compute-blocker-12] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 1 migration to schema "[long-value]", now at version v1 (execution time 00:00.296s)
+02:01:43.294 [io-compute-blocker-12] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m3_030_r1_verify1 (PostgreSQL 16.13)
+02:01:43.389 [io-compute-blocker-12] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 3 migrations (execution time 00:00.017s)
+02:01:43.641 [io-compute-blocker-12] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "[long-value]": 1
+02:01:43.652 [io-compute-blocker-12] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "[long-value]" to version "2 - circle keys"
+02:01:43.704 [io-compute-blocker-12] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 1 migration to schema "[long-value]", now at version v2 (execution time 00:00.027s)
+ahc.services.identity.objects.PasswordHashSpec:
+  + I13: PBKDF2-SHA256 matches the 1000-round zero-salt vector 0.169s
+  + I13: create uses fresh salts and the configured 600000 rounds 8.634s
+  + I13: malformed password records fail verification 0.004s
+ahc.infrastructure.MigrationSpec:
+  + V1 creates all tables and enforces circle, message, friendship and invitation invariants 2.1s
+  + V2 upgrades existing circles and enforces per-creator idempotency with partial indexes 6.14s
+[C3 synthetic message inputs omitted]
+[C3 synthetic message inputs omitted]
+[C3 synthetic message inputs omitted]
+[C3 synthetic message inputs omitted]
+[C3 synthetic message inputs omitted]
+[C3 synthetic message inputs omitted]
+[C3 synthetic message inputs omitted]
+[C3 synthetic message inputs omitted]
+[C3 synthetic message inputs omitted]
+[C3 synthetic message inputs omitted]
+[C3 synthetic message inputs omitted]
+[C3 synthetic message inputs omitted]
+[C3 synthetic message inputs omitted]
+[C3 synthetic message inputs omitted]
+[C3 synthetic message inputs omitted]
+[C3 synthetic message inputs omitted]
+[C3 synthetic message inputs omitted]
+[C3 synthetic message inputs omitted]
+[C3 synthetic message inputs omitted]
+[C3 synthetic message inputs omitted]
+ahc.services.profile.ProfileSpec:
+  + P1 all three profile endpoints require authentication 0.351s
+  + P2 another member can read the derived default face without creating a card row 0.516s
+  + P3 repeated PUT replaces one card and advances updated_at; GET reads the saved face 2.044s
+  + P4 excess and duplicate tags return Invalid(tags) and preserve the saved card 1.855s
+  + P5 invalid displayName, bio and sprite each return Invalid(body) 0.614s
+  + P6 PUT without CSRF is forbidden and does not insert a card 0.27s
+  + P7 unknown account is NotFound and malformed UUID is Invalid 0.532s
+[omitted credential-bearing line]
+  + P9 directory returns all 25 handles in order on two email-free pages and omits the final cursor 1.163s
+  + P10 malformed after handle returns Invalid 0.138s
+ahc.services.world.WorldSpec:
+  + W1 info returns the real auditorium and default game rules 0.199s
+  + W2 first enter creates one full-health human at the spawn center 0.778s
+  + W3 repeated enter preserves in-memory movement and a single avatar row 0.799s
+  + W4 two-tile walk charges one MP; a later walk settles elapsed regeneration first 0.337s
+  + W5 a short step into the auditorium is corrected without a charge 0.315s
+  + W6 step and teleport outside the world report notInWorld 0.145s
+  + W7 teleport charges the distance cost and immediately restores three tiles of allowance 0.277s
+  + W8 building and out-of-bounds teleports preserve the original state 0.262s
+  + W9 repeated teleports cannot overspend; rejected cost and current MP are exact 0.306s
+  + W10 leave persists a fractional position as a tile; reconnect settles ten offline seconds 0.699s
+  + W10 reconnect falls back to spawn when the stored tile has become a building 1.699s
+  + W11 snapshotAll persists both players' settled MP, positions and timestamp 1.46s
+  + W12 real teleport HTTP route distinguishes 401, 403, 409 and malformed-body 400 2.218s
+  + W13 twenty concurrent steps share one allowance and one final position 0.266s
+  + avatars lists online human players at their current positions and removes departed players 0.685s
+  + C2 one account's concurrent enter, twenty steps, teleport and leave have a legal serial result 0.672s
+  + 026 W1 spend debits the online balance and settles regeneration before a later charge 0.266s
+  + 026 W2 spend preserves insufficient MP and rejects an account outside the world 0.257s
+  + 026 W3 ten concurrent fifteen-MP charges against one full balance admit exactly six 0.244s
+ahc.services.identity.IdentitySpec:
+  + I1 registration creates a Human actor, a cookie and a digest-only 30-day session 3.867s
+  + I2 duplicate email is case-insensitive 5.504s
+  + I3 duplicate handle reports a handle conflict 4.155s
+  + I4 malformed body and invalid email, handle, password or missing fields return Invalid 0.029s
+  + I5 correct login creates a distinct session and secure cookies when configured 3.551s
+  + I6 wrong password and unknown email return identical Unauthenticated responses 4.572s
+  + I7 valid session authenticates me as Human without a CSRF header 1.676s
+  + I8 missing, unknown and expired sessions are unauthenticated 1.909s
+[omitted credential-bearing line]
+[omitted credential-bearing line]
+  + I11 logout clears the cookie, deletes the session, and tolerates a repeated logout 2.358s
+[omitted credential-bearing line]
+ahc.services.chat.ChatSpec:
+  + C1 three Human cookie messages link from genesis and verify over HTTP 3.431s
+[omitted credential-bearing line]
+  + C3 twenty simultaneous sends produce exactly 1..20 and a verifiable persisted hash chain 2.245s
+  + C4 same author's retries return the original row; changed text or conversation conflicts 1.898s
+  + C4 simultaneous first use of one author's key in two conversations yields one winner 0.719s
+  + C5 system post has null author_id, kind system and joins the same chain 1.03s
+  + C6 full verification detects changed seq 2; trusted hash at 2 still verifies seq 3 2.437s
+  + C7 descending history pages 25..16, 15..6, 5..1; default limit 20, bounds 1..50 5.07s
+  + C8 markRead returns 204, never decreases and clamps to the latest sequence 2.853s
+  + C9 all four endpoints distinguish denied, missing and unauthenticated; both writes require CSRF 2.008s
+  + C9 send checks Write; history, markRead and verify check Read; policy errors pass through 1.719s
+  + C10 HTTP send removes controls and zero-width characters; 500 code points fit, blank and 501 do not 1.127s
+  + C11 persisted ordered risk flags survive history and participate in the message hash 1.236s
+  + posted runs once per new player message across concurrent retries and excludes system messages 0.805s
+  + inbox returns only readable conversations, newest first with empty last, counting own unread messages 1.194s
+  + M2 charge new messages only; replays and system messages are free, rejected spends leave seq unchanged 1.977s
+  + M2 simultaneous sends reusing the same author/key in different conversations incur one charge 0.621s
+ahc.services.social.SocialSpec:
+  + S1 acquaintance at distance 3.9 creates a shared temporary friendship and first system message 4.072s
+  + S2 rejects distance 4.1, either offline actor, and self; exactly four is in range 1.901s
+  + S3 same key replays invitation; different key conflicts until the invitation expires 3.702s
+  + S4 expired invitation cannot be accepted; declining a fresh invitation closes it 1.875s
+  + S5 player message renews from sentAt; system message does not renew temporary friendship 2.803s
+  + S6 expired temporary friends retain read access, lose write access and reuse history on renewal 4.936s
+  + S7 promotion requires a temporary friend, mutual confirmation, and posts a permanent system message 3.506s
+  + S7 either participant at the permanent friend limit precludes a promotion invitation 2.161s
+  + S8 removal revokes both participants' read and write access and retains stored history 3.17s
+  + S9 blocking removes friendship and pending invitations; unblocking enables a fresh acquaintance 4.215s
+  + S10 inbox orders direct chats by latest message, including own messages in unread counts 4.082s
+  + S11 third party cannot read or discover a direct chat; circle and group access is closed 2.74s
+  + S12 simultaneous opposite invitations and accepts produce one friendship, one room and no orphan 2.388s
+  + S13 social and inbox endpoints require authentication and every social write requires CSRF 0.262s
+  + M1 only successful new acquaintance charges eight MP; insufficient MP creates no invitation 1.825s
+ahc.services.social.CircleSpec:
+  + K1 creation charges 15 MP and invites only unblocked players inside the circle 3.619s
+  + K2 concurrent replay shares one circle and one charge; a distinct key creates another circle 4.109s
+  + K3 expiry at exactly 60s dissolves a proposed circle, clears invitations, posts once 3.161s
+  + K4 first acceptance starts forming and the next acceptance preserves the deadline 2.61s
+  + K5 at the forming deadline only three present members settle a circle 4.334s
+  + K6 scatter grace resets after 29s of absence and dissolves only after 30 continuous seconds 2.676s
+  + K7 circle chat enforces membership, phase and range; members can read after dissolution 4.499s
+  + K8 joining requires an open settled circle, presence, range, and a new member 3.487s
+  + K9 leaving revokes read and write access; the final departure dissolves immediately 2.952s
+  + K10 creator alone renames or changes openness; changes produce the specified system records 3.213s
+  + K11 idle expiration uses the last message including system activity, not the creation time 3.029s
+  + K12 relations show current circles and invitations; inbox retains dissolved circle history 1.776s
+  + K13 accepting at expiration races sweep without producing a partial membership or duplicate transition 1.953s
+  + K13 concurrent open joins wait for the circle row lock and create five distinct memberships and messages 3.265s
+  + K14 all seven circle routes require authentication and every write requires CSRF 0.422s
+  + K16 nearby includes both phases inside the rectangular view, ordered by distance and circle id 3.166s
+[info] Passed: Total 215, Failed 0, Errors 0, Passed 215
+[success] Total time: 56 s, completed 2026年12月1日 02:02:28
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (file:/[local-path]
+WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from <T-worktree>\backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/[local-path]
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.realtime.GatewaySpec utc=2026-11-30T18:02:36.942489200Z monotonicNs=203762007504500
+ahc.services.realtime.GatewaySpec:
+  + C5/C6 fifty concurrent pilots complete twenty steps each in five seconds with snapshots, then leave 1.924s
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.realtime.GatewaySpec utc=2026-11-30T18:02:39.471140500Z monotonicNs=203764536986600
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.chat.objects.MessageChainSpec utc=2026-11-30T18:02:39.504138100Z monotonicNs=203764569434000
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.chat.objects.MessageChainSpec utc=2026-11-30T18:02:39.546450300Z monotonicNs=203764611572600
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.realtime.objects.FramesSpec utc=2026-11-30T18:02:39.547451400Z monotonicNs=203764612690500
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.realtime.objects.FramesSpec utc=2026-11-30T18:02:39.565616Z monotonicNs=203764630836300
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.identity.IdentitySpec utc=2026-11-30T18:02:39.566620900Z monotonicNs=203764631560500
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.identity.IdentitySpec utc=2026-11-30T18:02:39.581217500Z monotonicNs=203764646197400
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.realtime.objects.TabSessionsSpec utc=2026-11-30T18:02:39.581217500Z monotonicNs=203764646798400
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.realtime.objects.TabSessionsSpec utc=2026-11-30T18:02:39.589217100Z monotonicNs=203764654456500
+[info] AHC_LOAD_SUITE phase=start suite=ahc.shared.JsonConventionsSpec utc=2026-11-30T18:02:39.590220400Z monotonicNs=203764655162900
+[info] AHC_LOAD_SUITE phase=end suite=ahc.shared.JsonConventionsSpec utc=2026-11-30T18:02:39.807590300Z monotonicNs=203764873164700
+[info] AHC_LOAD_SUITE phase=start suite=ahc.shared.KeyedLocksSpec utc=2026-11-30T18:02:39.808589300Z monotonicNs=203764873849400
+[info] AHC_LOAD_SUITE phase=end suite=ahc.shared.KeyedLocksSpec utc=2026-11-30T18:02:39.814237300Z monotonicNs=203764879998500
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.chat.objects.RiskFlagsSpec utc=2026-11-30T18:02:39.815238900Z monotonicNs=203764880713700
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.chat.objects.RiskFlagsSpec utc=2026-11-30T18:02:39.822243100Z monotonicNs=203764887859400
+[info] AHC_LOAD_SUITE phase=start suite=ahc.infrastructure.MigrationSpec utc=2026-11-30T18:02:39.823237200Z monotonicNs=203764888723400
+[info] AHC_LOAD_SUITE phase=end suite=ahc.infrastructure.MigrationSpec utc=2026-11-30T18:02:39.831596400Z monotonicNs=203764896556000
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.realtime.objects.RosterViewSpec utc=2026-11-30T18:02:39.831596400Z monotonicNs=203764897407600
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.realtime.objects.RosterViewSpec utc=2026-11-30T18:02:39.837598400Z monotonicNs=203764903359800
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.world.objects.PresenceSpec utc=2026-11-30T18:02:39.838590900Z monotonicNs=203764904366900
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.world.objects.PresenceSpec utc=2026-11-30T18:02:39.848201100Z monotonicNs=203764914094800
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.chat.ChatSpec utc=2026-11-30T18:02:39.850199500Z monotonicNs=203764915446100
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.chat.ChatSpec utc=2026-11-30T18:02:39.874833400Z monotonicNs=203764939945000
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.world.objects.MovementSpec utc=2026-11-30T18:02:39.875830Z monotonicNs=203764941032200
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.world.objects.MovementSpec utc=2026-11-30T18:02:39.885832500Z monotonicNs=203764950999200
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.profile.ProfileSpec utc=2026-11-30T18:02:39.886837Z monotonicNs=203764951787000
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.profile.ProfileSpec utc=2026-11-30T18:02:39.900480100Z monotonicNs=203764965650100
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.world.WorldSpec utc=2026-11-30T18:02:39.900480100Z monotonicNs=203764966389900
+SLF4J(I): Connected with provider of type [ch.qos.logback.classic.spi.LogbackServiceProvider]
+02:02:41.279 [io-compute-blocker-11] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m3_030_r1_verify1 (PostgreSQL 16.13)
+02:02:41.362 [io-compute-blocker-11] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "[long-value]"."flyway_schema_history" does not exist yet
+02:02:41.368 [io-compute-blocker-11] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 2 migrations (execution time 00:00.030s)
+02:02:41.390 [io-compute-blocker-11] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "[long-value]"."flyway_schema_history" ...
+02:02:41.522 [io-compute-blocker-11] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "[long-value]": << Empty Schema >>
+02:02:41.552 [io-compute-blocker-11] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "[long-value]" to version "1 - init"
+02:02:41.558 [io-compute-blocker-11] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: extension "citext" already exists, skipping (SQL State: 42710 - Error Code: 0)
+02:02:41.731 [io-compute-blocker-11] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "[long-value]" to version "2 - circle keys"
+02:02:41.757 [io-compute-blocker-11] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 2 migrations to schema "[long-value]", now at version v2 (execution time 00:00.170s)
+ahc.services.world.WorldSpec:
+  + C1 a blocked leave writes once; B takes ten steps in 500ms during both leave and snapshot writes 1.78s
+==> X ahc.services.world.WorldSpec.C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds  5.148s java.util.concurrent.TimeoutException: 5 seconds
+    at timeout @ ahc.services.realtime.GatewaySpec.$init$$$anonfun$14$$anonfun$1$$anonfun$1$$anonfun$2$$anonfun$1$$anonfun$2(GatewaySpec.scala:436)
+    at unsafeToFuture @ munit.CatsEffectSuite$$anon$1.applyOrElse(CatsEffectSuite.scala:82)
+    at timeoutTo @ munit.CatsEffectSuite.munit$CatsEffectSuite$$anon$1$$_$_$$anonfun$2(CatsEffectSuite.scala:78)
+    at timeoutTo @ munit.CatsEffectSuite.munit$CatsEffectSuite$$anon$1$$_$_$$anonfun$2(CatsEffectSuite.scala:78)
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.world.WorldSpec utc=2026-11-30T18:02:49.503432100Z monotonicNs=203774568837700
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.social.SocialSpec utc=2026-11-30T18:02:49.504430600Z monotonicNs=203774569755300
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.social.SocialSpec utc=2026-11-30T18:02:49.518430100Z monotonicNs=203774583452300
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.world.objects.VitalsSpec utc=2026-11-30T18:02:49.518430100Z monotonicNs=203774584133900
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.world.objects.VitalsSpec utc=2026-11-30T18:02:49.526058800Z monotonicNs=203774591205000
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.identity.objects.PasswordHashSpec utc=2026-11-30T18:02:49.526058800Z monotonicNs=203774591903200
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.identity.objects.PasswordHashSpec utc=2026-11-30T18:02:49.533056200Z monotonicNs=203774598417000
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.world.objects.WalkGridSpec utc=2026-11-30T18:02:49.534055700Z monotonicNs=203774599069400
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.world.objects.WalkGridSpec utc=2026-11-30T18:02:49.539653200Z monotonicNs=203774604664100
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.profile.objects.CardRulesSpec utc=2026-11-30T18:02:49.539653200Z monotonicNs=203774605400100
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.profile.objects.CardRulesSpec utc=2026-11-30T18:02:49.545652200Z monotonicNs=203774610914900
+[info] AHC_LOAD_SUITE phase=start suite=ahc.infrastructure.MapLoaderSpec utc=2026-11-30T18:02:49.546651Z monotonicNs=203774611741600
+[info] AHC_LOAD_SUITE phase=end suite=ahc.infrastructure.MapLoaderSpec utc=2026-11-30T18:02:49.554655700Z monotonicNs=203774620524700
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.social.CircleSpec utc=2026-11-30T18:02:49.555650800Z monotonicNs=203774621223900
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.social.CircleSpec utc=2026-11-30T18:02:49.574063900Z monotonicNs=203774639338300
+[info] AHC_LOAD_SUITE phase=start suite=ahc.ContractSchemaSpec utc=2026-11-30T18:02:49.574602900Z monotonicNs=203774640007200
+[info] AHC_LOAD_SUITE phase=end suite=ahc.ContractSchemaSpec utc=2026-11-30T18:02:49.581618700Z monotonicNs=203774647205800
+[error] Failed: Total 3, Failed 1, Errors 0, Passed 2
+[error] Failed tests:
+[error] 	ahc.services.world.WorldSpec
+[error] (LoadTests / test) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 14 s, completed 2026年12月1日 02:02:49
+
+Step                  Seconds ExitCode
+----                  ------- --------
+backend> sbt test       61.94        0
+backend> sbt loadTest    20.6        1
+
+
+A5-1/verify-table.txt | SHA256=45ce3d3655582476ca84282ddc36dd3effa9c58c6755888dafd7eb5d18c307a5
+step=1 | backend> sbt test | seconds=61.94 | exit=0
+step=2 | backend> sbt loadTest | seconds=20.6 | exit=1
+all seven in order and exit zero=False
+A5-1/regular-cases.txt | SHA256=5d0a74029eb1d39cfa3d5fd40e0e328f14a777bf9a6877760cf3d8dd21a9d88d
+A5-1 | tested=b9572443b3126e5b2baf55c03c017e612e0fb0dd | source=backend/target/test-reports/TEST-*.xml | times are entire testcase wall time | current command start=2026-11-30T18:01:25.5321317+00:00
+suite=ahc.ContractSchemaSpec rawFile=TEST-ahc.ContractSchemaSpec.xml sha256=b9b5caa8afb4f2412be373b1c92b60ce0fa0ac342e5e0d1f5a4b786b82dae738 junit timestamp=2026-12-01T02:01:35 junit durationSeconds=3.691 nodes=7
+passed | wholeCaseMs=3064.000 | ahc.ContractSchemaSpec | S1 every array and map property is required
+passed | wholeCaseMs=159.000 | ahc.ContractSchemaSpec | S2 list all integer properties by document and schema
+passed | wholeCaseMs=181.000 | ahc.ContractSchemaSpec | 017 S1 no operation advertises anonymous access through an empty security requirement
+passed | wholeCaseMs=1.000 | [omitted credential-bearing line]
+passed | wholeCaseMs=148.000 | [omitted credential-bearing line]
+passed | wholeCaseMs=3.000 | ahc.ContractSchemaSpec | 017 S4 public world info and session lifecycle operations omit security
+passed | wholeCaseMs=135.000 | ahc.ContractSchemaSpec | 017 S5 all other fields structurally match the original Tapir OpenAPI document
+suite=ahc.infrastructure.MapLoaderSpec rawFile=TEST-ahc.infrastructure.MapLoaderSpec.xml sha256=2f278a034afc313930341215a6924040cef86b5340c67576023a36e2730c7b8f junit timestamp=2026-12-01T02:01:34 junit durationSeconds=0.944 nodes=12
+passed | wholeCaseMs=834.000 | ahc.infrastructure.MapLoaderSpec | A3 auditorium metadata, seven terrain counts, bounds and live WorldInfo
+passed | wholeCaseMs=4.000 | ahc.infrastructure.MapLoaderSpec | tileset metadata maps sparse local tile IDs relative to firstgid
+passed | wholeCaseMs=11.000 | ahc.infrastructure.MapLoaderSpec | A4 rejects orientation
+passed | wholeCaseMs=10.00 | ahc.infrastructure.MapLoaderSpec | A4 rejects square tile size
+passed | wholeCaseMs=11.000 | ahc.infrastructure.MapLoaderSpec | A4 rejects terrain layer
+passed | wholeCaseMs=9.000 | ahc.infrastructure.MapLoaderSpec | A4 rejects tileset walkability
+passed | wholeCaseMs=4.000 | ahc.infrastructure.MapLoaderSpec | A4 rejects unknown gid
+passed | wholeCaseMs=4.000 | ahc.infrastructure.MapLoaderSpec | A4 rejects required map property
+passed | wholeCaseMs=3.000 | ahc.infrastructure.MapLoaderSpec | A4 rejects unwalkable spawn
+passed | wholeCaseMs=22.000 | ahc.infrastructure.MapLoaderSpec | the seven validation failures are distinguishable and report the earliest stage
+passed | wholeCaseMs=20.00 | ahc.infrastructure.MapLoaderSpec | malformed JSON, infinite maps, external tilesets and reserved gids are rejected
+passed | wholeCaseMs=12.000 | ahc.infrastructure.MapLoaderSpec | load surfaces the parser reason as IllegalArgumentException
+suite=ahc.infrastructure.MigrationSpec rawFile=TEST-ahc.infrastructure.MigrationSpec.xml sha256=73f72f3326dabde228a388ca83b86b7e018aef6c3daba6381e550d67f55a2d41 junit timestamp=2026-12-01T02:01:35 junit durationSeconds=8.24 nodes=2
+passed | wholeCaseMs=2100.0 | ahc.infrastructure.MigrationSpec | V1 creates all tables and enforces circle, message, friendship and invitation invariants
+passed | wholeCaseMs=6140.00 | ahc.infrastructure.MigrationSpec | V2 upgrades existing circles and enforces per-creator idempotency with partial indexes
+suite=ahc.services.chat.ChatSpec rawFile=TEST-ahc.services.chat.ChatSpec.xml sha256=0348c49bab30f3835a5213abe81aec7f2303160a2a91c5482ccbf924a07bbcfb junit timestamp=2026-12-01T02:01:34 junit durationSeconds=31.528 nodes=17
+passed | wholeCaseMs=3431.000 | ahc.services.chat.ChatSpec | C1 three Human cookie messages link from genesis and verify over HTTP
+passed | wholeCaseMs=1158.000 | [omitted credential-bearing line]
+passed | wholeCaseMs=2245.000 | ahc.services.chat.ChatSpec | C3 twenty simultaneous sends produce exactly 1..20 and a verifiable persisted hash chain
+passed | wholeCaseMs=1898.000 | ahc.services.chat.ChatSpec | C4 same author's retries return the original row; changed text or conversation conflicts
+passed | wholeCaseMs=719.000 | ahc.services.chat.ChatSpec | C4 simultaneous first use of one author's key in two conversations yields one winner
+passed | wholeCaseMs=1030.00 | ahc.services.chat.ChatSpec | C5 system post has null author_id, kind system and joins the same chain
+passed | wholeCaseMs=2437.000 | ahc.services.chat.ChatSpec | C6 full verification detects changed seq 2; trusted hash at 2 still verifies seq 3
+passed | wholeCaseMs=5070.00 | ahc.services.chat.ChatSpec | C7 descending history pages 25..16, 15..6, 5..1; default limit 20, bounds 1..50
+passed | wholeCaseMs=2853.000 | ahc.services.chat.ChatSpec | C8 markRead returns 204, never decreases and clamps to the latest sequence
+passed | wholeCaseMs=2008.000 | ahc.services.chat.ChatSpec | C9 all four endpoints distinguish denied, missing and unauthenticated; both writes require CSRF
+passed | wholeCaseMs=1719.000 | ahc.services.chat.ChatSpec | C9 send checks Write; history, markRead and verify check Read; policy errors pass through
+passed | wholeCaseMs=1127.000 | ahc.services.chat.ChatSpec | C10 HTTP send removes controls and zero-width characters; 500 code points fit, blank and 501 do not
+passed | wholeCaseMs=1236.000 | ahc.services.chat.ChatSpec | C11 persisted ordered risk flags survive history and participate in the message hash
+passed | wholeCaseMs=805.000 | ahc.services.chat.ChatSpec | posted runs once per new player message across concurrent retries and excludes system messages
+passed | wholeCaseMs=1194.000 | ahc.services.chat.ChatSpec | inbox returns only readable conversations, newest first with empty last, counting own unread messages
+passed | wholeCaseMs=1977.000 | ahc.services.chat.ChatSpec | M2 charge new messages only; replays and system messages are free, rejected spends leave seq unchanged
+passed | wholeCaseMs=621.000 | ahc.services.chat.ChatSpec | M2 simultaneous sends reusing the same author/key in different conversations incur one charge
+suite=ahc.services.chat.objects.MessageChainSpec rawFile=TEST-ahc.services.chat.objects.MessageChainSpec.xml sha256=75f87b697211155a28d43b95082596b0d4b003c636da35bd2cb811e2e5b30ac7 junit timestamp=2026-12-01T02:01:34 junit durationSeconds=0.186 nodes=5
+passed | wholeCaseMs=155.000 | ahc.services.chat.objects.MessageChainSpec | canonical UTF-8 and link match the independent Node vector
+passed | wholeCaseMs=16.000 | ahc.services.chat.objects.MessageChainSpec | complete chain
+passed | wholeCaseMs=8.000 | ahc.services.chat.objects.MessageChainSpec | tampered body
+passed | wholeCaseMs=3.000 | ahc.services.chat.objects.MessageChainSpec | resume from trusted second hash
+passed | wholeCaseMs=4.000 | ahc.services.chat.objects.MessageChainSpec | sequence gap
+suite=ahc.services.chat.objects.RiskFlagsSpec rawFile=TEST-ahc.services.chat.objects.RiskFlagsSpec.xml sha256=8926d715b66a8324087872283e9d96c122a523939d58de995e7b562b4cb10c55 junit timestamp=2026-12-01T02:01:34 junit durationSeconds=0.047 nodes=8
+passed | wholeCaseMs=26.000 | ahc.services.chat.objects.RiskFlagsSpec | R1 instruction phrases in Chinese and English ignore case and whitespace
+passed | wholeCaseMs=4.000 | ahc.services.chat.objects.RiskFlagsSpec | R2 URL schemes, www, and listed domain suffixes match in the original text
+passed | wholeCaseMs=6.000 | ahc.services.chat.objects.RiskFlagsSpec | R3 credential keywords ignore whitespace while token patterns stay within one segment
+passed | wholeCaseMs=2.000 | ahc.services.chat.objects.RiskFlagsSpec | R3 ordinary 120 character English sentence without punctuation has no risk flags
+passed | wholeCaseMs=3.000 | ahc.services.chat.objects.RiskFlagsSpec | R3 the same sentence with one 40 character base64 segment is credential like
+passed | wholeCaseMs=1.000 | ahc.services.chat.objects.RiskFlagsSpec | R3 a credential keyword split by spaces is still credential like
+passed | wholeCaseMs=4.000 | ahc.services.chat.objects.RiskFlagsSpec | R4 code markers and command forms respect word boundaries and required separators
+passed | wholeCaseMs=1.000 | ahc.services.chat.objects.RiskFlagsSpec | multiple matches per class produce each flag once, in canonical order
+suite=ahc.services.identity.IdentitySpec rawFile=TEST-ahc.services.identity.IdentitySpec.xml sha256=fdce77b8372b0b1fbdf14153c233acc5a003c1994f681b8c273053ab6dcb3051 junit timestamp=2026-12-01T02:01:35 junit durationSeconds=30.868 nodes=12
+passed | wholeCaseMs=3867.000 | ahc.services.identity.IdentitySpec | I1 registration creates a Human actor, a cookie and a digest-only 30-day session
+passed | wholeCaseMs=5504.000 | ahc.services.identity.IdentitySpec | I2 duplicate email is case-insensitive
+passed | wholeCaseMs=4155.000 | ahc.services.identity.IdentitySpec | I3 duplicate handle reports a handle conflict
+passed | wholeCaseMs=29.000 | ahc.services.identity.IdentitySpec | I4 malformed body and invalid email, handle, password or missing fields return Invalid
+passed | wholeCaseMs=3551.000 | ahc.services.identity.IdentitySpec | I5 correct login creates a distinct session and secure cookies when configured
+passed | wholeCaseMs=4572.000 | ahc.services.identity.IdentitySpec | I6 wrong password and unknown email return identical Unauthenticated responses
+passed | wholeCaseMs=1676.000 | ahc.services.identity.IdentitySpec | I7 valid session authenticates me as Human without a CSRF header
+passed | wholeCaseMs=1909.000 | ahc.services.identity.IdentitySpec | I8 missing, unknown and expired sessions are unauthenticated
+passed | wholeCaseMs=1498.000 | [omitted credential-bearing line]
+passed | wholeCaseMs=1645.000 | [omitted credential-bearing line]
+passed | wholeCaseMs=2358.000 | ahc.services.identity.IdentitySpec | I11 logout clears the cookie, deletes the session, and tolerates a repeated logout
+passed | wholeCaseMs=104.000 | [omitted credential-bearing line]
+suite=ahc.services.identity.objects.PasswordHashSpec rawFile=TEST-ahc.services.identity.objects.PasswordHashSpec.xml sha256=742c54927f54967d2ac821a8ad9dafea8b03aa809fb9af6a5b434df6281d80f8 junit timestamp=2026-12-01T02:01:34 junit durationSeconds=8.807 nodes=3
+passed | wholeCaseMs=169.000 | ahc.services.identity.objects.PasswordHashSpec | I13: PBKDF2-SHA256 matches the 1000-round zero-salt vector
+passed | wholeCaseMs=8634.000 | ahc.services.identity.objects.PasswordHashSpec | I13: create uses fresh salts and the configured 600000 rounds
+passed | wholeCaseMs=4.000 | ahc.services.identity.objects.PasswordHashSpec | I13: malformed password records fail verification
+suite=ahc.services.profile.objects.CardRulesSpec rawFile=TEST-ahc.services.profile.objects.CardRulesSpec.xml sha256=20d16310863a3dd217709bab79297020a3786ec3145428b544d8f203acb7f6e8 junit timestamp=2026-12-01T02:01:34 junit durationSeconds=0.043 nodes=3
+passed | wholeCaseMs=26.000 | ahc.services.profile.objects.CardRulesSpec | P2 default face takes at most 16 handle characters and starts with an empty bio and tags
+passed | wholeCaseMs=3.000 | ahc.services.profile.objects.CardRulesSpec | P4 validation accepts eight distinct case-sensitive tags without reordering
+passed | wholeCaseMs=14.000 | ahc.services.profile.objects.CardRulesSpec | P4 validation rejects nine tags and rejects duplicates with a tags error
+suite=ahc.services.profile.ProfileSpec rawFile=TEST-ahc.services.profile.ProfileSpec.xml sha256=37872988838baa74b8a2d0d9ed1425f4bccd706de62cc4045f102a7e73c1458b junit timestamp=2026-12-01T02:01:34 junit durationSeconds=10.004 nodes=10
+passed | wholeCaseMs=351.000 | ahc.services.profile.ProfileSpec | P1 all three profile endpoints require authentication
+passed | wholeCaseMs=516.000 | ahc.services.profile.ProfileSpec | P2 another member can read the derived default face without creating a card row
+passed | wholeCaseMs=2044.000 | ahc.services.profile.ProfileSpec | P3 repeated PUT replaces one card and advances updated_at; GET reads the saved face
+passed | wholeCaseMs=1855.000 | ahc.services.profile.ProfileSpec | P4 excess and duplicate tags return Invalid(tags) and preserve the saved card
+passed | wholeCaseMs=614.000 | ahc.services.profile.ProfileSpec | P5 invalid displayName, bio and sprite each return Invalid(body)
+passed | wholeCaseMs=270.00 | ahc.services.profile.ProfileSpec | P6 PUT without CSRF is forbidden and does not insert a card
+passed | wholeCaseMs=532.000 | ahc.services.profile.ProfileSpec | P7 unknown account is NotFound and malformed UUID is Invalid
+passed | wholeCaseMs=2521.000 | [omitted credential-bearing line]
+passed | wholeCaseMs=1163.000 | ahc.services.profile.ProfileSpec | P9 directory returns all 25 handles in order on two email-free pages and omits the final cursor
+passed | wholeCaseMs=138.000 | ahc.services.profile.ProfileSpec | P10 malformed after handle returns Invalid
+suite=ahc.services.realtime.GatewaySpec rawFile=TEST-ahc.services.realtime.GatewaySpec.xml sha256=a2278e13998e5bb36572a81e853a36712b4f8c842a4ed789060ebeb260925380 junit timestamp=2026-12-01T02:01:35 junit durationSeconds=3.282 nodes=13
+passed | wholeCaseMs=713.000 | ahc.services.realtime.GatewaySpec | G1 first session sends Welcome(Pilot) then Status and enters the world once
+passed | wholeCaseMs=98.000 | ahc.services.realtime.GatewaySpec | G2 second session is Occupied and both tabs receive the two-page gate
+passed | wholeCaseMs=59.000 | ahc.services.realtime.GatewaySpec | G3 takeover notifies both tabs of their exchanged roles
+passed | wholeCaseMs=61.000 | ahc.services.realtime.GatewaySpec | G4 Occupied step is ignored before the next processed takeover
+passed | wholeCaseMs=45.000 | ahc.services.realtime.GatewaySpec | G5 Pilot accepted and blocked steps receive Status and Correction
+passed | wholeCaseMs=41.000 | ahc.services.realtime.GatewaySpec | G6 reconnecting within grace clears the deadline without leaving the world
+passed | wholeCaseMs=92.000 | ahc.services.realtime.GatewaySpec | G7 grace expiry calls leave once and the observing client receives Gone
+passed | wholeCaseMs=46.000 | ahc.services.realtime.GatewaySpec | G8 nearby players each see only the other human in their roster
+passed | wholeCaseMs=66.000 | ahc.services.realtime.GatewaySpec | G9 fifteen text frames are accepted in one second and the sixteenth closes with 1008
+passed | wholeCaseMs=1207.000 | ahc.services.realtime.GatewaySpec | G10 server Ping keeps a Pong responder online while the silent peer times out
+passed | wholeCaseMs=8.000 | ahc.services.realtime.GatewaySpec | G11 undecodable client text closes with 1003
+passed | wholeCaseMs=90.00 | ahc.services.realtime.GatewaySpec | C3 a blocked enter lets another pilot connect, acknowledge ten steps and receive periodic rosters
+passed | wholeCaseMs=756.000 | ahc.services.realtime.GatewaySpec | C4 at the exact grace deadline a reconnect waits for the in-flight leave, 50 times
+suite=ahc.services.realtime.objects.FramesSpec rawFile=TEST-ahc.services.realtime.objects.FramesSpec.xml sha256=ff260cff21080224f5311923e95a4bc490a1d4ee24c67b637c56d199e93424bf junit timestamp=2026-12-01T02:01:34 junit durationSeconds=0.543 nodes=20
+passed | wholeCaseMs=147.000 | ahc.services.realtime.objects.FramesSpec | client 0 round trip
+passed | wholeCaseMs=1.000 | ahc.services.realtime.objects.FramesSpec | client 1 round trip
+passed | wholeCaseMs=140.00 | ahc.services.realtime.objects.FramesSpec | server 0 round trip
+passed | wholeCaseMs=64.000 | ahc.services.realtime.objects.FramesSpec | server 1 round trip
+passed | wholeCaseMs=3.000 | ahc.services.realtime.objects.FramesSpec | server 2 round trip
+passed | wholeCaseMs=3.000 | ahc.services.realtime.objects.FramesSpec | server 3 round trip
+passed | wholeCaseMs=8.000 | ahc.services.realtime.objects.FramesSpec | server 4 round trip
+passed | wholeCaseMs=6.000 | ahc.services.realtime.objects.FramesSpec | server 5 round trip
+passed | wholeCaseMs=8.000 | ahc.services.realtime.objects.FramesSpec | server 6 round trip
+passed | wholeCaseMs=7.000 | ahc.services.realtime.objects.FramesSpec | server 7 round trip
+passed | wholeCaseMs=55.000 | ahc.services.realtime.objects.FramesSpec | server 8 round trip
+passed | wholeCaseMs=30.00 | ahc.services.realtime.objects.FramesSpec | server 9 round trip
+passed | wholeCaseMs=51.000 | ahc.services.realtime.objects.FramesSpec | server 10 round trip
+passed | wholeCaseMs=3.000 | ahc.services.realtime.objects.FramesSpec | invalid 0 rejected by both decoders
+passed | wholeCaseMs=0.0 | ahc.services.realtime.objects.FramesSpec | invalid 1 rejected by both decoders
+passed | wholeCaseMs=11.000 | ahc.services.realtime.objects.FramesSpec | invalid 2 rejected by both decoders
+passed | wholeCaseMs=1.000 | ahc.services.realtime.objects.FramesSpec | invalid 3 rejected by both decoders
+passed | wholeCaseMs=0.0 | ahc.services.realtime.objects.FramesSpec | invalid 4 rejected by both decoders
+passed | wholeCaseMs=3.000 | ahc.services.realtime.objects.FramesSpec | invalid 5 rejected by both decoders
+passed | wholeCaseMs=2.000 | ahc.services.realtime.objects.FramesSpec | Human controller discards supplied hp
+suite=ahc.services.realtime.objects.RosterViewSpec rawFile=TEST-ahc.services.realtime.objects.RosterViewSpec.xml sha256=673f0728b38174ecd8b0e0889a31eb2a2022d5769996f2c019f117f9b465e9ea junit timestamp=2026-12-01T02:01:34 junit durationSeconds=0.121 nodes=2
+passed | wholeCaseMs=20.00 | ahc.services.realtime.objects.RosterViewSpec | R1 rectangular bounds include both edges and exclude positions just outside
+passed | wholeCaseMs=101.000 | ahc.services.realtime.objects.RosterViewSpec | R2 gone contains only accounts previously visible and now absent
+suite=ahc.services.realtime.objects.TabSessionsSpec rawFile=TEST-ahc.services.realtime.objects.TabSessionsSpec.xml sha256=ba896a40576ce3c501a9009c170db7c31cf9257390fef3333f2d4833c09db38d junit timestamp=2026-12-01T02:01:34 junit durationSeconds=0.06 nodes=7
+passed | wholeCaseMs=3.000 | ahc.services.realtime.objects.TabSessionsSpec | T1 first connection pilots; second connection is occupied and both count as present
+passed | wholeCaseMs=32.000 | ahc.services.realtime.objects.TabSessionsSpec | T2 takeover swaps both roles and preserves opening order
+passed | wholeCaseMs=7.000 | ahc.services.realtime.objects.TabSessionsSpec | T3 takeover by the current pilot changes nothing
+passed | wholeCaseMs=3.000 | ahc.services.realtime.objects.TabSessionsSpec | T4 disconnecting the pilot promotes only the earliest remaining connection
+passed | wholeCaseMs=8.000 | ahc.services.realtime.objects.TabSessionsSpec | T5 grace starts on the last disconnect and expires exactly at 90 seconds
+passed | wholeCaseMs=3.000 | ahc.services.realtime.objects.TabSessionsSpec | T6 reconnecting in the grace period clears the deadline and assigns pilot
+passed | wholeCaseMs=4.000 | ahc.services.realtime.objects.TabSessionsSpec | T7 human control and agent offline always block; a world page or grace prevents NoWorldPage
+suite=ahc.services.social.CircleSpec rawFile=TEST-ahc.services.social.CircleSpec.xml sha256=bceffa269466112dc05d5fdc63e23da56f55402b709e6b31b78aac54dd31f84d junit timestamp=2026-12-01T02:01:35 junit durationSeconds=48.271 nodes=16
+passed | wholeCaseMs=3619.000 | ahc.services.social.CircleSpec | K1 creation charges 15 MP and invites only unblocked players inside the circle
+passed | wholeCaseMs=4109.000 | ahc.services.social.CircleSpec | K2 concurrent replay shares one circle and one charge; a distinct key creates another circle
+passed | wholeCaseMs=3161.000 | ahc.services.social.CircleSpec | K3 expiry at exactly 60s dissolves a proposed circle, clears invitations, posts once
+passed | wholeCaseMs=2610.00 | ahc.services.social.CircleSpec | K4 first acceptance starts forming and the next acceptance preserves the deadline
+passed | wholeCaseMs=4334.000 | ahc.services.social.CircleSpec | K5 at the forming deadline only three present members settle a circle
+passed | wholeCaseMs=2676.000 | ahc.services.social.CircleSpec | K6 scatter grace resets after 29s of absence and dissolves only after 30 continuous seconds
+passed | wholeCaseMs=4499.000 | ahc.services.social.CircleSpec | K7 circle chat enforces membership, phase and range; members can read after dissolution
+passed | wholeCaseMs=3487.000 | ahc.services.social.CircleSpec | K8 joining requires an open settled circle, presence, range, and a new member
+passed | wholeCaseMs=2952.000 | ahc.services.social.CircleSpec | K9 leaving revokes read and write access; the final departure dissolves immediately
+passed | wholeCaseMs=3213.000 | ahc.services.social.CircleSpec | K10 creator alone renames or changes openness; changes produce the specified system records
+passed | wholeCaseMs=3029.000 | ahc.services.social.CircleSpec | K11 idle expiration uses the last message including system activity, not the creation time
+passed | wholeCaseMs=1776.000 | ahc.services.social.CircleSpec | K12 relations show current circles and invitations; inbox retains dissolved circle history
+passed | wholeCaseMs=1953.000 | ahc.services.social.CircleSpec | K13 accepting at expiration races sweep without producing a partial membership or duplicate transition
+passed | wholeCaseMs=3265.000 | ahc.services.social.CircleSpec | K13 concurrent open joins wait for the circle row lock and create five distinct memberships and messages
+passed | wholeCaseMs=422.000 | ahc.services.social.CircleSpec | K14 all seven circle routes require authentication and every write requires CSRF
+passed | wholeCaseMs=3166.000 | ahc.services.social.CircleSpec | K16 nearby includes both phases inside the rectangular view, ordered by distance and circle id
+suite=ahc.services.social.SocialSpec rawFile=TEST-ahc.services.social.SocialSpec.xml sha256=0c933c7c1e10c11dcc65dc7a443b44ea1b83b8eaae2046983f545930bb9acfc8 junit timestamp=2026-12-01T02:01:35 junit durationSeconds=43.638 nodes=15
+passed | wholeCaseMs=4072.000 | ahc.services.social.SocialSpec | S1 acquaintance at distance 3.9 creates a shared temporary friendship and first system message
+passed | wholeCaseMs=1901.000 | ahc.services.social.SocialSpec | S2 rejects distance 4.1, either offline actor, and self; exactly four is in range
+passed | wholeCaseMs=3702.000 | ahc.services.social.SocialSpec | S3 same key replays invitation; different key conflicts until the invitation expires
+passed | wholeCaseMs=1875.000 | ahc.services.social.SocialSpec | S4 expired invitation cannot be accepted; declining a fresh invitation closes it
+passed | wholeCaseMs=2803.000 | ahc.services.social.SocialSpec | S5 player message renews from sentAt; system message does not renew temporary friendship
+passed | wholeCaseMs=4936.000 | ahc.services.social.SocialSpec | S6 expired temporary friends retain read access, lose write access and reuse history on renewal
+passed | wholeCaseMs=3506.000 | ahc.services.social.SocialSpec | S7 promotion requires a temporary friend, mutual confirmation, and posts a permanent system message
+passed | wholeCaseMs=2161.000 | ahc.services.social.SocialSpec | S7 either participant at the permanent friend limit precludes a promotion invitation
+passed | wholeCaseMs=3170.00 | ahc.services.social.SocialSpec | S8 removal revokes both participants' read and write access and retains stored history
+passed | wholeCaseMs=4215.000 | ahc.services.social.SocialSpec | S9 blocking removes friendship and pending invitations; unblocking enables a fresh acquaintance
+passed | wholeCaseMs=4082.000 | ahc.services.social.SocialSpec | S10 inbox orders direct chats by latest message, including own messages in unread counts
+passed | wholeCaseMs=2740.00 | ahc.services.social.SocialSpec | S11 third party cannot read or discover a direct chat; circle and group access is closed
+passed | wholeCaseMs=2388.000 | ahc.services.social.SocialSpec | S12 simultaneous opposite invitations and accepts produce one friendship, one room and no orphan
+passed | wholeCaseMs=262.000 | ahc.services.social.SocialSpec | S13 social and inbox endpoints require authentication and every social write requires CSRF
+passed | wholeCaseMs=1825.000 | ahc.services.social.SocialSpec | M1 only successful new acquaintance charges eight MP; insufficient MP creates no invitation
+suite=ahc.services.world.objects.MovementSpec rawFile=TEST-ahc.services.world.objects.MovementSpec.xml sha256=bfe019b509f84d125c3bdf7b6f263feec04e3c0e71df6873d18fe713e957dc32 junit timestamp=2026-12-01T02:01:35 junit durationSeconds=0.045 nodes=10
+passed | wholeCaseMs=9.000 | ahc.services.world.objects.MovementSpec | M1 a two-tile step leaves one tile of allowance
+passed | wholeCaseMs=6.000 | ahc.services.world.objects.MovementSpec | M2 a 3.5-tile step is too fast and leaves the full bucket
+passed | wholeCaseMs=5.000 | ahc.services.world.objects.MovementSpec | M3 400ms refills an empty bucket by 1.2 tiles before spending one
+passed | wholeCaseMs=5.000 | ahc.services.world.objects.MovementSpec | M4 ten steps at walking speed tolerate alternating 50ms and 150ms intervals
+passed | wholeCaseMs=9.000 | ahc.services.world.objects.MovementSpec | M5 sustained five tiles per second is repeatedly rejected within three seconds
+passed | wholeCaseMs=1.000 | ahc.services.world.objects.MovementSpec | M6 a walkable endpoint beyond a one-tile wall is blocked
+passed | wholeCaseMs=1.000 | ahc.services.world.objects.MovementSpec | M7 a negative endpoint is outside the map even for a sub-sample step
+passed | wholeCaseMs=2.000 | ahc.services.world.objects.MovementSpec | M8 a wall takes precedence over excess speed
+passed | wholeCaseMs=1.000 | ahc.services.world.objects.MovementSpec | refill leaves the balance and timestamp alone when time moves backwards
+passed | wholeCaseMs=6.000 | ahc.services.world.objects.MovementSpec | segmentClear checks the start and rejects positions without a representable tile
+suite=ahc.services.world.objects.PresenceSpec rawFile=TEST-ahc.services.world.objects.PresenceSpec.xml sha256=15f82504b3c86ed62297e14b7aace1441e4f1c0a127c45ccb53d0ac35c37cc5b junit timestamp=2026-12-01T02:01:34 junit durationSeconds=0.008 nodes=9
+passed | wholeCaseMs=3.000 | ahc.services.world.objects.PresenceSpec | present
+passed | wholeCaseMs=1.000 | ahc.services.world.objects.PresenceSpec | grace active
+passed | wholeCaseMs=1.000 | ahc.services.world.objects.PresenceSpec | grace expired
+passed | wholeCaseMs=1.000 | ahc.services.world.objects.PresenceSpec | no page
+passed | wholeCaseMs=0.0 | ahc.services.world.objects.PresenceSpec | never online
+passed | wholeCaseMs=0.0 | ahc.services.world.objects.PresenceSpec | timeout boundary
+passed | wholeCaseMs=1.000 | ahc.services.world.objects.PresenceSpec | before timeout
+passed | wholeCaseMs=0.0 | ahc.services.world.objects.PresenceSpec | human control
+passed | wholeCaseMs=1.000 | ahc.services.world.objects.PresenceSpec | all blockers
+suite=ahc.services.world.objects.VitalsSpec rawFile=TEST-ahc.services.world.objects.VitalsSpec.xml sha256=053c7281ddc53fef6ce00617914d68f1856471b9a637fe288f6ba1c31b0149a1 junit timestamp=2026-12-01T02:01:34 junit durationSeconds=0.07 nodes=8
+passed | wholeCaseMs=6.000 | ahc.services.world.objects.VitalsSpec | V1 regeneration includes fractional seconds
+passed | wholeCaseMs=2.000 | ahc.services.world.objects.VitalsSpec | V2 regeneration stops at maximum MP
+passed | wholeCaseMs=48.000 | ahc.services.world.objects.VitalsSpec | V3 an earlier timestamp preserves MP
+passed | wholeCaseMs=2.000 | ahc.services.world.objects.VitalsSpec | V4 walking with insufficient MP drains the balance to zero
+passed | wholeCaseMs=3.000 | ahc.services.world.objects.VitalsSpec | V5 walking charges the actual distance
+passed | wholeCaseMs=3.000 | ahc.services.world.objects.VitalsSpec | V6 teleport cost uses the distance to the destination tile center
+passed | wholeCaseMs=1.000 | ahc.services.world.objects.VitalsSpec | V7 teleport cost stops at the configured ceiling
+passed | wholeCaseMs=5.000 | ahc.services.world.objects.VitalsSpec | V8 spending requires sufficient MP and permits an exact balance
+suite=ahc.services.world.objects.WalkGridSpec rawFile=TEST-ahc.services.world.objects.WalkGridSpec.xml sha256=aa7b63608bb35d22f48cc360a9386f8ca874e7cfd0922bb92470562bc375c202 junit timestamp=2026-12-01T02:01:34 junit durationSeconds=0.045 nodes=3
+passed | wholeCaseMs=26.000 | ahc.services.world.objects.WalkGridSpec | from rejects incorrect cell counts, including overflowing dimensions
+passed | wholeCaseMs=2.000 | ahc.services.world.objects.WalkGridSpec | from rejects nonpositive width or height
+passed | wholeCaseMs=17.000 | ahc.services.world.objects.WalkGridSpec | terrainAt uses row-major coordinates in a nonsquare grid
+suite=ahc.services.world.WorldSpec rawFile=TEST-ahc.services.world.WorldSpec.xml sha256=f136f0eefab786e111c45d9a72060855f81e6b8897dabe94669067b2aa35d35a junit timestamp=2026-12-01T02:01:35 junit durationSeconds=11.884 nodes=19
+passed | wholeCaseMs=199.000 | ahc.services.world.WorldSpec | W1 info returns the real auditorium and default game rules
+passed | wholeCaseMs=778.000 | ahc.services.world.WorldSpec | W2 first enter creates one full-health human at the spawn center
+passed | wholeCaseMs=799.000 | ahc.services.world.WorldSpec | W3 repeated enter preserves in-memory movement and a single avatar row
+passed | wholeCaseMs=337.000 | ahc.services.world.WorldSpec | W4 two-tile walk charges one MP; a later walk settles elapsed regeneration first
+passed | wholeCaseMs=315.000 | ahc.services.world.WorldSpec | W5 a short step into the auditorium is corrected without a charge
+passed | wholeCaseMs=145.000 | ahc.services.world.WorldSpec | W6 step and teleport outside the world report notInWorld
+passed | wholeCaseMs=277.000 | ahc.services.world.WorldSpec | W7 teleport charges the distance cost and immediately restores three tiles of allowance
+passed | wholeCaseMs=262.000 | ahc.services.world.WorldSpec | W8 building and out-of-bounds teleports preserve the original state
+passed | wholeCaseMs=306.000 | ahc.services.world.WorldSpec | W9 repeated teleports cannot overspend; rejected cost and current MP are exact
+passed | wholeCaseMs=699.000 | ahc.services.world.WorldSpec | W10 leave persists a fractional position as a tile; reconnect settles ten offline seconds
+passed | wholeCaseMs=1699.000 | ahc.services.world.WorldSpec | W10 reconnect falls back to spawn when the stored tile has become a building
+passed | wholeCaseMs=1460.00 | ahc.services.world.WorldSpec | W11 snapshotAll persists both players' settled MP, positions and timestamp
+passed | wholeCaseMs=2218.000 | ahc.services.world.WorldSpec | W12 real teleport HTTP route distinguishes 401, 403, 409 and malformed-body 400
+passed | wholeCaseMs=266.000 | ahc.services.world.WorldSpec | W13 twenty concurrent steps share one allowance and one final position
+passed | wholeCaseMs=685.000 | ahc.services.world.WorldSpec | avatars lists online human players at their current positions and removes departed players
+passed | wholeCaseMs=672.000 | ahc.services.world.WorldSpec | C2 one account's concurrent enter, twenty steps, teleport and leave have a legal serial result
+passed | wholeCaseMs=266.000 | ahc.services.world.WorldSpec | 026 W1 spend debits the online balance and settles regeneration before a later charge
+passed | wholeCaseMs=257.000 | ahc.services.world.WorldSpec | 026 W2 spend preserves insufficient MP and rejects an account outside the world
+passed | wholeCaseMs=244.000 | ahc.services.world.WorldSpec | 026 W3 ten concurrent fifteen-MP charges against one full balance admit exactly six
+suite=ahc.shared.JsonConventionsSpec rawFile=TEST-ahc.shared.JsonConventionsSpec.xml sha256=6667568b493ea0f3a44b219cf5cd8f9f548c015789a61cc29894a5d137d56d37 junit timestamp=2026-12-01T02:01:34 junit durationSeconds=0.047 nodes=11
+passed | wholeCaseMs=19.000 | ahc.shared.JsonConventionsSpec | Unauthenticated
+passed | wholeCaseMs=1.000 | ahc.shared.JsonConventionsSpec | NotEnoughMp
+passed | wholeCaseMs=1.000 | ahc.shared.JsonConventionsSpec | Paused
+passed | wholeCaseMs=1.000 | ahc.shared.JsonConventionsSpec | Human
+passed | wholeCaseMs=2.000 | ahc.shared.JsonConventionsSpec | Agent
+passed | wholeCaseMs=2.000 | ahc.shared.JsonConventionsSpec | ActorKind.Agent
+passed | wholeCaseMs=1.000 | ahc.shared.JsonConventionsSpec | whole seconds
+passed | wholeCaseMs=3.000 | ahc.shared.JsonConventionsSpec | submilliseconds
+passed | wholeCaseMs=12.000 | ahc.shared.JsonConventionsSpec | Handle validates during decode
+passed | wholeCaseMs=2.000 | ahc.shared.JsonConventionsSpec | MessageBody strips control and zero-width characters
+passed | wholeCaseMs=3.000 | ahc.shared.JsonConventionsSpec | HTTP printer omits empty optional fields
+suite=ahc.shared.KeyedLocksSpec rawFile=TEST-ahc.shared.KeyedLocksSpec.xml sha256=74261ee085a59175af81a3bcbc0025632096e08f70ac47fc04c78fb91c182fbf junit timestamp=2026-12-01T02:01:34 junit durationSeconds=0.748 nodes=3
+passed | wholeCaseMs=658.000 | ahc.shared.KeyedLocksSpec | C6: 50 different keys can be held together and their entries are reclaimed
+passed | wholeCaseMs=47.000 | ahc.shared.KeyedLocksSpec | same-key waiters stay serialized across cancellation of a waiter and the holder
+passed | wholeCaseMs=43.000 | ahc.shared.KeyedLocksSpec | a failed holder hands its key to a waiting operation and the entry is reclaimed
+expected=215 | JUnit declared=215 | recorded=215 | unique=215 | failed/error/skipped=0 | tagged matches=0
+215 current regular identities plus 3 Load identities match exactly the complete 218 historical JUnit identities.
+A5-1/load-cases.txt | SHA256=ade145a794d0858dc5aef6e6ddb9a80fc90c72ccbd9e19f811ecb4b205c372f2
+A5-1 | tested=b9572443b3126e5b2baf55c03c017e612e0fb0dd | source=backend/target/load-test-reports/TEST-*.xml | times are entire testcase wall time | current command start=2026-11-30T18:01:25.5321317+00:00
+suite=ahc.ContractSchemaSpec rawFile=TEST-ahc.ContractSchemaSpec.xml sha256=872e6d9b30f3cee4d4d733f453547becf5e249a38d3e19b610eb7be79493adcf junit timestamp=2026-12-01T02:02:49 junit durationSeconds=0.0 nodes=0
+suite=ahc.infrastructure.MapLoaderSpec rawFile=TEST-ahc.infrastructure.MapLoaderSpec.xml sha256=ef2dccee556fe5df050d3b55945aa61d7d25d5149ca6b301d8fd392c0b0cae6e junit timestamp=2026-12-01T02:02:49 junit durationSeconds=0.0 nodes=0
+suite=ahc.infrastructure.MigrationSpec rawFile=TEST-ahc.infrastructure.MigrationSpec.xml sha256=abe4ac891fdba053dd9830844ed8a40a79102e966ab386ee22f370cdf60eefc3 junit timestamp=2026-12-01T02:02:39 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.chat.ChatSpec rawFile=TEST-ahc.services.chat.ChatSpec.xml sha256=06a7f0b68589115d0b0b7e319f1e5e7dc983f898681f1661ba56ffa5b05e2750 junit timestamp=2026-12-01T02:02:39 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.chat.objects.MessageChainSpec rawFile=TEST-ahc.services.chat.objects.MessageChainSpec.xml sha256=531e9b3167d618db8525f8a743cbc5af2585bcad7366223b8930a14ff5dceeca junit timestamp=2026-12-01T02:02:39 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.chat.objects.RiskFlagsSpec rawFile=TEST-ahc.services.chat.objects.RiskFlagsSpec.xml sha256=728c0aec5ba24b8b7b5970f278425a77e1c26a17f6ebde21f52337fe2e9f1a9a junit timestamp=2026-12-01T02:02:39 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.identity.IdentitySpec rawFile=TEST-ahc.services.identity.IdentitySpec.xml sha256=133dcb568288045669707fee5bfe5bc11345e99904e349bdfc4d2112a52b7d83 junit timestamp=2026-12-01T02:02:39 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.identity.objects.PasswordHashSpec rawFile=TEST-ahc.services.identity.objects.PasswordHashSpec.xml sha256=d1ff419b324f105a02f6f5b6d84c1b698f8657aa2ac92f6e132140d9e558aab2 junit timestamp=2026-12-01T02:02:49 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.profile.objects.CardRulesSpec rawFile=TEST-ahc.services.profile.objects.CardRulesSpec.xml sha256=751e973b538ee3ffcee25866cf01782ff642912f414f1d76863f06c22cf60a96 junit timestamp=2026-12-01T02:02:49 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.profile.ProfileSpec rawFile=TEST-ahc.services.profile.ProfileSpec.xml sha256=f665c0d20e265e337f3f3d5fc8260fc8fe3befd1161f77075fcd8b210619f520 junit timestamp=2026-12-01T02:02:39 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.realtime.GatewaySpec rawFile=TEST-ahc.services.realtime.GatewaySpec.xml sha256=69f483014da470b6da4edf17142affa35e17db1300c92d61747464b2e94821ce junit timestamp=2026-12-01T02:02:36 junit durationSeconds=1.924 nodes=1
+passed | wholeCaseMs=1924.000 | ahc.services.realtime.GatewaySpec | C5/C6 fifty concurrent pilots complete twenty steps each in five seconds with snapshots, then leave
+suite=ahc.services.realtime.objects.FramesSpec rawFile=TEST-ahc.services.realtime.objects.FramesSpec.xml sha256=3193417edc663ddfa6f7749ed1d5b38de11faaae50866ee45fff2c13dbb2bb51 junit timestamp=2026-12-01T02:02:39 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.realtime.objects.RosterViewSpec rawFile=TEST-ahc.services.realtime.objects.RosterViewSpec.xml sha256=523ee31c58b3d8ddab75a5d22978ee925cabefc24870f720f61555353f06a08f junit timestamp=2026-12-01T02:02:39 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.realtime.objects.TabSessionsSpec rawFile=TEST-ahc.services.realtime.objects.TabSessionsSpec.xml sha256=6c20519f5ccacaff9ff800d941ba51dd5e8a697e6435cbda63bc575184c20ec5 junit timestamp=2026-12-01T02:02:39 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.social.CircleSpec rawFile=TEST-ahc.services.social.CircleSpec.xml sha256=71d9a9db385daca7bdecb0d4485a130c31ad33ee0c72392272f1cc6253b94a2f junit timestamp=2026-12-01T02:02:49 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.social.SocialSpec rawFile=TEST-ahc.services.social.SocialSpec.xml sha256=577a5445f9690084092bbfb369772812951fecfe9be5f4bbcfec93c848d38d61 junit timestamp=2026-12-01T02:02:49 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.world.objects.MovementSpec rawFile=TEST-ahc.services.world.objects.MovementSpec.xml sha256=6b8a2e79018b4054abd5c7247fe6dc1d222f7d50a06e16d5df4de93540cc9821 junit timestamp=2026-12-01T02:02:39 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.world.objects.PresenceSpec rawFile=TEST-ahc.services.world.objects.PresenceSpec.xml sha256=7a0f876a5611b63dacd65e3c77b1e5327146cf0b877799258615c4191135cd88 junit timestamp=2026-12-01T02:02:39 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.world.objects.VitalsSpec rawFile=TEST-ahc.services.world.objects.VitalsSpec.xml sha256=0a363933d3cab0f23d281c5e6e38027baca9a351fd7b6a4751cdb32685604a54 junit timestamp=2026-12-01T02:02:49 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.world.objects.WalkGridSpec rawFile=TEST-ahc.services.world.objects.WalkGridSpec.xml sha256=6b5878127c94e0cec6558d3eaed9db03e15f3fe838fa6ea326e5b6df589ed0cb junit timestamp=2026-12-01T02:02:49 junit durationSeconds=0.0 nodes=0
+suite=ahc.services.world.WorldSpec rawFile=TEST-ahc.services.world.WorldSpec.xml sha256=9fc44dd25a23d67035ea5c087b41219fa2400f535e7d6fbdeeb5c96cb6a61303 junit timestamp=2026-12-01T02:02:39 junit durationSeconds=6.928 nodes=2
+passed | wholeCaseMs=1780.00 | ahc.services.world.WorldSpec | C1 a blocked leave writes once; B takes ten steps in 500ms during both leave and snapshot writes
+failure | wholeCaseMs=5148.000 | ahc.services.world.WorldSpec | C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds
+suite=ahc.shared.JsonConventionsSpec rawFile=TEST-ahc.shared.JsonConventionsSpec.xml sha256=466836ea8a7635a71bb6a0130e9331e792c164e68b6503fc23a64bed5713931b junit timestamp=2026-12-01T02:02:39 junit durationSeconds=0.0 nodes=0
+suite=ahc.shared.KeyedLocksSpec rawFile=TEST-ahc.shared.KeyedLocksSpec.xml sha256=bafb6c3243344fb6b7e387e069cb1114f32c5f95edf0def5622e761bd420b0e7 junit timestamp=2026-12-01T02:02:39 junit durationSeconds=0.0 nodes=0
+expected=3 | JUnit declared=3 | recorded=3 | unique=3 | failed/error/skipped=1 | tagged matches=3
+A5-1/load-timings.txt | SHA256=e46bb0819984b1f4dd472dfd3e18f066a83b1088e7c259ded6bf02e03b48b48f
+passed | wholeCaseMs=1924.000 | ahc.services.realtime.GatewaySpec | C5/C6 fifty concurrent pilots complete twenty steps each in five seconds with snapshots, then leave | inner rule: one timed load region bounded by 5000 ms | internalElapsedMs=unmeasured | exactHeadroomMs=unmeasured
+passed | wholeCaseMs=1780.00 | ahc.services.world.WorldSpec | C1 a blocked leave writes once; B takes ten steps in 500ms during both leave and snapshot writes | inner rule: two separately timed walk(10) regions, each bounded by 500 ms | internalElapsedMs=unmeasured | exactHeadroomMs=unmeasured
+failure | wholeCaseMs=5148.000 | ahc.services.world.WorldSpec | C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds | inner rule: one timed workload bounded by 5000 ms | internalElapsedMs=unmeasured | exactHeadroomMs=unmeasured
+A5-1/timeline.txt | SHA256=6546820e90d02d922a6263664f4b3a8c2f3505897809699cb6bf9667b3c3da98
+tested=b9572443b3126e5b2baf55c03c017e612e0fb0dd | A5-1 | JVM group callbacks | UTC=Instant | monotonicNs=System.nanoTime, independently scoped to this JVM
+start ahc.services.realtime.GatewaySpec utc=2026-11-30T18:02:36.942489200Z monotonicNs=203762007504500
+end ahc.services.realtime.GatewaySpec utc=2026-11-30T18:02:39.471140500Z monotonicNs=203764536986600
+start ahc.services.chat.objects.MessageChainSpec utc=2026-11-30T18:02:39.504138100Z monotonicNs=203764569434000
+end ahc.services.chat.objects.MessageChainSpec utc=2026-11-30T18:02:39.546450300Z monotonicNs=203764611572600
+start ahc.services.realtime.objects.FramesSpec utc=2026-11-30T18:02:39.547451400Z monotonicNs=203764612690500
+end ahc.services.realtime.objects.FramesSpec utc=2026-11-30T18:02:39.565616Z monotonicNs=203764630836300
+start ahc.services.identity.IdentitySpec utc=2026-11-30T18:02:39.566620900Z monotonicNs=203764631560500
+end ahc.services.identity.IdentitySpec utc=2026-11-30T18:02:39.581217500Z monotonicNs=203764646197400
+start ahc.services.realtime.objects.TabSessionsSpec utc=2026-11-30T18:02:39.581217500Z monotonicNs=203764646798400
+end ahc.services.realtime.objects.TabSessionsSpec utc=2026-11-30T18:02:39.589217100Z monotonicNs=203764654456500
+start ahc.shared.JsonConventionsSpec utc=2026-11-30T18:02:39.590220400Z monotonicNs=203764655162900
+end ahc.shared.JsonConventionsSpec utc=2026-11-30T18:02:39.807590300Z monotonicNs=203764873164700
+start ahc.shared.KeyedLocksSpec utc=2026-11-30T18:02:39.808589300Z monotonicNs=203764873849400
+end ahc.shared.KeyedLocksSpec utc=2026-11-30T18:02:39.814237300Z monotonicNs=203764879998500
+start ahc.services.chat.objects.RiskFlagsSpec utc=2026-11-30T18:02:39.815238900Z monotonicNs=203764880713700
+end ahc.services.chat.objects.RiskFlagsSpec utc=2026-11-30T18:02:39.822243100Z monotonicNs=203764887859400
+start ahc.infrastructure.MigrationSpec utc=2026-11-30T18:02:39.823237200Z monotonicNs=203764888723400
+end ahc.infrastructure.MigrationSpec utc=2026-11-30T18:02:39.831596400Z monotonicNs=203764896556000
+start ahc.services.realtime.objects.RosterViewSpec utc=2026-11-30T18:02:39.831596400Z monotonicNs=203764897407600
+end ahc.services.realtime.objects.RosterViewSpec utc=2026-11-30T18:02:39.837598400Z monotonicNs=203764903359800
+start ahc.services.world.objects.PresenceSpec utc=2026-11-30T18:02:39.838590900Z monotonicNs=203764904366900
+end ahc.services.world.objects.PresenceSpec utc=2026-11-30T18:02:39.848201100Z monotonicNs=203764914094800
+start ahc.services.chat.ChatSpec utc=2026-11-30T18:02:39.850199500Z monotonicNs=203764915446100
+end ahc.services.chat.ChatSpec utc=2026-11-30T18:02:39.874833400Z monotonicNs=203764939945000
+start ahc.services.world.objects.MovementSpec utc=2026-11-30T18:02:39.875830Z monotonicNs=203764941032200
+end ahc.services.world.objects.MovementSpec utc=2026-11-30T18:02:39.885832500Z monotonicNs=203764950999200
+start ahc.services.profile.ProfileSpec utc=2026-11-30T18:02:39.886837Z monotonicNs=203764951787000
+end ahc.services.profile.ProfileSpec utc=2026-11-30T18:02:39.900480100Z monotonicNs=203764965650100
+start ahc.services.world.WorldSpec utc=2026-11-30T18:02:39.900480100Z monotonicNs=203764966389900
+end ahc.services.world.WorldSpec utc=2026-11-30T18:02:49.503432100Z monotonicNs=203774568837700
+start ahc.services.social.SocialSpec utc=2026-11-30T18:02:49.504430600Z monotonicNs=203774569755300
+end ahc.services.social.SocialSpec utc=2026-11-30T18:02:49.518430100Z monotonicNs=203774583452300
+start ahc.services.world.objects.VitalsSpec utc=2026-11-30T18:02:49.518430100Z monotonicNs=203774584133900
+end ahc.services.world.objects.VitalsSpec utc=2026-11-30T18:02:49.526058800Z monotonicNs=203774591205000
+start ahc.services.identity.objects.PasswordHashSpec utc=2026-11-30T18:02:49.526058800Z monotonicNs=203774591903200
+end ahc.services.identity.objects.PasswordHashSpec utc=2026-11-30T18:02:49.533056200Z monotonicNs=203774598417000
+start ahc.services.world.objects.WalkGridSpec utc=2026-11-30T18:02:49.534055700Z monotonicNs=203774599069400
+end ahc.services.world.objects.WalkGridSpec utc=2026-11-30T18:02:49.539653200Z monotonicNs=203774604664100
+start ahc.services.profile.objects.CardRulesSpec utc=2026-11-30T18:02:49.539653200Z monotonicNs=203774605400100
+end ahc.services.profile.objects.CardRulesSpec utc=2026-11-30T18:02:49.545652200Z monotonicNs=203774610914900
+start ahc.infrastructure.MapLoaderSpec utc=2026-11-30T18:02:49.546651Z monotonicNs=203774611741600
+end ahc.infrastructure.MapLoaderSpec utc=2026-11-30T18:02:49.554655700Z monotonicNs=203774620524700
+start ahc.services.social.CircleSpec utc=2026-11-30T18:02:49.555650800Z monotonicNs=203774621223900
+end ahc.services.social.CircleSpec utc=2026-11-30T18:02:49.574063900Z monotonicNs=203774639338300
+start ahc.ContractSchemaSpec utc=2026-11-30T18:02:49.574602900Z monotonicNs=203774640007200
+end ahc.ContractSchemaSpec utc=2026-11-30T18:02:49.581618700Z monotonicNs=203774647205800
+suite=ahc.services.realtime.GatewaySpec | measuredIntervalNs=2529482100 | containsLoadTests=True
+suite=ahc.services.chat.objects.MessageChainSpec | measuredIntervalNs=42138600 | containsLoadTests=False
+suite=ahc.services.realtime.objects.FramesSpec | measuredIntervalNs=18145800 | containsLoadTests=False
+suite=ahc.services.identity.IdentitySpec | measuredIntervalNs=14636900 | containsLoadTests=False
+suite=ahc.services.realtime.objects.TabSessionsSpec | measuredIntervalNs=7658100 | containsLoadTests=False
+suite=ahc.shared.JsonConventionsSpec | measuredIntervalNs=218001800 | containsLoadTests=False
+suite=ahc.shared.KeyedLocksSpec | measuredIntervalNs=6149100 | containsLoadTests=False
+suite=ahc.services.chat.objects.RiskFlagsSpec | measuredIntervalNs=7145700 | containsLoadTests=False
+suite=ahc.infrastructure.MigrationSpec | measuredIntervalNs=7832600 | containsLoadTests=False
+suite=ahc.services.realtime.objects.RosterViewSpec | measuredIntervalNs=5952200 | containsLoadTests=False
+suite=ahc.services.world.objects.PresenceSpec | measuredIntervalNs=9727900 | containsLoadTests=False
+suite=ahc.services.chat.ChatSpec | measuredIntervalNs=24498900 | containsLoadTests=False
+suite=ahc.services.world.objects.MovementSpec | measuredIntervalNs=9967000 | containsLoadTests=False
+suite=ahc.services.profile.ProfileSpec | measuredIntervalNs=13863100 | containsLoadTests=False
+suite=ahc.services.world.WorldSpec | measuredIntervalNs=9602447800 | containsLoadTests=True
+suite=ahc.services.social.SocialSpec | measuredIntervalNs=13697000 | containsLoadTests=False
+suite=ahc.services.world.objects.VitalsSpec | measuredIntervalNs=7071100 | containsLoadTests=False
+suite=ahc.services.identity.objects.PasswordHashSpec | measuredIntervalNs=6513800 | containsLoadTests=False
+suite=ahc.services.world.objects.WalkGridSpec | measuredIntervalNs=5594700 | containsLoadTests=False
+suite=ahc.services.profile.objects.CardRulesSpec | measuredIntervalNs=5514800 | containsLoadTests=False
+suite=ahc.infrastructure.MapLoaderSpec | measuredIntervalNs=8783100 | containsLoadTests=False
+suite=ahc.services.social.CircleSpec | measuredIntervalNs=18114400 | containsLoadTests=False
+suite=ahc.ContractSchemaSpec | measuredIntervalNs=7198600 | containsLoadTests=False
+pairedGroups=23 taggedGroups=2 overlapOfTaggedGroups=False overlapOfAllGroups=False

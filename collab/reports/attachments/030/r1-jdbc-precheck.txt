@@ -1,0 +1,11 @@
+030-precheck-load-then-test.log | sourceSHA256=07952a4b25df7ef62058ba55806eab983590a326686de109da4bd501331d1b4e
+Total=3 Failed=0 Errors=0 Passed=3
+ahc.services.social.SocialSpec.beforeAll | java.sql.SQLException: No suitable driver found
+ahc.services.chat.ChatSpec.beforeAll | java.sql.SQLException: No suitable driver found
+ahc.services.identity.IdentitySpec.beforeAll | java.sql.SQLException: No suitable driver found
+ahc.infrastructure.MigrationSpec.V1 | java.sql.SQLException: No suitable driver found
+Total=174 Failed=4 Errors=0 Passed=170
+
+030-precheck-jdbc-setup.log | sourceSHA256=7d11979d178f25382fd4e953c9dd1086ce9ad4a3f9eb3a10ede470013573ee3a
+Total=3 Failed=0 Errors=0 Passed=3
+Total=215 Failed=0 Errors=0 Passed=215

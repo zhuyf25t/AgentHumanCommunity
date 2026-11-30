@@ -1,0 +1,25 @@
+T=b9572443b3126e5b2baf55c03c017e612e0fb0dd | 23 backend test suites
+判定依据：工单 019 §5、030 §2 与各套件源码。只有通过条件本身要求达到墙钟性能门槛的用例标记为 Load。
+WorldSpec | C1 两段十步批次各 500 ms，C5 并发快照时 50 个账号进入并走 1,000 步限 5 s。C2 的 5 s 防止并发协调挂起，断言合法顺序与 MP。锁及写任务等待的两个 4 s 仅作终止保护。W13、026.W1–W3 检查额度、余额和成功次数。
+GatewaySpec | C5/C6 是一个 test；C5 的 50 名 Pilot 各 20 步有 5 s 性能门槛；C6 的两个 5 s 等待离开和 grace 映射清理。C3 的 4 s race 提供回归时的解阻，断言 B 不受 A 阻塞；C4 的 3 s 等待 sweep 启动，50 轮验证互斥顺序。G1–G11 的帧等待均限制挂起，G9 使用逻辑时间，G10 的 sleep 和 ping/pong 驱动协议状态。
+KeyedLocksSpec | 三个 5 s 包裹防止死锁，分别验证 50 个不同键可同时持有、同键请求取消后交接、异常持有者交接与条目回收。
+CircleSpec | K13 的 12 s 等 PostgreSQL 行锁可见，检查成员、消息和阶段；K2 检查幂等；K4–K7 等使用可控时钟验证领域期限。
+ChatSpec | 真实数据库并发与重试按提交结果、顺序、消息链、权限及幂等判断。
+SocialSpec | 并发和重试验证关系、幂等、计数与权限；有效期由业务状态决定。
+ProfileSpec | P3 检查 updated_at 的顺序；其余验证资料、权限及分页。
+IdentitySpec | I1、I8 核对到期时间设定和已过期数据的处理；认证与会话用例不要求完成耗时。
+MigrationSpec | 验证迁移、数据库约束与持久化规则。
+MovementSpec | 使用给定时间验证移动额度。
+VitalsSpec | 使用给定时间验证回蓝和结算。
+PresenceSpec | 用规定时刻验证在场状态。
+TabSessionsSpec | 用逻辑时间验证换页、宽限及过期。
+JsonConventionsSpec | 时间是序列化输入，判断编码及解码值。
+ContractSchemaSpec | 比对契约与模型形状。
+MapLoaderSpec | 验证地图读取、格式和字段。
+WalkGridSpec | 验证格点、通行与地图规则。
+FramesSpec | 验证帧格式与解码。
+RosterViewSpec | 验证参与者与可视名单。
+CardRulesSpec | 验证资料输入与卡片规则。
+MessageChainSpec | 验证消息链和哈希。
+RiskFlagsSpec | 验证标记判定与顺序。
+PasswordHashSpec | 验证密码哈希与工作因子；执行时长不参与通过判定。

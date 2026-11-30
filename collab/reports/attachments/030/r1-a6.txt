@@ -1,0 +1,3 @@
+030 r1 | a6 | tested=b9572443b3126e5b2baf55c03c017e612e0fb0dd
+A6.txt | SHA256=f62fffa27d803e6abf205379e7fc72600347f321c313d984749435401ff25df3
+A6 | HEAD=b9572443b3126e5b2baf55c03c017e612e0fb0dd | git --no-optional-locks status --porcelain=<empty>

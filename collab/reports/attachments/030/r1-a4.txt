@@ -1,0 +1,217 @@
+030 r1 | a4 | tested=b9572443b3126e5b2baf55c03c017e612e0fb0dd
+A3-1/timeline.txt | SHA256=6a6d5435b2c3c1fa3f15028d3dd8856c775b65e8045a5b4bd43a3bcc208ce34c
+tested=b9572443b3126e5b2baf55c03c017e612e0fb0dd | A3-1 | JVM group callbacks | UTC=Instant | monotonicNs=System.nanoTime, independently scoped to this JVM
+start ahc.services.realtime.GatewaySpec utc=2026-11-30T18:00:24.646712100Z monotonicNs=203629711854000
+end ahc.services.realtime.GatewaySpec utc=2026-11-30T18:00:27.030877500Z monotonicNs=203632096474200
+start ahc.services.chat.objects.MessageChainSpec utc=2026-11-30T18:00:27.069493200Z monotonicNs=203632135385600
+end ahc.services.chat.objects.MessageChainSpec utc=2026-11-30T18:00:27.106487900Z monotonicNs=203632171915900
+start ahc.services.realtime.objects.FramesSpec utc=2026-11-30T18:00:27.107485500Z monotonicNs=203632172628100
+end ahc.services.realtime.objects.FramesSpec utc=2026-11-30T18:00:27.125420900Z monotonicNs=203632190964600
+start ahc.services.identity.IdentitySpec utc=2026-11-30T18:00:27.126641100Z monotonicNs=203632192221500
+end ahc.services.identity.IdentitySpec utc=2026-11-30T18:00:27.146644100Z monotonicNs=203632212362000
+start ahc.services.realtime.objects.TabSessionsSpec utc=2026-11-30T18:00:27.147637900Z monotonicNs=203632213224300
+end ahc.services.realtime.objects.TabSessionsSpec utc=2026-11-30T18:00:27.158649200Z monotonicNs=203632223956900
+start ahc.shared.JsonConventionsSpec utc=2026-11-30T18:00:27.159639600Z monotonicNs=203632225104100
+end ahc.shared.JsonConventionsSpec utc=2026-11-30T18:00:27.363832300Z monotonicNs=203632429566900
+start ahc.shared.KeyedLocksSpec utc=2026-11-30T18:00:27.364830600Z monotonicNs=203632430204300
+end ahc.shared.KeyedLocksSpec utc=2026-11-30T18:00:27.372349300Z monotonicNs=203632437366100
+start ahc.services.chat.objects.RiskFlagsSpec utc=2026-11-30T18:00:27.372349300Z monotonicNs=203632437910100
+end ahc.services.chat.objects.RiskFlagsSpec utc=2026-11-30T18:00:27.379928900Z monotonicNs=203632444991400
+start ahc.infrastructure.MigrationSpec utc=2026-11-30T18:00:27.379928900Z monotonicNs=203632445528200
+end ahc.infrastructure.MigrationSpec utc=2026-11-30T18:00:27.386926700Z monotonicNs=203632452018200
+start ahc.services.realtime.objects.RosterViewSpec utc=2026-11-30T18:00:27.386926700Z monotonicNs=203632452584900
+end ahc.services.realtime.objects.RosterViewSpec utc=2026-11-30T18:00:27.392925Z monotonicNs=203632458460300
+start ahc.services.world.objects.PresenceSpec utc=2026-11-30T18:00:27.393930800Z monotonicNs=203632459045400
+end ahc.services.world.objects.PresenceSpec utc=2026-11-30T18:00:27.400924500Z monotonicNs=203632466615800
+start ahc.services.chat.ChatSpec utc=2026-11-30T18:00:27.401924600Z monotonicNs=203632467276300
+end ahc.services.chat.ChatSpec utc=2026-11-30T18:00:27.418968700Z monotonicNs=203632484442300
+start ahc.services.world.objects.MovementSpec utc=2026-11-30T18:00:27.419923900Z monotonicNs=203632485064000
+end ahc.services.world.objects.MovementSpec utc=2026-11-30T18:00:27.427572100Z monotonicNs=203632492760300
+start ahc.services.profile.ProfileSpec utc=2026-11-30T18:00:27.427572100Z monotonicNs=203632493240100
+end ahc.services.profile.ProfileSpec utc=2026-11-30T18:00:27.439533100Z monotonicNs=203632505388900
+start ahc.services.world.WorldSpec utc=2026-11-30T18:00:27.441143Z monotonicNs=203632506082800
+end ahc.services.world.WorldSpec utc=2026-11-30T18:00:38.762750400Z monotonicNs=203643828415800
+start ahc.services.social.SocialSpec utc=2026-11-30T18:00:38.763755Z monotonicNs=203643829588700
+end ahc.services.social.SocialSpec utc=2026-11-30T18:00:38.775745600Z monotonicNs=203643841259700
+start ahc.services.world.objects.VitalsSpec utc=2026-11-30T18:00:38.776745900Z monotonicNs=203643841774600
+end ahc.services.world.objects.VitalsSpec utc=2026-11-30T18:00:38.783311600Z monotonicNs=203643848265000
+start ahc.services.identity.objects.PasswordHashSpec utc=2026-11-30T18:00:38.783311600Z monotonicNs=203643848821000
+end ahc.services.identity.objects.PasswordHashSpec utc=2026-11-30T18:00:38.790311600Z monotonicNs=203643856036700
+start ahc.services.world.objects.WalkGridSpec utc=2026-11-30T18:00:38.791313200Z monotonicNs=203643856835000
+end ahc.services.world.objects.WalkGridSpec utc=2026-11-30T18:00:38.798346300Z monotonicNs=203643864214400
+start ahc.services.profile.objects.CardRulesSpec utc=2026-11-30T18:00:38.799332400Z monotonicNs=203643864817300
+end ahc.services.profile.objects.CardRulesSpec utc=2026-11-30T18:00:38.805345900Z monotonicNs=203643870609700
+start ahc.infrastructure.MapLoaderSpec utc=2026-11-30T18:00:38.805345900Z monotonicNs=203643871199900
+end ahc.infrastructure.MapLoaderSpec utc=2026-11-30T18:00:38.814890200Z monotonicNs=203643880158500
+start ahc.services.social.CircleSpec utc=2026-11-30T18:00:38.814890200Z monotonicNs=203643880719100
+end ahc.services.social.CircleSpec utc=2026-11-30T18:00:38.831528300Z monotonicNs=203643896486600
+start ahc.ContractSchemaSpec utc=2026-11-30T18:00:38.831528300Z monotonicNs=203643897025800
+end ahc.ContractSchemaSpec utc=2026-11-30T18:00:38.838555800Z monotonicNs=203643904133700
+suite=ahc.services.realtime.GatewaySpec | measuredIntervalNs=2384620200 | containsLoadTests=True
+suite=ahc.services.chat.objects.MessageChainSpec | measuredIntervalNs=36530300 | containsLoadTests=False
+suite=ahc.services.realtime.objects.FramesSpec | measuredIntervalNs=18336500 | containsLoadTests=False
+suite=ahc.services.identity.IdentitySpec | measuredIntervalNs=20140500 | containsLoadTests=False
+suite=ahc.services.realtime.objects.TabSessionsSpec | measuredIntervalNs=10732600 | containsLoadTests=False
+suite=ahc.shared.JsonConventionsSpec | measuredIntervalNs=204462800 | containsLoadTests=False
+suite=ahc.shared.KeyedLocksSpec | measuredIntervalNs=7161800 | containsLoadTests=False
+suite=ahc.services.chat.objects.RiskFlagsSpec | measuredIntervalNs=7081300 | containsLoadTests=False
+suite=ahc.infrastructure.MigrationSpec | measuredIntervalNs=6490000 | containsLoadTests=False
+suite=ahc.services.realtime.objects.RosterViewSpec | measuredIntervalNs=5875400 | containsLoadTests=False
+suite=ahc.services.world.objects.PresenceSpec | measuredIntervalNs=7570400 | containsLoadTests=False
+suite=ahc.services.chat.ChatSpec | measuredIntervalNs=17166000 | containsLoadTests=False
+suite=ahc.services.world.objects.MovementSpec | measuredIntervalNs=7696300 | containsLoadTests=False
+suite=ahc.services.profile.ProfileSpec | measuredIntervalNs=12148800 | containsLoadTests=False
+suite=ahc.services.world.WorldSpec | measuredIntervalNs=11322333000 | containsLoadTests=True
+suite=ahc.services.social.SocialSpec | measuredIntervalNs=11671000 | containsLoadTests=False
+suite=ahc.services.world.objects.VitalsSpec | measuredIntervalNs=6490400 | containsLoadTests=False
+suite=ahc.services.identity.objects.PasswordHashSpec | measuredIntervalNs=7215700 | containsLoadTests=False
+suite=ahc.services.world.objects.WalkGridSpec | measuredIntervalNs=7379400 | containsLoadTests=False
+suite=ahc.services.profile.objects.CardRulesSpec | measuredIntervalNs=5792400 | containsLoadTests=False
+suite=ahc.infrastructure.MapLoaderSpec | measuredIntervalNs=8958600 | containsLoadTests=False
+suite=ahc.services.social.CircleSpec | measuredIntervalNs=15767500 | containsLoadTests=False
+suite=ahc.ContractSchemaSpec | measuredIntervalNs=7107900 | containsLoadTests=False
+pairedGroups=23 taggedGroups=2 overlapOfTaggedGroups=False overlapOfAllGroups=False
+A3-2/timeline.txt | SHA256=04bf3cbd5c81eb95ca71651af78f569835589d8564b846640859bec944f03162
+tested=b9572443b3126e5b2baf55c03c017e612e0fb0dd | A3-2 | JVM group callbacks | UTC=Instant | monotonicNs=System.nanoTime, independently scoped to this JVM
+start ahc.services.realtime.GatewaySpec utc=2026-11-30T18:00:47.943630300Z monotonicNs=203653008729600
+end ahc.services.realtime.GatewaySpec utc=2026-11-30T18:00:50.505002100Z monotonicNs=203655570445300
+start ahc.services.chat.objects.MessageChainSpec utc=2026-11-30T18:00:50.531711700Z monotonicNs=203655596951800
+end ahc.services.chat.objects.MessageChainSpec utc=2026-11-30T18:00:50.558286900Z monotonicNs=203655623775300
+start ahc.services.realtime.objects.FramesSpec utc=2026-11-30T18:00:50.559082Z monotonicNs=203655624436000
+end ahc.services.realtime.objects.FramesSpec utc=2026-11-30T18:00:50.574079800Z monotonicNs=203655639840600
+start ahc.services.identity.IdentitySpec utc=2026-11-30T18:00:50.575081100Z monotonicNs=203655640756700
+end ahc.services.identity.IdentitySpec utc=2026-11-30T18:00:50.593889900Z monotonicNs=203655659501000
+start ahc.services.realtime.objects.TabSessionsSpec utc=2026-11-30T18:00:50.594895800Z monotonicNs=203655660569600
+end ahc.services.realtime.objects.TabSessionsSpec utc=2026-11-30T18:00:50.604924800Z monotonicNs=203655670297700
+start ahc.shared.JsonConventionsSpec utc=2026-11-30T18:00:50.605885500Z monotonicNs=203655670982100
+end ahc.shared.JsonConventionsSpec utc=2026-11-30T18:00:50.792489900Z monotonicNs=203655857870900
+start ahc.shared.KeyedLocksSpec utc=2026-11-30T18:00:50.793065700Z monotonicNs=203655858388800
+end ahc.shared.KeyedLocksSpec utc=2026-11-30T18:00:50.798027500Z monotonicNs=203655863835000
+start ahc.services.chat.objects.RiskFlagsSpec utc=2026-11-30T18:00:50.799020100Z monotonicNs=203655864435800
+end ahc.services.chat.objects.RiskFlagsSpec utc=2026-11-30T18:00:50.805012400Z monotonicNs=203655870152000
+start ahc.infrastructure.MigrationSpec utc=2026-11-30T18:00:50.805012400Z monotonicNs=203655870694700
+end ahc.infrastructure.MigrationSpec utc=2026-11-30T18:00:50.810154200Z monotonicNs=203655875846500
+start ahc.services.realtime.objects.RosterViewSpec utc=2026-11-30T18:00:50.811012900Z monotonicNs=203655876655900
+end ahc.services.realtime.objects.RosterViewSpec utc=2026-11-30T18:00:50.816634400Z monotonicNs=203655881669300
+start ahc.services.world.objects.PresenceSpec utc=2026-11-30T18:00:50.816634400Z monotonicNs=203655882273800
+end ahc.services.world.objects.PresenceSpec utc=2026-11-30T18:00:50.821630600Z monotonicNs=203655887227800
+start ahc.services.chat.ChatSpec utc=2026-11-30T18:00:50.822632400Z monotonicNs=203655887773700
+end ahc.services.chat.ChatSpec utc=2026-11-30T18:00:50.839196500Z monotonicNs=203655904293000
+start ahc.services.world.objects.MovementSpec utc=2026-11-30T18:00:50.839196500Z monotonicNs=203655904762500
+end ahc.services.world.objects.MovementSpec utc=2026-11-30T18:00:50.845198600Z monotonicNs=203655910754900
+start ahc.services.profile.ProfileSpec utc=2026-11-30T18:00:50.846202900Z monotonicNs=203655911478400
+end ahc.services.profile.ProfileSpec utc=2026-11-30T18:00:50.857200400Z monotonicNs=203655922514900
+start ahc.services.world.WorldSpec utc=2026-11-30T18:00:50.857200400Z monotonicNs=203655923077500
+end ahc.services.world.WorldSpec utc=2026-11-30T18:01:02.112234100Z monotonicNs=203667177836800
+start ahc.services.social.SocialSpec utc=2026-11-30T18:01:02.113233400Z monotonicNs=203667178690000
+end ahc.services.social.SocialSpec utc=2026-11-30T18:01:02.123233900Z monotonicNs=203667189016700
+start ahc.services.world.objects.VitalsSpec utc=2026-11-30T18:01:02.124232300Z monotonicNs=203667189624100
+end ahc.services.world.objects.VitalsSpec utc=2026-11-30T18:01:02.139597200Z monotonicNs=203667204968600
+start ahc.services.identity.objects.PasswordHashSpec utc=2026-11-30T18:01:02.140697500Z monotonicNs=203667205943200
+end ahc.services.identity.objects.PasswordHashSpec utc=2026-11-30T18:01:02.147231700Z monotonicNs=203667212353400
+start ahc.services.world.objects.WalkGridSpec utc=2026-11-30T18:01:02.147231700Z monotonicNs=203667213009700
+end ahc.services.world.objects.WalkGridSpec utc=2026-11-30T18:01:02.152227500Z monotonicNs=203667217410900
+start ahc.services.profile.objects.CardRulesSpec utc=2026-11-30T18:01:02.152227500Z monotonicNs=203667218056700
+end ahc.services.profile.objects.CardRulesSpec utc=2026-11-30T18:01:02.158227500Z monotonicNs=203667223337300
+start ahc.infrastructure.MapLoaderSpec utc=2026-11-30T18:01:02.158227500Z monotonicNs=203667224087100
+end ahc.infrastructure.MapLoaderSpec utc=2026-11-30T18:01:02.165229300Z monotonicNs=203667231021500
+start ahc.services.social.CircleSpec utc=2026-11-30T18:01:02.166228400Z monotonicNs=203667231632000
+end ahc.services.social.CircleSpec utc=2026-11-30T18:01:02.181449700Z monotonicNs=203667246435000
+start ahc.ContractSchemaSpec utc=2026-11-30T18:01:02.181990600Z monotonicNs=203667246953500
+end ahc.ContractSchemaSpec utc=2026-11-30T18:01:02.187553100Z monotonicNs=203667252721700
+suite=ahc.services.realtime.GatewaySpec | measuredIntervalNs=2561715700 | containsLoadTests=True
+suite=ahc.services.chat.objects.MessageChainSpec | measuredIntervalNs=26823500 | containsLoadTests=False
+suite=ahc.services.realtime.objects.FramesSpec | measuredIntervalNs=15404600 | containsLoadTests=False
+suite=ahc.services.identity.IdentitySpec | measuredIntervalNs=18744300 | containsLoadTests=False
+suite=ahc.services.realtime.objects.TabSessionsSpec | measuredIntervalNs=9728100 | containsLoadTests=False
+suite=ahc.shared.JsonConventionsSpec | measuredIntervalNs=186888800 | containsLoadTests=False
+suite=ahc.shared.KeyedLocksSpec | measuredIntervalNs=5446200 | containsLoadTests=False
+suite=ahc.services.chat.objects.RiskFlagsSpec | measuredIntervalNs=5716200 | containsLoadTests=False
+suite=ahc.infrastructure.MigrationSpec | measuredIntervalNs=5151800 | containsLoadTests=False
+suite=ahc.services.realtime.objects.RosterViewSpec | measuredIntervalNs=5013400 | containsLoadTests=False
+suite=ahc.services.world.objects.PresenceSpec | measuredIntervalNs=4954000 | containsLoadTests=False
+suite=ahc.services.chat.ChatSpec | measuredIntervalNs=16519300 | containsLoadTests=False
+suite=ahc.services.world.objects.MovementSpec | measuredIntervalNs=5992400 | containsLoadTests=False
+suite=ahc.services.profile.ProfileSpec | measuredIntervalNs=11036500 | containsLoadTests=False
+suite=ahc.services.world.WorldSpec | measuredIntervalNs=11254759300 | containsLoadTests=True
+suite=ahc.services.social.SocialSpec | measuredIntervalNs=10326700 | containsLoadTests=False
+suite=ahc.services.world.objects.VitalsSpec | measuredIntervalNs=15344500 | containsLoadTests=False
+suite=ahc.services.identity.objects.PasswordHashSpec | measuredIntervalNs=6410200 | containsLoadTests=False
+suite=ahc.services.world.objects.WalkGridSpec | measuredIntervalNs=4401200 | containsLoadTests=False
+suite=ahc.services.profile.objects.CardRulesSpec | measuredIntervalNs=5280600 | containsLoadTests=False
+suite=ahc.infrastructure.MapLoaderSpec | measuredIntervalNs=6934400 | containsLoadTests=False
+suite=ahc.services.social.CircleSpec | measuredIntervalNs=14803000 | containsLoadTests=False
+suite=ahc.ContractSchemaSpec | measuredIntervalNs=5768200 | containsLoadTests=False
+pairedGroups=23 taggedGroups=2 overlapOfTaggedGroups=False overlapOfAllGroups=False
+A3-3/timeline.txt | SHA256=6dee631734659498c6793743e1cd1591919494b0a42512a28d8e7fc235b5089a
+tested=b9572443b3126e5b2baf55c03c017e612e0fb0dd | A3-3 | JVM group callbacks | UTC=Instant | monotonicNs=System.nanoTime, independently scoped to this JVM
+start ahc.services.realtime.GatewaySpec utc=2026-11-30T18:01:10.422285200Z monotonicNs=203675487717900
+end ahc.services.realtime.GatewaySpec utc=2026-11-30T18:01:12.681981400Z monotonicNs=203677747513000
+start ahc.services.chat.objects.MessageChainSpec utc=2026-11-30T18:01:12.708980700Z monotonicNs=203677774311500
+end ahc.services.chat.objects.MessageChainSpec utc=2026-11-30T18:01:12.744564300Z monotonicNs=203677809923800
+start ahc.services.realtime.objects.FramesSpec utc=2026-11-30T18:01:12.745561300Z monotonicNs=203677810928300
+end ahc.services.realtime.objects.FramesSpec utc=2026-11-30T18:01:12.767560600Z monotonicNs=203677832755900
+start ahc.services.identity.IdentitySpec utc=2026-11-30T18:01:12.768561500Z monotonicNs=203677833807300
+end ahc.services.identity.IdentitySpec utc=2026-11-30T18:01:12.792791400Z monotonicNs=203677857965200
+start ahc.services.realtime.objects.TabSessionsSpec utc=2026-11-30T18:01:12.792791400Z monotonicNs=203677858660000
+end ahc.services.realtime.objects.TabSessionsSpec utc=2026-11-30T18:01:12.801791800Z monotonicNs=203677867433400
+start ahc.shared.JsonConventionsSpec utc=2026-11-30T18:01:12.802789800Z monotonicNs=203677868364700
+end ahc.shared.JsonConventionsSpec utc=2026-11-30T18:01:12.990568500Z monotonicNs=203678055530500
+start ahc.shared.KeyedLocksSpec utc=2026-11-30T18:01:12.990568500Z monotonicNs=203678056112500
+end ahc.shared.KeyedLocksSpec utc=2026-11-30T18:01:12.996574100Z monotonicNs=203678061978700
+start ahc.services.chat.objects.RiskFlagsSpec utc=2026-11-30T18:01:12.997571300Z monotonicNs=203678062712600
+end ahc.services.chat.objects.RiskFlagsSpec utc=2026-11-30T18:01:13.003569900Z monotonicNs=203678068743600
+start ahc.infrastructure.MigrationSpec utc=2026-11-30T18:01:13.004571Z monotonicNs=203678069617200
+end ahc.infrastructure.MigrationSpec utc=2026-11-30T18:01:13.008567800Z monotonicNs=203678074315100
+start ahc.services.realtime.objects.RosterViewSpec utc=2026-11-30T18:01:13.009568100Z monotonicNs=203678074895600
+end ahc.services.realtime.objects.RosterViewSpec utc=2026-11-30T18:01:13.014733800Z monotonicNs=203678080162600
+start ahc.services.world.objects.PresenceSpec utc=2026-11-30T18:01:13.015733400Z monotonicNs=203678080808700
+end ahc.services.world.objects.PresenceSpec utc=2026-11-30T18:01:13.020733600Z monotonicNs=203678085744000
+start ahc.services.chat.ChatSpec utc=2026-11-30T18:01:13.020733600Z monotonicNs=203678086355500
+end ahc.services.chat.ChatSpec utc=2026-11-30T18:01:13.038878500Z monotonicNs=203678103868900
+start ahc.services.world.objects.MovementSpec utc=2026-11-30T18:01:13.038878500Z monotonicNs=203678104498200
+end ahc.services.world.objects.MovementSpec utc=2026-11-30T18:01:13.046012200Z monotonicNs=203678111169700
+start ahc.services.profile.ProfileSpec utc=2026-11-30T18:01:13.046012200Z monotonicNs=203678111807500
+end ahc.services.profile.ProfileSpec utc=2026-11-30T18:01:13.058004300Z monotonicNs=203678122968300
+start ahc.services.world.WorldSpec utc=2026-11-30T18:01:13.058004300Z monotonicNs=203678123462500
+end ahc.services.world.WorldSpec utc=2026-11-30T18:01:24.481344300Z monotonicNs=203689546500500
+start ahc.services.social.SocialSpec utc=2026-11-30T18:01:24.482344Z monotonicNs=203689547433000
+end ahc.services.social.SocialSpec utc=2026-11-30T18:01:24.492909800Z monotonicNs=203689557881000
+start ahc.services.world.objects.VitalsSpec utc=2026-11-30T18:01:24.492909800Z monotonicNs=203689558453400
+end ahc.services.world.objects.VitalsSpec utc=2026-11-30T18:01:24.498910100Z monotonicNs=203689564417900
+start ahc.services.identity.objects.PasswordHashSpec utc=2026-11-30T18:01:24.499910Z monotonicNs=203689565033300
+end ahc.services.identity.objects.PasswordHashSpec utc=2026-11-30T18:01:24.504910500Z monotonicNs=203689570514700
+start ahc.services.world.objects.WalkGridSpec utc=2026-11-30T18:01:24.505909800Z monotonicNs=203689571127100
+end ahc.services.world.objects.WalkGridSpec utc=2026-11-30T18:01:24.509908900Z monotonicNs=203689575549100
+start ahc.services.profile.objects.CardRulesSpec utc=2026-11-30T18:01:24.510910400Z monotonicNs=203689576152900
+end ahc.services.profile.objects.CardRulesSpec utc=2026-11-30T18:01:24.515911400Z monotonicNs=203689581310200
+start ahc.infrastructure.MapLoaderSpec utc=2026-11-30T18:01:24.516910700Z monotonicNs=203689582021700
+end ahc.infrastructure.MapLoaderSpec utc=2026-11-30T18:01:24.524945Z monotonicNs=203689590025500
+start ahc.services.social.CircleSpec utc=2026-11-30T18:01:24.524945Z monotonicNs=203689590666800
+end ahc.services.social.CircleSpec utc=2026-11-30T18:01:24.541581400Z monotonicNs=203689606600700
+start ahc.ContractSchemaSpec utc=2026-11-30T18:01:24.541581400Z monotonicNs=203689607201400
+end ahc.ContractSchemaSpec utc=2026-11-30T18:01:24.547581500Z monotonicNs=203689613388800
+suite=ahc.services.realtime.GatewaySpec | measuredIntervalNs=2259795100 | containsLoadTests=True
+suite=ahc.services.chat.objects.MessageChainSpec | measuredIntervalNs=35612300 | containsLoadTests=False
+suite=ahc.services.realtime.objects.FramesSpec | measuredIntervalNs=21827600 | containsLoadTests=False
+suite=ahc.services.identity.IdentitySpec | measuredIntervalNs=24157900 | containsLoadTests=False
+suite=ahc.services.realtime.objects.TabSessionsSpec | measuredIntervalNs=8773400 | containsLoadTests=False
+suite=ahc.shared.JsonConventionsSpec | measuredIntervalNs=187165800 | containsLoadTests=False
+suite=ahc.shared.KeyedLocksSpec | measuredIntervalNs=5866200 | containsLoadTests=False
+suite=ahc.services.chat.objects.RiskFlagsSpec | measuredIntervalNs=6031000 | containsLoadTests=False
+suite=ahc.infrastructure.MigrationSpec | measuredIntervalNs=4697900 | containsLoadTests=False
+suite=ahc.services.realtime.objects.RosterViewSpec | measuredIntervalNs=5267000 | containsLoadTests=False
+suite=ahc.services.world.objects.PresenceSpec | measuredIntervalNs=4935300 | containsLoadTests=False
+suite=ahc.services.chat.ChatSpec | measuredIntervalNs=17513400 | containsLoadTests=False
+suite=ahc.services.world.objects.MovementSpec | measuredIntervalNs=6671500 | containsLoadTests=False
+suite=ahc.services.profile.ProfileSpec | measuredIntervalNs=11160800 | containsLoadTests=False
+suite=ahc.services.world.WorldSpec | measuredIntervalNs=11423038000 | containsLoadTests=True
+suite=ahc.services.social.SocialSpec | measuredIntervalNs=10448000 | containsLoadTests=False
+suite=ahc.services.world.objects.VitalsSpec | measuredIntervalNs=5964500 | containsLoadTests=False
+suite=ahc.services.identity.objects.PasswordHashSpec | measuredIntervalNs=5481400 | containsLoadTests=False
+suite=ahc.services.world.objects.WalkGridSpec | measuredIntervalNs=4422000 | containsLoadTests=False
+suite=ahc.services.profile.objects.CardRulesSpec | measuredIntervalNs=5157300 | containsLoadTests=False
+suite=ahc.infrastructure.MapLoaderSpec | measuredIntervalNs=8003800 | containsLoadTests=False
+suite=ahc.services.social.CircleSpec | measuredIntervalNs=15933900 | containsLoadTests=False
+suite=ahc.ContractSchemaSpec | measuredIntervalNs=6187400 | containsLoadTests=False
+pairedGroups=23 taggedGroups=2 overlapOfTaggedGroups=False overlapOfAllGroups=False
