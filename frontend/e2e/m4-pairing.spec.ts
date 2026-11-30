@@ -218,7 +218,9 @@ test("我的 Agent：配对提示、独立凭证、自动检测、吊销、刷�
       await until("复制成功提示未出现", () => page.getByTestId("agent-copied").isVisible());
       const copied = await page.evaluate(async () => {
         const expected = document.querySelector<HTMLTextAreaElement>('[data-testid="agent-prompt"]')?.value;
-        if (!expected || await navigator.clipboard.readText() !== expected) return false;
+        // Windows exposes native CRLF in the clipboard. Preserve every other character, including whitespace.
+        const clipboard = await navigator.clipboard.readText();
+        if (!expected || clipboard.replace(/\r\n/g, "\n") !== expected) return false;
         await navigator.clipboard.writeText("");
         return true;
       });
