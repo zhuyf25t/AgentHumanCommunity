@@ -52,8 +52,7 @@ M1 的全部提案都已派发。
 
 | # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
 |---|---|---|---|---|---|
-| 021 | [诊断并稳定行走与在场两个回归用例](tickets/021_qa-e2e_stabilize-walk-and-presence.md)（v2） | 020 r1 的失败证据；019 ✔ | REWORK（[r1](reviews/021_r1.md)：行走已修复；目录断言改为不依赖总数；在场观察者改为无头） | r1 BLOCKED（T = `a199cac`） | `e2e/m1-presence.spec.ts`、`e2e/m1-walk.spec.ts`、`e2e/m1-profile.spec.ts`、runbook |
-| 020 | [M2 验收：10 名玩家负载 + M1 回归](tickets/020_qa-m2_multiplayer-load-acceptance.md) | **021 DONE**（r2 的前提） | REWORK（[r1](reviews/020_r1.md)：负载 L1–L6 全部通过；两个回归用例待 021） | r1 BLOCKED（T = `b175b5c`） | r2 不新增文件；在领取时 `origin/work` 的独立工作区与空库上重跑 A1–A8 |
+| 020 | [M2 验收：10 名玩家负载 + M1 回归](tickets/020_qa-m2_multiplayer-load-acceptance.md) | 021 ✔ | REWORK → **r2 可领取**（[r1](reviews/020_r1.md)：负载 L1–L6 全部通过） | r1 BLOCKED（T = `b175b5c`） | r2 不新增文件；在领取时 `origin/work` 的独立工作区与空库上重跑 A1–A8 |
 
 **M3 规划**在 019 进行期间开始（搭话 / 临时好友、私聊、消息链、圈的完整生命周期、圈聊、左右栏）。
 
@@ -80,4 +79,5 @@ M1 的全部提案都已派发。
 | 013 | [世界页接入实时连接](tickets/013_fe-world_ws-client-pilot.md) | [r1 DONE](reviews/013_r1.md) | `19c430f24269241ea9e240ac0967afb9c927e6e2` |
 | 018 | [行走速度与帧率无关](tickets/018_fe-world_frame-rate-independent-walk.md) | [r1 DONE](reviews/018_r1.md) | `3e511fde33257b0f6ecd54c05b8ebe3ba2101024` |
 | 019 | [并发加固：按账号加锁](tickets/019_be-concurrency_per-account-locking.md) | [r1 DONE](reviews/019_r1.md) | `895ca04a321a3c6d7c8fdf28bfe964a1efcdbdee` |
+| 021 | [稳定行走与在场回归用例](tickets/021_qa-e2e_stabilize-walk-and-presence.md) | [r1 REWORK](reviews/021_r1.md) → [r2 DONE](reviews/021_r2.md) | `93ebb00a4124bffd502876c7c7b786eda33c5857` |
 | 014 | [M1 里程碑验收](tickets/014_qa-m1_milestone-acceptance.md) | [r1 REWORK](reviews/014_r1.md) → [r2 DONE](reviews/014_r2.md) | M = `1031044d1b8125a4b3835518b52a3025b5c4c88e`（已发布为 `main` / `m1`） |

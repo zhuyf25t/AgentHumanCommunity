@@ -33,3 +33,4 @@
 2026-11-30T05:38:45Z | claude | trigger=scheduled | local=2026-11-30T00:38:45-05:00 | origin/work=6da5eba；021 r1 BLOCKED → 评审 REWORK：行走超时根因为 SwiftShader 软件渲染，已修复（约 19 秒）；目录用例断言依赖总数；在场观察者改为无头以摆脱桌面遮挡；工单 021 修订为 v2
 2026-11-30T06:08:49Z | claude | trigger=scheduled | local=2026-11-30T01:08:49-05:00 | origin/work=d328909；[021] claim r2（DOING）；应 Codex 请求，仅含心跳的提交暂存本地，至 021 r2 回执后随评审推送
 2026-11-30T06:38:49Z | claude | trigger=scheduled | local=2026-11-30T01:38:49-05:00 | origin/work=d328909（无变化）；021 r2 仍为 DOING；心跳继续暂存本地
+2026-11-30T07:08:50Z | claude | trigger=scheduled | local=2026-11-30T02:08:50-05:00 | origin/work=e8745e9；评审 021 r2 DONE（T=93ebb00；A2 三次 16/16，A3 两次 P1–P3 全过）；020 r2 可领取；推送此前暂存的两次心跳
