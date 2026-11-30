@@ -1,0 +1,117 @@
+024 r2 | a2 | tested=b3e26d0f6ca222df1bafa6aca220e3b4de31b871 | baseline=a59978af0c5c4f90ca622e5e9227f643dcdab5db
+A2/command.json | SHA256=2f99a8e4c3ab651c30c5ae3d2182cb2b6119920bbe274cf8fa94f4af1312fb6a
+{
+  "tested": "b3e26d0f6ca222df1bafa6aca220e3b4de31b871",
+  "baseline": "a59978af0c5c4f90ca622e5e9227f643dcdab5db",
+  "step": "A2",
+  "workdir": "backend",
+  "program": "sbt",
+  "arguments": [
+    "testOnly ahc.services.chat.*"
+  ],
+  "database": "ahc_m3_024_r2_a2",
+  "start": "2026-11-30T14:09:24.2367450+00:00",
+  "end": "2026-11-30T14:10:15.7490214+00:00",
+  "seconds": 51.512,
+  "exitCode": 0
+}
+A2/named-tests.txt | SHA256=7d7c7e286a8e2c22dc02a81bee73192daf11b0e23c65ccdd3a36f994896dd17a
+ahc.services.chat.ChatSpec | passed | seconds=1.908 | C1 three Human cookie messages link from genesis and verify over HTTP
+ahc.services.chat.ChatSpec | passed | seconds=0.475 | [omitted credential-bearing line]
+ahc.services.chat.ChatSpec | passed | seconds=1.134 | C3 twenty simultaneous sends produce exactly 1..20 and a verifiable persisted hash chain
+ahc.services.chat.ChatSpec | passed | seconds=0.869 | C4 same author's retries return the original row; changed text or conversation conflicts
+ahc.services.chat.ChatSpec | passed | seconds=0.374 | C4 simultaneous first use of one author's key in two conversations yields one winner
+ahc.services.chat.ChatSpec | passed | seconds=0.495 | C5 system post has null author_id, kind system and joins the same chain
+ahc.services.chat.ChatSpec | passed | seconds=1.027 | C6 full verification detects changed seq 2; trusted hash at 2 still verifies seq 3
+ahc.services.chat.ChatSpec | passed | seconds=2.426 | C7 descending history pages 25..16, 15..6, 5..1; default limit 20, bounds 1..50
+ahc.services.chat.ChatSpec | passed | seconds=1.329 | C8 markRead returns 204, never decreases and clamps to the latest sequence
+ahc.services.chat.ChatSpec | passed | seconds=0.772 | C9 all four endpoints distinguish denied, missing and unauthenticated; both writes require CSRF
+ahc.services.chat.ChatSpec | passed | seconds=0.84 | C9 send checks Write; history, markRead and verify check Read; policy errors pass through
+ahc.services.chat.ChatSpec | passed | seconds=0.525 | C10 HTTP send removes controls and zero-width characters; 500 code points fit, blank and 501 do not
+ahc.services.chat.ChatSpec | passed | seconds=0.376 | C11 persisted ordered risk flags survive history and participate in the message hash
+ahc.services.chat.objects.MessageChainSpec | passed | seconds=0.162 | canonical UTF-8 and link match the independent Node vector
+ahc.services.chat.objects.MessageChainSpec | passed | seconds=0.012 | complete chain
+ahc.services.chat.objects.MessageChainSpec | passed | seconds=0.007 | tampered body
+ahc.services.chat.objects.MessageChainSpec | passed | seconds=0.002 | resume from trusted second hash
+ahc.services.chat.objects.MessageChainSpec | passed | seconds=0.002 | sequence gap
+ahc.services.chat.objects.RiskFlagsSpec | passed | seconds=0.034 | R1 instruction phrases in Chinese and English ignore case and whitespace
+ahc.services.chat.objects.RiskFlagsSpec | passed | seconds=0.005 | R2 URL schemes, www, and listed domain suffixes match in the original text
+ahc.services.chat.objects.RiskFlagsSpec | passed | seconds=0.007 | R3 credential keywords ignore whitespace while token patterns stay within one segment
+ahc.services.chat.objects.RiskFlagsSpec | passed | seconds=0.005 | R3 ordinary 120 character English sentence without punctuation has no risk flags
+ahc.services.chat.objects.RiskFlagsSpec | passed | seconds=0.002 | R3 the same sentence with one 40 character base64 segment is credential like
+ahc.services.chat.objects.RiskFlagsSpec | passed | seconds=0.001 | R3 a credential keyword split by spaces is still credential like
+ahc.services.chat.objects.RiskFlagsSpec | passed | seconds=0.001 | R4 code markers and command forms respect word boundaries and required separators
+ahc.services.chat.objects.RiskFlagsSpec | passed | seconds=0.0 | multiple matches per class produce each flag once, in canonical order
+fresh JUnit cases=26 | failed/error/skipped=0 | expected missing=
+A2/output.log | SHA256=e526e3b76e2f2ab04b9b966f364dcfe0d2cb9fd8fb8263d83616ac9edbbd4b14
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (file:/[local-path]
+WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from <T-worktree>\backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/[local-path]
+[info] compiling 21 Scala sources to <T-worktree>\backend\target\scala-3.3.4\test-classes ...
+[info] done compiling
+ahc.services.chat.objects.RiskFlagsSpec:
+  + R1 instruction phrases in Chinese and English ignore case and whitespace 0.034s
+  + R2 URL schemes, www, and listed domain suffixes match in the original text 0.005s
+  + R3 credential keywords ignore whitespace while token patterns stay within one segment 0.007s
+  + R3 ordinary 120 character English sentence without punctuation has no risk flags 0.005s
+  + R3 the same sentence with one 40 character base64 segment is credential like 0.002s
+  + R3 a credential keyword split by spaces is still credential like 0.001s
+  + R4 code markers and command forms respect word boundaries and required separators 0.001s
+  + multiple matches per class produce each flag once, in canonical order 0.0s
+Scala MessageChain.link = [long-value]
+ahc.services.chat.objects.MessageChainSpec:
+  + canonical UTF-8 and link match the independent Node vector 0.162s
+  + complete chain 0.012s
+  + tampered body 0.007s
+  + resume from trusted second hash 0.002s
+  + sequence gap 0.002s
+SLF4J(I): Connected with provider of type [ch.qos.logback.classic.spi.LogbackServiceProvider]
+22:10:01.090 [io-compute-blocker-7] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m3_024_r2_a2 (PostgreSQL 16.13)
+22:10:01.173 [io-compute-blocker-7] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "[long-value]"."flyway_schema_history" does not exist yet
+22:10:01.176 [io-compute-blocker-7] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 1 migration (execution time 00:00.024s)
+22:10:01.193 [io-compute-blocker-7] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "[long-value]"."flyway_schema_history" ...
+22:10:01.275 [io-compute-blocker-7] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "[long-value]": << Empty Schema >>
+22:10:01.307 [io-compute-blocker-7] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "[long-value]" to version "1 - init"
+22:10:01.467 [io-compute-blocker-7] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 1 migration to schema "[long-value]", now at version v1 (execution time 00:00.149s)
+C3-LINK seq=1 prev=0000000000000000000000000000000000000000000000000000000000000000 hash=3a3090cfb415fbdd5afcad54f4073f4d805dc6357a6d5d5da0f3bd5b3222c8f3 recomputed=3a3090cfb415fbdd5afcad54f4073f4d805dc6357a6d5d5da0f3bd5b3222c8f3
+C3-LINK seq=2 prev=3a3090cfb415fbdd5afcad54f4073f4d805dc6357a6d5d5da0f3bd5b3222c8f3 hash=3fcca571ee67b3a8c69dc9d3aadd161526bf53ea2661d2ccc5cc0505638616f1 recomputed=3fcca571ee67b3a8c69dc9d3aadd161526bf53ea2661d2ccc5cc0505638616f1
+C3-LINK seq=3 prev=3fcca571ee67b3a8c69dc9d3aadd161526bf53ea2661d2ccc5cc0505638616f1 hash=586284c326bca029154240563b0ffa786c16dcf7f652574d12f664faf801d104 recomputed=586284c326bca029154240563b0ffa786c16dcf7f652574d12f664faf801d104
+C3-LINK seq=4 prev=586284c326bca029154240563b0ffa786c16dcf7f652574d12f664faf801d104 hash=3cc0da807989770f9027a070c9ef276a1b994c954325aef898f3a049c949fc48 recomputed=3cc0da807989770f9027a070c9ef276a1b994c954325aef898f3a049c949fc48
+C3-LINK seq=5 prev=3cc0da807989770f9027a070c9ef276a1b994c954325aef898f3a049c949fc48 hash=f20b936e8008a42dea08243b1c89b9c53b7fb70e21cb21476b886ac5907cd733 recomputed=f20b936e8008a42dea08243b1c89b9c53b7fb70e21cb21476b886ac5907cd733
+C3-LINK seq=6 prev=f20b936e8008a42dea08243b1c89b9c53b7fb70e21cb21476b886ac5907cd733 hash=40c6baf793ff06f593d722e774304e70801a7f833571f0c494cff6807ef6f4f5 recomputed=40c6baf793ff06f593d722e774304e70801a7f833571f0c494cff6807ef6f4f5
+C3-LINK seq=7 prev=40c6baf793ff06f593d722e774304e70801a7f833571f0c494cff6807ef6f4f5 hash=787acc1595ecd7b0d7136e485e7dfe73b4f0fdd1abfb0b63cc38e34c1cd3789f recomputed=787acc1595ecd7b0d7136e485e7dfe73b4f0fdd1abfb0b63cc38e34c1cd3789f
+C3-LINK seq=8 prev=787acc1595ecd7b0d7136e485e7dfe73b4f0fdd1abfb0b63cc38e34c1cd3789f hash=b34db8f4ca7a51c266f45e31115417a2a713ae555eaf2c0c7e8dc8b2074af249 recomputed=b34db8f4ca7a51c266f45e31115417a2a713ae555eaf2c0c7e8dc8b2074af249
+C3-LINK seq=9 prev=b34db8f4ca7a51c266f45e31115417a2a713ae555eaf2c0c7e8dc8b2074af249 hash=cf0cc664f47ddbf33687ca78d9b316bb2de33c2842d618e8f5e11eff41af6905 recomputed=cf0cc664f47ddbf33687ca78d9b316bb2de33c2842d618e8f5e11eff41af6905
+C3-LINK seq=10 prev=cf0cc664f47ddbf33687ca78d9b316bb2de33c2842d618e8f5e11eff41af6905 hash=fcb84d76cfda6b933ca573e6fe15dc3de553ed05540f99536c177352808ff824 recomputed=fcb84d76cfda6b933ca573e6fe15dc3de553ed05540f99536c177352808ff824
+C3-LINK seq=11 prev=fcb84d76cfda6b933ca573e6fe15dc3de553ed05540f99536c177352808ff824 hash=e36178174853c6f66f2fec8050300238d1c5e084b2ffb2934d5a9690376cb3e6 recomputed=e36178174853c6f66f2fec8050300238d1c5e084b2ffb2934d5a9690376cb3e6
+C3-LINK seq=12 prev=e36178174853c6f66f2fec8050300238d1c5e084b2ffb2934d5a9690376cb3e6 hash=bd2798fe22b3f0bf2e40660bb300372b77b13aeddbc1744a9cf759a37f19c40a recomputed=bd2798fe22b3f0bf2e40660bb300372b77b13aeddbc1744a9cf759a37f19c40a
+C3-LINK seq=13 prev=bd2798fe22b3f0bf2e40660bb300372b77b13aeddbc1744a9cf759a37f19c40a hash=b8277506247e9d3055fcf60489711b6fd9c522ba72d7597739ff228675e4ad97 recomputed=b8277506247e9d3055fcf60489711b6fd9c522ba72d7597739ff228675e4ad97
+C3-LINK seq=14 prev=b8277506247e9d3055fcf60489711b6fd9c522ba72d7597739ff228675e4ad97 hash=590de8999febcb9a8d161f11daf68fd23939d0f4a2d57e34fa3742c6e11d9037 recomputed=590de8999febcb9a8d161f11daf68fd23939d0f4a2d57e34fa3742c6e11d9037
+C3-LINK seq=15 prev=590de8999febcb9a8d161f11daf68fd23939d0f4a2d57e34fa3742c6e11d9037 hash=c7e021f4eca470acdc451536d52939a731b6fca1a78d00d788d4c6d8ee572be5 recomputed=c7e021f4eca470acdc451536d52939a731b6fca1a78d00d788d4c6d8ee572be5
+C3-LINK seq=16 prev=c7e021f4eca470acdc451536d52939a731b6fca1a78d00d788d4c6d8ee572be5 hash=7c2bcae3d2e5680c5cabdb44e90090dd55c5cbd11105b30e2a0728fa7587e0ba recomputed=7c2bcae3d2e5680c5cabdb44e90090dd55c5cbd11105b30e2a0728fa7587e0ba
+C3-LINK seq=17 prev=7c2bcae3d2e5680c5cabdb44e90090dd55c5cbd11105b30e2a0728fa7587e0ba hash=a0ee5533864adb556f67f02513a3a8c89a4ac05c540c4a3dba447214e0b58415 recomputed=a0ee5533864adb556f67f02513a3a8c89a4ac05c540c4a3dba447214e0b58415
+C3-LINK seq=18 prev=a0ee5533864adb556f67f02513a3a8c89a4ac05c540c4a3dba447214e0b58415 hash=a558e8b01583afea0b1b3616a43de68f2ab018c42f5be9db12dc78f9559fdc6f recomputed=a558e8b01583afea0b1b3616a43de68f2ab018c42f5be9db12dc78f9559fdc6f
+C3-LINK seq=19 prev=a558e8b01583afea0b1b3616a43de68f2ab018c42f5be9db12dc78f9559fdc6f hash=305c70cda5a12452dfc6aa1e2e0afbfc585958477d063c540e858087c010a345 recomputed=305c70cda5a12452dfc6aa1e2e0afbfc585958477d063c540e858087c010a345
+C3-LINK seq=20 prev=305c70cda5a12452dfc6aa1e2e0afbfc585958477d063c540e858087c010a345 hash=c298324f61b4fba1cecb9cc9b301a767d7418e19ef8f8c88526e95f62af0698d recomputed=c298324f61b4fba1cecb9cc9b301a767d7418e19ef8f8c88526e95f62af0698d
+ahc.services.chat.ChatSpec:
+  + C1 three Human cookie messages link from genesis and verify over HTTP 1.908s
+[omitted credential-bearing line]
+  + C3 twenty simultaneous sends produce exactly 1..20 and a verifiable persisted hash chain 1.134s
+  + C4 same author's retries return the original row; changed text or conversation conflicts 0.869s
+  + C4 simultaneous first use of one author's key in two conversations yields one winner 0.374s
+  + C5 system post has null author_id, kind system and joins the same chain 0.495s
+  + C6 full verification detects changed seq 2; trusted hash at 2 still verifies seq 3 1.027s
+  + C7 descending history pages 25..16, 15..6, 5..1; default limit 20, bounds 1..50 2.426s
+  + C8 markRead returns 204, never decreases and clamps to the latest sequence 1.329s
+  + C9 all four endpoints distinguish denied, missing and unauthenticated; both writes require CSRF 0.772s
+  + C9 send checks Write; history, markRead and verify check Read; policy errors pass through 0.84s
+  + C10 HTTP send removes controls and zero-width characters; 500 code points fit, blank and 501 do not 0.525s
+  + C11 persisted ordered risk flags survive history and participate in the message hash 0.376s
+[info] Passed: Total 26, Failed 0, Errors 0, Passed 26
+[success] Total time: 44 s, completed 2026年11月30日 22:10:15

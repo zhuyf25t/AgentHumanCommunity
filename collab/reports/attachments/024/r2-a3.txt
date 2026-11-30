@@ -1,0 +1,43 @@
+024 r2 | a3 | tested=b3e26d0f6ca222df1bafa6aca220e3b4de31b871 | baseline=a59978af0c5c4f90ca622e5e9227f643dcdab5db
+A3/command.json | SHA256=93b39a4607e40769909fe00225260d7c2c331654557962e5c63cbedad2ec4a11
+{
+  "tested": "b3e26d0f6ca222df1bafa6aca220e3b4de31b871",
+  "baseline": "a59978af0c5c4f90ca622e5e9227f643dcdab5db",
+  "step": "A3",
+  "workdir": "backend",
+  "program": "sbt",
+  "arguments": [
+    "testOnly ahc.services.chat.objects.MessageChainSpec"
+  ],
+  "database": "ahc_m3_024_r2_a2",
+  "start": "2026-11-30T14:10:16.1738922+00:00",
+  "end": "2026-11-30T14:10:24.7328776+00:00",
+  "seconds": 8.559,
+  "exitCode": 0
+}
+A3/named-tests.txt | SHA256=12145c223fff9b07bd7ed3fe7122da9babb775bbd4039fe1bfa8fa2f364f9bbd
+ahc.services.chat.objects.MessageChainSpec | passed | seconds=0.107 | canonical UTF-8 and link match the independent Node vector
+ahc.services.chat.objects.MessageChainSpec | passed | seconds=0.009 | complete chain
+ahc.services.chat.objects.MessageChainSpec | passed | seconds=0.003 | tampered body
+ahc.services.chat.objects.MessageChainSpec | passed | seconds=0.001 | resume from trusted second hash
+ahc.services.chat.objects.MessageChainSpec | passed | seconds=0.002 | sequence gap
+fresh JUnit cases=5 | failed/error/skipped=0 | expected missing=
+A3/output.log | SHA256=ebc12040387dd54b257364a34b095bbaa39c9d427b5428418e8e882092bb01b5
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (file:/[local-path]
+WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from <T-worktree>\backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/[local-path]
+Scala MessageChain.link = [long-value]
+ahc.services.chat.objects.MessageChainSpec:
+  + canonical UTF-8 and link match the independent Node vector 0.107s
+  + complete chain 0.009s
+  + tampered body 0.003s
+  + resume from trusted second hash 0.001s
+  + sequence gap 0.002s
+[info] Passed: Total 5, Failed 0, Errors 0, Passed 5
+[success] Total time: 3 s, completed 2026年11月30日 22:10:24

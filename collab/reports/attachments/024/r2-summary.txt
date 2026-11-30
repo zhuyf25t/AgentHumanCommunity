@@ -1,0 +1,61 @@
+024 r2 | summary | tested=b3e26d0f6ca222df1bafa6aca220e3b4de31b871 | baseline=a59978af0c5c4f90ca622e5e9227f643dcdab5db
+summary.txt | SHA256=a524caca5fada7e880170d9042e830180fbacd92eec044b272252d068bd608da
+024 r2 | tested=b3e26d0f6ca222df1bafa6aca220e3b4de31b871 | before=a59978af0c5c4f90ca622e5e9227f643dcdab5db | runner SHA256=407F83AD8273BC05EE2D6424A1BF070435A09B2709E1D91EFF28F86FCB12B4BB | contract auditor SHA256=EADA2FDA7245478FC314D59651512CC1722E45CC215484C88034A1B3517CFEB4
+contract/test-vectors Git tree before=8dcaa82683632bdf50c610b078ebd6e0d3047c32 after=8dcaa82683632bdf50c610b078ebd6e0d3047c32 | message-chain.json checkout SHA256=C2EB7B9409D56F8F7D2476C1CE2BE2B3ACECD490A3DDFC12CF6C7F2A1054F4F8
+A1 | backend> sbt compile | exit=0 | elapsed=51.431 s
+database=ahc_m3_024_r2_a2 | loopback=127.0.0.1:55431 | server_version_num=160013 | oid=62157 | nonstandard schemas=0 | user relations=0
+A2 | backend> sbt testOnly ahc.services.chat.* | exit=0 | elapsed=51.512 s
+A3 | backend> sbt testOnly ahc.services.chat.objects.MessageChainSpec | exit=0 | elapsed=8.559 s
+A4-export | backend> sbt runMain ahc.ContractExport ../contract | exit=0 | elapsed=13.241 s
+A4-audit | .> node <scratch>\contract024r2.cjs <T-worktree> a59978af0c5c4f90ca622e5e9227f643dcdab5db b3e26d0f6ca222df1bafa6aca220e3b4de31b871 | exit=0 | elapsed=0.498 s
+A4-schema | backend> sbt testOnly ahc.ContractSchemaSpec | exit=0 | elapsed=12.186 s
+A5-baseline | .> node <scratch>\contract024r2.cjs <T-worktree> a59978af0c5c4f90ca622e5e9227f643dcdab5db b3e26d0f6ca222df1bafa6aca220e3b4de31b871 generated | exit=0 | elapsed=0.49 s
+A5-ci | frontend> npm.cmd ci | exit=0 | elapsed=28.76 s
+A5-gen-1 | frontend> npm.cmd run gen:api | exit=0 | elapsed=9.693 s
+A5-gen-2 | frontend> npm.cmd run gen:api | exit=0 | elapsed=9.69 s
+A5 SHA256 of byte/name/length manifests | checkout=A0DD8228379FEA371FF0F6FBA7BA95DC83DA3F15F0A2E24B573CDE6EF43E33C6 | first=A0DD8228379FEA371FF0F6FBA7BA95DC83DA3F15F0A2E24B573CDE6EF43E33C6 | second=A0DD8228379FEA371FF0F6FBA7BA95DC83DA3F15F0A2E24B573CDE6EF43E33C6 | first==second=True | checkout==first=True
+A5-types | frontend> npm.cmd run typecheck | exit=0 | elapsed=10.563 s
+A5-test | frontend> npm.cmd test | exit=0 | elapsed=3.773 s
+database=ahc_m3_024_r2_a6 | loopback=127.0.0.1:55431 | server_version_num=160013 | oid=62158 | nonstandard schemas=0 | user relations=0
+A6 | .> powershell.exe -NoProfile -File scripts/verify.ps1 | exit=1 | elapsed=38.411 s
+ISSUE | A6 exit=1
+state.txt | SHA256=377ab1c06b1d94f0706c3c15dd51027ce46e61515b777ce564ec88998581b77a
+initial | HEAD=b3e26d0f6ca222df1bafa6aca220e3b4de31b871 | git --no-optional-locks status --porcelain=<empty>
+A1 before | HEAD=b3e26d0f6ca222df1bafa6aca220e3b4de31b871 | git --no-optional-locks status --porcelain=<empty>
+A2 before | HEAD=b3e26d0f6ca222df1bafa6aca220e3b4de31b871 | git --no-optional-locks status --porcelain=<empty>
+A3 before | HEAD=b3e26d0f6ca222df1bafa6aca220e3b4de31b871 | git --no-optional-locks status --porcelain=<empty>
+A4-export before | HEAD=b3e26d0f6ca222df1bafa6aca220e3b4de31b871 | git --no-optional-locks status --porcelain=<empty>
+A4-schema before | HEAD=b3e26d0f6ca222df1bafa6aca220e3b4de31b871 | git --no-optional-locks status --porcelain=<empty>
+A5-baseline before | HEAD=b3e26d0f6ca222df1bafa6aca220e3b4de31b871 | git --no-optional-locks status --porcelain=<empty>
+A5-ci before | HEAD=b3e26d0f6ca222df1bafa6aca220e3b4de31b871 | git --no-optional-locks status --porcelain=<empty>
+A5-gen-1 before | HEAD=b3e26d0f6ca222df1bafa6aca220e3b4de31b871 | git --no-optional-locks status --porcelain=<empty>
+A5-types before | HEAD=b3e26d0f6ca222df1bafa6aca220e3b4de31b871 | git --no-optional-locks status --porcelain=<empty>
+A5-test before | HEAD=b3e26d0f6ca222df1bafa6aca220e3b4de31b871 | git --no-optional-locks status --porcelain=<empty>
+A6 before | HEAD=b3e26d0f6ca222df1bafa6aca220e3b4de31b871 | git --no-optional-locks status --porcelain=<empty>
+A7 | HEAD=b3e26d0f6ca222df1bafa6aca220e3b4de31b871 | git --no-optional-locks status --porcelain=<empty>
+finished.json | SHA256=c22b2d7df7b26572f676c32430b7fa07dda179641d0b7e409d762358d684e8e5
+{
+  "tested": "b3e26d0f6ca222df1bafa6aca220e3b4de31b871",
+  "baseline": "a59978af0c5c4f90ca622e5e9227f643dcdab5db",
+  "complete": false,
+  "commands": {
+    "A1": 0,
+    "A2": 0,
+    "A3": 0,
+    "A4-export": 0,
+    "A4-audit": 0,
+    "A4-schema": 0,
+    "A5-baseline": 0,
+    "A5-ci": 0,
+    "A5-gen-1": 0,
+    "A5-gen-2": 0,
+    "A5-types": 0,
+    "A5-test": 0,
+    "A6": 1,
+    "A7": 0
+  },
+  "issues": [
+    "A6 exit=1"
+  ],
+  "ended": "2026-11-30T14:12:35.8293136+00:00"
+}

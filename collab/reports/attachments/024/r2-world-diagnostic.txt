@@ -1,0 +1,12 @@
+Diagnostic only | T=b3e26d0f6ca222df1bafa6aca220e3b4de31b871 | WorldSpec isolated from the full suite
+Completed UTC: 2026-11-30T15:19:52.4022852Z
+Workdir: detached T / backend
+Command: sbt 'testOnly ahc.services.world.WorldSpec'
+PostgreSQL 16 loopback dedicated database: ahc_m3_024_r2_retry. User tables before sbt: 0.
+Exit code: 0. Relevant console lines:
+  + C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds 6.856s
+[info] Passed: Total 18, Failed 0, Errors 0, Passed 18
+[success] Total time: 18 s, completed 2026年11月30日 23:19:52
+Timed region: WorldSpec.scala lines 488-493. Displayed case duration also includes work outside the timed region.
+Formal A6 result is recorded separately in r2-a6.txt. No full A6 rerun was performed.
+Working tree after diagnostic: git status --porcelain empty, HEAD=b3e26d0f6ca222df1bafa6aca220e3b4de31b871
