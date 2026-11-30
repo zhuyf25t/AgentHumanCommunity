@@ -1,0 +1,45 @@
+import { expect, it } from "vitest";
+import type { Message } from "@/infrastructure/contract";
+import { palette } from "@/shared/theme";
+import { authorLabel, codePoints, mergeMessages, readTarget, riskNotes } from "./chat";
+
+it("U7 消息作者标签和颜色由人类、Agent、系统身份决定", () => {
+  expect(authorLabel({ kind: "Player", id: "p", via: "Human" })).toEqual({ text: "人类", color: "#F28C28" });
+  expect(authorLabel({ kind: "Player", id: "p", via: "Agent" })).toEqual({ text: "Agent", color: "#C964CF" });
+  expect(authorLabel({ kind: "System" })).toEqual({ text: "系统", color: palette.system });
+});
+
+it("U8 四种风险标记按传入顺序映射为中文", () => {
+  expect(riskNotes(["CodeLike", "ContainsUrl", "InstructionLike", "CredentialLike"]))
+    .toEqual(["含代码", "含链接", "疑似指令", "疑似凭证"]);
+  expect(riskNotes([])).toEqual([]);
+});
+
+function message(seq: number, body: string): Message {
+  return { conversation: "c", seq, body, author: { kind: "System" }, flags: [], sentAt: "2026-11-30T09:00:00Z", hash: "h" };
+}
+
+it("U8 合并旧消息与新消息，以新到消息为准，按 seq 去重升序排列", () => {
+  const first = message(1, "甲");
+  const second = message(2, "乙");
+  const third = message(3, "丙");
+  const oldSecond = message(2, "旧乙");
+  const current = [third, oldSecond];
+  expect(mergeMessages(current, [second, first])).toEqual([first, second, third]);
+  expect(current).toEqual([third, oldSecond]);
+});
+
+it("U9 一个 emoji 为一个码点，500 个汉字为 500 个码点", () => {
+  expect(codePoints("😀")).toBe(1);
+  expect(codePoints("字".repeat(500))).toBe(500);
+});
+
+it("U9 仅在已加载最大 seq 超过已读位置时上报，空列表不上报", () => {
+  const messages = [message(8, "八"), message(3, "三")];
+  expect(readTarget(messages, null)).toBe(8);
+  expect(readTarget(messages, 7)).toBe(8);
+  expect(readTarget(messages, 8)).toBeNull();
+  expect(readTarget(messages, 10)).toBeNull();
+  expect(readTarget([], null)).toBeNull();
+  expect(readTarget([], 2)).toBeNull();
+});

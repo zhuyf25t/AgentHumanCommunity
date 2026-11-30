@@ -1,0 +1,111 @@
+import { useEffect, useRef, useState } from "react";
+import type { Invitation } from "@/infrastructure/contract";
+import { socialClient } from "@/infrastructure/socialClient";
+import type { CommandState } from "@/shared/commandState";
+import { useCards } from "@/shared/stores/cardStore";
+import { getSessionSnap, setSession } from "@/shared/stores/sessionStore";
+import { useSocial } from "@/shared/stores/socialStore";
+import { palette } from "@/shared/theme";
+import { socialErrorText, type Nearby } from "../functions/social";
+import { usePlayerNames } from "../hooks/usePlayerNames";
+
+type Props = { open: boolean; nearby: readonly Nearby[]; onClose: () => void; refresh: () => void };
+type Action = { kind: "invite"; key: string } | { kind: "block" };
+type Attempt = { action: Action; state: CommandState<Invitation | null> };
+
+export function AcquaintPicker({ open, nearby, onClose, refresh }: Props) {
+  const { relations } = useSocial();
+  const cards = useCards();
+  usePlayerNames(open ? nearby.map(player => player.accountId) : []);
+  const [attempts, setAttempts] = useState<ReadonlyMap<string, Attempt>>(new Map());
+  const [confirming, setConfirming] = useState<string | null>(null);
+  const inFlight = useRef(new Set<string>());
+  const closeButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (open) closeButton.current?.focus({ preventScroll: true });
+    else setConfirming(null);
+  }, [open]);
+
+  function record(id: string, action: Action, state: Attempt["state"]) {
+    setAttempts(current => new Map(current).set(id, { action, state }));
+  }
+
+  async function submit(id: string, action: Action) {
+    const session = getSessionSnap();
+    if (session.kind !== "signedIn" || inFlight.current.has(id)) return;
+    inFlight.current.add(id);
+    record(id, action, { kind: "submitting" });
+    try {
+      const result = action.kind === "invite" ? await socialClient.acquaint(id, action.key) : await socialClient.block(id);
+      if (getSessionSnap() !== session) return;
+      record(id, action, result);
+      if (result.kind === "succeeded") refresh();
+      else if (result.failure.kind === "command" && result.failure.error.kind === "Unauthenticated") {
+        setSession({ kind: "anonymous" });
+      }
+    } finally {
+      inFlight.current.delete(id);
+    }
+  }
+
+  if (!open) return null;
+  return (
+    <section role="dialog" aria-labelledby="acquaint-heading" data-testid="acquaint-picker"
+      className="pixel-panel absolute bottom-[calc(100%+8px)] left-0 flex max-h-[55vh] w-80 max-w-[calc(100vw-24px)] flex-col p-3">
+      <header className="flex items-center justify-between gap-4 border-b-2 border-ink pb-2">
+        <h2 id="acquaint-heading" className="text-sm font-bold">附近玩家</h2>
+        <button ref={closeButton} type="button" className="pixel-button" onClick={onClose}>关闭</button>
+      </header>
+      {nearby.length === 0 && <p className="py-3 text-xs">附近 4 格内没有人</p>}
+      <ul className="overflow-y-auto">
+        {nearby.map(({ accountId: id, distance, controller }) => {
+          const card = cards.get(id);
+          const name = card?.kind === "known" ? card.card.face.displayName : id.slice(0, 8);
+          const human = controller.kind === "Human";
+          const friend = relations?.friends.some(entry => entry.other === id);
+          const attempt = attempts.get(id);
+          const busy = attempt?.state.kind === "submitting";
+          const retry = attempt?.action.kind === "invite" && attempt.state.kind === "failed"
+            && attempt.state.failure.kind === "transport" ? attempt.action.key : undefined;
+          const invited = !friend && attempt?.state.kind === "succeeded" && attempt.state.result !== null
+            && Date.parse(attempt.state.result.expiresAt) > Date.now();
+          const feedback = attempt?.state.kind === "failed" ? socialErrorText(attempt.state.failure)
+            : invited ? "已发出邀请（60 秒内有效）" : undefined;
+          return (
+            <li key={id} data-testid="acquaint-target" data-account={id} className="border-b border-ink/25 py-2.5 last:border-b-0">
+              <div className="flex items-center gap-2">
+                <span aria-hidden="true" className="size-3 shrink-0 border border-ink"
+                  style={{ backgroundColor: human ? palette.human : palette.agent }} />
+                <span className="min-w-0 truncate text-sm font-bold" title={card?.kind === "known" ? "@" + card.card.handle : id}>{name}</span>
+                <span className="ml-auto shrink-0 text-xs">{distance.toFixed(1)} 格 · {human ? "人类" : "Agent"}</span>
+              </div>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <button type="button" data-testid="acquaint-send" className="pixel-button" disabled={busy || friend}
+                  onClick={() => void submit(id, { kind: "invite", key: retry ?? crypto.randomUUID() })}>
+                  {friend ? "已是好友" : busy && attempt?.action.kind === "invite" ? "发送中…" : retry ? "重试搭话" : "搭话"}
+                </button>
+                <button type="button" data-testid="acquaint-block" className="pixel-button" disabled={busy}
+                  onClick={() => setConfirming(id)}>
+                  {busy && attempt?.action.kind === "block" ? "屏蔽中…" : "屏蔽"}
+                </button>
+              </div>
+              {confirming === id && (
+                <div className="mt-2 border-l-2 border-ink bg-paper-deep p-2 text-xs">
+                  <p>确认屏蔽{name}？屏蔽会移除好友关系与待处理邀请。</p>
+                  <div className="mt-2 flex gap-2">
+                    <button type="button" data-testid="confirm-ok" className="pixel-button" disabled={busy}
+                      onClick={() => { setConfirming(null); void submit(id, { kind: "block" }); }}>确认屏蔽</button>
+                    <button type="button" data-testid="confirm-cancel" className="pixel-button" disabled={busy}
+                      onClick={() => setConfirming(null)}>取消</button>
+                  </div>
+                </div>
+              )}
+              {feedback && <p role="status" data-testid="acquaint-status" className="mt-2 break-words text-xs">{feedback}</p>}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

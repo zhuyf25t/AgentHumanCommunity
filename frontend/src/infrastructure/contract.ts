@@ -25,3 +25,18 @@ export {
   postApiV1WorldTeleportBody as TeleportRequestSchema,
   postApiV1WorldTeleport200Response as SelfStatusSchema,
 } from "../generated/validators";
+
+export type {
+  Relations, Friendship, FriendTier, Invitation, InvitationSubject,
+  InboxEntry, Message, Author, ConversationKind, RiskFlag,
+  SendRequest, ReadRequest, AcquaintRequest, PromoteRequest, RespondRequest, OtherRequest,
+} from "../generated/models";
+export {
+  getApiV1SocialRelations200Response as RelationsSchema,
+  postApiV1SocialFriendAcquaint200Response as InvitationSchema,
+  getApiV1ChatInbox200Response as InboxSchema,
+  getApiV1ChatHistory200Response as HistorySchema,
+  postApiV1ChatSend200Response as MessageSchema,
+  postApiV1ChatSendBody as SendRequestSchema,
+  postApiV1SocialFriendAcquaintBody as AcquaintRequestSchema,
+} from "../generated/validators";

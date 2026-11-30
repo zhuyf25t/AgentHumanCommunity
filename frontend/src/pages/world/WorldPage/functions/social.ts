@@ -1,0 +1,89 @@
+import type { AvatarView, InboxEntry, Invitation, Pos, Relations } from "@/infrastructure/contract";
+import type { Failure } from "@/shared/commandState";
+
+export type Nearby = { accountId: string; distance: number; controller: AvatarView["controller"] };
+
+export function nearbyPlayers(self: Pos, others: Iterable<AvatarView>, radius: number, excluded: ReadonlySet<string>): Nearby[] {
+  const nearby: Nearby[] = [];
+  for (const { accountId, pos, controller } of others) {
+    if (excluded.has(accountId)) continue;
+    const distance = Math.hypot(pos.x - self.x, pos.y - self.y);
+    if (distance <= radius) nearby.push({ accountId, distance, controller });
+  }
+  return nearby.sort((a, b) => a.distance - b.distance || a.accountId.localeCompare(b.accountId));
+}
+
+export function remainingLabel(expiresAt: string, nowMs: number): string {
+  const minutes = (Date.parse(expiresAt) - nowMs) / 60_000;
+  if (minutes <= 0) return "已过期";
+  return minutes >= 60 ? `${Math.floor(minutes / 60)}h` : `${Math.ceil(minutes)}m`;
+}
+
+export type FriendRow = {
+  accountId: string;
+  conversation: string;
+  tier: "temporary" | "permanent";
+  expiresAt: string | null;
+  unread: number;
+  promotePending: boolean;
+};
+
+export function friendRows(relations: Relations, inbox: readonly InboxEntry[], nowMs: number): FriendRow[] {
+  const unread = new Map(inbox.map((entry) => [entry.conversation, entry.unread]));
+  const pending = new Set(relations.outgoing
+    .filter((invite) => invite.subject.kind === "Promote" && Date.parse(invite.expiresAt) > nowMs)
+    .map((invite) => invite.to));
+  const rows = relations.friends.map<FriendRow>(({ other, conversation, tier }) => ({
+    accountId: other,
+    conversation,
+    tier: tier.kind === "Temporary" ? "temporary" : "permanent",
+    expiresAt: tier.kind === "Temporary" ? tier.expiresAt : null,
+    unread: unread.get(conversation) ?? 0,
+    promotePending: pending.has(other),
+  }));
+  return rows.sort((a, b) => {
+    if (a.expiresAt === null && b.expiresAt === null) return a.accountId.localeCompare(b.accountId);
+    if (a.expiresAt === null) return 1;
+    if (b.expiresAt === null) return -1;
+    return Date.parse(a.expiresAt) - Date.parse(b.expiresAt);
+  });
+}
+
+export function pendingPrompts(relations: Relations, nowMs: number): Invitation[] {
+  return relations.incoming
+    .filter(({ subject, expiresAt }) =>
+      (subject.kind === "Acquaint" || subject.kind === "Promote") && Date.parse(expiresAt) > nowMs)
+    .sort((a, b) => Date.parse(a.expiresAt) - Date.parse(b.expiresAt));
+}
+
+const fallbackMessage = "网络或服务器异常，请稍后再试";
+const conflictMessages = new Map([
+  ["notInWorld", "对方或你不在世界中"],
+  ["alreadyFriends", "你们已经是好友"],
+  ["invitationPending", "已发出邀请，等待对方回应"],
+  ["notTemporaryFriend", "只有临时好友可以升级"],
+  ["friendLimit", "好友已达上限（200 人）"],
+  ["idempotencyKey", "请求冲突，请重试"],
+]);
+
+export function socialErrorText(failure: Failure): string {
+  if (failure.kind === "transport") return fallbackMessage;
+  const error = failure.error;
+  switch (error.kind) {
+    case "OutOfRange": return `距离太远（需在 ${error.maxDistance} 格内）`;
+    case "Conflict": return conflictMessages.get(error.reason) ?? fallbackMessage;
+    case "Forbidden":
+      if (error.reason === "blocked") return "无法向对方发送邀请";
+      if (error.reason === "conversation") return "好友关系已失效，再次搭话后可继续聊天";
+      return fallbackMessage;
+    case "NotFound": return error.what === "invitation" ? "邀请已过期" : fallbackMessage;
+    case "RateLimited": return "操作太频繁，请稍后再试";
+    case "Invalid": return error.reason;
+    default: return fallbackMessage;
+  }
+}
+
+export function pollDelayMs(consecutiveTransportFailures: number, baseMs = 5_000): number {
+  if (consecutiveTransportFailures === 0) return baseMs;
+  return Math.min(5_000 * 2 ** consecutiveTransportFailures, 30_000);
+}

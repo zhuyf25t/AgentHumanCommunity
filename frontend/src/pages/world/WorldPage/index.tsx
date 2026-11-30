@@ -1,11 +1,13 @@
 // 世界页总装图（README §11.1）。
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useLiveWorld } from "@/shared/stores/liveWorldStore";
 import { useSession } from "@/shared/stores/sessionStore";
+import { useSocial } from "@/shared/stores/socialStore";
 import { useWorldInfo } from "@/shared/stores/worldStore";
 import { ActionBar } from "./components/ActionBar";
 import { BigMapOverlay } from "./components/BigMapOverlay";
 import { ChatDock } from "./components/ChatDock";
+import { InvitationPrompts } from "./components/InvitationPrompts";
 import { MinimapCorner } from "./components/MinimapCorner";
 import { OccupiedNotice } from "./components/OccupiedNotice";
 import { PlayerCardHud } from "./components/PlayerCardHud";
@@ -13,6 +15,9 @@ import { ChannelColumn, FriendColumn } from "./components/SideColumns";
 import { WorldViewport } from "./components/WorldViewport";
 import { minimapHeightPx } from "./functions/mapProjection";
 import { closedBigMap, selectTile, toggleBigMap, zoomBigMap, type BigMapState } from "./functions/bigMapState";
+import { nearbyPlayers } from "./functions/social";
+import { useConversation } from "./hooks/useConversation";
+import { useSocialSync } from "./hooks/useSocialSync";
 import { useBigMapHotkey } from "./hooks/useBigMapHotkey";
 import { useLoadSession } from "./hooks/useLoadSession";
 import { useLoadWorldInfo } from "./hooks/useLoadWorldInfo";
@@ -25,10 +30,20 @@ export default function WorldPage() {
   useLoadSession();
   const worldInfo = useWorldInfo();
   const session = useSession();
-  const send = useWorldConnection(session.kind === "signedIn" ? session.actor.account.id : null);
+  const accountId = session.kind === "signedIn" ? session.actor.account.id : null;
+  const send = useWorldConnection(accountId);
+  const refresh = useSocialSync(accountId);
+  const conversation = useConversation(accountId, refresh);
+  const { relations } = useSocial();
   const { localPos, connection, others } = useLiveWorld();
   const role = session.kind === "signedIn" && connection.kind === "live" ? connection.role : null;
   const occupied = role === "Occupied";
+  const blocked = useMemo(() => new Set(relations?.blocked ?? []), [relations?.blocked]);
+  const radius = worldInfo?.rules.interactRadius;
+  const nearby = useMemo(
+    () => localPos && radius !== undefined ? nearbyPlayers(localPos, others.values(), radius, blocked) : [],
+    [localPos, others, radius, blocked],
+  );
 
   const [bigMap, setBigMap] = useState<BigMapState>(closedBigMap);
   const toggle = useCallback(() => setBigMap(toggleBigMap), []);
@@ -48,11 +63,12 @@ export default function WorldPage() {
       <div inert={occupied}>
         <WorldViewport load={load} grid={terrain.grid} error={terrain.error} you={pos} others={others} connection={connection} />
         <PlayerCardHud session={session} rules={worldInfo?.rules ?? null} />
-        <FriendColumn />
+        <FriendColumn refresh={refresh} />
         <MinimapCorner grid={terrain.grid} map={map} you={tile} onOpen={toggle} />
         <ChannelColumn top={minimapHeight + 60} />
-        <ActionBar onOpenBigMap={toggle} />
-        <ChatDock />
+        <ActionBar onOpenBigMap={toggle} signedIn={accountId !== null} role={role} nearby={nearby} refresh={refresh} />
+        <InvitationPrompts refresh={refresh} />
+        <ChatDock accountId={accountId} conversation={conversation} />
         {bigMap.kind === "open" && worldInfo && (
           <BigMapOverlay
             grid={terrain.grid}
