@@ -1,0 +1,31 @@
+B1 匿名页的 WebSocket 握手失败且未收到任何帧 | 2026-11-30T06:38:47.025Z | Chromium 159.0.8154.6 headless; proxy=http://localhost:5173; time offsets in ms; removed --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding
+guest /ws  error@52 → close(1006)@52
+guest CDP protocol Ping received=0, Pong sent=0
+
+B2 同账号的两个标签页接收初始角色并接管 | 2026-11-30T06:38:47.613Z | Chromium 159.0.8154.6 headless; proxy=http://localhost:5173; time offsets in ms; removed --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding
+second /ws  open@50 → Welcome@53 → Status@54 → GateChanged@55 → Roster@59 → RoleChanged@136 → Roster@151
+second CDP protocol Ping received=0, Pong sent=0
+first /ws  open@53 → Welcome@65 → Status@69 → GateChanged@74 → Roster×3@149..346 → Gone@445 → Roster@447 → GateChanged@523 → Roster@558 → RoleChanged@629 → Roster@648
+first CDP protocol Ping received=0, Pong sent=0
+
+B3 在出生地附近的两个账号能看到对方的人类角色 | 2026-11-30T06:38:49.348Z | Chromium 159.0.8154.6 headless; proxy=http://localhost:5173; time offsets in ms; removed --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding
+A /ws  open@39 → Welcome@41 → Status@42 → GateChanged@42 → Roster×7@123..718
+A CDP protocol Ping received=0, Pong sent=0
+B /ws  open@43 → Welcome@44 → Status@45 → GateChanged@46 → Roster×3@121..320
+B CDP protocol Ping received=0, Pong sent=0
+
+B4 宽限期内角色可见，真实 90 秒到期后收到 Gone 并从 Roster 消失 | 2026-11-30T06:38:52.099Z | Chromium 159.0.8154.6 headless; proxy=http://localhost:5173; time offsets in ms; removed --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding
+A /ws  open@71 → Welcome@79 → Status@81 → GateChanged@84 → Roster×6@154..651
+A CDP protocol Ping received=0, Pong sent=0
+B4 continuous idle observer; 900 grace rosters; Gone after 90772 ms; confirmed subsequent roster without A
+B /ws  open@45 → Welcome@62 → Status@63 → GateChanged@65 → Roster×638@118..63819 → Gone@63918 → Roster×30@63920..66817 → Gone@66917 → Roster×50@66919..71818 → Gone@71918 → Roster×90@71919..80818 → Gone@80918 → Roster×40@80919..84817 → Gone@84917 → Roster×30@84919..87818 → Gone×2@87917..87919 → Roster×20@87919..89824 → Gone×2@89919..89920 → Roster×10@89921..90817 → Gone@90917 → Roster×8@90919..91618
+B CDP protocol Ping received=0, Pong sent=0
+
+B5 宽限内重新连接，原截止时间过后观察者仍未收到 Gone | 2026-11-30T06:38:55.695Z | Chromium 159.0.8154.6 headless; proxy=http://localhost:5173; time offsets in ms; removed --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding
+A /ws  open@58 → Welcome@63 → Status@68 → GateChanged@70 → Roster×5@85..488
+A CDP protocol Ping received=0, Pong sent=0
+B5 reconnected after 2310 ms; no Gone(A) and A remained visible for 92909 ms
+A-reconnected /ws  open@56 → Welcome@61 → Status@66 → GateChanged@67 → Roster×585@159..58557 → Gone@58655 → Roster×30@58657..61553 → Gone@61655 → Roster×50@61657..66557 → Gone@66657 → Roster×90@66659..75556 → Gone@75654 → Roster×40@75656..79554 → Gone@79654 → Roster×30@79655..82557 → Gone×2@82654..82657 → Roster×20@82658..84562 → Gone×2@84656..84657 → Roster×10@84660..85555 → Gone@85655 → Roster×51@85656..90656
+A-reconnected CDP protocol Ping received=0, Pong sent=0
+B /ws  open@51 → Welcome@58 → Status@61 → GateChanged@63 → Roster×610@65..60959 → Gone@61059 → Roster×30@61061..63958 → Gone@64057 → Roster×50@64060..68958 → Gone@69058 → Roster×90@69060..77960 → Gone@78059 → Roster×40@78060..81959 → Gone@82059 → Roster×30@82061..84958 → Gone×2@85058..85059 → Roster×20@85061..86964 → Gone×2@87061..87062 → Roster×10@87065..87958 → Gone@88057 → Roster×51@88060..93058
+B CDP protocol Ping received=0, Pong sent=0

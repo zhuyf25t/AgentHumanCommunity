@@ -1,0 +1,36 @@
+candidate-01
+stage | terminating event | elapsed stage ms | elapsed case ms | last completed action
+进入 | END | 1747.3 | 1747.3 | 进入截图已写入
+东行 | END | 2144.6 | 3892.2 | 东行断言通过、截图已写入
+刷新 | END | 650.9 | 4543.5 | 刷新后服务端与 HUD 坐标已核对
+撞墙 | END | 6161.9 | 10705.7 | 撞墙断言通过、截图已写入
+第一次穿越 | END | 418.0 | 11123.9 | 穿越扣费已核对、截图已写入
+接管 | END | 983.7 | 12108.0 | 已关闭原占用标签页
+接管后移动 | END | 1042.2 | 13150.5 | 接管后服务端位移已核对
+第二次穿越 | END | 282.8 | 13433.6 | HUD 穿越落点已核对
+双人视野 | END | 3625.6 | 17059.5 | 双人像素断言已通过
+last journal event at 17059.5 ms; 120000 - last timestamp = 102940.5 ms
+candidate-02
+stage | terminating event | elapsed stage ms | elapsed case ms | last completed action
+进入 | END | 1823.1 | 1823.1 | 进入截图已写入
+东行 | END | 2132.6 | 3956.1 | 东行断言通过、截图已写入
+刷新 | END | 665.8 | 4622.2 | 刷新后服务端与 HUD 坐标已核对
+撞墙 | END | 6175.5 | 10798.0 | 撞墙断言通过、截图已写入
+第一次穿越 | END | 418.2 | 11216.4 | 穿越扣费已核对、截图已写入
+接管 | END | 992.9 | 12209.5 | 已关闭原占用标签页
+接管后移动 | END | 1051.3 | 13261.1 | 接管后服务端位移已核对
+第二次穿越 | END | 347.1 | 13608.6 | HUD 穿越落点已核对
+双人视野 | END | 3148.2 | 16757.0 | 双人像素断言已通过
+last journal event at 16757.0 ms; 120000 - last timestamp = 103243 ms
+candidate-03
+stage | terminating event | elapsed stage ms | elapsed case ms | last completed action
+进入 | END | 2002.6 | 2002.6 | 进入截图已写入
+东行 | END | 2172.6 | 4175.6 | 东行断言通过、截图已写入
+刷新 | END | 720.8 | 4896.7 | 刷新后服务端与 HUD 坐标已核对
+撞墙 | END | 6151.9 | 11048.9 | 撞墙断言通过、截图已写入
+第一次穿越 | END | 459.1 | 11508.3 | 穿越扣费已核对、截图已写入
+接管 | END | 1164.5 | 12672.9 | 已关闭原占用标签页
+接管后移动 | END | 1065.2 | 13738.6 | 接管后服务端位移已核对
+第二次穿越 | END | 284.0 | 14022.7 | HUD 穿越落点已核对
+双人视野 | END | 3619.3 | 17642.3 | 双人像素断言已通过
+last journal event at 17642.3 ms; 120000 - last timestamp = 102357.7 ms

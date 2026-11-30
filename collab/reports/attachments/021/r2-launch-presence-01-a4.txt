@@ -1,0 +1,1 @@
+presence-01 after cleanup | git --no-optional-locks rev-parse HEAD=f6019bbcd3d8d0c0aef6f35c592c6458767e006e | git --no-optional-locks status --porcelain=<empty> | walkSHA256=d59e2e5eec680d8c12c03d62f97f694261dd145ef1ed11a42ac6f32850564c65

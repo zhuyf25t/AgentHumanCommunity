@@ -1,0 +1,3 @@
+presence-01 before services | git --no-optional-locks rev-parse HEAD=93ebb00a4124bffd502876c7c7b786eda33c5857 | git --no-optional-locks status --porcelain=<empty> | walkSHA256=d59e2e5eec680d8c12c03d62f97f694261dd145ef1ed11a42ac6f32850564c65
+presence-01 before playwright | git --no-optional-locks rev-parse HEAD=93ebb00a4124bffd502876c7c7b786eda33c5857 | git --no-optional-locks status --porcelain=<empty> | walkSHA256=d59e2e5eec680d8c12c03d62f97f694261dd145ef1ed11a42ac6f32850564c65
+presence-01 after cleanup | git --no-optional-locks rev-parse HEAD=93ebb00a4124bffd502876c7c7b786eda33c5857 | git --no-optional-locks status --porcelain=<empty> | walkSHA256=d59e2e5eec680d8c12c03d62f97f694261dd145ef1ed11a42ac6f32850564c65

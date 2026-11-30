@@ -1,0 +1,22 @@
+{
+  "tested": "93ebb00a4124bffd502876c7c7b786eda33c5857",
+  "step": "candidate-02",
+  "directory": "frontend",
+  "program": "npx.cmd",
+  "arguments": [
+    "playwright",
+    "test",
+    "--workers=2",
+    "e2e/m0-world.spec.ts",
+    "e2e/m1-map.spec.ts",
+    "e2e/m1-auth.spec.ts",
+    "e2e/m1-profile.spec.ts",
+    "e2e/m1-ws.spec.ts",
+    "e2e/m1-walk.spec.ts"
+  ],
+  "database": "ahc_m2_021_r2_argv_c2",
+  "started": "2026-11-30T06:38:17.7542317+00:00",
+  "ended": "2026-11-30T06:40:30.9814488+00:00",
+  "seconds": 133.227,
+  "exitCode": 0
+}

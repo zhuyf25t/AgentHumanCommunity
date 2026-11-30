@@ -1,0 +1,19 @@
+021 r2 预验 candidate-02
+受测提交 f6019bbcd3d8d0c0aef6f35c592c6458767e006e
+空库检查（UTC） 2026-11-30T06:16:00.8576602+00:00，非系统表 0。
+后端 Flyway 记录迁移前为 << Empty Schema >>。
+Vite 启动命令输出节选（本机路径省略）
+> vite
+Error: The process cannot access the file because it is being used by another process.
+rollup.win32-x64-msvc.node
+code: 'ERR_DLOPEN_FAILED'
+
+收尾（UTC） 2026-11-30T06:16:16.4924951+00:00。Vite 提前退出，Playwright 未启动。预期用例 16，实际执行 0，Playwright 退出码为空。本轮没有 Playwright 输出或行走阶段计时。
+服务启动前和清理后的受测工作区 status 均为空；A4 没有待恢复截图。
+
+本试次原始来源 SHA-256
+result.json | a5a052b18c0e7581831833cae7a57c6c546950ea3aedd1060c353a82983904c8
+state.txt | 4358007dc3cb8df525ca5be3f1c911ed63d200b5f240f09f986dbccf0a103d93
+A4.txt | b33a6eb89113baa9cc666f9f8920a0fd1a124f4a316803bdf4542bb519cc9568
+vite.log | df0f2632463a1e12c4cf411b092270f417bcdcfc8ff207184ba65cdd390ce519
+backend.log | e656cc2099dd3ab5022b4c072f87c8733c1db60574438ee6be85c0d4768fdd6f

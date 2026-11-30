@@ -1,0 +1,6 @@
+step | database | exit | passed | failed | expected | seconds
+candidate-01 | ahc_m2_021_r2_argv_c1 | 0 | 16 | 0 | 16 | 133.696
+candidate-02 | ahc_m2_021_r2_argv_c2 | 0 | 16 | 0 | 16 | 133.227
+candidate-03 | ahc_m2_021_r2_argv_c3 | 0 | 16 | 0 | 16 | 135.628
+presence-01 | ahc_m2_021_r2_argv_p1 | 0 | 3 | 0 | 3 | 594.577
+presence-02 | ahc_m2_021_r2_argv_p2 | 0 | 3 | 0 | 3 | 593.355

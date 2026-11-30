@@ -1,0 +1,41 @@
+021 r2 预验 candidate-01
+受测提交 f6019bbcd3d8d0c0aef6f35c592c6458767e006e
+空库检查（UTC） 2026-11-30T06:13:32.2912351+00:00，非系统表 0。
+工作目录 frontend
+命令 npx playwright test --workers=2 e2e/m0-world.spec.ts e2e/m1-map.spec.ts e2e/m1-auth.spec.ts e2e/m1-profile.spec.ts e2e/m1-ws.spec.ts e2e/m1-walk.spec.ts
+启动（UTC） 2026-11-30T06:13:44.5571453+00:00
+完成（UTC） 2026-11-30T06:15:59.6443409+00:00
+命令耗时 135.087 秒，退出码 0。
+
+Playwright 实际输出（摘要）
+Running 16 tests using 2 workers
+ok  7 e2e\m1-profile.spec.ts:96:1 › C6、C7、C9 从世界浏览公开名片，使用服务端游标翻页并返回第一页 (16.9s)
+ok 11 e2e\m1-walk.spec.ts:187:1 › A4 注册、连续行走、撞墙、穿越、标签页接管及双人视野 (16.9s)
+16 passed (2.2m)
+
+行走阶段耗时（结束行，毫秒）
+阶段 | UTC 结束时间 | 阶段耗时 | 累计耗时
+进入 | 2026-11-30T06:14:08.479Z | 1993.0 | 1993.0
+东行 | 2026-11-30T06:14:10.626Z | 2147.5 | 4140.7
+刷新 | 2026-11-30T06:14:11.271Z | 644.1 | 4785.1
+撞墙 | 2026-11-30T06:14:17.453Z | 6181.5 | 10966.9
+第一次穿越 | 2026-11-30T06:14:17.879Z | 426.1 | 11393.3
+接管 | 2026-11-30T06:14:18.816Z | 937.0 | 12330.4
+接管后移动 | 2026-11-30T06:14:19.871Z | 1054.7 | 13385.5
+第二次穿越 | 2026-11-30T06:14:20.168Z | 296.5 | 13682.2
+双人视野 | 2026-11-30T06:14:23.058Z | 2890.0 | 16572.4
+
+A4 截图。先复制再从受测提交恢复原图，本次归档在附件原目录改名。
+r2-candidate-01-world-idle.png → r2-preflight-candidate-01-world-idle.png | SHA-256=9f8852fa355b15c614f1abe49b73e3cdb8ae7ed7707fb5921e7ec4b2cf30efb0
+恢复后的 000/r1-world-idle.png | SHA-256=ba2dcd5a8f4ea49d9eeccb8ee395df82018ec518767a83d562b08d1792edd4e8
+r2-candidate-01-bigmap-open.png → r2-preflight-candidate-01-bigmap-open.png | SHA-256=8032e1b450db3062cceaddd366c23680057ff50253481b232f0cae4d3b130ead
+恢复后的 000/r1-bigmap-open.png | SHA-256=ace044d331d540555ac55db8815a11a7d53967e7d294998b3dfd397457da9e4f
+启动服务前、Playwright 前与 A4 清理后的受测工作区 status 均为空。
+
+本试次原始来源 SHA-256
+result.json | a1db57af6690619f856deeddb106811c28a51c77831dc1a62746c28ed022bfd3
+state.txt | 973758a3a44faab48fe462abbb97b3485956b48e40dcc783f81c7b2eefe49127
+A4.txt | dd429cf7ccc4cc723ae99aed9d52205fb0a191510551dda89ea6827f7c2cd294
+command.json | 9eaff575b1c1678121d6f8175b8038ab03a4ba73ed1ce11b236383c25390ba45
+output.log | 8054946dc3f72c079e86836c62ad95fddf289f7360a058f8094426bdbf895702
+shots/r1-walk-stages.txt | cd72604b7388a212391295fdbb02699716533c5c7d0b80f20f42b8eecbc2d250

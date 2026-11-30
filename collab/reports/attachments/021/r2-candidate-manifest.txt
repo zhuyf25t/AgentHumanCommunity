@@ -1,0 +1,9 @@
+{
+  "round": 2,
+  "phase": "Candidate",
+  "tested": "93ebb00a4124bffd502876c7c7b786eda33c5857",
+  "tree": ".scratch\\codex\\m2-021-r2",
+  "dbPrefix": "ahc_m2_021_r2_argv",
+  "walkSha256": "d59e2e5eec680d8c12c03d62f97f694261dd145ef1ed11a42ac6f32850564c65",
+  "walkGitBlob": "77089fefd4ee59597d4785b9c049fecab94bbca5"
+}

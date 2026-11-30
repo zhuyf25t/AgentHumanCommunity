@@ -1,0 +1,22 @@
+candidate-01
+A4 | copy before restore | collab/reports/attachments/000/r1-world-idle.png -> collab\reports\attachments\021\r2-candidate-01-world-idle.png | SHA256=9F8852FA355B15C614F1ABE49B73E3CDB8AE7ED7707FB5921E7EC4B2CF30EFB0
+A4 | copy before restore | collab/reports/attachments/000/r1-bigmap-open.png -> collab\reports\attachments\021\r2-candidate-01-bigmap-open.png | SHA256=8032E1B450DB3062CCEADDD366C23680057FF50253481B232F0CAE4D3B130EAD
+A4 | restored from 93ebb00a4124bffd502876c7c7b786eda33c5857 | collab/reports/attachments/000/r1-world-idle.png | SHA256=BA2DCD5A8F4EA49D9EECCB8EE395DF82018EC518767A83D562B08D1792EDD4E8
+A4 | restored from 93ebb00a4124bffd502876c7c7b786eda33c5857 | collab/reports/attachments/000/r1-bigmap-open.png | SHA256=ACE044D331D540555AC55DB8815A11A7D53967E7D294998B3DFD397457DA9E4F
+candidate-01 after cleanup | git --no-optional-locks rev-parse HEAD=93ebb00a4124bffd502876c7c7b786eda33c5857 | git --no-optional-locks status --porcelain=<empty> | walkSHA256=d59e2e5eec680d8c12c03d62f97f694261dd145ef1ed11a42ac6f32850564c65
+candidate-02
+A4 | copy before restore | collab/reports/attachments/000/r1-world-idle.png -> collab\reports\attachments\021\r2-candidate-02-world-idle.png | SHA256=9F8852FA355B15C614F1ABE49B73E3CDB8AE7ED7707FB5921E7EC4B2CF30EFB0
+A4 | copy before restore | collab/reports/attachments/000/r1-bigmap-open.png -> collab\reports\attachments\021\r2-candidate-02-bigmap-open.png | SHA256=8032E1B450DB3062CCEADDD366C23680057FF50253481B232F0CAE4D3B130EAD
+A4 | restored from 93ebb00a4124bffd502876c7c7b786eda33c5857 | collab/reports/attachments/000/r1-world-idle.png | SHA256=BA2DCD5A8F4EA49D9EECCB8EE395DF82018EC518767A83D562B08D1792EDD4E8
+A4 | restored from 93ebb00a4124bffd502876c7c7b786eda33c5857 | collab/reports/attachments/000/r1-bigmap-open.png | SHA256=ACE044D331D540555AC55DB8815A11A7D53967E7D294998B3DFD397457DA9E4F
+candidate-02 after cleanup | git --no-optional-locks rev-parse HEAD=93ebb00a4124bffd502876c7c7b786eda33c5857 | git --no-optional-locks status --porcelain=<empty> | walkSHA256=d59e2e5eec680d8c12c03d62f97f694261dd145ef1ed11a42ac6f32850564c65
+candidate-03
+A4 | copy before restore | collab/reports/attachments/000/r1-world-idle.png -> collab\reports\attachments\021\r2-candidate-03-world-idle.png | SHA256=9F8852FA355B15C614F1ABE49B73E3CDB8AE7ED7707FB5921E7EC4B2CF30EFB0
+A4 | copy before restore | collab/reports/attachments/000/r1-bigmap-open.png -> collab\reports\attachments\021\r2-candidate-03-bigmap-open.png | SHA256=8032E1B450DB3062CCEADDD366C23680057FF50253481B232F0CAE4D3B130EAD
+A4 | restored from 93ebb00a4124bffd502876c7c7b786eda33c5857 | collab/reports/attachments/000/r1-world-idle.png | SHA256=BA2DCD5A8F4EA49D9EECCB8EE395DF82018EC518767A83D562B08D1792EDD4E8
+A4 | restored from 93ebb00a4124bffd502876c7c7b786eda33c5857 | collab/reports/attachments/000/r1-bigmap-open.png | SHA256=ACE044D331D540555AC55DB8815A11A7D53967E7D294998B3DFD397457DA9E4F
+candidate-03 after cleanup | git --no-optional-locks rev-parse HEAD=93ebb00a4124bffd502876c7c7b786eda33c5857 | git --no-optional-locks status --porcelain=<empty> | walkSHA256=d59e2e5eec680d8c12c03d62f97f694261dd145ef1ed11a42ac6f32850564c65
+presence-01
+presence-01 after cleanup | git --no-optional-locks rev-parse HEAD=93ebb00a4124bffd502876c7c7b786eda33c5857 | git --no-optional-locks status --porcelain=<empty> | walkSHA256=d59e2e5eec680d8c12c03d62f97f694261dd145ef1ed11a42ac6f32850564c65
+presence-02
+presence-02 after cleanup | git --no-optional-locks rev-parse HEAD=93ebb00a4124bffd502876c7c7b786eda33c5857 | git --no-optional-locks status --porcelain=<empty> | walkSHA256=d59e2e5eec680d8c12c03d62f97f694261dd145ef1ed11a42ac6f32850564c65

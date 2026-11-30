@@ -1,0 +1,8 @@
+r2-preflight-candidate-01-bigmap-open.png | bytes=36830 | sha256=8032e1b450db3062cceaddd366c23680057ff50253481b232f0cae4d3b130ead
+r2-preflight-candidate-01-world-idle.png | bytes=35155 | sha256=9f8852fa355b15c614f1abe49b73e3cdb8ae7ed7707fb5921e7ec4b2cf30efb0
+r2-preflight-candidate-01.txt | bytes=2644 | sha256=e96753d3405722d86c41b00ab925d48faddfabc7a1caf4022295f8b56e019cb8
+r2-preflight-candidate-02.txt | bytes=1137 | sha256=691366200be3c553314a8fceabfbc719b73b877319b9ead716a8b746c128d44f
+r2-preflight-candidate-03-bigmap-open.png | bytes=36830 | sha256=8032e1b450db3062cceaddd366c23680057ff50253481b232f0cae4d3b130ead
+r2-preflight-candidate-03-world-idle.png | bytes=35155 | sha256=9f8852fa355b15c614f1abe49b73e3cdb8ae7ed7707fb5921e7ec4b2cf30efb0
+r2-preflight-candidate-03.txt | bytes=2645 | sha256=ad0a4ae0eed7f7d0529c13162bc643a654055c527ce7f425b1fcbf989e4f128c
+r2-preflight-sequence.txt | bytes=538 | sha256=5045f2b6efc4b0fdba4962131c32f97dc106ff4305a62924b104e601e8ee976a

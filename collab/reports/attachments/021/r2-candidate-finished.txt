@@ -1,0 +1,15 @@
+{
+  "phase": "Candidate",
+  "tested": "93ebb00a4124bffd502876c7c7b786eda33c5857",
+  "walkSha256": "d59e2e5eec680d8c12c03d62f97f694261dd145ef1ed11a42ac6f32850564c65",
+  "verdict": "candidate-checks-passed",
+  "exitCode": 0,
+  "completed": "2026-11-30T07:03:12.9583742+00:00",
+  "runs": [
+    "candidate-01",
+    "candidate-02",
+    "candidate-03",
+    "presence-01",
+    "presence-02"
+  ]
+}

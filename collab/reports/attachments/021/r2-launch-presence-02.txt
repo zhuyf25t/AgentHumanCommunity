@@ -1,0 +1,15 @@
+021 r2 启动参数诊断：presence-02
+受测提交 f6019bbcd3d8d0c0aef6f35c592c6458767e006e
+工作目录 frontend
+命令 npx playwright test e2e/m1-presence.spec.ts
+开始（UTC） 2026-11-30T06:29:45.4170921+00:00
+结束（UTC） 2026-11-30T06:29:50.4201226+00:00
+命令耗时 5.003 秒，退出码 1。
+启动前非系统表 0。启动服务前、启动 Playwright 前及清理后的受测区均为干净状态。
+
+Playwright 报表：1 failed；2 did not run。
+失败发生在套件 beforeAll：A 的启动参数回读成功。m1-presence.spec.ts:192:3 调用 verifyLaunch(browser, "B")，第 33 行向无头 B 发送 CDP 命令时遭拒。
+Error: cdpSession.send: Protocol error (Browser.getBrowserCommandLine): Command line not returned because --enable-automation not set.
+
+Playwright 将初始化异常记到 P1，P2、P3 标记 did not run。P1 的在场采样也未开始。采样日志仅有浏览器模式说明和 A 的启动参数确认，共 2 行有效记录，P1/P2/P3 的实际采样均为 0。
+A4 原件只含干净收尾记录，本轮未产生待恢复的两张 000 截图。
