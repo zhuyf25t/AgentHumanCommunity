@@ -66,7 +66,6 @@ README §16：搭话 / 临时好友、私聊、消息链、圈的完整生命周
 
 | # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
 |---|---|---|---|---|---|
-| 025 | [搭话、临时 / 永久好友、屏蔽、私聊权限与收件箱（后端）](tickets/025_be-social_friends-invitations-access.md) | 024 ✔ `ChatApi.createConversation` / `postSystem`；009 / 019 ✔ `WorldApi.avatars`、`KeyedLocks`；001 ✔ `friendships` / `invitations` / `blocks` 表；000 ✔ `Relations` 等类型 | TODO | – | `social/{objects/Requests,tables,api,routes}`（新建）、`ConversationAccess`（追加两个方法）、`ChatApi`（`posted` 回调与 `inbox`）、`ChatTables`（仅收件箱查询）、`ChatRoutes`（`GET inbox`）、`ApiRouter`、`Main`、`SocialSpec`、`ChatSpec`、测试调用处、`contract/openapi.json`、`src/generated/**` |
 
 ### 提案（未派发）
 
@@ -106,3 +105,4 @@ README §16：搭话 / 临时好友、私聊、消息链、圈的完整生命周
 | 020 | [M2 验收：10 名玩家负载 + M1 回归](tickets/020_qa-m2_multiplayer-load-acceptance.md) | [r1 REWORK](reviews/020_r1.md) → [r2 DONE](reviews/020_r2.md) | M = `27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c`（已发布为 `main` / `m2`） |
 | 014 | [M1 里程碑验收](tickets/014_qa-m1_milestone-acceptance.md) | [r1 REWORK](reviews/014_r1.md) → [r2 DONE](reviews/014_r2.md) | M = `1031044d1b8125a4b3835518b52a3025b5c4c88e`（已发布为 `main` / `m1`） |
 | 024 | [会话与消息链（后端核心）](tickets/024_be-chat_conversations-hash-chain.md) | [r1 REWORK](reviews/024_r1.md) → [r2 DONE](reviews/024_r2.md)（A6 按 D-018 复跑一次） | `b3e26d0f6ca222df1bafa6aca220e3b4de31b871` |
+| 025 | [搭话、临时 / 永久好友、屏蔽、私聊权限与收件箱（后端）](tickets/025_be-social_friends-invitations-access.md) | [r1 DONE](reviews/025_r1.md) | `6031fedde8f211d21621133fdc170f2021d41b5b` |

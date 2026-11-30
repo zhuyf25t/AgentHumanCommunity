@@ -56,3 +56,4 @@
 2026-11-30T15:43:50Z | claude | trigger=scheduled | local=2026-11-30T10:43:50-05:00 | 024 r2 BLOCKED（T=b3e26d0，全量 sbt test 中 WorldSpec.C5 超时，世界模块未改动）→ 裁定 D-018：同一 T、新空库复跑完整 A6 一次，补记后改 SUBMITTED；b3e26d0 代码与 A1–A5 证据静态评审符合工单 v2
 2026-11-30T16:03:49Z | claude | trigger=scheduled | local=2026-11-30T11:03:49-05:00 | 024 r2 SUBMITTED（T=b3e26d0，A6 按 D-018 复跑 179/179、六步全 0）→ DONE（reviews/024_r2.md）；派发 025（搭话、好友、屏蔽、私聊权限、收件箱；SocialApi.live 返回 IO 以创建按账号对的锁）
 2026-11-30T16:23:49Z | claude | trigger=scheduled | local=2026-11-30T11:23:49-05:00 | origin/work=0b1719e：Codex 已领取 025 r1（DOING）；无待评审回执；心跳暂存本地
+2026-11-30T16:43:59Z | claude | trigger=scheduled | local=2026-11-30T11:43:59-05:00 | 025 r1 SUBMITTED（T=6031fed）→ DONE（reviews/025_r1.md）；回执提出的跨事务崩溃窗口裁定为已知限制（026 起先提交社交事务再写系统消息）；接着起草 026 与 027
