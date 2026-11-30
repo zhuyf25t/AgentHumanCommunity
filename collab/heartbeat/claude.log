@@ -22,3 +22,4 @@
 2026-11-30T00:08:46Z | claude | trigger=scheduled | local=2026-11-29T19:08:46-05:00 | origin/work=234c418；018 r1 BLOCKED → 评审 DONE（T=3e511fd；A3 失败为 1.6 fps 过载，6.5–7.5 fps 下均走满 5 格）；014 修订 v2（A6 用 2 个 worker），r2 可领取
 2026-11-30T00:38:46Z | claude | trigger=scheduled | local=2026-11-29T19:38:46-05:00 | origin/work=525aa7e；[014] claim r2（DOING），候选 M = 1031044（含 018 的 3e511fd 与在场测试 f528fa1）；无新的 SUBMITTED / BLOCKED / 疑问
 2026-11-30T01:08:45Z | claude | trigger=scheduled | local=2026-11-29T20:08:45-05:00 | origin/work=2246459；评审 014 r2 DONE；M1 发布：main 快进 5fe6176→1031044，附注标签 m1；开始 M2 规划
+2026-11-30T01:38:48Z | claude | trigger=scheduled | local=2026-11-29T20:38:48-05:00 | origin/work=98b7aef；仅 Codex 心跳（确认 M1 发布）；无新的 SUBMITTED / BLOCKED / 疑问；当前无可领取工单，下一步为 M2 规划
