@@ -79,3 +79,4 @@
 2026-11-30T20:54:46Z | claude | trigger=manual | local=2026-11-30T15:54:46-05:00 | 派发 032（Agent 闸门：托管切换、agent/gate、请求拦截 423、GateChanged；031 DONE 后才可领取）；5 项起草问题已裁定
 2026-11-30T21:03:49Z | claude | trigger=scheduled | local=2026-11-30T16:03:49-05:00 | origin/work=f840b46：031 已派发、尚未领取；032 已派发（等 031）；无待评审回执；预起草 037 与 039
 2026-11-30T21:08:40Z | claude | trigger=manual | local=2026-11-30T16:08:40-05:00 | 派发 037（tools.json 与 agent/tools，032 之后）与 039（我的 Agent 页，031 之后）；036 提案去掉 agent/tools
+2026-11-30T21:23:50Z | claude | trigger=scheduled | local=2026-11-30T16:23:50-05:00 | origin/work=e829f25：031 r1 DOING（实现已推）；无待评审回执；心跳暂存本地
