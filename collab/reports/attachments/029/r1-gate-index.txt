@@ -1,0 +1,7 @@
+029 r1 | Gate | tested=b5dc0ff5af223b7974444401f3b0d4b8f4579922 | UTF-8 without BOM and LF; unmodified PNG bytes | bytes | SHA-256
+r1-a3-command.json | 426 | a66da2a0f4d84c20ebd9d4fc533e54fb97611e9b56397375f07973effc6d12a4
+r1-a3-stdout-01.txt | 48754 | b848312f4c420f7489ad43a7cf7f0e2c66afa279c30706ff362c7f3baca69a9f
+r1-gate-checks.txt | 606 | 1ab42ecf39893f5b8d4cf9f1384a7343cf46d9ff0e61a9e20d78b1b59a9f5d89
+r1-gate-finished.json | 823 | d8921f15fa8a4d942354b761c6d2368e19928878a3dff1293ed1545fd0fc89c9
+r1-gate-state.txt | 745 | 597edfaa4b0f46ba3441d6d0fb8551e9097b869a11b990e0e773e734d89b997f
+r1-gate-test-counts.txt | 10619 | e53873efdbcb666a8b5df36dc02c0ffd6977c44fb7148b3b4713d99beebb9f85

@@ -1,0 +1,6 @@
+tested=b5dc0ff5af223b7974444401f3b0d4b8f4579922
+phase=Pre
+initial | tested=b5dc0ff5af223b7974444401f3b0d4b8f4579922 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A2 before | tested=b5dc0ff5af223b7974444401f3b0d4b8f4579922 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A2 after | tested=b5dc0ff5af223b7974444401f3b0d4b8f4579922 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+final | tested=b5dc0ff5af223b7974444401f3b0d4b8f4579922 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>

@@ -1,0 +1,54 @@
+029 r1 | A7
+T=b5dc0ff5af223b7974444401f3b0d4b8f4579922 | database=ahc_m3_029_r1_a7 | OID=128197
+runner UTC start=2026-11-30T20:16:21.1904505+00:00 end=2026-11-30T20:19:19.8329049+00:00 | attempted=true | native exit=0 | runner complete=true
+raw command.json | bytes=536 | sha256=aafd21064ecf3c16b5bf1a2ee60993e6fdc6a6312c8b737bd5c766321a2cdfc4
+raw output.log | bytes=755 | sha256=2381f0c93b81de8545e7fc74189fb9738b64719105ce23f32c4b284e79b44c86
+raw finished.json | bytes=393 | sha256=b1d06df666d71fea335a18b84e6aca8fb19470c51d38d2b223711d612fce3462
+raw summary.txt | bytes=645 | sha256=0f96e58d67e186dec8e3183bff4430cac0d5f9e31e8eda1725e4fab9860a9412
+raw state.txt | bytes=394 | sha256=50d4e510f48e0126ba9a7f7de5db4f8adf3f91a0182e25561724317c35913b11
+raw backend.log | bytes=290361 | sha256=557c1cc84a0f7ed892c7bcca76ed26b655a81da0c38f399103644765d7234246
+raw vite.log | bytes=960 | sha256=db8c2e14ac8a5e28f603f50cd938faaebabd1be50e6ddc3678f96444311fc9fd
+raw database-binding-initial.json | bytes=435 | sha256=08ee08df1777577d7741884ec08803be6144f4bf9e3a12d5cc52154c0cf2c021
+raw database-binding-final.json | bytes=435 | sha256=08ee08df1777577d7741884ec08803be6144f4bf9e3a12d5cc52154c0cf2c021
+raw images/restore-plan.json | bytes=140 | sha256=f8841c4dfe8df7b69b2f7a28d77e341b1252a60cb8666b10f39f805181ad6f8e
+raw browser-launches.jsonl | bytes=1255 | sha256=9d7bc8c5bf7f22353a3ccc88b1df1dc33053027a10984bd975489b716a0df443
+raw os-browser.jsonl | bytes=1300 | sha256=6182b43627acb2503e3f3d8eb7d6307b403d70e76a6d1f919f2f47972d54c14f
+raw cases.jsonl | bytes=602 | sha256=1014ae2574173c25b3341663c5988686a33afd180f69a04a5ef6fa5526c9b87d
+initial backend JVM PID=4128 PG port=55431 successful migrations=2 matching client sockets=10
+final backend JVM PID=4128 PG port=55431 successful migrations=2 matching client sockets=10
+Vite PID=16388 | closed owned jobs=true | listeners remaining=0
+Tracked PNGs scanned=225 | touched=0 | runner restorePerformed=false
+command UTC=2026-11-30T20:16:41.701Z .. 2026-11-30T20:19:15.389Z | seconds=153.688 | exit=0
+frontend > npx.cmd playwright test --workers=1 --config <scratch>/m3-029-browser/playwright.cjs e2e/m3-acceptance.spec.ts
+Headless full Chromium | expected omitted=--disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding
+Playwright launch=1 | chrome.exe | --disable-field-trial-config --disable-background-networking --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=<value omitted> --enable-features=<value omitted> --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-updater-scheduler --force-color-profile=<value omitted> --metrics-recording-only --no-first-run --password-store=<value omitted> --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=<value omitted> --no-sandbox --enable-automation --user-data-dir=<value omitted> --remote-debugging-pipe --no-startup-window
+OS PID=13620 executable version=159.0.8154.6 | chrome.exe | --disable-field-trial-config --disable-background-networking --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=<value omitted> --enable-features=<value omitted> --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-updater-scheduler --force-color-profile=<value omitted> --metrics-recording-only --no-first-run --password-store=<value omitted> --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=<value omitted> --no-sandbox --enable-automation --user-data-dir=<value omitted> --remote-debugging-pipe --no-startup-window
+
+e2e/m3-acceptance.spec.ts | registered=1 expected=1 passed=1 | sum native test durations=149341ms | first begin to last native end=149341ms
+line=342 | 三个账号完成绿圈到黄圈、圈聊、私聊与消息链验收 | passed | retry=0 | native duration=149341ms
+native suite expected=1 | registered=1 | first-attempt passing=1 | native summary passed=1 | suite duration=151589.51599999997 ms
+M3-1 PASS | stage elapsed=3093ms | recorded at +4349ms
+M3-2 PASS | stage elapsed=5469ms | recorded at +9820ms
+M3-3 PASS | stage elapsed=10231ms | recorded at +20053ms
+M3-4 PASS | stage elapsed=113300ms | recorded at +133355ms
+M3-5 PASS | stage elapsed=3781ms | recorded at +137137ms
+M3-6 PASS | stage elapsed=9044ms | recorded at +146182ms
+M3-7 PASS | stage elapsed=189ms | recorded at +146372ms
+M3-8 PASS | stage elapsed=2879ms | recorded at +149252ms
+M3-9 PASS | stage elapsed=57ms | recorded at +149311ms
+B B accepted to Settled=121.152s
+A B accepted to Settled=121.662s
+C B accepted to Settled=123.193s
+A InCircle genesis/anchored Intact match=true | upTo=7
+A Direct genesis/anchored Intact match=true | upTo=3
+C private verify returned 403 Forbidden(conversation)=true
+raw A7 r1-proposed.png | bytes=41534 | sha256=adbea1e210aa53a2627c15499a0f02caa7c57824f6520203357be20fea152703
+raw A7 r1-forming.png | bytes=42615 | sha256=cc870edb82238aa0cc74bbed7c1b171df0ee04fc1f8e1462b1f6c22da614397a
+raw A7 r1-settled.png | bytes=42732 | sha256=1c00cd297a0cfc1e415ecd355925d30bec3367a7a4b43452d9fa5016d2a2a9e3
+raw A7 r1-circle-chat.png | bytes=57974 | sha256=eeb4bdf13589e79fee3669399724a778cb0b27d7bd2e702fd43aac01005370d6
+raw A7 r1-friends.png | bytes=57925 | sha256=ac1c5a8bb770717925aa3ef4a1ba5334185929244f3a1abea011e83ff7eaa5ef
+raw A7 r1-out-of-circle.png | bytes=58704 | sha256=6e38d4c23423debb3fd480fb851dcaa153bcdfc9b7920b101944d67f5ad9cf98
+raw A7 r1-m3-steps.txt | bytes=8235 | sha256=cb43b95bd3d45eb5e90aeb4377dc21110491fd8b8a6e1645ccd4bd81173c3d35
+raw A7 r1-mp.txt | bytes=1548 | sha256=30fbda95ceb5104eebbcc8d23382fd5287bcd2ea7090f29d90a63dab66388246
+raw A7 r1-chain.json | bytes=1038 | sha256=6c9fc016577c4857084f87249dd58d4e9ec6a0ff4f7db7c335a927f852212082
+runner issues=0 | evidence mismatches=0

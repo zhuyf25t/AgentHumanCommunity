@@ -1,0 +1,26 @@
+{
+  "tested": "b5dc0ff5af223b7974444401f3b0d4b8f4579922",
+  "phase": "Pre",
+  "started": "2026-11-30T19:59:46.4849611+00:00",
+  "ended": "2026-11-30T20:00:20.8697289+00:00",
+  "complete": true,
+  "commands": {
+    "A2": {
+      "tested": "b5dc0ff5af223b7974444401f3b0d4b8f4579922",
+      "step": "A2",
+      "directory": "frontend",
+      "program": "npm.cmd",
+      "arguments": [
+        "ci"
+      ],
+      "startUtc": "2026-11-30T19:59:48.4708538+00:00",
+      "endUtc": "2026-11-30T20:00:20.4610513+00:00",
+      "seconds": 31.988,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    }
+  },
+  "issues": [],
+  "runnerSHA256": "7362ba0afcb62ad3ecc853e31a2a087b413fc5bfc5e4547a4a8be957a685532e"
+}

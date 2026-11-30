@@ -1,0 +1,43 @@
+029 r1 | A8
+T=b5dc0ff5af223b7974444401f3b0d4b8f4579922 | database=ahc_m3_029_r1_a8 | OID=128198
+runner UTC start=2026-11-30T20:19:22.3704976+00:00 end=2026-11-30T20:21:09.4451962+00:00 | attempted=true | native exit=0 | runner complete=true
+raw command.json | bytes=529 | sha256=44c906c0d385b6905e346b49fb1d4a040fd499d69e051446d81a360e944da248
+raw output.log | bytes=755 | sha256=bac68bbc5e41a1e7bb55a11b206602644254021db6c5bae003843e299e3a390b
+raw finished.json | bytes=394 | sha256=0850eb7f2fbfeb6b76d2f4be933b74249904a7ebb1afa9f8ccf160dcbe620c29
+raw summary.txt | bytes=648 | sha256=6178d0c73d05da728ba67b9c18188d923b2c6c83c7335149278f37e0b7dc4c70
+raw state.txt | bytes=394 | sha256=8c7b21d74ffdc91529185803ca88acbdd9534e3d8101d509026b06a7b0e9c659
+raw backend.log | bytes=70734 | sha256=5fe9c392c28d4724dfa7b593c26a74dae009f4ff61ab4effa4f0469dfb71a9fe
+raw vite.log | bytes=4236 | sha256=c0bd4afa34ae1f086df177d008dbc97917898a72d4497cd40698ae626097ad78
+raw database-binding-initial.json | bytes=436 | sha256=063f6db4abe8580c65c05b50a5c70fad8fbb240c0cff15cf7e119077ffd26402
+raw database-binding-final.json | bytes=436 | sha256=063f6db4abe8580c65c05b50a5c70fad8fbb240c0cff15cf7e119077ffd26402
+raw images/restore-plan.json | bytes=140 | sha256=1cf7d3980a35c2e40a03849aa89a5610e8da007f51d93647ceee7f66471aabb3
+raw browser-launches.jsonl | bytes=1233 | sha256=d398b35fb290bc8eb1bc5f1d62d6e994c8e1beb8a39d5d84c79e98dd982d0f77
+raw os-browser.jsonl | bytes=1278 | sha256=4cd590457a5287523eb0f1587d15515cad0934ac1a30299eeacb28dd1dda8df8
+raw cases.jsonl | bytes=574 | sha256=1c5a2bc9f7dc8fcea71afeb73c42aab0cfd1c4b196356bcc3752c40cb91fc191
+initial backend JVM PID=31112 PG port=55431 successful migrations=2 matching client sockets=10
+final backend JVM PID=31112 PG port=55431 successful migrations=2 matching client sockets=10
+Vite PID=30960 | closed owned jobs=true | listeners remaining=0
+Tracked PNGs scanned=225 | touched=0 | runner restorePerformed=false
+command UTC=2026-11-30T20:19:43.521Z .. 2026-11-30T20:21:06.207Z | seconds=82.686 | exit=0
+frontend > npx.cmd playwright test --workers=1 --config <scratch>/m3-029-browser/playwright.cjs e2e/m2-load.spec.ts
+Headless full Chromium | expected omitted=--disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding
+Playwright launch=1 | chrome.exe | --disable-field-trial-config --disable-background-networking --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=<value omitted> --enable-features=<value omitted> --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-updater-scheduler --force-color-profile=<value omitted> --metrics-recording-only --no-first-run --password-store=<value omitted> --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=<value omitted> --no-sandbox --user-data-dir=<value omitted> --remote-debugging-pipe --no-startup-window
+OS PID=17820 executable version=159.0.8154.6 | chrome.exe | --disable-field-trial-config --disable-background-networking --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=<value omitted> --enable-features=<value omitted> --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-updater-scheduler --force-color-profile=<value omitted> --metrics-recording-only --no-first-run --password-store=<value omitted> --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=<value omitted> --no-sandbox --user-data-dir=<value omitted> --remote-debugging-pipe --no-startup-window
+
+e2e/m2-load.spec.ts | registered=1 expected=1 passed=1 | sum native test durations=77931ms | first begin to last native end=77931ms
+line=143 | L1–L6 十名玩家连续步行六十秒，同场观察者每五秒采样 | passed | retry=0 | native duration=77931ms
+native suite expected=1 | registered=1 | first-attempt passing=1 | native summary passed=1 | suite duration=80455.925 ms
+B1 p50=5.00ms p95=10.70ms max=30.90ms | Step=600 Correction=0
+B2 p50=4.80ms p95=10.60ms max=33.20ms | Step=600 Correction=0
+B3 p50=5.00ms p95=10.70ms max=32.60ms | Step=600 Correction=0
+B4 p50=4.90ms p95=10.60ms max=33.00ms | Step=600 Correction=0
+B5 p50=4.80ms p95=10.50ms max=30.10ms | Step=600 Correction=0
+B6 p50=4.90ms p95=10.80ms max=32.20ms | Step=600 Correction=0
+B7 p50=4.80ms p95=10.20ms max=31.20ms | Step=600 Correction=0
+B8 p50=4.80ms p95=10.50ms max=32.10ms | Step=600 Correction=0
+B9 p50=4.90ms p95=10.40ms max=30.20ms | Step=600 Correction=0
+B10 p50=4.90ms p95=10.80ms max=32.20ms | Step=600 Correction=0
+overlapping intervals=41 | monotonic duration_s=60.000 | longest interval_s=1.519 | JVM CPU_s=26.319
+JVM one-core mean=43.864% | JVM host-normalized mean=3.655% | JVM peak host-normalized interval=14.877%
+Entire host CPU busy mean=14.801% | peak whole-host interval=38.832%
+runner issues=0 | evidence mismatches=0

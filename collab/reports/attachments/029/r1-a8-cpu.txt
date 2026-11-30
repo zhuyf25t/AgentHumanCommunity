@@ -1,0 +1,6 @@
+T=b5dc0ff5af223b7974444401f3b0d4b8f4579922 | DB=ahc_m3_029_r1_a8 | JVM PID=31112 | logical CPUs=12
+60s load 2026-11-30T20:20:03.886Z .. 2026-11-30T20:21:03.886Z
+CPU samples use Windows GetSystemTimes and the Job-owned 8080 JVM cumulative TotalProcessorTime; the first/last intervals are linearly apportioned at the measured load window bounds.
+overlapping intervals=41 | monotonic duration_s=60.000 | longest interval_s=1.519 | JVM CPU_s=26.319
+JVM one-core mean=43.864% | JVM host-normalized mean=3.655% | JVM peak host-normalized interval=14.877%
+Entire host CPU busy mean=14.801% | peak whole-host interval=38.832%

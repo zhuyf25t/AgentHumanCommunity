@@ -1,0 +1,10 @@
+tested=b5dc0ff5af223b7974444401f3b0d4b8f4579922
+phase=Gate
+native verify | backend> sbt test | seconds=129.78 | exit=0
+native verify | backend> sbt loadTest | seconds=24.35 | exit=0
+native verify | backend> sbt runMain ahc.ContractExport ../contract | seconds=13.07 | exit=0
+native verify | frontend> npm.cmd run gen:api | seconds=9.15 | exit=0
+native verify | frontend> npm.cmd run typecheck | seconds=12.34 | exit=0
+native verify | frontend> npm.cmd test | seconds=4.97 | exit=0
+native verify | frontend> npm.cmd run build | seconds=8.96 | exit=0
+retry screening only=none | no retry launched or counted

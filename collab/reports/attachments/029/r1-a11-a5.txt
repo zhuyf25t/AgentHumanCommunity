@@ -1,0 +1,3 @@
+Group=A5 | T=b5dc0ff5af223b7974444401f3b0d4b8f4579922 | before command: git --no-optional-locks status --porcelain=<empty>
+collab/reports/attachments/003/r2-map-preview.png | archived as r1-map-preview.png before restore | render SHA256=2ad371f81e28b303e2525468098b7781feea7eb33fdc5173333fbec7fc7e87e7 | before SHA256=2ad371f81e28b303e2525468098b7781feea7eb33fdc5173333fbec7fc7e87e7 | original blob=4ee6a579d061c818d65d8fff899f2b07d1c5b834
+Archived 1 rendered files; git rev-parse HEAD=b5dc0ff5af223b7974444401f3b0d4b8f4579922; git --no-optional-locks status --porcelain=<empty>

@@ -1,0 +1,71 @@
+029 M3 三账号验收 2026-11-30T20:16:45.786Z
++1257ms | M3-1 三人进入世界 开始
++4336ms | M3-1 三人进入世界 | chrome.exe 159.0.8154.6 headless=true excluded_flags_absent=true
++4336ms | M3-1 三人进入世界 | A 初始位置 {"x":61.5,"y":35.5} 所在格中心 {"x":61.5,"y":35.5}
++4337ms | M3-1 三人进入世界 | B 初始位置 {"x":61.5,"y":35.5} 距 A 所在格中心 0.000
++4338ms | M3-1 三人进入世界 | C 初始位置 {"x":61.5,"y":35.5} 距 A 所在格中心 0.000
++4341ms | M3-1 三人进入世界 | A {"connection":"已连接","nearby":"附近 2 人","mp":"100/100","coords":"(61, 35)","phase":null,"members":null,"channel":null}
++4346ms | M3-1 三人进入世界 | B {"connection":"已连接","nearby":"附近 2 人","mp":"100/100","coords":"(61, 35)","phase":null,"members":null,"channel":null}
++4349ms | M3-1 三人进入世界 | C {"connection":"已连接","nearby":"附近 2 人","mp":"100/100","coords":"(61, 35)","phase":null,"members":null,"channel":null}
++4349ms | M3-1 三人进入世界 PASS 3093ms
++4351ms | M3-2 A 画圈 开始
++9812ms | M3-2 A 画圈 | 成功后 11ms 读到 MP 100 → 85
++9812ms | M3-2 A 画圈 | 三人看到同一 Proposed 圈 08261c64-f8fe-4d14-8f58-596fc458922f，圈心 {"x":61.5,"y":35.5}；B/C 均收到邀请且小地图无圈
++9815ms | M3-2 A 画圈 | A {"connection":"已连接","nearby":"附近 2 人","mp":"100/100","coords":"(61, 35)","phase":"待接受 55s","members":"1","channel":null}
++9818ms | M3-2 A 画圈 | B {"connection":"已连接","nearby":"附近 2 人","mp":"100/100","coords":"(61, 35)","phase":null,"members":null,"channel":null}
++9820ms | M3-2 A 画圈 | C {"connection":"已连接","nearby":"附近 2 人","mp":"100/100","coords":"(61, 35)","phase":null,"members":null,"channel":null}
++9820ms | M3-2 A 画圈 PASS 5469ms
++9822ms | M3-3 B、C 接受邀请 开始
++20045ms | M3-3 B、C 接受邀请 | B 接受 2026-11-30T20:16:55.713Z；三方读到 Forming，A 显示 凝固中 115s
++20047ms | M3-3 B、C 接受邀请 | A {"connection":"已连接","nearby":"附近 2 人","mp":"100/100","coords":"(61, 35)","phase":"凝固中 110s","members":"3","channel":null}
++20050ms | M3-3 B、C 接受邀请 | B {"connection":"已连接","nearby":"附近 2 人","mp":"100/100","coords":"(61, 35)","phase":"凝固中 110s","members":"3","channel":null}
++20053ms | M3-3 B、C 接受邀请 | C {"connection":"已连接","nearby":"附近 2 人","mp":"100/100","coords":"(61, 35)","phase":"凝固中 110s","members":"3","channel":null}
++20053ms | M3-3 B、C 接受邀请 PASS 10231ms
++20055ms | M3-4 原地凝固为黄圈 开始
++133345ms | M3-4 原地凝固为黄圈 | B 首次观察到 Settled，距 B 接受 121152ms
++133345ms | M3-4 原地凝固为黄圈 | A 首次观察到 Settled，距 B 接受 121662ms
++133346ms | M3-4 原地凝固为黄圈 | C 首次观察到 Settled，距 B 接受 123193ms
++133349ms | M3-4 原地凝固为黄圈 | A {"connection":"已连接","nearby":"附近 2 人","mp":"100/100","coords":"(61, 35)","phase":"黄圈·不开放","members":"3","channel":"InCircle"}
++133352ms | M3-4 原地凝固为黄圈 | B {"connection":"已连接","nearby":"附近 2 人","mp":"100/100","coords":"(61, 35)","phase":"黄圈·不开放","members":"3","channel":null}
++133354ms | M3-4 原地凝固为黄圈 | C {"connection":"已连接","nearby":"附近 2 人","mp":"100/100","coords":"(61, 35)","phase":"黄圈·不开放","members":"3","channel":null}
++133355ms | M3-4 原地凝固为黄圈 PASS 113300ms
++133356ms | M3-5 圈聊 开始
++137132ms | M3-5 圈聊 | A seq=1,2,3,4,5,6,7；B seq=1,2,3,4,5,6,7；C seq=1,2,3,4,5,6,7；人类 rgb(242, 140, 40)；系统 rgb(138, 138, 138)
++137133ms | M3-5 圈聊 | A {"connection":"已连接","nearby":"附近 2 人","mp":"100/100","coords":"(61, 35)","phase":"黄圈·不开放","members":"3","channel":"InCircle"}
++137135ms | M3-5 圈聊 | B {"connection":"已连接","nearby":"附近 2 人","mp":"100/100","coords":"(61, 35)","phase":"黄圈·不开放","members":"3","channel":"InCircle"}
++137136ms | M3-5 圈聊 | C {"connection":"已连接","nearby":"附近 2 人","mp":"100/100","coords":"(61, 35)","phase":"黄圈·不开放","members":"3","channel":"InCircle"}
++137137ms | M3-5 圈聊 PASS 3781ms
++137138ms | M3-6 搭话与私聊 开始
++146175ms | M3-6 搭话与私聊 | B 收到 A 的搭话邀请，距成功响应 4502 ms
++146176ms | M3-6 搭话与私聊 | A 临时好友剩余 23h
++146176ms | M3-6 搭话与私聊 | B 临时好友剩余 23h
++146176ms | M3-6 搭话与私聊 | 私聊 A/B seq=1,2,3 / 1,2,3；C 的好友数=0
++146178ms | M3-6 搭话与私聊 | A {"connection":"已连接","nearby":"附近 2 人","mp":"100/100","coords":"(61, 35)","phase":"黄圈·不开放","members":"3","channel":"Direct"}
++146180ms | M3-6 搭话与私聊 | B {"connection":"已连接","nearby":"附近 2 人","mp":"100/100","coords":"(61, 35)","phase":"黄圈·不开放","members":"3","channel":"Direct"}
++146181ms | M3-6 搭话与私聊 | C {"connection":"已连接","nearby":"附近 2 人","mp":"100/100","coords":"(61, 35)","phase":"黄圈·不开放","members":"3","channel":"InCircle"}
++146182ms | M3-6 搭话与私聊 PASS 9044ms
++146183ms | M3-7 消息链 开始
++146364ms | M3-7 消息链 | InCircle 完整 / 从第 1 条两次结果一致，upTo=7，hash=7bb208eb1202f0d4782cf9773fc0f38df13ec78705c3d3c3cb6fea9e8fafda43
++146365ms | M3-7 消息链 | Direct 完整 / 从第 1 条两次结果一致，upTo=3，hash=c6366ada66892397cd7e6bb347e6a83c14be3612eda2b973c0ab6d7b2b03f49d
++146365ms | M3-7 消息链 | C 读取 A–B 私聊校验结果为 403 Forbidden(conversation)
++146367ms | M3-7 消息链 | A {"connection":"已连接","nearby":"附近 2 人","mp":"100/100","coords":"(61, 35)","phase":"黄圈·不开放","members":"3","channel":"Direct"}
++146369ms | M3-7 消息链 | B {"connection":"已连接","nearby":"附近 2 人","mp":"100/100","coords":"(61, 35)","phase":"黄圈·不开放","members":"3","channel":"Direct"}
++146371ms | M3-7 消息链 | C {"connection":"已连接","nearby":"附近 2 人","mp":"100/100","coords":"(61, 35)","phase":"黄圈·不开放","members":"3","channel":"InCircle"}
++146372ms | M3-7 消息链 PASS 189ms
++146373ms | M3-8 C 出圈再回圈 开始
++149240ms | M3-8 C 出圈再回圈 | C 在 {"x":66.20575000000011,"y":35.5} 距圈心 4.706，圈外可读 7 条历史
++149240ms | M3-8 C 出圈再回圈 | C 返回 {"x":64.95600000000003,"y":35.5} 距圈心 3.456
++149241ms | M3-8 C 出圈再回圈 | A 已读到 C 的回圈发言，距成功响应 112ms
++149244ms | M3-8 C 出圈再回圈 | A {"connection":"已连接","nearby":"附近 2 人","mp":"100/100","coords":"(61, 35)","phase":"黄圈·不开放","members":"3","channel":"InCircle"}
++149248ms | M3-8 C 出圈再回圈 | B {"connection":"已连接","nearby":"附近 2 人","mp":"100/100","coords":"(61, 35)","phase":"黄圈·不开放","members":"3","channel":"Direct"}
++149251ms | M3-8 C 出圈再回圈 | C {"connection":"已连接","nearby":"附近 2 人","mp":"99/100","coords":"(64, 35)","phase":"黄圈·不开放","members":"3","channel":"InCircle"}
++149252ms | M3-8 C 出圈再回圈 PASS 2879ms
++149254ms | M3-9 收尾 开始
++149296ms | M3-9 收尾 | A 连接变化 无连接状态 → 连接中 → 已连接；WS 连接 1  次，收到 Status 后关闭 0 次
++149297ms | M3-9 收尾 | B 连接变化 无连接状态 → 连接中 → 已连接；WS 连接 1  次，收到 Status 后关闭 0 次
++149297ms | M3-9 收尾 | C 连接变化 无连接状态 → 连接中 → 已连接；WS 连接 1  次，收到 Status 后关闭 0 次
++149297ms | M3-9 收尾 | A 打开圈会话后会话未读数为 0，右栏无未读标记
++149299ms | M3-9 收尾 | A {"connection":"已连接","nearby":"附近 2 人","mp":"100/100","coords":"(61, 35)","phase":"黄圈·不开放","members":"3","channel":"InCircle"}
++149301ms | M3-9 收尾 | B {"connection":"已连接","nearby":"附近 2 人","mp":"100/100","coords":"(61, 35)","phase":"黄圈·不开放","members":"3","channel":"Direct"}
++149311ms | M3-9 收尾 | C {"connection":"已连接","nearby":"附近 2 人","mp":"99/100","coords":"(64, 35)","phase":"黄圈·不开放","members":"3","channel":"InCircle"}
++149311ms | M3-9 收尾 PASS 57ms

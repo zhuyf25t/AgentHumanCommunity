@@ -1,0 +1,32 @@
+029 r1 | A9
+T=b5dc0ff5af223b7974444401f3b0d4b8f4579922 | database=ahc_m3_029_r1_a9 | OID=128199
+runner UTC start=2026-11-30T20:21:11.6941881+00:00 end=2026-11-30T20:31:50.5023251+00:00 | attempted=true | native exit=0 | runner complete=true
+raw command.json | bytes=678 | sha256=42d5c20dc66bdea0c0eb199c7129270b478b43fa81cac083912870bbc95d5fe0
+raw output.log | bytes=89 | sha256=c6ebe431e509fabb69a6b02a101811123c2eead83a6d705772e82d44771772b9
+raw finished.json | bytes=393 | sha256=0f6acf809f90e4afb73af94620666488ef53fdc57917ee0dc00c748d5b7ecd63
+raw summary.txt | bytes=645 | sha256=d8b1926d6dc21652457db0eee82d65802e7d4829bdd3e10cb8e7f3eb31a35cb7
+raw state.txt | bytes=394 | sha256=6f4d35ab7f582776b64e2a0beba6211b36d1027cfa4a722b18586137a252d53f
+raw backend.log | bytes=357620 | sha256=9866520d5fcaa56823534a7579495e8803d1c584791ef33299a07621f1216361
+raw vite.log | bytes=2598 | sha256=cb2970e4063c8e8ee9decf6ea3097e60584633b74e70e3fedf748c94025ec81c
+raw database-binding-initial.json | bytes=435 | sha256=f2b8e003367d62a632b5990c81abb4e11694b1c37939aaaf61a1ba741ff9a711
+raw database-binding-final.json | bytes=435 | sha256=f2b8e003367d62a632b5990c81abb4e11694b1c37939aaaf61a1ba741ff9a711
+raw images/restore-plan.json | bytes=140 | sha256=ae55b3dcbd1f159f4ace7fe4a3a37633e6a673327da021d4db0cfd4657c45eb3
+initial backend JVM PID=4260 PG port=55431 successful migrations=2 matching client sockets=10
+final backend JVM PID=4260 PG port=55431 successful migrations=2 matching client sockets=10
+Vite PID=19296 | closed owned jobs=true | listeners remaining=0
+Tracked PNGs scanned=225 | touched=0 | runner restorePerformed=false
+command UTC=2026-11-30T20:21:27.856Z .. 2026-11-30T20:31:47.495Z | seconds=619.639 | exit=0
+private desktop helper exit=0 | Playwright exit=0 | UTC=2026-11-30T20:21:28.5604964Z .. 2026-11-30T20:31:47.4661239Z
+raw private-desktop/finished.json | bytes=492 | sha256=44f0e837bec9da0c68c47395f0d4a7f932df376b498be20bfadc0af8bcd08914
+raw private-desktop/command.json | bytes=487 | sha256=c357a56fab130ed4a77a3903d87b8cca0d54696dd49a59b106b24e2d08cbe19f
+raw private-desktop/output.log | bytes=878 | sha256=c782a603e3ea21b474f80238b569c6c62e209e1640d7652ec9d9f8e1ec2a1c5d
+raw private-desktop/desktop-summary.json | bytes=2938 | sha256=daede983d26828fe6d5937c18b7786a272de0569224602f8a38d48946e104cc4
+raw private-desktop/desktop-samples.jsonl | bytes=30076 | sha256=b3e344dc6f1af13c1af3135d1ec504dc19eb432a7ad081b19a6633da8be064e8
+raw private-desktop/shots/r1-presence-samples.txt | bytes=17834 | sha256=9a3fe2372cec4fce132bb4ad12d1ad9faf6968ff7f68e6749e52850ace103140
+frontend > npx.cmd playwright test --workers=1 e2e/m1-presence.spec.ts | start=2026-11-30T20:21:49.2114487Z | end=2026-11-30T20:31:47.1423566Z | native exit=0
+desktop=AHC029-17cd18f6995c | isolated eligibility=true | native passed=3/3
+actual OS desktop samples=120 | input observed=120 | input was private=0 | A visible count=118 | B visible count=0 | simultaneous visible=0
+A window rectangle (left,top,right,bottom)=10,10,1060,824
+native CDP | A: Chromium 159.0.8154.6, Browser.getBrowserCommandLine (sanitized): chrome.exe --enable-automation --no-first-run --no-default-browser-check --disable-sync --remote-debugging-address=127.0.0.1 --remote-debugging-port=0 --user-data-dir=<redacted> --flag-switches-begin --flag-switches-end about:blank
+native CDP | B: Chromium 159.0.8154.6, Browser.getBrowserCommandLine (sanitized): chrome.exe --disable-field-trial-config --disable-background-networking --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=<redacted> --enable-features=<redacted> --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-updater-scheduler --force-color-profile=<redacted> --metrics-recording-only --no-first-run --password-store=<redacted> --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=<redacted> --no-sandbox --enable-automation --user-data-dir=<redacted> --remote-debugging-pipe --no-startup-window --noerrdialogs --flag-switches-begin --flag-switches-end --enable-unsafe-swiftshader
+runner issues=0 | evidence mismatches=0

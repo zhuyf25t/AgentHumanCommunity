@@ -1,0 +1,9 @@
+029 r1 | Post | tested=b5dc0ff5af223b7974444401f3b0d4b8f4579922 | UTF-8 without BOM and LF; unmodified PNG bytes | bytes | SHA-256
+r1-a5-map-command.json | 358 | e186436689cfdd0ebfa559ce054043651e3b63f2d5589cb43ce41dff5f6bcdc8
+r1-a5-map-preview.png | 4590 | 2ad371f81e28b303e2525468098b7781feea7eb33fdc5173333fbec7fc7e87e7
+r1-a5-map-stdout-01.txt | 7841 | 59b0b991cb22789f0d6ce9d32d7b8dffd8d303f3ad43edec1b0430bd038d81d0
+r1-a5-tests-command.json | 361 | b9931b4de039521421d161f2c32af1200fdbb55b4129b470b982ab80e0439b10
+r1-a5-tests-stdout-01.txt | 673 | d658d1c78a1553a305ecc1f83779bfec92373b164b870fb3f9ecc5f18c6e9ad2
+r1-post-checks.txt | 1095 | 87396bf0c3ef075b28a294b4cf9e2c09d59035a031afe0d1319de76615f2e691
+r1-post-finished.json | 1185 | 73498c9803468a4a6e6548de52e2ec17be912473a43b7b883a007c787da4e0ae
+r1-post-state.txt | 743 | 2c51e2424b27cf431244fe42e4eaa36e677b435ba07c8b6c2fd55a7d6e3522dc

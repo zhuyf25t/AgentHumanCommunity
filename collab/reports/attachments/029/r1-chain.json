@@ -1,0 +1,37 @@
+[
+  {
+    "role": "A",
+    "channel": "InCircle",
+    "mode": "genesis",
+    "status": 200,
+    "raw": "{\"upTo\":7,\"hash\":\"7bb208eb1202f0d4782cf9773fc0f38df13ec78705c3d3c3cb6fea9e8fafda43\",\"kind\":\"Intact\"}"
+  },
+  {
+    "role": "A",
+    "channel": "InCircle",
+    "mode": "fromSeq=1",
+    "status": 200,
+    "raw": "{\"upTo\":7,\"hash\":\"7bb208eb1202f0d4782cf9773fc0f38df13ec78705c3d3c3cb6fea9e8fafda43\",\"kind\":\"Intact\"}"
+  },
+  {
+    "role": "A",
+    "channel": "Direct",
+    "mode": "genesis",
+    "status": 200,
+    "raw": "{\"upTo\":3,\"hash\":\"c6366ada66892397cd7e6bb347e6a83c14be3612eda2b973c0ab6d7b2b03f49d\",\"kind\":\"Intact\"}"
+  },
+  {
+    "role": "A",
+    "channel": "Direct",
+    "mode": "fromSeq=1",
+    "status": 200,
+    "raw": "{\"upTo\":3,\"hash\":\"c6366ada66892397cd7e6bb347e6a83c14be3612eda2b973c0ab6d7b2b03f49d\",\"kind\":\"Intact\"}"
+  },
+  {
+    "role": "C",
+    "channel": "Direct",
+    "mode": "genesis",
+    "status": 403,
+    "raw": "{\"reason\":\"conversation\",\"kind\":\"Forbidden\"}"
+  }
+]

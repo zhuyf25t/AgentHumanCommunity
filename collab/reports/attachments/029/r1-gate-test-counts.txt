@@ -1,0 +1,65 @@
+tested=b5dc0ff5af223b7974444401f3b0d4b8f4579922
+phase=Gate
+regular | ahc.ContractSchemaSpec | tests=7 passed=7 failed=0 errors=0 skipped=0 | seconds=3.903 | rawJUnitSHA256=054cd1b417aabdd7b264931e9a2e37bcf55ef05361fad1956fa8a66616d7001f
+regular | ahc.infrastructure.MapLoaderSpec | tests=12 passed=12 failed=0 errors=0 skipped=0 | seconds=1.097 | rawJUnitSHA256=1d9d780a2fc0ada1d7e23876aeec3caf4908b803db438fd4f7305ce9bd9aa66d
+regular | ahc.infrastructure.MigrationSpec | tests=2 passed=2 failed=0 errors=0 skipped=0 | seconds=10.111 | rawJUnitSHA256=a495df04996bb267415d099e0775162fe33d793e3ff3bddecf3db6a55d79c2b9
+regular | ahc.services.chat.ChatSpec | tests=17 passed=17 failed=0 errors=0 skipped=0 | seconds=33.584 | rawJUnitSHA256=f563c024a221dc1bb16cc29b55987932d70045f0b551e04e99eb3be7680dd8e2
+regular | ahc.services.chat.objects.MessageChainSpec | tests=5 passed=5 failed=0 errors=0 skipped=0 | seconds=0.061 | rawJUnitSHA256=74a87c25ed2f7955a76f30794db9566a4c4faf5098a0e571a743da6c6b22fd8a
+regular | ahc.services.chat.objects.RiskFlagsSpec | tests=8 passed=8 failed=0 errors=0 skipped=0 | seconds=0.064 | rawJUnitSHA256=bc14f871e7d30609cd95d5dfc7510e823a4a6350d9511c9f36224fda13fdf17c
+regular | ahc.services.identity.IdentitySpec | tests=12 passed=12 failed=0 errors=0 skipped=0 | seconds=32.131 | rawJUnitSHA256=2fe15d7027685dfa9aac43a333c2a194c11cde230ed53aefd2c5651676badd6e
+regular | ahc.services.identity.objects.PasswordHashSpec | tests=3 passed=3 failed=0 errors=0 skipped=0 | seconds=9.071 | rawJUnitSHA256=52c7273ec484f044dddd2291f0892fe87029c02e196627671ae92d90ce574ec6
+regular | ahc.services.profile.ProfileSpec | tests=10 passed=10 failed=0 errors=0 skipped=0 | seconds=9.518 | rawJUnitSHA256=130c0b4dfaae803af10359a8d339dc48757db4153d9cebd5762d741ae646a6b3
+regular | ahc.services.profile.objects.CardRulesSpec | tests=3 passed=3 failed=0 errors=0 skipped=0 | seconds=0.051 | rawJUnitSHA256=9446756e1ce2958d3c431437db588beca5b45a643219159d5ab76d3ad902755e
+regular | ahc.services.realtime.GatewaySpec | tests=13 passed=13 failed=0 errors=0 skipped=0 | seconds=3.774 | rawJUnitSHA256=82684f42b492e45f6fb8404e7e87f6088a941a5694789b5a6f9ae5970f25d7ab
+regular | ahc.services.realtime.objects.FramesSpec | tests=20 passed=20 failed=0 errors=0 skipped=0 | seconds=0.617 | rawJUnitSHA256=4a204cc1d678750cbf346953e10df1ae517b0a9182141c4bba75908145ee227b
+regular | ahc.services.realtime.objects.RosterViewSpec | tests=2 passed=2 failed=0 errors=0 skipped=0 | seconds=0.008 | rawJUnitSHA256=70a4c97452adfb470206bc429c31e9ea61e85d3f136cdb8174759d3da6e994d4
+regular | ahc.services.realtime.objects.TabSessionsSpec | tests=7 passed=7 failed=0 errors=0 skipped=0 | seconds=0.023 | rawJUnitSHA256=8583d594e3f0dc308fa6c364d9c3046a0a17d34cda5e9d900d7e4ff850f780f5
+regular | ahc.services.social.CircleSpec | tests=16 passed=16 failed=0 errors=0 skipped=0 | seconds=46.569 | rawJUnitSHA256=3f197d35e48fa2627115bd2a400963c620ca4631c3e259b6c2be0382e93f045d
+regular | ahc.services.social.SocialSpec | tests=15 passed=15 failed=0 errors=0 skipped=0 | seconds=42.271 | rawJUnitSHA256=cc5db6e46c549e4921986bfc31f34f023fb6ddeaa028d77c54fccc0c9a9f9c69
+regular | ahc.services.world.WorldSpec | tests=19 passed=19 failed=0 errors=0 skipped=0 | seconds=12.693 | rawJUnitSHA256=d68ebe17f7871585abb7e45adaa473a9697e1c7851a2dcb921e2d3117078ac83
+regular | ahc.services.world.objects.MovementSpec | tests=10 passed=10 failed=0 errors=0 skipped=0 | seconds=0.322 | rawJUnitSHA256=5029c1194743cb27acc475707162f8ce7f710e28f22e0d5e7832632ff5577e41
+regular | ahc.services.world.objects.PresenceSpec | tests=9 passed=9 failed=0 errors=0 skipped=0 | seconds=0.01 | rawJUnitSHA256=fae0af9514f0214a43b6cf62c00c83b2fb0528d04b95cebb4f4c8611bb11c33f
+regular | ahc.services.world.objects.VitalsSpec | tests=8 passed=8 failed=0 errors=0 skipped=0 | seconds=0.066 | rawJUnitSHA256=0ceb0da4df7663cf1434b77e256c18dfd9f0f3e0e296b425677b1c3bde862878
+regular | ahc.services.world.objects.WalkGridSpec | tests=3 passed=3 failed=0 errors=0 skipped=0 | seconds=0.049 | rawJUnitSHA256=c94dd23a45840b80c6dede63bdabbf22c305495a08e560c09198db00bcd57046
+regular | ahc.shared.JsonConventionsSpec | tests=11 passed=11 failed=0 errors=0 skipped=0 | seconds=0.125 | rawJUnitSHA256=a63f65cbd1466aa5f9fe854fd4a6d9f1ed82e0bc55e9f6bacc0f155f0bee14fa
+regular | ahc.shared.KeyedLocksSpec | tests=3 passed=3 failed=0 errors=0 skipped=0 | seconds=0.797 | rawJUnitSHA256=014a14367856f37402dad70e18e14e0155787840de6b25c0231a851e11ddb30a
+regular JUnit | suites=23/23 total=215 failed=0 errors=0 skipped=0 | includes 0-case suites
+load | ahc.ContractSchemaSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | seconds=0.0 | rawJUnitSHA256=c72d857b66c9006c1bdf7bedc9418a1f5770080e02a905e9617910af9457c50b
+load | ahc.infrastructure.MapLoaderSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | seconds=0.0 | rawJUnitSHA256=da0ebb35c3339eebb2b613208e1aaf23c1d0c0609b3dab60ce5c9ddc55cbeed8
+load | ahc.infrastructure.MigrationSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | seconds=0.0 | rawJUnitSHA256=a24e0d1247c511614fef3f38370ab645e2d54a00a2b2afd7173a0142d02b4731
+load | ahc.services.chat.ChatSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | seconds=0.0 | rawJUnitSHA256=6fe630a5fe2aca9fd620c6b1a99fe62d8caac18cae8b9fa2c4f7cf678149d159
+load | ahc.services.chat.objects.MessageChainSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | seconds=0.0 | rawJUnitSHA256=9ff79ef7831744a608b677a8e9207c82aa995ba6f6446e16eceb9c4b2cb64d60
+load | ahc.services.chat.objects.RiskFlagsSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | seconds=0.0 | rawJUnitSHA256=24b6d28b503696c0ab57c9ac55846a8afaa50bdff93f5906875c04b82d5af66f
+load | ahc.services.identity.IdentitySpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | seconds=0.0 | rawJUnitSHA256=f7d0ab08dab3cdd5d28ba2637fc7a2e9f267a4c6097920371c3d7ecd63ab9f85
+load | ahc.services.identity.objects.PasswordHashSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | seconds=0.0 | rawJUnitSHA256=216a800a5cf0fd66ae9a4873777c0aa311d2b322877bddd5fe83a31b50e271d3
+load | ahc.services.profile.ProfileSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | seconds=0.0 | rawJUnitSHA256=2cb9f9e7f1b71e39a2232e64a1b75457a66967d4bceb9c18ceb4df2d3d73989e
+load | ahc.services.profile.objects.CardRulesSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | seconds=0.0 | rawJUnitSHA256=017cf42fe06d4fdfd1cb938dc5128163eb628d88afbe3d3658db5a2612b4dd99
+load | ahc.services.realtime.GatewaySpec | tests=1 passed=1 failed=0 errors=0 skipped=0 | seconds=1.9 | rawJUnitSHA256=e3bd22cfba56b558107c788dc098a3dc5d11126509570caab49ad4323be881ae
+load | ahc.services.realtime.objects.FramesSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | seconds=0.0 | rawJUnitSHA256=2fbf1da67a27d08be5290b1e7c0c63181bb97ce75d0cfcd8f47b17761d026a62
+load | ahc.services.realtime.objects.RosterViewSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | seconds=0.0 | rawJUnitSHA256=cb92691039f623a2230dd96e3bfd179c6cbe0efe9013815f661db60e6c89658a
+load | ahc.services.realtime.objects.TabSessionsSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | seconds=0.0 | rawJUnitSHA256=6dc26f29732abe17475f618f37e572b1329f74086a5a9ef966fe7fd87282e8dc
+load | ahc.services.social.CircleSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | seconds=0.0 | rawJUnitSHA256=45131f561a1fcd439e89cd4fb929f4d17fa25229f82076ecc0474f46be6fbfd0
+load | ahc.services.social.SocialSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | seconds=0.0 | rawJUnitSHA256=f2919b63269efcbc26d1d7a6d85147364829cd241bf87c0dacf697e798373dd6
+load | ahc.services.world.WorldSpec | tests=2 passed=2 failed=0 errors=0 skipped=0 | seconds=9.331 | rawJUnitSHA256=ffb94c27a912047065e4e61b3b8b6ca3f155f2c685d16564623325f152ad953c
+load | ahc.services.world.objects.MovementSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | seconds=0.0 | rawJUnitSHA256=f9958d1eb8009164519845cfc3c3b0c02d6607679744a0a4739a8e35bf15151f
+load | ahc.services.world.objects.PresenceSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | seconds=0.0 | rawJUnitSHA256=4a95ec0bbe03b061dc35f3388944714082dbdb9c376afc749053366667319b25
+load | ahc.services.world.objects.VitalsSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | seconds=0.0 | rawJUnitSHA256=c2f69298383f74236e6f2711085dd77076e7557f104a5d80e6b0bb5cb60eb8e1
+load | ahc.services.world.objects.WalkGridSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | seconds=0.0 | rawJUnitSHA256=3f12a14bd14f7f45173dd8fcd617a64c255fee95f2578d523fb0e3e3b49fd333
+load | ahc.shared.JsonConventionsSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | seconds=0.0 | rawJUnitSHA256=ef805ffa5652a77485b59fef0cec5277eb721b98eba137499006a781c3d19cfc
+load | ahc.shared.KeyedLocksSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | seconds=0.0 | rawJUnitSHA256=d751ba908ecbf259e80d660cb701106910181864b425460dbc06d14978915037
+load JUnit | suites=23/23 total=3 failed=0 errors=0 skipped=0 | includes 0-case suites
+original verify Vitest | src/infrastructure/contract.test.ts | tests=4 | failed=0 | file duration=23ms
+original verify Vitest | src/infrastructure/wsFrames.test.ts | tests=22 | failed=0 | file duration=44ms
+original verify Vitest | src/pages/auth/functions/authForm.test.ts | tests=28 | failed=0 | file duration=23ms
+original verify Vitest | src/pages/me/functions/cardForm.test.ts | tests=13 | failed=0 | file duration=17ms
+original verify Vitest | src/pages/world/WorldPage/functions/bigMapState.test.ts | tests=2 | failed=0 | file duration=7ms
+original verify Vitest | src/pages/world/WorldPage/functions/chat.test.ts | tests=5 | failed=0 | file duration=14ms
+original verify Vitest | src/pages/world/WorldPage/functions/circles.test.ts | tests=18 | failed=0 | file duration=21ms
+original verify Vitest | src/pages/world/WorldPage/functions/liveReducer.test.ts | tests=6 | failed=0 | file duration=14ms
+original verify Vitest | src/pages/world/WorldPage/functions/mapProjection.test.ts | tests=10 | failed=0 | file duration=13ms
+original verify Vitest | src/pages/world/WorldPage/functions/pilot.test.ts | tests=19 | failed=0 | file duration=19ms
+original verify Vitest | src/pages/world/WorldPage/functions/social.test.ts | tests=42 | failed=0 | file duration=57ms
+original verify Vitest | src/shared/map/camera.test.ts | tests=1 | failed=0 | file duration=4ms
+original verify Vitest | src/shared/map/terrainPixels.test.ts | tests=1 | failed=0 | file duration=16ms
+original verify Vitest | src/shared/map/tiledMap.test.ts | tests=4 | failed=0 | file duration=29ms
+original verify Vitest | files observed=14/14 | test count from file rows=175 | complete passing coverage=True

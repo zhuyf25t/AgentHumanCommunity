@@ -1,0 +1,14 @@
+tested=b5dc0ff5af223b7974444401f3b0d4b8f4579922
+phase=Post
+A4 | .> git --no-optional-locks status --porcelain | start=2026-11-30T20:03:48.6802681+00:00 | end=2026-11-30T20:03:48.8512774+00:00 | seconds=0.165 | native exit=0 | output=<empty>
+A4 prior A3 finished=12/01/2026 04:03:47 complete=True native exit=0
+node map tests | tests=8
+node map tests | suites=0
+node map tests | pass=8
+node map tests | fail=0
+node map tests | skipped=0
+A5 checker product at collab/reports/attachments/003/r2-map-preview.png | initial Git blob=4ee6a579d061c818d65d8fff899f2b07d1c5b834 | beforeSHA256=2ad371f81e28b303e2525468098b7781feea7eb33fdc5173333fbec7fc7e87e7 | beforeLastWriteUtc=2026-11-30T19:59:22.9777808Z | afterSHA256=2ad371f81e28b303e2525468098b7781feea7eb33fdc5173333fbec7fc7e87e7 | afterLastWriteUtc=2026-11-30T20:03:50.9155138Z | write timestamp changed=True | byte-identical=True | staged=r1-a5-map-preview.png
+A5 checker | intersection {"x":27,"y":0}
+A5 checker | obstacles 38.72% buildings=1187
+A5 checker | spawn {"x":61,"y":35} radius=4 nearest=true
+A5 checker | connected 4574/4596 (99.52%)

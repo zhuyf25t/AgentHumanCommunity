@@ -1,0 +1,3 @@
+029 r1 | source evidence fingerprints before public normalization
+r1-load-stats.txt | original bytes=258649 sha256=323d6698563a3301a324c079e914774d2d273677d07532b309814716e165774d | pseudonymized synthetic accounts; per-bot timing/count columns unchanged for 10 rows; total diagnostic lines=82; withheld=0; all other lines match after the same aliases | public bytes=258133 sha256=b68cf2d75dcfeaa1eba9020e320ee3745267e0672f46d6116b4703c1ab8d25a0
+r1-candidate-audit.txt | original bytes=2209 sha256=f430d412e621aa7febc6cfb6fa563ac96ca8add29203e43f482544b9a7b9d08a | changed=worktree path replaced with <worktree> | replacement bytes=2172 sha256=d7c958f21847f231e8459c7ac0b561dd4e4a4b950de7dd0053a4dd173ae97d52

@@ -1,0 +1,182 @@
+029 r1 · 受测基线、逐路径归属与 M3 验收证据索引
+
+一　领取点与受测提交
+
+029 领取前 origin/work 的提交为 7be11477ecf48c954fff6140868f79b096aaa636（028 r1 DONE）。029 领取提交 feb4ac6014e51a425c98d7e0a584ecacad71db3f 是它的直接子提交。两者之间仅改 collab/heartbeat/codex.log 与 collab/reports/029_r1.md。以下树对照以固定的领取点为准，不使用移动的工作分支名。
+M2 已发布提交、029 领取时本地 origin/main 均为 27c332e7a38010ae97a06e5e691fbb9ad2a1fb6c。标签 m2 的发布来自 collab/reviews/020_r2.md §5；本次路径核对使用完整提交 ID。本机无本地 m2 标签，未取得本次远端标签读回。
+
+工单	DONE 受测 SHA	评审依据
+024	b3e26d0f6ca222df1bafa6aca220e3b4de31b871	collab/reviews/024_r2.md
+025	6031fedde8f211d21621133fdc170f2021d41b5b	collab/reviews/025_r1.md
+026	2d2042dbeecbf230be164bcdeb510efd7872d46a	collab/reviews/026_r2.md
+027	b094e958c3df79e95c2794fb4eca196a37cfa2b4	collab/reviews/027_r2.md
+028	ed96fa73f986747aed4713347ff44aa4fac26eb1	collab/reviews/028_r1.md
+030	b9572443b3126e5b2baf55c03c017e612e0fb0dd	collab/reviews/030_r1.md
+
+024 r1 的 a59978af0c5c4f90ca622e5e9227f643dcdab5db 被评 REWORK；r2 修改风险匹配并在同一正式 SHA 上按 D-018 以新库复跑 A6、A7。
+025 r1 的实现与受测 SHA 相同。A5 第一套测试助手在 Chromium 本地网络访问检查处失败。改用真实后端文档页建立同源 WebSocket 后完成；评审接受，产品树沿用同一 SHA。
+026 r1 实现 b226ebae6f7b0ff21f9428c339f3cf83aa99d178。按 D-020，026 r2 与 027 r2 在 030 之后取受测提交。026 r2 沿用 r1 的 A1、A3–A5，重跑 A2、A6、A7。其实现范围的两份 Spec 被 030 加了 Load 标签和导入，详见 collab/reports/attachments/026/r2-scope.txt。
+027 r1 实现 70f0a422787b919d7443ab159a9bd1bc3a715eb0。该实现与 027 r2 的 frontend 树都是 9948c50b14186a4da32008b6b87810cf7c67d412，故 A1–A5 沿用 r1 证据，A6–A8 在 r2 的 T 上核验。
+028 首候选 5fe2b5d71ff6f6e515abc00ddcf9b77bab6ac120 出现 10×10 本人标记盖住同心 8×8 圈标记。最终 T 改成重叠时本人 4×4，并重新运行 A1–A7。028 A6 的 loadTest 首次仅 WorldSpec.C5 超时，按 030 §3 同一 T、新库原样复跑该步通过。
+030 实现与受测 SHA 相同。普通后端 215 项，负载 3 项；027、028 后端沿用其串行负载配置。029 A3 的负载步骤只因负载超时失败时，允许同一 T、新库原样复跑一次。029 A6–A9 每组要求首次即通过。
+
+二　M3 范围与证据对照
+
+依据 README §2.5、§11.1、§16，collab/tickets/029_qa-m3_milestone-acceptance.md §§4、6–8。列出的 029 组别和档名是核对位置，实测结果以 029 正式回执和附件为准。
+内容	029 核对点	交叉证据
+搭话与临时好友	A7 M3-6、A10 E4，r1-friends.png、r1-m3-steps.txt、r1-mp.txt	A6 m3-friends；A3 SocialSpec S1–S7，含距离、有效期、相互升级
+私聊与访问控制	A7 M3-6 两人互见首条系统消息与两条玩家消息；M3-7 第三人对私聊 verify 返回 403，r1-chain.json、r1-m3-steps.txt	025 r1 A5 真实会话与 HTTP 记录，collab/reports/attachments/025/r1-curl.txt
+消息链	A7 M3-7 圈聊、私聊均从创世和首条可信哈希验证；最终 seq/hash 与历史对照，r1-chain.json	A3 ChatSpec C1、C3、C6、C11 及 MessageChainSpec；024 r2 A2、A3
+圈的完整生命周期	A7 M3-2/3/4 三个可见阶段；A6 m3-circles 覆盖开放、第四人走入加入、离开	A3 backend/src/test/scala/ahc/services/social/CircleSpec.scala：K3 提议满 60 秒、K4/K5 接受到三人凝固、K6 连续散开 30 秒、K8 开放加入、K9 最后一人离圈、K10 开放/改名权限、K11 距最后一条消息 72 小时、K12 消散后历史可读
+圈聊	A7 M3-4/5 三人圈聊，M3-8 离圈只读及回圈重获写权限，r1-circle-chat.png、r1-out-of-circle.png、r1-m3-steps.txt	A3 CircleSpec K7；A6 m3-circles 验圈外成员仍收到新消息
+左右栏和小地图	A7 M3-3/4/6/9 与 A10 E4/E5/E7，r1-settled.png、r1-friends.png	028 r1 A4 第②④⑥步同圈中的成员及非成员 D 对照，collab/reports/attachments/028/r1-circle-steps.tsv；三名成员的单独截图只能展示成员标记
+作者颜色	A7 M3-5 和 A10 E6 对人类及系统标签读取 CSS 计算色，r1-circle-chat.png；Agent 依 029 §8.2 采用下列两条具名证据	A3 后端 C2 和前端 U7 分别证明凭证归属与标签配色，真实 Agent 的端到端演示列入 M4
+恰好三账号完成绿圈到黄圈	A7 M3-1/2/3/4/9，r1-proposed.png、r1-forming.png、r1-settled.png、r1-m3-steps.txt；三人连接、同一圈 ID、成员数、从 B 接受起计时	028 r1 为四账号场景，其 C 接受到 A 首见黄圈耗时 120.587 秒；029 使用自身三账号记录与 B 接受起点
+
+A10 七项的截图索引：E1 r1-proposed.png 观察绿色虚线，E2 r1-forming.png 对照圈心及凝固倒计时，E3 r1-settled.png 对照黄色实线与不开放标签，E4 r1-friends.png 对照左栏临时好友与剩余时长，E5 r1-settled.png 对照右栏圈成员，E6 r1-circle-chat.png 对照人类橙和系统灰，E7 r1-settled.png 对照自己与成员圈，另以 A6 m3-circles 非成员小地图检查核对排除项。
+
+Agent 专项
+024 的 backend/src/test/scala/ahc/services/chat/ChatSpec.scala，测试全名 C2 same account sends via cookie as Human and bearer as Agent。用同一账号的 Cookie 和 Bearer 经真实 HTTP 分别发消息，核验 Author.Player(id, Human/Agent)、序号与哈希。024 r2 的 r2-a2.txt 把 C2 名称中的凭证词脱敏；后来整套重跑具名记录位于 collab/reports/attachments/028/r1-a6-stdout-01.txt，第 306 行。
+027 的 frontend/src/pages/world/WorldPage/functions/chat.test.ts，测试全名 U7 消息作者标签和颜色由人类、Agent、系统身份决定。via=Agent 对应文字 Agent 和 #C964CF（RGB 201,100,207），Human #F28C28（242,140,40），System 使用 palette.system（138,138,138）。027 r1 通过记录在 collab/reports/attachments/027/r1-a2.txt 第 181 行；028 再验的具名原始输出在 collab/reports/attachments/028/r1-a2-names-stdout-01.txt 第 72 行。029 将本轮 A3 和 A7 的实际结果补入最终对照。
+
+三　历史回归计数与 M2 负载对照
+
+029 A6 使用 8 个既有文件。按领取时源码的顶层 Playwright 用例计数，经 028 r1 A4、A5 的原生整组结果交叉核对。每个编号集合内的场景步骤不拆分计数。
+m0-world 1，m1-map 2，m1-auth 4，m1-profile 3，m1-ws 5，m1-walk 1，M0/M1 合计 16；m3-friends 1，m3-circles 1。A6 共 18。A7 新 spec 单列；A8 m2-load 1（内含 L1–L6），A9 m1-presence 3（P1、P2、P3）。
+028 r1 A5 六文件回归整条命令 254.697 秒，friends 单项命令 76.224 秒。历史 dot reporter 仅有组耗时；029 A6 的逐文件耗时应从本轮原生结果和时序取得。来源 collab/reports/attachments/028/r1-a5.txt 和 r1-a4.txt。028 最近全量基线为后端普通 215、负载 3、前端 175。
+
+M2 020 r2 A6 基准：60 秒共同窗口，2026-11-30T07:38:53.829Z 开始，10 个机器人各 600 次发送与窗口内位置配对的 Status，合计 6000/6000；每号 600 个 Roster，末 5 秒各 50/50 帧名单完整，Correction/Gone/断线均为 0。观察者 12/12 次在前台看到附近 10 人。延迟为 Step 到正确配对 Status，按每号最近秩分位数统计。
+机器人	p50_ms	p95_ms	max_ms
+B1	2.4	5.7	8.9
+B2	2.5	5.8	9.5
+B3	2.5	5.8	10.2
+B4	2.4	5.8	9.1
+B5	2.4	5.8	9.0
+B6	2.4	5.8	9.4
+B7	2.4	6.0	10.3
+B8	2.4	5.6	10.3
+B9	2.5	5.9	10.3
+B10	2.4	5.7	10.4
+最高单号 p95 6.0 ms，全体最大延迟 10.4 ms。M2 验收门槛分别为 250、1000 ms。CPU 只统计完全落在 60 秒窗口内的 11 段：累积墙钟 71.197 − 16.051 = 55.146 秒，后端 JVM CPU 81.1094 − 66.8594 = 14.2500 秒，整机平均 100 × 14.2500 / 55.146 / 12 = 2.153%，最高单段 3.771%。整条命令的 16 段平均 2.687%、峰值 7.163% 涵盖启动与收尾。029 应比较相同窗口、相同归一化口径。详见 collab/reports/020_r2.md §3、collab/reports/attachments/020/r2-load-stats.txt、r2-a6-cpu-samples.txt、r2-a6-cpu-summary.txt。
+020 r2 的历史回执记录 A7 P1/P2 通过、P3 场景开始前浏览器上下文关闭，P3 有效样本为 0。Claude 在 collab/reviews/020_r2.md §3 依据 021 r2 同字节 P3 连续两次实测通过作出 M2 DONE 裁定。029 A9 必须在本轮独立桌面实际完成 P1–P3。
+
+四　非 collab 路径来源
+
+核对命令为 git diff --no-renames --name-only <T_i> 7be11477ecf48c954fff6140868f79b096aaa636 -- . ':(exclude)collab/**'。领取提交与领取点的非 collab 树完全相同。
+工单	T_i 至领取点全部变化路径数	落在该票实际交付范围或生成目录的路径数	其中 frontend/src/generated 路径数
+024	105	59	48
+025	61	20	7
+026	24	0	0
+027	24	11	0
+028	0	0	0
+030	24	0	0
+
+实际交付范围按对应工单的实现提交取路径并集；024–026 的白名单另显式包括整个 frontend/src/generated 生成目录，故计入在当时尚未生成的后继类型。其他 Spec 的许可来自修改 httpApp 调用处，按实际修改到的 Spec 归属。024、025、027 的后继改动逐项列于下表。026 r1 后 030 在 GatewaySpec 和 WorldSpec 加入测试标签；026 r2 的正式 T 已包括这些改动。025 的后续 ChatRoutes.scala 文案变化经 D-019 明确接受。
+024 正式 T 到领取点全部触及非 collab 路径的提交共 6 个，按顺序为 025@6031fed、026@b226eba、027@70f0a42、030@b957244、028@5fe2b5d、028@ed96fa7。下表列全 105 条净差异路径。来源是该路径自最早相关正式 T 后的实际写入提交。第三列仅列与旧工单交付范围重合的编号。后续候选 T 应另查 M^..M 以及领取点..M；经 029 领取后的变动应只新增 frontend/e2e/m3-acceptance.spec.ts（非 collab 范围）。
+
+路径	相对此前哪些正式T有净差异	重合的旧工单范围	后来写入的工单与提交
+backend/build.sbt	024,025	—	030@b957244
+backend/src/main/resources/db/migration/V2__circle_keys.sql	024,025	—	026@b226eba
+backend/src/main/scala/ahc/Main.scala	024,025	024,025	025@6031fed → 026@b226eba
+backend/src/main/scala/ahc/infrastructure/ApiRouter.scala	024	024	025@6031fed
+backend/src/main/scala/ahc/services/chat/api/ChatApi.scala	024,025	024,025	025@6031fed → 026@b226eba
+backend/src/main/scala/ahc/services/chat/api/ConversationAccess.scala	024,025	024,025	025@6031fed → 026@b226eba
+backend/src/main/scala/ahc/services/chat/routes/ChatRoutes.scala	024,025	024,025	025@6031fed → 026@b226eba
+backend/src/main/scala/ahc/services/chat/tables/ChatTables.scala	024,025	024,025	025@6031fed → 026@b226eba
+backend/src/main/scala/ahc/services/social/api/SocialApi.scala	024,025	025	025@6031fed → 026@b226eba
+backend/src/main/scala/ahc/services/social/objects/Requests.scala	024,025	025	025@6031fed → 026@b226eba
+backend/src/main/scala/ahc/services/social/routes/SocialRoutes.scala	024,025	025	025@6031fed → 026@b226eba
+backend/src/main/scala/ahc/services/social/tables/SocialTables.scala	024,025	025	025@6031fed → 026@b226eba
+backend/src/main/scala/ahc/services/world/api/WorldApi.scala	024,025	—	026@b226eba
+backend/src/test/scala/ahc/LoadTag.scala	024,025	—	030@b957244
+backend/src/test/scala/ahc/infrastructure/MigrationSpec.scala	024,025	—	026@b226eba
+backend/src/test/scala/ahc/services/chat/ChatSpec.scala	024,025	024,025	025@6031fed → 026@b226eba
+backend/src/test/scala/ahc/services/identity/IdentitySpec.scala	024	024	025@6031fed
+backend/src/test/scala/ahc/services/profile/ProfileSpec.scala	024	024	025@6031fed
+backend/src/test/scala/ahc/services/realtime/GatewaySpec.scala	024,025	—	026@b226eba → 030@b957244
+backend/src/test/scala/ahc/services/social/CircleSpec.scala	024,025	—	026@b226eba
+backend/src/test/scala/ahc/services/social/SocialSpec.scala	024,025	025	025@6031fed → 026@b226eba
+backend/src/test/scala/ahc/services/world/WorldSpec.scala	024,025	024,025	025@6031fed → 026@b226eba → 030@b957244
+contract/openapi.json	024,025	024,025	025@6031fed → 026@b226eba
+frontend/e2e/m3-circles.spec.ts	024,025,026,027,030	—	028@5fe2b5d → 028@ed96fa7
+frontend/e2e/m3-friends.spec.ts	024,025	—	027@70f0a42
+frontend/src/generated/models/acquaint.ts	024	024	025@6031fed
+frontend/src/generated/models/acquaintKind.ts	024	024	025@6031fed
+frontend/src/generated/models/acquaintRequest.ts	024	024	025@6031fed
+frontend/src/generated/models/circle.ts	024	024	025@6031fed
+frontend/src/generated/models/circleCreateRequest.ts	024,025	024,025	026@b226eba
+frontend/src/generated/models/circleOpennessRequest.ts	024,025	024,025	026@b226eba
+frontend/src/generated/models/circlePhase.ts	024	024	025@6031fed
+frontend/src/generated/models/circleRenameRequest.ts	024,025	024,025	026@b226eba
+frontend/src/generated/models/circleRequest.ts	024,025	024,025	026@b226eba
+frontend/src/generated/models/circleRespondRequest.ts	024,025	024,025	026@b226eba
+frontend/src/generated/models/conversationKind.ts	024	024	025@6031fed
+frontend/src/generated/models/direct.ts	024	024	025@6031fed
+frontend/src/generated/models/directKind.ts	024	024	025@6031fed
+frontend/src/generated/models/dissolved.ts	024	024	025@6031fed
+frontend/src/generated/models/dissolvedKind.ts	024	024	025@6031fed
+frontend/src/generated/models/forming.ts	024	024	025@6031fed
+frontend/src/generated/models/formingKind.ts	024	024	025@6031fed
+frontend/src/generated/models/friendTier.ts	024	024	025@6031fed
+frontend/src/generated/models/friendship.ts	024	024	025@6031fed
+frontend/src/generated/models/group.ts	024	024	025@6031fed
+frontend/src/generated/models/inCircle.ts	024	024	025@6031fed
+frontend/src/generated/models/inCircleKind.ts	024	024	025@6031fed
+frontend/src/generated/models/inGroup.ts	024	024	025@6031fed
+frontend/src/generated/models/inGroupKind.ts	024	024	025@6031fed
+frontend/src/generated/models/inboxEntry.ts	024	024	025@6031fed
+frontend/src/generated/models/index.ts	024,025	024,025	025@6031fed → 026@b226eba
+frontend/src/generated/models/invitation.ts	024	024	025@6031fed
+frontend/src/generated/models/invitationSubject.ts	024	024	025@6031fed
+frontend/src/generated/models/openness.ts	024	024	025@6031fed
+frontend/src/generated/models/otherRequest.ts	024	024	025@6031fed
+frontend/src/generated/models/permanent.ts	024	024	025@6031fed
+frontend/src/generated/models/permanentKind.ts	024	024	025@6031fed
+frontend/src/generated/models/promote.ts	024	024	025@6031fed
+frontend/src/generated/models/promoteKind.ts	024	024	025@6031fed
+frontend/src/generated/models/promoteRequest.ts	024	024	025@6031fed
+frontend/src/generated/models/proposed.ts	024	024	025@6031fed
+frontend/src/generated/models/proposedKind.ts	024	024	025@6031fed
+frontend/src/generated/models/relations.ts	024	024	025@6031fed
+frontend/src/generated/models/respondRequest.ts	024	024	025@6031fed
+frontend/src/generated/models/settled.ts	024	024	025@6031fed
+frontend/src/generated/models/settledKind.ts	024	024	025@6031fed
+frontend/src/generated/models/temporary.ts	024	024	025@6031fed
+frontend/src/generated/models/temporaryKind.ts	024	024	025@6031fed
+frontend/src/generated/models/toCircle.ts	024	024	025@6031fed
+frontend/src/generated/models/toCircleKind.ts	024	024	025@6031fed
+frontend/src/generated/models/toGroup.ts	024	024	025@6031fed
+frontend/src/generated/models/toGroupKind.ts	024	024	025@6031fed
+frontend/src/generated/validators.ts	024,025	024,025	025@6031fed → 026@b226eba
+frontend/src/infrastructure/contract.ts	024,025,026,027,030	027	027@70f0a42 → 028@5fe2b5d
+frontend/src/infrastructure/httpClient.ts	024,025	—	027@70f0a42
+frontend/src/infrastructure/pixi/WorldRenderer.ts	024,025,026,027,030	—	028@5fe2b5d
+frontend/src/infrastructure/socialClient.ts	024,025,026,027,030	027	027@70f0a42 → 028@5fe2b5d
+frontend/src/pages/world/WorldPage/components/AcquaintPicker.tsx	024,025,026,027,030	027	027@70f0a42 → 028@5fe2b5d
+frontend/src/pages/world/WorldPage/components/ActionBar.tsx	024,025,026,027,030	027	027@70f0a42 → 028@5fe2b5d
+frontend/src/pages/world/WorldPage/components/ChatDock.tsx	024,025,026,027,030	027	027@70f0a42 → 028@5fe2b5d
+frontend/src/pages/world/WorldPage/components/CircleBanner.tsx	024,025,026,027,030	—	028@5fe2b5d
+frontend/src/pages/world/WorldPage/components/CircleDrawDialog.tsx	024,025,026,027,030	—	028@5fe2b5d
+frontend/src/pages/world/WorldPage/components/InvitationPrompts.tsx	024,025,026,027,030	027	027@70f0a42 → 028@5fe2b5d
+frontend/src/pages/world/WorldPage/components/MinimapCorner.tsx	024,025,026,027,030	—	028@5fe2b5d → 028@ed96fa7
+frontend/src/pages/world/WorldPage/components/PlayerCardHud.tsx	024,025,026,027,030	—	028@5fe2b5d
+frontend/src/pages/world/WorldPage/components/SideColumns.tsx	024,025,026,027,030	027	027@70f0a42 → 028@5fe2b5d
+frontend/src/pages/world/WorldPage/components/WorldViewport.tsx	024,025,026,027,030	—	028@5fe2b5d
+frontend/src/pages/world/WorldPage/functions/chat.test.ts	024,025	—	027@70f0a42
+frontend/src/pages/world/WorldPage/functions/chat.ts	024,025	—	027@70f0a42
+frontend/src/pages/world/WorldPage/functions/circles.test.ts	024,025,026,027,030	—	028@5fe2b5d
+frontend/src/pages/world/WorldPage/functions/circles.ts	024,025,026,027,030	—	028@5fe2b5d
+frontend/src/pages/world/WorldPage/functions/social.test.ts	024,025,026,027,030	027	027@70f0a42 → 028@5fe2b5d
+frontend/src/pages/world/WorldPage/functions/social.ts	024,025,026,027,030	027	027@70f0a42 → 028@5fe2b5d
+frontend/src/pages/world/WorldPage/hooks/useConversation.ts	024,025,026,027,030	027	027@70f0a42 → 028@5fe2b5d
+frontend/src/pages/world/WorldPage/hooks/useMpEstimate.ts	024,025,026,027,030	—	028@5fe2b5d
+frontend/src/pages/world/WorldPage/hooks/useNearbyCircles.ts	024,025,026,027,030	—	028@5fe2b5d
+frontend/src/pages/world/WorldPage/hooks/usePlayerNames.ts	024,025	—	027@70f0a42
+frontend/src/pages/world/WorldPage/hooks/useSocialSync.ts	024,025	—	027@70f0a42
+frontend/src/pages/world/WorldPage/index.tsx	024,025,026,027,030	027	027@70f0a42 → 028@5fe2b5d
+frontend/src/shared/stores/cardStore.ts	024,025	—	027@70f0a42
+frontend/src/shared/stores/chatStore.ts	024,025	—	027@70f0a42
+frontend/src/shared/stores/circleStore.ts	024,025,026,027,030	—	028@5fe2b5d
+frontend/src/shared/stores/mpStore.ts	024,025,026,027,030	—	028@5fe2b5d
+frontend/src/shared/stores/socialStore.ts	024,025	—	027@70f0a42
+scripts/verify.ps1	024,025	—	030@b957244

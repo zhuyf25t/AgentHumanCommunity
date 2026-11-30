@@ -1,0 +1,4 @@
+Group=A6 | T=b5dc0ff5af223b7974444401f3b0d4b8f4579922 | before command: git --no-optional-locks status --porcelain=<empty>
+collab/reports/attachments/000/r1-world-idle.png | archived as r1-regression-world-idle.png before restore | render SHA256=0afa32247c464f883ad6d0eed013ad2c0a0288e9f6070f6cac4ba1fb9a775257 | before SHA256=ba2dcd5a8f4ea49d9eeccb8ee395df82018ec518767a83d562b08d1792edd4e8 | original blob=d51994861716a800f3dd61e42ff47610a485bbdb
+collab/reports/attachments/000/r1-bigmap-open.png | archived as r1-regression-bigmap-open.png before restore | render SHA256=4d35059e15724890dcc1c32ce2755561b2af21e61a555aafb491fa8117277cb1 | before SHA256=ace044d331d540555ac55db8815a11a7d53967e7d294998b3dfd397457da9e4f | original blob=02383031f916ece9f2a56f9c759326cdc644dbbc
+Archived 2 rendered files; git rev-parse HEAD=b5dc0ff5af223b7974444401f3b0d4b8f4579922; git --no-optional-locks status --porcelain=<empty>

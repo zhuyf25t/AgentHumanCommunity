@@ -1,0 +1,6 @@
+029 r1 | Pre | tested=b5dc0ff5af223b7974444401f3b0d4b8f4579922 | UTF-8 without BOM and LF; unmodified PNG bytes | bytes | SHA-256
+r1-a2-command.json | 342 | 594043c4655c85102c51b5bd62a9afca1289d1daf1e40a181d6c17da9a693092
+r1-a2-stdout-01.txt | 143 | 4dfa1ec2538da8b46524af3220dc5f4415cd9bee6091aa2a1dc88a1e8e7c79ad
+r1-pre-checks.txt | 4455 | 7edc1074f32c23cfcdb600c1ef4711d2a356a32347d80e7ed4279c1934865068
+r1-pre-finished.json | 726 | c4062e3ce20bf74c2c0642238ed9bad455de6f2f0055b0ccb6d3e50fbf751526
+r1-pre-state.txt | 591 | 86d312b471185cd6784e9de5a38935c6a5ec17ee8f3599d7ef3e2fcfee918c48

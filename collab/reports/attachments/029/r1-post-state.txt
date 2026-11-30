@@ -1,0 +1,7 @@
+tested=b5dc0ff5af223b7974444401f3b0d4b8f4579922
+phase=Post
+initial | tested=b5dc0ff5af223b7974444401f3b0d4b8f4579922 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A5-tests before | tested=b5dc0ff5af223b7974444401f3b0d4b8f4579922 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A5-tests after | tested=b5dc0ff5af223b7974444401f3b0d4b8f4579922 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A5-map before | tested=b5dc0ff5af223b7974444401f3b0d4b8f4579922 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+final | tested=b5dc0ff5af223b7974444401f3b0d4b8f4579922 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
