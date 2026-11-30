@@ -1,0 +1,10 @@
+tested=59d4b81a2b18c88599f20c7db1cac792fa084454 | A4-2 | database=ahc_m4_044_r1_gate2 | OID=143853 | passed native exit=0 | seconds=108.951 | UTC 2026-11-30T22:42:15.5637751+00:00..2026-11-30T22:44:04.5158122+00:00 sbt startup banners=3 | C5 metric lines=1 | timedMs=3015 | warmupMs=740
+MUnit total=228 passed=228 failed=0 errors=0
+MUnit total=3 passed=3 failed=0 errors=0
+1 | backend> sbt test | seconds=47.05 | native exit=0
+2 | backend> sbt loadTest | seconds=17.95 | native exit=0
+3 | backend> sbt runMain ahc.ContractExport ../contract | seconds=10.35 | native exit=0
+4 | frontend> npm.cmd run gen:api | seconds=8.25 | native exit=0
+5 | frontend> npm.cmd run typecheck | seconds=13.53 | native exit=0
+6 | frontend> npm.cmd test | seconds=3.91 | native exit=0
+7 | frontend> npm.cmd run build | seconds=7.53 | native exit=0

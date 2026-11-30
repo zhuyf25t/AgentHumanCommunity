@@ -1,0 +1,474 @@
+{
+  "tested": "59d4b81a2b18c88599f20c7db1cac792fa084454",
+  "claim": "511933bcc82e9b6dadca8f2948bce9904e6487a1",
+  "complete": true,
+  "startedUtc": "2026-11-30T22:37:52.9335043+00:00",
+  "endedUtc": "2026-11-30T22:45:49.1095206+00:00",
+  "commands": {
+    "A1": {
+      "tested": "59d4b81a2b18c88599f20c7db1cac792fa084454",
+      "step": "A1",
+      "directory": "backend",
+      "program": "sbt",
+      "arguments": [
+        "compile"
+      ],
+      "startUtc": "2026-11-30T22:37:53.8017886+00:00",
+      "endUtc": "2026-11-30T22:38:02.2880761+00:00",
+      "seconds": 8.482,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A3-1": {
+      "tested": "59d4b81a2b18c88599f20c7db1cac792fa084454",
+      "step": "A3-1",
+      "directory": "backend",
+      "program": "sbt",
+      "arguments": [
+        "loadTest"
+      ],
+      "startUtc": "2026-11-30T22:38:03.7759294+00:00",
+      "endUtc": "2026-11-30T22:38:49.9162365+00:00",
+      "seconds": 46.139,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1,
+      "database": "ahc_m4_044_r1_load1"
+    },
+    "A3-2": {
+      "tested": "59d4b81a2b18c88599f20c7db1cac792fa084454",
+      "step": "A3-2",
+      "directory": "backend",
+      "program": "sbt",
+      "arguments": [
+        "loadTest"
+      ],
+      "startUtc": "2026-11-30T22:38:51.0132897+00:00",
+      "endUtc": "2026-11-30T22:39:09.2942864+00:00",
+      "seconds": 18.28,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1,
+      "database": "ahc_m4_044_r1_load2"
+    },
+    "A3-3": {
+      "tested": "59d4b81a2b18c88599f20c7db1cac792fa084454",
+      "step": "A3-3",
+      "directory": "backend",
+      "program": "sbt",
+      "arguments": [
+        "loadTest"
+      ],
+      "startUtc": "2026-11-30T22:39:10.2361634+00:00",
+      "endUtc": "2026-11-30T22:39:30.6267099+00:00",
+      "seconds": 20.39,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1,
+      "database": "ahc_m4_044_r1_load3"
+    },
+    "A3-4": {
+      "tested": "59d4b81a2b18c88599f20c7db1cac792fa084454",
+      "step": "A3-4",
+      "directory": "backend",
+      "program": "sbt",
+      "arguments": [
+        "loadTest"
+      ],
+      "startUtc": "2026-11-30T22:39:31.6378807+00:00",
+      "endUtc": "2026-11-30T22:39:51.5646514+00:00",
+      "seconds": 19.926,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1,
+      "database": "ahc_m4_044_r1_load4"
+    },
+    "A3-5": {
+      "tested": "59d4b81a2b18c88599f20c7db1cac792fa084454",
+      "step": "A3-5",
+      "directory": "backend",
+      "program": "sbt",
+      "arguments": [
+        "loadTest"
+      ],
+      "startUtc": "2026-11-30T22:39:52.8821735+00:00",
+      "endUtc": "2026-11-30T22:40:13.7002885+00:00",
+      "seconds": 20.817,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1,
+      "database": "ahc_m4_044_r1_load5"
+    },
+    "A4-1": {
+      "tested": "59d4b81a2b18c88599f20c7db1cac792fa084454",
+      "step": "A4-1",
+      "directory": ".",
+      "program": "powershell.exe",
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "scripts/verify.ps1"
+      ],
+      "startUtc": "2026-11-30T22:40:14.8482363+00:00",
+      "endUtc": "2026-11-30T22:42:14.5883157+00:00",
+      "seconds": 119.739,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1,
+      "database": "ahc_m4_044_r1_gate1"
+    },
+    "A4-2": {
+      "tested": "59d4b81a2b18c88599f20c7db1cac792fa084454",
+      "step": "A4-2",
+      "directory": ".",
+      "program": "powershell.exe",
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "scripts/verify.ps1"
+      ],
+      "startUtc": "2026-11-30T22:42:15.5637751+00:00",
+      "endUtc": "2026-11-30T22:44:04.5158122+00:00",
+      "seconds": 108.951,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1,
+      "database": "ahc_m4_044_r1_gate2"
+    },
+    "A4-3": {
+      "tested": "59d4b81a2b18c88599f20c7db1cac792fa084454",
+      "step": "A4-3",
+      "directory": ".",
+      "program": "powershell.exe",
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "scripts/verify.ps1"
+      ],
+      "startUtc": "2026-11-30T22:44:05.4100559+00:00",
+      "endUtc": "2026-11-30T22:45:48.2593453+00:00",
+      "seconds": 102.849,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1,
+      "database": "ahc_m4_044_r1_gate3"
+    }
+  },
+  "rounds": {
+    "A3-1": {
+      "id": "A3-1",
+      "database": "ahc_m4_044_r1_load1",
+      "expectedOid": 143847,
+      "state": "passed",
+      "measured": {
+        "markers": 1,
+        "timedMs": 3335.0,
+        "warmupMs": 794.0,
+        "rows": [],
+        "totals": [
+          {
+            "total": 3,
+            "failed": 0,
+            "errors": 0,
+            "passed": 3
+          }
+        ],
+        "signals": [],
+        "newSbtBanners": 1
+      },
+      "freshFailures": []
+    },
+    "A3-2": {
+      "id": "A3-2",
+      "database": "ahc_m4_044_r1_load2",
+      "expectedOid": 143848,
+      "state": "passed",
+      "measured": {
+        "markers": 1,
+        "timedMs": 2702.0,
+        "warmupMs": 823.0,
+        "rows": [],
+        "totals": [
+          {
+            "total": 3,
+            "failed": 0,
+            "errors": 0,
+            "passed": 3
+          }
+        ],
+        "signals": [],
+        "newSbtBanners": 1
+      },
+      "freshFailures": []
+    },
+    "A3-3": {
+      "id": "A3-3",
+      "database": "ahc_m4_044_r1_load3",
+      "expectedOid": 143849,
+      "state": "passed",
+      "measured": {
+        "markers": 1,
+        "timedMs": 3380.0,
+        "warmupMs": 828.0,
+        "rows": [],
+        "totals": [
+          {
+            "total": 3,
+            "failed": 0,
+            "errors": 0,
+            "passed": 3
+          }
+        ],
+        "signals": [],
+        "newSbtBanners": 1
+      },
+      "freshFailures": []
+    },
+    "A3-4": {
+      "id": "A3-4",
+      "database": "ahc_m4_044_r1_load4",
+      "expectedOid": 143850,
+      "state": "passed",
+      "measured": {
+        "markers": 1,
+        "timedMs": 2876.0,
+        "warmupMs": 903.0,
+        "rows": [],
+        "totals": [
+          {
+            "total": 3,
+            "failed": 0,
+            "errors": 0,
+            "passed": 3
+          }
+        ],
+        "signals": [],
+        "newSbtBanners": 1
+      },
+      "freshFailures": []
+    },
+    "A3-5": {
+      "id": "A3-5",
+      "database": "ahc_m4_044_r1_load5",
+      "expectedOid": 143851,
+      "state": "passed",
+      "measured": {
+        "markers": 1,
+        "timedMs": 3407.0,
+        "warmupMs": 906.0,
+        "rows": [],
+        "totals": [
+          {
+            "total": 3,
+            "failed": 0,
+            "errors": 0,
+            "passed": 3
+          }
+        ],
+        "signals": [],
+        "newSbtBanners": 1
+      },
+      "freshFailures": []
+    },
+    "A4-1": {
+      "id": "A4-1",
+      "database": "ahc_m4_044_r1_gate1",
+      "expectedOid": 143852,
+      "state": "passed",
+      "measured": {
+        "markers": 1,
+        "timedMs": 3458.0,
+        "warmupMs": 1267.0,
+        "rows": [
+          {
+            "command": "backend> sbt test",
+            "seconds": "51.52",
+            "exitCode": 0
+          },
+          {
+            "command": "backend> sbt loadTest",
+            "seconds": "23.4",
+            "exitCode": 0
+          },
+          {
+            "command": "backend> sbt runMain ahc.ContractExport ../contract",
+            "seconds": "12.39",
+            "exitCode": 0
+          },
+          {
+            "command": "frontend> npm.cmd run gen:api",
+            "seconds": "9.47",
+            "exitCode": 0
+          },
+          {
+            "command": "frontend> npm.cmd run typecheck",
+            "seconds": "10.83",
+            "exitCode": 0
+          },
+          {
+            "command": "frontend> npm.cmd test",
+            "seconds": "3.81",
+            "exitCode": 0
+          },
+          {
+            "command": "frontend> npm.cmd run build",
+            "seconds": "7.75",
+            "exitCode": 0
+          }
+        ],
+        "totals": [
+          {
+            "total": 228,
+            "failed": 0,
+            "errors": 0,
+            "passed": 228
+          },
+          {
+            "total": 3,
+            "failed": 0,
+            "errors": 0,
+            "passed": 3
+          }
+        ],
+        "signals": [],
+        "newSbtBanners": 3
+      },
+      "freshFailures": []
+    },
+    "A4-2": {
+      "id": "A4-2",
+      "database": "ahc_m4_044_r1_gate2",
+      "expectedOid": 143853,
+      "state": "passed",
+      "measured": {
+        "markers": 1,
+        "timedMs": 3015.0,
+        "warmupMs": 740.0,
+        "rows": [
+          {
+            "command": "backend> sbt test",
+            "seconds": "47.05",
+            "exitCode": 0
+          },
+          {
+            "command": "backend> sbt loadTest",
+            "seconds": "17.95",
+            "exitCode": 0
+          },
+          {
+            "command": "backend> sbt runMain ahc.ContractExport ../contract",
+            "seconds": "10.35",
+            "exitCode": 0
+          },
+          {
+            "command": "frontend> npm.cmd run gen:api",
+            "seconds": "8.25",
+            "exitCode": 0
+          },
+          {
+            "command": "frontend> npm.cmd run typecheck",
+            "seconds": "13.53",
+            "exitCode": 0
+          },
+          {
+            "command": "frontend> npm.cmd test",
+            "seconds": "3.91",
+            "exitCode": 0
+          },
+          {
+            "command": "frontend> npm.cmd run build",
+            "seconds": "7.53",
+            "exitCode": 0
+          }
+        ],
+        "totals": [
+          {
+            "total": 228,
+            "failed": 0,
+            "errors": 0,
+            "passed": 228
+          },
+          {
+            "total": 3,
+            "failed": 0,
+            "errors": 0,
+            "passed": 3
+          }
+        ],
+        "signals": [],
+        "newSbtBanners": 3
+      },
+      "freshFailures": []
+    },
+    "A4-3": {
+      "id": "A4-3",
+      "database": "ahc_m4_044_r1_gate3",
+      "expectedOid": 143854,
+      "state": "passed",
+      "measured": {
+        "markers": 1,
+        "timedMs": 2806.0,
+        "warmupMs": 1230.0,
+        "rows": [
+          {
+            "command": "backend> sbt test",
+            "seconds": "46",
+            "exitCode": 0
+          },
+          {
+            "command": "backend> sbt loadTest",
+            "seconds": "19.07",
+            "exitCode": 0
+          },
+          {
+            "command": "backend> sbt runMain ahc.ContractExport ../contract",
+            "seconds": "9.57",
+            "exitCode": 0
+          },
+          {
+            "command": "frontend> npm.cmd run gen:api",
+            "seconds": "6.55",
+            "exitCode": 0
+          },
+          {
+            "command": "frontend> npm.cmd run typecheck",
+            "seconds": "10.36",
+            "exitCode": 0
+          },
+          {
+            "command": "frontend> npm.cmd test",
+            "seconds": "3.75",
+            "exitCode": 0
+          },
+          {
+            "command": "frontend> npm.cmd run build",
+            "seconds": "7.15",
+            "exitCode": 0
+          }
+        ],
+        "totals": [
+          {
+            "total": 228,
+            "failed": 0,
+            "errors": 0,
+            "passed": 228
+          },
+          {
+            "total": 3,
+            "failed": 0,
+            "errors": 0,
+            "passed": 3
+          }
+        ],
+        "signals": [],
+        "newSbtBanners": 3
+      },
+      "freshFailures": []
+    }
+  },
+  "issues": [],
+  "runnerSHA256": "330dd452af7eb0aa5af00ed40c63b6a45102ebedbf1d53c44b5ac91af6bd72e6",
+  "shared029SHA256": "7362ba0afcb62ad3ecc853e31a2a087b413fc5bfc5e4547a4a8be957a685532e",
+  "shared031SHA256": "e6cbe8ab83f0bdb039ed660abfc530a039608e3e29af7bd83bfa3e195f48c4f1"
+}

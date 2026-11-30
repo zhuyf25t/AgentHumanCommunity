@@ -1,0 +1,18 @@
+{
+  "tested": "59d4b81a2b18c88599f20c7db1cac792fa084454",
+  "step": "A4-3",
+  "directory": ".",
+  "program": "powershell.exe",
+  "arguments": [
+    "-NoProfile",
+    "-File",
+    "scripts/verify.ps1"
+  ],
+  "startUtc": "2026-11-30T22:44:05.4100559+00:00",
+  "endUtc": "2026-11-30T22:45:48.2593453+00:00",
+  "seconds": 102.849,
+  "exitCode": 0,
+  "invocationError": null,
+  "stdoutParts": 1,
+  "database": "ahc_m4_044_r1_gate3"
+}

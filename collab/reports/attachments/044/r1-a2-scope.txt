@@ -1,0 +1,22 @@
+tested=59d4b81a2b18c88599f20c7db1cac792fa084454 | claim=511933bcc82e9b6dadca8f2948bce9904e6487a1
+git --no-optional-locks diff 511933bcc82e9b6dadca8f2948bce9904e6487a1 59d4b81a2b18c88599f20c7db1cac792fa084454 -- backend/src/test/scala/ahc/services/world/WorldSpec.scala | native exit=0 | startUTC=2026-11-30T22:38:02.8849596+00:00 | endUTC=2026-11-30T22:38:03.0586079+00:00 | seconds=0.057
+claim blob=7ecf845b1d4e0454cd14a54fca3380c2d98c354c | T blob=ccf3a5f0f432185d57be930cca64af6d62e4996b | original UTF-8 LF diff SHA256=6c2e56dacd705bc5269de513a8a7c66e77845343e313939d467ba8ee71d7e595
+r1-a2-worldspec-diff.txt preserves every diff line. To reproduce the native diff, decode [[tail:32]] as one ASCII space and analogous comma-separated decimal tail bytes, then terminate each line with LF.
+C5 name and .tag(Load) match both Git blobs | outside C5 body byte-for-byte text equal=
+True
+preserved=True | val players = (1 to 50)
+preserved=True | workload.timeout(5.seconds)
+preserved=True | walk(1 to 10)
+preserved=True | walk(11 to 20)
+preserved=True | assertEquals(last.size, 50)
+preserved=True | assertEqualsDouble(mp, 99.0, 1e-9)
+preserved=True | world.snapshotAll
+preserved=True | world.step(AccountId(id), target)
+preserved=True | assertEquals(status.avatar.pos, target)
+new workload or metric=True | val warmupPlayers = (1 to 10)
+new workload or metric=True | runBatch(world, warmupPlayers)
+new workload or metric=True | world.leave(AccountId(id))
+new workload or metric=True | warmup.timeout(30.seconds).timed
+new workload or metric=True | workload = runBatch(world, players)
+new workload or metric=True | C5 timed=
+50 distinct measured accounts x (10+10) steps = 1000; warmup uses another ten accounts and 200 steps on the same runBatch path; warmup accounts leave before the measured workload.

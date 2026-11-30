@@ -1,0 +1,4 @@
+T=59d4b81a2b18c88599f20c7db1cac792fa084454 | interrupted external execution during Scala test compilation
+Original launch reservation: 2026-11-30T22:22:53.8510693+00:00. Last compileIncremental output: 2026-11-30T22:23:01.9473845Z.
+No running sbt JVM or original validator process. The sbt test-classes directory contained zero class files, zero WorldSpec artifacts, no load-suite JUnit and no native exit. The reserved A3-1 stdout was empty.
+Private PostgreSQL reported previous interrupted shutdown and completed normal crash recovery; all eight provisioned databases were rechecked empty after restart. No measured C5 invocation or timeout was observed before the interruption.

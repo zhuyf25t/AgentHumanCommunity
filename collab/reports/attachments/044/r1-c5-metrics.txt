@@ -1,0 +1,12 @@
+tested=59d4b81a2b18c88599f20c7db1cac792fa084454 | seconds measured by stopwatch, C5 values in milliseconds | no retries
+A3-1 | ahc_m4_044_r1_load1 | oid=143847 | passed | native exit=0 | native seconds=46.139 | C5 timed=3335 warmup=794 | 5000-timed=1665
+A3-2 | ahc_m4_044_r1_load2 | oid=143848 | passed | native exit=0 | native seconds=18.28 | C5 timed=2702 warmup=823 | 5000-timed=2298
+A3-3 | ahc_m4_044_r1_load3 | oid=143849 | passed | native exit=0 | native seconds=20.39 | C5 timed=3380 warmup=828 | 5000-timed=1620
+A3-4 | ahc_m4_044_r1_load4 | oid=143850 | passed | native exit=0 | native seconds=19.926 | C5 timed=2876 warmup=903 | 5000-timed=2124
+A3-5 | ahc_m4_044_r1_load5 | oid=143851 | passed | native exit=0 | native seconds=20.817 | C5 timed=3407 warmup=906 | 5000-timed=1593
+A4-1 | ahc_m4_044_r1_gate1 | oid=143852 | passed | native exit=0 | native seconds=119.739 | C5 timed=3458 warmup=1267 | 5000-timed=1542
+A4-2 | ahc_m4_044_r1_gate2 | oid=143853 | passed | native exit=0 | native seconds=108.951 | C5 timed=3015 warmup=740 | 5000-timed=1985
+A4-3 | ahc_m4_044_r1_gate3 | oid=143854 | passed | native exit=0 | native seconds=102.849 | C5 timed=2806 warmup=1230 | 5000-timed=2194
+A3 | observed single markers incl any failure=5 | timed min=2702 max=3407 mean=3140 ms | headroom min=1593 max=2298 mean=1860 ms
+A4 | observed single markers incl any failure=3 | timed min=2806 max=3458 mean=3093 ms | headroom min=1542 max=2194 mean=1907 ms
+all | observed single markers incl any failure=8 | timed min=2702 max=3458 mean=3122.375 ms | headroom min=1542 max=2298 mean=1877.625 ms

@@ -1,0 +1,2 @@
+tested=59d4b81a2b18c88599f20c7db1cac792fa084454 | A3-3 | database=ahc_m4_044_r1_load3 | OID=143849 | passed native exit=0 | seconds=20.39 | UTC 2026-11-30T22:39:10.2361634+00:00..2026-11-30T22:39:30.6267099+00:00 sbt startup banners=1 | C5 metric lines=1 | timedMs=3380 | warmupMs=828
+MUnit total=3 passed=3 failed=0 errors=0
