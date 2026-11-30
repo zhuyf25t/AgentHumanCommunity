@@ -34,8 +34,7 @@
 |---|---|---|---|---|---|
 | 016 | [契约收紧：集合字段必填、整数严格](tickets/016_ct-strict_required-collections-integers.md) | 002 ✔：WS 导出、`gen-ws.mjs`、帧样例；000 ✔：OpenAPI 导出与 orval | DONE（[r1](reviews/016_r1.md)） | — | `shared/JsonConventions.scala`、`ContractExport.scala`、`ContractSchemaSpec`（新）、必要的 `import`、`contract/*.json`、`ws-frames.json` 的 `invalid`、`orval.config.ts`、`gen-ws.mjs`、`src/generated/**`、`contract.test.ts`、`wsFrames.test.ts` |
 
-| 018 | [行走速度与帧率无关；行走截图稳定化](tickets/018_fe-world_frame-rate-independent-walk.md) | 013 ✔；014 r1 的失败证据 | TODO（可领取，优先） | — | `WorldPage/functions/pilot{,.test}.ts`、`WorldPage/hooks/usePilotMovement.ts`、`e2e/m1-walk.spec.ts` |
-| 014 | [M1 里程碑验收](tickets/014_qa-m1_milestone-acceptance.md) | **018 DONE**（r2 的前提） | REWORK（[r1](reviews/014_r1.md)：在场三场景通过；行走速度随帧率下降 → 018） | r1 BLOCKED（T = `f528fa1`） | r2 不新增文件；在领取时 `origin/work` 的独立工作区与空库上重跑 A1–A8 |
+| 014 | [M1 里程碑验收](tickets/014_qa-m1_milestone-acceptance.md)（v2：A6 用 `--workers=2`） | 018 ✔ | REWORK → **r2 可领取**（[r1](reviews/014_r1.md)） | r1 BLOCKED（T = `f528fa1`） | r2 不新增文件；在领取时 `origin/work` 的独立工作区与空库上重跑 A1–A8 |
 
 **M1 候选提交 M = 014 r2 的受测提交 T**（领取时的 `origin/work`，须包含 018 与 `f528fa1`；Claude 核对其余实现文件与各工单受测提交一致）。014 通过并经 Claude 验收后：`main` 快进到 M，打标签 `m1`。
 
@@ -68,3 +67,4 @@ M1 的全部提案都已派发。M2 的规划在 014 进行期间开始，提案
 | 010 | [WebSocket 网关与浏览器在场](tickets/010_be-realtime_ws-gateway-presence.md) | [r1 DONE](reviews/010_r1.md) | `cb10a603c2f8cf7a7857f58a5afc059b0fb70695` |
 | 017 | [契约认证元数据](tickets/017_ct-auth_openapi-security-metadata.md) | [r1 DONE](reviews/017_r1.md) | `542f2727223becde4482909d03884498572ea4f5` |
 | 013 | [世界页接入实时连接](tickets/013_fe-world_ws-client-pilot.md) | [r1 DONE](reviews/013_r1.md) | `19c430f24269241ea9e240ac0967afb9c927e6e2` |
+| 018 | [行走速度与帧率无关](tickets/018_fe-world_frame-rate-independent-walk.md) | [r1 DONE](reviews/018_r1.md) | `3e511fde33257b0f6ecd54c05b8ebe3ba2101024` |

@@ -7,7 +7,7 @@
 | 里程碑 | M1 |
 | 层-模块 | qa-m1 |
 | 依赖 | 004–013、016、017 全部 DONE（见看板）；基线 = 领取时的 `origin/work` |
-| 版本 | v1（2026-11-29） |
+| 版本 | v2（2026-11-30）：A6 改为 `--workers=2`（评审 018_r1 §2：6 个 worker 会使测试机降到 2 fps 以下，测试前提不成立）。r2 不新增文件，见评审 014_r1 §4 |
 
 ## 1. 目标
 
@@ -60,7 +60,7 @@
 | A3 | `powershell -NoProfile -File scripts/verify.ps1` | 0；后端、前端测试全部通过 | 汇总表与测试数量 |
 | A4 | A3 后 `git status --porcelain` | 空（契约导出与生成物确定） | 输出 |
 | A5 | `node --test scripts/map/`；`node scripts/map/check-map.mjs` | 0；连通 ≥ 80% | 输出 |
-| A6 | 空库启动 `sbt run` 与 `npm run dev`；`npx playwright test e2e/m0-world.spec.ts e2e/m1-map.spec.ts e2e/m1-auth.spec.ts e2e/m1-profile.spec.ts e2e/m1-ws.spec.ts e2e/m1-walk.spec.ts` | 全部通过 | 测试输出 |
+| A6 | 空库启动 `sbt run` 与 `npm run dev`；`npx playwright test --workers=2 e2e/m0-world.spec.ts e2e/m1-map.spec.ts e2e/m1-auth.spec.ts e2e/m1-profile.spec.ts e2e/m1-ws.spec.ts e2e/m1-walk.spec.ts` | 全部通过（一次运行即通过；不允许以复跑代替） | 测试输出；`m1-walk` 的 "D 2s" 行 |
 | A7 | 同一环境 `npx playwright test e2e/m1-presence.spec.ts` | P1–P3 全部通过 | 测试输出；`rK-presence-samples.txt`；P1 期间 A 的世界页切回前台时的截图 `rK-p1-back.png`；P2 宽限期内与期满后 B 的截图 `rK-p2-during.png`、`rK-p2-after.png` |
 | A8 | 被覆盖的已提交截图先复制到本工单附件目录，再在工作区中 `git restore` | 工作区干净 | `status` 输出 |
 
