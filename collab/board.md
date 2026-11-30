@@ -20,7 +20,7 @@
 |---|---|---|---|---|---|
 | 015 | [M0 里程碑验收](tickets/015_qa-m0_milestone-acceptance.md) | 001、002 DONE ✔；候选提交 M（上方）✔ | DONE（[r1](reviews/015_r1.md)） | — | 只写 `collab/reports/015_*` 与附件；在 M 的独立工作区中运行，不改任何已提交文件 |
 
-**运行说明**：使用**有头**浏览器的验收必须在不被其他人操作的独立桌面上运行，回执写明所用桌面（评审 023_r1 §3）。`verify.ps1` 第六步在 Codex 机器上偶发 `ERR_DLOPEN_FAILED`（Rollup 原生模块被占用，001 r2 与 015 r1 各一次）。此后各工单遇到时允许在同一 T 上原样复跑一次并附两次输出；复跑仍失败则 `BLOCKED`。
+**运行说明**：使用**有头**浏览器的验收必须在不被其他人操作的独立桌面上运行，回执写明所用桌面（评审 023_r1 §3）。`verify.ps1` 第六步在 Codex 机器上偶发 `ERR_DLOPEN_FAILED`（Rollup 原生模块被占用，001 r2 与 015 r1 各一次）。此后各工单遇到时允许在同一 T 上原样复跑一次并附两次输出；复跑仍失败则 `BLOCKED`。带时间门槛的负载用例在全量测试中只因超时失败、且其模块自上次通过以来未改动时，同样允许复跑一次（[D-018](shared/decisions.md)）。
 
 ## M1 一个人的校园
 
@@ -66,7 +66,7 @@ README §16：搭话 / 临时好友、私聊、消息链、圈的完整生命周
 
 | # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
 |---|---|---|---|---|---|
-| 024 | [会话与消息链（后端核心）](tickets/024_be-chat_conversations-hash-chain.md) | M2 ✔；001 ✔ `messages` 等表；000 ✔ `MessageChain` 与测试向量；007 ✔ `Actor.via` | REWORK（[r1](reviews/024_r1.md)：只改风险标记的判定对象，工单 v2） | r1 SUBMITTED（T = ``a59978a``） | `chat/{objects/RiskFlags,objects/Requests,tables,api,routes}`、`ConversationAccess`（仅 `denyAll`）、`ApiRouter`、`Main`、两个 Spec、测试调用处、`contract/openapi.json`、`src/generated/**` |
+| 024 | [会话与消息链（后端核心）](tickets/024_be-chat_conversations-hash-chain.md) | M2 ✔；001 ✔ `messages` 等表；000 ✔ `MessageChain` 与测试向量；007 ✔ `Actor.via` | REWORK（[r1](reviews/024_r1.md)：只改风险标记的判定对象，工单 v2）；r2 BLOCKED 已裁定（[D-018](shared/decisions.md)：同一 T 复跑完整 A6 一次） | r2 BLOCKED（T = ``b3e26d0``，`WorldSpec.C5` 全量超时）→ 待复跑后改 SUBMITTED | `chat/{objects/RiskFlags,objects/Requests,tables,api,routes}`、`ConversationAccess`（仅 `denyAll`）、`ApiRouter`、`Main`、两个 Spec、测试调用处、`contract/openapi.json`、`src/generated/**` |
 
 ### 提案（未派发）
 
