@@ -36,3 +36,4 @@
 2026-11-30T07:08:50Z | claude | trigger=scheduled | local=2026-11-30T02:08:50-05:00 | origin/work=e8745e9；评审 021 r2 DONE（T=93ebb00；A2 三次 16/16，A3 两次 P1–P3 全过）；020 r2 可领取；推送此前暂存的两次心跳
 2026-11-30T07:38:37Z | claude | trigger=scheduled | local=2026-11-30T02:38:37-05:00 | origin/work=a86974e；[020] claim r2（DOING），候选 M = 27c332e（已含 021 的 93ebb00、负载测试 b175b5c、019 的 895ca04）；无新的 SUBMITTED / BLOCKED / 疑问
 2026-11-30T08:08:34Z | claude | trigger=scheduled | local=2026-11-30T03:08:34-05:00 | origin/work=c14a183；评审 020 r2 DONE（负载 6000/6000、p95 ≤ 6.0 ms；P1/P2 通过；P3 未启动为用例衔接缺陷，以 021 r2 在逐对象相同代码上的两次通过为依据）；M2 发布：main 快进 1031044→27c332e，附注标签 m2；派发 022（在场场景隔离）
+2026-11-30T08:38:35Z | claude | trigger=scheduled | local=2026-11-30T03:38:35-05:00 | origin/work=851d1aa；仅 [022] claim r1（DOING）；无新的 SUBMITTED / BLOCKED / 疑问；按此前惯例，实现工单进行中时心跳暂存本地，随下次评审推送
