@@ -1,12 +1,11 @@
 import { expect, test, type APIRequestContext, type Page, type TestInfo } from "@playwright/test";
 import { randomBytes, randomUUID } from "node:crypto";
 import { join } from "node:path";
-import { DirectoryPageSchema, type CardFace, type DirectoryPage } from "../src/infrastructure/contract";
+import type { CardFace } from "../src/infrastructure/contract";
 
 test.use({ browserName: "chromium", viewport: { width: 1440, height: 900 } });
 
 const cardPath = "/api/v1/profile/card";
-const directoryPath = "/api/v1/profile/directory";
 const headers = { "X-AHC-CSRF": "1" };
 
 async function register(request: APIRequestContext, handle: string) {
@@ -27,24 +26,15 @@ async function screenshot(page: Page, info: TestInfo, name: string) {
   await page.screenshot({ path: dir ? join(dir, name) : info.outputPath(name), fullPage: true });
 }
 
-async function showDirectory(page: Page, after: string | null, open: () => Promise<unknown>): Promise<DirectoryPage> {
-  const [response] = await Promise.all([
-    page.waitForResponse((response) => {
-      const url = new URL(response.url());
-      return url.pathname === directoryPath && url.searchParams.get("after") === after &&
-        response.request().method() === "GET" && response.status() === 200;
-    }),
-    open(),
-  ]);
-  const data = DirectoryPageSchema.parse(await response.json());
-  const cards = page.getByTestId("directory-card");
-  await expect(cards).toHaveCount(data.cards.length);
-  for (const [index, { handle }] of data.cards.entries()) {
-    await expect(cards.nth(index)).toContainText(handle);
-  }
+async function renderedHandles(page: Page, number: number): Promise<string[]> {
   await expect(page).toHaveURL("/people");
+  // 加载时仍展示上一页。等目标页真正渲染，并确认这一页的列表已就绪。
+  await expect(page.getByText(new RegExp(`^第 ${number} 页 · 本页`))).toBeVisible();
+  await expect(page.getByRole("list", { name: "玩家名片" })).toHaveAttribute("aria-busy", "false");
+  const handles = page.getByTestId("directory-card").locator(".directory-handle");
+  await expect(handles.first()).toBeVisible();
   await expect(page.locator("body")).not.toContainText(/[\w.+-]+@[\w.-]+\.[\w-]+/);
-  return data;
+  return (await handles.allTextContents()).map((text) => text.trim().slice(1)); // 卡片显示 @handle
 }
 
 test("C8、C9 匿名直达两个页面时提示登录，世界页隐藏名片和目录入口", async ({ page }) => {
@@ -105,6 +95,7 @@ test("C3–C5、C9 登录后从世界打开名片，保存全部字段并刷新�
 
 test("C6、C7、C9 从世界浏览公开名片，使用服务端游标翻页并返回第一页", async ({ page, request }, info) => {
   test.setTimeout(120_000); // 21 个真实账号逐一执行密码哈希。
+  // 并行用例使用 campus_、profile_、walk_、ws_ 等前缀。数字前缀让首卡不受其注册时机影响。
   const prefix = `0${randomBytes(5).toString("hex")}_`;
   const viewer = prefix + "00";
   const peer = prefix + "01";
@@ -113,43 +104,60 @@ test("C6、C7、C9 从世界浏览公开名片，使用服务端游标翻页并�
   // 独立的 request fixture 拥有自己的 Cookie，不会覆盖浏览器里 viewer 的会话。
   await register(request, peer);
   await saveFixture(request, { displayName: "午间跑者", sprite: "Runner", bio: "沿着草地慢跑。", tags: ["跑步"] });
+  const registered = [viewer, peer];
+  for (let index = 2; index <= 20; index++) {
+    const handle = prefix + String(index).padStart(2, "0");
+    await register(request, handle);
+    registered.push(handle);
+  }
+
   await page.goto("/");
   await expect(page.getByTestId("session-label")).toHaveText(viewer);
-  const first = await showDirectory(page, null, () => page.getByTestId("hud-people").click());
-  expect(first.cards.length).toBeGreaterThanOrEqual(2);
-
-  const expected = new Map([
+  await page.getByTestId("hud-people").click();
+  const firstHandles = await renderedHandles(page, 1);
+  const cards = page.getByTestId("directory-card");
+  const firstCard = await cards.first().innerText();
+  const fields = new Map([
     [viewer, ["湖边写生", "画家", "速写"]],
     [peer, ["午间跑者", "跑者", "跑步"]],
   ]);
-  let listing = first;
-  // 已使用过的本地库里，这两张卡可能不在第一页。
-  while (expected.size > 0) {
-    for (const { handle } of listing.cards) {
-      const fields = expected.get(handle);
-      if (!fields) continue;
-      const card = page.getByTestId("directory-card").filter({ hasText: handle });
-      for (const field of fields) await expect(card).toContainText(field);
-      expected.delete(handle);
-    }
-    if (expected.size === 0) break;
-    if (!listing.next) throw new Error("用户列表没有返回本轮创建的两张名片");
-    listing = await showDirectory(page, listing.next, () => page.getByTestId("directory-next").click());
-  }
-  await screenshot(page, info, "r1-directory.png");
-
-  for (let index = 2; index <= 20; index++) {
-    await register(request, prefix + String(index).padStart(2, "0"));
-  }
-  const pageOne = await showDirectory(page, null, () => page.reload());
-  expect(pageOne.cards).toHaveLength(20);
-  if (!pageOne.next) throw new Error("超过 20 个账号时应返回下一页游标");
+  const ownHandles = new Set(registered);
+  const seen: string[] = [];
   const next = page.getByTestId("directory-next");
-  await expect(next).toBeEnabled();
-  const pageTwo = await showDirectory(page, pageOne.next, () => next.click());
-  expect(pageTwo.cards.length).toBeGreaterThan(0);
-  const firstHandles = pageOne.cards.map((card) => card.handle);
-  for (const card of pageTwo.cards) expect(firstHandles).not.toContain(card.handle);
-  const again = await showDirectory(page, null, () => page.getByTestId("directory-first").click());
-  expect(again.cards.map((card) => card.handle)).toEqual(firstHandles);
+  await expect(next).toBeEnabled(); // 本用例注册的账号本身就需要超过一页。
+  let handles = firstHandles;
+  let number = 1;
+  while (true) {
+    for (const handle of handles) {
+      if (!ownHandles.has(handle)) continue;
+      seen.push(handle);
+      const details = fields.get(handle);
+      if (details) {
+        const card = cards.filter({ has: page.getByText(`@${handle}`, { exact: true }) });
+        for (const text of details) await expect(card).toContainText(text);
+        if (handle === viewer) await screenshot(page, info, "r1-directory.png");
+      }
+    }
+    if (await next.isDisabled()) break;
+    // 从当前渲染页的末尾取游标；不把并发请求的响应当作页面内容。
+    const after = handles.at(-1);
+    await Promise.all([
+      page.waitForRequest((request) => {
+        const url = new URL(request.url());
+        return request.method() === "GET" && url.pathname === "/api/v1/profile/directory" &&
+          url.searchParams.get("after") === after;
+      }),
+      next.click(),
+    ]);
+    number++;
+    handles = await renderedHandles(page, number);
+    if (number === 2) {
+      for (const handle of handles) expect(firstHandles).not.toContain(handle);
+    }
+  }
+  // 比较有序序列，缺项、重复和乱序都会导致失败。
+  expect(seen).toEqual([...registered].sort());
+  await page.getByTestId("directory-first").click();
+  await renderedHandles(page, 1);
+  await expect(cards.first()).toHaveText(firstCard, { useInnerText: true });
 });
