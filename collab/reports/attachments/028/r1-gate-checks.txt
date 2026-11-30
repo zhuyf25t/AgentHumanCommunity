@@ -1,0 +1,10 @@
+tested=ed96fa73f986747aed4713347ff44aa4fac26eb1
+phase=Gate
+step=1 | backend> sbt test | seconds=89 | exit=0
+step=2 | backend> sbt loadTest | seconds=19.92 | exit=1
+step=3 | backend> sbt runMain ahc.ContractExport ../contract | not run after previous failing step
+step=4 | frontend> npm.cmd run gen:api | not run after previous failing step
+step=5 | frontend> npm.cmd run typecheck | not run after previous failing step
+step=6 | frontend> npm.cmd test | not run after previous failing step
+step=7 | frontend> npm.cmd run build | not run after previous failing step
+native rows=2 | all seven in order with zero exit=False

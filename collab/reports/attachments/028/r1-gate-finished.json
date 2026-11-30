@@ -1,0 +1,15 @@
+{
+  "tested": "ed96fa73f986747aed4713347ff44aa4fac26eb1",
+  "phase": "Gate",
+  "started": "2026-11-30T19:09:51.6344309+00:00",
+  "ended": "2026-11-30T19:11:43.3570230+00:00",
+  "complete": false,
+  "commands": {
+    "A6": 1
+  },
+  "issues": [
+    "A6 native exit=1",
+    "A6 native seven-step table is incomplete, out of order, or contains a nonzero exit"
+  ],
+  "runnerSHA256": "32ffd65cb75ae36f4fa960ad65abcb2a82832198d2d253977b1d9662a7eee99d"
+}

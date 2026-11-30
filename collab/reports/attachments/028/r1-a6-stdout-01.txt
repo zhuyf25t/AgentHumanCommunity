@@ -1,0 +1,442 @@
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (file:/[local-path]
+WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/[local-path]
+[info] compiling 24 Scala sources to backend\target\scala-3.3.4\test-classes ...
+[info] done compiling
+ahc.services.realtime.objects.RosterViewSpec:
+  + R1 rectangular bounds include both edges and exclude positions just outside 0.026s
+  + R2 gone contains only accounts previously visible and now absent 0.003s
+ahc.services.world.objects.WalkGridSpec:
+  + from rejects incorrect cell counts, including overflowing dimensions 0.028s
+  + from rejects nonpositive width or height 0.002s
+  + terrainAt uses row-major coordinates in a nonsquare grid 0.018s
+ahc.services.chat.objects.RiskFlagsSpec:
+  + R1 instruction phrases in Chinese and English ignore case and whitespace 0.032s
+  + R2 URL schemes, www, and listed domain suffixes match in the original text 0.005s
+  + R3 credential keywords ignore whitespace while token patterns stay within one segment 0.014s
+  + R3 ordinary 120 character English sentence without punctuation has no risk flags 0.003s
+  + R3 the same sentence with one 40 character base64 segment is credential like 0.003s
+  + R3 a credential keyword split by spaces is still credential like 0.001s
+  + R4 code markers and command forms respect word boundaries and required separators 0.002s
+  + multiple matches per class produce each flag once, in canonical order 0.001s
+ahc.services.world.objects.VitalsSpec:
+  + V1 regeneration includes fractional seconds 0.002s
+  + V2 regeneration stops at maximum MP 0.001s
+  + V3 an earlier timestamp preserves MP 0.001s
+  + V4 walking with insufficient MP drains the balance to zero 0.001s
+  + V5 walking charges the actual distance 0.002s
+  + V6 teleport cost uses the distance to the destination tile center 0.001s
+  + V7 teleport cost stops at the configured ceiling 0.001s
+  + V8 spending requires sufficient MP and permits an exact balance 0.003s
+M5: first TooFast at step 14; rejected steps 14, 16, 19, 22, 24, 27, 29
+ahc.services.world.objects.PresenceSpec:
+  + present 0.007s
+  + grace active 0.001s
+  + grace expired 0.0s
+  + no page 0.001s
+  + never online 0.001s
+  + timeout boundary 0.0s
+  + before timeout 0.001s
+  + human control 0.0s
+  + all blockers 0.001s
+ahc.services.world.objects.MovementSpec:
+  + M1 a two-tile step leaves one tile of allowance 0.182s
+  + M2 a 3.5-tile step is too fast and leaves the full bucket 0.005s
+  + M3 400ms refills an empty bucket by 1.2 tiles before spending one 0.005s
+  + M4 ten steps at walking speed tolerate alternating 50ms and 150ms intervals 0.006s
+  + M5 sustained five tiles per second is repeatedly rejected within three seconds 0.009s
+  + M6 a walkable endpoint beyond a one-tile wall is blocked 0.002s
+  + M7 a negative endpoint is outside the map even for a sub-sample step 0.017s
+  + M8 a wall takes precedence over excess speed 0.001s
+  + refill leaves the balance and timestamp alone when time moves backwards 0.001s
+  + segmentClear checks the start and rejects positions without a representable tile 0.005s
+ahc.services.profile.objects.CardRulesSpec:
+  + P2 default face takes at most 16 handle characters and starts with an empty bio and tags 0.016s
+  + P4 validation accepts eight distinct case-sensitive tags without reordering 0.004s
+  + P4 validation rejects nine tags and rejects duplicates with a tags error 0.004s
+Scala MessageChain.link = cccacf757f5cf7334627dc08ef049d5f7f99a06dbc784ab1881f960d79f9cf0c
+ahc.services.chat.objects.MessageChainSpec:
+  + canonical UTF-8 and link match the independent Node vector 0.039s
+  + complete chain 0.034s
+  + tampered body 0.005s
+  + resume from trusted second hash 0.003s
+  + sequence gap 0.006s
+ahc.shared.JsonConventionsSpec:
+  + Unauthenticated 0.016s
+  + NotEnoughMp 0.027s
+  + Paused 0.01s
+  + Human 0.002s
+  + Agent 0.004s
+  + ActorKind.Agent 0.001s
+  + whole seconds 0.001s
+  + submilliseconds 0.0s
+  + Handle validates during decode 0.026s
+  + MessageBody strips control and zero-width characters 0.002s
+  + HTTP printer omits empty optional fields 0.058s
+ahc.services.realtime.objects.TabSessionsSpec:
+  + T1 first connection pilots; second connection is occupied and both count as present 0.005s
+  + T2 takeover swaps both roles and preserves opening order 0.009s
+  + T3 takeover by the current pilot changes nothing 0.002s
+  + T4 disconnecting the pilot promotes only the earliest remaining connection 0.004s
+  + T5 grace starts on the last disconnect and expires exactly at 90 seconds 0.026s
+  + T6 reconnecting in the grace period clears the deadline and assigns pilot 0.004s
+  + T7 human control and agent offline always block; a world page or grace prevents NoWorldPage 0.005s
+ahc.shared.KeyedLocksSpec:
+  + C6: 50 different keys can be held together and their entries are reclaimed 0.794s
+  + same-key waiters stay serialized across cancellation of a waiter and the holder 0.027s
+  + a failed holder hands its key to a waiting operation and the entry is reclaimed 0.031s
+orientation -> ��ͼ��ʽ����Ҫ�Ϸ��� JSON��orthogonal ������ infinite=false
+square tile size -> ��Ƭ�ߴ磺tilewidth �� tileheight ����Ϊ��ȵ�������
+terrain layer -> ����ͼ�㣺��ҪΨһ�� terrain ��Ƭͼ�㣬��������ͼһ�£�data ���ȵ��ڿ�˸�
+tileset walkability -> ��Ƕͼ�鼯����Ҫһ����Ƕ tileset����Ч�� firstgid��Ψһ tile id ��һ�µ� terrain �� walkable ����
+unknown gid -> ���� gid������Ϊδ��ת����������������ͼ�鼯���ҵ���Ӧ�� tile id
+required map property -> ��ͼ���ԣ���Ҫ�ǿ� version��attribution �ַ��������� spawnX��spawnY
+unwalkable spawn -> ����������ڵ�ͼ�ڲ�������
+ahc.infrastructure.MapLoaderSpec:
+  + A3 auditorium metadata, seven terrain counts, bounds and live WorldInfo 1.026s
+  + tileset metadata maps sparse local tile IDs relative to firstgid 0.011s
+  + A4 rejects orientation 0.007s
+  + A4 rejects square tile size 0.006s
+  + A4 rejects terrain layer 0.004s
+  + A4 rejects tileset walkability 0.002s
+  + A4 rejects unknown gid 0.003s
+  + A4 rejects required map property 0.003s
+  + A4 rejects unwalkable spawn 0.006s
+  + the seven validation failures are distinguishable and report the earliest stage 0.009s
+  + malformed JSON, infinite maps, external tilesets and reserved gids are rejected 0.026s
+  + load surfaces the parser reason as IllegalArgumentException 0.032s
+ahc.services.realtime.objects.FramesSpec:
+  + client 0 round trip 0.052s
+  + client 1 round trip 0.001s
+  + server 0 round trip 0.051s
+  + server 1 round trip 0.008s
+  + server 2 round trip 0.002s
+  + server 3 round trip 0.002s
+  + server 4 round trip 0.012s
+  + server 5 round trip 0.004s
+  + server 6 round trip 0.011s
+  + server 7 round trip 0.001s
+  + server 8 round trip 0.074s
+  + server 9 round trip 0.043s
+  + server 10 round trip 0.095s
+  + invalid 0 rejected by both decoders 0.003s
+  + invalid 1 rejected by both decoders 0.001s
+  + invalid 2 rejected by both decoders 0.01s
+  + invalid 3 rejected by both decoders 0.0s
+  + invalid 4 rejected by both decoders 0.0s
+  + invalid 5 rejected by both decoders 0.001s
+  + Human controller discards supplied hp 0.004s
+SLF4J(I): Connected with provider of type [ch.qos.logback.classic.spi.LogbackServiceProvider]
+03:10:29.092 [io-compute-blocker-10] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m3_028_r1_verify_v2 (PostgreSQL 16.13)
+03:10:29.230 [io-compute-blocker-10] INFO org.flywaydb.core.internal.database.base.Schema -- Creating schema "ahc_test" ...
+03:10:29.243 [io-compute-blocker-10] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "ahc_test"."flyway_schema_history" ...
+03:10:29.460 [io-compute-blocker-10] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "ahc_test": null
+03:10:29.512 [io-compute-blocker-10] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "ahc_test" to version "1 - init"
+03:10:29.865 [io-compute-blocker-10] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "ahc_test" to version "2 - circle keys"
+03:10:29.899 [io-compute-blocker-10] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 2 migrations to schema "ahc_test", now at version v2 (execution time 00:00.345s)
+03:10:30.411 [io-compute-blocker-4] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m3_028_r1_verify_v2 (PostgreSQL 16.13)
+03:10:30.446 [io-compute-blocker-4] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "ahc_identity_c7075ff94dde418282235b4b1e1433b3"."flyway_schema_history" does not exist yet
+03:10:30.449 [io-compute-blocker-4] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 2 migrations (execution time 00:00.012s)
+03:10:30.473 [io-compute-blocker-4] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "ahc_identity_c7075ff94dde418282235b4b1e1433b3"."flyway_schema_history" ...
+S2 openapi.json (30): Agent.hp, Broken.at, GameRules.agentMoveMaxSteps, GameRules.agentTimeoutSec, GameRules.connectionTimeoutSec, GameRules.formingSec, GameRules.hpMax, GameRules.hpRegenPerMin, GameRules.inviteTtlSec, GameRules.knockoutCooldownSec, GameRules.observeMaxWaitSec, GameRules.presenceGraceSec, GameRules.repelDamage, GameRules.scatterGraceSec, GameRules.settleQuorum, GameRules.settledIdleExpireHours, GameRules.tempFriendTtlHours, GameRules.viewHalfHeight, GameRules.viewHalfWidth, GameRules.wsPingSec, InboxEntry.unread, Intact.upTo, MapMeta.height, MapMeta.tileSize, MapMeta.width, Message.seq, RateLimited.retryAfterMs, ReadRequest.upTo, Tile.x, Tile.y
+S2 ws-frames.schema.json (26): Agent.hp, GameRules.agentMoveMaxSteps, GameRules.agentTimeoutSec, GameRules.connectionTimeoutSec, GameRules.formingSec, GameRules.hpMax, GameRules.hpRegenPerMin, GameRules.inviteTtlSec, GameRules.knockoutCooldownSec, GameRules.observeMaxWaitSec, GameRules.presenceGraceSec, GameRules.repelDamage, GameRules.scatterGraceSec, GameRules.settleQuorum, GameRules.settledIdleExpireHours, GameRules.tempFriendTtlHours, GameRules.viewHalfHeight, GameRules.viewHalfWidth, GameRules.wsPingSec, MapMeta.height, MapMeta.tileSize, MapMeta.width, Message.seq, Presence.worldPages, Tile.x, Tile.y
+03:10:30.634 [io-compute-blocker-4] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "ahc_identity_c7075ff94dde418282235b4b1e1433b3": << Empty Schema >>
+03:10:30.659 [io-compute-blocker-4] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "ahc_identity_c7075ff94dde418282235b4b1e1433b3" to version "1 - init"
+03:10:30.664 [io-compute-blocker-4] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: extension "citext" already exists, skipping (SQL State: 42710 - Error Code: 0)
+ahc.services.realtime.GatewaySpec:
+  + G1 first session sends Welcome(Pilot) then Status and enters the world once 0.562s
+  + G2 second session is Occupied and both tabs receive the two-page gate 0.102s
+  + G3 takeover notifies both tabs of their exchanged roles 0.076s
+  + G4 Occupied step is ignored before the next processed takeover 0.076s
+  + G5 Pilot accepted and blocked steps receive Status and Correction 0.036s
+  + G6 reconnecting within grace clears the deadline without leaving the world 0.044s
+  + G7 grace expiry calls leave once and the observing client receives Gone 0.092s
+  + G8 nearby players each see only the other human in their roster 0.047s
+  + G9 fifteen text frames are accepted in one second and the sixteenth closes with 1008 0.217s
+  + G10 server Ping keeps a Pong responder online while the silent peer times out 1.197s
+  + G11 undecodable client text closes with 1003 0.009s
+  + C3 a blocked enter lets another pilot connect, acknowledge ten steps and receive periodic rosters 0.093s
+  + C4 at the exact grace deadline a reconnect waits for the in-flight leave, 50 times 0.8s
+03:10:30.969 [io-compute-blocker-4] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "ahc_identity_c7075ff94dde418282235b4b1e1433b3" to version "2 - circle keys"
+03:10:30.997 [io-compute-blocker-4] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 2 migrations to schema "ahc_identity_c7075ff94dde418282235b4b1e1433b3", now at version v2 (execution time 00:00.301s)
+03:10:31.192 [io-compute-blocker-0] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m3_028_r1_verify_v2 (PostgreSQL 16.13)
+ahc.ContractSchemaSpec:
+  + S1 every array and map property is required 3.234s
+  + S2 list all integer properties by document and schema 0.142s
+  + 017 S1 no operation advertises anonymous access through an empty security requirement 0.25s
+  + 017 S2 components declare exactly the session cookie and agent bearer schemes 0.001s
+  + 017 S3 every operation using Auth.credentials requires either cookie or bearer in order 0.155s
+  + 017 S4 public world info and session lifecycle operations omit security 0.002s
+  + 017 S5 all other fields structurally match the original Tapir OpenAPI document 0.187s
+03:10:31.228 [io-compute-blocker-0] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "ahc_chat_f4645f5dfdc940468c2f856cda9132e4"."flyway_schema_history" does not exist yet
+03:10:31.230 [io-compute-blocker-0] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 2 migrations (execution time 00:00.011s)
+03:10:31.254 [io-compute-blocker-0] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "ahc_chat_f4645f5dfdc940468c2f856cda9132e4"."flyway_schema_history" ...
+03:10:31.401 [io-compute-blocker-0] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "ahc_chat_f4645f5dfdc940468c2f856cda9132e4": << Empty Schema >>
+03:10:31.418 [io-compute-blocker-0] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "ahc_chat_f4645f5dfdc940468c2f856cda9132e4" to version "1 - init"
+03:10:31.421 [io-compute-blocker-0] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: extension "citext" already exists, skipping (SQL State: 42710 - Error Code: 0)
+03:10:31.670 [io-compute-blocker-0] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "ahc_chat_f4645f5dfdc940468c2f856cda9132e4" to version "2 - circle keys"
+03:10:31.688 [io-compute-blocker-0] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 2 migrations to schema "ahc_chat_f4645f5dfdc940468c2f856cda9132e4", now at version v2 (execution time 00:00.249s)
+03:10:31.837 [io-compute-blocker-2] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m3_028_r1_verify_v2 (PostgreSQL 16.13)
+03:10:31.873 [io-compute-blocker-2] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "ahc_profile_61a53a59d29e4068af22a2af6c63be37"."flyway_schema_history" does not exist yet
+03:10:31.874 [io-compute-blocker-2] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 2 migrations (execution time 00:00.011s)
+03:10:31.892 [io-compute-blocker-2] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "ahc_profile_61a53a59d29e4068af22a2af6c63be37"."flyway_schema_history" ...
+03:10:32.014 [io-compute-blocker-2] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "ahc_profile_61a53a59d29e4068af22a2af6c63be37": << Empty Schema >>
+03:10:32.032 [io-compute-blocker-2] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "ahc_profile_61a53a59d29e4068af22a2af6c63be37" to version "1 - init"
+03:10:32.034 [io-compute-blocker-2] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: extension "citext" already exists, skipping (SQL State: 42710 - Error Code: 0)
+03:10:32.313 [io-compute-blocker-2] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "ahc_profile_61a53a59d29e4068af22a2af6c63be37" to version "2 - circle keys"
+03:10:32.337 [io-compute-blocker-2] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 2 migrations to schema "ahc_profile_61a53a59d29e4068af22a2af6c63be37", now at version v2 (execution time 00:00.274s)
+03:10:32.647 [io-compute-blocker-6] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m3_028_r1_verify_v2 (PostgreSQL 16.13)
+03:10:32.682 [io-compute-blocker-6] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "ahc_social_32e7db538e9c4cda807d70d4982ca9f5"."flyway_schema_history" does not exist yet
+03:10:32.683 [io-compute-blocker-6] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 2 migrations (execution time 00:00.010s)
+03:10:32.707 [io-compute-blocker-6] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "ahc_social_32e7db538e9c4cda807d70d4982ca9f5"."flyway_schema_history" ...
+03:10:32.864 [io-compute-blocker-6] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "ahc_social_32e7db538e9c4cda807d70d4982ca9f5": << Empty Schema >>
+03:10:32.876 [io-compute-blocker-6] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "ahc_social_32e7db538e9c4cda807d70d4982ca9f5" to version "1 - init"
+03:10:32.878 [io-compute-blocker-6] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: extension "citext" already exists, skipping (SQL State: 42710 - Error Code: 0)
+03:10:33.159 [io-compute-blocker-6] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "ahc_social_32e7db538e9c4cda807d70d4982ca9f5" to version "2 - circle keys"
+03:10:33.181 [io-compute-blocker-6] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 2 migrations to schema "ahc_social_32e7db538e9c4cda807d70d4982ca9f5", now at version v2 (execution time 00:00.277s)
+03:10:33.376 [io-compute-blocker-8] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m3_028_r1_verify_v2 (PostgreSQL 16.13)
+03:10:33.412 [io-compute-blocker-8] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "ahc_circle_becf542a1b7d4aca879ea6c06acdf9d8"."flyway_schema_history" does not exist yet
+03:10:33.413 [io-compute-blocker-8] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 2 migrations (execution time 00:00.010s)
+03:10:33.437 [io-compute-blocker-8] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "ahc_circle_becf542a1b7d4aca879ea6c06acdf9d8"."flyway_schema_history" ...
+03:10:33.623 [io-compute-blocker-8] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "ahc_circle_becf542a1b7d4aca879ea6c06acdf9d8": << Empty Schema >>
+03:10:33.636 [io-compute-blocker-8] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "ahc_circle_becf542a1b7d4aca879ea6c06acdf9d8" to version "1 - init"
+03:10:33.638 [io-compute-blocker-8] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: extension "citext" already exists, skipping (SQL State: 42710 - Error Code: 0)
+03:10:33.938 [io-compute-blocker-8] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "ahc_circle_becf542a1b7d4aca879ea6c06acdf9d8" to version "2 - circle keys"
+03:10:33.963 [io-compute-blocker-8] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 2 migrations to schema "ahc_circle_becf542a1b7d4aca879ea6c06acdf9d8", now at version v2 (execution time 00:00.297s)
+03:10:34.190 [io-compute-blocker-20] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m3_028_r1_verify_v2 (PostgreSQL 16.13)
+03:10:34.225 [io-compute-blocker-20] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "ahc_world_5a9af55807e14fa6864bd2a54cefdb78"."flyway_schema_history" does not exist yet
+03:10:34.226 [io-compute-blocker-20] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 2 migrations (execution time 00:00.011s)
+03:10:34.256 [io-compute-blocker-20] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "ahc_world_5a9af55807e14fa6864bd2a54cefdb78"."flyway_schema_history" ...
+03:10:34.449 [io-compute-blocker-20] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "ahc_world_5a9af55807e14fa6864bd2a54cefdb78": << Empty Schema >>
+03:10:34.471 [io-compute-blocker-20] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "ahc_world_5a9af55807e14fa6864bd2a54cefdb78" to version "1 - init"
+03:10:34.473 [io-compute-blocker-20] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: extension "citext" already exists, skipping (SQL State: 42710 - Error Code: 0)
+03:10:34.779 [io-compute-blocker-20] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "ahc_world_5a9af55807e14fa6864bd2a54cefdb78" to version "2 - circle keys"
+03:10:34.804 [io-compute-blocker-20] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 2 migrations to schema "ahc_world_5a9af55807e14fa6864bd2a54cefdb78", now at version v2 (execution time 00:00.301s)
+03:10:35.099 [io-compute-blocker-13] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m3_028_r1_verify_v2 (PostgreSQL 16.13)
+03:10:35.129 [io-compute-blocker-13] INFO org.flywaydb.core.internal.database.base.Schema -- Creating schema "ahc_circle_migration_d6f075caecbc4b9f8bc6e5f3dd65eb3d" ...
+03:10:35.138 [io-compute-blocker-13] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "ahc_circle_migration_d6f075caecbc4b9f8bc6e5f3dd65eb3d"."flyway_schema_history" ...
+03:10:35.456 [io-compute-blocker-13] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "ahc_circle_migration_d6f075caecbc4b9f8bc6e5f3dd65eb3d": null
+03:10:35.468 [io-compute-blocker-13] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "ahc_circle_migration_d6f075caecbc4b9f8bc6e5f3dd65eb3d" to version "1 - init"
+03:10:35.470 [io-compute-blocker-13] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: extension "citext" already exists, skipping (SQL State: 42710 - Error Code: 0)
+03:10:35.775 [io-compute-blocker-13] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 1 migration to schema "ahc_circle_migration_d6f075caecbc4b9f8bc6e5f3dd65eb3d", now at version v1 (execution time 00:00.296s)
+03:10:36.210 [io-compute-blocker-13] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m3_028_r1_verify_v2 (PostgreSQL 16.13)
+03:10:36.255 [io-compute-blocker-13] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 3 migrations (execution time 00:00.020s)
+ahc.services.identity.objects.PasswordHashSpec:
+  + I13: PBKDF2-SHA256 matches the 1000-round zero-salt vector 0.109s
+  + I13: create uses fresh salts and the configured 600000 rounds 9.413s
+  + I13: malformed password records fail verification 0.004s
+03:10:36.568 [io-compute-blocker-13] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "ahc_circle_migration_d6f075caecbc4b9f8bc6e5f3dd65eb3d": 1
+03:10:36.577 [io-compute-blocker-13] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "ahc_circle_migration_d6f075caecbc4b9f8bc6e5f3dd65eb3d" to version "2 - circle keys"
+03:10:36.615 [io-compute-blocker-13] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 1 migration to schema "ahc_circle_migration_d6f075caecbc4b9f8bc6e5f3dd65eb3d", now at version v2 (execution time 00:00.025s)
+ahc.infrastructure.MigrationSpec:
+  + V1 creates all tables and enforces circle, message, friendship and invitation invariants 3.352s
+  + V2 upgrades existing circles and enforces per-creator idempotency with partial indexes 6.719s
+[C3 synthetic chain input omitted]
+[C3 synthetic chain input omitted]
+[C3 synthetic chain input omitted]
+[C3 synthetic chain input omitted]
+[C3 synthetic chain input omitted]
+[C3 synthetic chain input omitted]
+[C3 synthetic chain input omitted]
+[C3 synthetic chain input omitted]
+[C3 synthetic chain input omitted]
+[C3 synthetic chain input omitted]
+[C3 synthetic chain input omitted]
+[C3 synthetic chain input omitted]
+[C3 synthetic chain input omitted]
+[C3 synthetic chain input omitted]
+[C3 synthetic chain input omitted]
+[C3 synthetic chain input omitted]
+[C3 synthetic chain input omitted]
+[C3 synthetic chain input omitted]
+[C3 synthetic chain input omitted]
+[C3 synthetic chain input omitted]
+ahc.services.profile.ProfileSpec:
+  + P1 all three profile endpoints require authentication 0.111s
+  + P2 another member can read the derived default face without creating a card row 0.538s
+  + P3 repeated PUT replaces one card and advances updated_at; GET reads the saved face 2.355s
+  + P4 excess and duplicate tags return Invalid(tags) and preserve the saved card 2.938s
+  + P5 invalid displayName, bio and sprite each return Invalid(body) 0.676s
+  + P6 PUT without CSRF is forbidden and does not insert a card 0.348s
+  + P7 unknown account is NotFound and malformed UUID is Invalid 0.527s
+  + P8 agent bearer writes its linked account's card and leaves another account untouched 1.803s
+  + P9 directory returns all 25 handles in order on two email-free pages and omits the final cursor 1.273s
+  + P10 malformed after handle returns Invalid 0.166s
+ahc.services.world.WorldSpec:
+  + W1 info returns the real auditorium and default game rules 0.191s
+  + W2 first enter creates one full-health human at the spawn center 0.669s
+  + W3 repeated enter preserves in-memory movement and a single avatar row 0.816s
+  + W4 two-tile walk charges one MP; a later walk settles elapsed regeneration first 0.486s
+  + W5 a short step into the auditorium is corrected without a charge 0.309s
+  + W6 step and teleport outside the world report notInWorld 0.605s
+  + W7 teleport charges the distance cost and immediately restores three tiles of allowance 0.87s
+  + W8 building and out-of-bounds teleports preserve the original state 0.314s
+  + W9 repeated teleports cannot overspend; rejected cost and current MP are exact 0.314s
+  + W10 leave persists a fractional position as a tile; reconnect settles ten offline seconds 0.665s
+  + W10 reconnect falls back to spawn when the stored tile has become a building 0.947s
+  + W11 snapshotAll persists both players' settled MP, positions and timestamp 1.527s
+  + W12 real teleport HTTP route distinguishes 401, 403, 409 and malformed-body 400 2.632s
+  + W13 twenty concurrent steps share one allowance and one final position 0.264s
+  + avatars lists online human players at their current positions and removes departed players 0.685s
+  + C2 one account's concurrent enter, twenty steps, teleport and leave have a legal serial result 0.781s
+  + 026 W1 spend debits the online balance and settles regeneration before a later charge 0.259s
+  + 026 W2 spend preserves insufficient MP and rejects an account outside the world 0.266s
+  + 026 W3 ten concurrent fifteen-MP charges against one full balance admit exactly six 0.265s
+ahc.services.identity.IdentitySpec:
+  + I1 registration creates a Human actor, a cookie and a digest-only 30-day session 3.999s
+  + I2 duplicate email is case-insensitive 5.583s
+  + I3 duplicate handle reports a handle conflict 4.539s
+  + I4 malformed body and invalid email, handle, password or missing fields return Invalid 0.025s
+  + I5 correct login creates a distinct session and secure cookies when configured 3.865s
+  + I6 wrong password and unknown email return identical Unauthenticated responses 5.181s
+  + I7 valid session authenticates me as Human without a CSRF header 1.74s
+  + I8 missing, unknown and expired sessions are unauthenticated 1.785s
+  + I9 a session cookie and a bearer together return Invalid credentials 1.606s
+[omitted sensitive field]
+  + I11 logout clears the cookie, deletes the session, and tolerates a repeated logout 2.162s
+[omitted sensitive field]
+ahc.services.chat.ChatSpec:
+  + C1 three Human cookie messages link from genesis and verify over HTTP 3.035s
+  + C2 same account sends via cookie as Human and bearer as Agent 1.937s
+  + C3 twenty simultaneous sends produce exactly 1..20 and a verifiable persisted hash chain 2.393s
+  + C4 same author's retries return the original row; changed text or conversation conflicts 2.354s
+  + C4 simultaneous first use of one author's key in two conversations yields one winner 1.041s
+  + C5 system post has null author_id, kind system and joins the same chain 1.554s
+  + C6 full verification detects changed seq 2; trusted hash at 2 still verifies seq 3 2.618s
+  + C7 descending history pages 25..16, 15..6, 5..1; default limit 20, bounds 1..50 5.589s
+  + C8 markRead returns 204, never decreases and clamps to the latest sequence 2.85s
+  + C9 all four endpoints distinguish denied, missing and unauthenticated; both writes require CSRF 1.939s
+  + C9 send checks Write; history, markRead and verify check Read; policy errors pass through 1.832s
+  + C10 HTTP send removes controls and zero-width characters; 500 code points fit, blank and 501 do not 1.153s
+  + C11 persisted ordered risk flags survive history and participate in the message hash 0.944s
+  + posted runs once per new player message across concurrent retries and excludes system messages 0.789s
+  + inbox returns only readable conversations, newest first with empty last, counting own unread messages 1.457s
+  + M2 charge new messages only; replays and system messages are free, rejected spends leave seq unchanged 2.003s
+  + M2 simultaneous sends reusing the same author/key in different conversations incur one charge 0.636s
+ahc.services.social.SocialSpec:
+  + S1 acquaintance at distance 3.9 creates a shared temporary friendship and first system message 3.95s
+  + S2 rejects distance 4.1, either offline actor, and self; exactly four is in range 2.825s
+  + S3 same key replays invitation; different key conflicts until the invitation expires 2.976s
+  + S4 expired invitation cannot be accepted; declining a fresh invitation closes it 2.453s
+  + S5 player message renews from sentAt; system message does not renew temporary friendship 3.042s
+  + S6 expired temporary friends retain read access, lose write access and reuse history on renewal 5.277s
+  + S7 promotion requires a temporary friend, mutual confirmation, and posts a permanent system message 3.598s
+  + S7 either participant at the permanent friend limit precludes a promotion invitation 2.14s
+  + S8 removal revokes both participants' read and write access and retains stored history 3.187s
+  + S9 blocking removes friendship and pending invitations; unblocking enables a fresh acquaintance 3.812s
+  + S10 inbox orders direct chats by latest message, including own messages in unread counts 3.916s
+  + S11 third party cannot read or discover a direct chat; circle and group access is closed 2.586s
+  + S12 simultaneous opposite invitations and accepts produce one friendship, one room and no orphan 2.426s
+  + S13 social and inbox endpoints require authentication and every social write requires CSRF 0.225s
+  + M1 only successful new acquaintance charges eight MP; insufficient MP creates no invitation 1.654s
+ahc.services.social.CircleSpec:
+  + K1 creation charges 15 MP and invites only unblocked players inside the circle 4.741s
+  + K2 concurrent replay shares one circle and one charge; a distinct key creates another circle 3.661s
+  + K3 expiry at exactly 60s dissolves a proposed circle, clears invitations, posts once 3.534s
+  + K4 first acceptance starts forming and the next acceptance preserves the deadline 2.611s
+  + K5 at the forming deadline only three present members settle a circle 4.324s
+  + K6 scatter grace resets after 29s of absence and dissolves only after 30 continuous seconds 3.088s
+  + K7 circle chat enforces membership, phase and range; members can read after dissolution 4.333s
+  + K8 joining requires an open settled circle, presence, range, and a new member 3.312s
+  + K9 leaving revokes read and write access; the final departure dissolves immediately 2.838s
+  + K10 creator alone renames or changes openness; changes produce the specified system records 3.085s
+  + K11 idle expiration uses the last message including system activity, not the creation time 2.931s
+  + K12 relations show current circles and invitations; inbox retains dissolved circle history 1.771s
+  + K13 accepting at expiration races sweep without producing a partial membership or duplicate transition 2.156s
+  + K13 concurrent open joins wait for the circle row lock and create five distinct memberships and messages 2.793s
+  + K14 all seven circle routes require authentication and every write requires CSRF 0.376s
+  + K16 nearby includes both phases inside the rectangular view, ordered by distance and circle id 2.842s
+[info] Passed: Total 215, Failed 0, Errors 0, Passed 215
+[success] Total time: 83 s (01:23), completed 2026��12��1�� 03:11:22
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (file:/[local-path]
+WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/[local-path]
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.realtime.GatewaySpec utc=2026-11-30T19:11:30.860586900Z monotonicNs=207895926171700
+ahc.services.realtime.GatewaySpec:
+  + C5/C6 fifty concurrent pilots complete twenty steps each in five seconds with snapshots, then leave 1.747s
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.realtime.GatewaySpec utc=2026-11-30T19:11:33.247808700Z monotonicNs=207898313087000
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.chat.objects.MessageChainSpec utc=2026-11-30T19:11:33.274893700Z monotonicNs=207898339850300
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.chat.objects.MessageChainSpec utc=2026-11-30T19:11:33.311901100Z monotonicNs=207898376991400
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.realtime.objects.FramesSpec utc=2026-11-30T19:11:33.311901100Z monotonicNs=207898377776600
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.realtime.objects.FramesSpec utc=2026-11-30T19:11:33.336629300Z monotonicNs=207898401566000
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.identity.IdentitySpec utc=2026-11-30T19:11:33.337643700Z monotonicNs=207898402846500
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.identity.IdentitySpec utc=2026-11-30T19:11:33.358640Z monotonicNs=207898423626700
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.realtime.objects.TabSessionsSpec utc=2026-11-30T19:11:33.358640Z monotonicNs=207898424306300
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.realtime.objects.TabSessionsSpec utc=2026-11-30T19:11:33.368793300Z monotonicNs=207898434673000
+[info] AHC_LOAD_SUITE phase=start suite=ahc.shared.JsonConventionsSpec utc=2026-11-30T19:11:33.370795600Z monotonicNs=207898435729300
+[info] AHC_LOAD_SUITE phase=end suite=ahc.shared.JsonConventionsSpec utc=2026-11-30T19:11:33.591457400Z monotonicNs=207898656703700
+[info] AHC_LOAD_SUITE phase=start suite=ahc.shared.KeyedLocksSpec utc=2026-11-30T19:11:33.592465200Z monotonicNs=207898657462300
+[info] AHC_LOAD_SUITE phase=end suite=ahc.shared.KeyedLocksSpec utc=2026-11-30T19:11:33.599856800Z monotonicNs=207898665203000
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.chat.objects.RiskFlagsSpec utc=2026-11-30T19:11:33.599856800Z monotonicNs=207898665767100
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.chat.objects.RiskFlagsSpec utc=2026-11-30T19:11:33.608855700Z monotonicNs=207898674112400
+[info] AHC_LOAD_SUITE phase=start suite=ahc.infrastructure.MigrationSpec utc=2026-11-30T19:11:33.608855700Z monotonicNs=207898674732200
+[info] AHC_LOAD_SUITE phase=end suite=ahc.infrastructure.MigrationSpec utc=2026-11-30T19:11:33.615856600Z monotonicNs=207898681115400
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.realtime.objects.RosterViewSpec utc=2026-11-30T19:11:33.615856600Z monotonicNs=207898681615000
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.realtime.objects.RosterViewSpec utc=2026-11-30T19:11:33.623446600Z monotonicNs=207898688756400
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.world.objects.PresenceSpec utc=2026-11-30T19:11:33.624448Z monotonicNs=207898689419200
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.world.objects.PresenceSpec utc=2026-11-30T19:11:33.630447500Z monotonicNs=207898696241200
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.chat.ChatSpec utc=2026-11-30T19:11:33.631447200Z monotonicNs=207898696843700
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.chat.ChatSpec utc=2026-11-30T19:11:33.650241100Z monotonicNs=207898715639300
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.world.objects.MovementSpec utc=2026-11-30T19:11:33.651243400Z monotonicNs=207898716321600
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.world.objects.MovementSpec utc=2026-11-30T19:11:33.659239400Z monotonicNs=207898724639400
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.profile.ProfileSpec utc=2026-11-30T19:11:33.660240700Z monotonicNs=207898725231500
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.profile.ProfileSpec utc=2026-11-30T19:11:33.670798Z monotonicNs=207898736676200
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.world.WorldSpec utc=2026-11-30T19:11:33.671797300Z monotonicNs=207898737256400
+SLF4J(I): Connected with provider of type [ch.qos.logback.classic.spi.LogbackServiceProvider]
+03:11:35.074 [io-compute-blocker-7] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55431/ahc_m3_028_r1_verify_v2 (PostgreSQL 16.13)
+03:11:35.150 [io-compute-blocker-7] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "ahc_world_70770610c30845e889061a0a56a5e4fe"."flyway_schema_history" does not exist yet
+03:11:35.153 [io-compute-blocker-7] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 2 migrations (execution time 00:00.026s)
+03:11:35.178 [io-compute-blocker-7] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "ahc_world_70770610c30845e889061a0a56a5e4fe"."flyway_schema_history" ...
+03:11:35.321 [io-compute-blocker-7] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "ahc_world_70770610c30845e889061a0a56a5e4fe": << Empty Schema >>
+03:11:35.358 [io-compute-blocker-7] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "ahc_world_70770610c30845e889061a0a56a5e4fe" to version "1 - init"
+03:11:35.365 [io-compute-blocker-7] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: extension "citext" already exists, skipping (SQL State: 42710 - Error Code: 0)
+03:11:35.541 [io-compute-blocker-7] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "ahc_world_70770610c30845e889061a0a56a5e4fe" to version "2 - circle keys"
+03:11:35.559 [io-compute-blocker-7] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 2 migrations to schema "ahc_world_70770610c30845e889061a0a56a5e4fe", now at version v2 (execution time 00:00.176s)
+ahc.services.world.WorldSpec:
+  + C1 a blocked leave writes once; B takes ten steps in 500ms during both leave and snapshot writes 1.215s
+==> X ahc.services.world.WorldSpec.C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds  5.101s java.util.concurrent.TimeoutException: 5 seconds
+    at timeout @ ahc.services.realtime.GatewaySpec.$init$$$anonfun$14$$anonfun$1$$anonfun$1$$anonfun$2$$anonfun$1$$anonfun$2(GatewaySpec.scala:436)
+    at unsafeToFuture @ munit.CatsEffectSuite$$anon$1.applyOrElse(CatsEffectSuite.scala:82)
+    at timeoutTo @ munit.CatsEffectSuite.munit$CatsEffectSuite$$anon$1$$_$_$$anonfun$2(CatsEffectSuite.scala:78)
+    at timeoutTo @ munit.CatsEffectSuite.munit$CatsEffectSuite$$anon$1$$_$_$$anonfun$2(CatsEffectSuite.scala:78)
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.world.WorldSpec utc=2026-11-30T19:11:42.476192500Z monotonicNs=207907541178900
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.social.SocialSpec utc=2026-11-30T19:11:42.476758900Z monotonicNs=207907542158900
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.social.SocialSpec utc=2026-11-30T19:11:42.491513Z monotonicNs=207907556488500
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.world.objects.VitalsSpec utc=2026-11-30T19:11:42.491513Z monotonicNs=207907556977400
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.world.objects.VitalsSpec utc=2026-11-30T19:11:42.498331500Z monotonicNs=207907564145000
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.identity.objects.PasswordHashSpec utc=2026-11-30T19:11:42.499419400Z monotonicNs=207907564735700
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.identity.objects.PasswordHashSpec utc=2026-11-30T19:11:42.508612500Z monotonicNs=207907573899400
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.world.objects.WalkGridSpec utc=2026-11-30T19:11:42.509244400Z monotonicNs=207907574825900
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.world.objects.WalkGridSpec utc=2026-11-30T19:11:42.519299900Z monotonicNs=207907584555500
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.profile.objects.CardRulesSpec utc=2026-11-30T19:11:42.520284Z monotonicNs=207907585661800
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.profile.objects.CardRulesSpec utc=2026-11-30T19:11:42.528282100Z monotonicNs=207907593453400
+[info] AHC_LOAD_SUITE phase=start suite=ahc.infrastructure.MapLoaderSpec utc=2026-11-30T19:11:42.528282100Z monotonicNs=207907594111000
+[info] AHC_LOAD_SUITE phase=end suite=ahc.infrastructure.MapLoaderSpec utc=2026-11-30T19:11:42.538908700Z monotonicNs=207907604327500
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.social.CircleSpec utc=2026-11-30T19:11:42.539936700Z monotonicNs=207907605136100
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.social.CircleSpec utc=2026-11-30T19:11:42.558898800Z monotonicNs=207907624261300
+[info] AHC_LOAD_SUITE phase=start suite=ahc.ContractSchemaSpec utc=2026-11-30T19:11:42.559899200Z monotonicNs=207907624885200
+[info] AHC_LOAD_SUITE phase=end suite=ahc.ContractSchemaSpec utc=2026-11-30T19:11:42.568702700Z monotonicNs=207907633755600
+[error] Failed: Total 3, Failed 1, Errors 0, Passed 2
+[error] Failed tests:
+[error] 	ahc.services.world.WorldSpec
+[error] (LoadTests / test) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 13 s, completed 2026��12��1�� 03:11:42
+
+Step                  Seconds ExitCode
+----                  ------- --------
+backend> sbt test          89        0
+backend> sbt loadTest   19.92        1
+
+

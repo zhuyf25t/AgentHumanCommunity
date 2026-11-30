@@ -1,0 +1,44 @@
+028 r1 | 浏览器环境与原图核对
+T = ed96fa73f986747aed4713347ff44aa4fac26eb1
+PostgreSQL 16 database = ahc_m3_028_r1_browser_v2 | OID=123751
+browser/summary.txt | bytes=2332 | sha256=853a199969a8977884f280665e3a677a799ba76e77b4724af40b55825b5c8800
+runner first UTC=2026-11-30T19:11:45.5518482+00:00 | terminal UTC=2026-11-30T19:23:31.6914835+00:00
+group launch configuration: full Chromium, headless, 1440×900, workers=1, trace=off
+ignoreDefaultArgs = --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding
+runtime | sbt run, JVM port=8080 PID=19300 | npm run dev -- --host localhost --port 5173 --strictPort, Vite PID=18332 | /api proxy matched
+browser/A4/browser-launches.txt | bytes=58 | sha256=6ffe0f7e4cdb1e5ecfb8003cf1346fd0b77aaab7fa655f7fa64037f453d8f0ca
+A4 | launch=1 executable=chrome.exe headless=true excluded flags present=none
+browser/A5/friends/browser-launches.txt | bytes=58 | sha256=6ffe0f7e4cdb1e5ecfb8003cf1346fd0b77aaab7fa655f7fa64037f453d8f0ca
+A5/friends | launch=1 executable=chrome.exe headless=true excluded flags present=none
+browser/A5/legacy/browser-launches.txt | bytes=290 | sha256=869e58e996063361ab8b4a65a27f9f5207693db910cfa1226ccb2c939cb7f414
+A5/legacy | launch=1 executable=chrome.exe headless=true excluded flags present=none
+A5/legacy | launch=2 executable=chrome.exe headless=true excluded flags present=none
+A5/legacy | launch=3 executable=chrome.exe headless=true excluded flags present=none
+A5/legacy | launch=4 executable=chrome.exe headless=true excluded flags present=none
+A5/legacy | launch=5 executable=chrome.exe headless=true excluded flags present=none
+browser/A5/friends/shots/r1-browser-argv.txt | bytes=1587 | sha256=d5cc0bfaa7ac441c14dfa25d3cf1519d39de5c1ceba1cc38ef047fe946ea0b35
+A5/friends role=A | CDP Chromium 159.0.8154.6 | chrome.exe | headless=true | excluded flags present=none
+A5/friends role=B | CDP Chromium 159.0.8154.6 | chrome.exe | headless=true | excluded flags present=none
+A4 CDP | chrome.exe 159.0.8154.6 | headless=true, excluded flags absent=true
+grace-after-circles | UTC start=2026-11-30T19:14:42.7370684+00:00 | end=2026-11-30T19:16:17.7848257+00:00 | monotonic seconds=95.0477459 | grace=90s | minimum wait=95s
+grace-after-friends | UTC start=2026-11-30T19:17:36.9073561+00:00 | end=2026-11-30T19:19:12.0135090+00:00 | monotonic seconds=95.1061396 | grace=90s | minimum wait=95s
+initial | dbOid=123751 | initial nonstandard schemas=0 | initial user relations=0 | successful migrations=2 | backend 8080 PID=19300 | postgres=55431 | matching client sockets=10
+grace-after-circles | dbOid=123751 | initial nonstandard schemas=0 | initial user relations=0 | successful migrations=2 | backend 8080 PID=19300 | postgres=55431 | matching client sockets=10
+grace-after-friends | dbOid=123751 | initial nonstandard schemas=0 | initial user relations=0 | successful migrations=2 | backend 8080 PID=19300 | postgres=55431 | matching client sockets=10
+final | dbOid=123751 | initial nonstandard schemas=0 | initial user relations=0 | successful migrations=2 | backend 8080 PID=19300 | postgres=55431 | matching client sockets=10
+verified backend/database checkpoints=4/4
+027 tracked PNGs=11 | bytes, SHA256, T blobs and recorded UTC mtimes equal=true
+000 world-idle | copied T original verified=true | original blob=d51994861716a800f3dd61e42ff47610a485bbdb | original SHA256=ba2dcd5a8f4ea49d9eeccb8ee395df82018ec518767a83d562b08d1792edd4e8 | written=true | scratch copy verified=true | rendered SHA256=0afa32247c464f883ad6d0eed013ad2c0a0288e9f6070f6cac4ba1fb9a775257 | needsRestore=true
+000 bigmap-open | copied T original verified=true | original blob=02383031f916ece9f2a56f9c759326cdc644dbbc | original SHA256=ace044d331d540555ac55db8815a11a7d53967e7d294998b3dfd397457da9e4f | written=true | scratch copy verified=true | rendered SHA256=4d35059e15724890dcc1c32ce2755561b2af21e61a555aafb491fa8117277cb1 | needsRestore=true
+coordinator restore performed by browser runner=false | final Git cleanliness is recorded separately by A7
+initial clean at T=true
+shutdown | owned job handles closed=true | remaining 8080/5173 listeners=0
+browser/finished.json | bytes=1208 | sha256=b4428668c4577d11a1ece22a514cd0d8ca19eff95e41cb81f67335de7fdac36f
+browser/state.txt | bytes=740 | sha256=dd8d3e7f049bbe9ccf0894cfe7dd34487a0af1e6f5fdccf171c8ca5ee58e2282
+browser/restore-plan.json | bytes=1338 | sha256=eccdc06d47cdc5515798c07c64790aa6ef06d1d9df40eeb66e58cbbc723d8cfb
+browser/027-images-before.json | bytes=3152 | sha256=184c6037cb81f9d72b7ca2543b7a2eb9b98bc267441c7de765aa95582ed311cc
+browser/027-images-after.json | bytes=3152 | sha256=184c6037cb81f9d72b7ca2543b7a2eb9b98bc267441c7de765aa95582ed311cc
+browser/backend.log | bytes=736895 | sha256=776f9cedcafed6416ffcf3627d6c1385229ebb69ed7e1635cc0b6e2b732f91e1
+browser/vite.log | bytes=8697 | sha256=b75e6f761d266972c9b6a3c1f72c80d3f3bdb252fe8767c1aeb8495a19ad9170
+
+terminal runner complete=true | evidence consistency=checked | unavailable evidence fields=0

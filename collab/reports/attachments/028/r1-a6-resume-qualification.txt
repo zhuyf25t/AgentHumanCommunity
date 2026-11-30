@@ -1,0 +1,10 @@
+T=ed96fa73f986747aed4713347ff44aa4fac26eb1 | 030 DONE T=b9572443b3126e5b2baf55c03c017e612e0fb0dd | git diff --name-status 030..T -- backend scripts/verify.ps1=<empty>
+original Gate native exit=1; original phase complete=false; evidence index sha256=4a9cd00bf87061757f13065cb7f27d023256c7587c5f7dca42d478ab42c65836
+1 | backend> sbt test | original 215/215, exit=0; reused without re-execution
+2 | backend> sbt loadTest | original 2/3, exit=1 | ==> X ahc.services.world.WorldSpec.C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds  5.101s java.util.concurrent.TimeoutException: 5 seconds
+3 | backend> sbt runMain ahc.ContractExport ../contract | original did not run
+4 | frontend> npm.cmd run gen:api | original did not run
+5 | frontend> npm.cmd run typecheck | original did not run
+6 | frontend> npm.cmd test | original did not run
+7 | frontend> npm.cmd run build | original did not run
+database=ahc_m3_028_r1_load_retry | loopback=127.0.0.1:55431 | server_version_num=160013 | oid=127810 | nonstandard schemas=0 | user relations=0 | psql exit=0

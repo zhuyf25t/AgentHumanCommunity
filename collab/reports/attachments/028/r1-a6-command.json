@@ -1,0 +1,18 @@
+{
+  "tested": "ed96fa73f986747aed4713347ff44aa4fac26eb1",
+  "step": "A6",
+  "directory": ".",
+  "program": "powershell.exe",
+  "arguments": [
+    "-NoProfile",
+    "-File",
+    "scripts/verify.ps1"
+  ],
+  "startUtc": "2026-11-30T19:09:52.4041834+00:00",
+  "endUtc": "2026-11-30T19:11:42.9266140+00:00",
+  "seconds": 110.517,
+  "exitCode": 1,
+  "invocationError": null,
+  "stdoutParts": 1,
+  "database": "ahc_m3_028_r1_verify_v2"
+}

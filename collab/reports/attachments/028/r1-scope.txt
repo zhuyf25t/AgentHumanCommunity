@@ -1,0 +1,128 @@
+028 r1 · 最终受测提交的源码范围与契约核对
+领取提交 64e419f5a28c741d1cdfadff593f3b097ce61fc5
+首候选 5fe2b5d71ff6f6e515abc00ddcf9b77bab6ac120
+最终受测提交 T ed96fa73f986747aed4713347ff44aa4fac26eb1
+审计读取的 origin/work 跟踪引用 ed96fa73f986747aed4713347ff44aa4fac26eb1
+证据直接来自 Git 对象，路径均为仓库相对路径。
+
+1. 领取到最终提交的完整净差异
+git diff --no-renames --name-status 64e419f5a28c741d1cdfadff593f3b097ce61fc5 ed96fa73f986747aed4713347ff44aa4fac26eb1
+M	collab/board.md
+M	collab/heartbeat/claude.log
+A	collab/tickets/029_qa-m3_milestone-acceptance.md
+A	frontend/e2e/m3-circles.spec.ts
+M	frontend/src/infrastructure/contract.ts
+M	frontend/src/infrastructure/pixi/WorldRenderer.ts
+M	frontend/src/infrastructure/socialClient.ts
+M	frontend/src/pages/world/WorldPage/components/AcquaintPicker.tsx
+M	frontend/src/pages/world/WorldPage/components/ActionBar.tsx
+M	frontend/src/pages/world/WorldPage/components/ChatDock.tsx
+A	frontend/src/pages/world/WorldPage/components/CircleBanner.tsx
+A	frontend/src/pages/world/WorldPage/components/CircleDrawDialog.tsx
+M	frontend/src/pages/world/WorldPage/components/InvitationPrompts.tsx
+M	frontend/src/pages/world/WorldPage/components/MinimapCorner.tsx
+M	frontend/src/pages/world/WorldPage/components/PlayerCardHud.tsx
+M	frontend/src/pages/world/WorldPage/components/SideColumns.tsx
+M	frontend/src/pages/world/WorldPage/components/WorldViewport.tsx
+A	frontend/src/pages/world/WorldPage/functions/circles.test.ts
+A	frontend/src/pages/world/WorldPage/functions/circles.ts
+M	frontend/src/pages/world/WorldPage/functions/social.test.ts
+M	frontend/src/pages/world/WorldPage/functions/social.ts
+M	frontend/src/pages/world/WorldPage/hooks/useConversation.ts
+A	frontend/src/pages/world/WorldPage/hooks/useMpEstimate.ts
+A	frontend/src/pages/world/WorldPage/hooks/useNearbyCircles.ts
+M	frontend/src/pages/world/WorldPage/index.tsx
+A	frontend/src/shared/stores/circleStore.ts
+A	frontend/src/shared/stores/mpStore.ts
+
+工单 §3 列出的 24 个实现文件与实际变更逐项相符。9 个新建，其余修改。工单还允许本轮回执和附件，但实现区间没有写入它们。T 与当时 origin/work 的 028 完整白名单差异为空。
+以下为 028 实现路径及最终 Git blob
+f700ee490c473c6259d7e2155f27368399ac084e  frontend/e2e/m3-circles.spec.ts
+7101214feefd4a934c178acb2b517e917a0aa35e  frontend/src/infrastructure/contract.ts
+589d882eea19997e16e45c14bf42588b9a485051  frontend/src/infrastructure/pixi/WorldRenderer.ts
+2960ffd4c603abd6be2b0266546dc8a5327d56e7  frontend/src/infrastructure/socialClient.ts
+4e629f0d1a53530c5819ff94a2ce137f21e9c083  frontend/src/pages/world/WorldPage/components/AcquaintPicker.tsx
+444624c1d6c5ae0817ed24cc7cdc97a6df8fcaed  frontend/src/pages/world/WorldPage/components/ActionBar.tsx
+05eae7210aaebb2ed45c40946bb3993712d86854  frontend/src/pages/world/WorldPage/components/ChatDock.tsx
+17ce8afa76d57d88fb4bc6b5160a54c7ed8bded4  frontend/src/pages/world/WorldPage/components/CircleBanner.tsx
+ad7669cde2b3b7dda4dbe47d21807633c7536c9b  frontend/src/pages/world/WorldPage/components/CircleDrawDialog.tsx
+d196a4197dc6d5045e86a8df887b0c6d94934257  frontend/src/pages/world/WorldPage/components/InvitationPrompts.tsx
+f4970708ea0bfa83db039929480971bf29340ad3  frontend/src/pages/world/WorldPage/components/MinimapCorner.tsx
+b1490e009b5e1222e3f8c57a0a543a640872c4ee  frontend/src/pages/world/WorldPage/components/PlayerCardHud.tsx
+0d66e1e95545048a07b73598326cb1187e672355  frontend/src/pages/world/WorldPage/components/SideColumns.tsx
+6031f4b3c44e4bfe8a4d1ef2d9b17c654e44cb1a  frontend/src/pages/world/WorldPage/components/WorldViewport.tsx
+039a8fc363972ec996ff3b8da756f13dcb35d49e  frontend/src/pages/world/WorldPage/functions/circles.test.ts
+6349f844bf1cf5e097ca2b2c2c9cf1c192449117  frontend/src/pages/world/WorldPage/functions/circles.ts
+0ba69be183a1ec041526c51f9b0367880e1cfaca  frontend/src/pages/world/WorldPage/functions/social.test.ts
+36762affd9d5a6462c18db76d5a1770330603f12  frontend/src/pages/world/WorldPage/functions/social.ts
+fb62cb56ca0190d1ff744c433c94577dd0293ce3  frontend/src/pages/world/WorldPage/hooks/useConversation.ts
+4346f7b10342abddc8592d425ece5ab6d212b695  frontend/src/pages/world/WorldPage/hooks/useMpEstimate.ts
+2f2c675d02cf9d3629ae6eb4e448f20b064b9557  frontend/src/pages/world/WorldPage/hooks/useNearbyCircles.ts
+9917d48f1b0ca8167aea253c0f138c3bd58469d5  frontend/src/pages/world/WorldPage/index.tsx
+952ce93ae40199de5a88604a3dbb6e2fd855a6c7  frontend/src/shared/stores/circleStore.ts
+76f70c4ab7febd3c15f844837a32be1fc301f1e4  frontend/src/shared/stores/mpStore.ts
+
+2. 首候选到最终提交，区分 029 发单
+git diff --no-renames --name-status 5fe2b5d71ff6f6e515abc00ddcf9b77bab6ac120 ed96fa73f986747aed4713347ff44aa4fac26eb1
+M	collab/board.md
+M	collab/heartbeat/claude.log
+A	collab/tickets/029_qa-m3_milestone-acceptance.md
+M	frontend/e2e/m3-circles.spec.ts
+M	frontend/src/pages/world/WorldPage/components/MinimapCorner.tsx
+
+从 64e419f5a28c741d1cdfadff593f3b097ce61fc5 到 5fe2b5d71ff6f6e515abc00ddcf9b77bab6ac120 已提交上述全部 24 项实现。中间两个协作提交分别为：
+11d20d0c75cb1f82af0fc4f64c469fc03e5ee423 | [heartbeat] Idle check: 028 r1 in progress (held locally)
+M	collab/heartbeat/claude.log
+82529599a4a578f9698f603516ee8395282fdcb2 | [029] Issue qa-m3 milestone acceptance (claimable after 028 DONE)
+M	collab/board.md
+M	collab/heartbeat/claude.log
+A	collab/tickets/029_qa-m3_milestone-acceptance.md
+最终实现提交 ed96fa73f986747aed4713347ff44aa4fac26eb1 的直接父提交是 82529599a4a578f9698f603516ee8395282fdcb2。其中只有两个 028 文件：
+M	frontend/e2e/m3-circles.spec.ts
+M	frontend/src/pages/world/WorldPage/components/MinimapCorner.tsx
+MinimapCorner.tsx 根据两个标记的投影范围检测重叠；有重叠时，本人标记缩为 4×4 px，保留 8×8 px 成员圈轮廓；无重叠时本人仍为 10×10 px。m3-circles.spec.ts 在中心重合时检查两元素可见、中心差及圈标记露出的面积至少 1 px²。
+
+3. 冻结范围
+git diff --no-renames --name-status 64e419f5a28c741d1cdfadff593f3b097ce61fc5 ed96fa73f986747aed4713347ff44aa4fac26eb1 -- frontend/src/generated frontend/package.json frontend/package-lock.json frontend/playwright.config.ts frontend/src/infrastructure/httpClient.ts frontend/src/shared/theme.ts frontend/src/shared/stores/liveWorldStore.ts frontend/src/shared/stores/sessionStore.ts frontend/src/shared/stores/socialStore.ts frontend/src/shared/stores/chatStore.ts frontend/src/shared/stores/cardStore.ts frontend/src/pages/world/WorldPage/functions/liveReducer.ts frontend/src/pages/world/WorldPage/hooks/useSocialSync.ts backend contract assets deploy scripts frontend/e2e ':(exclude)frontend/e2e/m3-circles.spec.ts'
+<空输出>
+受保护的目录/文件对象如下。每项的领取对象与 T 对象相同。
+945aa5ef4f74034446e6c6583353198758639e7e  frontend/src/generated
+6470ccd815b24c8dcae429ec46c8e2c669f3c571  frontend/package.json
+fba18a42422fd7776daf9ac28e83c3c417a3bc0a  frontend/package-lock.json
+9c6437ff947e9a5f9ff9dd93df757955733e93c1  frontend/playwright.config.ts
+967639a3e128072e8a636ab6e5e1f6e734cdb778  frontend/src/infrastructure/httpClient.ts
+1f7165fe07b62b4e81a6ccd84636b98bbdf3db3e  frontend/src/shared/theme.ts
+1632256c8692d94ad46ee1d63278fa1886f69525  frontend/src/shared/stores/liveWorldStore.ts
+da63a9aa6fcb66f418e3cc35c6431cfa688f7f0b  frontend/src/shared/stores/sessionStore.ts
+f965887503127c47ed610bd8f311767265bfb696  frontend/src/shared/stores/socialStore.ts
+6837bc19b359081728186ccd30126fab5e0e4b41  frontend/src/shared/stores/chatStore.ts
+0baf47b41415b03a71672387786756fcf4a2f704  frontend/src/shared/stores/cardStore.ts
+4ca52772161edda7bbb1ea9dee03822184104958  frontend/src/pages/world/WorldPage/functions/liveReducer.ts
+115b63b670ac512a47e8b7de0b4bb89ad74af955  frontend/src/pages/world/WorldPage/hooks/useSocialSync.ts
+684989e13a36e54e0281110f069679a7731c84b9  backend
+b767af53e553e85524ed7a685c13f8c751ce4fda  contract
+f96949b8e7e0594a347837a58aed3de75117ccc6  assets
+29a37dcdde22791664f2f1b51504e4f0a4d154d4  deploy
+23f1120e7d6662a50a4da4198b01723606b2e2d9  scripts
+SideColumns.tsx：提取以行首 export function FriendColumn 开始、到该组件顶层右花括号及换行结束的完整原始 UTF-8 字节。三个 Git blob 中该函数均为 1966 字节，SHA-256=ff7fbc2fd5d55d0b72fe585364c3e931bcf783b1c48a60e4e329a889eb20d852。各版本行号（领取/首候选/最终）：129–162 / 132–165 / 132–165。
+该文件中 Section 到 FriendColumn 前的好友组件/辅助函数也与领取提交逐字节一致，SHA-256=aad3bc9f05ac5ff148254bdf97f74ae58fbf5c61654f3217109de31d450b1940。social.ts 的 pendingPrompts 函数原始字节亦相同，SHA-256=c80fb5297bdf6faae7c1f6c07aa20b900666671d9fb5a7a1cb81db120d8dc22f。
+
+4. 类型与生成校验器
+contract.ts 领取版本的每一字节仍是最终文件的前缀。在新增导出块核实 8 个类型和 4 个校验器，并在 frontend/src/generated/models/index.ts、逐个类型定义、frontend/src/generated/validators.ts 找到对应导出。名称与 §4.1 相同。
+类型 Circle ← ../generated/models
+类型 CirclePhase ← ../generated/models
+类型 Openness ← ../generated/models
+类型 CircleCreateRequest ← ../generated/models
+类型 CircleRespondRequest ← ../generated/models
+类型 CircleRequest ← ../generated/models
+类型 CircleRenameRequest ← ../generated/models
+类型 CircleOpennessRequest ← ../generated/models
+校验器 CircleSchema ← postApiV1SocialCircleCreate200Response
+校验器 NearbyCirclesSchema ← getApiV1SocialCircleNearby200Response
+校验器 CircleCreateRequestSchema ← postApiV1SocialCircleCreateBody
+校验器 CircleRenameRequestSchema ← postApiV1SocialCircleRenameBody
+
+5. 圈图层与 MP
+Pixi 图层由下至上为地形、圈、其他角色、本人。setCircles 更新图形；虚线将一周分为 24 段，隔段绘制 12 段弧，两端随圆心/相机平移。对应 ed96fa73f986747aed4713347ff44aa4fac26eb1 中 frontend/src/infrastructure/pixi/WorldRenderer.ts。
+estimateMp 保留 §2.5 的公式 clamp(base + regenPerSec × (now − baseAt)/1000 − spent, 0, mpMax)。recordSpend 在费率大于 0 时先算到满槽所需的时间 timeToFull=1000×(mpMax−base+spent)/regenPerSec，再取 baseAt=max(原 baseAt, now−timeToFull)，最后在原累计支出上加本次 cost。这样满槽后的闲置时间不抵扣新支出；未到满槽时原计时起点不变。
+例：上次权威 Status 为 100、满额 100、既有支出 0；等待后画圈花 15，则基准时刻向前更新到支出当下、spent=15，立即显示 85。新 Status 引用由 useMpEstimate 调用 rebaseMp 重新锚定并清零 spent，resetMp 同样重置。新增 U17 源码有满槽扣 15 得 85 的断言。

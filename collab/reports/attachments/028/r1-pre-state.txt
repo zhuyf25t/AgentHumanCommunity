@@ -1,0 +1,15 @@
+tested=ed96fa73f986747aed4713347ff44aa4fac26eb1
+phase=Pre
+initial | tested=ed96fa73f986747aed4713347ff44aa4fac26eb1 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A1 before | tested=ed96fa73f986747aed4713347ff44aa4fac26eb1 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A1 after | tested=ed96fa73f986747aed4713347ff44aa4fac26eb1 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A2-types before | tested=ed96fa73f986747aed4713347ff44aa4fac26eb1 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A2-types after | tested=ed96fa73f986747aed4713347ff44aa4fac26eb1 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A2-test before | tested=ed96fa73f986747aed4713347ff44aa4fac26eb1 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A2-test after | tested=ed96fa73f986747aed4713347ff44aa4fac26eb1 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A2-names before | tested=ed96fa73f986747aed4713347ff44aa4fac26eb1 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A2-names after | tested=ed96fa73f986747aed4713347ff44aa4fac26eb1 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A3 before | tested=ed96fa73f986747aed4713347ff44aa4fac26eb1 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A3 after | tested=ed96fa73f986747aed4713347ff44aa4fac26eb1 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+final | tested=ed96fa73f986747aed4713347ff44aa4fac26eb1 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A1 | frontend/package-lock.json | before=edfc111131821a993b8684ae5d5c717efe11e523302a86f1cded293ba39071ae | after=edfc111131821a993b8684ae5d5c717efe11e523302a86f1cded293ba39071ae

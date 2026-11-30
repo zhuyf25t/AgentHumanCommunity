@@ -1,0 +1,114 @@
+{
+  "tested": "ed96fa73f986747aed4713347ff44aa4fac26eb1",
+  "originalPhaseComplete": false,
+  "originalFullVerifyExitCode": 1,
+  "database": "ahc_m3_028_r1_load_retry",
+  "newPostgreSQLOid": 127810,
+  "started": "2026-11-30T19:24:01.8496604+00:00",
+  "ended": "2026-11-30T19:24:59.6579818+00:00",
+  "singleLoadAttemptReserved": true,
+  "continuedSteps2Through7Passed": true,
+  "commands": {
+    "A6-resume-s2": {
+      "tested": "ed96fa73f986747aed4713347ff44aa4fac26eb1",
+      "step": "A6-resume-s2",
+      "directory": "backend",
+      "program": "sbt",
+      "arguments": [
+        "loadTest"
+      ],
+      "startUtc": "2026-11-30T19:24:02.3970390+00:00",
+      "endUtc": "2026-11-30T19:24:19.5046925+00:00",
+      "seconds": 17.105,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1,
+      "database": "ahc_m3_028_r1_load_retry"
+    },
+    "A6-resume-s3": {
+      "tested": "ed96fa73f986747aed4713347ff44aa4fac26eb1",
+      "step": "A6-resume-s3",
+      "directory": "backend",
+      "program": "sbt",
+      "arguments": [
+        "runMain ahc.ContractExport ../contract"
+      ],
+      "startUtc": "2026-11-30T19:24:19.8288149+00:00",
+      "endUtc": "2026-11-30T19:24:28.5396832+00:00",
+      "seconds": 8.709,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1,
+      "database": "ahc_m3_028_r1_load_retry"
+    },
+    "A6-resume-s4": {
+      "tested": "ed96fa73f986747aed4713347ff44aa4fac26eb1",
+      "step": "A6-resume-s4",
+      "directory": "frontend",
+      "program": "npm.cmd",
+      "arguments": [
+        "run",
+        "gen:api"
+      ],
+      "startUtc": "2026-11-30T19:24:28.8550174+00:00",
+      "endUtc": "2026-11-30T19:24:36.4988168+00:00",
+      "seconds": 7.643,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1,
+      "database": "ahc_m3_028_r1_load_retry"
+    },
+    "A6-resume-s5": {
+      "tested": "ed96fa73f986747aed4713347ff44aa4fac26eb1",
+      "step": "A6-resume-s5",
+      "directory": "frontend",
+      "program": "npm.cmd",
+      "arguments": [
+        "run",
+        "typecheck"
+      ],
+      "startUtc": "2026-11-30T19:24:36.8883367+00:00",
+      "endUtc": "2026-11-30T19:24:47.0361455+00:00",
+      "seconds": 10.147,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1,
+      "database": "ahc_m3_028_r1_load_retry"
+    },
+    "A6-resume-s6": {
+      "tested": "ed96fa73f986747aed4713347ff44aa4fac26eb1",
+      "step": "A6-resume-s6",
+      "directory": "frontend",
+      "program": "npm.cmd",
+      "arguments": [
+        "test"
+      ],
+      "startUtc": "2026-11-30T19:24:47.4248268+00:00",
+      "endUtc": "2026-11-30T19:24:51.1171813+00:00",
+      "seconds": 3.692,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1,
+      "database": "ahc_m3_028_r1_load_retry"
+    },
+    "A6-resume-s7": {
+      "tested": "ed96fa73f986747aed4713347ff44aa4fac26eb1",
+      "step": "A6-resume-s7",
+      "directory": "frontend",
+      "program": "npm.cmd",
+      "arguments": [
+        "run",
+        "build"
+      ],
+      "startUtc": "2026-11-30T19:24:51.4787253+00:00",
+      "endUtc": "2026-11-30T19:24:59.3051207+00:00",
+      "seconds": 7.826,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1,
+      "database": "ahc_m3_028_r1_load_retry"
+    }
+  },
+  "issues": [],
+  "runnerSHA256": "5c5c0ae4a5d6e7af977736fa24f436cc33a3924cf45669057583400266186410"
+}

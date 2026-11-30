@@ -1,0 +1,6 @@
+1440 x 900 screenshots. Locate the unique solid player-orange pixels inside the minimap. In an 11 x 11 physical pixel area centered on the player, count exact theme-color pixels. World camera pixels are excluded.
+source | png | center | orange pixels | circle color | circle pixels
+initial | r1-forming.png | 1348,84 | 36 | #5bbf6a | 0
+final | r1-draw.png | 1348,84 | 4 | #5bbf6a | 48
+final | r1-forming.png | 1348,84 | 4 | #5bbf6a | 48
+final | r1-settled.png | 1348,84 | 4 | #e8c547 | 48

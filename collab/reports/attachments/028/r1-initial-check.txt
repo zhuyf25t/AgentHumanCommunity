@@ -1,0 +1,46 @@
+028 r1 · 首候选实测与切换记录
+首候选 5fe2b5d71ff6f6e515abc00ddcf9b77bab6ac120
+最终受测提交 ed96fa73f986747aed4713347ff44aa4fac26eb1
+本附件记载首候选在原始独立工作区中的实际情况。经修正后的正式回执按最终提交和另行取得的验收记录判断。
+
+阶段 / 命令 / 实际 UTC 开始 / 实际 UTC 结束 / 用时（秒）/ 原生命令退出码
+A1 | frontend> npm.cmd ci | 2026-11-30T19:01:11.8976886+00:00 | 2026-11-30T19:01:38.4773509+00:00 | 26.574 | 0
+A2-types | frontend> npm.cmd run typecheck | 2026-11-30T19:01:38.8133157+00:00 | 2026-11-30T19:01:48.1876674+00:00 | 9.371 | 0
+A2-test | frontend> npm.cmd test | 2026-11-30T19:01:48.4654237+00:00 | 2026-11-30T19:01:52.1071792+00:00 | 3.64 | 0
+A2-names | frontend> npm.cmd test -- --reporter=verbose | 2026-11-30T19:01:52.3717353+00:00 | 2026-11-30T19:01:55.9074584+00:00 | 3.533 | 0
+A3 | frontend> npm.cmd run build | 2026-11-30T19:01:56.2210802+00:00 | 2026-11-30T19:02:03.5806801+00:00 | 7.358 | 0
+A4 | frontend> npx.cmd playwright test --workers=1 --config <scratch>/m3-028-r1-tools/playwright.cjs --trace=off e2e/m3-circles.spec.ts | 2026-11-30T19:03:52.851Z | 2026-11-30T19:06:29.368Z | 156.517 | 0
+
+前端原始 Pre complete=true，A1、A2-types、A2-test、A2-names、A3 均为 0；进入和完成 Pre 时 HEAD 与首候选一致，git status --porcelain --untracked-files=all 为空。A1 安装 452 个包；package-lock.json 前后 SHA-256 均为 edfc111131821a993b8684ae5d5c717efe11e523302a86f1cded293ba39071ae。A2 的普通及 verbose 运行均为 175/175，并核对全部 38 条既有 027 社交用例以及本轮 U11–U18。A3 构建退出 0。
+首候选 A4 的数据库为 ahc_m3_028_r1_browser，PostgreSQL 16 OID=123372，启动前非默认 schema 与用户关系均为 0。2 项迁移成功；实际 8080 后端监听属于本轮作业，匹配连接来自同一 PostgreSQL 实例 55431。Vite 使用 5173。A4 初始和命令前的 Git 状态均为空。
+A4 原始 result 的 expectedCases=1，actualPassed=1，commandExit=0，complete=true。完整无头 Chromium 的有效启动数 1，不符合配置的启动数 0。九项必验行为均有通过行；A 画圈后 339 ms 读到 HUD=85，C 接受到 A 第一次读到 Settled 历时 120658 ms。
+首候选 A4 各步（原始输出的整步耗时和该步结束时的 A HUD MP）
+① 四人进入、D 离开 | passed | 7291 ms | A MP=100
+② 画圈、扣费与邀请 | passed | 3634 ms | A MP=98
+③ B、C 接受 | passed | 7065 ms | A MP=100
+④ 三人原地等待凝固 | passed | 117035 ms | A MP=100
+⑤ A 开放黄圈 | passed | 188 ms | A MP=100
+⑥ D 返回并加入 | passed | 2821 ms | A MP=100
+⑦ B 发送圈聊 | passed | 3463 ms | A MP=100
+⑧ C 离圈后只读 | passed | 2648 ms | A MP=100
+⑨ D 发言并退出 | passed | 3505 ms | A MP=100
+
+视觉检查和停点
+首候选的形成图显示 A 位于小地图 (61,35)，界面显示 3 名成员和凝固中倒计时。本人标记与成员圈标记中心重合时，后绘制且不透明的 10×10 px 本人方块完全盖住 8×8 px 的圈方块。首候选 A4 断言检查成员圈节点存在及 data-phase，原生运行返回 0；此次视觉检查另外发现了遮挡。
+初版截图仅记录形成图哈希，不复制到最终截图路径：browser/A4/shots/r1-forming.png | 1440×900 | bytes=42525 | SHA-256=c8d55a04adf9d5d547c426b1118c16245efbf83e4431e4c0af0ff55ce3fa27c1
+协调者记录：A4 的浏览器作业已关闭，2026-11-30T19:06:29.4315771+00:00 进入原定 95 s 的等待（服务宽限为 90 s）。2026-11-30T19:07:21.9014415+00:00 的 superseded 记录确认已经在 A5 开始前停止其拥有的原作业，并复核 5173、8080 均无监听。本候选保留 A4 的退出 0；没有 A5 命令或 A6 阶段终结记录。A5/A6 未用作首候选验收。
+最终提交仅修改 028 的 MinimapCorner.tsx 和 m3-circles.spec.ts，分别改进重合时本人尺寸以及增加居中时圈标记可见露出面积的检查。最终 T 的验收取其独立证据。
+
+首候选证据来源（相对 .scratch/codex/m3-028-r1-evidence）
+pre/finished.json | sha256=74a7d836142ce3153f7278b96836537fb964826123f93acc2cab273fd9bd40af
+pre/stage/r1-pre-index.txt | sha256=67990224cca9021e402bafeceb529008ee38abfb58eca07351b59ac612ea279c
+pre/stage/r1-pre-checks.txt | sha256=b6c3e85bd450c961c52ff87a084955903f54ad4a61a3e78159a9c719a7be555e
+pre/stage/r1-pre-state.txt | sha256=6e6159ccabbae3df5caba8b00e5a7d8b95eb5667f12780cb1e964736cc8c4a1b
+browser/database-binding-initial.json | sha256=feb0f6df8791520e030c8211a247c77a9e3418d9cdeccdcfb622e239b95ea5a1
+browser/state.txt | sha256=c379870707260a9ba9a4a308df77589501707657785a6117c885c0bf7cd20b17
+browser/summary.txt | sha256=e2c37f3375d8f1dab29587a73c77532dc5985e6458f847c885235412233bcd9d
+browser/A4/command.json | sha256=4aa88cf5ee0d8d0da3e9ee1040686aba723f5ea1834dc767f88a3394adeb4f9a
+browser/A4/result.json | sha256=b6e980ecfbf5c6f082bf5b35e20b876d3661e6be8c44c8c496a5afb4857ad761
+browser/A4/output.log | sha256=c5f56ed5efbeed494e9416fae9139e27f7955d86f16a7f0e3d8fefa173743110
+browser/A4/shots/r1-circle-steps.tsv | sha256=e3e5ff681bd409bda3a8dae2c22ff18d510673d741a422d12b01b10fd12b7030
+browser/superseded.txt | sha256=29a276d55eff28b94d7b202369ec8c2f5674584324747b80de5ef91fa7b30557

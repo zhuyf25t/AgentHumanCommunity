@@ -1,0 +1,11 @@
+tested=ed96fa73f986747aed4713347ff44aa4fac26eb1
+original powershell.exe -NoProfile -File scripts/verify.ps1 exit=1 (preserved). The continuation invokes only the individual planned commands from that script.
+1 | backend> sbt test | original exit=0; 215/215; not repeated
+2 | backend> sbt loadTest | native exit=0 | seconds=17.105 | UTC=2026-11-30T19:24:02.3970390+00:00..2026-11-30T19:24:19.5046925+00:00 | database=ahc_m3_028_r1_load_retry
+3 | backend> sbt runMain ahc.ContractExport ../contract | native exit=0 | seconds=8.709 | UTC=2026-11-30T19:24:19.8288149+00:00..2026-11-30T19:24:28.5396832+00:00 | database=ahc_m3_028_r1_load_retry
+4 | frontend> npm.cmd run gen:api | native exit=0 | seconds=7.643 | UTC=2026-11-30T19:24:28.8550174+00:00..2026-11-30T19:24:36.4988168+00:00 | database=ahc_m3_028_r1_load_retry
+5 | frontend> npm.cmd run typecheck | native exit=0 | seconds=10.147 | UTC=2026-11-30T19:24:36.8883367+00:00..2026-11-30T19:24:47.0361455+00:00 | database=ahc_m3_028_r1_load_retry
+6 | frontend> npm.cmd test | native exit=0 | seconds=3.692 | UTC=2026-11-30T19:24:47.4248268+00:00..2026-11-30T19:24:51.1171813+00:00 | database=ahc_m3_028_r1_load_retry
+7 | frontend> npm.cmd run build | native exit=0 | seconds=7.826 | UTC=2026-11-30T19:24:51.4787253+00:00..2026-11-30T19:24:59.3051207+00:00 | database=ahc_m3_028_r1_load_retry
+A6-resume-s2 | [info] Passed: Total 3, Failed 0, Errors 0, Passed 3
+A6-resume-s6 | Tests  175 passed (175)

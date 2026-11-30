@@ -1,0 +1,7 @@
+tested=ed96fa73f986747aed4713347ff44aa4fac26eb1
+phase=Gate
+initial | tested=ed96fa73f986747aed4713347ff44aa4fac26eb1 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A6 before | tested=ed96fa73f986747aed4713347ff44aa4fac26eb1 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A6 after | tested=ed96fa73f986747aed4713347ff44aa4fac26eb1 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+final | tested=ed96fa73f986747aed4713347ff44aa4fac26eb1 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+database=ahc_m3_028_r1_verify_v2 | loopback=127.0.0.1:55431 | server_version_num=160013 | oid=123752 | nonstandard schemas=0 | user relations=0 | psql exit=0

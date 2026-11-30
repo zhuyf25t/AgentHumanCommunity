@@ -1,0 +1,55 @@
+028 r1 | A5 好友与六文件回归
+T = ed96fa73f986747aed4713347ff44aa4fac26eb1
+PostgreSQL 16 database = ahc_m3_028_r1_browser_v2 | OID=123751
+browser/A5/friends/output.log | bytes=1892 | sha256=653b134c40e19bc093942db2d2dd9cdd4fbabbcc239e8de3c0f13de039fa935a
+browser/A5/friends/command.json | bytes=530 | sha256=bfbf1d6179b7ed5e6ca96d4e07c13d6e57606556a05f76f2596241358bf1afbf
+browser/A5/friends/result.json | bytes=263 | sha256=5985706533d3960d2bc1d8cec1678fc46af131b4979c4ce6576d62fad145f9c2
+
+[A5/friends] | expected tests=1
+frontend > npx.cmd playwright test --workers=1 --config <scratch>/m3-028-r1-tools/playwright.cjs --trace=off e2e/m3-friends.spec.ts
+UTC start=2026-11-30T19:16:20.648Z | end=2026-11-30T19:17:36.872Z | seconds=76.224 | native exit=0
+run started=true | raw runner complete=true | passed=1/1 | command issues=0
+browser/A5/friends/private-test-results/.last-run.json | bytes=45 | sha256=91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903
+native banner=1 cases / 1 worker(s) | native summary=1 passed
+named native result lines=0 | retained leading dot-reporter glyphs: expected=1 retry=0 skip=0 flaky=0 unexpected=0
+tested specs and verified command/config use Playwright 1.65.1 default retries=0, no skip/only/expected failure=true | native .last-run.json passed / empty failedTests=true
+原生点状输出仅给出整组结果。下列名称和行号来自提交 T 的源码；该命令选中本组全部用例，整组全过。原生输出未给出逐项名称、执行顺序或耗时。
+组全过，按 T 源码列名 | e2e/m3-friends.spec.ts:246 | 两名玩家搭话、好友、私聊、屏蔽与实际可见性轮询 | 逐项用时未提供
+browser/A5/legacy/output.log | bytes=3926 | sha256=240cc885786a25caae0bd67d4e08a779ccc80d7f4ec1f2e427b7880b4c8cc153
+browser/A5/legacy/command.json | bytes=663 | sha256=c5e40d047e878cf4f38a88197517572e552a578aba61425717831bcdd62aa024
+browser/A5/legacy/result.json | bytes=264 | sha256=bed3fbd319a84d10b3c480a87aab128f599f299664837e0a685f93a0fedde26d
+
+[A5/legacy] | expected tests=16
+frontend > npx.cmd playwright test --workers=1 --config <scratch>/m3-028-r1-tools/playwright.cjs --trace=off e2e/m0-world.spec.ts e2e/m1-map.spec.ts e2e/m1-auth.spec.ts e2e/m1-profile.spec.ts e2e/m1-ws.spec.ts e2e/m1-walk.spec.ts
+UTC start=2026-11-30T19:19:14.278Z | end=2026-11-30T19:23:28.975Z | seconds=254.697 | native exit=0
+run started=true | raw runner complete=true | passed=16/16 | command issues=0
+browser/A5/legacy/private-test-results/.last-run.json | bytes=45 | sha256=91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903
+native banner=16 cases / 1 worker(s) | native summary=16 passed
+named native result lines=0 | retained leading dot-reporter glyphs: expected=16 retry=0 skip=0 flaky=0 unexpected=0
+tested specs and verified command/config use Playwright 1.65.1 default retries=0, no skip/only/expected failure=true | native .last-run.json passed / empty failedTests=true
+原生点状输出仅给出整组结果。下列名称和行号来自提交 T 的源码；该命令选中本组全部用例，整组全过。原生输出未给出逐项名称、执行顺序或耗时。
+组全过，按 T 源码列名 | e2e/m0-world.spec.ts:7 | world status, minimap and big map use the live contract | 逐项用时未提供
+组全过，按 T 源码列名 | e2e/m1-map.spec.ts:65 | 匹配的地图在世界、小地图和大地图显示真实地形及居中角色 | 逐项用时未提供
+组全过，按 T 源码列名 | e2e/m1-map.spec.ts:83 | 地图版本不匹配时显示双方版本，坐标与大地图定位仍可用 | 逐项用时未提供
+组全过，按 T 源码列名 | e2e/m1-auth.spec.ts:68 | F3–F5 匿名世界、注册、刷新、登出，以及使用原账号再次登录 | 逐项用时未提供
+组全过，按 T 源码列名 | e2e/m1-auth.spec.ts:97 | F6 已注册账号输错密码时留在登录页并显示错误 | 逐项用时未提供
+组全过，按 T 源码列名 | e2e/m1-auth.spec.ts:107 | F7 新邮箱使用已占用的 handle 时显示冲突提示 | 逐项用时未提供
+组全过，按 T 源码列名 | e2e/m1-auth.spec.ts:117 | F8 大写 handle 只提示字段错误，改正后才发送注册请求 | 逐项用时未提供
+组全过，按 T 源码列名 | e2e/m1-profile.spec.ts:40 | C8、C9 匿名直达两个页面时提示登录，世界页隐藏名片和目录入口 | 逐项用时未提供
+组全过，按 T 源码列名 | e2e/m1-profile.spec.ts:53 | C3–C5、C9 登录后从世界打开名片，保存全部字段并刷新，拒绝九个标签 | 逐项用时未提供
+组全过，按 T 源码列名 | e2e/m1-profile.spec.ts:96 | C6、C7、C9 从世界浏览公开名片，使用服务端游标翻页并返回第一页 | 逐项用时未提供
+组全过，按 T 源码列名 | e2e/m1-ws.spec.ts:146 | B1 匿名页的 WebSocket 握手失败且未收到任何帧 | 逐项用时未提供
+组全过，按 T 源码列名 | e2e/m1-ws.spec.ts:155 | B2 同账号的两个标签页接收初始角色并接管 | 逐项用时未提供
+组全过，按 T 源码列名 | e2e/m1-ws.spec.ts:167 | B3 在出生地附近的两个账号能看到对方的人类角色 | 逐项用时未提供
+组全过，按 T 源码列名 | e2e/m1-ws.spec.ts:188 | B4 宽限期内角色可见，真实 90 秒到期后收到 Gone 并从 Roster 消失 | 逐项用时未提供
+组全过，按 T 源码列名 | e2e/m1-ws.spec.ts:203 | B5 宽限内重新连接，原截止时间过后观察者仍未收到 Gone | 逐项用时未提供
+组全过，按 T 源码列名 | e2e/m1-walk.spec.ts:187 | A4 注册、连续行走、撞墙、穿越、标签页接管及双人视野 | 逐项用时未提供
+
+A5 = 17/17 passing | terminal complete=true
+browser/A5/friends/shots/r1-a5-visibility.json | bytes=1396 | sha256=1dc96b5894384ede05da3c556e7f1abbadc5f15e8114ec1fedd1501eddc8be41
+friends visibility | outcome=passed | continuous hidden ms=12177.5
+relations | hidden requests=0 | resumed in first second=1 | first resumed ms=0.376953125
+inbox | hidden requests=0 | resumed in first second=1 | first resumed ms=0.551025390625
+history | hidden requests=0 | resumed in first second=1 | first resumed ms=0.97607421875
+
+terminal runner complete=true | evidence consistency=checked | unavailable evidence fields=0

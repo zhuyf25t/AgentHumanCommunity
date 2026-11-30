@@ -1,0 +1,188 @@
+
+> ahc-frontend@0.0.0 test
+> vitest run src --reporter=verbose
+
+
+ RUN  v2.1.9 [local-path]
+
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U1 半径包含边界，排除屏蔽账号，按距离与账号排序
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U2 剩余 86400 秒显示 24h
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U2 剩余 86340 秒显示 23h
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U2 剩余 3600 秒显示 1h
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U2 剩余 3570 秒显示 60m
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U2 剩余 10 秒显示 1m
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U2 剩余 0 秒显示 已过期
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U2 剩余 -1 秒显示 已过期
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U3 按期限与账号排列好友，按会话取未读数，只匹配有效的发出升级邀请
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U4 仅显示未过期的搭话与升级来信，先显示最早到期项
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U5 命令错误 {"kind":"OutOfRange","maxDistance":4} 显示 距离太远（需在 4 格内）
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U5 命令错误 {"kind":"Conflict","reason":"notInWorld"} 显示 对方或你不在世界中
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U5 命令错误 {"kind":"Conflict","reason":"alreadyFriends"} 显示 你们已经是好友
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U5 命令错误 {"kind":"Conflict","reason":"invitationPending"} 显示 已发出邀请，等待对方回应
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U5 命令错误 {"kind":"Conflict","reason":"notTemporaryFriend"} 显示 只有临时好友可以升级
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U5 命令错误 {"kind":"Conflict","reason":"friendLimit"} 显示 好友已达上限（200 人）
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U5 命令错误 {"kind":"Conflict","reason":"idempotencyKey"} 显示 请求冲突，请重试
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U5 命令错误 {"kind":"Forbidden","reason":"blocked"} 显示 无法向对方发送邀请
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U5 命令错误 {"kind":"Forbidden","reason":"conversation"} 显示 好友关系已失效，再次搭话后可继续聊天
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U5 命令错误 {"kind":"NotFound","what":"invitation"} 显示 邀请已过期
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U5 命令错误 {"kind":"RateLimited","retryAfterMs":10} 显示 操作太频繁，请稍后再试
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U5 命令错误 {"kind":"Invalid","field":"body","reason":"内容太长"} 显示 内容太长
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U5 命令错误 {"kind":"Conflict","reason":"unknown"} 显示 网络或服务器异常，请稍后再试
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U5 命令错误 {"kind":"Forbidden","reason":"unknown"} 显示 网络或服务器异常，请稍后再试
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U5 命令错误 {"kind":"NotFound","what":"account"} 显示 网络或服务器异常，请稍后再试
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U5 命令错误 {"kind":"Unauthenticated"} 显示 网络或服务器异常，请稍后再试
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U5 传输失败使用通用文案
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U6 连续 0 次传输失败后等待 5000 毫秒
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U6 连续 1 次传输失败后等待 10000 毫秒
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U6 连续 2 次传输失败后等待 20000 毫秒
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U6 连续 3 次传输失败后等待 30000 毫秒
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U6 连续 9 次传输失败后等待 30000 毫秒
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U6 历史轮询成功后等待三秒，传输失败后执行同一退避规则
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U18 圈命令错误 {"kind":"NotEnoughMp","required":15,"current":7.9} 显示 MP 不足（需要 15，当前 7）
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U18 圈命令错误 {"kind":"OutOfRange","maxDistance":4} 显示 距离太远（需在 4 格内）
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U18 圈命令错误 {"kind":"Conflict","reason":"circleDissolved"} 显示 圈已消散
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U18 圈命令错误 {"kind":"Conflict","reason":"alreadyMember"} 显示 你已在这个圈里
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U18 圈命令错误 {"kind":"Conflict","reason":"notMember"} 显示 你不在这个圈里
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U18 圈命令错误 {"kind":"Conflict","reason":"notSettled"} 显示 只有黄圈可以设置开放
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U18 圈命令错误 {"kind":"Forbidden","reason":"circleClosed"} 显示 这个圈不开放加入
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U18 圈命令错误 {"kind":"Forbidden","reason":"notCreator"} 显示 只有画圈的人可以这样做
+ ✓ src/pages/world/WorldPage/functions/social.test.ts > U18 圈命令错误 {"kind":"NotFound","what":"circle"} 显示 圈不存在
+ ✓ src/pages/world/WorldPage/functions/circles.test.ts > U11 各阶段使用主题色，区分虚线、填充及消散
+ ✓ src/pages/world/WorldPage/functions/circles.test.ts > U12 格中心加半格，欧氏半径包含边界
+ ✓ src/pages/world/WorldPage/functions/circles.test.ts > U13 阶段 {"kind":"Proposed","expiresAt":"2026-12-01T12:00:59.200Z"} 显示 待接受 60s
+ ✓ src/pages/world/WorldPage/functions/circles.test.ts > U13 阶段 {"kind":"Forming","deadline":"2026-12-01T12:00:00.400Z"} 显示 凝固中 1s
+ ✓ src/pages/world/WorldPage/functions/circles.test.ts > U13 阶段 {"kind":"Proposed","expiresAt":"2026-12-01T12:00:00.000Z"} 显示 处理中…
+ ✓ src/pages/world/WorldPage/functions/circles.test.ts > U13 阶段 {"kind":"Forming","deadline":"2026-12-01T11:59:59.000Z"} 显示 处理中…
+ ✓ src/pages/world/WorldPage/functions/circles.test.ts > U13 阶段 {"kind":"Settled","openness":"Open"} 显示 黄圈·开放
+ ✓ src/pages/world/WorldPage/functions/circles.test.ts > U13 阶段 {"kind":"Settled","openness":"Closed"} 显示 黄圈·不开放
+ ✓ src/pages/world/WorldPage/functions/circles.test.ts > U13 阶段 {"kind":"Dissolved"} 显示 已消散
+ ✓ src/pages/world/WorldPage/functions/circles.test.ts > U14 右栏保留服务器顺序，按会话取未读并识别创建者
+ ✓ src/pages/world/WorldPage/functions/circles.test.ts > U14 圈邀请只取未过期来信，按到期时间升序
+ ✓ src/pages/world/WorldPage/functions/circles.test.ts > U15 横幅区分成员、可加入与访客，无位置或离开半径时隐藏
+ ✓ src/pages/world/WorldPage/functions/circles.test.ts > U15 重叠时先比距离，再比圈 id；跳过已消散的圈
+ ✓ src/pages/world/WorldPage/functions/circles.test.ts > U16 私聊沿用好友、过期及屏蔽规则，位置不影响私聊
+ ✓ src/pages/world/WorldPage/functions/circles.test.ts > U16 成员在圈内（含边界）可写，圈外与未知位置只读
+ ✓ src/pages/world/WorldPage/functions/circles.test.ts > U16 已消散圈保留只读历史，离开圈、尚未同步和群分别处理
+ ✓ src/pages/world/WorldPage/functions/circles.test.ts > U17 MP 根据基准时间恢复再扣除支出，保留小数并限制到上下界
+ ✓ src/pages/world/WorldPage/functions/circles.test.ts > U18 圈名去首尾空白，按 Unicode 码点计 1–24 字
+ ✓ src/shared/map/tiledMap.test.ts > B1 parses the auditorium metadata, all seven terrain counts and row-major cells
+ ✓ src/shared/map/tiledMap.test.ts > B2 distinguishes the first failing stage in each of the seven validation groups
+ ✓ src/shared/map/tiledMap.test.ts > B2 resolves sparse IDs and rejects reserved GIDs, duplicate IDs and ambiguous properties
+ ✓ src/shared/map/tiledMap.test.ts > B3 checks the version, width, height and tile size independently
+ ✓ src/pages/world/WorldPage/functions/chat.test.ts > U7 消息作者标签和颜色由人类、Agent、系统身份决定
+ ✓ src/pages/world/WorldPage/functions/chat.test.ts > U8 四种风险标记按传入顺序映射为中文
+ ✓ src/pages/world/WorldPage/functions/chat.test.ts > U8 合并旧消息与新消息，以新到消息为准，按 seq 去重升序排列
+ ✓ src/pages/world/WorldPage/functions/chat.test.ts > U9 一个 emoji 为一个码点，500 个汉字为 500 个码点
+ ✓ src/pages/world/WorldPage/functions/chat.test.ts > U9 仅在已加载最大 seq 超过已读位置时上报，空列表不上报
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 注册 handle > 检查 ab
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 注册 handle > 检查 a_1
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 注册 handle > 检查 aaaaaaaaaaaaaaaaaaaa
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 注册 handle > 检查 aaaaaaaaaaaaaaaaaaaaa
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 注册 handle > 检查 Reader
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 login 表单 > 检查 7 位密码
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 login 表单 > 检查 8 位密码
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 login 表单 > 检查 128 位密码
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 login 表单 > 检查 129 位密码
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 login 表单 > 拒绝无效邮箱 example.invalid
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 login 表单 > 拒绝无效邮箱 user@local
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 login 表单 > 拒绝无效邮箱 a [redacted]
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 login 表单 > 拒绝无效邮箱 a@[redacted]
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 login 表单 > 规范化后接受 254 位邮箱，拒绝 255 位邮箱
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 register 表单 > 检查 7 位密码
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 register 表单 > 检查 8 位密码
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 register 表单 > 检查 128 位密码
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 register 表单 > 检查 129 位密码
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 register 表单 > 拒绝无效邮箱 example.invalid
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 register 表单 > 拒绝无效邮箱 user@local
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 register 表单 > 拒绝无效邮箱 a [redacted]
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 register 表单 > 拒绝无效邮箱 a@[redacted]
+ ✓ src/pages/auth/functions/authForm.test.ts > F1 register 表单 > 规范化后接受 254 位邮箱，拒绝 255 位邮箱
+ ✓ src/pages/auth/functions/authForm.test.ts > F2 提交失败的提示 > 区分注册冲突 email
+ ✓ src/pages/auth/functions/authForm.test.ts > F2 提交失败的提示 > 区分注册冲突 handle
+ ✓ src/pages/auth/functions/authForm.test.ts > F2 提交失败的提示 > 登录失败提示邮箱或密码不正确
+ ✓ src/pages/auth/functions/authForm.test.ts > F2 提交失败的提示 > login 处理服务端字段校验与传输错误
+ ✓ src/pages/auth/functions/authForm.test.ts > F2 提交失败的提示 > register 处理服务端字段校验与传输错误
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 拒绝 0 码点的显示名
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 接受 16 个中文与 emoji 码点的显示名
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 拒绝 17 个码点的显示名
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 接受 140 个码点的简介
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 拒绝 141 个码点的简介
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 接受 8 个不同的标签
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 拒绝第 9 个标签
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 拒绝去除首尾空白后重复的标签
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 接受 12 个码点的标签
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 拒绝 13 个码点的标签
+ ✓ src/pages/me/functions/cardForm.test.ts > C1 名片字段与后端使用相同的码点边界 > 拒绝空标签
+ ✓ src/pages/me/functions/cardForm.test.ts > C2 标签输入 > 按逗号与空白顺序取出非空标签
+ ✓ src/pages/me/functions/cardForm.test.ts > C2 标签输入 > 接受中文逗号，保留重复项供校验
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts > projects (0, 0) to (0, 0)
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts > projects (1, 1) to (99, 74)
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts > projects (-0.5, 2) to (0, 74)
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts > accepts the last map tile
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts > rejects (100, 0)
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts > rejects (-1, 0)
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts > rejects (1.5, 0)
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts > rejects (, 0)
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts > limits zoom in both directions
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts > preserves the minimap aspect ratio
+ ✓ src/infrastructure/contract.test.ts > keeps generated schema output and TypeScript types identical
+ ✓ src/infrastructure/contract.test.ts > validates and narrows command errors by kind
+ ✓ src/infrastructure/contract.test.ts > requires mpMax in a real world/info response
+ ✓ src/infrastructure/contract.test.ts > accepts the backend default rules and rejects a fractional viewHalfWidth
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U2 walks 2.5 tiles east in one second
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U2 normalizes diagonals to the same total speed
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U2 slides along a wall and cannot skip a blocked intermediate tile
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U2 holds position with zero elapsed time or opposing keys
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U3 matches V6 destination-center distance and V7 maximum cost
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U4 retry 0 waits 1000 ms
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U4 retry 1 waits 2000 ms
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U4 retry 2 waits 4000 ms
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U4 retry 3 waits 8000 ms
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U4 retry 4 waits 10000 ms
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > U4 retry 9 waits 10000 ms
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > F1 a 300 ms frame advances as far as three 100 ms steps
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > F2 nine seconds at different frame rates produce the same 22.5-tile walk
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > F3 a two-second stall advances only 1.25 tiles
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > F4 a long frame advances to the edge of a one-tile wall without crossing it
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > F5 elapsed time 0 preserves the position object
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > F5 elapsed time -1 preserves the position object
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > F5 elapsed time NaN preserves the position object
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts > F5 elapsed time Infinity preserves the position object
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts > applyServerFrame > accepts Welcome role and gate and drops stale positions on reconnect
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts > applyServerFrame > initializes position from the first Status and preserves local movement on later Status
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts > applyServerFrame > replaces the entire roster and removes Gone accounts immediately
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts > applyServerFrame > applies Correction to the local position immediately
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts > applyServerFrame > updates the role on RoleChanged and the gate on GateChanged
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts > applyServerFrame > ignores Relay without replacing the world snapshot
+ ✓ src/infrastructure/wsFrames.test.ts > generates mutually assignable frame types
+ ✓ src/infrastructure/wsFrames.test.ts > client 'Step' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > client 'TakeOver' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Welcome' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Roster' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Gone' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Correction' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Status' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Status' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'GateChanged' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'RoleChanged' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Relay' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Relay' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > server 'Relay' matches its fixture
+ ✓ src/infrastructure/wsFrames.test.ts > both decoders reject 'Ping'
+ ✓ src/infrastructure/wsFrames.test.ts > both decoders reject 'Pong'
+ ✓ src/infrastructure/wsFrames.test.ts > both decoders reject 'Welcome'
+ ✓ src/infrastructure/wsFrames.test.ts > both decoders reject 'Status'
+ ✓ src/infrastructure/wsFrames.test.ts > both decoders reject 'Roster'
+ ✓ src/infrastructure/wsFrames.test.ts > both decoders reject 'GateChanged'
+ ✓ src/infrastructure/wsFrames.test.ts > strips hp from a human-controlled avatar
+ ✓ src/infrastructure/wsFrames.test.ts > requires Roster.avatars and accepts an empty roster
+ ✓ src/shared/map/terrainPixels.test.ts > B4 renders the auditorium cells as opaque RGBA pixels in row-major order
+ ✓ src/pages/world/WorldPage/functions/bigMapState.test.ts > opens, selects, zooms and closes
+ ✓ src/pages/world/WorldPage/functions/bigMapState.test.ts > ignores selection and zoom while closed
+ ✓ src/shared/map/camera.test.ts > B5 centers the spawn tile in a 1440 by 900 viewport at 48 pixels per tile
+
+ Test Files  14 passed (14)
+      Tests  175 passed (175)
+   Start at  03:09:02
+   Duration  2.07s (transform 1.09s, setup 0ms, collect 3.48s, tests 225ms, environment 5ms, prepare 4.84s)
+

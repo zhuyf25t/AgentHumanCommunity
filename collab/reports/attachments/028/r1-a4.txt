@@ -1,0 +1,39 @@
+028 r1 | A4 四人画圈
+T = ed96fa73f986747aed4713347ff44aa4fac26eb1
+PostgreSQL 16 database = ahc_m3_028_r1_browser_v2 | OID=123751
+browser/A4/output.log | bytes=2445 | sha256=0a94aa7e642b1ecd4baefbac250be94d298f34d51c7d5d62c97a9a7be2acad1c
+browser/A4/command.json | bytes=523 | sha256=268ac69ff9f63247900dc70083838bc0cf84ae55360ba8c9c3777d7bb78311a5
+browser/A4/result.json | bytes=255 | sha256=6c654beff37428f2c5668e480a2efea9a829fec099d28224ab5ddfc0812f83ff
+
+[A4] | expected tests=1
+frontend > npx.cmd playwright test --workers=1 --config <scratch>/m3-028-r1-tools/playwright.cjs --trace=off e2e/m3-circles.spec.ts
+UTC start=2026-11-30T19:12:07.178Z | end=2026-11-30T19:14:42.662Z | seconds=155.484 | native exit=0
+run started=true | raw runner complete=true | passed=1/1 | command issues=0
+browser/A4/private-test-results/.last-run.json | bytes=45 | sha256=91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903
+native banner=1 cases / 1 worker(s) | native summary=1 passed
+named native result lines=0 | retained leading dot-reporter glyphs: expected=1 retry=0 skip=0 flaky=0 unexpected=0
+tested specs and verified command/config use Playwright 1.65.1 default retries=0, no skip/only/expected failure=true | native .last-run.json passed / empty failedTests=true
+原生点状输出仅给出整组结果。下列名称和行号来自提交 T 的源码；该命令选中本组全部用例，整组全过。原生输出未给出逐项名称、执行顺序或耗时。
+组全过，按 T 源码列名 | e2e/m3-circles.spec.ts:189 | 四人画圈、凝固、开放加入、圈聊与离圈只读 | 逐项用时未提供
+copy source browser/A4/shots/r1-draw.png | bytes=42079 | sha256=2cd945f83cfcd55d37046f427d3147bf8a1a1cb76494c21b4862a41ae4e16a82
+copy source browser/A4/shots/r1-forming.png | bytes=42953 | sha256=418e856c3d2213a7fdbe9b932771db6a43729538fe292c71c340f1ceffddc585
+copy source browser/A4/shots/r1-settled.png | bytes=43073 | sha256=4267ddc148e944364f115e0e5538f694f3f9ad09ada18b6602d30a4efe6f4bd0
+copy source browser/A4/shots/r1-join.png | bytes=41166 | sha256=fe84482c466692c95ee9144edb1b7867abda7f94f67b0c7671294f77d79f82c7
+copy source browser/A4/shots/r1-circle-chat.png | bytes=57771 | sha256=b85cafe607cac472a9b60eb7868aa0d45310a90836c0327265b286003147ade7
+copy source browser/A4/shots/r1-out-of-circle.png | bytes=56548 | sha256=d1bab7ec89c7e43420fb73391974eb5c8b7aee63d9fddf8a4851df24ff0950a4
+copy source browser/A4/shots/r1-circle-steps.tsv | bytes=2610 | sha256=ece2974b1e82f2e1a3292fdeff0aade9afb598e76935f0da4270608fb5cb4383
+stage | outcome | elapsed_ms | A_HUD_MP | next_A_Status_MP | gap_ms
+① 四人进入、D 离开 | passed | 7166 | 100 | 99.97925 | 139574
+② 画圈、扣费与邀请 | passed | 2005 | 91 | 99.97925 | 137568
+③ B、C 接受 | passed | 9137 | 100 | 99.97925 | 128430
+④ 三人原地等待凝固 | passed | 115685 | 100 | 99.97925 | 12744
+⑤ A 开放黄圈 | passed | 194 | 100 | 99.97925 | 12549
+⑥ D 返回并加入 | passed | 2837 | 100 | 99.97925 | 9711
+⑦ B 发送圈聊 | passed | 3437 | 100 | 99.97925 | 6273
+⑧ C 离圈后只读 | passed | 2662 | 100 | 99.97925 | 3611
+⑨ D 发言并退出 | passed | 3521 | 100 | 99.97925 | 89
+附加 创建者走出圈后同样只读 | passed | 2574 | 99 | unavailable | unavailable
+C 接受到 A 首次读到 Settled = 120587 ms
+copy source browser/A4/shots/r1-circle-status.tsv | bytes=19624 | sha256=1b9fab36a881d602da211f7608e3276b9c4ff4acd22907c2c29133e841961124
+
+terminal runner complete=true | evidence consistency=checked | unavailable evidence fields=0

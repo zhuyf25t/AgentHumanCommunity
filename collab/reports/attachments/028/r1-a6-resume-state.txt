@@ -1,0 +1,15 @@
+after browser/restore, prior to reservation | tested=ed96fa73f986747aed4713347ff44aa4fac26eb1 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+initial | tested=ed96fa73f986747aed4713347ff44aa4fac26eb1 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A6-resume-s2 before | tested=ed96fa73f986747aed4713347ff44aa4fac26eb1 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A6-resume-s2 after | tested=ed96fa73f986747aed4713347ff44aa4fac26eb1 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A6-resume-s3 before | tested=ed96fa73f986747aed4713347ff44aa4fac26eb1 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A6-resume-s3 after | tested=ed96fa73f986747aed4713347ff44aa4fac26eb1 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A6-resume-s4 before | tested=ed96fa73f986747aed4713347ff44aa4fac26eb1 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A6-resume-s4 after | tested=ed96fa73f986747aed4713347ff44aa4fac26eb1 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A6-resume-s5 before | tested=ed96fa73f986747aed4713347ff44aa4fac26eb1 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A6-resume-s5 after | tested=ed96fa73f986747aed4713347ff44aa4fac26eb1 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A6-resume-s6 before | tested=ed96fa73f986747aed4713347ff44aa4fac26eb1 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A6-resume-s6 after | tested=ed96fa73f986747aed4713347ff44aa4fac26eb1 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A6-resume-s7 before | tested=ed96fa73f986747aed4713347ff44aa4fac26eb1 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+A6-resume-s7 after | tested=ed96fa73f986747aed4713347ff44aa4fac26eb1 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
+final | tested=ed96fa73f986747aed4713347ff44aa4fac26eb1 | git --no-optional-locks status --porcelain --untracked-files=all=<empty>
