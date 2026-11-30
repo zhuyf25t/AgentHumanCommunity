@@ -1,0 +1,6 @@
+artifact contract/openapi.json | baseline031SHA256=2d64d951c0350578dc8b50839296a15e70c6dc274ad9c99acbab2e174f33e978 | TSHA256=6c980324d584d52287d3de7bb0bdc70b209ed195e9ac0cecebac5eeb10b17053 | exportedSHA256=6c980324d584d52287d3de7bb0bdc70b209ed195e9ac0cecebac5eeb10b17053 | exported equals T bytes=true | exported equals 031 bytes=false
+artifact contract/ws-frames.schema.json | baseline031SHA256=f8acf782d5097983d18be3d173cf3549bf38ca14bb5ad040abd88198e244c49b | TSHA256=f8acf782d5097983d18be3d173cf3549bf38ca14bb5ad040abd88198e244c49b | exportedSHA256=f8acf782d5097983d18be3d173cf3549bf38ca14bb5ad040abd88198e244c49b | exported equals T bytes=true | exported equals 031 bytes=true
+artifact contract/test-vectors/ws-frames.json | baseline031SHA256=654f9a07919111079b85fac7074a28ddbf03dae36f84d53c16054db751099949 | TSHA256=654f9a07919111079b85fac7074a28ddbf03dae36f84d53c16054db751099949 | exportedSHA256=654f9a07919111079b85fac7074a28ddbf03dae36f84d53c16054db751099949 | exported equals T bytes=true | exported equals 031 bytes=true
+baseline operations=32 tested operations=34 added=2 removed=0
+added GET /api/v1/agent/gate | tags=["agent","agent-tool"] | accepted=true | cookie or bearer=true
+added POST /api/v1/world/delegation | tags=["world"] | accepted=true | cookie or bearer=true

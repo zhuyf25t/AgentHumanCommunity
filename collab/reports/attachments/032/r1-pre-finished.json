@@ -1,0 +1,206 @@
+{
+  "tested": "7ac51b053a2fcbdd1e75168238f3728a3d7f14e0",
+  "baseline031": "e829f255d95d55566ef58b3db782c240d4f8e774",
+  "claim": "f6ccc2b7b196b733d010194168a8fa59cd272840",
+  "phase": "Pre",
+  "startedUtc": "2026-11-30T23:15:57.7086444+00:00",
+  "endedUtc": "2026-11-30T23:19:38.9202276+00:00",
+  "database": "ahc_m4_032_r1_a2",
+  "complete": true,
+  "commands": {
+    "A1": {
+      "tested": "7ac51b053a2fcbdd1e75168238f3728a3d7f14e0",
+      "step": "A1",
+      "directory": "backend",
+      "program": "sbt",
+      "arguments": [
+        "compile"
+      ],
+      "startUtc": "2026-11-30T23:15:58.4796178+00:00",
+      "endUtc": "2026-11-30T23:17:06.4814143+00:00",
+      "seconds": 67.998,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A2": {
+      "tested": "7ac51b053a2fcbdd1e75168238f3728a3d7f14e0",
+      "step": "A2",
+      "directory": "backend",
+      "program": "sbt",
+      "arguments": [
+        "testOnly ahc.services.realtime.* ahc.services.world.* ahc.services.identity.*"
+      ],
+      "startUtc": "2026-11-30T23:17:07.0594697+00:00",
+      "endUtc": "2026-11-30T23:18:12.2786287+00:00",
+      "seconds": 65.218,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1,
+      "database": "ahc_m4_032_r1_a2"
+    },
+    "A3-export": {
+      "tested": "7ac51b053a2fcbdd1e75168238f3728a3d7f14e0",
+      "step": "A3-export",
+      "directory": "backend",
+      "program": "sbt",
+      "arguments": [
+        "runMain ahc.ContractExport ../contract"
+      ],
+      "startUtc": "2026-11-30T23:18:13.4409252+00:00",
+      "endUtc": "2026-11-30T23:18:24.1273815+00:00",
+      "seconds": 10.686,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A3-schema": {
+      "tested": "7ac51b053a2fcbdd1e75168238f3728a3d7f14e0",
+      "step": "A3-schema",
+      "directory": "backend",
+      "program": "sbt",
+      "arguments": [
+        "testOnly ahc.ContractSchemaSpec"
+      ],
+      "startUtc": "2026-11-30T23:18:24.5710777+00:00",
+      "endUtc": "2026-11-30T23:18:33.8721884+00:00",
+      "seconds": 9.3,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A3-audit": {
+      "tested": "7ac51b053a2fcbdd1e75168238f3728a3d7f14e0",
+      "step": "A3-audit",
+      "directory": ".",
+      "program": "node",
+      "arguments": [
+        "../m4-032-validation/Contract-032.cjs",
+        "7ac51b053a2fcbdd1e75168238f3728a3d7f14e0",
+        "contract"
+      ],
+      "startUtc": "2026-11-30T23:18:34.3056330+00:00",
+      "endUtc": "2026-11-30T23:18:34.6785569+00:00",
+      "seconds": 0.372,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A4-ci": {
+      "tested": "7ac51b053a2fcbdd1e75168238f3728a3d7f14e0",
+      "step": "A4-ci",
+      "directory": "frontend",
+      "program": "npm.cmd",
+      "arguments": [
+        "ci"
+      ],
+      "startUtc": "2026-11-30T23:18:35.0596090+00:00",
+      "endUtc": "2026-11-30T23:19:01.1910141+00:00",
+      "seconds": 26.131,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A4-gen1": {
+      "tested": "7ac51b053a2fcbdd1e75168238f3728a3d7f14e0",
+      "step": "A4-gen1",
+      "directory": "frontend",
+      "program": "npm.cmd",
+      "arguments": [
+        "run",
+        "gen:api"
+      ],
+      "startUtc": "2026-11-30T23:19:01.7273629+00:00",
+      "endUtc": "2026-11-30T23:19:10.1459153+00:00",
+      "seconds": 8.418,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A4-manifest1": {
+      "tested": "7ac51b053a2fcbdd1e75168238f3728a3d7f14e0",
+      "step": "A4-manifest1",
+      "directory": ".",
+      "program": "node",
+      "arguments": [
+        "../m4-032-validation/Contract-032.cjs",
+        "7ac51b053a2fcbdd1e75168238f3728a3d7f14e0",
+        "generated"
+      ],
+      "startUtc": "2026-11-30T23:19:10.5632924+00:00",
+      "endUtc": "2026-11-30T23:19:10.8687111+00:00",
+      "seconds": 0.305,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A4-gen2": {
+      "tested": "7ac51b053a2fcbdd1e75168238f3728a3d7f14e0",
+      "step": "A4-gen2",
+      "directory": "frontend",
+      "program": "npm.cmd",
+      "arguments": [
+        "run",
+        "gen:api"
+      ],
+      "startUtc": "2026-11-30T23:19:11.3303613+00:00",
+      "endUtc": "2026-11-30T23:19:19.8777956+00:00",
+      "seconds": 8.547,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A4-manifest2": {
+      "tested": "7ac51b053a2fcbdd1e75168238f3728a3d7f14e0",
+      "step": "A4-manifest2",
+      "directory": ".",
+      "program": "node",
+      "arguments": [
+        "../m4-032-validation/Contract-032.cjs",
+        "7ac51b053a2fcbdd1e75168238f3728a3d7f14e0",
+        "generated"
+      ],
+      "startUtc": "2026-11-30T23:19:20.3245275+00:00",
+      "endUtc": "2026-11-30T23:19:20.6390833+00:00",
+      "seconds": 0.314,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A4-typecheck": {
+      "tested": "7ac51b053a2fcbdd1e75168238f3728a3d7f14e0",
+      "step": "A4-typecheck",
+      "directory": "frontend",
+      "program": "npm.cmd",
+      "arguments": [
+        "run",
+        "typecheck"
+      ],
+      "startUtc": "2026-11-30T23:19:21.2209476+00:00",
+      "endUtc": "2026-11-30T23:19:33.5260067+00:00",
+      "seconds": 12.304,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A4-test": {
+      "tested": "7ac51b053a2fcbdd1e75168238f3728a3d7f14e0",
+      "step": "A4-test",
+      "directory": "frontend",
+      "program": "npm.cmd",
+      "arguments": [
+        "test"
+      ],
+      "startUtc": "2026-11-30T23:19:33.9901849+00:00",
+      "endUtc": "2026-11-30T23:19:38.4208544+00:00",
+      "seconds": 4.43,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    }
+  },
+  "issues": [],
+  "runnerSHA256": "e9394e5b945b2c4a2cbba56d44109ae9a2a2ecff73f3d996ceb10930e3470101",
+  "contractAuditSHA256": "4f30f300d10fd196e709cee4e8afbc887924627cb5030cce6b85a85b540b62cb",
+  "sharedRunnerSHA256": "7362ba0afcb62ad3ecc853e31a2a087b413fc5bfc5e4547a4a8be957a685532e"
+}

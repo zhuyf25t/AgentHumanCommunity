@@ -1,0 +1,16 @@
+{
+  "tested": "7ac51b053a2fcbdd1e75168238f3728a3d7f14e0",
+  "step": "A2",
+  "directory": "backend",
+  "program": "sbt",
+  "arguments": [
+    "testOnly ahc.services.realtime.* ahc.services.world.* ahc.services.identity.*"
+  ],
+  "startUtc": "2026-11-30T23:17:07.0594697+00:00",
+  "endUtc": "2026-11-30T23:18:12.2786287+00:00",
+  "seconds": 65.218,
+  "exitCode": 0,
+  "invocationError": null,
+  "stdoutParts": 1,
+  "database": "ahc_m4_032_r1_a2"
+}

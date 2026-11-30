@@ -1,0 +1,2 @@
+tested=7ac51b053a2fcbdd1e75168238f3728a3d7f14e0
+A4 native frontend | native files 15/15 | native tests 189/189 | tracked test files=15 | printed per-file rows=0

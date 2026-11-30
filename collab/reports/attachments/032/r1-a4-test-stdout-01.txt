@@ -1,0 +1,28 @@
+
+> ahc-frontend@0.0.0 test
+> vitest run src
+
+
+[native line withheld; selected non-sensitive output follows its original ordering]
+
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+[native line withheld; selected non-sensitive output follows its original ordering]
+
+ Test Files  15 passed (15)
+      Tests  189 passed (189)
+[native line withheld; selected non-sensitive output follows its original ordering]
+   Duration  2.81s (transform 1.62s, setup 0ms, collect 4.80s, tests 295ms, environment 8ms, prepare 6.78s)
+

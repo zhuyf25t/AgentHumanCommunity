@@ -1,0 +1,6 @@
+A5 | Candidate bound to clean detached checkout. Loopback origin was http://127.0.0.1:8080.
+First Windows launcher exited 255 before JVM readiness. No listener, migrations or browser requests were observed in that attempt.
+T=7ac51b053a2fcbdd1e75168238f3728a3d7f14e0 | A5 DB=ahc_m4_032_r1_a5 OID=161487 initial nonstandard schemas=0 and user relations=0 | HTTP listener pid=0 | migrations= | matched PostgreSQL sockets=0 | client exit= | startUTC=2026-11-30T23:19:40.5061827+00:00 endUTC=2026-11-30T23:19:40.9133867+00:00 | remaining listeners=0
+Sbt run was then started using the existing Windows main selection. The same initially empty database and full SHA were reverified before the client ran.
+T=7ac51b053a2fcbdd1e75168238f3728a3d7f14e0 | A5 DB=ahc_m4_032_r1_a5 OID=161487 initial nonstandard schemas=0 and user relations=0 | HTTP listener pid=20024 | migrations=2 | matched PostgreSQL sockets=10 | client exit=0 | startUTC=2026-11-30T23:20:28.0167756+00:00 endUTC=2026-11-30T23:23:30.7626473+00:00 | remaining listeners=0
+Successful HTTP job owned the listener process and matching connections to the provisioned PG16 database; the HTTP job was stopped after the client exit.

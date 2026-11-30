@@ -1,0 +1,34 @@
+{
+  "tested": "7ac51b053a2fcbdd1e75168238f3728a3d7f14e0",
+  "baseline031": "e829f255d95d55566ef58b3db782c240d4f8e774",
+  "claim": "f6ccc2b7b196b733d010194168a8fa59cd272840",
+  "phase": "Gate",
+  "startedUtc": "2026-11-30T23:23:31.5210656+00:00",
+  "endedUtc": "2026-11-30T23:25:36.0009866+00:00",
+  "database": "ahc_m4_032_r1_a6",
+  "complete": true,
+  "commands": {
+    "A6": {
+      "tested": "7ac51b053a2fcbdd1e75168238f3728a3d7f14e0",
+      "step": "A6",
+      "directory": ".",
+      "program": "powershell.exe",
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "scripts/verify.ps1"
+      ],
+      "startUtc": "2026-11-30T23:23:32.3577802+00:00",
+      "endUtc": "2026-11-30T23:25:32.3909780+00:00",
+      "seconds": 120.03,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1,
+      "database": "ahc_m4_032_r1_a6"
+    }
+  },
+  "issues": [],
+  "runnerSHA256": "e9394e5b945b2c4a2cbba56d44109ae9a2a2ecff73f3d996ceb10930e3470101",
+  "contractAuditSHA256": "4f30f300d10fd196e709cee4e8afbc887924627cb5030cce6b85a85b540b62cb",
+  "sharedRunnerSHA256": "7362ba0afcb62ad3ecc853e31a2a087b413fc5bfc5e4547a4a8be957a685532e"
+}
