@@ -1,0 +1,10 @@
+r1-a3-frame-audit.txt | bytes=15921 | sha256=d909f62e71c9a0e9bd7d0ba25a5b551f72c2d30877adb35cc5336e3c160ba00b
+r1-a3-frames.txt | bytes=39722 | sha256=fe0c19eab3cb7e72cd5f343621b2c223747419986fc142170ece15af75df3a34
+r1-control-dev-frame-audit.txt | bytes=23375 | sha256=19298b14b81465e7b013f3149ac702599e9f647cdad51fa91632ce221c4563a7
+r1-control-dev-frames.txt | bytes=121789 | sha256=cbcec7680e7d2afd9fb4cb75c626acdd191c284601d6ff2bd847337095c6e6fb
+r1-control-prod-frame-audit.txt | bytes=20878 | sha256=869a8bdc98e833ae99f36cd90006ec6c4604fb94cecf47a0745b1670a21137a8
+r1-control-prod-frames.txt | bytes=97782 | sha256=c3fa6cece7cf6967cd855c69ae7fc29b97ef0749da54ad9131a859aa5ace0aa9
+r1-dev-frame-audit.txt | bytes=40139 | sha256=80c6b79b0a3c0b40bf0c0af06f00e815c8af71b194d1acce470ef662aed3f0b3
+r1-dev-frames.txt | bytes=259151 | sha256=a70d43a8e29a978739cc3fdbaff6b09b7dfe22458f6b3615766c03b585c3cea5
+r1-prod-frame-audit.txt | bytes=87534 | sha256=3c28e041a6bd9f75de510736d1281e114327895f218388b3b4b764213e125609
+r1-prod-frames.txt | bytes=642058 | sha256=c8afd39e16acb7f27a6b7092c482cfff65ac5d4ada31c87d74f9478a42232e23

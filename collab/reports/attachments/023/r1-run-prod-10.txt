@@ -1,0 +1,62 @@
+023 r1 | prod-10 | tested=8c5f63b04cf144d34dc3d2d401351d05c3e9374a
+prod-10/command.json | bytes=496 | sha256=91a66302dd11c9af109fa3d718fb5e6cc1e2ef5f71710d03c20b1d30ac75606c
+step="prod-10"
+mode="prod"
+attempt=10
+database="ahc_m3_023_r1_v2_prod"
+directory="frontend"
+program="npx.cmd"
+arguments=["playwright","test","--workers=1","e2e/diag-hidden-movement.spec.ts","-g","A1/A2"]
+started="2026-11-30T11:40:43.5459866+00:00"
+ended="2026-11-30T11:46:53.9209275+00:00"
+seconds=370.375
+exitCode=0
+prod-10/result.json | bytes=498 | sha256=fa5f7fcecf17ee65d98286d697664a6aac36a4d9206ec4066bb1594003b1db94
+step="prod-10"
+mode="prod"
+attempt=10
+database="ahc_m3_023_r1_v2_prod"
+exitCode=0
+filter="A1/A2"
+complete=true
+reproduced=false
+usable=true
+issues=[]
+eventSha256="8e6037080f0ad890aedd3a478ecdf4a513bbc3ef4a8905ea10360dcffbb704d5"
+summarySha256="56084d87973845e5d4910cd8b2704efa47af75ee5d6997e5e2d83ea9959f9988"
+prod-10/output.log | bytes=835 | sha256=df63323e74f155f09f6a88563394301dca3077fed8037f0cd701307d972ef3cd
+prod-10/state.txt | bytes=612 | sha256=c79c9de582ca817c218120da4cfe67782caa004885a9da3f9d73361a586b7206
+prod-10/vite-events.txt | bytes=103 | sha256=da6265ec252ff5eabefcad7807f87da203abf60e849c699e23abc63a7d91d835
+prod-10/vite.log | bytes=1915 | sha256=e55d890a0eb2e4404e84e20225aab0e41ee035e525738a6d5364248b60bb8866
+prod-10/backend.log | bytes=35362 | sha256=fd47fe6d643109ee426fd19477f264b3f67513181fde4e9e7c00a813502b6415
+prod-10/vite-startup-first.log | absent
+prod-10/desktop.json | bytes=431 | sha256=72f4c59dd032a44829c51215d32dd7ae397f33af5e642b456dfb9cb5f464f90b
+prod-10/prior-mode-outcome.json | bytes=348 | sha256=5b936ff21895c5e3bd73be3dfb06959f6ae4dcef00a6a132dfd9d8025492adac
+host="private-win32"
+desktop="AHC023-deb4184f85da"
+phase="ProdExtra"
+preflight=".scratch/codex/023-desktop-check-deb4184f85da/preflight.json"
+preflightSHA256="d50c7cc5c769cd33df5d8134bb0d22a1fcdc50fd0fa6e4d81eca28a3ae16bb6f"
+runnerSHA256="afd629284fe1b6cc5bbc21df4db7cc6231e644099a719fddc845b1ec29a67b11"
+probe | headed=True | sameWindow=True | nativeWindow=True | screenshotPixelMatch=True
+probe | initial | world=visible | cover=hidden
+probe | background | world=hidden | cover=visible
+probe | background+10s | world=hidden | cover=visible
+probe | returned | world=visible | cover=hidden
+-- lifecycle and clean state --
+2026-11-30T11:40:26.5521200+00:00 | prod-10 | database=ahc_m3_023_r1_v2_prod | pre-start user tables=17 | new API/Vite and player accounts per attempt | T=8c5f63b04cf144d34dc3d2d401351d05c3e9374a
+2026-11-30T11:40:42.1985494+00:00 | prod-10 | Vite startup attempt=1 | backend pid=2520 | db=ahc_m3_023_r1_v2_prod | Playwright not started
+2026-11-30T11:40:43.4005175+00:00 | prod-10 | localhost / and /people match static index; JS served; /api/v1/world/info equals real sbt backend; HMR client absent
+2026-11-30T11:40:43.4022818+00:00 | prod-10 | API pid=2520, Vite pid=27852, mode=prod, db=ahc_m3_023_r1_v2_prod
+2026-11-30T11:40:43.5468453+00:00 | prod-10 | frontend> npx playwright test --workers=1 e2e/diag-hidden-movement.spec.ts -g A1/A2
+2026-11-30T11:46:54.0736634+00:00 | prod-10 | shutdown checked: ports 8080/5173 have no listener
+2026-11-30T11:46:54.2329462+00:00 | prod-10 | exit=0 | complete=True | reproduced=False | usable=True | issues=0
+prod-10 before services | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+prod-10 before playwright | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+prod-10 after cleanup | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+-- Playwright result and failure location --
+Running 1 test using 1 worker
+  ok 1 e2e\diag-hidden-movement.spec.ts:600:1 鈥?A1/A2 replay the original hidden P1 window (6.1m)
+  1 passed (6.1m)
+-- Vite console and watcher file hashes --
+T=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | prod-10 | mode=prod | Vite server console observations=0

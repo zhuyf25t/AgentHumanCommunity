@@ -1,0 +1,59 @@
+023 r1 | control-prod | tested=8c5f63b04cf144d34dc3d2d401351d05c3e9374a
+control-prod/command.json | bytes=501 | sha256=c893fec5fd7892e4435a0567ce90809cac5f6ba58447cf5a7a55de85eb256ab8
+step="control-prod"
+mode="prod"
+attempt=1
+database="ahc_m3_023_r1_v2_prod"
+directory="frontend"
+program="npx.cmd"
+arguments=["playwright","test","--workers=1","e2e/diag-hidden-movement.spec.ts","-g","Control"]
+started="2026-11-30T10:26:48.3563306+00:00"
+ended="2026-11-30T10:27:12.5552180+00:00"
+seconds=24.199
+exitCode=1
+control-prod/result.json | bytes=551 | sha256=760b5a6c41ade112e5f0a1ca7514960bc1b929447fb4966d7d0756c0f1c474cf
+step="control-prod"
+mode="prod"
+attempt=1
+database="ahc_m3_023_r1_v2_prod"
+exitCode=1
+filter="Control"
+complete=false
+reproduced=false
+usable=false
+issues=["未完成可判定的观察窗口"]
+eventSha256="530a1841dbda17f6640c4acc4204f16f6816dc80f7eaff00f18606faf143447f"
+summarySha256="beb0d5ba8ca99ed9b54ea07b987e11fe23a5d65fafbc9440045d64d62c93e4e9"
+control-prod/output.log | bytes=2137 | sha256=8d870bf3804b1cf3225e833742dc1c855f8a176236ee6eeee16b0e000b413ccf
+control-prod/state.txt | bytes=627 | sha256=fe57939bdb80478a74edba912201f71f592610d188468354a307e568d6b77d76
+control-prod/vite-events.txt | bytes=108 | sha256=9f18052672bc34211769e6d40cd2646d3b953b59b3cefc73175ccb1f370010af
+control-prod/vite.log | bytes=1427 | sha256=99d5648a32c50b96c1cd9d1defd13d4e4bf37e01474522b9571240b0bddd27cc
+control-prod/backend.log | bytes=22270 | sha256=4f4139760db3e574dfd05c3e178fe726072bcf9e347b3d10f736d1fa0c81ce3d
+control-prod/vite-startup-first.log | absent
+control-prod/desktop.json | absent
+control-prod/prior-mode-outcome.json | absent
+Attempt desktop.json absent; original manifest records the initial interactive desktop.
+-- lifecycle and clean state --
+2026-11-30T10:26:38.0675578+00:00 | control-prod | database=ahc_m3_023_r1_v2_prod | pre-start user tables=0 | new API/Vite and player accounts per attempt | T=8c5f63b04cf144d34dc3d2d401351d05c3e9374a
+2026-11-30T10:26:47.1433616+00:00 | control-prod | Vite startup attempt=1 | backend pid=13356 | db=ahc_m3_023_r1_v2_prod | Playwright not started
+2026-11-30T10:26:48.2711443+00:00 | control-prod | localhost / and /people match static index; JS served; /api/v1/world/info equals real sbt backend; HMR client absent
+2026-11-30T10:26:48.2725378+00:00 | control-prod | API pid=13356, Vite pid=14808, mode=prod, db=ahc_m3_023_r1_v2_prod
+2026-11-30T10:26:48.3565836+00:00 | control-prod | frontend> npx playwright test --workers=1 e2e/diag-hidden-movement.spec.ts -g Control
+2026-11-30T10:27:12.7000938+00:00 | control-prod | shutdown checked: ports 8080/5173 have no listener
+2026-11-30T10:27:12.8142366+00:00 | control-prod | exit=1 | complete=False | reproduced=False | usable=False | issues=1
+2026-11-30T11:33:02.3117538+00:00 | control-prod | supplementary selection=control-prod-retry-01 | total physical attempts=2
+control-prod before services | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+control-prod before playwright | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+control-prod after cleanup | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+-- Playwright result and failure location --
+Running 1 test using 1 worker
+  x  1 e2e\diag-hidden-movement.spec.ts:602:1 › Control ordinary movement and stop conditions (21.2s)
+  1) e2e\diag-hidden-movement.spec.ts:602:1 › Control ordinary movement and stop conditions ────────
+    Error: expect(received).toBe(expected) // Object.is equality
+    - Timeout 5000ms exceeded while waiting on the predicate
+        at stopMatrix (worktree/frontend\e2e\diag-hidden-movement.spec.ts:501:52)
+        at controls (worktree/frontend\e2e\diag-hidden-movement.spec.ts:524:3)
+        at diagnostic (worktree/frontend\e2e\diag-hidden-movement.spec.ts:559:10)
+  1 failed
+-- Vite console and watcher file hashes --
+T=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | control-prod | mode=prod | Vite server console observations=0

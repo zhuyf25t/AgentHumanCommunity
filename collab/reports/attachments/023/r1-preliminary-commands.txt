@@ -1,0 +1,14 @@
+Preliminary tested T=e94927e57d5ea948d3c72e3a209b9b0e94f63158
+Candidate spec SHA-256=fea5b9a9e26d39de6be397e8d306c4bed10fc077ac3a82cb5636352b8a10d8bf
+Only the diagnostic instrumentation changed after this attempt.
+a3 | npx.cmd playwright test --workers=1 e2e/diag-hidden-movement.spec.ts -g A3 | exit=0 | seconds=97.344
+  1 passed (1.6m)
+18:16:17 [vite] (client) hmr update /src/styles.css
+18:16:20 [vite] (client) hmr update /src/pages/world/WorldPage/index.tsx, /src/styles.css
+18:16:23 [vite] (client) page reload index.html
+control-dev | npx.cmd playwright test --workers=1 e2e/diag-hidden-movement.spec.ts -g Control | exit=1 | seconds=35.206
+    Expected: > 0
+    Received:   0
+    - Timeout 20000ms exceeded while waiting on the predicate
+18:18:32 [vite] (client) hmr update /src/styles.css
+18:18:33 [vite] (client) hmr update /@fs/<candidate>\frontend\src\pages\world\WorldPage\index.tsx, /src/styles.css

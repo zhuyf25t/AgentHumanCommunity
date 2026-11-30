@@ -1,0 +1,89 @@
+023 r1 | runner observations, source SHA-256 over original bytes, times in UTC
+ticket="023"
+round=1
+tested="8c5f63b04cf144d34dc3d2d401351d05c3e9374a"
+tree=".scratch\\codex\\m3-023-r1-v2"
+devDatabase="ahc_m3_023_r1_v2_dev"
+prodDatabase="ahc_m3_023_r1_v2_prod"
+specSha256="1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a"
+specGitBlob="c26e94e8e78eb04feda3531c8e6bd4bc00fb2f5a"
+desktop="original interactive desktop (no desktop switching)"
+manifest.json | bytes=443 | sha256=f00e806f53af6fe9c7faab1d037ac8a11490529366829a26f56129a4b58b1d63
+Runner manifest has no recorded execution-time script hash.
+suite023r1.ps1 | at collection only | sha256=afd629284fe1b6cc5bbc21df4db7cc6231e644099a719fddc845b1ec29a67b11
+dev-database.json | bytes=216 | sha256=6f44a196a75fed3d10dbe95f4aebe125d9f5f3d050dc08ea0da6378391b4ebf7
+database="ahc_m3_023_r1_v2_dev"
+mode="dev"
+oid="59186"
+initialUserTables=0
+checked="2026-11-30T10:23:31.6424235+00:00"
+prod-database.json | bytes=218 | sha256=d12c430c4ca4c9adf2cc65dc6e4b1a3998874081b84b7a53573342c927cf2db1
+database="ahc_m3_023_r1_v2_prod"
+mode="prod"
+oid="59187"
+initialUserTables=0
+checked="2026-11-30T10:26:31.6708349+00:00"
+dev-outcome.json | bytes=334 | sha256=fd19fd437c3164a94f7a5ceab4bb9fc4a73cf134dc0048a46fdbb821c985a2b7
+mode="dev"
+verdict="not-reproduced-after-five-complete"
+attempts=["dev-01","dev-02","dev-03","dev-04","dev-05","dev-06","dev-07","dev-08"]
+completedObservations=5
+unconfirmedSignals=[]
+prod-outcome.json | bytes=391 | sha256=bc5ac9101ac03eab329232cbbaf64ca273555292d16fde54178d18b0bc52ab83
+mode="prod"
+verdict="not-reproduced-after-five-complete"
+attempts=["prod-01","prod-02","prod-03","prod-04","prod-05","prod-06","prod-07","prod-08","prod-09","prod-10","prod-11"]
+completedObservations=5
+unconfirmedSignals=[]
+finished.json | bytes=469 | sha256=ff3c6f87cdab7a2e017917ae88e3671c7aab947300d2dec349dc9924d0d94cd4
+phase="ProdExtra"
+completed="2026-11-30T11:53:40.2022272+00:00"
+allDiagnosticsObserved=true
+outcomes={"dev":"not-reproduced-after-five-complete","prod":"not-reproduced-after-five-complete","a3":"observed","control-dev":"observed","control-prod":"observed"}
+a3Selected="a3-retry-01"
+controlProdSelected="control-prod-retry-01"
+prod-build/build.json | bytes=170 | sha256=208c7e39f6735f19d7698b15c99b14177b4efb778508ecbee82decc6352daa14
+site="site-01"
+indexSHA256="6600341EAADD64D32A84601A59064ACD54E2E2ADF96DDD02E51A1324FD5DAFC7"
+a3-selection.json | bytes=643 | sha256=5d5b5bf2e47e0fc25d736060fdb46b9a1aa1dc10cc10a86a5d2e2583b29f878a
+attempts=[{"step":"a3","attempt":1,"usable":false,"qualified":false,"exitCode":1,"complete":false},{"step":"a3-retry-01","attempt":2,"usable":true,"qualified":true,"exitCode":0,"complete":true}]
+selected="a3-retry-01"
+group="a3"
+rule="first physically recorded complete qualifying attempt in ordinal order; raw outcomes retained; subject to independent frame audit"
+control-prod-selection.json | bytes=683 | sha256=42e24608bb5cfbcefc20d1966b7897ecbbe40e510e86032e4801b8a188148cc6
+attempts=[{"step":"control-prod","attempt":1,"usable":false,"qualified":false,"exitCode":1,"complete":false},{"step":"control-prod-retry-01","attempt":2,"usable":true,"qualified":true,"exitCode":0,"complete":true}]
+selected="control-prod-retry-01"
+group="control-prod"
+rule="first physically recorded complete qualifying attempt in ordinal order; raw outcomes retained; subject to independent frame audit"
+Observed step directories: a3, a3-retry-01, control-dev, control-prod, control-prod-retry-01, dev-01, dev-02, dev-03, dev-04, dev-05, dev-06, dev-07, dev-08, prod-01, prod-02, prod-03, prod-04, prod-05, prod-06, prod-07, prod-08, prod-09, prod-10, prod-11
+state.txt | bytes=3500 | sha256=82e8d0b0b54451df2651a4ea52b103b3d1972f7e2ba74685a1962d882952ae2b
+ControlDev start | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+ControlDev end | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+A3 start | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+A3 end | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+ControlProd start | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+ControlProd end | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+All start | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+All end | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+A3Retry start | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+A3Retry end | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+ControlProdRetry start | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+ControlProdRetry end | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+ProdExtra start | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+ProdExtra end | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+ProdExtra start | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+ProdExtra end | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+ProdExtra start | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+ProdExtra end | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+prod-build/state.txt | bytes=399 | sha256=c8a61945ca814d7052b19ec8bea72d0e0f3cd0d90bdf84d4d3c30b6110edc06f
+before static build | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+after static build | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+summary.txt | bytes=22440 | sha256=3f3bd8a616e4e44fb6a7a7a97b25cd0e874aec242083fa6b6f45df4263cc6bcd
+2026-11-30T10:26:31.7693314+00:00 | prod-build | frontend> npm run build -- --outDir site-1 | attempt=1 | Playwright not started
+2026-11-30T10:26:37.8806593+00:00 | prod-build | npm run build exit=0 | index SHA256=6600341EAADD64D32A84601A59064ACD54E2E2ADF96DDD02E51A1324FD5DAFC7 | output=prod-build\site-01
+2026-11-30T11:00:07.8104115+00:00 | dev | not-reproduced-after-five-complete | completed observations=5 | total attempts=8
+2026-11-30T11:28:55.7622174+00:00 | prod | inconclusive-incomplete | completed observations=2 | total attempts=8
+2026-11-30T11:40:03.4656422+00:00 | prod | inconclusive-incomplete | completed observations=3 | total attempts=9
+2026-11-30T11:46:54.2733140+00:00 | prod | inconclusive-incomplete | completed observations=4 | total attempts=10
+2026-11-30T11:53:40.0790265+00:00 | prod | not-reproduced-after-five-complete | completed observations=5 | total attempts=11
+prod-build/vite-build-attempt-01.log | bytes=2206 | sha256=8876377ae0cecb4973adeecf79eb9b4bc1cc3291fcf7800e8e1ce3513a296b95

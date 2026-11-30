@@ -1,0 +1,5 @@
+r1-preliminary-a3-frames.txt | bytes=30332 | sha256=3ca7e369f9996db33acf3b6f68c7761d20a1bed1a04138f3201fbad9859b1d8d
+r1-preliminary-a3-frame-audit.txt | bytes=10311 | sha256=c5274869ba33a6e9425c81675a49c174ae7553cb54ab848d5a02ebcf2c842c1f
+r1-preliminary-control-dev-frames.txt | bytes=43470 | sha256=e52c78dc29bb71a3161a78d08fa9bab6838641767f3f044e61950cb9f95fc273
+r1-preliminary-control-dev-frame-audit.txt | bytes=11551 | sha256=94e2ad1c3f38182f6aec3ce268098d1a5d5ecc219749f4678abd6531b2465206
+r1-preliminary-commands.txt | bytes=913 | sha256=7575b86193975c76c3a9912cbd9ced2eaaf7e433eb08fe83ff44d04220a105b2

@@ -1,0 +1,59 @@
+023 r1 | dev-01 | tested=8c5f63b04cf144d34dc3d2d401351d05c3e9374a
+dev-01/command.json | bytes=491 | sha256=7d16778700e7651de7d70e88eca46275c224903674fad56f868cc72f6490bfda
+step="dev-01"
+mode="dev"
+attempt=1
+database="ahc_m3_023_r1_v2_dev"
+directory="frontend"
+program="npx.cmd"
+arguments=["playwright","test","--workers=1","e2e/diag-hidden-movement.spec.ts","-g","A1/A2"]
+started="2026-11-30T10:27:25.0176831+00:00"
+ended="2026-11-30T10:27:37.3271752+00:00"
+seconds=12.309
+exitCode=1
+dev-01/result.json | bytes=541 | sha256=36271eb78a274e7bf2f3ebd52fb9633200b1b4c488c6b700d7c960cf826a2fee
+step="dev-01"
+mode="dev"
+attempt=1
+database="ahc_m3_023_r1_v2_dev"
+exitCode=1
+filter="A1/A2"
+complete=false
+reproduced=false
+usable=false
+issues=["未完成可判定的观察窗口"]
+eventSha256="dd7dfdd9c3a55f9a7528f50f20bae25df162215bdd8b7842f6bfd9538bde66de"
+summarySha256="981039c4558e1b82f4c4cb0feef2c90eb22b966f30847b081073390d2a6f3681"
+dev-01/output.log | bytes=2096 | sha256=2dcd2e8788e3ec99ece6fbc2aa589a948921d9ea8f9a62e14aab1bb444a52e14
+dev-01/state.txt | bytes=609 | sha256=dab79b8101e6e9f92a0c04c757b41e69e2da3e52345023359159c3ff6beb8cfb
+dev-01/vite-events.txt | bytes=101 | sha256=dcd56802919379151892372f6a360e5f48340eb0ed077715e653692dc0a5b7fd
+dev-01/vite.log | bytes=2428 | sha256=7c3814fb6cec04384c2dbf8a4c733990e7aed7f9ec27e03f07aabc5b0eec8fec
+dev-01/backend.log | bytes=22562 | sha256=27bc4d931892dfc1e054df5aaa54ecf4eaad1c0350617c1d3f9b3922c21d68f2
+dev-01/vite-startup-first.log | absent
+dev-01/desktop.json | absent
+dev-01/prior-mode-outcome.json | absent
+Attempt desktop.json absent; original manifest records the initial interactive desktop.
+-- lifecycle and clean state --
+2026-11-30T10:27:13.3794809+00:00 | dev-01 | database=ahc_m3_023_r1_v2_dev | pre-start user tables=17 | new API/Vite and player accounts per attempt | T=8c5f63b04cf144d34dc3d2d401351d05c3e9374a
+2026-11-30T10:27:22.8910529+00:00 | dev-01 | Vite startup attempt=1 | backend pid=23400 | db=ahc_m3_023_r1_v2_dev | Playwright not started
+2026-11-30T10:27:24.9075329+00:00 | dev-01 | API pid=23400, Vite pid=28332, mode=dev, db=ahc_m3_023_r1_v2_dev
+2026-11-30T10:27:25.0177858+00:00 | dev-01 | frontend> npx playwright test --workers=1 e2e/diag-hidden-movement.spec.ts -g A1/A2
+2026-11-30T10:27:37.4500132+00:00 | dev-01 | shutdown checked: ports 8080/5173 have no listener
+2026-11-30T10:27:37.5531398+00:00 | dev-01 | exit=1 | complete=False | reproduced=False | usable=False | issues=1
+dev-01 before services | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+dev-01 before playwright | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+dev-01 after cleanup | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+-- Playwright result and failure location --
+Running 1 test using 1 worker
+  x  1 e2e\diag-hidden-movement.spec.ts:600:1 › A1/A2 replay the original hidden P1 window (8.9s)
+  1) e2e\diag-hidden-movement.spec.ts:600:1 › A1/A2 replay the original hidden P1 window ───────────
+    Error: expect(received).toBe(expected) // Object.is equality
+    Expected: "hidden"
+    Received: "visible"
+    - Timeout 5000ms exceeded while waiting on the predicate
+        at hide (worktree/frontend\e2e\diag-hidden-movement.spec.ts:355:81)
+        at replay (worktree/frontend\e2e\diag-hidden-movement.spec.ts:435:3)
+        at diagnostic (worktree/frontend\e2e\diag-hidden-movement.spec.ts:557:27)
+  1 failed
+-- Vite console and watcher file hashes --
+T=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | dev-01 | mode=dev | Vite server console observations=0

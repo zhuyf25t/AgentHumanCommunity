@@ -1,0 +1,60 @@
+023 r1 | prod-05 | tested=8c5f63b04cf144d34dc3d2d401351d05c3e9374a
+prod-05/command.json | bytes=494 | sha256=348284fdccd5a107e87b195ba5d4df018714150ec6fcf7bba507cd001446b4b2
+step="prod-05"
+mode="prod"
+attempt=5
+database="ahc_m3_023_r1_v2_prod"
+directory="frontend"
+program="npx.cmd"
+arguments=["playwright","test","--workers=1","e2e/diag-hidden-movement.spec.ts","-g","A1/A2"]
+started="2026-11-30T11:21:15.4981500+00:00"
+ended="2026-11-30T11:21:28.9606907+00:00"
+seconds=13.463
+exitCode=1
+prod-05/result.json | bytes=544 | sha256=9fb0006cb3a8b449d1c3fe18c606f477741cb36220a07274f064eeaf62498979
+step="prod-05"
+mode="prod"
+attempt=5
+database="ahc_m3_023_r1_v2_prod"
+exitCode=1
+filter="A1/A2"
+complete=false
+reproduced=false
+usable=false
+issues=["未完成可判定的观察窗口"]
+eventSha256="cfe0e7153a097d16be115b1a6244838b413e7389705da3396a305adb9a9d9154"
+summarySha256="38443468bdcbb443e6bef948eb919ab56ea09f1546926c9d3cc1769171ad1363"
+prod-05/output.log | bytes=2098 | sha256=2b9c1425385e1fbaad81bcbd1a960dea2fe237f04d00a3687a17e1f6d6faa17c
+prod-05/state.txt | bytes=612 | sha256=b1174aabccaa21e81b3cfda950b56613d9a10b55d211f3a8f526449b8a74c8ec
+prod-05/vite-events.txt | bytes=103 | sha256=cb4e1f10e619b6c397dce8a5edc6c323d3c8083a9dda71f84cbc110380883b69
+prod-05/vite.log | bytes=1915 | sha256=2e142f6e4ee5ccf39aaa010790791ae911d75497acc0ee70f0e79803586fc72a
+prod-05/backend.log | bytes=21688 | sha256=c419cad3487ce3fcaa6861cec3a7af143efade65c5f0ece62956f6da115062a7
+prod-05/vite-startup-first.log | absent
+prod-05/desktop.json | absent
+prod-05/prior-mode-outcome.json | absent
+Attempt desktop.json absent; original manifest records the initial interactive desktop.
+-- lifecycle and clean state --
+2026-11-30T11:21:02.5906266+00:00 | prod-05 | database=ahc_m3_023_r1_v2_prod | pre-start user tables=17 | new API/Vite and player accounts per attempt | T=8c5f63b04cf144d34dc3d2d401351d05c3e9374a
+2026-11-30T11:21:14.2933354+00:00 | prod-05 | Vite startup attempt=1 | backend pid=23936 | db=ahc_m3_023_r1_v2_prod | Playwright not started
+2026-11-30T11:21:15.3828101+00:00 | prod-05 | localhost / and /people match static index; JS served; /api/v1/world/info equals real sbt backend; HMR client absent
+2026-11-30T11:21:15.3844281+00:00 | prod-05 | API pid=23936, Vite pid=22568, mode=prod, db=ahc_m3_023_r1_v2_prod
+2026-11-30T11:21:15.4982521+00:00 | prod-05 | frontend> npx playwright test --workers=1 e2e/diag-hidden-movement.spec.ts -g A1/A2
+2026-11-30T11:21:29.0810856+00:00 | prod-05 | shutdown checked: ports 8080/5173 have no listener
+2026-11-30T11:21:29.2033691+00:00 | prod-05 | exit=1 | complete=False | reproduced=False | usable=False | issues=1
+prod-05 before services | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+prod-05 before playwright | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+prod-05 after cleanup | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+-- Playwright result and failure location --
+Running 1 test using 1 worker
+  x  1 e2e\diag-hidden-movement.spec.ts:600:1 › A1/A2 replay the original hidden P1 window (9.7s)
+  1) e2e\diag-hidden-movement.spec.ts:600:1 › A1/A2 replay the original hidden P1 window ───────────
+    Error: expect(received).toBe(expected) // Object.is equality
+    Expected: "hidden"
+    Received: "visible"
+    - Timeout 5000ms exceeded while waiting on the predicate
+        at hide (worktree/frontend\e2e\diag-hidden-movement.spec.ts:355:81)
+        at replay (worktree/frontend\e2e\diag-hidden-movement.spec.ts:435:3)
+        at diagnostic (worktree/frontend\e2e\diag-hidden-movement.spec.ts:557:27)
+  1 failed
+-- Vite console and watcher file hashes --
+T=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | prod-05 | mode=prod | Vite server console observations=0

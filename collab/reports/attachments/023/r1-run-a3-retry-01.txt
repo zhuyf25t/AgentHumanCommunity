@@ -1,0 +1,67 @@
+023 r1 | a3-retry-01 | tested=8c5f63b04cf144d34dc3d2d401351d05c3e9374a
+a3-retry-01/command.json | bytes=494 | sha256=7417a7611a76704aba9373ed82834949ec6be8c83df3223f6fe6d09c1b574e0a
+step="a3-retry-01"
+mode="dev"
+attempt=2
+database="ahc_m3_023_r1_v2_dev"
+directory="frontend"
+program="npx.cmd"
+arguments=["playwright","test","--workers=1","e2e/diag-hidden-movement.spec.ts","-g","A3"]
+started="2026-11-30T11:30:12.8368396+00:00"
+ended="2026-11-30T11:31:54.0353329+00:00"
+seconds=101.198
+exitCode=0
+a3-retry-01/result.json | bytes=496 | sha256=14f67b5860eb92035c03fabaed08af5472e3347c3ccc580a0322b962581c2719
+step="a3-retry-01"
+mode="dev"
+attempt=2
+database="ahc_m3_023_r1_v2_dev"
+exitCode=0
+filter="A3"
+complete=true
+reproduced=false
+usable=true
+issues=[]
+eventSha256="b54583eacf2b8a6dfa3c7e5fceefc9517cd5c9b78741b23215b26b87596ade48"
+summarySha256="1ef498b6c124a7160a5767b27e34f4255cd3356efbd537d150c1bd181f924652"
+a3-retry-01/output.log | bytes=694 | sha256=835bfe296e9b73655c31be3fa6421efa4b8fd0a80f2ca19a3d0dea29f3999c6a
+a3-retry-01/state.txt | bytes=624 | sha256=b4bda759e8d930a99df0b50ef5a0f09276db6c487540d5f03eff0c742705392f
+a3-retry-01/vite-events.txt | bytes=299 | sha256=7e90aa4778f9c90504a6d7d3a28e768cd47d90afad5a65f617e8d12dd0b26e87
+a3-retry-01/vite.log | bytes=3688 | sha256=b4b3260f8dc4c09b95f815e81dd6a0db4dcaaf70006f393f050e051d1a2ab083
+a3-retry-01/backend.log | bytes=26741 | sha256=b81d19041467feced39e9534a49f5f0f006ce35e712088d2b61d7b9d4eae8064
+a3-retry-01/vite-startup-first.log | absent
+a3-retry-01/desktop.json | bytes=433 | sha256=72de593b498386766c65c7775d932a1c47f95399e0d51c8963d5f862fce9eec0
+a3-retry-01/prior-mode-outcome.json | absent
+host="private-win32"
+desktop="AHC023-21988072b4de"
+phase="A3Retry"
+preflight=".scratch/codex/023-desktop-check-21988072b4de/preflight.json"
+preflightSHA256="d9b0b8ccc9f37e30b41929b68f638382fc0f7abfee3eddbcbaeae1ae2ccc6dc4"
+runnerSHA256="afd629284fe1b6cc5bbc21df4db7cc6231e644099a719fddc845b1ec29a67b11"
+probe | headed=True | sameWindow=True | nativeWindow=True | screenshotPixelMatch=True
+probe | initial | world=visible | cover=hidden
+probe | background | world=hidden | cover=visible
+probe | background+10s | world=hidden | cover=visible
+probe | returned | world=visible | cover=hidden
+-- lifecycle and clean state --
+2026-11-30T11:29:54.2553185+00:00 | a3-retry-01 | database=ahc_m3_023_r1_v2_dev | pre-start user tables=17 | new API/Vite and player accounts per attempt | T=8c5f63b04cf144d34dc3d2d401351d05c3e9374a
+2026-11-30T11:30:09.4343575+00:00 | a3-retry-01 | Vite startup attempt=1 | backend pid=18328 | db=ahc_m3_023_r1_v2_dev | Playwright not started
+2026-11-30T11:30:12.6681262+00:00 | a3-retry-01 | API pid=18328, Vite pid=21308, mode=dev, db=ahc_m3_023_r1_v2_dev
+2026-11-30T11:30:12.8372435+00:00 | a3-retry-01 | frontend> npx playwright test --workers=1 e2e/diag-hidden-movement.spec.ts -g A3
+2026-11-30T11:31:54.2480447+00:00 | a3-retry-01 | shutdown checked: ports 8080/5173 have no listener
+2026-11-30T11:31:54.3875707+00:00 | a3-retry-01 | exit=0 | complete=True | reproduced=False | usable=True | issues=0
+a3-retry-01 before services | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+a3-retry-01 before playwright | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+a3-retry-01 after cleanup | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+-- Playwright result and failure location --
+Running 1 test using 1 worker
+  ok 1 e2e\diag-hidden-movement.spec.ts:601:1 鈥?A3 watcher hot updates and full reload of a hidden world without keys (1.6m)
+  1 passed (1.6m)
+-- Vite console and watcher file hashes --
+T=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | a3-retry-01 | mode=dev | Vite server console observations=3
+19:30:23 [vite] (client) hmr update /src/styles.css
+19:30:27 [vite] (client) hmr update /src/pages/world/WorldPage/index.tsx, /src/styles.css
+19:30:30 [vite] (client) page reload index.html
+watcher input | seq=36 | path=/src/styles.css | pre-touch SHA256=71681cfd72243901615c9ebc9c9fd2ff00dee9c078aeb867dcb13195a60700f4
+watcher input | seq=48 | path=/src/pages/world/WorldPage/index.tsx | pre-touch SHA256=12d84c5b6909ef1755d72b5dd64a7b5851e11f81d804619f5e567d43370d75b8
+watcher input | seq=66 | path=/index.html | pre-touch SHA256=9f1fb7e6be1937c7072256fda6872142af281abe995281cf733463edca7cd9fd

@@ -1,0 +1,57 @@
+023 r1 | control-dev | tested=8c5f63b04cf144d34dc3d2d401351d05c3e9374a
+control-dev/command.json | bytes=498 | sha256=2b5073edc92be6347fda560e979c12b21dcdc174233dc37b23b81081555c7238
+step="control-dev"
+mode="dev"
+attempt=1
+database="ahc_m3_023_r1_v2_dev"
+directory="frontend"
+program="npx.cmd"
+arguments=["playwright","test","--workers=1","e2e/diag-hidden-movement.spec.ts","-g","Control"]
+started="2026-11-30T10:23:44.7792318+00:00"
+ended="2026-11-30T10:24:20.9187020+00:00"
+seconds=36.139
+exitCode=0
+control-dev/result.json | bytes=501 | sha256=0b506e45d7e282269bf5cd0ec0c4fcf3c96fd740d1f810e7c69b250c372efc48
+step="control-dev"
+mode="dev"
+attempt=1
+database="ahc_m3_023_r1_v2_dev"
+exitCode=0
+filter="Control"
+complete=true
+reproduced=false
+usable=true
+issues=[]
+eventSha256="4f9b007a7f0d1dba5c890cc82a7b774c01c43f590d72240b8ac5d097c4933628"
+summarySha256="7c2b822d7f498fd1eecc22e7e74d11dbcfaa677b84f42b883b5f1ab9f7591392"
+control-dev/output.log | bytes=682 | sha256=87f59466b218b67e6a01a55f96b816b6d39cb6cb530f95c61f0f9fcadcb0efea
+control-dev/state.txt | bytes=624 | sha256=25b6eca2f76d4c5e29d712e09ee9829edfab8ec9f0c2ed639db52e33b4a21a7f
+control-dev/vite-events.txt | bytes=363 | sha256=fe876b9777d25084a4b38dd06b538c4aa896c15e21dbec61af57250e7c241a5b
+control-dev/vite.log | bytes=3501 | sha256=a34c167ba104bb0047625be457ed77a8f09383fb2e7596027508a8f018143be2
+control-dev/backend.log | bytes=25933 | sha256=48c93ec2d99b391ae6b110c9ed78a46e1a911f8092b561b5a0275fd6a3826044
+control-dev/vite-startup-first.log | absent
+control-dev/desktop.json | absent
+control-dev/prior-mode-outcome.json | absent
+Attempt desktop.json absent; original manifest records the initial interactive desktop.
+-- lifecycle and clean state --
+2026-11-30T10:23:31.7614572+00:00 | control-dev | database=ahc_m3_023_r1_v2_dev | pre-start user tables=0 | new API/Vite and player accounts per attempt | T=8c5f63b04cf144d34dc3d2d401351d05c3e9374a
+2026-11-30T10:23:42.4339378+00:00 | control-dev | Vite startup attempt=1 | backend pid=14248 | db=ahc_m3_023_r1_v2_dev | Playwright not started
+2026-11-30T10:23:44.6098985+00:00 | control-dev | API pid=14248, Vite pid=5048, mode=dev, db=ahc_m3_023_r1_v2_dev
+2026-11-30T10:23:44.7796020+00:00 | control-dev | frontend> npx playwright test --workers=1 e2e/diag-hidden-movement.spec.ts -g Control
+2026-11-30T10:24:21.0593687+00:00 | control-dev | shutdown checked: ports 8080/5173 have no listener
+2026-11-30T10:24:21.1893062+00:00 | control-dev | exit=0 | complete=True | reproduced=False | usable=True | issues=0
+control-dev before services | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+control-dev before playwright | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+control-dev after cleanup | HEAD=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | git --no-optional-locks status --porcelain=<empty> | specSHA256=1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a
+-- Playwright result and failure location --
+Running 1 test using 1 worker
+  ok 1 e2e\diag-hidden-movement.spec.ts:602:1 › Control ordinary movement and stop conditions (32.5s)
+  1 passed (34.1s)
+-- Vite console and watcher file hashes --
+T=8c5f63b04cf144d34dc3d2d401351d05c3e9374a | control-dev | mode=dev | Vite server console observations=3
+18:24:00 [vite] (client) hmr update /src/styles.css
+18:24:01 [vite] (client) hmr update /@fs/worktree/frontend\src\pages\world\WorldPage\index.tsx, /src/styles.css
+18:24:10 [vite] (client) page reload index.html
+watcher input | seq=144 | path=/src/styles.css | pre-touch SHA256=71681cfd72243901615c9ebc9c9fd2ff00dee9c078aeb867dcb13195a60700f4
+watcher input | seq=161 | path=/src/pages/world/WorldPage/index.tsx | pre-touch SHA256=12d84c5b6909ef1755d72b5dd64a7b5851e11f81d804619f5e567d43370d75b8
+watcher input | seq=297 | path=/index.html | pre-touch SHA256=9f1fb7e6be1937c7072256fda6872142af281abe995281cf733463edca7cd9fd
