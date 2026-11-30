@@ -67,13 +67,13 @@ README §16：搭话 / 临时好友、私聊、消息链、圈的完整生命周
 | # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
 |---|---|---|---|---|---|
 | 028 | [画圈、圈的渲染、圈邀请、右栏与圈聊、MP 显示（前端）](tickets/028_fe-social_circles-render-chat.md) | 026 ✔ 圈的契约与 `circle/nearby`；027 ✔（改 027 的 `useConversation`、`ChatDock`、`SideColumns`、`InvitationPrompts`、`AcquaintPicker`、`social.ts`） | TODO | – | `contract.ts` / `socialClient.ts` / `social.ts`（追加）、`pixi/WorldRenderer.ts`（追加 `setCircles`）、`shared/stores/{circleStore,mpStore}`、`functions/circles`（含测试）、`hooks/{useNearbyCircles,useMpEstimate}`、`components/{CircleDrawDialog,CircleBanner}`（新）、`useConversation`、`ActionBar`、`SideColumns`（仅 `ChannelColumn`）、`InvitationPrompts`、`AcquaintPicker`、`ChatDock`、`MinimapCorner`、`WorldViewport`、`PlayerCardHud`（仅 MP 来源）、`index.tsx`、`e2e/m3-circles.spec.ts` |
+| 029 | [M3 里程碑验收：三个账号完成"绿圈 → 黄圈" + 私聊与消息链 + M0–M2 回归](tickets/029_qa-m3_milestone-acceptance.md) | **024–028、030 全部 DONE 后才可领取**；T = M3 候选 M | TODO（等 028） | – | `frontend/e2e/m3-acceptance.spec.ts`（新）、`collab/shared/runbook.md` |
 
 ### 提案（未派发）
 
 | 提案 | 内容 | 实际依赖（具体产物或接口） |
 |---|---|---|
 | 026b | be-realtime：实时推送——`EventBus`、`ServerFrame.Relay(event)`（邀请、好友、圈变化、新消息）、HTTP 扣费后的 `Status` 推送；取代 027 / 028 的轮询。草案见 026 起草稿，非 M3 必需 | 026；010 / 019 的 `Gateway`（需改冻结签名） |
-| 029 | qa-m3：三个账号完成"绿圈 → 黄圈"全过程 + 私聊与圈聊 + M1 / M2 回归 | 024–028 |
 
 ## 已完成
 

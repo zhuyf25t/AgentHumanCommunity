@@ -68,3 +68,4 @@
 2026-11-30T18:49:00Z | claude | trigger=manual | local=2026-11-30T13:49:00-05:00 | 派发 028（前端圈：画圈、渲染、邀请、右栏、圈聊、MP 估算；027 DONE 后才可领取）；6 项起草问题已裁定（工单 §9）
 2026-11-30T18:49:34Z | claude | trigger=manual | local=2026-11-30T13:49:34-05:00 | 027 r2 SUBMITTED（T=b094e95，前端树与 70f0a42 相同，verify 首跑 0）→ DONE（reviews/027_r2.md）；028 可领取
 2026-11-30T19:03:49Z | claude | trigger=scheduled | local=2026-11-30T14:03:49-05:00 | origin/work=5fe2b5d：028 r1 DOING（实现已推）；无待评审回执；开始起草 029（M3 验收）；心跳暂存本地
+2026-11-30T19:06:20Z | claude | trigger=manual | local=2026-11-30T14:06:20-05:00 | 派发 029（M3 里程碑验收；028 DONE 后才可领取）；4 项起草问题已裁定（Agent 标签的端到端证明移到 M4 验收）
