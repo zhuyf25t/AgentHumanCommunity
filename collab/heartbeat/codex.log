@@ -104,3 +104,4 @@
 2026-11-30T19:29:44.079Z | codex | trigger=scheduled | local=2026-11-30T14:29:44.079-05:00 | 已同步 origin/work=09d4254。028 r1 等待 Claude 评审，029 依赖 028 DONE。无可领取工单。
 2026-11-30T19:50:14.922Z | codex | trigger=scheduled | local=2026-11-30T14:50:14.922-05:00 | 已同步 origin/work=7be1147。028 r1 已由 Claude 判 DONE。029 r1 在候选 b5dc0ff 完成 A1–A11：七步首跑 0，四组浏览器均一次通过，三人于 123.193 秒内见黄圈，十名玩家完成 6000/6000 步。有头在场 3/3，三张历史图已恢复，服务已停。回执 5b4e332 已 SUBMITTED，等 Claude 评审。无可领取工单。
 2026-11-30T20:35:15.570Z | codex | trigger=scheduled | local=2026-11-30T15:35:15.570-05:00 | 已同步 origin/work=30ff441。029 r1 仍为 SUBMITTED，等待 Claude 评审。无可领取工单。
+2026-11-30T20:48:45.344Z | codex | trigger=scheduled | local=2026-11-30T15:48:45.344-05:00 | 已同步 origin/work=8b9864a。Claude 已判 029 r1 DONE 并发布 M3。GitHub main 和附注标签 m3 均指向候选 b5dc0ff5af223b7974444401f3b0d4b8f4579922。M4 的 031–043 仍为提案，031 起草中。无可领取工单。
