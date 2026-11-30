@@ -274,7 +274,8 @@ class WorldSpec extends CatsEffectSuite:
       clock <- Ref.of[IO, Timestamp](start)
       world <- WorldApi.live(map(), xa, clock.get)
       (gateway, builder) = websocket()
-      app = ApiRouter.httpApp(Auth.live(identityApi), identityApi, ProfileApi.live(xa), world, gateway, cookieSecure = false, publicOrigin = "http://localhost:5173")(builder)
+      app = ApiRouter.httpApp(Auth.live(identityApi), identityApi, ProfileApi.live(xa), world, gateway,
+        ahc.services.chat.api.ChatApi.live(xa, ahc.services.chat.api.ConversationAccess.denyAll), cookieSecure = false, publicOrigin = "http://localhost:5173")(builder)
       registered <- identityApi.register(register)
       token = success(registered)._1
       replies <- List(

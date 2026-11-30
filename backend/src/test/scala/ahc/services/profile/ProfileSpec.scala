@@ -92,7 +92,8 @@ class ProfileSpec extends CatsEffectSuite:
     val identity = IdentityApi.live(database())
     val (gateway, builder) = websocket()
     val app = ApiRouter.httpApp(Auth.live(identity), identity, ProfileApi.live(database()),
-      WorldApi.m0Placeholder, gateway, cookieSecure = false, publicOrigin = "http://localhost:5173")(builder)
+      WorldApi.m0Placeholder, gateway, ahc.services.chat.api.ChatApi.live(database(), ahc.services.chat.api.ConversationAccess.denyAll),
+      cookieSecure = false, publicOrigin = "http://localhost:5173")(builder)
     val base = Request[IO](method, Uri.unsafeFromString(s"/api/v1/profile/$path"))
     val entity = body.fold(base)(j => base.withEntity(j.noSpaces).putHeaders(Header.Raw(CIString("Content-Type"), "application/json")))
     val authenticated = auth.fold(entity)(h => entity.putHeaders(h))

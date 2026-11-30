@@ -1,5 +1,7 @@
 package ahc.infrastructure
 
+import ahc.services.chat.api.ChatApi
+import ahc.services.chat.routes.ChatRoutes
 import ahc.services.identity.api.IdentityApi
 import ahc.services.identity.routes.IdentityRoutes
 import ahc.services.profile.api.ProfileApi
@@ -25,7 +27,7 @@ import sttp.tapir.server.model.ValuedEndpointOutput
 object ApiRouter:
 
   /** 所有对外端点的定义（不含逻辑），ContractExport 由此生成契约。 */
-  val endpoints: List[AnyEndpoint] = IdentityRoutes.endpoints ++ WorldRoutes.endpoints ++ ProfileRoutes.endpoints
+  val endpoints: List[AnyEndpoint] = IdentityRoutes.endpoints ++ WorldRoutes.endpoints ++ ProfileRoutes.endpoints ++ ChatRoutes.endpoints
 
   private val decodeFailures = new DecodeFailureHandler[IO]:
     private val fallback = DefaultDecodeFailureHandler[IO]
@@ -39,9 +41,14 @@ object ApiRouter:
         case ProfileRoutes.accountIdInput if ctx.failure != DecodeResult.Missing =>
           invalid("accountId", "账号标识必须是 UUID。")
         case ProfileRoutes.afterInput => invalid("after", "分页游标须为合法的 handle。")
+        case ChatRoutes.conversationInput => invalid("conversation", "须提供会话的 UUID。")
+        case ChatRoutes.beforeInput => invalid("before", "分页序号须为整数。")
+        case ChatRoutes.limitInput => invalid("limit", "页大小须为 1 至 50 的整数。")
+        case ChatRoutes.fromSeqInput => invalid("fromSeq", "起始序号须为整数。")
+        case ChatRoutes.fromHashInput => invalid("fromHash", "起始哈希须为 64 位小写十六进制。")
         case _ => fallback(ctx)
 
-  def httpApp(auth: Auth, identity: IdentityApi, profile: ProfileApi, world: WorldApi, gateway: Gateway,
+  def httpApp(auth: Auth, identity: IdentityApi, profile: ProfileApi, world: WorldApi, gateway: Gateway, chat: ChatApi,
       cookieSecure: Boolean, publicOrigin: String): WebSocketBuilder2[IO] => HttpApp[IO] = // [FROZEN]
     val options = Http4sServerOptions.customiseInterceptors[IO]
       .decodeFailureHandler(decodeFailures)
@@ -50,5 +57,5 @@ object ApiRouter:
       .options
     val routes = Http4sServerInterpreter[IO](options)
       .toRoutes(IdentityRoutes.serverEndpoints(auth, identity, cookieSecure) ++
-        WorldRoutes.serverEndpoints(auth, world) ++ ProfileRoutes.serverEndpoints(auth, profile))
+        WorldRoutes.serverEndpoints(auth, world) ++ ProfileRoutes.serverEndpoints(auth, profile) ++ ChatRoutes.serverEndpoints(auth, chat))
     builder => Csrf((WsRoutes.routes(identity, gateway, publicOrigin, builder) <+> routes).orNotFound)

@@ -65,7 +65,8 @@ class IdentitySpec extends CatsEffectSuite:
   private def application(secure: Boolean = false): HttpApp[IO] =
     val identity = IdentityApi.live(database())
     val (gateway, builder) = websocket()
-    ApiRouter.httpApp(Auth.live(identity), identity, ProfileApi.live(database()), WorldApi.m0Placeholder, gateway, cookieSecure = secure, publicOrigin = "http://localhost:5173")(builder)
+    ApiRouter.httpApp(Auth.live(identity), identity, ProfileApi.live(database()), WorldApi.m0Placeholder, gateway,
+      ahc.services.chat.api.ChatApi.live(database(), ahc.services.chat.api.ConversationAccess.denyAll), cookieSecure = secure, publicOrigin = "http://localhost:5173")(builder)
 
   private case class Reply(status: Int, body: String, session: Option[ResponseCookie]):
     override def toString: String = s"HTTP $status"

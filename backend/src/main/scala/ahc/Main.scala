@@ -1,6 +1,7 @@
 package ahc
 
 import ahc.infrastructure.{ApiRouter, AppConfig, Auth, Database, HttpServer, MapLoader}
+import ahc.services.chat.api.{ChatApi, ConversationAccess}
 import ahc.services.identity.api.IdentityApi
 import ahc.services.profile.api.ProfileApi
 import ahc.services.realtime.api.{Gateway, GatewayTiming}
@@ -24,7 +25,8 @@ object Main extends IOApp.Simple:
       info <- Resource.eval(world.info)
       gateway <- Gateway.live(world, GatewayTiming.from(info.rules))
       identity = IdentityApi.live(xa)
-      app = ApiRouter.httpApp(Auth.live(identity), identity, ProfileApi.live(xa), world, gateway,
+      chat = ChatApi.live(xa, ConversationAccess.denyAll)
+      app = ApiRouter.httpApp(Auth.live(identity), identity, ProfileApi.live(xa), world, gateway, chat,
         config.cookieSecure, config.publicOrigin)
       http <- HttpServer.resource(config, app)
     yield http
