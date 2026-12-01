@@ -1,0 +1,11 @@
+tested=7515f180938b667a6ddfe7891d9aec2b0e2f2c79
+[native line withheld]
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/[local-path]
+[info] Executing in batch mode. For better performance use sbt's shell
+[info] compiling 75 Scala sources to backend\target\scala-3.3.4\classes ...
+[info] done compiling
+[success] Total time: 59 s, completed 2026��12��1�� 09:29:11

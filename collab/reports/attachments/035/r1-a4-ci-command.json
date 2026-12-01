@@ -1,0 +1,16 @@
+{
+  "tested": "7515f180938b667a6ddfe7891d9aec2b0e2f2c79",
+  "step": "A4-ci",
+  "directory": "frontend",
+  "program": "npm.cmd",
+  "arguments": [
+    "ci"
+  ],
+  "startUtc": "2026-12-01T01:31:54.3968950+00:00",
+  "endUtc": "2026-12-01T01:32:19.6417070+00:00",
+  "seconds": 25.244,
+  "exitCode": 0,
+  "invocationError": null,
+  "stdoutParts": 1,
+  "rawConsoleSHA256": "c43e35ebf00ff47001ef859e3ed969f8d2d1ad08b7b22970a6287311f41d1c72"
+}

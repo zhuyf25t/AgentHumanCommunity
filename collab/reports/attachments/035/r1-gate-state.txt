@@ -1,0 +1,10 @@
+tested=7515f180938b667a6ddfe7891d9aec2b0e2f2c79
+phase=Gate
+initial | HEAD=7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A6 before | HEAD=7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+final | HEAD=7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+034 T=8e64b47e3c2ac12844f602bb331092a2de3ea72f | 035 claim=b45b8c7b42d29888644e589cea908b7a8b5e45c0 | 035 T=7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | detached branch=<empty>
+Pre complete=True | A2 database=ahc_m4_035_r1_a2 | A2 oid=189474 | Pre receipt SHA256=84ba5cbb020006a22936e6cdcab7803791f4c3a4c6f2190cb0380a8d8bf13550
+verify.ps1 Git blob | 034=5d4f5929900001be21bef7d7642266825656918f | T=5d4f5929900001be21bef7d7642266825656918f | checked out=5d4f5929900001be21bef7d7642266825656918f | working file SHA256=11e59ce999506e13bbd8643159abe3b461cb56206fd443049b1334a2922a6531
+database=ahc_m4_035_r1_a6 | psql -X -w -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 55431 -U ahc -d ahc_m4_035_r1_a6 -Atc <catalog query> | startUTC=2026-12-01T01:34:39.9940343+00:00 | native exit=0
+database=ahc_m4_035_r1_a6 | raw catalog SHA256=07dc0d2789ad9001f2bbdabdf6f796894fca7c813271558870503cd478abc596 | oid=189476 | server_version_num=160013 | extra schemas=0 | user relations=0 | user routines=0 | extra extensions=0

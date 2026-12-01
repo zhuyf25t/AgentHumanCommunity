@@ -1,0 +1,4 @@
+tested=7515f180938b667a6ddfe7891d9aec2b0e2f2c79
+git --no-optional-locks status --porcelain
+native exit=0
+<empty>

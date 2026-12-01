@@ -1,0 +1,9 @@
+tested=7515f180938b667a6ddfe7891d9aec2b0e2f2c79
+A6 | step=1 | backend> sbt test | seconds=106.15 | exit=0
+A6 | step=2 | backend> sbt loadTest | seconds=20.96 | exit=0
+A6 | step=3 | backend> sbt runMain ahc.ContractExport ../contract | seconds=11.1 | exit=0
+A6 | step=4 | frontend> npm.cmd run gen:api | seconds=8.08 | exit=0
+A6 | step=5 | frontend> npm.cmd run typecheck | seconds=12.55 | exit=0
+A6 | step=6 | frontend> npm.cmd test | seconds=4.27 | exit=0
+A6 | step=7 | frontend> npm.cmd run build | seconds=8.56 | exit=0
+A6 | retry screening=none | retries run=0

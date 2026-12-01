@@ -1,0 +1,39 @@
+{
+  "tested": "7515f180938b667a6ddfe7891d9aec2b0e2f2c79",
+  "baseline034": "8e64b47e3c2ac12844f602bb331092a2de3ea72f",
+  "claim": "b45b8c7b42d29888644e589cea908b7a8b5e45c0",
+  "phase": "Gate",
+  "startedUtc": "2026-12-01T01:34:37.8587109+00:00",
+  "endedUtc": "2026-12-01T01:37:33.2734461+00:00",
+  "database": "ahc_m4_035_r1_a6",
+  "databaseOid": 189476,
+  "phaseComplete": true,
+  "complete": true,
+  "commands": {
+    "A6": {
+      "tested": "7515f180938b667a6ddfe7891d9aec2b0e2f2c79",
+      "step": "A6",
+      "directory": ".",
+      "program": "powershell.exe",
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "scripts/verify.ps1"
+      ],
+      "startUtc": "2026-12-01T01:34:40.2356100+00:00",
+      "endUtc": "2026-12-01T01:37:32.4974332+00:00",
+      "seconds": 172.26,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1,
+      "database": "ahc_m4_035_r1_a6",
+      "databaseOid": 189476,
+      "rawConsoleSHA256": "77b6f986bb3f193d85289df97cf35a00e4af78f08042fb3e8eead665f1c880fa"
+    }
+  },
+  "issues": [],
+  "evidenceNotes": [],
+  "runnerSHA256": "f3c172c35d85f8e9ebe4c6ccdb3c17e315e129086647ae7f9931e373af24963e",
+  "contractAuditSHA256": "d056bd41d1b9f40ff34b1e895e45bcce2dcb6aa4d0911ef4b6e60f4305d4ad99",
+  "sharedRunnerSHA256": "7362ba0afcb62ad3ecc853e31a2a087b413fc5bfc5e4547a4a8be957a685532e"
+}

@@ -1,0 +1,20 @@
+{
+  "tested": "7515f180938b667a6ddfe7891d9aec2b0e2f2c79",
+  "step": "A4-relay",
+  "directory": "frontend",
+  "program": "./node_modules/.bin/vitest.cmd",
+  "arguments": [
+    "run",
+    "src/pages/world/WorldPage/functions/liveReducer.test.ts",
+    "--reporter=verbose",
+    "-t",
+    "ignores Relay without replacing the world snapshot"
+  ],
+  "startUtc": "2026-12-01T01:32:46.3758993+00:00",
+  "endUtc": "2026-12-01T01:32:48.7913026+00:00",
+  "seconds": 2.415,
+  "exitCode": 0,
+  "invocationError": null,
+  "stdoutParts": 1,
+  "rawConsoleSHA256": "51b0f09703704f87eade7c6c2fd8c4a2e6752371d83c1c64bf2b7299d4b57f9d"
+}

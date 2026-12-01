@@ -1,0 +1,10 @@
+
+[native line withheld]
+
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts > applyServerFrame > ignores Relay without replacing the world snapshot
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 5 skipped (6)
+[native line withheld]
+   Duration  1.15s (transform 240ms, setup 0ms, collect 330ms, tests 3ms, environment 0ms, prepare 280ms)
+

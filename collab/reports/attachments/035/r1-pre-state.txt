@@ -1,0 +1,29 @@
+tested=7515f180938b667a6ddfe7891d9aec2b0e2f2c79
+phase=Pre
+initial | HEAD=7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A1 before | HEAD=7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A1 after | HEAD=7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A2 before | HEAD=7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A2 after | HEAD=7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A3-export before | HEAD=7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A3-export after | HEAD=7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A3-audit before | HEAD=7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A3-audit after | HEAD=7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A3-specs before | HEAD=7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A3-specs after | HEAD=7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A4-ci before | HEAD=7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A4-ci after | HEAD=7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A4-gen before | HEAD=7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A4-gen after | HEAD=7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A4-manifest before | HEAD=7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A4-manifest after | HEAD=7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A4-typecheck before | HEAD=7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A4-typecheck after | HEAD=7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A4-test before | HEAD=7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A4-test after | HEAD=7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A4-relay before | HEAD=7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A4-relay after | HEAD=7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+final | HEAD=7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+034 T=8e64b47e3c2ac12844f602bb331092a2de3ea72f | 035 claim=b45b8c7b42d29888644e589cea908b7a8b5e45c0 | 035 T=7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | detached branch=<empty>
+database=ahc_m4_035_r1_a2 | psql -X -w -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 55431 -U ahc -d ahc_m4_035_r1_a2 -Atc <catalog query> | startUTC=2026-12-01T01:29:14.1968398+00:00 | native exit=0
+database=ahc_m4_035_r1_a2 | raw catalog SHA256=5b6a12291da0b0ac75d71d34210316b187cf738b8e1e8c43cc2250c66255aebc | oid=189474 | server_version_num=160013 | extra schemas=0 | user relations=0 | user routines=0 | extra extensions=0

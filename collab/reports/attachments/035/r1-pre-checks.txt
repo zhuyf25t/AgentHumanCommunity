@@ -1,0 +1,66 @@
+tested=7515f180938b667a6ddfe7891d9aec2b0e2f2c79
+phase=Pre
+candidate detached | .> git --no-optional-locks branch --show-current | start=2026-12-01T01:28:01.7359182+00:00 | end=2026-12-01T01:28:01.7746097+00:00 | seconds=0.036 | native exit=0 | output=<empty>
+initial | .> git --no-optional-locks rev-parse HEAD | start=2026-12-01T01:28:01.7886473+00:00 | end=2026-12-01T01:28:01.8358153+00:00 | seconds=0.033 | native exit=0 | output=7515f180938b667a6ddfe7891d9aec2b0e2f2c79
+initial | .> git --no-optional-locks status --porcelain --untracked-files=all | start=2026-12-01T01:28:01.8360607+00:00 | end=2026-12-01T01:28:01.8832075+00:00 | seconds=0.047 | native exit=0 | output=<empty>
+candidate ancestry | .> git --no-optional-locks merge-base --is-ancestor 8e64b47e3c2ac12844f602bb331092a2de3ea72f 7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | start=2026-12-01T01:28:01.8850122+00:00 | end=2026-12-01T01:28:01.9227955+00:00 | seconds=0.038 | native exit=0 | output=<empty>
+candidate ancestry | .> git --no-optional-locks merge-base --is-ancestor b45b8c7b42d29888644e589cea908b7a8b5e45c0 7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | start=2026-12-01T01:28:01.9229963+00:00 | end=2026-12-01T01:28:01.9609336+00:00 | seconds=0.038 | native exit=0 | output=<empty>
+A1 before | .> git --no-optional-locks rev-parse HEAD | start=2026-12-01T01:28:01.9753724+00:00 | end=2026-12-01T01:28:02.0115295+00:00 | seconds=0.035 | native exit=0 | output=7515f180938b667a6ddfe7891d9aec2b0e2f2c79
+A1 before | .> git --no-optional-locks status --porcelain --untracked-files=all | start=2026-12-01T01:28:02.0118369+00:00 | end=2026-12-01T01:28:02.0598602+00:00 | seconds=0.048 | native exit=0 | output=<empty>
+A1 after | .> git --no-optional-locks rev-parse HEAD | start=2026-12-01T01:29:12.1965497+00:00 | end=2026-12-01T01:29:12.2635907+00:00 | seconds=0.066 | native exit=0 | output=7515f180938b667a6ddfe7891d9aec2b0e2f2c79
+A1 after | .> git --no-optional-locks status --porcelain --untracked-files=all | start=2026-12-01T01:29:12.2639282+00:00 | end=2026-12-01T01:29:12.3596548+00:00 | seconds=0.096 | native exit=0 | output=<empty>
+A2 before | .> git --no-optional-locks rev-parse HEAD | start=2026-12-01T01:29:14.2905909+00:00 | end=2026-12-01T01:29:14.3464381+00:00 | seconds=0.054 | native exit=0 | output=7515f180938b667a6ddfe7891d9aec2b0e2f2c79
+A2 before | .> git --no-optional-locks status --porcelain --untracked-files=all | start=2026-12-01T01:29:14.3465846+00:00 | end=2026-12-01T01:29:14.4157146+00:00 | seconds=0.069 | native exit=0 | output=<empty>
+A2 after | .> git --no-optional-locks rev-parse HEAD | start=2026-12-01T01:31:24.3181468+00:00 | end=2026-12-01T01:31:24.3665895+00:00 | seconds=0.048 | native exit=0 | output=7515f180938b667a6ddfe7891d9aec2b0e2f2c79
+A2 after | .> git --no-optional-locks status --porcelain --untracked-files=all | start=2026-12-01T01:31:24.3667126+00:00 | end=2026-12-01T01:31:24.4333007+00:00 | seconds=0.067 | native exit=0 | output=<empty>
+A2 | test-reports | fresh suites=21/21 | native JUnit tests=240 passed=240 failed=0 errors=0 skipped=0
+A2 | native MUnit tests=240 passed=240 failed=0 errors=0
+A2 | explicit case-name markers=18/18 | suite source and native case evidence in named-cases/JUnit
+A2 | E19 | ahc.services.world.WorldSpec | passing native cases=19
+A2 | E19 | ahc.services.realtime.GatewaySpec | passing native cases=13
+A2 | E19 | ahc.services.realtime.GateSpec | passing native cases=16
+A2 | E19 | ahc.services.realtime.AgentAvatarSpec | passing native cases=11
+A2 | E19 | ahc.services.social.SocialSpec | passing native cases=15
+A2 | E19 | ahc.services.social.CircleSpec | passing native cases=16
+A2 | E19 | ahc.services.chat.ChatSpec | passing native cases=17
+A2 | E2 native timing | E2 publish timing count=300 max_ms=17.233 total_ms=84.070
+A3-export before | .> git --no-optional-locks rev-parse HEAD | start=2026-12-01T01:31:24.7292618+00:00 | end=2026-12-01T01:31:24.7747257+00:00 | seconds=0.045 | native exit=0 | output=7515f180938b667a6ddfe7891d9aec2b0e2f2c79
+A3-export before | .> git --no-optional-locks status --porcelain --untracked-files=all | start=2026-12-01T01:31:24.7748467+00:00 | end=2026-12-01T01:31:24.8367447+00:00 | seconds=0.062 | native exit=0 | output=<empty>
+A3-export after | .> git --no-optional-locks rev-parse HEAD | start=2026-12-01T01:31:36.7723049+00:00 | end=2026-12-01T01:31:36.8266213+00:00 | seconds=0.054 | native exit=0 | output=7515f180938b667a6ddfe7891d9aec2b0e2f2c79
+A3-export after | .> git --no-optional-locks status --porcelain --untracked-files=all | start=2026-12-01T01:31:36.8267708+00:00 | end=2026-12-01T01:31:36.9136803+00:00 | seconds=0.087 | native exit=0 | output=<empty>
+A3-audit before | .> git --no-optional-locks rev-parse HEAD | start=2026-12-01T01:31:36.9161879+00:00 | end=2026-12-01T01:31:36.9764529+00:00 | seconds=0.060 | native exit=0 | output=7515f180938b667a6ddfe7891d9aec2b0e2f2c79
+A3-audit before | .> git --no-optional-locks status --porcelain --untracked-files=all | start=2026-12-01T01:31:36.9765758+00:00 | end=2026-12-01T01:31:37.0566420+00:00 | seconds=0.080 | native exit=0 | output=<empty>
+A3-audit after | .> git --no-optional-locks rev-parse HEAD | start=2026-12-01T01:31:37.5675406+00:00 | end=2026-12-01T01:31:37.6130867+00:00 | seconds=0.045 | native exit=0 | output=7515f180938b667a6ddfe7891d9aec2b0e2f2c79
+A3-audit after | .> git --no-optional-locks status --porcelain --untracked-files=all | start=2026-12-01T01:31:37.6131855+00:00 | end=2026-12-01T01:31:37.6765501+00:00 | seconds=0.063 | native exit=0 | output=<empty>
+A3-specs before | .> git --no-optional-locks rev-parse HEAD | start=2026-12-01T01:31:37.8304312+00:00 | end=2026-12-01T01:31:37.8733071+00:00 | seconds=0.043 | native exit=0 | output=7515f180938b667a6ddfe7891d9aec2b0e2f2c79
+A3-specs before | .> git --no-optional-locks status --porcelain --untracked-files=all | start=2026-12-01T01:31:37.8734095+00:00 | end=2026-12-01T01:31:37.9356646+00:00 | seconds=0.062 | native exit=0 | output=<empty>
+A3-specs after | .> git --no-optional-locks rev-parse HEAD | start=2026-12-01T01:31:54.1157875+00:00 | end=2026-12-01T01:31:54.1687991+00:00 | seconds=0.053 | native exit=0 | output=7515f180938b667a6ddfe7891d9aec2b0e2f2c79
+A3-specs after | .> git --no-optional-locks status --porcelain --untracked-files=all | start=2026-12-01T01:31:54.1689206+00:00 | end=2026-12-01T01:31:54.2433308+00:00 | seconds=0.074 | native exit=0 | output=<empty>
+A3-specs | test-reports | fresh suites=2/2 | native JUnit tests=17 passed=17 failed=0 errors=0 skipped=0
+A3 contract Specs | native MUnit tests=17 passed=17 failed=0 errors=0
+A4-ci before | .> git --no-optional-locks rev-parse HEAD | start=2026-12-01T01:31:54.2681818+00:00 | end=2026-12-01T01:31:54.3217394+00:00 | seconds=0.053 | native exit=0 | output=7515f180938b667a6ddfe7891d9aec2b0e2f2c79
+A4-ci before | .> git --no-optional-locks status --porcelain --untracked-files=all | start=2026-12-01T01:31:54.3218549+00:00 | end=2026-12-01T01:31:54.3962177+00:00 | seconds=0.074 | native exit=0 | output=<empty>
+A4-ci after | .> git --no-optional-locks rev-parse HEAD | start=2026-12-01T01:32:19.6430899+00:00 | end=2026-12-01T01:32:19.6949258+00:00 | seconds=0.052 | native exit=0 | output=7515f180938b667a6ddfe7891d9aec2b0e2f2c79
+A4-ci after | .> git --no-optional-locks status --porcelain --untracked-files=all | start=2026-12-01T01:32:19.6950315+00:00 | end=2026-12-01T01:32:19.7689148+00:00 | seconds=0.074 | native exit=0 | output=<empty>
+A4-gen before | .> git --no-optional-locks rev-parse HEAD | start=2026-12-01T01:32:19.7698749+00:00 | end=2026-12-01T01:32:19.8189520+00:00 | seconds=0.049 | native exit=0 | output=7515f180938b667a6ddfe7891d9aec2b0e2f2c79
+A4-gen before | .> git --no-optional-locks status --porcelain --untracked-files=all | start=2026-12-01T01:32:19.8191072+00:00 | end=2026-12-01T01:32:19.8861368+00:00 | seconds=0.067 | native exit=0 | output=<empty>
+A4-gen after | .> git --no-optional-locks rev-parse HEAD | start=2026-12-01T01:32:27.7669200+00:00 | end=2026-12-01T01:32:27.8129412+00:00 | seconds=0.046 | native exit=0 | output=7515f180938b667a6ddfe7891d9aec2b0e2f2c79
+A4-gen after | .> git --no-optional-locks status --porcelain --untracked-files=all | start=2026-12-01T01:32:27.8130456+00:00 | end=2026-12-01T01:32:27.9036326+00:00 | seconds=0.091 | native exit=0 | output=<empty>
+A4-manifest before | .> git --no-optional-locks rev-parse HEAD | start=2026-12-01T01:32:27.9043116+00:00 | end=2026-12-01T01:32:27.9497803+00:00 | seconds=0.045 | native exit=0 | output=7515f180938b667a6ddfe7891d9aec2b0e2f2c79
+A4-manifest before | .> git --no-optional-locks status --porcelain --untracked-files=all | start=2026-12-01T01:32:27.9498890+00:00 | end=2026-12-01T01:32:28.0393687+00:00 | seconds=0.089 | native exit=0 | output=<empty>
+A4-manifest after | .> git --no-optional-locks rev-parse HEAD | start=2026-12-01T01:32:28.4089811+00:00 | end=2026-12-01T01:32:28.4562022+00:00 | seconds=0.047 | native exit=0 | output=7515f180938b667a6ddfe7891d9aec2b0e2f2c79
+A4-manifest after | .> git --no-optional-locks status --porcelain --untracked-files=all | start=2026-12-01T01:32:28.4562879+00:00 | end=2026-12-01T01:32:28.5468152+00:00 | seconds=0.091 | native exit=0 | output=<empty>
+A4-typecheck before | .> git --no-optional-locks rev-parse HEAD | start=2026-12-01T01:32:28.5475553+00:00 | end=2026-12-01T01:32:28.5936384+00:00 | seconds=0.046 | native exit=0 | output=7515f180938b667a6ddfe7891d9aec2b0e2f2c79
+A4-typecheck before | .> git --no-optional-locks status --porcelain --untracked-files=all | start=2026-12-01T01:32:28.5937154+00:00 | end=2026-12-01T01:32:28.6839258+00:00 | seconds=0.090 | native exit=0 | output=<empty>
+A4-typecheck after | .> git --no-optional-locks rev-parse HEAD | start=2026-12-01T01:32:40.9277845+00:00 | end=2026-12-01T01:32:40.9789665+00:00 | seconds=0.051 | native exit=0 | output=7515f180938b667a6ddfe7891d9aec2b0e2f2c79
+A4-typecheck after | .> git --no-optional-locks status --porcelain --untracked-files=all | start=2026-12-01T01:32:40.9790469+00:00 | end=2026-12-01T01:32:41.0756539+00:00 | seconds=0.097 | native exit=0 | output=<empty>
+A4-test before | .> git --no-optional-locks rev-parse HEAD | start=2026-12-01T01:32:41.0759143+00:00 | end=2026-12-01T01:32:41.1241336+00:00 | seconds=0.048 | native exit=0 | output=7515f180938b667a6ddfe7891d9aec2b0e2f2c79
+A4-test before | .> git --no-optional-locks status --porcelain --untracked-files=all | start=2026-12-01T01:32:41.1242135+00:00 | end=2026-12-01T01:32:41.2187346+00:00 | seconds=0.094 | native exit=0 | output=<empty>
+A4-test after | .> git --no-optional-locks rev-parse HEAD | start=2026-12-01T01:32:45.9789504+00:00 | end=2026-12-01T01:32:46.0412510+00:00 | seconds=0.062 | native exit=0 | output=7515f180938b667a6ddfe7891d9aec2b0e2f2c79
+A4-test after | .> git --no-optional-locks status --porcelain --untracked-files=all | start=2026-12-01T01:32:46.0413415+00:00 | end=2026-12-01T01:32:46.1544395+00:00 | seconds=0.113 | native exit=0 | output=<empty>
+A4-relay before | .> git --no-optional-locks rev-parse HEAD | start=2026-12-01T01:32:46.2255427+00:00 | end=2026-12-01T01:32:46.2772080+00:00 | seconds=0.051 | native exit=0 | output=7515f180938b667a6ddfe7891d9aec2b0e2f2c79
+A4-relay before | .> git --no-optional-locks status --porcelain --untracked-files=all | start=2026-12-01T01:32:46.2772954+00:00 | end=2026-12-01T01:32:46.3752407+00:00 | seconds=0.098 | native exit=0 | output=<empty>
+A4-relay after | .> git --no-optional-locks rev-parse HEAD | start=2026-12-01T01:32:48.8029837+00:00 | end=2026-12-01T01:32:48.8523367+00:00 | seconds=0.049 | native exit=0 | output=7515f180938b667a6ddfe7891d9aec2b0e2f2c79
+A4-relay after | .> git --no-optional-locks status --porcelain --untracked-files=all | start=2026-12-01T01:32:48.8524567+00:00 | end=2026-12-01T01:32:48.9442132+00:00 | seconds=0.092 | native exit=0 | output=<empty>
+final | .> git --no-optional-locks rev-parse HEAD | start=2026-12-01T01:32:48.9465095+00:00 | end=2026-12-01T01:32:48.9922476+00:00 | seconds=0.045 | native exit=0 | output=7515f180938b667a6ddfe7891d9aec2b0e2f2c79
+final | .> git --no-optional-locks status --porcelain --untracked-files=all | start=2026-12-01T01:32:48.9923338+00:00 | end=2026-12-01T01:32:49.0834271+00:00 | seconds=0.091 | native exit=0 | output=<empty>

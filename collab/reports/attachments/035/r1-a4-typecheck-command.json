@@ -1,0 +1,17 @@
+{
+  "tested": "7515f180938b667a6ddfe7891d9aec2b0e2f2c79",
+  "step": "A4-typecheck",
+  "directory": "frontend",
+  "program": "npm.cmd",
+  "arguments": [
+    "run",
+    "typecheck"
+  ],
+  "startUtc": "2026-12-01T01:32:28.6845825+00:00",
+  "endUtc": "2026-12-01T01:32:40.9260508+00:00",
+  "seconds": 12.24,
+  "exitCode": 0,
+  "invocationError": null,
+  "stdoutParts": 1,
+  "rawConsoleSHA256": "95265172443ceea8bd34509c52928150a6720a306be1ab443242ec0ada58a494"
+}

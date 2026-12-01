@@ -1,0 +1,39 @@
+<testsuites tested="7515f180938b667a6ddfe7891d9aec2b0e2f2c79" step="A6" report-directory="load-test-reports" failures="0" tests="3" errors="0" skipped="0">
+  <testsuite name="ahc.ContractSchemaSpec" raw-sha256="d9f3075dc26ee48777a24a8b1c6e7ca59e678a46358766055e0cd46aa50d461f" tests="0" failures="0" errors="0" skipped="0" />
+  <testsuite name="ahc.ContractToolsSpec" raw-sha256="97f3fdf6e21781ec3150bb55bf877e6829c70712cb6a147c269e8dd36d3ab50b" tests="0" failures="0" errors="0" skipped="0" />
+  <testsuite name="ahc.infrastructure.MapLoaderSpec" raw-sha256="2f68eaa53b748239ae3e64da1c026475ffaeb80110cd43350cfb7390f5406de0" tests="0" failures="0" errors="0" skipped="0" />
+  <testsuite name="ahc.infrastructure.MigrationSpec" raw-sha256="e3f11d8bdafad3645f1f3dba5b43ba94a15ae7f38247276bc326e49c3436946c" tests="0" failures="0" errors="0" skipped="0" />
+  <testsuite name="ahc.services.chat.ChatSpec" raw-sha256="56917f7ccdaf559e3c6dc37776679b477282946d58eeca5e408dc5de03aa5718" tests="0" failures="0" errors="0" skipped="0" />
+  <testsuite name="ahc.services.chat.objects.MessageChainSpec" raw-sha256="6102b2939747aaaf42f2239db811608579367c6beddfa82bd7dd61489291d6e7" tests="0" failures="0" errors="0" skipped="0" />
+  <testsuite name="ahc.services.chat.objects.RiskFlagsSpec" raw-sha256="37b6c4b8779e79ec18a48384a01cb2f1731287cee5a3abdb3c5e2c229d964f9c" tests="0" failures="0" errors="0" skipped="0" />
+  <testsuite name="ahc.services.identity.IdentitySpec" raw-sha256="6851f0f2e3522df33fce790f39563defabcb8c0f06477591a8e425964b58bb17" tests="0" failures="0" errors="0" skipped="0" />
+  <testsuite name="ahc.services.identity.objects.PasswordHashSpec" raw-sha256="50ee49d8bea0abcf821186d2598c25cb3fa69eda7c32d44bc8d83595ad33d1a4" tests="0" failures="0" errors="0" skipped="0" />
+  <testsuite name="ahc.services.identity.PairingSpec" raw-sha256="11e55dd666b7549640fc5d2fd97f1462694b55e6e5a4c370bd05c14553cd15b3" tests="0" failures="0" errors="0" skipped="0" />
+  <testsuite name="ahc.services.profile.objects.CardRulesSpec" raw-sha256="6549783406566f121fafa5984a68d2c42ecafde640af4dbf109444d3ae05d9dd" tests="0" failures="0" errors="0" skipped="0" />
+  <testsuite name="ahc.services.profile.ProfileSpec" raw-sha256="005ac7f0db9f1cd1a09d55f492e65adafede13fdec8ff1299baec68fd2c66abc" tests="0" failures="0" errors="0" skipped="0" />
+  <testsuite name="ahc.services.realtime.AgentAvatarSpec" raw-sha256="24578ec19d0d03e9a512c17dfcba20184161833945a7a8ac110b793062e9f593" tests="0" failures="0" errors="0" skipped="0" />
+  <testsuite name="ahc.services.realtime.EventBusSpec" raw-sha256="22a25dfa8004ff7ab6dd84afed81718a42f3c4ba714545bc76b708e67ef3919d" tests="0" failures="0" errors="0" skipped="0" />
+  <testsuite name="ahc.services.realtime.GateSpec" raw-sha256="530754865bca50fe82523a3887fa112814cc03491ee0bc472ae9595918af50a2" tests="0" failures="0" errors="0" skipped="0" />
+  <testsuite name="ahc.services.realtime.GatewaySpec" raw-sha256="b4d24bba1561b02669b32401f561ce18ae6a4c3dc086c6f53f63f548fa964cf2" tests="1" failures="0" errors="0" skipped="0">
+    <testcase name="C5/C6 fifty concurrent pilots complete twenty steps each in five seconds with snapshots, then leave" classname="ahc.services.realtime.GatewaySpec" time="2.186" />
+  </testsuite>
+  <testsuite name="ahc.services.realtime.objects.FramesSpec" raw-sha256="f6756dbe9cb98e486e8485c02c77c21a1a63fa41e0e9b54c9aebddc172880760" tests="0" failures="0" errors="0" skipped="0" />
+  <testsuite name="ahc.services.realtime.objects.RosterViewSpec" raw-sha256="4aaaa6d19f32b9e1e52aa164f88d9ace753058926aff679a6bf6c352a0417a42" tests="0" failures="0" errors="0" skipped="0" />
+  <testsuite name="ahc.services.realtime.objects.TabSessionsSpec" raw-sha256="e1858c3d72c548b607d8aa16dd1d73b86de43e81d8964a59014cb6336f97ea3f" tests="0" failures="0" errors="0" skipped="0" />
+  <testsuite name="ahc.services.realtime.RelaySpec" raw-sha256="758f9b30655ee60786828f8bfd011440704a4bd450eeacecef07b26e0fc574da" tests="0" failures="0" errors="0" skipped="0" />
+  <testsuite name="ahc.services.social.CircleSpec" raw-sha256="b865f0f9b8c1ab9745c70fa83ec80f0b0ea07c56a64051de7bb26cc869b20f20" tests="0" failures="0" errors="0" skipped="0" />
+  <testsuite name="ahc.services.social.SocialSpec" raw-sha256="5055a46e8d33a49b77bd19116f2ff3a903bd81b9347dd4509d592a1fa5360a00" tests="0" failures="0" errors="0" skipped="0" />
+  <testsuite name="ahc.services.world.MoveToSpec" raw-sha256="ca7ea293902975699b228f004dc4dafdfc0f26dc2d9a3ea06de67f6840d514a2" tests="0" failures="0" errors="0" skipped="0" />
+  <testsuite name="ahc.services.world.objects.AgentStateSpec" raw-sha256="aff1c30b9e3913617dba9de5494b0ab485a243cd486b9538098ad71bc1d9f576" tests="0" failures="0" errors="0" skipped="0" />
+  <testsuite name="ahc.services.world.objects.MovementSpec" raw-sha256="dfd8ecbc3766e286756daccc00c77d7936e95ffe45b210ba8ebabb413d22c524" tests="0" failures="0" errors="0" skipped="0" />
+  <testsuite name="ahc.services.world.objects.PathFinderSpec" raw-sha256="810f7ac66a7357b6e8ff29530f7f15624b4760c9a7123094d0b1ff467a9a7b36" tests="0" failures="0" errors="0" skipped="0" />
+  <testsuite name="ahc.services.world.objects.PresenceSpec" raw-sha256="21c47c66374f27a113a7a92f221045a2fc3376df39adef658f5d8f2f5e7e82e3" tests="0" failures="0" errors="0" skipped="0" />
+  <testsuite name="ahc.services.world.objects.VitalsSpec" raw-sha256="bb28bc79e94942140c560370a2e88279b35b951b6799d276765055663416c0ba" tests="0" failures="0" errors="0" skipped="0" />
+  <testsuite name="ahc.services.world.objects.WalkGridSpec" raw-sha256="1aaa5adf55321b7a6f88d6dd45ac16064fbb3fc58bed62ffc891602a005c8465" tests="0" failures="0" errors="0" skipped="0" />
+  <testsuite name="ahc.services.world.WorldSpec" raw-sha256="e7ecb5054f25100e904c1e61f10c36023522958c712efa6eb50c4788b660d886" tests="2" failures="0" errors="0" skipped="0">
+    <testcase name="C1 a blocked leave writes once; B takes ten steps in 500ms during both leave and snapshot writes" classname="ahc.services.world.WorldSpec" time="1.059" />
+    <testcase name="C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds" classname="ahc.services.world.WorldSpec" time="6.498" />
+  </testsuite>
+  <testsuite name="ahc.shared.JsonConventionsSpec" raw-sha256="f664e98c17eaa3641cebbdb2ef78fdb9f4f4e3a48cdace36e4b7ccd6bd0cc382" tests="0" failures="0" errors="0" skipped="0" />
+  <testsuite name="ahc.shared.KeyedLocksSpec" raw-sha256="b8aec66fc0a0ad4f9cc6e861b250c6b2e9ebbc1fe7b74f63f0a3ebf97153dc6a" tests="0" failures="0" errors="0" skipped="0" />
+</testsuites>

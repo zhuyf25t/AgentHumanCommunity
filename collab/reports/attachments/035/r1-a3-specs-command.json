@@ -1,0 +1,18 @@
+{
+  "tested": "7515f180938b667a6ddfe7891d9aec2b0e2f2c79",
+  "step": "A3-specs",
+  "directory": "backend",
+  "program": "sbt",
+  "arguments": [
+    "testOnly ahc.ContractSchemaSpec ahc.ContractToolsSpec"
+  ],
+  "startUtc": "2026-12-01T01:31:37.9362673+00:00",
+  "endUtc": "2026-12-01T01:31:54.1143249+00:00",
+  "seconds": 16.177,
+  "exitCode": 0,
+  "invocationError": null,
+  "stdoutParts": 1,
+  "database": "ahc_m4_035_r1_a2",
+  "databaseOid": 189474,
+  "rawConsoleSHA256": "d1f19537f539bcfbc30daefb16169f7d3a3dfdf0f327c0118fafb0e11df2cbb5"
+}

@@ -1,0 +1,2 @@
+035 A5 | T=7515f180938b667a6ddfe7891d9aec2b0e2f2c79 | claim=b45b8c7b42d29888644e589cea908b7a8b5e45c0 | baseline 034=8e64b47e3c2ac12844f602bb331092a2de3ea72f | UTC 2026-12-01T01:33:47.426944Z
+Native Chromium CDP WebSocket events with per-tab frame numbers. Application payloads are redacted. Protocol frames appear when Chromium exposes them.

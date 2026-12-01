@@ -1,0 +1,209 @@
+{
+  "tested": "7515f180938b667a6ddfe7891d9aec2b0e2f2c79",
+  "baseline034": "8e64b47e3c2ac12844f602bb331092a2de3ea72f",
+  "claim": "b45b8c7b42d29888644e589cea908b7a8b5e45c0",
+  "phase": "Pre",
+  "startedUtc": "2026-12-01T01:28:01.6332294+00:00",
+  "endedUtc": "2026-12-01T01:32:49.0847258+00:00",
+  "database": "ahc_m4_035_r1_a2",
+  "databaseOid": 189474,
+  "phaseComplete": true,
+  "complete": true,
+  "commands": {
+    "A1": {
+      "tested": "7515f180938b667a6ddfe7891d9aec2b0e2f2c79",
+      "step": "A1",
+      "directory": "backend",
+      "program": "sbt",
+      "arguments": [
+        "compile"
+      ],
+      "startUtc": "2026-12-01T01:28:02.0619448+00:00",
+      "endUtc": "2026-12-01T01:29:12.1401311+00:00",
+      "seconds": 70.075,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1,
+      "rawConsoleSHA256": "bf5c2a223cbd967bb6018ba10da257865cdab9d12c908d6544ac9a220cb738e0"
+    },
+    "A2": {
+      "tested": "7515f180938b667a6ddfe7891d9aec2b0e2f2c79",
+      "step": "A2",
+      "directory": "backend",
+      "program": "sbt",
+      "arguments": [
+        "testOnly ahc.services.realtime.* ahc.services.social.* ahc.services.chat.* ahc.services.world.*"
+      ],
+      "startUtc": "2026-12-01T01:29:14.4259891+00:00",
+      "endUtc": "2026-12-01T01:31:24.3104155+00:00",
+      "seconds": 129.883,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1,
+      "database": "ahc_m4_035_r1_a2",
+      "databaseOid": 189474,
+      "rawConsoleSHA256": "c1e44fa0f511b6b55be0d6591c29ac094448ae8b73f216bf36848cb30402c827"
+    },
+    "A3-export": {
+      "tested": "7515f180938b667a6ddfe7891d9aec2b0e2f2c79",
+      "step": "A3-export",
+      "directory": "backend",
+      "program": "sbt",
+      "arguments": [
+        "runMain ahc.ContractExport ../contract"
+      ],
+      "startUtc": "2026-12-01T01:31:24.8374628+00:00",
+      "endUtc": "2026-12-01T01:31:36.7708553+00:00",
+      "seconds": 11.932,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1,
+      "rawConsoleSHA256": "616bad26dd40bbcfd99cce6bb97b8d49d7a199afeb25f7cf7855f23d35879dd9"
+    },
+    "A3-audit": {
+      "tested": "7515f180938b667a6ddfe7891d9aec2b0e2f2c79",
+      "step": "A3-audit",
+      "directory": ".",
+      "program": "node",
+      "arguments": [
+        "../m4-035-validation/Contract-035.cjs",
+        "7515f180938b667a6ddfe7891d9aec2b0e2f2c79",
+        "contract"
+      ],
+      "startUtc": "2026-12-01T01:31:37.0573213+00:00",
+      "endUtc": "2026-12-01T01:31:37.5662218+00:00",
+      "seconds": 0.508,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1,
+      "rawConsoleSHA256": "d6b7f1c68d34237b6b8b4d72fb52a9537187a74457e6bfcd23efefa200f7be12"
+    },
+    "A3-specs": {
+      "tested": "7515f180938b667a6ddfe7891d9aec2b0e2f2c79",
+      "step": "A3-specs",
+      "directory": "backend",
+      "program": "sbt",
+      "arguments": [
+        "testOnly ahc.ContractSchemaSpec ahc.ContractToolsSpec"
+      ],
+      "startUtc": "2026-12-01T01:31:37.9362673+00:00",
+      "endUtc": "2026-12-01T01:31:54.1143249+00:00",
+      "seconds": 16.177,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1,
+      "database": "ahc_m4_035_r1_a2",
+      "databaseOid": 189474,
+      "rawConsoleSHA256": "d1f19537f539bcfbc30daefb16169f7d3a3dfdf0f327c0118fafb0e11df2cbb5"
+    },
+    "A4-ci": {
+      "tested": "7515f180938b667a6ddfe7891d9aec2b0e2f2c79",
+      "step": "A4-ci",
+      "directory": "frontend",
+      "program": "npm.cmd",
+      "arguments": [
+        "ci"
+      ],
+      "startUtc": "2026-12-01T01:31:54.3968950+00:00",
+      "endUtc": "2026-12-01T01:32:19.6417070+00:00",
+      "seconds": 25.244,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1,
+      "rawConsoleSHA256": "c43e35ebf00ff47001ef859e3ed969f8d2d1ad08b7b22970a6287311f41d1c72"
+    },
+    "A4-gen": {
+      "tested": "7515f180938b667a6ddfe7891d9aec2b0e2f2c79",
+      "step": "A4-gen",
+      "directory": "frontend",
+      "program": "npm.cmd",
+      "arguments": [
+        "run",
+        "gen:api"
+      ],
+      "startUtc": "2026-12-01T01:32:19.8868991+00:00",
+      "endUtc": "2026-12-01T01:32:27.7654827+00:00",
+      "seconds": 7.878,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1,
+      "rawConsoleSHA256": "a5ce9dfe4decd73270b4acbc1b41a0fe0470f7fa8b9e28e2f9d1b36486091b62"
+    },
+    "A4-manifest": {
+      "tested": "7515f180938b667a6ddfe7891d9aec2b0e2f2c79",
+      "step": "A4-manifest",
+      "directory": ".",
+      "program": "node",
+      "arguments": [
+        "../m4-035-validation/Contract-035.cjs",
+        "7515f180938b667a6ddfe7891d9aec2b0e2f2c79",
+        "generated"
+      ],
+      "startUtc": "2026-12-01T01:32:28.0398799+00:00",
+      "endUtc": "2026-12-01T01:32:28.4072247+00:00",
+      "seconds": 0.367,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1,
+      "rawConsoleSHA256": "3cb4532f69796a5aa9b9a8fd549a55af5ccf15fb78c08d019e469f6e606b7b52"
+    },
+    "A4-typecheck": {
+      "tested": "7515f180938b667a6ddfe7891d9aec2b0e2f2c79",
+      "step": "A4-typecheck",
+      "directory": "frontend",
+      "program": "npm.cmd",
+      "arguments": [
+        "run",
+        "typecheck"
+      ],
+      "startUtc": "2026-12-01T01:32:28.6845825+00:00",
+      "endUtc": "2026-12-01T01:32:40.9260508+00:00",
+      "seconds": 12.24,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1,
+      "rawConsoleSHA256": "95265172443ceea8bd34509c52928150a6720a306be1ab443242ec0ada58a494"
+    },
+    "A4-test": {
+      "tested": "7515f180938b667a6ddfe7891d9aec2b0e2f2c79",
+      "step": "A4-test",
+      "directory": "frontend",
+      "program": "npm.cmd",
+      "arguments": [
+        "test"
+      ],
+      "startUtc": "2026-12-01T01:32:41.2193137+00:00",
+      "endUtc": "2026-12-01T01:32:45.9774425+00:00",
+      "seconds": 4.757,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1,
+      "rawConsoleSHA256": "db75c4fa6111688b5ef2d81646039aa81d89539c229501147321151105a05fda"
+    },
+    "A4-relay": {
+      "tested": "7515f180938b667a6ddfe7891d9aec2b0e2f2c79",
+      "step": "A4-relay",
+      "directory": "frontend",
+      "program": "./node_modules/.bin/vitest.cmd",
+      "arguments": [
+        "run",
+        "src/pages/world/WorldPage/functions/liveReducer.test.ts",
+        "--reporter=verbose",
+        "-t",
+        "ignores Relay without replacing the world snapshot"
+      ],
+      "startUtc": "2026-12-01T01:32:46.3758993+00:00",
+      "endUtc": "2026-12-01T01:32:48.7913026+00:00",
+      "seconds": 2.415,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1,
+      "rawConsoleSHA256": "51b0f09703704f87eade7c6c2fd8c4a2e6752371d83c1c64bf2b7299d4b57f9d"
+    }
+  },
+  "issues": [],
+  "evidenceNotes": [],
+  "runnerSHA256": "f3c172c35d85f8e9ebe4c6ccdb3c17e315e129086647ae7f9931e373af24963e",
+  "contractAuditSHA256": "d056bd41d1b9f40ff34b1e895e45bcce2dcb6aa4d0911ef4b6e60f4305d4ad99",
+  "sharedRunnerSHA256": "7362ba0afcb62ad3ecc853e31a2a087b413fc5bfc5e4547a4a8be957a685532e"
+}
