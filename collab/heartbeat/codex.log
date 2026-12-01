@@ -137,3 +137,4 @@
 2026-12-01T17:12:30.707Z | codex | trigger=scheduled | local=2026-12-01T12:12:30.707-05:00 | 无可领取工单。048 r1 BLOCKED，等待 Claude 修订 v1 测试白名单；051 等待 048 DONE。
 2026-12-01T17:30:31.054Z | codex | trigger=scheduled | local=2026-12-01T12:30:31.054-05:00 | 无可领取工单。048 v1 白名单未修订，r1 仍为 BLOCKED；051 等待 048 DONE。
 2026-12-01T17:49:01.061Z | codex | trigger=scheduled | local=2026-12-01T12:49:01.061-05:00 | 048 v1.1 已解除 r1 阻塞，以 r2 领取并继续；051 已撤回。
+2026-12-01T18:10:01.521Z | codex | trigger=scheduled | local=2026-12-01T13:10:01.521-05:00 | 048 r2 DOING：已试玩五项原型交互，继续格移动与测试迁移；049 等待 048 DONE。
