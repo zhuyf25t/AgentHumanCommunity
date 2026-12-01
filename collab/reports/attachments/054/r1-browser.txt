@@ -1,0 +1,37 @@
+{
+  "sha": "96e8ebf7460dc1462381fa54383363c0a24a1f23",
+  "porcelain": [],
+  "utc": "2026-12-01T22:26:23.6503141Z",
+  "mode": "formal"
+}
+
+ahc_054_20261201222623641|55431|160013|491813|0|0
+
+{
+  "backendPid": 8988,
+  "vitePid": 14680,
+  "db": "ahc_054_20261201222623641",
+  "dbPort": 55431,
+  "backendPort": 18082,
+  "frontendPort": 15175,
+  "viteHmr": false,
+  "rate": "default",
+  "spec": "m45-owner-ask"
+}
+
+
+Running 1 test using 1 worker
+
+(node:28816) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+054 A3/A4 {"chromium":"159.0.8154.6","samples":[66,68,80,63,48,49,48,45,44,44,42,44,42,45,43,55,42,42,44,45,43,41,43,46,42,42,42,42,40,53,41,41,42,45,40,43,46,49,40,40,42,42,41,40,41,41,51,39,40,40],"count":50,"min":39,"p50":42,"p95":66,"max":80} pageFramePairs=100
+  ok 1 e2e\m45-owner-ask.spec.ts:33:1 › 054 A3/A4 · fifty real CLI questions, owner HTTP answers and private WebSocket relays (1.8m)
+
+  1 passed (1.8m)
+
+{
+  "sha": "96e8ebf7460dc1462381fa54383363c0a24a1f23",
+  "porcelain": []
+}
+
+0
