@@ -1,0 +1,19 @@
+{
+  "tested": "65cf3edddfd62f680d19618b70137c5d0fd28f9d",
+  "database": "ahc_m4_041_r1_browser_v2",
+  "oid": "294288",
+  "backendPid": 18052,
+  "vitePid": 24148,
+  "started": "2026-12-01T05:50:08.4098297+00:00",
+  "ended": "2026-12-01T06:19:34.6042717+00:00",
+  "priorA4End": "2026-12-01T05:44:54.3720000+00:00",
+  "priorBackendPid": 21496,
+  "priorVitePid": 14360,
+  "A5": 1,
+  "closedJobs": true,
+  "remainingListeners": 0,
+  "issues": [
+    "A5m3 | Playwright native exit 1"
+  ],
+  "complete": false
+}

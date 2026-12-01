@@ -1,0 +1,12 @@
+041 D-035 · A5 m3-acceptance 原生首跑
+T=65cf3edddfd62f680d19618b70137c5d0fd28f9d
+npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-041-d035-browsertools/a5-continuation/playwright.cjs e2e/m3-acceptance.spec.ts
+2026-12-01T05:57:21.414Z → 05:59:36.143Z；用时 134.729 秒；原生 exit=1；通过 0/1；单 worker；零重试。
+与上一个原生命令 m3-circles 结束时间相距 99.039 秒，满足 D-033。后端 JVM PID 18052（8080）、Vite PID 24148（5173），原 A4 浏览器 PostgreSQL 库 ahc_m4_041_r1_browser_v2 / OID 294288 复用。AHC_RATE_UNAUTH_PER_MIN=1000。
+完整无头 Chromium 159.0.8154.6，排除三个反节流参数。浏览器启动和操作系统回读各 1 次。
+
+M3-1 至 M3-6 通过。M3-7 消息链失败源为 e2e/m3-acceptance.spec.ts 第 322 行，收到 429，预期 200。
+第 321 行的失败请求是 A 用登录后的 BrowserContext 发出的 Direct 会话 GET /api/v1/chat/history（limit=50）。InCircle 的 GET verify、history、带起点 verify 已过，Direct 的首次 GET verify 亦已返回 200。
+原测试在读取失败响应体前断言状态，因此现场记录只有该请求的状态；响应体和响应头未采集，429 的实际桶及 Retry-After 未获响应证实。
+源代码核对：ChatRoutes.scala 使用 auth.authenticate；Auth.scala 按 Account(id, via) 限流；1000/min 只覆盖未认证 IP 桶。源码路径与人类账户限流一致，尚无逐笔请求/令牌采样可证明具体超限来源。
+保留原生首跑，未重试。

@@ -1,0 +1,45 @@
+041 A5 continuation | T=65cf3edddfd62f680d19618b70137c5d0fd28f9d
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-041-d035-browsertools/a5-continuation/playwright.cjs e2e/m3-friends.spec.ts
+startUTC=2026-12-01T05:50:35.289Z endUTC=2026-12-01T05:51:39.724Z seconds=64.435 native exit=0 | m3-friends passed=1/1 | workers=1 retries=0
+  m3-friends.spec.ts:246 | passed | ms=59630 | retry=0
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-041-d035-browsertools/a5-continuation/playwright.cjs e2e/m3-circles.spec.ts
+startUTC=2026-12-01T05:53:18.768Z endUTC=2026-12-01T05:55:42.375Z seconds=143.607 native exit=0 | m3-circles passed=1/1 | workers=1 retries=0
+  m3-circles.spec.ts:192 | passed | ms=138453 | retry=0
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-041-d035-browsertools/a5-continuation/playwright.cjs e2e/m3-acceptance.spec.ts
+startUTC=2026-12-01T05:57:21.414Z endUTC=2026-12-01T05:59:36.143Z seconds=134.729 native exit=1 | m3-acceptance passed=0/1 | workers=1 retries=0
+  m3-acceptance.spec.ts:342 | failed | ms=129928 | retry=0
+  failure source=m3-acceptance.spec.ts:322
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-041-d035-browsertools/a5-continuation/playwright.cjs e2e/m4-pairing.spec.ts
+startUTC=2026-12-01T06:01:15.648Z endUTC=2026-12-01T06:01:41.829Z seconds=26.181 native exit=0 | m4-pairing passed=1/1 | workers=1 retries=0
+  m4-pairing.spec.ts:103 | passed | ms=20352 | retry=0
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-041-d035-browsertools/a5-continuation/playwright.cjs e2e/m4-delegation.spec.ts
+startUTC=2026-12-01T06:03:20.832Z endUTC=2026-12-01T06:04:40.286Z seconds=79.454 native exit=0 | m4-delegation passed=1/1 | workers=1 retries=0
+  m4-delegation.spec.ts:102 | passed | ms=74667 | retry=0
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-041-d035-browsertools/a5-continuation/playwright.cjs e2e/m0-world.spec.ts
+startUTC=2026-12-01T06:06:19.011Z endUTC=2026-12-01T06:06:25.739Z seconds=6.728 native exit=0 | m0-world passed=1/1 | workers=1 retries=0
+  m0-world.spec.ts:7 | passed | ms=2190 | retry=0
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-041-d035-browsertools/a5-continuation/playwright.cjs e2e/m1-map.spec.ts
+startUTC=2026-12-01T06:08:04.925Z endUTC=2026-12-01T06:08:11.916Z seconds=6.991 native exit=0 | m1-map passed=2/2 | workers=1 retries=0
+  m1-map.spec.ts:65 | passed | ms=1656 | retry=0
+  m1-map.spec.ts:83 | passed | ms=1083 | retry=0
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-041-d035-browsertools/a5-continuation/playwright.cjs e2e/m1-auth.spec.ts
+startUTC=2026-12-01T06:09:50.986Z endUTC=2026-12-01T06:10:07.973Z seconds=16.987 native exit=0 | m1-auth passed=4/4 | workers=1 retries=0
+  m1-auth.spec.ts:68 | passed | ms=5194 | retry=0
+  m1-auth.spec.ts:97 | passed | ms=2502 | retry=0
+  m1-auth.spec.ts:107 | passed | ms=2585 | retry=0
+  m1-auth.spec.ts:117 | passed | ms=2211 | retry=0
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-041-d035-browsertools/a5-continuation/playwright.cjs e2e/m1-profile.spec.ts
+startUTC=2026-12-01T06:11:49.151Z endUTC=2026-12-01T06:12:25.022Z seconds=35.871 native exit=0 | m1-profile passed=3/3 | workers=1 retries=0
+  m1-profile.spec.ts:40 | passed | ms=2312 | retry=0
+  m1-profile.spec.ts:53 | passed | ms=3343 | retry=0
+  m1-profile.spec.ts:96 | passed | ms=22753 | retry=0
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-041-d035-browsertools/a5-continuation/playwright.cjs e2e/m1-ws.spec.ts
+startUTC=2026-12-01T06:14:03.573Z endUTC=2026-12-01T06:17:25.309Z seconds=201.736 native exit=0 | m1-ws passed=5/5 | workers=1 retries=0
+  m1-ws.spec.ts:146 | passed | ms=906 | retry=0
+  m1-ws.spec.ts:155 | passed | ms=2201 | retry=0
+  m1-ws.spec.ts:167 | passed | ms=3704 | retry=0
+  m1-ws.spec.ts:188 | passed | ms=94587 | retry=0
+  m1-ws.spec.ts:203 | passed | ms=95555 | retry=0
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-041-d035-browsertools/a5-continuation/playwright.cjs e2e/m1-walk.spec.ts
+startUTC=2026-12-01T06:19:04.207Z endUTC=2026-12-01T06:19:30.165Z seconds=25.958 native exit=0 | m1-walk passed=1/1 | workers=1 retries=0
+  m1-walk.spec.ts:187 | passed | ms=21088 | retry=0

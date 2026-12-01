@@ -1,0 +1,13 @@
+A5 continuation initial | HEAD=65cf3edddfd62f680d19618b70137c5d0fd28f9d | git --no-optional-locks status --porcelain=<empty>
+A5friends before Playwright | HEAD=65cf3edddfd62f680d19618b70137c5d0fd28f9d | git --no-optional-locks status --porcelain=<empty>
+A5circles before Playwright | HEAD=65cf3edddfd62f680d19618b70137c5d0fd28f9d | git --no-optional-locks status --porcelain=<empty>
+A5m3 before Playwright | HEAD=65cf3edddfd62f680d19618b70137c5d0fd28f9d | git --no-optional-locks status --porcelain=<empty>
+A5pair before Playwright | HEAD=65cf3edddfd62f680d19618b70137c5d0fd28f9d | git --no-optional-locks status --porcelain=<empty>
+A5delegation before Playwright | HEAD=65cf3edddfd62f680d19618b70137c5d0fd28f9d | git --no-optional-locks status --porcelain=<empty>
+A5world before Playwright | HEAD=65cf3edddfd62f680d19618b70137c5d0fd28f9d | git --no-optional-locks status --porcelain=<empty>
+A5map before Playwright | HEAD=65cf3edddfd62f680d19618b70137c5d0fd28f9d | git --no-optional-locks status --porcelain= M collab/reports/attachments/000/r1-bigmap-open.png |  M collab/reports/attachments/000/r1-world-idle.png
+A5auth before Playwright | HEAD=65cf3edddfd62f680d19618b70137c5d0fd28f9d | git --no-optional-locks status --porcelain= M collab/reports/attachments/000/r1-bigmap-open.png |  M collab/reports/attachments/000/r1-world-idle.png
+A5profile before Playwright | HEAD=65cf3edddfd62f680d19618b70137c5d0fd28f9d | git --no-optional-locks status --porcelain= M collab/reports/attachments/000/r1-bigmap-open.png |  M collab/reports/attachments/000/r1-world-idle.png
+A5ws before Playwright | HEAD=65cf3edddfd62f680d19618b70137c5d0fd28f9d | git --no-optional-locks status --porcelain= M collab/reports/attachments/000/r1-bigmap-open.png |  M collab/reports/attachments/000/r1-world-idle.png
+A5walk before Playwright | HEAD=65cf3edddfd62f680d19618b70137c5d0fd28f9d | git --no-optional-locks status --porcelain= M collab/reports/attachments/000/r1-bigmap-open.png |  M collab/reports/attachments/000/r1-world-idle.png
+A7 after preserving fresh screenshots and restoring original bytes | HEAD=65cf3edddfd62f680d19618b70137c5d0fd28f9d | git --no-optional-locks status --porcelain=<empty>
