@@ -170,6 +170,18 @@ async function hold(page: Page, key: string, ms: number) {
   await page.keyboard.down(key);
   try { await pause(ms); } finally { await page.keyboard.up(key); }
 }
+async function showContacts(page: Page) {
+  const dock = page.getByTestId("chat-dock");
+  if (await dock.getAttribute("data-expanded") !== "true") await page.getByTestId("chat-toggle").click();
+  const tab = page.getByTestId("chat-contacts");
+  if (await tab.getAttribute("aria-pressed") !== "true") await tab.click();
+  await expect(page.getByTestId("chat-contacts-view")).toBeVisible();
+}
+async function showConversations(page: Page) {
+  const tab = page.getByTestId("chat-contacts");
+  if (await tab.getAttribute("aria-pressed") === "true") await tab.click();
+  await expect(page.getByTestId("chat-contacts-view")).toBeHidden();
+}
 async function dismissPicker(page: Page) {
   if (await page.getByTestId("acquaint-picker").isVisible()) {
     await page.keyboard.press("Escape");
@@ -280,10 +292,14 @@ test("两名玩家搭话、好友、私聊、屏蔽与实际可见性轮询", as
     await expect(b.getByTestId("connection-state")).toHaveText("已连接");
     for (const page of [a, b]) {
       expect(await page.evaluate(() => ({ width: innerWidth, height: innerHeight }))).toEqual(viewport);
-      await expect(page.getByTestId("minimap-coords")).toHaveText("(61, 35)");
+      await expect(page.getByTestId("minimap-coords")).toHaveText(/^\(\d+, \d+\)$/);
     }
+    await expect(a.getByTestId("minimap-coords")).toHaveText("(61, 35)");
+    const secondTile = await b.getByTestId("minimap-coords").innerText();
+    const [x, y] = secondTile.match(/\d+/g)!.map(Number);
+    expect(Math.abs(x! - 61) + Math.abs(y! - 35)).toBe(1);
     await expect(aButton).toBeEnabled();
-    evidence.note("① PASS 两个独立人类账号均已连接，出生坐标 (61, 35)，1440×900，A 可搭话。");
+    evidence.note("① PASS 两个独立账号分别出生在 (61, 35) 和相邻空格 " + secondTile + "，可以搭话。");
     evidence.phase = "quiet-30s";
     const quietStart = Date.now();
     await pause(30_000);
@@ -295,9 +311,9 @@ test("两名玩家搭话、好友、私聊、屏蔽与实际可见性轮询", as
     await expect(aButton).toBeDisabled(within(far + 1000));
     await expect(aButton).toHaveAttribute("title", "附近 4 格内没有人", within(far + 1000));
     const farTile = await b.getByTestId("minimap-coords").innerText();
-    await hold(b, "a", 1500);
+    await hold(b, "a", 2000);
     await expect(aButton).toBeEnabled();
-    evidence.note("② PASS B 按 D 2.5 秒后 " + farTile + "、A 不能搭话；按 A 1.5 秒返回 " + await b.getByTestId("minimap-coords").innerText() + "、A 可搭话。");
+    evidence.note("② PASS B 按 D 2.5 秒后 " + farTile + "、A 不能搭话；按 A 2 秒返回 " + await b.getByTestId("minimap-coords").innerText() + "、A 可搭话。");
 
     evidence.phase = "③";
     await aButton.click();
@@ -308,10 +324,11 @@ test("两名玩家搭话、好友、私聊、屏蔽与实际可见性轮询", as
     await Promise.all([expect(aTarget.getByTestId("acquaint-status")).toContainText("已发出邀请", within(inviteLimit)),
       expect(prompt).toBeVisible(within(inviteLimit))]);
     const countdown = await prompt.getByTestId("invitation-countdown").innerText();
-    const number = /^\s*(\d+)\s*秒\s*$/.exec(countdown);
+    const number = /^(\d+)\s*(分钟|秒)$/.exec(countdown.trim());
     expect(number).not.toBeNull();
-    expect(Number(number![1])).toBeGreaterThan(0);
-    expect(Number(number![1])).toBeLessThanOrEqual(60);
+    const remaining = Number(number![1]) * (number![2] === "分钟" ? 60 : 1);
+    expect(remaining).toBeGreaterThan(0);
+    expect(remaining).toBeLessThanOrEqual(600);
     await shot(a, evidence, "acquaint");
     await shot(b, evidence, "prompt");
     await prompt.getByTestId("invitation-accept").click();
@@ -320,6 +337,7 @@ test("两名玩家搭话、好友、私聊、屏蔽与实际可见性轮询", as
 
     evidence.phase = "④";
     await Promise.all(([[a, aFriend], [b, bFriend]] as const).map(async ([page, row]) => {
+      await showContacts(page);
       const list = page.getByTestId("friend-section-temporary").getByTestId("friend-row");
       await expect(list).toHaveCount(1, within(friendLimit));
       await expect(row).toHaveAttribute("data-tier", "temporary", within(friendLimit));
@@ -331,6 +349,8 @@ test("两名玩家搭话、好友、私聊、屏蔽与实际可见性轮询", as
 
     evidence.phase = "⑤";
     await aFriend.getByRole("button").first().click();
+    await showConversations(a);
+    await b.getByTestId("chat-toggle").click();
     const systemLabel = a.getByTestId("message").first().getByTestId("message-label");
     await expect(systemLabel).toHaveText("系统");
     await expect(systemLabel).toHaveCSS("color", "rgb(138, 138, 138)");
@@ -350,7 +370,7 @@ test("两名玩家搭话、好友、私聊、屏蔽与实际可见性轮询", as
     const unreadLimit = performance.now() + 7000;
     const sent = a.getByTestId("message").filter({ hasText: "wasd 你好" });
     await Promise.all([expect(sent.getByTestId("message-label")).toHaveText("人类", within(unreadLimit)),
-      expect(bFriend.getByTestId("friend-unread")).toHaveText("✉2", within(unreadLimit))]);
+      expect(b.getByTestId("chat-unread-total")).toHaveText("2", within(unreadLimit))]);
     await expect(sent.getByTestId("message-label")).toHaveCSS("color", "rgb(242, 140, 40)");
     await expect(aCoords).toHaveText(tileBefore);
     await expect(a.getByTestId("big-map")).toBeHidden();
@@ -360,8 +380,10 @@ test("两名玩家搭话、好友、私聊、屏蔽与实际可见性轮询", as
 
     evidence.phase = "⑥";
     await shot(b, evidence, "unread");
+    await showContacts(b);
     await bFriend.getByRole("button").first().click();
-    await expect(bFriend.getByTestId("friend-unread")).toBeHidden({ timeout: 7000 });
+    await showConversations(b);
+    await expect(b.getByTestId("chat-unread-total")).toHaveText("0", { timeout: 7000 });
     const reply = "我收到你的消息了";
     await bInput.fill(reply);
     await bInput.press("Enter");
@@ -379,18 +401,21 @@ test("两名玩家搭话、好友、私聊、屏蔽与实际可见性轮询", as
         await expect(recipient.getByTestId("message-body").filter({ hasText: text })).toBeVisible();
       }
     }
+    await showContacts(a);
     await aFriend.getByTestId("friend-menu").click();
     await aFriend.getByTestId("friend-promote").click();
     const promote = aFriend.getByTestId("friend-promote");
     const promotePrompt = invitation(b, aId, "Promote");
     await Promise.all([expect(promote).toHaveText("等待对方确认"), expect(promote).toBeDisabled(), expect(promotePrompt).toBeVisible({ timeout: 7000 })]);
     await promotePrompt.getByTestId("invitation-accept").click();
+    await showContacts(b);
     await Promise.all(([[a, bId], [b, aId]] as const).map(async ([p, id]) => {
       await expect(p.getByTestId("friend-section-temporary").getByTestId("friend-row")).toHaveCount(0, { timeout: 7000 });
       const permanent = p.getByTestId("friend-section-permanent").getByTestId("friend-row");
       await expect(permanent).toHaveCount(1);
       await expect(permanent).toHaveAttribute("data-account", id);
     }));
+    await showConversations(a);
     const upgraded = a.getByTestId("message").filter({ hasText: "成为永久好友" });
     await expect(upgraded.getByTestId("message-label")).toHaveText("系统", { timeout: 7000 });
     await shot(a, evidence, "permanent");
@@ -404,16 +429,19 @@ test("两名玩家搭话、好友、私聊、屏蔽与实际可见性轮询", as
     }
 
     evidence.phase = "⑧";
+    await a.getByTestId("chat-back").click();
     const convo = a.getByTestId("conversation-item");
     await expect(convo).toHaveCount(1);
     const originalConversation = await convo.getAttribute("data-conversation");
     expect(originalConversation).toBeTruthy();
+    await showContacts(a);
     await aFriend.getByTestId("friend-menu").click();
     await aFriend.getByTestId("friend-remove").click();
     await aFriend.getByTestId("confirm-ok").click();
     const removeLimit = performance.now() + 7000;
     await Promise.all([a, b].map(p => expect(p.getByTestId("friend-row")).toHaveCount(0, within(removeLimit))));
     const item = a.locator('[data-testid="conversation-item"][data-conversation="' + originalConversation + '"]');
+    await showConversations(a);
     const heading = a.getByTestId("chat-dock").locator("button[aria-expanded]");
     if (await heading.getAttribute("aria-expanded") === "true") await a.getByTestId("chat-toggle").click();
     await a.getByTestId("chat-toggle").click();
@@ -426,6 +454,7 @@ test("两名玩家搭话、好友、私聊、屏蔽与实际可见性轮询", as
     await aButton.click();
     await aTarget.getByTestId("acquaint-block").click();
     await aTarget.getByTestId("confirm-ok").click();
+    await showContacts(a);
     const blocked = accountRow(a, bId, "blocked-row");
     await expect(a.getByTestId("friend-section-blocked")).toBeVisible();
     await expect(blocked).toBeVisible();
