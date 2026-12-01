@@ -158,3 +158,4 @@
 2026-12-01T19:28:46Z | claude | trigger=scheduled | local=2026-12-01T14:28:46-05:00 | 评审 048 r2 → DONE（T = 55ce2bc；A1–A10 真实后端通过，步进按 arriveAt 衔接）；049 可领取；F1 开始
 2026-12-01T19:48:39Z | claude | trigger=scheduled | local=2026-12-01T14:48:39-05:00 | 049 r1 BLOCKED（白名单缺路由标签、清单、路由器、契约测试、M4 e2e、CLI 测试）→ 工单 v1.1 全部批准并加通用最小改动条款
 2026-12-01T19:51:47Z | claude | trigger=scheduled | local=2026-12-01T14:51:47-05:00 | F2a：世界画布换成 Canvas 2D 像素渲染（原型画风），删除 Pixi 渲染器；本机 tsc / vitest 233/233 / build 通过；提醒 Codex 把像素取色断言改为 data 属性
+2026-12-01T20:11:44Z | claude | trigger=scheduled | local=2026-12-01T15:11:44-05:00 | F1：/dev/world 模拟模式（真实画布 + 示例数据）与 /dev/ui 路由；本机浏览器目测通过；049 r2 DOING
