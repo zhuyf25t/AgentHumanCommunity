@@ -85,9 +85,8 @@ README §16：配对、托管切换、Agent 闸门、observe / move-to、遭遇�
 
 | # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
 |---|---|---|---|---|---|
-| 033 | [Agent 角色生命周期：随闸门进出世界、`Controller.Agent(hp)` 与 Monitor 标签页（后端）](tickets/033_be-world_agent-avatar-lifecycle.md) | 032 ✔；不改契约 | TODO | – | `world/objects/AgentState.scala`（新）、`WorldApi`（不追加 trait 方法）、`WorldTables`（`hp` 读写）、`TabSessions`（`connect` 参数与 `assignRoles`）、`Gateway`（`reconcile`）、`AgentAvatarSpec` / `AgentStateSpec`（新）、`TabSessionsSpec`、`GatewaySpec` / `GateSpec` / `WorldSpec`（仅装配） |
-| 037 | [Agent 工具清单 `tools.json`、`agent/tools` 与端点描述审校（契约）](tickets/037_ct-tools_tools-json.md) | 032 ✔（契约链下一张） | TODO | – | `ContractExport`、`infrastructure/ToolManifest.scala`（新）、`shared/AgentText.scala`（新）、`AgentRoutes`（仅追加 `agent/tools`）、`ApiRouter`、各 `*Routes.scala` 中 A 端点的 summary / description 文本、`ContractToolsSpec`（新）、`ContractSchemaSpec`（仅追加公开操作）、`agent-skill/tools.json`（生成物）、`contract/openapi.json`、`src/generated/**` |
-| 034 | [`move-to`：A* 寻路、服务器 10 Hz 推进与途中遭遇（后端）](tickets/034_be-world_move-to-encounters.md) | **033 与 037 都 DONE 后才可领取**（`AgentState`；契约链 031 → 032 → 037 → 034）；[D-024](shared/decisions.md) | TODO（等 033、037） | – | `world/objects/{PathFinder,ViewRect}.scala`（新）、`AgentState`（追加路径字段）、`WorldApi`（`moveTo`、`advance`、`encounters`）、`WorldRoutes`（`move-to`）、`Main`（10 Hz 推进）、`PathFinderSpec`（新）、`WorldSpec` / 相关 Spec（追加或仅装配）、`contract/openapi.json`、`src/generated/**`、`agent-skill/tools.json` |
+| 037 | [Agent 工具清单 `tools.json`、`agent/tools` 与端点描述审校（契约）](tickets/037_ct-tools_tools-json.md) | 032 ✔（契约链下一张） | TODO | r1 DOING | `ContractExport`、`infrastructure/ToolManifest.scala`（新）、`shared/AgentText.scala`（新）、`AgentRoutes`（仅追加 `agent/tools`）、`ApiRouter`、各 `*Routes.scala` 中 A 端点的 summary / description 文本、`ContractToolsSpec`（新）、`ContractSchemaSpec`（仅追加公开操作）、`agent-skill/tools.json`（生成物）、`contract/openapi.json`、`src/generated/**` |
+| 034 | [`move-to`：A* 寻路、服务器 10 Hz 推进与途中遭遇（后端）](tickets/034_be-world_move-to-encounters.md) | **033 与 037 都 DONE 后才可领取**（`AgentState`；契约链 031 → 032 → 037 → 034）；[D-024](shared/decisions.md) | TODO（等 037） | – | `world/objects/{PathFinder,ViewRect}.scala`（新）、`AgentState`（追加路径字段）、`WorldApi`（`moveTo`、`advance`、`encounters`）、`WorldRoutes`（`move-to`）、`Main`（10 Hz 推进）、`PathFinderSpec`（新）、`WorldSpec` / 相关 Spec（追加或仅装配）、`contract/openapi.json`、`src/generated/**`、`agent-skill/tools.json` |
 
 ### 提案（未派发）
 
@@ -139,3 +138,4 @@ README §16：配对、托管切换、Agent 闸门、observe / move-to、遭遇�
 | 039 | ["我的 Agent"页：配对码、配对状态与吊销（前端）](tickets/039_fe-identity_my-agent-page.md) | [r1 DONE](reviews/039_r1.md) | `7c0101c705577341c9de1ab6675cec2b81029e46` |
 | 044 | [`WorldSpec.C5` 计时段之前加入不计时的预热](tickets/044_qa-infra_c5-warmup.md) | [r1 DONE](reviews/044_r1.md)（8 次冷启动全部首跑通过，最小余量 1542 ms） | `59d4b81a2b18c88599f20c7db1cac792fa084454` |
 | 032 | [Agent 闸门：输入归位、托管切换、请求拦截与通知（后端）](tickets/032_be-gate_delegation-interception.md) | [r1 DONE](reviews/032_r1.md) | `7ac51b053a2fcbdd1e75168238f3728a3d7f14e0` |
+| 033 | [Agent 角色生命周期：随闸门进出世界、`Controller.Agent(hp)` 与 Monitor 标签页（后端）](tickets/033_be-world_agent-avatar-lifecycle.md) | [r1 DONE](reviews/033_r1.md)（G3 断言按 D-025 改为 `Monitor`） | `0a5f2fbbb173ecc7474d5ad6c34914acb6d917a0` |
