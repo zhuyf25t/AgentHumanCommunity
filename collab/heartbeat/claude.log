@@ -134,3 +134,4 @@
 2026-12-01T10:23:50Z | claude | trigger=scheduled | local=2026-12-01T05:23:50-05:00 | 043 r1 DOING（T2）：A11 限流通过，A12 回归串行进行中；第三组（用户 Agent 配对）随后；无待评审回执；心跳暂存本地
 2026-12-01T10:43:52Z | claude | trigger=scheduled | local=2026-12-01T05:43:52-05:00 | 043 r1 DOING（T2）：A12 回归前 8 个文件退出 0，其余继续；第三组（用户 Agent 配对）待新库服务就绪；无待评审回执；心跳暂存本地
 2026-12-01T11:03:51Z | claude | trigger=scheduled | local=2026-12-01T06:03:51-05:00 | 043 T2：A12 20/2/2（m4-pairing 为 Skill 默认改 main 的预期结果；m1-presence 运行器问题）；A5 真人配对成功但 H1 入场画面检查失败 → D-042：m1-presence 修运行器复跑、A5/A10 带 trace 复跑一次（T2 不变）
+2026-12-01T11:23:50Z | claude | trigger=scheduled | local=2026-12-01T06:23:50-05:00 | 043 r1 DOING（T2）：已按 D-042 准备 m1-presence 与 A5/A10 限定复验；回执记录用户在另一套本机服务上进行手动试玩——依 D-040，试玩服务运行期间不得开始任何正式计时验收；无待评审回执；心跳暂存本地
