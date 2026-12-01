@@ -49,8 +49,8 @@ class TriageSpec extends munit.FunSuite:
   }
 
   test("invitations wake only their recipient; visible and member circle changes wake") {
-    val i = Invitation(other, me, InvitationSubject.Acquaint, start.plusSeconds(30))
-    val brief = InviteBrief(InviteKind.Acquaint, peer, None, 30)
+    val i = Invitation(other, me, InvitationSubject.Acquaint, Some(start.plusSeconds(30)))
+    val brief = InviteBrief(InviteKind.Acquaint, peer, None, Some(30))
     val ctx = TriageContext(invite = Some(brief))
     assertEquals(Triage.classify(me, myName, Event.Social(SocialEvent.InvitationSent(i)), ctx), Wake.Now(AgentEvent.Invited(brief)))
     assertEquals(Triage.classify(other, peer, Event.Social(SocialEvent.InvitationSent(i)), ctx), Wake.Ignore)

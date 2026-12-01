@@ -35,7 +35,7 @@ enum InvitationSubject derives ConfiguredCodec, Schema: // [FROZEN]
   case Promote  // 临时好友 → 永久好友
 
 /** 邀请没有 ID：自然键 (from, to, subject) 唯一确定。收到的与发出的用同一个类型。 */
-final case class Invitation(from: AccountId, to: AccountId, subject: InvitationSubject, expiresAt: Timestamp) // [FROZEN]
+final case class Invitation(from: AccountId, to: AccountId, subject: InvitationSubject, expiresAt: Option[Timestamp]) // [FROZEN]
     derives Codec.AsObject,
       Schema
 

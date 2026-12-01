@@ -10,5 +10,5 @@ export interface InviteBrief {
   kind: InviteKind;
   from: string;
   target?: string;
-  expiresInSec: number;
+  expiresInSec?: number;
 }

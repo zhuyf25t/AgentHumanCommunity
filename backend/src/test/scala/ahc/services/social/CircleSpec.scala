@@ -157,7 +157,7 @@ class CircleSpec extends CatsEffectSuite:
       assertEquals(circle.center, Tile(50, 37))
       assertEquals(circle.phase, CirclePhase.Proposed(start.plusSeconds(60)))
       assertEquals(circle.members, List(s.a.account.id))
-      val expected = Invitation(s.a.account.id, s.b.account.id, InvitationSubject.ToCircle(circle.id), start.plusSeconds(60))
+      val expected = Invitation(s.a.account.id, s.b.account.id, InvitationSubject.ToCircle(circle.id), None)
       assertEquals(invites, List(List(expected), Nil, Nil))
       assertEquals(history.map(m => (m.seq.value, m.author, m.body.value)),
         List((1L, Author.System, s"${s.a.account.handle.value} 画了一个圈「${unnamed.value}」")))
@@ -192,12 +192,15 @@ class CircleSpec extends CatsEffectSuite:
       _ <- s.at(60) *> s.social.sweepCircles *> s.social.sweepCircles
       after <- s.phase(circle)
       pending <- s.invitations(circle)
+      missed <- s.social.requests(s.b)
       response <- s.accept(s.b, circle)
       text <- s.messages(circle)
     yield
       assertEquals(before, "proposed")
       assertEquals(after, "dissolved")
       assertEquals(pending, 0L)
+      assertEquals(missed.missed.map(m => (m.invitation.subject, m.invitation.expiresAt, m.expiredAt)),
+        List((InvitationSubject.ToCircle(circle.id), None, start.plusSeconds(60))))
       assertEquals(response.swap.toOption, Some(CommandError.NotFound("invitation")))
       assertEquals(text.count(_ == "圈已消散"), 1)
   }
@@ -208,15 +211,16 @@ class CircleSpec extends CatsEffectSuite:
       circle <- s.create()
       _ <- s.at(5) *> s.move(s.b, far)
       first <- s.accept(s.b, circle).map(ok)
+      _ <- s.move(s.b, nearby) *> s.social.sweepCircles
       _ <- s.at(10)
       next <- s.accept(s.c, circle).map(ok)
       declined <- s.social.respondCircle(s.d, CircleRespondRequest(circle.id, false)).map(ok)
       late <- s.accept(s.d, circle)
       text <- s.messages(circle)
     yield
-      assertEquals(first.phase, CirclePhase.Forming(start.plusSeconds(125)))
-      assertEquals(first.members.toSet, Set(s.a.account.id, s.b.account.id))
-      assertEquals(next.phase, first.phase)
+      assertEquals(first.phase, circle.phase)
+      assertEquals(first.members.toSet, Set(s.a.account.id))
+      assertEquals(next.phase, CirclePhase.Forming(start.plusSeconds(125)))
       assertEquals(next.members.toSet, Set(s.a.account.id, s.b.account.id, s.c.account.id))
       assertEquals(declined.members.toSet, next.members.toSet)
       assertEquals(late.swap.toOption, Some(CommandError.NotFound("invitation")))
@@ -426,6 +430,52 @@ class CircleSpec extends CatsEffectSuite:
           assertEquals(phase, "forming")
           assertEquals(members, Set(s.a.account.id.value, s.b.account.id.value))
           assertEquals(text.drop(1), List(s"${s.b.account.handle.value} 加入了圈"))
+  }
+
+  scenario("056 A4 invitation permissions, visibility, blocks, duplicates, replay, and entry after acceptance") { s =>
+    val insideSight = Tile(center.x + 6, center.y)
+    def invite(from: Actor, to: Actor, c: Circle, k: IdempotencyKey = key()) =
+      s.social.inviteCircle(from, CircleInviteRequest(c.id, to.account.id, k))
+    for
+      c <- s.create()
+      proposed <- invite(s.a, s.d, c)
+      _ <- s.accept(s.b, c).map(ok)
+      _ <- s.move(s.d, insideSight)
+      stranger <- invite(s.d, s.a, c)
+      notVisible <- invite(s.b, s.people(4), c)
+      member <- invite(s.a, s.b, c)
+      _ <- s.social.block(s.d, OtherRequest(s.b.account.id)).map(ok)
+      blocked <- invite(s.b, s.d, c)
+      _ <- s.social.unblock(s.d, OtherRequest(s.b.account.id)).map(ok)
+      k = key()
+      sent <- invite(s.b, s.d, c, k).map(ok)
+      duplicate <- invite(s.a, s.d, c)
+      accepted <- s.accept(s.d, c).map(ok)
+      replay <- invite(s.b, s.d, c, k).map(ok)
+      _ <- s.move(s.d, nearby) *> s.social.sweepCircles
+      joined <- s.members(c)
+      messages <- s.messages(c)
+      _ <- s.at(120) *> s.social.sweepCircles
+      _ <- s.move(s.people(4), insideSight)
+      closed <- invite(s.b, s.people(4), c)
+      owner <- invite(s.a, s.people(4), c)
+      _ <- s.openness(s.a, c, Openness.Open).map(ok)
+      _ <- s.move(s.people(5), insideSight)
+      open <- invite(s.b, s.people(5), c)
+    yield
+      assertEquals(proposed.swap.toOption, Some(CommandError.Forbidden("closed circle")))
+      assertEquals(stranger.swap.toOption, Some(CommandError.Forbidden("not a member")))
+      assertEquals(notVisible.swap.toOption, Some(CommandError.OutOfRange(GameRules.default.visionRadius)))
+      assertEquals(member.swap.toOption, Some(CommandError.Conflict("alreadyMember")))
+      assertEquals(blocked.swap.toOption, Some(CommandError.Forbidden("blocked")))
+      assertEquals(duplicate.swap.toOption, Some(CommandError.Conflict("invitationPending")))
+      assertEquals(sent.expiresAt, None)
+      assertEquals(replay, sent)
+      assert(!accepted.members.contains(s.d.account.id))
+      assert(joined(s.d.account.id.value))
+      assertEquals(messages.count(_ == s"${s.d.account.handle.value} 加入了圈"), 1)
+      assertEquals(closed.swap.toOption, Some(CommandError.Forbidden("closed circle")))
+      assert(owner.isRight && open.isRight)
   }
 
   // Hold a real row lock until PostgreSQL reports a joining transaction blocked behind its owning PID.

@@ -11,6 +11,8 @@ import ahc.services.social.objects.*
 import ahc.services.world.api.WorldApi
 import ahc.services.world.objects.*
 import ahc.shared.CommandError
+import ahc.shared.SharedTypes.IdempotencyKey
+import java.util.UUID
 import cats.data.EitherT
 import cats.effect.IO
 import cats.syntax.all.*
@@ -22,7 +24,7 @@ private[agent] final class AgentActions(world: WorldApi, chat: ChatApi, social: 
   private def handle(raw: String): Result[Handle] =
     EitherT.fromEither[IO](Handle.parse(raw.drop(1)).leftMap(reason => CommandError.Invalid("handle", reason)))
 
-  def run(actor: Actor, action: AgentAction): Result[Unit] =
+  def run(actor: Actor, action: AgentAction, retryKey: Option[IdempotencyKey]): Result[Unit] =
     val id = actor.account.id
     def relations: Result[Relations] = EitherT.liftF(social.relations(actor))
     def near(h: Handle): Result[AccountId] = for
@@ -83,5 +85,12 @@ private[agent] final class AgentActions(world: WorldApi, chat: ChatApi, social: 
         case BodyMode.Follow(h) => near(h).flatMap(peer => EitherT(world.setBody(id, mode, Some(peer), None)))
         case BodyMode.Stay(r) => circle(r).flatMap(c => EitherT(world.setBody(id, mode, None, Some(c.id.value))))
         case _ => EitherT(world.setBody(id, mode, None, None))
-      case AgentAction.Ask(_, _) | AgentAction.InviteTo(_, _) =>
+      case AgentAction.InviteTo(h, r) =>
+        for
+          c <- circle(r)
+          peer <- near(h)
+          key = retryKey.getOrElse(IdempotencyKey(UUID.randomUUID()))
+          _ <- EitherT(social.inviteCircle(actor, CircleInviteRequest(c.id, peer, key)))
+        yield ()
+      case AgentAction.Ask(_, _) =>
         EitherT.leftT[IO, Unit](CommandError.Invalid("action", "not yet"))

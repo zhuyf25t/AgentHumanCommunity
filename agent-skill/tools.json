@@ -1264,6 +1264,8 @@
         "walkSpeedTilesPerSec",
         "moveMaxSteps",
         "inviteTtlSec",
+        "missedKeepDays",
+        "pendingRequestCap",
         "formingSec",
         "settleQuorum",
         "scatterGraceSec",
@@ -1357,6 +1359,14 @@
           "format" : "int32"
         },
         "inviteTtlSec" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "missedKeepDays" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pendingRequestCap" : {
           "type" : "integer",
           "format" : "int32"
         },
@@ -1493,8 +1503,7 @@
       "type" : "object",
       "required" : [
         "kind",
-        "from",
-        "expiresInSec"
+        "from"
       ],
       "properties" : {
         "kind" : {

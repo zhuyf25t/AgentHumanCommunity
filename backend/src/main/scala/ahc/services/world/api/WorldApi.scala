@@ -22,6 +22,7 @@ private[ahc] enum BodyNotice:
   case Done(account: AccountId, reason: String, at: Timestamp)
 
 trait WorldApi: // [FROZEN]
+  private[ahc] def circleDestination(id: AccountId, center: Tile): IO[Option[Tile]]
   private[ahc] def bodyMode(id: AccountId): IO[BodyMode]
   private[ahc] def setBody(id: AccountId, mode: BodyMode, follow: Option[AccountId], circle: Option[UUID]): IO[Either[CommandError, Unit]]
   private[ahc] def bodyCircle(id: UUID, center: Option[(Tile, Boolean)]): IO[Unit]
@@ -59,6 +60,7 @@ object WorldApi:
   val m0Placeholder: WorldApi = new WorldApi:
     def visible(from: Tile): Set[Tile] = Set(from)
     def takeCorrection(account: AccountId): IO[Option[Tile]] = IO.pure(None)
+    def circleDestination(id: AccountId, center: Tile) = IO.pure(None)
     def bodyMode(id: AccountId) = IO.pure(BodyMode.Idle)
     def setBody(id: AccountId, mode: BodyMode, follow: Option[AccountId], circle: Option[UUID]) = IO.pure(Left(notInWorld))
     def bodyCircle(id: UUID, center: Option[(Tile, Boolean)]) = IO.unit
@@ -95,6 +97,22 @@ object WorldApi:
       val info: IO[WorldInfo] = IO.pure(WorldInfo(map.meta, rules))
 
       def visible(from: Tile): Set[Tile] = Vision.visible(map.grid, from, rules.visionRadius)
+
+      def circleDestination(id: AccountId, center: Tile): IO[Option[Tile]] = online.get.map { current =>
+        current.get(id).flatMap { avatar =>
+          val here = avatar.state.tile
+          val taken = occupied(id, current)
+          val radius = rules.circleRadius.ceil.toInt
+          val choices = for
+            y <- center.y - radius to center.y + radius
+            x <- center.x - radius to center.x + radius
+            tile = Tile(x, y)
+            if tile.distanceTo(center) <= rules.circleRadius && map.grid.isWalkable(tile) && !taken(tile)
+          yield tile
+          choices.sortBy(t => (t.distanceTo(center), t.distanceTo(here), t.y, t.x))
+            .find(t => PathFinder.acrossMap(map.grid, here, t).isDefined)
+        }
+      }
 
       def bodyMode(id: AccountId) = online.get.map(_.get(id).flatMap(_.agent).fold(BodyMode.Idle)(_.body.mode))
       def bodyNotices = fs2.Stream.fromQueueUnterminated(changes)

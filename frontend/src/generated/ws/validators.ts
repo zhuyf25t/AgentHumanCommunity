@@ -110,7 +110,7 @@ export const serverFrameResponse = zod.union([zod.object({
   "group": zod.string().uuid(),
   "kind": zod.enum(['ToGroup'])
 })]),
-  "expiresAt": zod.string().datetime({})
+  "expiresAt": zod.string().datetime({}).optional()
 }),
   "accepted": zod.boolean(),
   "kind": zod.enum(['InvitationClosed'])
@@ -129,7 +129,7 @@ export const serverFrameResponse = zod.union([zod.object({
   "group": zod.string().uuid(),
   "kind": zod.enum(['ToGroup'])
 })]),
-  "expiresAt": zod.string().datetime({})
+  "expiresAt": zod.string().datetime({}).optional()
 }),
   "kind": zod.enum(['InvitationSent'])
 })]),
@@ -252,6 +252,8 @@ export const serverFrameResponse = zod.union([zod.object({
   "walkSpeedTilesPerSec": zod.number(),
   "moveMaxSteps": zod.number().int(),
   "inviteTtlSec": zod.number().int(),
+  "missedKeepDays": zod.number().int(),
+  "pendingRequestCap": zod.number().int(),
   "formingSec": zod.number().int(),
   "settleQuorum": zod.number().int(),
   "scatterGraceSec": zod.number().int(),

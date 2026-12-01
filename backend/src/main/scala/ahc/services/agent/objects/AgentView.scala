@@ -51,7 +51,7 @@ enum ChatPlace derives ConfiguredCodec, Schema:
 final case class Line(seq: MessageSeq, from: Option[Handle], via: Option[ActorKind],
                       text: MessageBody, flags: List[RiskFlag]) derives Codec.AsObject, Schema
 final case class ChatBrief(ref: ShortRef, place: ChatPlace, unread: Int, lines: List[Line]) derives Codec.AsObject, Schema
-final case class InviteBrief(kind: InviteKind, from: Handle, target: Option[ShortRef], expiresInSec: Int)
+final case class InviteBrief(kind: InviteKind, from: Handle, target: Option[ShortRef], expiresInSec: Option[Int])
     derives Codec.AsObject, Schema
 final case class AgentView(me: MeBrief, nearby: List[NearbyBrief], circles: List[CircleBrief],
                            invites: List[InviteBrief], chats: List[ChatBrief]) derives Codec.AsObject, Schema

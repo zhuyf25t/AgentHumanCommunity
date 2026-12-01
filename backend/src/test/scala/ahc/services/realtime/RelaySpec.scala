@@ -351,10 +351,9 @@ class RelaySpec extends CatsEffectSuite:
             settledMessage <- r.chat.history(a.actor, proposed.conversation, None, 1).map(history => ok(history).head)
             lastChange <- marker.observe(tabs).map(_.map(relays))
           yield
-            assertEquals(proposed.phase, CirclePhase.Proposed(start.plusSeconds(rules.inviteTtlSec.toLong)))
+            assertEquals(proposed.phase, CirclePhase.Proposed(start.plusSeconds(SocialApi.proposalTtlSec)))
             assertEquals(e10.map(circleUpdates), List.fill(4)(List(proposed)) :+ Nil)
-            val inviteB = Invitation(a.id, b.id, InvitationSubject.ToCircle(proposed.id),
-              start.plusSeconds(rules.inviteTtlSec.toLong))
+            val inviteB = Invitation(a.id, b.id, InvitationSubject.ToCircle(proposed.id), None)
             val inviteC = inviteB.copy(to = c.id)
             assertEquals(e10.map(invitations).map(_.toSet), List(Set(inviteB, inviteC), Set(inviteB), Set(inviteC), Set.empty, Set.empty))
             assertEquals(e10.last, Nil)
@@ -557,7 +556,7 @@ class RelaySpec extends CatsEffectSuite:
 
   private case class Persisted(
       friends: List[(UUID, UUID, String, OffsetDateTime)],
-      invitations: List[(UUID, UUID, String, OffsetDateTime)],
+      invitations: List[(UUID, UUID, String, Option[OffsetDateTime])],
       circles: List[(UUID, Int, Int, String, String)],
       members: List[UUID],
       rooms: List[String],
@@ -578,7 +577,7 @@ class RelaySpec extends CatsEffectSuite:
             friends <- sql"SELECT a,b,tier,expires_at FROM friendships ORDER BY a,b"
               .query[(UUID, UUID, String, OffsetDateTime)].to[List]
             invites <- sql"SELECT from_id,to_id,subject,expires_at FROM invitations ORDER BY from_id,to_id"
-              .query[(UUID, UUID, String, OffsetDateTime)].to[List]
+              .query[(UUID, UUID, String, Option[OffsetDateTime])].to[List]
             circles <- sql"SELECT creator_id,center_x,center_y,name,phase FROM circles ORDER BY name"
               .query[(UUID, Int, Int, String, String)].to[List]
             members <- sql"SELECT account_id FROM circle_members ORDER BY account_id".query[UUID].to[List]

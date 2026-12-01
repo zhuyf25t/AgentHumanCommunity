@@ -20,6 +20,13 @@ object SocialRoutes:
     )
     .tag("social")
 
+  val requests = social.get.in("requests").out(jsonBody[Requests])
+    .summary("查看待处理与错过的请求").description("人类收件箱按到达顺序列出待处理请求，另列排队数与七天内错过的请求。")
+  val dismissMissed = social.post.in("requests" / "dismiss-missed").in(jsonBody[DismissMissedRequest])
+    .out(statusCode(StatusCode.NoContent)).summary("移除错过的请求")
+  val inviteCircle = social.post.in("circle" / "invite").in(jsonBody[CircleInviteRequest])
+    .out(jsonBody[Invitation]).summary("邀请视野内的玩家进圈")
+    .description(AgentText.csrf + "圈成员可邀请视野内的玩家；封闭黄圈只允许创建者邀请。沿用原键可重试。")
   val relations = social.get.in("relations")
     .out(jsonBody[Relations])
     .summary("查看你的社交关系")
@@ -63,7 +70,7 @@ object SocialRoutes:
   val respondCircle = social.post.in("circle" / "respond").in(jsonBody[CircleRespondRequest])
     .out(jsonBody[Circle])
     .summary("回应圈邀请")
-    .description(AgentText.csrf + "用你收到的有效邀请中的圈 ID 回应。accept 为 true 时加入，为 false 时拒绝。回应免费，你在圈外也能接受邀请，发言时须在圈内。" + AgentText.othersText)
+    .description(AgentText.csrf + "用你收到的有效邀请中的圈 ID 回应。accept 为 true 时接受，走进圈后自动加入；为 false 时拒绝。回应免费。" + AgentText.othersText)
 
   val joinCircle = social.post.in("circle" / "join").in(jsonBody[CircleRequest])
     .out(jsonBody[Circle])
@@ -91,11 +98,14 @@ object SocialRoutes:
     .description("你须在世界中，可在圈外查找圆心在你视野内且尚未消散的圈。结果按圆心距离由近到远排列。" + AgentText.freeQuery + AgentText.othersText)
 
   val endpoints: List[AnyEndpoint] = List(
-    relations, acquaint, promote, respond, remove, block, unblock,
+    requests, dismissMissed, inviteCircle, relations, acquaint, promote, respond, remove, block, unblock,
     createCircle, respondCircle, joinCircle, leaveCircle, renameCircle, setOpenness, nearbyCircles
   )
 
   def serverEndpoints(auth: Auth, api: SocialApi): List[ServerEndpoint[Any, IO]] = List(
+    requests.serverSecurityLogic(Auth.humanOnly(auth)).serverLogicSuccess(actor => _ => api.requests(actor)),
+    dismissMissed.serverSecurityLogic(Auth.humanOnly(auth)).serverLogicSuccess(actor => req => api.dismissMissed(actor, req)),
+    inviteCircle.serverSecurityLogic(auth.authenticate).serverLogic(actor => req => api.inviteCircle(actor, req)),
     relations.serverSecurityLogic(auth.authenticate).serverLogicSuccess(actor => _ => api.relations(actor)),
     acquaint.serverSecurityLogic(auth.authenticate).serverLogic(actor => request => api.acquaint(actor, request)),
     promote.serverSecurityLogic(auth.authenticate).serverLogic(actor => request => api.promote(actor, request)),

@@ -21,7 +21,8 @@ import ahc.shared.{Blocker, CommandError}
 import ahc.shared.SharedTypes.{IdempotencyKey, Mp, Timestamp}
 import cats.effect.{IO, Resource}
 import cats.syntax.all.*
-import doobie.Transactor
+import com.comcast.ip4s.*
+import org.http4s.ember.server.EmberServerBuilder
 import doobie.implicits.*
 import doobie.postgres.implicits.*
 import io.circe.{Decoder, Json}
@@ -132,12 +133,13 @@ class AgentSpec extends CatsEffectSuite:
     def player(tile: Tile): IO[Human] = user(tile).flatTap(human => world.enter(human.id))
 
     def request(path: String, credentials: Header.Raw, method: Method = Method.GET,
-        body: Option[Json] = None): IO[Reply] =
+        body: Option[Json] = None, retryKey: Option[IdempotencyKey] = None): IO[Reply] =
       val base = Request[IO](method, Uri.unsafeFromString(s"/api/v1/$path")).putHeaders(credentials)
       val entity = body.fold(base)(json => base.withEntity(json.noSpaces)
         .putHeaders(Header.Raw(CIString("Content-Type"), "application/json")))
       val req = if method == Method.POST then entity.putHeaders(Header.Raw(CIString("X-AHC-CSRF"), "1")) else entity
-      app.run(req).flatMap(response => response.as[String].map(Reply(response.status.code, _)))
+      val keyed = retryKey.fold(req)(k => req.putHeaders(Header.Raw(CIString("Idempotency-Key"), k.value.toString)))
+      app.run(keyed).flatMap(response => response.as[String].map(Reply(response.status.code, _)))
 
     def delegate(human: Human, kind: ActorKind): IO[AgentGate] =
       request("world/delegation", human.cookie, Method.POST, Some(DelegationRequest(kind).asJson)).map(_.expect[AgentGate])
@@ -329,6 +331,76 @@ class AgentSpec extends CatsEffectSuite:
       assertEquals(left.status, 200)
       ask.error(400, CommandError.Invalid("action", "not yet"))
     }
+    }
+  }
+
+  scenario("056 A4 agent answers with GoTo, enters the circle and stays; InviteTo replays the first result") { r =>
+    r.active(Tile(27, 20)).use { agent =>
+      for
+        owner <- r.player(origin)
+        member <- r.player(near)
+        c <- r.circle(owner, "同行")
+        _ <- r.social.respondCircle(member.actor, CircleRespondRequest(c.id, true)).map(ok)
+        _ <- r.social.inviteCircle(owner.actor, CircleInviteRequest(c.id, agent.id, key)).map(ok)
+        ref = ShortRef.from(c.id.value)
+        start <- r.act(agent, AgentAction.Answer(ref.value, true)).map(_.expect[AgentView])
+        _ <- IO(assert(start.me.body.isInstanceOf[BodyMode.GoTo]))
+        joined <- until(IO.sleep(100.millis) *> r.world.advance *> r.social.sweepCircles *> r.look(agent))(
+          _.me.body == BodyMode.Stay(ref)).timeout(12.seconds)
+        _ <- IO(assertEquals(joined.me.inCircle, Some(ref)))
+        rel <- r.social.relations(owner.actor)
+        _ <- IO(assert(rel.circles.find(_.id == c.id).exists(_.members.contains(agent.id))))
+        other <- r.player(Tile(26, 21))
+        action = AgentAction.InviteTo(other.actor.account.handle, ref)
+        post = Some(Json.obj("action" -> action.asJson))
+        retry = Some(key)
+        first <- r.request("agent/act", agent.bearer, Method.POST, post, retry)
+        _ <- r.social.respondCircle(other.actor, CircleRespondRequest(c.id, false)).map(ok)
+        _ <- r.world.leave(other.id)
+        again <- r.request("agent/act", agent.bearer, Method.POST, post, retry)
+        different = AgentAction.InviteTo(owner.actor.account.handle, ref)
+        reused <- r.request("agent/act", agent.bearer, Method.POST, Some(Json.obj("action" -> different.asJson)), retry)
+      yield
+        assertEquals(first.status, 200)
+        assertEquals(again.raw, first.raw)
+        reused.error(409, CommandError.Conflict("idempotencyKey"))
+    }
+  }
+
+  scenario("056 A6 twenty-five concurrent authenticated HTTP greetings fill the inbox and promote three") { r =>
+    import java.net.URI
+    import java.net.http.{HttpClient, HttpRequest, HttpResponse}
+    val tiles = (for
+      dx <- -4 to 4
+      dy <- -4 to 4
+      if dx * dx + dy * dy > 0 && dx * dx + dy * dy <= 16
+    yield Tile(origin.x + dx, origin.y + dy)).take(25).toList
+    val client = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build()
+    EmberServerBuilder.default[IO].withHost(ipv4"127.0.0.1").withPort(port"0").withHttpApp(r.app).build.use { server =>
+      def wire(h: Human, path: String, body: Option[Json] = None): IO[Reply] =
+        val base = HttpRequest.newBuilder(URI.create(s"http://127.0.0.1:${server.address.getPort}/api/v1/$path"))
+          .header("Cookie", h.cookie.value)
+        val req = body.fold(base.GET())(json => base.header("Content-Type", "application/json").header("X-AHC-CSRF", "1")
+          .POST(HttpRequest.BodyPublishers.ofString(json.noSpaces)))
+        IO.fromCompletableFuture(IO(client.sendAsync(req.build(), HttpResponse.BodyHandlers.ofString())))
+          .map(reply => Reply(reply.statusCode(), reply.body()))
+
+      for
+        receiver <- r.player(origin)
+        people <- tiles.traverse(r.player)
+        replies <- people.parTraverse(h => wire(h, "social/friend/acquaint", Some(AcquaintRequest(receiver.id, key).asJson)))
+        _ <- IO(assertEquals(replies.map(_.status).distinct, List(200)))
+        before <- wire(receiver, "social/requests").map(_.expect[Requests])
+        _ <- before.pending.take(3).traverse_ { inv =>
+          wire(receiver, "social/friend/respond", Some(RespondRequest(inv.from, inv.subject, false).asJson)).map(_.expect[Relations])
+        }
+        after <- wire(receiver, "social/requests").map(_.expect[Requests])
+        _ <- IO.println(s"056 A6 accounts=${people.size} HTTP_200=${replies.count(_.status == 200)} before=(${before.pending.size},${before.queued}) after3=(${after.pending.size},${after.queued})")
+      yield
+        assertEquals((before.pending.size, before.queued), (20, 5))
+        assertEquals((after.pending.size, after.queued), (20, 2))
+        assertEquals(after.pending.take(17).map(_.from), before.pending.drop(3).map(_.from))
+        assertEquals(after.pending.map(_.from).distinct.size, 20)
     }
   }
 

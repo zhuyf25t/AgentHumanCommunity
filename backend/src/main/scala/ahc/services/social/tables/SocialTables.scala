@@ -5,7 +5,7 @@ import ahc.services.chat.objects.ChatTypes.ConversationId
 import ahc.services.identity.objects.IdentityTypes.AccountId
 import ahc.services.social.objects.*
 import ahc.services.social.objects.SocialTypes.{ChannelName, CircleId}
-import ahc.services.world.objects.Tile
+import ahc.services.world.objects.{GameRules, Tile}
 import ahc.shared.SharedTypes.{IdempotencyKey, Timestamp}
 import cats.syntax.all.*
 import doobie.*
@@ -55,7 +55,7 @@ private[social] object SocialTables:
 
   private val invitations = fr"""SELECT from_id, to_id, subject, subject_id, expires_at FROM invitations
                                  WHERE subject IN ('acquaint', 'promote', 'circle')"""
-  private given Read[Invitation] = Read[(AccountId, AccountId, String, Option[CircleId], Timestamp)].map {
+  private given Read[Invitation] = Read[(AccountId, AccountId, String, Option[CircleId], Option[Timestamp])].map {
     (from, to, name, id, expiresAt) =>
       val subject = (name, id) match
         case ("acquaint", None)     => InvitationSubject.Acquaint
@@ -65,19 +65,84 @@ private[social] object SocialTables:
       Invitation(from, to, subject, expiresAt)
   }
 
-  def pending(from: AccountId, to: AccountId, subject: InvitationSubject, now: Timestamp): ConnectionIO[Option[Invitation]] =
-    (invitations ++ fr"AND from_id = ${from.value} AND to_id = ${to.value} AND subject = ${subjectName(subject)} AND expires_at > ${utc(now)}")
-      .query[Invitation].option
+  private val activeRequest = fr"NOT queued AND (expires_at IS NULL OR expires_at >"
+  private def activeAt(now: Timestamp): Fragment = activeRequest ++ fr"${utc(now)})"
 
-  def replay(from: AccountId, key: IdempotencyKey, now: Timestamp): ConnectionIO[Option[Invitation]] =
-    (invitations ++ fr"AND from_id = ${from.value} AND subject IN ('acquaint', 'promote') AND idempotency_key = ${key.value} AND expires_at > ${utc(now)}")
-      .query[Invitation].option
+  def pending(from: AccountId, to: AccountId, subject: InvitationSubject, now: Timestamp,
+              includeQueued: Boolean = false): ConnectionIO[Option[Invitation]] =
+    (invitations ++ fr"AND from_id = ${from.value} AND to_id = ${to.value} AND subject = ${subjectName(subject)}" ++
+      fr"AND (" ++ activeAt(now) ++ fr"OR (queued AND $includeQueued))").query[Invitation].option
 
-  def saveInvite(inv: Invitation, key: Option[IdempotencyKey]): ConnectionIO[Unit] =
-    sql"""INSERT INTO invitations (from_id, to_id, subject, expires_at, idempotency_key)
-          VALUES (${inv.from.value}, ${inv.to.value}, ${subjectName(inv.subject)}, ${utc(inv.expiresAt)}, ${key.map(_.value)})
-          ON CONFLICT (from_id, to_id, subject) WHERE subject IN ('acquaint','promote')
-          DO UPDATE SET expires_at = EXCLUDED.expires_at, idempotency_key = EXCLUDED.idempotency_key""".update.run.void
+  def receipt(actor: AccountId, scope: String, key: IdempotencyKey, now: Timestamp): ConnectionIO[Option[(String, String)]] =
+    sql"""SELECT action, result FROM social_invite_receipts WHERE sender_id = ${actor.value}
+          AND scope = $scope AND key = ${key.value} AND until_at > ${utc(now)}""".query[(String, String)].option
+
+  def remember(actor: AccountId, scope: String, key: IdempotencyKey, action: String, result: String, now: Timestamp): ConnectionIO[Unit] =
+    sql"""INSERT INTO social_invite_receipts(sender_id, scope, key, action, result, until_at)
+          VALUES (${actor.value}, $scope, ${key.value}, $action, $result, ${utc(now.plusSeconds(86400))})
+          ON CONFLICT (sender_id, scope, key) DO UPDATE SET action = EXCLUDED.action, result = EXCLUDED.result,
+          until_at = EXCLUDED.until_at WHERE social_invite_receipts.until_at <= ${utc(now)}""".update.run.void
+
+  def lockInbox(id: AccountId): ConnectionIO[Unit] =
+    sql"SELECT id FROM accounts WHERE id = ${id.value} FOR NO KEY UPDATE".query[AccountId].unique.void
+
+  private def archive(condition: Fragment, at: Fragment): ConnectionIO[Unit] =
+    (fr"WITH expired AS (DELETE FROM invitations WHERE" ++ condition ++ fr"""RETURNING *)
+         INSERT INTO missed_requests(from_id,to_id,subject,subject_id,expires_at,expired_at,arrival_seq)
+         SELECT from_id,to_id,subject,subject_id,expires_at,""" ++ at ++ fr",arrival_seq FROM expired").update.run.void
+
+  def refreshInbox(id: AccountId, now: Timestamp): ConnectionIO[List[Invitation]] =
+    val rules = GameRules.default
+    for
+      _ <- lockInbox(id)
+      _ <- archive(fr"to_id = ${id.value} AND expires_at <= ${utc(now)}", fr"expires_at")
+      delivered <- sql"""WITH next AS (
+                 SELECT arrival_seq FROM invitations WHERE to_id = ${id.value} AND queued ORDER BY arrival_seq
+                 LIMIT (SELECT GREATEST(0, ${rules.pendingRequestCap} - count(*)) FROM invitations
+                        WHERE to_id = ${id.value} AND NOT queued)
+               ), admitted AS (
+                 UPDATE invitations i SET queued = false, expires_at = CASE WHEN subject IN ('acquaint','promote')
+                   THEN ${utc(now.plusSeconds(rules.inviteTtlSec))}::timestamptz END
+                 FROM next WHERE i.arrival_seq = next.arrival_seq RETURNING i.*
+               ) SELECT from_id,to_id,subject,subject_id,expires_at FROM admitted ORDER BY arrival_seq""".query[Invitation].to[List]
+    yield delivered
+
+  def saveInvite(inv: Invitation, key: Option[IdempotencyKey], now: Timestamp): ConnectionIO[(Invitation, List[Invitation])] =
+    val (kind, target) = inv.subject match
+      case InvitationSubject.ToCircle(id) => ("circle", Some(id.value))
+      case other => (subjectName(other), None)
+    for
+      _ <- lockInbox(inv.to)
+      _ <- sql"""INSERT INTO invitations(from_id,to_id,subject,subject_id,idempotency_key,queued)
+                 VALUES (${inv.from.value},${inv.to.value},$kind,$target,${key.map(_.value)},true)""".update.run
+      delivered <- refreshInbox(inv.to, now)
+    yield (delivered.find(i => i.from == inv.from && i.subject == inv.subject).getOrElse(inv), delivered)
+
+  def inboxWork(now: Timestamp): ConnectionIO[List[AccountId]] =
+    sql"""SELECT to_id FROM invitations GROUP BY to_id
+          HAVING bool_or(expires_at <= ${utc(now)}) OR
+                 (bool_or(queued) AND count(*) FILTER (WHERE NOT queued) < ${GameRules.default.pendingRequestCap})
+          ORDER BY to_id""".query[AccountId].to[List]
+
+  def clearOld(now: Timestamp): ConnectionIO[Unit] =
+    sql"DELETE FROM missed_requests WHERE expired_at <= ${utc(now.plusSeconds(-86400L * GameRules.default.missedKeepDays))}".update.run *>
+      sql"DELETE FROM social_invite_receipts WHERE until_at <= ${utc(now)}".update.run.void
+
+  def inbox(id: AccountId, now: Timestamp): ConnectionIO[(List[Invitation], List[(Invitation, Timestamp)], Int)] =
+    for
+      pending <- (invitations ++ fr"AND to_id = ${id.value} AND" ++ activeAt(now) ++ fr"ORDER BY arrival_seq").query[Invitation].to[List]
+      missed <- sql"""SELECT from_id,to_id,subject,subject_id,expires_at,expired_at FROM missed_requests WHERE to_id = ${id.value}
+                      AND expired_at > ${utc(now.plusSeconds(-86400L * GameRules.default.missedKeepDays))}
+                      ORDER BY expired_at DESC, arrival_seq DESC""".query[(Invitation, Timestamp)].to[List]
+      queued <- sql"SELECT count(*)::int FROM invitations WHERE to_id = ${id.value} AND queued".query[Int].unique
+    yield (pending, missed, queued)
+
+  def dismiss(id: AccountId, req: DismissMissedRequest): ConnectionIO[Unit] =
+    val subject = req.subject match
+      case InvitationSubject.ToCircle(c) => fr"subject = 'circle' AND subject_id = ${c.value}"
+      case InvitationSubject.ToGroup(g) => fr"subject = 'group' AND subject_id = ${g.value}"
+      case other => fr"subject = ${subjectName(other)}"
+    (fr"DELETE FROM missed_requests WHERE to_id = ${id.value} AND from_id = ${req.from.value} AND" ++ subject).update.run.void
 
   def close(inv: Invitation, both: Boolean): ConnectionIO[Unit] =
     val participants = if both then directions(inv.from, inv.to) else fr"from_id = ${inv.from.value} AND to_id = ${inv.to.value}"
@@ -99,6 +164,8 @@ private[social] object SocialTables:
       _ <- sql"""INSERT INTO blocks (blocker_id, blocked_id, created_at) VALUES (${x.value}, ${y.value}, ${utc(now)})
                  ON CONFLICT DO NOTHING""".update.run
       _ <- (fr"DELETE FROM invitations WHERE" ++ directions(x, y)).update.run
+      _ <- sql"""DELETE FROM circle_arrivals WHERE (sender_id = ${x.value} AND account_id = ${y.value})
+                 OR (sender_id = ${y.value} AND account_id = ${x.value})""".update.run
       _ <- remove(x, y)
     yield ()
 
@@ -144,10 +211,9 @@ private[social] object SocialTables:
   def liveCircles: ConnectionIO[List[(Circle, Timestamp)]] =
     (circleRows ++ fr"WHERE c.phase <> 'dissolved' ORDER BY c.created_at, c.id").query[(Circle, Timestamp)].to[List]
 
-  def createCircle(circle: Circle, key: IdempotencyKey, at: Timestamp, invitees: List[AccountId]): ConnectionIO[Unit] =
+  def createCircle(circle: Circle, key: IdempotencyKey, at: Timestamp): ConnectionIO[Unit] =
     circle.phase match
       case CirclePhase.Proposed(expiresAt) =>
-        val recipients = invitees.filterNot(_ == circle.creator).distinct.map(_.value).toArray
         for
           _ <- sql"""INSERT INTO circles
                       (id, conversation_id, creator_id, center_x, center_y, name, phase, deadline, created_at, idempotency_key)
@@ -155,18 +221,28 @@ private[social] object SocialTables:
                              ${circle.center.x}, ${circle.center.y}, ${circle.name.value}, 'proposed',
                              ${utc(expiresAt)}, ${utc(at)}, ${key.value})""".update.run
           _ <- addMember(circle.id, circle.creator, at)
-          _ <- sql"""INSERT INTO invitations (from_id, to_id, subject, subject_id, expires_at)
-                     SELECT ${circle.creator.value}, r.id, 'circle', ${circle.id.value}, ${utc(expiresAt)}
-                     FROM unnest($recipients::uuid[]) AS r(id)
-                     WHERE NOT EXISTS (SELECT 1 FROM blocks b
-                       WHERE (b.blocker_id = r.id AND b.blocked_id = ${circle.creator.value})
-                          OR (b.blocker_id = ${circle.creator.value} AND b.blocked_id = r.id))""".update.run
         yield ()
       case _ => throw IllegalArgumentException("A new circle must be proposed")
 
   def consumeCircleInvitation(id: CircleId, to: AccountId, now: Timestamp): ConnectionIO[Boolean] =
     sql"""DELETE FROM invitations WHERE subject = 'circle' AND subject_id = ${id.value}
-          AND to_id = ${to.value} AND expires_at > ${utc(now)}""".update.run.map(_ == 1)
+          AND to_id = ${to.value} AND NOT queued""".update.run.map(_ == 1)
+
+  def hasCircleRequest(id: CircleId, to: AccountId): ConnectionIO[Boolean] =
+    sql"""SELECT EXISTS(SELECT 1 FROM invitations WHERE subject = 'circle' AND subject_id = ${id.value} AND to_id = ${to.value}
+          UNION ALL SELECT 1 FROM circle_arrivals WHERE circle_id = ${id.value} AND account_id = ${to.value})""".query[Boolean].unique
+
+  def awaitEntry(id: CircleId, inv: Invitation, agent: Boolean): ConnectionIO[Unit] =
+    sql"""INSERT INTO circle_arrivals(circle_id, account_id, sender_id, agent)
+          VALUES (${id.value}, ${inv.to.value}, ${inv.from.value}, $agent)""".update.run.void
+
+  def arrivals: ConnectionIO[List[(CircleId, AccountId, Boolean, Tile)]] =
+    sql"""SELECT r.circle_id,r.account_id,r.agent,c.center_x,c.center_y FROM circle_arrivals r
+          JOIN circles c ON c.id = r.circle_id ORDER BY r.circle_id,r.account_id""".query[(CircleId, AccountId, Boolean, Int, Int)]
+      .to[List].map(_.map((c, a, agent, x, y) => (c, a, agent, Tile(x, y))))
+
+  def consumeArrival(id: CircleId, to: AccountId): ConnectionIO[Boolean] =
+    sql"DELETE FROM circle_arrivals WHERE circle_id = ${id.value} AND account_id = ${to.value}".update.run.map(_ == 1)
 
   def addMember(id: CircleId, me: AccountId, now: Timestamp): ConnectionIO[Unit] =
     sql"""INSERT INTO circle_members (circle_id, account_id, joined_at) VALUES (${id.value}, ${me.value}, ${utc(now)})
@@ -175,7 +251,7 @@ private[social] object SocialTables:
   def removeMember(id: CircleId, me: AccountId): ConnectionIO[Unit] =
     sql"DELETE FROM circle_members WHERE circle_id = ${id.value} AND account_id = ${me.value}".update.run.void
 
-  def setPhase(id: CircleId, phase: CirclePhase): ConnectionIO[Unit] =
+  def setPhase(id: CircleId, phase: CirclePhase, now: Timestamp): ConnectionIO[Unit] =
     val columns = phase match
       case CirclePhase.Proposed(end) => fr"phase = 'proposed', deadline = ${utc(end)}, openness = NULL"
       case CirclePhase.Forming(end)  => fr"phase = 'forming', deadline = ${utc(end)}, openness = NULL"
@@ -188,7 +264,8 @@ private[social] object SocialTables:
     val update = (fr"UPDATE circles SET" ++ columns ++ fr"WHERE id = ${id.value}").update.run.void
     phase match
       case CirclePhase.Dissolved =>
-        update *> sql"DELETE FROM invitations WHERE subject = 'circle' AND subject_id = ${id.value}".update.run.void
+        update *> archive(fr"subject = 'circle' AND subject_id = ${id.value}", fr"${utc(now)}") *>
+          sql"DELETE FROM circle_arrivals WHERE circle_id = ${id.value}".update.run.void
       case _ => update
 
   def rename(id: CircleId, name: ChannelName): ConnectionIO[Unit] =
@@ -207,8 +284,8 @@ private[social] object SocialTables:
       circles <- (circleRows ++ fr"""WHERE c.phase <> 'dissolved' AND EXISTS
                                      (SELECT 1 FROM circle_members m WHERE m.circle_id = c.id AND m.account_id = ${me.value})
                                      ORDER BY c.created_at, c.id""").query[(Circle, Timestamp)].to[List]
-      invites <- (invitations ++ fr"""AND (to_id = ${me.value} OR from_id = ${me.value}) AND expires_at > ${utc(now)}
-                                      ORDER BY expires_at, from_id, to_id, subject, subject_id""").query[Invitation].to[List]
+      invites <- (invitations ++ fr"""AND (to_id = ${me.value} OR from_id = ${me.value}) AND NOT queued AND (expires_at IS NULL OR expires_at > ${utc(now)})
+                                      ORDER BY arrival_seq""").query[Invitation].to[List]
       blocks <- sql"SELECT blocked_id FROM blocks WHERE blocker_id = ${me.value} ORDER BY blocked_id".query[AccountId].to[List]
     yield Relations(friends.map((other, c, exp) => Friendship(other, c, tier(exp))), circles.map(_._1), Nil,
       invites.filter(_.to == me), invites.filter(_.from == me), blocks)

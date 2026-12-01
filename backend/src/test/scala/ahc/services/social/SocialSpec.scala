@@ -10,7 +10,7 @@ import ahc.services.identity.objects.{Account, Actor, ActorKind, SessionSecret}
 import ahc.services.identity.objects.IdentityTypes.*
 import ahc.services.profile.api.ProfileApi
 import ahc.services.realtime.api.{Gateway, GatewayTiming}
-import ahc.services.social.api.SocialApi
+import ahc.services.social.api.{SocialApi, SocialEvents}
 import ahc.services.social.objects.*
 import ahc.services.social.objects.InvitationSubject.{Acquaint, Promote}
 import ahc.services.social.objects.SocialTypes.{CircleId, GroupId}
@@ -42,7 +42,7 @@ private[social] final class SocialTestWorld(
 ) extends WorldApi:
   export WorldApi.m0Placeholder.{info, enter, leave, walk, takeCorrection, teleport, snapshotAll}
   export WorldApi.m0Placeholder.{delegation, setDelegation, agentSeen, agentLastSeen}
-  export WorldApi.m0Placeholder.{moveTo, advance, bodyMode, setBody, bodyNotices, bodyCircle}
+  export WorldApi.m0Placeholder.{moveTo, advance, bodyMode, setBody, bodyNotices, bodyCircle, circleDestination}
   private val openGrid = WalkGrid.from(100, 75, Vector.fill(7500)(Terrain.Grass)).toOption.get
   def visible(from: Tile): Set[Tile] = Vision.visible(openGrid, from, GameRules.default.visionRadius)
   def avatars: IO[List[AvatarView]] = positions.get
@@ -106,7 +106,7 @@ class SocialSpec extends CatsEffectSuite:
       chat.send(from, SendRequest(room, body(text), key()))
     def history(who: Actor, room: ConversationId) = chat.history(who, room, None, 50)
 
-  private def scene(label: String): IO[Scene] =
+  private def scene(label: String, events: SocialEvents = SocialEvents.noop): IO[Scene] =
     val a = player(s"${label}_a")
     val b = player(s"${label}_b")
     val c = player(s"${label}_c")
@@ -122,7 +122,7 @@ class SocialSpec extends CatsEffectSuite:
       world = new SocialTestWorld(positions, balances)
       // Both facades use the real tables and clock. Social needs only the two internal chat operations.
       internalChat = ChatApi.live(db(), ConversationAccess.denyAll, time.get)
-      social <- SocialApi.live(db(), internalChat, world, time.get)
+      social <- SocialApi.live(db(), internalChat, world, time.get, events)
       chat = ChatApi.live(db(), social.access, time.get)
     yield Scene(a, b, c, time, positions, world, social, chat)
 
@@ -137,7 +137,7 @@ class SocialSpec extends CatsEffectSuite:
       history <- s.history(s.a, room).map(ok)
     yield
       val tier = FriendTier.Temporary(start.plusSeconds(day))
-      assertEquals(invite, Invitation(s.a.account.id, s.b.account.id, Acquaint, start.plusSeconds(60)))
+      assertEquals(invite, Invitation(s.a.account.id, s.b.account.id, Acquaint, Some(start.plusSeconds(600))))
       assertEquals(before.incoming, List(invite))
       assertEquals(accepted.friends, List(Friendship(s.a.account.id, room, tier)))
       assertEquals(after.friends, List(Friendship(s.b.account.id, room, tier)))
@@ -175,13 +175,13 @@ class SocialSpec extends CatsEffectSuite:
       _ <- s.time.set(start.plusSeconds(1))
       replay <- s.invite(s.a, s.b, k).map(ok)
       pending <- s.invite(s.a, s.b)
-      _ <- s.time.set(start.plusSeconds(61))
+      _ <- s.time.set(start.plusSeconds(601))
       fresh <- s.invite(s.a, s.b).map(ok)
       receives <- s.social.relations(s.b)
     yield
       assertEquals(replay, original)
       assertEquals(pending.swap.toOption, Some(CommandError.Conflict("invitationPending")))
-      assertEquals(fresh.expiresAt, start.plusSeconds(121))
+      assertEquals(fresh.expiresAt, Some(start.plusSeconds(1201)))
       assertEquals(receives.incoming, List(fresh))
   }
 
@@ -189,7 +189,7 @@ class SocialSpec extends CatsEffectSuite:
     for
       s <- scene("s04")
       _ <- s.invite(s.a, s.b).map(ok)
-      _ <- s.time.set(start.plusSeconds(61))
+      _ <- s.time.set(start.plusSeconds(601))
       expired <- s.respond(s.b, s.a)
       _ <- s.invite(s.a, s.b).map(ok)
       declined <- s.respond(s.b, s.a, accept = false).map(ok)
@@ -380,14 +380,77 @@ class SocialSpec extends CatsEffectSuite:
         (from_id = ${s.a.account.id.value} AND to_id = ${s.b.account.id.value}) OR
         (from_id = ${s.b.account.id.value} AND to_id = ${s.a.account.id.value})""".query[Long].unique.transact(db())
     yield
-      assertEquals(replies.count(_.isRight), 1)
-      assertEquals(replies.flatMap(_.swap.toOption), List(CommandError.NotFound("invitation")))
+      assertEquals(replies.count(_.isRight), 0)
+      assertEquals(replies.flatMap(_.swap.toOption), List.fill(2)(CommandError.NotFound("invitation")))
       assertEquals(after - before, 1L)
       assertEquals(a.friends.map(_.other), List(s.b.account.id))
       assertEquals(b.friends.map(_.other), List(s.a.account.id))
       assertEquals(a.friends.map(_.conversation), b.friends.map(_.conversation))
       assertEquals(history.map(_.author), List(Author.System))
       assertEquals(pending, 0L)
+  }
+
+  test("056 A2 pending cap, FIFO promotion starts the clock, missed visibility, dismissal and seven-day retention") {
+    for
+      s <- scene("inbox056")
+      people = (1 to 22).toList.map(i => player(s"inbox056_$i"))
+      _ <- people.traverse_(p => sql"""INSERT INTO accounts(id,email,handle,password_hash,created_at)
+        VALUES (${p.account.id.value},${p.account.email.value},${p.account.handle.value},'unused',now())""".update.run).transact(db())
+      _ <- s.positions.update(_ ++ people.map(avatar(_, 1)))
+      _ <- people.traverse_(p => s.invite(p, s.a).map(ok))
+      full <- s.social.requests(s.a)
+      _ <- s.time.set(start.plusSeconds(590))
+      _ <- s.respond(s.a, people.head, accept = false).map(ok)
+      partial <- s.social.requests(s.a)
+      _ <- s.time.set(start.plusSeconds(600))
+      expired <- s.social.requests(s.a)
+      _ <- s.positions.update(_.filterNot(_.accountId == people(1).account.id))
+      hidden <- s.social.requests(s.a)
+      _ <- s.social.dismissMissed(s.a, DismissMissedRequest(people(1).account.id, Acquaint))
+      dismissed <- s.social.requests(s.a)
+      _ <- s.time.set(start.plusSeconds(600 + 7 * day)) *> s.social.sweepCircles
+      kept <- s.social.requests(s.a)
+    yield
+      assertEquals(full.pending.map(_.from), people.take(20).map(_.account.id))
+      assertEquals(full.queued, 2)
+      assertEquals(partial.pending.last.from, people(20).account.id)
+      assertEquals(partial.pending.last.expiresAt, Some(start.plusSeconds(1190)))
+      assertEquals(partial.queued, 1)
+      assertEquals(expired.pending.map(_.from), people.drop(20).map(_.account.id))
+      assertEquals(expired.pending.last.expiresAt, Some(start.plusSeconds(1200)))
+      assertEquals(expired.missed.size, 19)
+      assert(expired.missed.forall(m => m.expiredAt == start.plusSeconds(600) && m.senderVisible))
+      assert(hidden.missed.exists(m => m.invitation.from == people(1).account.id && !m.senderVisible))
+      assertEquals(dismissed.missed.size, 18)
+      assertEquals(kept.missed.map(_.invitation.from), people.drop(20).reverse.map(_.account.id))
+  }
+
+  test("056 A3 reciprocal greeting closes both events, charges only the second sender and creates one DM") {
+    for
+      observed <- Ref.of[IO, List[SocialEvent]](Nil)
+      events = new SocialEvents:
+        def selfChanged(id: AccountId) = IO.unit
+        def publish(audience: Set[AccountId], event: SocialEvent) = observed.update(_ :+ event)
+      s <- scene("mutual056", events)
+      first <- s.invite(s.a, s.b).map(ok)
+      aBefore <- s.world.balance(s.a.account.id)
+      bBefore <- s.world.balance(s.b.account.id)
+      k = key()
+      second <- s.invite(s.b, s.a, k).map(ok)
+      repeat <- s.invite(s.b, s.a, k).map(ok)
+      aAfter <- s.world.balance(s.a.account.id)
+      bAfter <- s.world.balance(s.b.account.id)
+      eventsSeen <- observed.get
+      relation <- s.social.relations(s.a)
+      messages <- s.history(s.a, relation.friends.head.conversation).map(ok)
+    yield
+      assertEquals(repeat, second)
+      assertEquals(aAfter, aBefore)
+      assertEquals(bBefore.value - bAfter.value, GameRules.default.acquaintCost.value)
+      assertEquals(eventsSeen.collect { case SocialEvent.InvitationClosed(i, true) => i }, List(first, second))
+      assertEquals(eventsSeen.count(_.isInstanceOf[SocialEvent.FriendshipChanged]), 1)
+      assertEquals(messages.map(_.author), List(Author.System))
+      assert(relation.incoming.isEmpty && relation.outgoing.isEmpty)
   }
 
   test("S13 social and inbox endpoints require authentication and every social write requires CSRF") {

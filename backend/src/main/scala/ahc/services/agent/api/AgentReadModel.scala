@@ -32,14 +32,14 @@ private[agent] final class AgentReadModel(world: WorldApi, social: SocialApi, ch
   def seconds(now: Timestamp, until: Timestamp): Int =
     math.max(0L, (Duration.between(now.instant, until.instant).toMillis + 999) / 1000).toInt
   def invite(i: Invitation, now: Timestamp): IO[Option[InviteBrief]] =
-    if !now.isBefore(i.expiresAt) then IO.pure(None)
+    if i.expiresAt.exists(expiry => !now.isBefore(expiry)) then IO.pure(None)
     else handle(i.from).map(_.map { from =>
       val (kind, target) = i.subject match
         case InvitationSubject.Acquaint => (InviteKind.Acquaint, None)
         case InvitationSubject.Promote => (InviteKind.Promote, None)
         case InvitationSubject.ToCircle(id) => (InviteKind.ToCircle, Some(ShortRef.from(id.value)))
         case InvitationSubject.ToGroup(id) => (InviteKind.ToGroup, Some(ShortRef.from(id.value)))
-      InviteBrief(kind, from, target, seconds(now, i.expiresAt))
+      InviteBrief(kind, from, target, i.expiresAt.map(seconds(now, _)))
     })
   def place(id: ConversationId, rel: Relations): IO[Option[ChatPlace]] =
     rel.friends.find(_.conversation == id) match

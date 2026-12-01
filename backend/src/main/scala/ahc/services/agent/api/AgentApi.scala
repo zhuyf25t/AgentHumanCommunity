@@ -14,8 +14,10 @@ import ahc.services.social.objects.{Circle, CirclePhase, Openness, SocialEvent}
 import ahc.services.social.objects.SocialTypes.CircleId
 import ahc.services.world.api.{BodyNotice, WorldApi}
 import ahc.services.world.objects.*
-import ahc.shared.CommandError
-import ahc.shared.SharedTypes.Timestamp
+import ahc.shared.{CommandError, KeyedLocks}
+import io.circe.syntax.*
+import io.circe.parser.decode
+import ahc.shared.SharedTypes.{IdempotencyKey, Timestamp}
 import cats.effect.{IO, Ref, Resource}
 import cats.syntax.all.*
 import fs2.Stream
@@ -24,7 +26,7 @@ import scala.concurrent.duration.*
 
 trait AgentApi:
   def look(actor: Actor): IO[Either[CommandError, AgentView]]
-  def act(actor: Actor, action: AgentAction): IO[Either[CommandError, AgentView]]
+  def act(actor: Actor, action: AgentAction, retryKey: Option[IdempotencyKey] = None): IO[Either[CommandError, AgentView]]
   def waitFor(actor: Actor, after: Long, timeout: Int): IO[Either[CommandError, AgentDigest]]
   def history(actor: Actor, ref: ShortRef, before: Option[MessageSeq], limit: Int): IO[Either[CommandError, List[Line]]]
   def listen: Resource[IO, Unit]
@@ -33,7 +35,7 @@ object AgentApi:
   private val offline = CommandError.Conflict("notInWorld")
   val unavailable: AgentApi = new AgentApi:
     def look(actor: Actor) = IO.pure(Left(offline))
-    def act(actor: Actor, action: AgentAction) = IO.pure(Left(offline))
+    def act(actor: Actor, action: AgentAction, retryKey: Option[IdempotencyKey]) = IO.pure(Left(offline))
     def waitFor(actor: Actor, after: Long, timeout: Int) = IO.pure(Left(offline))
     def history(actor: Actor, ref: ShortRef, before: Option[MessageSeq], limit: Int) = IO.pure(Left(offline))
     def listen = Resource.unit
@@ -49,12 +51,13 @@ object AgentApi:
     boxes <- Ref.of[IO, Map[AccountId, Box]](Map.empty)
     waiting <- Ref.of[IO, Set[AccountId]](Set.empty)
     phases <- Ref.of[IO, Map[CircleId, Circle]](Map.empty)
+    inviteLocks <- KeyedLocks.create[AccountId]
     model = new AgentReadModel(world, social, chat, profile, names, clock)
-  yield new Live(world, social, gateway, bus, model, new AgentActions(world, chat, social, model), boxes, waiting, phases, clock)
+  yield new Live(world, social, gateway, bus, model, new AgentActions(world, chat, social, model), boxes, waiting, phases, inviteLocks, clock)
 
   private final class Live(world: WorldApi, social: SocialApi, gateway: Gateway, bus: EventBus,
       model: AgentReadModel, actions: AgentActions, boxes: Ref[IO, Map[AccountId, Box]],
-      waiting: Ref[IO, Set[AccountId]], phases: Ref[IO, Map[CircleId, Circle]], clock: IO[Timestamp]) extends AgentApi:
+      waiting: Ref[IO, Set[AccountId]], phases: Ref[IO, Map[CircleId, Circle]], inviteLocks: KeyedLocks[AccountId], clock: IO[Timestamp]) extends AgentApi:
     private def mailbox(id: AccountId): IO[Box] = boxes.get.flatMap(_.get(id) match
       case Some(b) => IO.pure(b)
       case None => SignallingRef[IO, Mail](Mail()).flatMap(b => boxes.modify { current =>
@@ -63,7 +66,20 @@ object AgentApi:
       }))
 
     def look(actor: Actor) = model.view(actor).value
-    def act(actor: Actor, action: AgentAction) = (actions.run(actor, action) *> model.view(actor)).value
+    def act(actor: Actor, action: AgentAction, retryKey: Option[IdempotencyKey]) =
+      def run = (actions.run(actor, action, retryKey) *> model.view(actor)).value
+      (action, retryKey) match
+        case (_: AgentAction.InviteTo, Some(key)) =>
+          val id = actor.account.id
+          val fingerprint = action.asJson.noSpaces
+          inviteLocks.withKey(id) { IO.uncancelable { _ =>
+            clock.flatMap(now => social.agentReceipt(id, key, now).flatMap {
+              case Some((prior, _)) if prior != fingerprint => IO.pure(Left(CommandError.Conflict("idempotencyKey")))
+              case Some((_, raw)) => IO.fromEither(decode[AgentView](raw)).map(Right(_))
+              case None => run.flatTap(_.traverse_(view => social.rememberAgentReceipt(id, key, fingerprint, view.asJson.noSpaces, now)))
+            })
+          } }
+        case _ => run
     def history(actor: Actor, ref: ShortRef, before: Option[MessageSeq], limit: Int) =
       model.history(actor, ref, before, limit).value
 

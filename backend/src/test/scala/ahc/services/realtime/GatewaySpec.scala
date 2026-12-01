@@ -59,7 +59,7 @@ class GatewaySpec extends CatsEffectSuite:
 
   private class TestWorld(val state: Ref[IO, WorldState]) extends WorldApi:
     export WorldApi.m0Placeholder.{delegation, setDelegation, agentSeen, agentLastSeen}
-    export WorldApi.m0Placeholder.{moveTo, advance, bodyMode, setBody, bodyNotices, bodyCircle, takeCorrection}
+    export WorldApi.m0Placeholder.{moveTo, advance, bodyMode, setBody, bodyNotices, bodyCircle, circleDestination, takeCorrection}
     def visible(from: Tile): Set[Tile] =
       (for x <- -10 to 10; y <- -10 to 10 if x*x + y*y <= 100 yield Tile(from.x + x, from.y + y)).toSet
     def info = WorldApi.m0Placeholder.info

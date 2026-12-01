@@ -27,6 +27,8 @@ export interface GameRules {
   walkSpeedTilesPerSec: number;
   moveMaxSteps: number;
   inviteTtlSec: number;
+  missedKeepDays: number;
+  pendingRequestCap: number;
   formingSec: number;
   settleQuorum: number;
   scatterGraceSec: number;

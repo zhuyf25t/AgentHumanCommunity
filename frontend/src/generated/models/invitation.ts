@@ -10,5 +10,5 @@ export interface Invitation {
   from: string;
   to: string;
   subject: InvitationSubject;
-  expiresAt: string;
+  expiresAt?: string;
 }

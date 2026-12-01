@@ -2,9 +2,14 @@ package ahc.services.social.objects
 
 import ahc.services.identity.objects.IdentityTypes.AccountId
 import ahc.services.social.objects.SocialTypes.{ChannelName, CircleId}
-import ahc.shared.SharedTypes.IdempotencyKey
+import ahc.shared.SharedTypes.{IdempotencyKey, Timestamp}
 import io.circe.Codec
 import sttp.tapir.Schema
+
+final case class MissedRequest(invitation: Invitation, expiredAt: Timestamp, senderVisible: Boolean) derives Codec.AsObject, Schema
+final case class Requests(pending: List[Invitation], missed: List[MissedRequest], queued: Int) derives Codec.AsObject, Schema
+final case class DismissMissedRequest(from: AccountId, subject: InvitationSubject) derives Codec.AsObject, Schema
+final case class CircleInviteRequest(circle: CircleId, to: AccountId, key: IdempotencyKey) derives Codec.AsObject, Schema
 
 final case class AcquaintRequest(to: AccountId, key: IdempotencyKey) derives Codec.AsObject, Schema // [FROZEN]
 final case class PromoteRequest(to: AccountId) derives Codec.AsObject, Schema // [FROZEN]
