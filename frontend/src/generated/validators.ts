@@ -1614,7 +1614,7 @@ export const getApiV1SocialRequests200Response = zod.object({
   "kind": zod.enum(['ToGroup'])
 })]),
   "expiresAt": zod.string().datetime({}).optional()
-})).optional(),
+})),
   "missed": zod.array(zod.object({
   "invitation": zod.object({
   "from": zod.string().uuid(),
@@ -1634,7 +1634,7 @@ export const getApiV1SocialRequests200Response = zod.object({
 }),
   "expiredAt": zod.string().datetime({}),
   "senderVisible": zod.boolean()
-})).optional(),
+})),
   "queued": zod.number().int()
 })
 

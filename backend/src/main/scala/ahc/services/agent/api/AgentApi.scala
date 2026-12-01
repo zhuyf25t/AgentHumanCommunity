@@ -75,8 +75,12 @@ object AgentApi:
           inviteLocks.withKey(id) { IO.uncancelable { _ =>
             clock.flatMap(now => social.agentReceipt(id, key, now).flatMap {
               case Some((prior, _)) if prior != fingerprint => IO.pure(Left(CommandError.Conflict("idempotencyKey")))
-              case Some((_, raw)) => IO.fromEither(decode[AgentView](raw)).map(Right(_))
-              case None => run.flatTap(_.traverse_(view => social.rememberAgentReceipt(id, key, fingerprint, view.asJson.noSpaces, now)))
+              case Some((_, raw)) =>
+                IO.fromEither(decode[AgentView](raw).map(view => Right(view): Either[CommandError, AgentView])
+                  .orElse(decode[CommandError](raw).map(Left(_))))
+              case None => run.flatTap { result =>
+                social.rememberAgentReceipt(id, key, fingerprint, result.fold(_.asJson, _.asJson).noSpaces, now)
+              }
             })
           } }
         case _ => run

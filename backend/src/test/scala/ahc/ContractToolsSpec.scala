@@ -437,7 +437,7 @@ class ContractToolsSpec extends CatsEffectSuite:
     }
   }
 
-  test("T10 grid contracts and unrelated operations match the 049 baseline") {
+  test("T10 grid and request contracts match the 056 baseline") {
     temporaryExport.use { root =>
       for
         _ <- exportTo(root)
@@ -450,11 +450,14 @@ class ContractToolsSpec extends CatsEffectSuite:
         assertEquals(properties("WorldInfo")("rules"), Some(ref("GameRules")))
         val rules = properties("GameRules")
         val int32 = Json.obj("type" -> Json.fromString("integer"), "format" -> Json.fromString("int32"))
-        List("visionRadius", "moveMaxSteps").foreach { key =>
+        List("visionRadius", "moveMaxSteps", "missedKeepDays", "pendingRequestCap").foreach { key =>
           assertEquals(rules(key), Some(int32))
           assert(required("GameRules")(key))
         }
         assert(Set("viewHalfWidth", "viewHalfHeight", "agentMoveMaxSteps").intersect(rules.keys.toSet).isEmpty)
+        assertEquals(required("Requests"), Set("pending", "missed", "queued"))
+        assert(!required("InviteBrief")("expiresInSec"))
+        assert(!required("Invitation")("expiresAt"))
         val avatar = properties("AvatarView")
         assertEquals(required("AvatarView"), Set("accountId", "tile", "facing", "controller"))
         assertEquals(avatar.keys.toSet, required("AvatarView"))
@@ -485,7 +488,7 @@ class ContractToolsSpec extends CatsEffectSuite:
           obj.add("paths", Json.fromJsonObject(existing))
         }
 
-        // Byte-order-sensitive digest of the 049 OpenAPI excluding the public manifest and descriptive wording.
-        assertEquals(sha256(utf8(normalized.noSpaces)), "4b90561904898a9d4dc1cf603da1e38439fe36adda8f7e552904bb512408da2f")
+        // Byte-order-sensitive digest of the 056 OpenAPI excluding the public manifest and descriptive wording.
+        assertEquals(sha256(utf8(normalized.noSpaces)), "5864ae1101a32506e6e3c8ea19a8f47c33eb7eb763720794366705737460eb4c")
     }
   }

@@ -2,6 +2,7 @@ package ahc.services.social.objects
 
 import ahc.services.identity.objects.IdentityTypes.AccountId
 import ahc.services.social.objects.SocialTypes.{ChannelName, CircleId}
+import ahc.shared.JsonConventions.given
 import ahc.shared.SharedTypes.{IdempotencyKey, Timestamp}
 import io.circe.Codec
 import sttp.tapir.Schema

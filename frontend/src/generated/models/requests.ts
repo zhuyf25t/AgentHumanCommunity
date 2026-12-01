@@ -8,7 +8,7 @@ import type { Invitation } from './invitation';
 import type { MissedRequest } from './missedRequest';
 
 export interface Requests {
-  pending?: Invitation[];
-  missed?: MissedRequest[];
+  pending: Invitation[];
+  missed: MissedRequest[];
   queued: number;
 }

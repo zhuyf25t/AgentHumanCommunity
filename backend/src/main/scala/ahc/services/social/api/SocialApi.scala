@@ -140,8 +140,12 @@ object SocialApi:
       val id = actor.account.id
       for
         now <- clock
-        _ <- refresh(id, now)
-        data <- SocialTables.inbox(id, now).transact(xa)
+        snapshot <- (for
+          promoted <- SocialTables.refreshInbox(id, now)
+          data <- SocialTables.inbox(id, now)
+        yield (promoted, data)).transact(xa)
+        (promoted, data) = snapshot
+        _ <- promoted.traverse_(invitationSent)
         (pending, missed, queued) = data
         avatars <- world.avatars
         positions = avatars.map(a => a.accountId -> a.tile).toMap

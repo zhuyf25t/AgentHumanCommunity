@@ -5,6 +5,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { setTimeout as delay } from "node:timers/promises";
 import { promisify } from "node:util";
 
 const cli = fileURLToPath(new URL("../../agent-skill/ahc.mjs", import.meta.url));
@@ -49,12 +50,18 @@ test("056 A5 · a human invites a CLI agent into a settled circle", async ({ bro
   }
 
   async function ahc(...args: string[]) {
+    const run = () => exec(process.execPath, [cli, ...args], {
+      env: { ...process.env, AHC_HOME: home }, encoding: "utf8", windowsHide: true, timeout: 30_000,
+    });
     try {
-      const result = await exec(process.execPath, [cli, ...args], {
-        env: { ...process.env, AHC_HOME: home }, encoding: "utf8", windowsHide: true, timeout: 30_000,
-      });
-      return result.stdout;
+      return (await run()).stdout;
     } catch (error) {
+      const limited = error as { code?: number; stderr?: string };
+      const wait = /请在 (\d+) 毫秒后重试/u.exec(limited.stderr ?? "");
+      if (limited.code === 11 && wait && Number(wait[1]) <= 10_000) {
+        await delay(Number(wait[1]) + 1);
+        return (await run().catch(() => { throw new Error("ahc " + args[0] + " retry failed"); })).stdout;
+      }
       // The process command can contain the one-use pairing code.
       throw new Error("ahc " + args[0] + " failed with code " + (error as { code?: number }).code);
     }
@@ -96,7 +103,7 @@ test("056 A5 · a human invites a CLI agent into a settled circle", async ({ bro
     expect(joined.body.kind).toBe("Stay");
     expect(joined.inCircle).toBe(invite.target);
     expect(Math.hypot(joined.tile.x - created.center.x, joined.tile.y - created.center.y)).toBeLessThanOrEqual(4);
-    console.log("056 A5", JSON.stringify({ phase: "Settled", before, center: created.center, arrived: joined.tile,
+    console.log("056 A5", JSON.stringify({ chromium: browser.version(), phase: "Settled", before, center: created.center, arrived: joined.tile,
       modeOnAnswer: "GoTo", modeOnJoin: joined.body.kind, members: (await circle()).members.length,
       secondsFromCliInvocationToObservedMembership: Number(seconds.toFixed(3)) }));
   } finally {

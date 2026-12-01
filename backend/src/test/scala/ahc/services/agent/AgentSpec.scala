@@ -358,11 +358,17 @@ class AgentSpec extends CatsEffectSuite:
         _ <- r.social.respondCircle(other.actor, CircleRespondRequest(c.id, false)).map(ok)
         _ <- r.world.leave(other.id)
         again <- r.request("agent/act", agent.bearer, Method.POST, post, retry)
+        negativeKey = Some(key)
+        absent <- r.request("agent/act", agent.bearer, Method.POST, post, negativeKey)
+        _ <- r.world.enter(other.id)
+        absentReplay <- r.request("agent/act", agent.bearer, Method.POST, post, negativeKey)
         different = AgentAction.InviteTo(owner.actor.account.handle, ref)
         reused <- r.request("agent/act", agent.bearer, Method.POST, Some(Json.obj("action" -> different.asJson)), retry)
       yield
         assertEquals(first.status, 200)
         assertEquals(again.raw, first.raw)
+        assertEquals(absent.status, 404)
+        assertEquals((absentReplay.status, absentReplay.raw), (absent.status, absent.raw))
         reused.error(409, CommandError.Conflict("idempotencyKey"))
     }
   }
