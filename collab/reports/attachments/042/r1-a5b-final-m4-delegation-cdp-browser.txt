@@ -1,0 +1,1 @@
+{"provenance":"spec CDP","version":"159.0.8154.6","executable":"chrome.exe","headless":true,"throttlingEnabled":true}

@@ -1,0 +1,3 @@
+{"after":"m3-friends","before":"m3-circles","presenceGraceSec":90,"minimumSeconds":95,"elapsedMs":95429,"startedUtc":"2026-12-01T04:35:36.5876217+00:00","endedUtc":"2026-12-01T04:37:12.0179453+00:00"}
+{"after":"m3-circles","before":"m4-pairing","presenceGraceSec":90,"minimumSeconds":95,"elapsedMs":96639,"startedUtc":"2026-12-01T04:39:45.1084607+00:00","endedUtc":"2026-12-01T04:41:21.7475401+00:00"}
+{"after":"m4-pairing","before":"m4-delegation","presenceGraceSec":90,"minimumSeconds":95,"elapsedMs":95704,"startedUtc":"2026-12-01T04:41:46.0761037+00:00","endedUtc":"2026-12-01T04:43:21.7807166+00:00"}

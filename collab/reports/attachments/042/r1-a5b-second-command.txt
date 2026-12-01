@@ -1,0 +1,1 @@
+{"spec":"e2e/m3-friends.spec.ts","workers":1,"retries":0,"started":"2026-12-01T04:30:00.769Z","ended":"2026-12-01T04:31:23.283Z","exitCode":0,"signal":null,"launches":0,"invalidLaunches":0}

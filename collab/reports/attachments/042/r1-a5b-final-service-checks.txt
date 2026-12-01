@@ -1,0 +1,2 @@
+{"phase":"initial","database":"private regression DB","matchesBackend":true,"successfulMigrations":2}
+{"phase":"final","database":"private regression DB","matchesBackend":true,"successfulMigrations":2}

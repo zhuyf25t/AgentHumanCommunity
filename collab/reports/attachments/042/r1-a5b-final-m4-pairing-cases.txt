@@ -1,0 +1,3 @@
+{"event":"suite","workers":1,"retries":[0],"cases":[{"file":"m4-pairing.spec.ts","line":103}]}
+{"event":"case","file":"m4-pairing.spec.ts","line":103,"status":"passed","expected":"passed","retry":0,"durationMs":19152,"started":"2026-12-01T04:41:26.155Z","errorLines":[]}
+{"event":"end","status":"passed","durationMs":21338.186}

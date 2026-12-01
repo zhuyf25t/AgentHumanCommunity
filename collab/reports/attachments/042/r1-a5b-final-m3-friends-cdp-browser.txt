@@ -1,0 +1,2 @@
+{"provenance":"spec CDP","role":"B","version":"159.0.8154.6","executable":"chrome.exe","headless":true,"throttlingEnabled":true}
+{"provenance":"spec CDP","role":"A","version":"159.0.8154.6","executable":"chrome.exe","headless":true,"throttlingEnabled":true}

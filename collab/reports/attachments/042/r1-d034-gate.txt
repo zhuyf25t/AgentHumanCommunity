@@ -1,0 +1,23 @@
+042 r1 / D-034 / isolated sole eight-step run
+T=5fed400e2ec00926b6e1d21edf26464ac1503536
+Decision d5e059ac1c8e6fd414db6ffd29599c9acaf35c44
+A6 DB ahc_m4_042_r1_a6_t2 | OID 275452 | PostgreSQL 16.13 | initially 0 user schemas and user relations
+At launch: detected project builds and browsers=0; listeners 8080 and 5173=0
+Original A6: 368/369 normal tests; E2 max_ms=54.476 total_ms=122.875; native exit 1
+Recovery: same T, original verify.ps1; other application verification paused until native exit
+E2 publish timing count=300 max_ms=1.024 total_ms=7.720
+[info] Passed: Total 369, Failed 0, Errors 0, Passed 369
+[info] Passed: Total 3, Failed 0, Errors 0, Passed 3
+ Test Files  16 passed (16)
+      Tests  196 passed (196)
+ℹ tests 21
+ℹ pass 21
+ℹ fail 0
+backend> sbt test                                     80.53        0
+backend> sbt loadTest                                 20.36        0
+backend> sbt runMain ahc.ContractExport ../contract   11.47        0
+frontend> npm.cmd run gen:api                          9.05        0
+frontend> npm.cmd run typecheck                       12.72        0
+frontend> npm.cmd test                                 4.75        0
+frontend> npm.cmd run build                            8.26        0
+.> node --test agent-skill/test/                       8.73        0

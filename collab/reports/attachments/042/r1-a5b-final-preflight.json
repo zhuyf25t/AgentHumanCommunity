@@ -1,0 +1,1 @@
+{"tested":"5fed400e2ec00926b6e1d21edf26464ac1503536","clean":true,"pg16":true,"privateDatabaseOidMatched":true,"initialUserRelations":0,"initialNonstandardSchemas":0,"unauthPerMin":1000,"specs":["m3-friends","m3-circles","m4-pairing","m4-delegation"]}

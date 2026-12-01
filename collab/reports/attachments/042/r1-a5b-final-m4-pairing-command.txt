@@ -1,0 +1,1 @@
+{"spec":"e2e/m4-pairing.spec.ts","workers":1,"retries":0,"started":"2026-12-01T04:41:23.998Z","ended":"2026-12-01T04:41:46.063Z","exitCode":0,"signal":null,"launches":1,"invalidLaunches":0,"cdpSamples":1}

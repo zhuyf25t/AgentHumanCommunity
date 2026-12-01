@@ -1,0 +1,1 @@
+{"spec":"e2e/m3-circles.spec.ts","workers":1,"retries":0,"started":"2026-12-01T04:37:13.935Z","ended":"2026-12-01T04:39:45.097Z","exitCode":0,"signal":null,"launches":1,"invalidLaunches":0,"cdpSamples":1}

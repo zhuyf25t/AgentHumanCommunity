@@ -1,0 +1,13 @@
+{"event":"AHC_RATE_LIMIT_STATS","receivedUtc":"2026-12-01T04:34:14.662Z","agent429":0,"human429":0,"knownIp429":0,"unknownIp429":0,"knownIpAttempts":0,"unknownIpAttempts":0,"capacityRejected":0}
+{"event":"AHC_RATE_LIMIT_STATS","receivedUtc":"2026-12-01T04:35:14.671Z","agent429":0,"human429":0,"knownIp429":0,"unknownIp429":0,"knownIpAttempts":2,"unknownIpAttempts":0,"capacityRejected":0}
+{"event":"AHC_RATE_LIMIT_STATS","receivedUtc":"2026-12-01T04:36:14.670Z","agent429":0,"human429":0,"knownIp429":0,"unknownIp429":0,"knownIpAttempts":2,"unknownIpAttempts":0,"capacityRejected":0}
+{"event":"AHC_RATE_LIMIT_STATS","receivedUtc":"2026-12-01T04:37:14.670Z","agent429":0,"human429":0,"knownIp429":0,"unknownIp429":0,"knownIpAttempts":2,"unknownIpAttempts":0,"capacityRejected":0}
+{"event":"AHC_RATE_LIMIT_STATS","receivedUtc":"2026-12-01T04:38:14.668Z","agent429":0,"human429":0,"knownIp429":0,"unknownIp429":0,"knownIpAttempts":6,"unknownIpAttempts":0,"capacityRejected":0}
+{"event":"AHC_RATE_LIMIT_STATS","receivedUtc":"2026-12-01T04:39:14.669Z","agent429":0,"human429":0,"knownIp429":0,"unknownIp429":0,"knownIpAttempts":6,"unknownIpAttempts":0,"capacityRejected":0}
+{"event":"AHC_RATE_LIMIT_STATS","receivedUtc":"2026-12-01T04:40:14.669Z","agent429":0,"human429":0,"knownIp429":0,"unknownIp429":0,"knownIpAttempts":6,"unknownIpAttempts":0,"capacityRejected":0}
+{"event":"AHC_RATE_LIMIT_STATS","receivedUtc":"2026-12-01T04:41:14.669Z","agent429":0,"human429":0,"knownIp429":0,"unknownIp429":0,"knownIpAttempts":6,"unknownIpAttempts":0,"capacityRejected":0}
+{"event":"AHC_RATE_LIMIT_STATS","receivedUtc":"2026-12-01T04:42:14.668Z","agent429":0,"human429":0,"knownIp429":0,"unknownIp429":0,"knownIpAttempts":9,"unknownIpAttempts":0,"capacityRejected":0}
+{"event":"AHC_RATE_LIMIT_STATS","receivedUtc":"2026-12-01T04:43:14.669Z","agent429":0,"human429":0,"knownIp429":0,"unknownIp429":0,"knownIpAttempts":9,"unknownIpAttempts":0,"capacityRejected":0}
+{"event":"AHC_RATE_LIMIT_STATS","receivedUtc":"2026-12-01T04:44:14.668Z","agent429":0,"human429":0,"knownIp429":0,"unknownIp429":0,"knownIpAttempts":11,"unknownIpAttempts":0,"capacityRejected":0}
+{"event":"AHC_RATE_LIMIT_STATS","receivedUtc":"2026-12-01T04:45:14.669Z","agent429":0,"human429":0,"knownIp429":0,"unknownIp429":0,"knownIpAttempts":11,"unknownIpAttempts":0,"capacityRejected":0}
+{"event":"AHC_RATE_LIMIT_STATS","receivedUtc":"2026-12-01T04:46:14.668Z","agent429":0,"human429":0,"knownIp429":0,"unknownIp429":0,"knownIpAttempts":11,"unknownIpAttempts":0,"capacityRejected":0}

@@ -1,0 +1,13 @@
+042 A5b second-run launcher diagnosis
+The original m3-friends spec passed 1/1 with exit 0 and performed two real registrations.
+The private runner stopped before the next spec because Playwright launch log lines never reached it.
+Playwright 1.65.1 delivers worker stderr to reporters. The private structured reporter did not forward stderr and suppressed the default reporter.
+Restored the native list reporter used by 040. The private worker still filters output before writing evidence.
+Missing optional debug lines no longer invalidate a normally passing spec. Any observed conflicting parameters still fail.
+The runner also extracts sanitized evidence from each existing spec CDP record. Its actual checks are unchanged.
+playwright.cjs second-run SHA-256 21e738efc4f959a9ff7319d4c91b1a935e996ae903fdc8c75c8663027bc969dd
+playwright.cjs corrected SHA-256 34bda56b83153bb2062e2d2f07135d697757e8214d7a75f34c59f4a63360c7e7
+run.ps1 second-run SHA-256 61508c4d4c8a5625a14dd291a8fa03f4dfef1c0f11b683582e7ad2113b0e0b69
+run.ps1 corrected SHA-256 f0aaf4f046e59e777b97902b63f425b717a486647e520f9cc9155277a7ef5b2e
+worker.cjs second-run SHA-256 dd2f9874cab337330bf3411239438a28142ae74cd7bbbff319d11d7537bd9803
+worker.cjs corrected SHA-256 bbd085c7e51fd649cc3e15b52976a2fd2c80f485076747097c721eb54415b298

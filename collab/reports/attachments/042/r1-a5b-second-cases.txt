@@ -1,0 +1,3 @@
+{"event":"suite","workers":1,"retries":[0],"cases":[{"file":"m3-friends.spec.ts","line":246}]}
+{"event":"case","file":"m3-friends.spec.ts","line":246,"status":"passed","expected":"passed","retry":0,"durationMs":79885,"started":"2026-12-01T04:30:02.666Z","errorLines":[]}
+{"event":"end","status":"passed","durationMs":81623.18000000001}
