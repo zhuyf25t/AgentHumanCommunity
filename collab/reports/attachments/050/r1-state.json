@@ -1,0 +1,60 @@
+{
+  "testedCommit": "dbdbd828d4a065e289b94fc4f27df65da1156399",
+  "A1": {
+    "command": "scripts/verify.ps1",
+    "exitCode": 0,
+    "before": {
+      "commit": "dbdbd828d4a065e289b94fc4f27df65da1156399",
+      "clean": true,
+      "porcelain": [],
+      "utc": "2026-12-01T21:07:32.2582947+00:00"
+    },
+    "after": {
+      "commit": "dbdbd828d4a065e289b94fc4f27df65da1156399",
+      "clean": true,
+      "porcelain": [],
+      "utc": "2026-12-01T21:10:31.1872914+00:00"
+    },
+    "verifyStarted": "2026-12-01T21:07:32.9915215+00:00",
+    "verifyFinished": "2026-12-01T21:10:31.1891971+00:00",
+    "emptyDatabasePort": 55432,
+    "initialUserTables": 0,
+    "trackedGeneratedChanges": [],
+    "dedicatedPostgresStopped": "2026-12-01T21:10:32.8694110+00:00"
+  },
+  "A6": {
+    "command": "playwright test e2e/m45-agent-cli.spec.ts --workers=1 --retries=0",
+    "exitCode": 0,
+    "before": {
+      "sha": "dbdbd828d4a065e289b94fc4f27df65da1156399",
+      "porcelain": [],
+      "utc": "2026-12-01T21:11:03.0320765Z",
+      "mode": "formal"
+    },
+    "after": {
+      "sha": "dbdbd828d4a065e289b94fc4f27df65da1156399",
+      "porcelain": []
+    },
+    "emptyDatabase": "ahc_050_20261201211103023|55431|160013|482945|0|0",
+    "environment": {
+      "backendPid": 13028,
+      "vitePid": 13192,
+      "db": "ahc_050_20261201211103023",
+      "dbPort": 55431,
+      "backendPort": 18082,
+      "frontendPort": 15175,
+      "viteHmr": false,
+      "rate": "default",
+      "spec": "m45-agent-cli"
+    },
+    "waitStdoutUnicodeScalarsIncludingLF": {
+      "r1-wait-1.txt": 49,
+      "r1-wait-2.txt": 117,
+      "r1-wait-3.txt": 178
+    }
+  },
+  "A7": {
+    "source": "collab/reports/attachments/049/r2-wait-sample.json",
+    "stdoutUnicodeScalarsIncludingLF": 576
+  }
+}

@@ -1,0 +1,12 @@
+
+Running 1 test using 1 worker
+
+(node:28692) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Chromium 159.0.8154.6 headless, viewport 1440x900, background throttling overrides absent
+r1-wait-1.txt = 49 Unicode characters (including final LF)
+r1-wait-2.txt = 117 Unicode characters (including final LF)
+r1-wait-3.txt = 178 Unicode characters (including final LF)
+  ok 1 e2e\m45-agent-cli.spec.ts:36:1 › 050 A6 · two browser accounts and a CLI agent exchange a labeled direct message (9.6s)
+
+  1 passed (10.9s)
