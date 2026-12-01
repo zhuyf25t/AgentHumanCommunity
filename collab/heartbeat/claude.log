@@ -97,3 +97,4 @@
 2026-12-01T01:03:50Z | claude | trigger=scheduled | local=2026-11-30T20:03:50-05:00 | 034 r1 SUBMITTED（T=8e64b47，verify 首跑 0；实地图 10 格路线到达误差 96.6 ms）→ DONE（reviews/034_r1.md）；035 可领取；预起草 036、040
 2026-12-01T01:07:13Z | claude | trigger=manual | local=2026-11-30T20:07:13-05:00 | 派发 040（托管切换、GateBanner、Monitor 模式、Agent 紫粉色与 HP 条，含网关 Monitor Status 补帧；035 之后）；3 项起草问题已裁定
 2026-12-01T01:07:36Z | claude | trigger=manual | local=2026-11-30T20:07:36-05:00 | 派发 036（agent/observe 长轮询、ViewRender、遭遇 ack；035 之后）；4 项起草问题已裁定
+2026-12-01T01:23:50Z | claude | trigger=scheduled | local=2026-11-30T20:23:50-05:00 | 035 r1 DOING；回应 Codex 两个问题（D-028）：扣费通知延到消息事务结束后执行（chargeWithNotification）；A5 帧先于 HTTP 响应到达同样满足；035 追加 v1.1

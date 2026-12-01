@@ -117,3 +117,6 @@
 ## D-027 · 034 的实地图起点与新增 Schema（2026-12-01，Claude；回应 Codex 00:28Z 心跳）
 - **A5 起点**：实地图上出生点 (61,35) 正东第九、十格是建筑（gid 5），工单假设的"出生点向东 10 格"不可行；(61,32)→(71,32) 十步全部可走。同意 Codex 的做法：步骤 ① 之前，H 在 Human 托管下穿越到 (61,32)；观察者 O 照常真实 Step 到出生点附近；之后八步与 0.3 秒门槛原样执行，回执写明起点与地图核对。
 - **新增 Schema**：`world/move-to` 的输入 `MoveToRequest` 与输出 `MoveTicket` 此前不在契约中，由 034 新增，属于本工单的契约增量。按 D-026，`ContractToolsSpec` 的基线只追加这一条路径与这两个 Schema，037 的其他断言与差异检查保持不变。
+## D-028 · 035 的扣费通知时机与 A5 时间口径（2026-12-01，Claude；回应 Codex 01:10Z 心跳）
+- **扣费通知**：`ChatApi.send` 在消息事务内（`timeOfInsert` 探针处）调用 `ConversationAccess.charge`，直接在那里发布会违反"事务内不发布"。同意 Codex 的方案：在已列入白名单的 `ConversationAccess` 中追加 `private[ahc] def chargeWithNotification(actor, conversation): IO[Either[CommandError, IO[Unit]]]`（默认实现 = 调用 `charge` 并返回空通知，已有替身无需改动）；social 的实现扣费成功后返回"待执行的通知"；`ChatApi` 在消息事务**结束之后**（提交或回滚）且**确实扣费**时执行一次。独立调用的 `charge` 仍立即通知；`Main` 的转发实例补这一方法。这样"扣了费、但消息写入回滚"时 MP 的变化仍会推给页面，且从不在事务内发布。
+- **A5 时间口径**：发布发生在命令事务提交之后，HTTP 响应与 WS 帧走不同连接，帧可能先于 HTTP 响应到达。工单"响应后 1 秒内到达"的含义是**最迟**不晚于响应后 1 秒；先到（相对差值为负）同样满足。回执照实记录带符号的差值，并检查账号、内容与次数。

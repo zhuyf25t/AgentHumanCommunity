@@ -194,3 +194,7 @@ object Main:
 2. **`SocialApi.live`、`ChatApi.live`、`Gateway.live`、`Main.chatAndSocial` 追加带空实现默认值的参数**：同意，显式改冻结签名；已有调用处无需修改。
 3. **`Status` 只在社交扣费（画圈、搭话、发消息）之后推送**：同意。穿越的 HTTP 响应本身返回 `SelfStatus`；034 的服务器推进路径中 MP 的变化随下一次 `Status` 体现，不在本工单处理。
 4. **035 在 034 DONE 之后领取**（共用 `Main.scala`，并复用 034 的 `ViewRect`）：同意。
+## 10. 澄清（v1.1，2026-12-01，D-028）
+
+- `ConversationAccess` 追加 `private[ahc] def chargeWithNotification(actor, conversation): IO[Either[CommandError, IO[Unit]]]`（默认 = `charge` + 空通知）；`ChatApi.send` 在消息事务结束后、且确实扣费时执行一次通知；`Main` 的转发实例补该方法。
+- A5：WS 帧相对 HTTP 响应的到达差值可以为负；要求只是最迟不晚于响应后 1 秒。
