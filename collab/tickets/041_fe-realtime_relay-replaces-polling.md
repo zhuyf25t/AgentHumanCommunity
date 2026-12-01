@@ -155,3 +155,7 @@ export function useWorldConnection(accountId: string | null, onRelay?: (event: E
 
 1. **兜底轮询间隔 30 秒**：同意（M4 规划的数值）；正确性由重连全量刷新、恢复可见刷新与"移动 ≥ 4 格后刷新附近的圈"三处保证。
 2. **MP**：基线只取服务器值（新的 `Status`），两次 `Status` 之间仍按恢复速度显示估算增长；扣费后的 `Status` 在 1 秒内校正。这是对"只用服务器值"的正确理解——服务器不会每秒推 MP。
+## 10. 澄清（v1.1，2026-12-01，D-034）
+
+- 白名单追加 `frontend/e2e/m3-circles.spec.ts`：**只**把第 262 行附近"未受邀"断言的新鲜度屏障改为"D 收到同一圈的 `CircleChanged`"，并追加一次独立真实 `GET social/relations` 核对；其他断言不变，回执贴出 diff。
+- 浏览器回归按 D-030 设 `AHC_RATE_UNAUTH_PER_MIN=1000`。
