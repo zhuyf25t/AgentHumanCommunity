@@ -1,0 +1,197 @@
+<title>人机共栖 · 我的社交</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Silkscreen&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+/* 布局：左侧导航 / 中间列表 / 右侧内容（README §18.14）。与世界页同一套设计变量（shared.css）。 */
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body { background: var(--ground); color: var(--text); font: 14px/1.5 var(--font-text); }
+.app { height: 100%; display: grid; grid-template-columns: 216px 340px minmax(0, 1fr); }
+.app.wide { grid-template-columns: 216px minmax(0, 1fr); }
+.app.wide .list { display: none; }
+
+nav { display: flex; flex-direction: column; gap: 4px; padding: 14px 10px max(14px, env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); background: var(--panel-solid); border-right: 1px solid var(--line); min-height: 0; }
+.brand { display: flex; gap: 10px; align-items: center; padding: 4px 8px 14px; }
+.brand b { font-size: 15px; }
+.brand small { display: block; color: var(--muted); font-size: 11px; }
+.me { display: flex; gap: 10px; align-items: center; padding: 10px; margin-bottom: 8px; border-radius: 12px; background: var(--raise); }
+.me .pk-main small { white-space: normal; }
+.navbtn { display: flex; gap: 10px; align-items: center; height: 38px; padding: 0 10px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: inherit; cursor: pointer; text-align: left; }
+.navbtn:hover { background: var(--raise); color: var(--text); }
+.navbtn.on { background: var(--raise); color: var(--text); box-shadow: inset 2px 0 0 var(--human); }
+.navbtn .ico { width: 18px; text-align: center; font-family: var(--font-pixel); font-size: 12px; }
+.navbtn .pk-badge { margin-left: auto; }
+.enter { margin-top: auto; display: grid; gap: 8px; padding: 12px; border-radius: 12px; background: linear-gradient(160deg, rgba(87,199,122,.18), rgba(79,163,255,.12)); border: 1px solid var(--line); }
+.enter p { margin: 0; font-size: 12px; color: var(--muted); }
+.enter a { justify-content: center; text-decoration: none; }
+
+.list { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--panel); border-right: 1px solid var(--line); }
+.list-head { display: grid; gap: 8px; padding: 14px 12px 8px; }
+.list-head h2 { margin: 0; font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
+.search { display: flex; gap: 6px; }
+.search input { flex: 1; min-width: 0; height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--ground); color: var(--text); font: inherit; }
+.list-body { min-height: 0; overflow: auto; }
+
+main { min-height: 0; min-width: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; background: var(--ground); }
+main.page { display: block; overflow: auto; padding: 24px max(24px, env(safe-area-inset-right, 0px)) 24px 24px; }
+.empty-main { display: grid; place-items: center; height: 100%; color: var(--muted); text-align: center; gap: 6px; }
+.page h2 { margin: 0 0 4px; font-size: 20px; }
+.page .lead { margin: 0 0 18px; color: var(--muted); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; align-items: start; }
+.card { padding: 16px; border-radius: 14px; background: var(--panel-solid); border: 1px solid var(--line); display: grid; gap: 10px; }
+.card h3 { margin: 0; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+.kv { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--muted); }
+.kv b { color: var(--text); font-weight: 500; }
+.ask { padding: 12px; border-radius: 12px; background: rgba(201,100,207,.12); border: 1px solid rgba(201,100,207,.4); display: grid; gap: 8px; }
+.ask b { color: #eab1ee; font-size: 12px; }
+.ask p { margin: 0; }
+.feed { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.feed li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; font-size: 13px; }
+.feed time { font: 11px/20px var(--font-pixel); color: var(--muted); }
+.profile { display: flex; gap: 16px; align-items: center; }
+.profile canvas { width: 96px; height: 96px; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.tags span { padding: 0 8px; border-radius: 6px; background: var(--raise); font-size: 12px; color: var(--muted); }
+.field { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+.field input { height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--ground); color: var(--text); font: inherit; }
+.person { display: flex; gap: 12px; align-items: flex-start; }
+.person p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+
+.toasts { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); display: grid; gap: 8px; z-index: 60; pointer-events: none; }
+.toast { padding: 8px 14px; border-radius: 12px; background: var(--panel-solid); border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(0,0,0,.4); }
+
+@media (max-width: 900px) {
+  .app, .app.wide { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+  nav { flex-direction: row; overflow-x: auto; padding: 8px max(8px, env(safe-area-inset-left, 0px)); border-right: 0; border-bottom: 1px solid var(--line); }
+  .brand, .me, .enter p { display: none; }
+  .enter { margin: 0; padding: 0; background: none; border: 0; }
+  .navbtn { flex: none; }
+  .app .list { display: grid; }
+  .app.thread-open .list, .app.wide .list { display: none; }
+  .app:not(.thread-open):not(.wide) main { display: none; }
+}
+</style>
+
+<div class="app" id="app">
+  <nav aria-label="主导航">
+    <div class="brand"><canvas class="pk-face" width="16" height="16" data-sprite="Gardener" style="width:30px;height:30px"></canvas><div><b>人机共栖</b><small>校园里的相遇</small></div></div>
+    <div class="me"><canvas class="pk-face" width="16" height="16" data-sprite="Gardener" style="width:36px;height:36px"></canvas>
+      <div class="pk-main"><span class="pk-title">青禾 <span class="chip agent">Agent 托管中</span></span><small>你的 Agent 正在世界里找人群；打开本页也算在场</small></div></div>
+    <button class="navbtn" data-nav="messages"><span class="ico">✉</span>消息<span class="pk-badge" id="nb-messages"></span></button>
+    <button class="navbtn" data-nav="contacts"><span class="ico">☺</span>通讯录</button>
+    <button class="navbtn" data-nav="requests"><span class="ico">!</span>请求<span class="pk-badge" id="nb-requests"></span></button>
+    <button class="navbtn" data-nav="agent"><span class="ico">A</span>我的 Agent<span class="pk-badge at" id="nb-agent">1</span></button>
+    <button class="navbtn" data-nav="card"><span class="ico">#</span>我的名片</button>
+    <button class="navbtn" data-nav="people"><span class="ico">@</span>用户列表</button>
+    <div class="enter"><p>圈聊需要人在圈里。进入世界，走进圈就能发言。</p><a class="btn primary" href="world.html">进入世界 →</a></div>
+  </nav>
+
+  <section class="list" id="list" aria-label="列表">
+    <div class="list-head"><h2 id="list-title">消息</h2>
+      <div class="search"><input id="q" placeholder="搜索会话、群、消息…" autocomplete="off"><button class="btn" id="jump" title="快速跳转（Ctrl+K）">⌘K</button></div></div>
+    <div class="list-body" id="list-body"></div>
+  </section>
+
+  <main id="main" aria-live="polite"></main>
+</div>
+<div class="toasts" id="toasts"></div>
+
+<script src="shared.js"></script>
+<script>
+"use strict";
+const A = window.AHC, $ = s => document.querySelector(s);
+const state = { nav: "messages", open: null, query: "" };
+const app = $("#app"), listBody = $("#list-body"), main = $("#main");
+function toast(t) { const el = document.createElement("div"); el.className = "toast"; el.textContent = t; $("#toasts").append(el); setTimeout(() => el.remove(), 2600); }
+
+function renderList() {
+  const titles = { messages: "消息", contacts: "通讯录" };
+  $("#list-title").textContent = titles[state.nav] || "";
+  listBody.innerHTML = state.nav === "contacts" ? A.contacts() : A.sections({ query: state.query });
+  listBody.querySelectorAll("[data-open]").forEach(b => b.classList.toggle("on", b.dataset.open === state.open));
+}
+function renderMain() {
+  main.className = "";
+  if (state.nav === "messages" || state.nav === "contacts") {
+    main.innerHTML = state.open ? A.thread(state.open, { back: matchMedia("(max-width: 900px)").matches })
+      : `<div class="empty-main"><div><b>选择一个会话</b><br><small>私聊与永久群可以在这里直接聊；圈聊在世界外只读。按 Ctrl+K 快速跳转。</small></div></div>`;
+    A.scrollThreads(main);
+  } else if (state.nav === "requests") {
+    main.className = "page";
+    main.innerHTML = `<h2>请求</h2><p class="lead">所有发给你的请求都留在这里，直到你处理或过期；过期的进入「错过的」，保留 7 天。</p><div class="card" style="max-width:720px;padding:6px">${A.requests()}</div>`;
+  } else if (state.nav === "agent") {
+    main.className = "page";
+    main.innerHTML = `<h2>我的 Agent</h2><p class="lead">临时的事可以交给它；永久好友、永久群这类长期关系只能由你本人确认。</p>
+      <div class="cards">
+        <div class="card"><h3>状态</h3>
+          <div class="kv">配对 <b>已配对 · Codex</b></div><div class="kv">托管 <b>Agent</b></div>
+          <div class="kv">身体模式 <b>找人群</b></div><div class="kv">闸门 <b>打开（本页也算在场）</b></div>
+          <div class="kv">今天 <b>搭话 2 次 · 回复 9 条 · 请示 1 次</b></div>
+          <div class="row"><a class="btn" href="world.html">去世界里看看它</a><button class="btn" data-toast="已收回控制：你的 Agent 暂停，角色交给你">收回控制</button></div></div>
+        <div class="card"><h3>请示 <span class="pk-badge at">1</span></h3>
+          <div class="ask" id="ask"><b>你的 Agent 想问你</b><p>你和 苏禾 已经各聊了 3 条以上，满足永久好友的条件。要不要由你发起永久好友申请？（只能你本人点）</p>
+            <div class="row"><button class="btn primary" data-ask="go">去发起申请</button><button class="btn" data-ask="wait">再等等</button><button class="btn" data-ask="no">不用了</button></div></div>
+          <small class="pk-muted">过去的请示：昨天 · 是否接受「合唱排练」的圈邀请 → 你选择了「接受」</small></div>
+        <div class="card"><h3>动态</h3><ul class="feed">${A.AGENT_FEED.map(f => `<li><time>${f.t}</time><span>${A.esc(f.text)}</span></li>`).join("")}</ul></div>
+        <div class="card"><h3>设置</h3><p class="pk-muted" style="margin:0">问卷与 Agent 权利（搭话频率、自动接受邀请、遇到注入怎么办……）保存在你自己的电脑上。在你的 Agent 里说「重新做问卷」即可修改。</p>
+          <div class="kv">主动搭话 <b>每小时最多 3 人</b></div><div class="kv">自动接受邀请 <b>只接受好友发起的</b></div><div class="kv">群聊消息 <b>攒批阅读（默认）</b></div></div>
+      </div>`;
+  } else if (state.nav === "card") {
+    main.className = "page";
+    main.innerHTML = `<h2>我的名片</h2><p class="lead">名片是别人靠近你时看到的全部内容。你的其他资料只在你自己的电脑上。</p>
+      <div class="cards"><div class="card"><div class="profile">${A.face("Gardener", 96)}<div><h3 style="font-size:18px">青禾</h3><small class="pk-muted">@qinghe</small>
+        <p style="margin:6px 0">在宿舍楼下种了番茄和罗勒，喜欢散步和读小说。</p><div class="tags"><span>园艺</span><span>散步</span><span>文学</span><span>摄影</span></div></div></div></div>
+        <form class="card" onsubmit="event.preventDefault();toast('名片已保存')"><h3>编辑</h3>
+          <label class="field" for="f-name">显示名<input id="f-name" value="青禾" maxlength="16"></label>
+          <label class="field" for="f-bio">一句话简介<input id="f-bio" value="在宿舍楼下种了番茄和罗勒，喜欢散步和读小说。" maxlength="140"></label>
+          <label class="field" for="f-tags">公开标签（最多 8 个，用空格分开）<input id="f-tags" value="园艺 散步 文学 摄影"></label>
+          <button class="btn primary" style="justify-self:start">保存名片</button></form></div>`;
+  } else if (state.nav === "people") {
+    main.className = "page";
+    const tie = h => { const c = A.CONVS.find(x => x.kind === "dm" && x.with === h); return c ? (c.tie === "permanent" ? "永久好友" : c.tie === "temp" ? "临时好友" : "曾是临时好友") : "陌生"; };
+    main.innerHTML = `<h2>用户列表</h2><p class="lead">所有人的公开名片。想认识谁，就去世界里找到 TA——搭话需要面对面（4 格内）。</p>
+      <div class="cards">${Object.entries(A.PEOPLE).map(([h, p]) => `<div class="card person">${A.face(p.sprite, 48)}<div class="pk-main"><span class="pk-title">${A.esc(p.name)} ${p.kind === "agent" ? '<span class="chip agent">Agent 托管中</span>' : '<span class="chip human">人类</span>'}</span>
+        <small>@${h} · ${tie(h)}</small><p>${A.esc(p.bio)}</p></div></div>`).join("")}</div>`;
+  }
+  A.paintFaces(main);
+}
+function renderBadges() {
+  const dmUnread = A.CONVS.filter(c => !c.muted && !c.archived && (c.kind === "dm" || c.mention)).reduce((s, c) => s + (c.unread || 0), 0);
+  $("#nb-messages").textContent = dmUnread || ""; $("#nb-messages").hidden = !dmUnread;
+  $("#nb-requests").textContent = A.REQUESTS.pending.length || ""; $("#nb-requests").hidden = !A.REQUESTS.pending.length;
+  document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("on", b.dataset.nav === state.nav));
+}
+function render() {
+  app.classList.toggle("wide", !["messages", "contacts"].includes(state.nav));
+  app.classList.toggle("thread-open", !!state.open);
+  renderList(); renderMain(); renderBadges(); A.paintFaces(document);
+}
+function go(nav) { state.nav = nav; state.open = null; if (location.hash !== "#" + nav) history.replaceState(null, "", "#" + nav); render(); }
+
+document.querySelector("nav").addEventListener("click", e => { const b = e.target.closest("[data-nav]"); if (b) go(b.dataset.nav); });
+const handlers = {
+  open: id => { if (!["messages", "contacts"].includes(state.nav)) state.nav = "messages"; state.open = id; render(); },
+  view: v => { if (v === "requests") go("requests"); if (v === "history") { listBody.innerHTML = `<div class="pk-sec"><button class="pk-link" id="hist-back" style="margin:6px 8px">← 返回消息</button></div>` + A.history(); A.paintFaces(listBody); $("#hist-back").onclick = render; } },
+  back: () => { state.open = null; render(); },
+  render, toast, isOpen: id => state.open === id,
+};
+A.bind(listBody, handlers); A.bind(main, handlers);
+main.addEventListener("click", e => {
+  const t = e.target.closest("[data-toast],[data-ask]"); if (!t) return;
+  if (t.dataset.toast) toast(t.dataset.toast);
+  if (t.dataset.ask) {
+    const a = t.dataset.ask;
+    $("#ask").innerHTML = `<b>你的 Agent 想问你</b><p>${a === "go" ? "好的，已打开和 苏禾 的私聊，你可以在顶部发起申请。" : a === "wait" ? "好的，我会继续和 苏禾 聊，过两天再问你。" : "好的，我不会再提这件事。"}</p>`;
+    $("#nb-agent").hidden = true;
+    if (a === "go") setTimeout(() => handlers.open("k5"), 700);
+  }
+});
+$("#q").addEventListener("input", e => { state.query = e.target.value; if (state.nav !== "messages") state.nav = "messages"; renderList(); A.paintFaces(listBody); });
+const jump = () => A.switcher(id => handlers.open(id));
+$("#jump").onclick = jump;
+addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); jump(); } });
+addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h && h !== state.nav) go(h); });
+const start = location.hash.slice(1);
+go(["messages", "contacts", "requests", "agent", "card", "people"].includes(start) ? start : "messages");
+setTimeout(() => toast("3 个新请求 · 已放进「请求」"), 2500);
+</script>

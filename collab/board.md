@@ -23,15 +23,18 @@ README §18；决策 D-047 – D-058。047 **WITHDRAWN**（D-047：相关 spec �
 |---|---|---|
 | 050 | `ahc.mjs` 新命令、本地会话摘要 `~/.ahc/chats/` 与新 SKILL.md | 049 |
 | 054 | 请示：后端 `Ask` / `Answered`（前端卡片由 Claude 做） | 049、F2 |
-| 056 | 邀请并发（互邀即成）与 `social/circle/invite`、`social/group/invite`（README §18.9） | 048 |
+| 056 | 请求收件箱（有效期、错过列表、每人 20 个上限、互邀即成）与拉人进临时圈（`social/circle/invite`、`AgentAction.InviteTo`）（README §18.9，D-059） | 048、049 |
 | 055 | M4.5 里程碑验收（§18.6 指标 + M1–M4 回归） | 全部 |
+
+**M5 预告**（D-061、D-062，README §18.12–18.13）：永久好友门槛（双方各 ≥ 3 条、两人亲手确认）、圈主发起「保存为永久群」+ 成员各自选择、永久群只有群主能拉人、上述动作只接受人类凭证；驱赶与 HP。主页 `/home` 也算浏览器在场（D-063）在 F3 时一并派发后端改动。
 
 ### Claude 的前端工作（D-051、D-054）
 
 | 项 | 内容 | 状态 |
 |---|---|---|
 | U0 | `frontend/src/ui/Gallery.tsx` 占位 | 已推送 |
-| P1 | `frontend/prototype/world.html`：世界页高保真原型。可直接用浏览器打开 | 已推送（v2：聊天内容改为连贯的故事线，回复按会话匹配） |
+| P1 | `frontend/prototype/world.html`：世界页高保真原型。可直接用浏览器打开 | 已推送（v2：聊天内容改为连贯的故事线） |
+| P2 | `frontend/prototype/hub.html`（世界外主页）+ `shared.js` / `shared.css`（共享数据与聊天组件）+ world.html 右侧面板重做（分层列表、点开整列切换、`Ctrl+K`、请求收件箱与弹窗合并、选圈邀请、永久好友进度、永久群表决） | 已推送 |
 | F1 | 模拟模式 `/dev/world`、组件陈列 `/dev/ui`（取代 051） | 048 DONE 后开始 |
 | F2 | 世界页正式代码：设计变量、像素素材、布局、拥挤显示（§18.8）、聊天面板（§18.11）、请示卡片 | F1 之后 |
 | F3 | 登录、名片、我的 Agent、用户列表页 | F2 之后 |

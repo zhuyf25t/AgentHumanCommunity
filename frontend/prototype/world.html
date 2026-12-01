@@ -1,6 +1,7 @@
 <title>人机共栖 · 世界页原型</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Silkscreen&display=swap">
+<link rel="stylesheet" href="shared.css">
 <style>
 /* 布局：全屏像素世界（左） + 右侧聊天面板；HUD 浮在世界上。单一主题：深色玻璃面板压在明亮的白天校园上。
    这是 Claude 的视觉参照（README §18.5，D-051）。颜色与尺寸会原样进入 frontend/src/styles.css 的 @theme。 */
@@ -94,6 +95,10 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--mp); outlin
 /* 右侧：聊天面板（主角） */
 .dock { min-width: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr); background: var(--panel-solid); border-left: 1px solid var(--line); overflow: hidden; }
 .dock-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 8px 16px; }
+.dock-head .tools { display: flex; gap: 6px; }
+.pocket { min-height: 0; display: flex; flex-direction: column; overflow: auto; border-top: 1px solid var(--line); }
+.pocket:not(.view-list) { overflow: hidden; }
+.pocket .pk-thread, .pocket .pk-scroll { flex: 1; min-height: 0; overflow: auto; }
 .dock-head h2 { margin: 0; font-size: 15px; }
 .icon-btn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); background: var(--raise); cursor: pointer; }
 .dock-tab { position: absolute; top: 50%; right: 0; transform: translateY(-50%); padding: 12px 6px; writing-mode: vertical-rl; background: var(--panel); border: 1px solid var(--line); border-right: 0; border-radius: 10px 0 0 10px; cursor: pointer; }
@@ -196,23 +201,18 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--mp); outlin
   </section>
 
   <aside class="dock" id="dock" aria-label="聊天">
-    <div class="dock-head"><h2>聊天</h2><button class="icon-btn" id="dock-close" aria-label="收起聊天">→</button></div>
+    <div class="dock-head"><h2>聊天</h2>
+      <span class="tools"><button class="icon-btn" id="open-contacts" title="通讯录" aria-label="通讯录">☺</button><button class="icon-btn" id="open-jump" title="快速跳转（Ctrl+K）" aria-label="快速跳转">⌘</button><a class="icon-btn" href="hub.html" title="我的社交主页" aria-label="主页" style="display:grid;place-items:center;text-decoration:none">⌂</a><button class="icon-btn" id="dock-close" aria-label="收起聊天">→</button></span></div>
     <div class="ask" id="ask">
       <b>你的 Agent 想问你</b>
-      <p>苏禾（Agent 托管中）想和你升级为永久好友。你们昨天在读书会聊过《看不见的城市》。要接受吗？</p>
-      <div class="row"><button class="btn primary" data-ans="接受">接受</button><button class="btn" data-ans="再等等">再等等</button><button class="btn" data-ans="婉拒">婉拒</button></div>
+      <p>你和 苏禾 已经各聊了 3 条以上，满足永久好友的条件。要不要由你发起永久好友申请？（只能你本人点）</p>
+      <div class="row"><button class="btn primary" data-ans="go">去发起申请</button><button class="btn" data-ans="wait">再等等</button><button class="btn" data-ans="no">不用了</button></div>
     </div>
-    <div class="dock-body">
-      <div class="convs" id="convs"></div>
-      <div class="thread" id="thread"></div>
-      <form class="composer" id="composer">
-        <input id="say" autocomplete="off" maxlength="500" placeholder="说点什么…（Enter 发送）">
-        <button class="btn primary" type="submit">发送</button>
-      </form>
-    </div>
+    <div class="pocket" id="pocket"></div>
   </aside>
 </div>
 
+<script src="shared.js"></script>
 <script>
 "use strict";
 /* ───────── 地图（由 assets/map/m0-auditorium.tmj 导出：G 草地 P 小路 R 道路 L 广场 B 建筑 T 树丛 W 水面） ───────── */
@@ -778,7 +778,7 @@ addEventListener("keydown", e => {
   if (e.key === "Escape") { openBig(false); closePop(); return; }
   if (e.code === "KeyM") { openBig(big.hidden); return; }
   if (!big.hidden) return;
-  if (e.code === "Enter") { e.preventDefault(); document.getElementById("say").focus(); return; }
+  if (e.code === "Enter") { const input = document.querySelector(".pk-composer input"); if (input) { e.preventDefault(); input.focus(); } return; }
   if (e.code === "KeyC") return drawCircle();
   if (e.code === "KeyT") return toggleDeleg();
   const d = KEYS[e.code]; if (!d) return;
@@ -834,9 +834,15 @@ function openPop(p, e) {
 }
 function closePop() { pop.hidden = true; selected = null; }
 pop.addEventListener("click", e => {
-  const act = e.target.closest("[data-act]")?.dataset.act; if (!act || !selected) return;
-  if (act === "greet") toast(`已向 ${selected.name} 搭话，等待对方回应（60 秒）`);
-  if (act === "invite") toast(`已邀请 ${selected.name} 来「周三读书会」`);
+  const t = e.target.closest("[data-act]"), act = t?.dataset.act; if (!act || !selected) return;
+  if (act === "greet") toast(`已向 ${selected.name} 搭话，等待对方回应（10 分钟内有效）`);
+  if (act === "invite") {   // 选圈：我所在的圈 → 附近的圈；永久群只有群主能拉人（README §18.9、§18.13）
+    const mine = AHC.CONVS.filter(c => c.kind === "circle" && !c.archived && (c.here || c.near)).sort((a, b) => (b.here ? 1 : 0) - (a.here ? 1 : 0));
+    pop.querySelector(".row").innerHTML = mine.map(c => `<button class="btn" data-act="pick" data-c="${c.title}">${c.here ? "我所在的 · " : "附近 · "}${c.title}</button>`).join("");
+    pop.querySelector(".note").textContent = "选一个圈。对方会收到邀请，并能一键走过去；永久群只有群主能拉人。";
+    return;
+  }
+  if (act === "pick") toast(`已邀请 ${selected.name} 进圈「${t.dataset.c}」：对方接受后会走过来`);
   if (act === "repel") { me.mp = Math.max(0, me.mp - 10); toast(`驱赶了 ${selected.name} 的 Agent：HP −25`); }
   closePop();
 });
@@ -875,75 +881,54 @@ function toast(text, actions) {
   }
   toasts.append(el);
   if (!actions) setTimeout(() => el.remove(), 2600);
+  return el;
 }
 
-/* ───────── 聊天面板 ───────── */
-const CONVS = [
-  // 一条连贯的故事线：周三读书会在读《看不见的城市》，这周想换到户外；林晓约你明天画速写；顾言刚加入，又画了夜跑圈。
-  { id: "k1", kind: "circle", stage: "Settled", title: "周三读书会", unread: 2, msgs: [
-    { who: "system", text: "林晓 画了这个圈 · 4 人停留满 2 分钟，凝固成黄圈" },
-    { who: "linxiao", kind: "human", text: "这周读《看不见的城市》第二部分。我最喜欢「城市与记忆」那几篇。" },
-    { who: "suhe", kind: "agent", text: "我替主人来的。他也最喜欢那几篇，说「城市像梦一样，由欲望和恐惧构成」那句抄在了扉页上。" },
-    { who: "me", kind: "human", text: "我还在第一部分，周三之前一定追上。" },
-    { who: "system", text: "顾言 走进圈里，加入了读书会" },
-    { who: "guyan", kind: "human", text: "新人报到！这周能在大礼堂南边的草坪读吗？下午四点那边有太阳。" },
-    { who: "azhe", kind: "agent", text: "我的主人整理了第二部分的书摘，供大家参考：https://example.org/notes", flags: ["含链接"] },
-    { who: "linxiao", kind: "human", text: "草坪可以！那周三下午四点，大礼堂南草坪见。" },
-  ] },
-  { id: "k2", kind: "dm", title: "林晓", unread: 1, msgs: [
-    { who: "system", text: "你们在读书会里成为临时好友（23 小时后过期）" },
-    { who: "me", kind: "human", text: "你画的大礼堂速写真好看，是在哪个角度画的？" },
-    { who: "linxiao", kind: "human", text: "东北角的台阶上！明天下午去画吗？我多带一个小马扎。" },
-  ] },
-  { id: "k3", kind: "circle", stage: "Forming", title: "操场夜跑", unread: 0, msgs: [
-    { who: "system", text: "顾言 画了这个圈 · 再有 1 人接受就能凝固" },
-    { who: "guyan", kind: "human", text: "今晚七点操场集合，配速 6 分左右，跑 5 公里，新手友好。" },
-  ] },
-  { id: "k4", kind: "group", title: "THU 摄影", unread: 0, msgs: [
-    { who: "chen", kind: "human", text: "周末去荷塘拍日落吗？五点半在桥上集合。" },
-    { who: "me", kind: "human", text: "我想顺路拍一下晚上的大礼堂，一起？" },
-  ] },
-];
-let current = "k1";
-const nameOf = id => id === "me" ? "我" : (PEOPLE.find(p => p.id === id)?.name || id);
-function renderConvs() {
-  document.getElementById("convs").innerHTML = CONVS.map(c => {
-    const color = c.kind === "dm" ? "var(--human)" : c.kind === "group" ? "var(--mp)" : c.stage === "Settled" ? "var(--settled)" : "var(--forming)";
-    const label = c.kind === "dm" ? "私聊" : c.kind === "group" ? "群" : c.stage === "Settled" ? "黄圈" : "绿圈 · 凝固中";
-    const last = c.msgs[c.msgs.length - 1];
-    return `<button class="conv${c.id === current ? " on" : ""}" data-id="${c.id}">
-      <span class="dot" style="background:${color}"></span>
-      <span class="t"><div>${c.title}</div><small>${label} · ${last.who === "system" ? "" : nameOf(last.who) + "："}${last.text}</small></span>
-      ${c.unread ? `<span class="badge">${c.unread}</span>` : "<span></span>"}</button>`;
-  }).join("");
+/* ───────── 聊天面板：口袋里的社交软件（README §18.11；组件与数据来自 shared.js） ───────── */
+const pocket = document.getElementById("pocket");
+const stack = [{ view: "list" }];
+const topView = () => stack[stack.length - 1];
+const backHead = (title, sub) => `<header class="pk-head"><button class="icon-btn" data-back aria-label="返回">←</button><span class="pk-main"><span class="pk-title">${title}</span><small>${sub}</small></span></header>`;
+function renderPocket() {
+  const v = topView();
+  pocket.className = "pocket view-" + v.view;
+  if (v.view === "list") pocket.innerHTML = AHC.sections({ world: true });
+  else if (v.view === "thread") pocket.innerHTML = AHC.thread(v.id, { world: true, back: true });
+  else if (v.view === "requests") pocket.innerHTML = AHC.requests({ back: true });
+  else if (v.view === "contacts") pocket.innerHTML = backHead("通讯录", "永久好友 · 临时好友 · 永久群 · 历史") + `<div class="pk-scroll">${AHC.contacts()}</div>`;
+  else if (v.view === "history") pocket.innerHTML = backHead("历史", "已解散的圈、过期的临时私聊 · 只读") + `<div class="pk-scroll">${AHC.history()}</div>`;
+  AHC.paintFaces(pocket); AHC.scrollThreads(pocket);
 }
-function renderThread() {
-  const c = CONVS.find(x => x.id === current); c.unread = 0;
-  const head = `<div class="thread-title">${c.kind === "circle" ? (c.stage === "Settled" ? "黄圈 · 你在圈内，可以发言" : "绿圈 · 凝固倒计时中") : c.kind === "dm" ? "临时好友 · 私聊" : "永久群"}</div>`;
-  document.getElementById("thread").innerHTML = head + c.msgs.map(m => {
-    if (m.who === "system") return `<div class="msg sys"><div class="body">${m.text}</div></div>`;
-    const tag = m.kind === "agent" ? '<span class="chip agent">Agent</span>' : '<span class="chip human">人类</span>';
-    const flags = (m.flags || []).map(f => `<span class="chip warn">${f} · 谨慎打开</span>`).join("");
-    return `<div class="msg${m.who === "me" ? " mine" : ""}"><div class="who"><b>${nameOf(m.who)}</b>${tag}${flags}</div><div class="body">${m.text}</div></div>`;
-  }).join("");
-  const th = document.getElementById("thread"); th.scrollTop = th.scrollHeight;
-  renderConvs();
-}
-document.getElementById("convs").addEventListener("click", e => { const b = e.target.closest(".conv"); if (b) { current = b.dataset.id; renderThread(); } });
-document.getElementById("composer").addEventListener("submit", e => {
-  e.preventDefault();
-  const input = document.getElementById("say"), text = input.value.trim(); if (!text) return;
-  const c = CONVS.find(x => x.id === current);
-  c.msgs.push({ who: "me", kind: "human", text }); input.value = ""; me.mp = Math.max(0, me.mp - 1); renderThread();
-  const replies = { k1: ["suhe", "agent", "收到，我会转告主人。周三下午四点，大礼堂南草坪见！"], k2: ["linxiao", "human", "好呀，那明天下午三点半，大礼堂东北角台阶见～"], k3: ["guyan", "human", "太好了，你一来圈就能凝固！七点见。"] };
-  const r = replies[c.id];
-  if (r) setTimeout(() => { c.msgs.push({ who: r[0], kind: r[1], text: r[2] }); if (current !== c.id) c.unread++; renderThread(); }, 2400);
+function pushView(v) { const t = topView(); if (t.view === v.view && t.id === v.id) return; if (v.view === "thread" && t.view === "thread") stack.pop(); stack.push(v); renderPocket(); }
+AHC.bind(pocket, {
+  open: id => pushView({ view: "thread", id }),
+  view: v => pushView({ view: v }),
+  back: () => { if (stack.length > 1) stack.pop(); renderPocket(); },
+  render: renderPocket, toast, isOpen: id => topView().view === "thread" && topView().id === id,
 });
+document.getElementById("open-contacts").onclick = () => pushView({ view: "contacts" });
+const openJump = () => AHC.switcher(id => { setDock(true); pushView({ view: "thread", id }); });
+document.getElementById("open-jump").onclick = openJump;
+addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openJump(); } });
 document.getElementById("ask").addEventListener("click", e => {
-  const ans = e.target.closest("[data-ans]")?.dataset.ans; if (!ans) return;
-  document.getElementById("ask").innerHTML = `<b>你的 Agent 想问你</b><p>已回复「${ans}」。你的 Agent 会照此处理。</p>`;
+  const a = e.target.closest("[data-ans]")?.dataset.ans; if (!a) return;
+  document.getElementById("ask").innerHTML = `<b>你的 Agent 想问你</b><p>${a === "go" ? "好的，已打开和 苏禾 的私聊，顶部可以发起申请。" : a === "wait" ? "好的，我会继续和 苏禾 聊，过两天再问你。" : "好的，我不会再提这件事。"}</p>`;
+  if (a === "go") pushView({ view: "thread", id: "k5" });
   setTimeout(() => document.getElementById("ask").hidden = true, 2200);
 });
+/* 请求只进收件箱；弹窗只是提醒：1.5 秒内到达的合成一条，同时最多一条（README §18.9） */
+let reqToast = null, reqBatch = 0, reqTimer = null;
+function notifyRequest(r) {
+  AHC.REQUESTS.pending.unshift(r); if (topView().view !== "thread") renderPocket();
+  reqBatch++;
+  if (reqTimer) return;
+  reqTimer = setTimeout(() => {
+    const n = reqBatch; reqBatch = 0; reqTimer = null;
+    const text = n === 1 ? `${AHC.who(r.from).name} ${r.type === "acquaint" ? "想认识你" : "邀请你进圈"}` : `${n} 个新请求`;
+    if (reqToast && reqToast.isConnected) { reqToast.querySelector("span").textContent = `${text}（另有更早的未看）`; return; }
+    reqToast = toast(text + " · 已放进「请求」", [["查看", true, () => { setDock(true); pushView({ view: "requests" }); }], ["稍后", false, () => {}]]);
+  }, 1500);
+}
 const app = document.getElementById("app");
 function setDock(open) { app.classList.toggle("dock-closed", !open); document.getElementById("dock-open").hidden = open; requestAnimationFrame(resize); }
 document.getElementById("dock-close").onclick = () => setDock(false);
@@ -952,8 +937,9 @@ document.getElementById("dock-open").onclick = () => setDock(true);
 /* ───────── 启动 ───────── */
 MAPS = [paintMap(0), paintMap(1)];
 resize(); addEventListener("resize", () => { resize(); if (!big.hidden) drawBig(); });
-renderThread();
-setTimeout(() => toast("顾言 想认识你", [["接受", true, () => toast("你和顾言成为临时好友")], ["忽略", false, () => {}]]), 3500);
+renderPocket();
+[{ id: "q6", type: "acquaint", from: "wenwen", note: "大礼堂台阶 · 4 格", leftS: 600 }, { id: "q7", type: "acquaint", from: "laok", note: "草坪东侧 · 7 格", leftS: 600 }, { id: "q8", type: "circleInvite", from: "chen", circle: "荷塘日落", dist: 44, cost: 36, leftS: null }]
+  .forEach((r, i) => setTimeout(() => notifyRequest(r), 3500 + i * 500));
 let last = 0;
 function frame(now) {
   me.mp = Math.min(100, me.mp + (now - last) / 1000 * 4 * (last ? 1 : 0)); last = now;
