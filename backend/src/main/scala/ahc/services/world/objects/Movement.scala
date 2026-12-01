@@ -17,7 +17,7 @@ private[ahc] object Movement:
     val arrival = Timestamp.fromInstant(at.instant.plusMillis(math.round(1000.0 / rules.walkSpeedTilesPerSec)))
     s.copy(facing = facing, stride = Some(Stride(s.tile, to, arrival, through)))
 
-  private def halt(s: AvatarState, occupied: Set[Tile], grid: WalkGrid): AvatarState =
+  def stop(s: AvatarState, occupied: Set[Tile], grid: WalkGrid): AvatarState =
     val tile = if occupied(s.tile) then nearestFree(grid, s.lastFree, occupied).getOrElse(s.tile) else s.tile
     s.copy(tile = tile, lastFree = tile, stride = None, queued = None, path = Nil, target = None)
 
@@ -28,7 +28,7 @@ private[ahc] object Movement:
       val to = manual.tile.next(dir)
       if grid.isWalkable(to) && !occupied(to) then start(manual, to, at, false, rules)
       else
-        val stopped = halt(manual, occupied, grid)
+        val stopped = stop(manual, occupied, grid)
         stopped.copy(facing = dir, correction = Some(stopped.tile))
 
   def follow(s: AvatarState, target: Tile, path: List[Tile], at: Timestamp, rules: GameRules): AvatarState =
@@ -44,14 +44,14 @@ private[ahc] object Movement:
       val step = s.stride.get
       val passing = step.through && (s.path.nonEmpty || s.queued.isDefined)
       if occupied(step.to) && !passing then
-        val stopped = halt(s, occupied, grid)
+        val stopped = stop(s, occupied, grid)
         return stopped.copy(correction = Option.when(s.target.isEmpty || stopped.tile != s.tile)(stopped.tile))
       s = s.copy(tile = step.to, stride = None, mp = Vitals.chargeWalk(s.mp, 1.0, rules),
         lastFree = if occupied(step.to) then s.lastFree else step.to)
       s.queued match
         case Some(dir) => s = walk(s, dir, step.arriveAt, occupied, grid, rules)
         case None => s.path match
-          case next :: Nil if occupied(next) => s = halt(s, occupied, grid)
+          case next :: Nil if occupied(next) => s = stop(s, occupied, grid)
           case next :: rest => s = start(s.copy(path = rest), next, step.arriveAt, rest.nonEmpty, rules)
           case Nil => s = s.copy(target = None)
     s

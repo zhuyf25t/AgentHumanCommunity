@@ -196,7 +196,7 @@ async function shot(p: Player, evidence: Evidence, name: string) {
 }
 async function moveUntil(p: Player, key: string, arrived: (pos: Tile) => boolean) {
   await p.page.bringToFront();
-  await p.page.getByTestId("world-canvas").click({ position: { x: 535, y: 410 } });
+  await p.page.getByTestId("world-canvas").focus();
   await p.page.keyboard.down(key);
   try {
     await expect.poll(() => arrived(latest(p).pos), { timeout: 12_000, intervals: [40, 50] }).toBe(true);
@@ -388,7 +388,7 @@ test("三个账号完成绿圈到黄圈、圈聊、私聊与消息链验收", as
       expect(new Set(all.map(p => latest(p).account)).size).toBe(3);
       await Promise.all(all.map(p => expect(p.page.getByTestId("nearby-count")).toHaveText("附近 2 人")));
       const pos = latest(a).pos;
-      const tileCenter = { x: Math.floor(pos.x) + 0.5, y: Math.floor(pos.y) + 0.5 };
+      const tileCenter = pos;
       notes.push("A 初始位置 " + JSON.stringify(pos) + " 所在格中心 " + JSON.stringify(tileCenter));
       for (const p of [b, c]) await gather(p, tileCenter, notes);
       atRest = stepCounts();

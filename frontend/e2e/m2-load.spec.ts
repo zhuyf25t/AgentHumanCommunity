@@ -9,8 +9,8 @@ const period = 250;
 const duration = 60_000;
 const directions: Facing[] = ["N", "E", "S", "W"];
 const deltas: Record<Facing, Tile> = { N: { x: 0, y: -1 }, E: { x: 1, y: 0 }, S: { x: 0, y: 1 }, W: { x: -1, y: 0 } };
-type Sample = { at: number; dir: Facing; from: Tile; target: Tile; beforeTile: Tile; beforeFacing?: Facing; reply?: number; correction?: Tile };
-type Track = { self?: Tile; facing?: Facing; samples: Sample[]; errors: string[] };
+type Sample = { at: number; dir: Facing; from: Tile; target: Tile; blocked: boolean; beforeTile: Tile; beforeFacing?: Facing; reply?: number; correction?: Tile };
+type Track = { self?: Tile; facing?: Facing; samples: Sample[]; errors: string[]; events: { at: number; kind: string; tile: Tile; facing?: Facing }[] };
 
 declare global { interface Window { runLoad(at: number): Promise<Track> } }
 
@@ -44,9 +44,15 @@ test("A9 ten independent human Pilots send held random directions for 60 seconds
       const id = ActorSchema.parse(await reg.json()).account.id;
       const page = await context.newPage();
       await page.goto("/api/v1/world/info");
-      await page.evaluate(async ({ room, id, i, period, duration, directions, deltas }) => {
-        const track: Track = { samples: [], errors: [] };
+      const blocked: string[] = [];
+      for (let y = room.y - 3; y <= room.y + 3; y++) for (let x = room.x - 3; x <= room.x + 3; x++) {
+        const terrain = terrainAt(parsed.grid, { x, y });
+        if (!terrain || !walkableTerrain[terrain]) blocked.push(x + "," + y);
+      }
+      await page.evaluate(async ({ room, id, i, period, duration, directions, deltas, blocked }) => {
+        const track: Track = { samples: [], errors: [], events: [] };
         let pending: Sample | undefined;
+        const sameTile = (a: Tile, b: Tile) => a.x === b.x && a.y === b.y;
         let random = (i + 1) * 16807;
         const rng = () => (random = random * 16807 % 2147483647) / 2147483647;
         const socket = new WebSocket(location.origin.replace("http", "ws") + "/ws");
@@ -62,8 +68,8 @@ test("A9 ten independent human Pilots send held random directions for 60 seconds
               track.facing = avatar.facing;
               // An immediately accepted queued Walk acknowledges the current stride unchanged.
               // Arrival publications advance the tile; they cannot satisfy the unchanged snapshot case.
-              const sameTile = (a: Tile, b: Tile) => a.x === b.x && a.y === b.y;
-              if (pending && ((avatar.facing === pending.dir && sameTile(avatar.tile, pending.from)) ||
+              track.events.push({ at: performance.now(), kind: frame.kind, tile: avatar.tile, facing: avatar.facing });
+              if (pending && !pending.blocked && ((avatar.facing === pending.dir && sameTile(avatar.tile, pending.from)) ||
                   (avatar.facing === pending.beforeFacing && sameTile(avatar.tile, pending.beforeTile)))) {
                 pending.reply = performance.now();
                 pending = undefined;
@@ -71,8 +77,16 @@ test("A9 ten independent human Pilots send held random directions for 60 seconds
               resolve();
             }
             if (frame.kind === "Correction") {
-              if (pending) { pending.correction = frame.tile; pending.reply = performance.now(); pending = undefined; }
-              else track.errors.push("unmatched Correction");
+              const now = performance.now();
+              track.events.push({ at: now, kind: frame.kind, tile: frame.tile });
+              // A queued collision can be reported by a subsequent world tick, after its initial Status.
+              const sample = track.samples.find(s => s.blocked && !s.correction && sameTile(s.from, frame.tile)) ?? pending;
+              if (!sample) track.errors.push("unmatched Correction at " + JSON.stringify(frame.tile));
+              else {
+                sample.correction = frame.tile;
+                sample.reply = now;
+                if (pending === sample) pending = undefined;
+              }
             }
           };
         });
@@ -80,30 +94,30 @@ test("A9 ten independent human Pilots send held random directions for 60 seconds
           headers: { "Content-Type": "application/json", "X-AHC-CSRF": "1" }, body: JSON.stringify({ target: room }) });
         if (!response.ok) throw new Error("teleport " + response.status);
         track.self = (await response.json()).avatar.tile;
+        if (!sameTile(track.self!, room)) throw new Error("teleport fixture landed outside its assigned region");
         Object.assign(window, { runLoad: async (start: number) => {
           let predicted = { ...room };
           let dir: Facing = "E";
           for (let n = 0; n < duration / period; n++) {
             const wait = start + n * period - Date.now();
             if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
-            if (pending && pending.reply === undefined) track.errors.push("unacknowledged slot " + n);
-            const previous = track.samples.at(-1);
-            if (previous?.correction) predicted = previous.correction;
+            if (pending && pending.reply === undefined && !pending.blocked) track.errors.push("unacknowledged slot " + (n - 1));
             // Keep the same key for short runs and rotate near the edge of this player's region.
             const choices = directions.filter(d => Math.abs(predicted.x + deltas[d].x - room.x) <= 3 &&
               Math.abs(predicted.y + deltas[d].y - room.y) <= 3);
             if (rng() < 0.4 || !choices.includes(dir)) dir = choices[Math.floor(rng() * choices.length)]!;
             const target = { x: predicted.x + deltas[dir].x, y: predicted.y + deltas[dir].y };
-            pending = { at: performance.now(), dir, from: predicted, target, beforeTile: track.self!, beforeFacing: track.facing };
+            const hitsWall = blocked.includes(target.x + "," + target.y);
+            pending = { at: performance.now(), dir, from: predicted, target, blocked: hitsWall, beforeTile: track.self!, beforeFacing: track.facing };
             track.samples.push(pending);
             socket.send(JSON.stringify({ kind: "Walk", dir }));
-            predicted = target;
+            if (!hitsWall) predicted = target;
           }
           await new Promise(resolve => setTimeout(resolve, 600));
           socket.close();
           return track;
         } });
-      }, { room, id, i, period, duration, directions, deltas });
+      }, { room, id, i, period, duration, directions, deltas, blocked });
       return page;
     }));
     const start = Date.now() + 600;
@@ -125,6 +139,9 @@ test("A9 ten independent human Pilots send held random directions for 60 seconds
     console.log(output);
     const dir = process.env.AHC_E2E_EVIDENCE_DIR;
     writeFileSync(dir ? join(dir, "r2-load-stats.json") : info.outputPath("r2-load-stats.json"), output);
+    if (summaries.some(r => r.errors.length || r.unexplained || r.accepted + r.wall !== r.sent)) {
+      writeFileSync(dir ? join(dir, "r2-load-trace.json") : info.outputPath("r2-load-trace.json"), JSON.stringify(tracks));
+    }
     for (const r of summaries) {
       expect(r.sent).toBe(240);
       expect(r.accepted).toBeGreaterThan(0);

@@ -159,7 +159,7 @@ async function teleport(page: Page, x: number, y: number, ok: (action: string) =
   expect(response.status()).toBe(200);
   const self = SelfStatusSchema.parse(await response.json());
   ok("穿越响应 HTTP 200、结构已核对");
-  expect(self.avatar.tile).toEqual({ x: x + 0.5, y: y + 0.5 });
+  expect(self.avatar.tile).toEqual({ x, y });
   ok("服务端穿越落点已核对");
   await expect(map).toBeHidden();
   ok("大地图已收起");
@@ -233,8 +233,8 @@ test("A4 注册、连续行走、撞墙、穿越、标签页接管及双人视�
   expect(east.length).toBeGreaterThan(10);
   expect(steps).toBeGreaterThan(3);
   expect(backtrack).toBeLessThan(1 / 48); // less than one rendered pixel
-  expect(walked.x - 61).toBeGreaterThanOrEqual(3);
-  expect(walked.x - 61).toBeLessThanOrEqual(6);
+  expect(walked.x - 61).toBeGreaterThanOrEqual(7);
+  expect(walked.x - 61).toBeLessThanOrEqual(9);
   expect(walked.y).toBe(35);
   await shot(page, "walking");
   stages.ok("东行断言通过、截图已写入");
@@ -379,20 +379,23 @@ test("A4 注册、连续行走、撞墙、穿越、标签页接管及双人视�
         })]);
       } finally { clearTimeout(timer); }
       const x = Math.floor(box.x + box.w / 2), y = Math.floor(box.y + box.h / 2);
-      if (box.w < 290 || box.h < 1 || x < 0 || x + 144 >= img.naturalWidth || y < 0 || y >= img.naturalHeight) {
+      const scale = Math.min(box.w / 25, box.h / 15);
+      const offsets = [0, Math.round(1.5 * scale), Math.round(3 * scale)];
+      const width = offsets[2]! + 1;
+      if (scale <= 0 || x < 0 || x + width > img.naturalWidth || y < 0 || y >= img.naturalHeight) {
         throw new Error("画布的三个采样点超出截图范围");
       }
       const row = document.createElement("canvas");
-      row.width = 145; row.height = 1;
+      row.width = width; row.height = 1;
       const ctx = row.getContext("2d")!;
-      ctx.drawImage(img, x, y, 145, 1, 0, 0, 145, 1);
-      const rgba = [0, 72, 144].map(dx => Array.from(ctx.getImageData(dx, 0, 1, 1).data));
+      ctx.drawImage(img, x, y, width, 1, 0, 0, width, 1);
+      const rgba = offsets.map(dx => Array.from(ctx.getImageData(dx, 0, 1, 1).data));
       return { x, y, width: img.naturalWidth, height: img.naturalHeight, rgba };
     }, { data: png.toString("base64"), box: geometry });
-    note("B PNG samples at canvas center + [0,72,144] CSS px: " + JSON.stringify(pixels));
+    note("B PNG samples at canvas center + [0,1.5,3] tiles: " + JSON.stringify(pixels));
     const orange = "242,140,40,255";
     expect(pixels.rgba.map(channels => channels.join() === orange)).toEqual([true, false, true]);
     stages.ok("双人像素断言已通过");
-    note("A at (64,35), B at spawn (61,35); both nearby counts ≥1. Two separate human-orange squares sampled 144 CSS px apart.");
+    note("A at (64,35), B at spawn (61,35); both nearby counts ≥1. Two separate human-orange squares sampled three tiles apart.");
   } finally { await otherBrowser.close(); }
 });

@@ -627,7 +627,7 @@ test("两名玩家以 Relay 同步私聊、邀请和圈，并从实际断线和�
     const center = { x: circle.center.x, y: circle.center.y };
     const inView = (pos: Tile) => Math.hypot(pos.x - center.x, pos.y - center.y) <= rules.visionRadius;
     await b.page.bringToFront();
-    await b.page.getByTestId("world-canvas").click({ position: { x: 535, y: 410 } });
+    await b.page.getByTestId("world-canvas").focus();
     const visibleSelector = selector("visible-circle");
     // An eastbound building blocks the spawn row. The open row four tiles north is still in view.
     const north = await walk(b.page, b.wire, "w", pos => pos.y <= center.y - 3.8);

@@ -272,7 +272,7 @@ test.describe("043 人类浏览器验收", () => {
     if (!avatar || avatar.controller.kind !== "Agent" || !camera || !wire.tileSize) return false;
     const box = await page.getByTestId("world-canvas").boundingBox();
     if (!box) return false;
-    const scale = wire.tileSize * 3;
+    const scale = Math.min(box.width / 25, box.height / 15);
     const x = Math.floor(box.x + box.width / 2 + (avatar.tile.x - camera.x - 0.25) * scale);
     const centerY = box.y + box.height / 2 + (avatar.tile.y - camera.y) * scale;
     const top = Math.floor(centerY - 0.625 * scale);
@@ -1211,7 +1211,7 @@ presenceTest.describe("043 S0 · A6–A9 在场、断网、接管和 Agent 离�
     presenceExpect(rules.agentTimeoutSec).toBe(60);
     presenceExpect(rules.observeMaxWaitSec).toBe(25);
 
-    // The walkable row at y=32 leaves enough time to take over before x=73 and remains in H2's view.
+    // The walkable row at y=32 leaves enough time to take over before x=70 and remains in H2's view.
     const startingTile = { x: 61, y: 32 };
     const teleport = await owner.request.post(origin + "/api/v1/world/teleport", {
       headers: csrf, data: { target: startingTile }, timeout: stepTimeout,
@@ -1495,11 +1495,11 @@ presenceTest.describe("043 S0 · A6–A9 在场、断网、接管和 Agent 离�
     const move = await sim.request({ action: "moveTo", target: destination });
     presenceExpect(move.status).toBe(200);
     const ticket = move.data as { steps?: number; arriveAt?: string };
-    presenceExpect(ticket.steps).toBe(12);
+    presenceExpect(ticket.steps).toBe(destination.x - 61);
     const arrival = Date.parse(ticket.arriveAt ?? "");
     presenceExpect(arrival).toBeGreaterThan(Date.now());
     const intermediate = await until(() => observer.wire.rosters.find(frame => frame.at >= Date.parse(move.startedAt) &&
-      frame.peer?.controller === "Agent" && frame.peer.pos.x > 61.5 && frame.peer.pos.x < 70),
+      frame.peer?.controller === "Agent" && frame.peer.pos.x > 61 && frame.peer.pos.x < 70),
     "H2 没有看到途中移动的 Agent", 2_000);
     presenceExpect(settled, "切换前 observe 必须仍挂起").toBe(false);
     log("H2 看到尚未到达目的地的移动", { ...intermediate, arriveAt: ticket.arriveAt, destination });
@@ -1527,7 +1527,7 @@ presenceTest.describe("043 S0 · A6–A9 在场、断网、接管和 Agent 离�
     await roster("Human", "A8 H2 看到 Human");
     const stopped = firstHuman.peer!.pos;
     presenceExpect(stopped.x).toBeGreaterThanOrEqual(intermediate.peer!.pos.x);
-    presenceExpect(stopped.x).toBeLessThan(73.5);
+    presenceExpect(stopped.x).toBeLessThan(destination.x);
     await until(() => {
       const latest = observer.wire.rosters.at(-1);
       return latest && latest.at >= arrival + 1_000 ? latest : undefined;
@@ -1541,7 +1541,7 @@ presenceTest.describe("043 S0 · A6–A9 在场、断网、接管和 Agent 离�
 
     const page = world.page;
     await page.bringToFront();
-    await page.getByTestId("world-canvas").click({ timeout: stepTimeout });
+    await page.getByTestId("world-canvas").focus({ timeout: stepTimeout });
     const keyboardAt = Date.now();
     await page.keyboard.down("d");
     try { await sleep(1_000); }
@@ -1569,7 +1569,7 @@ presenceTest.describe("043 S0 · A6–A9 在场、断网、接管和 Agent 离�
     phase = "A9";
     const original = await roster("Agent", "A9 静默前");
     const saved = original.peer!.pos;
-    presenceExpect(saved).not.toEqual({ x: 61.5, y: 35.5 });
+    presenceExpect(saved).not.toEqual({ x: 61, y: 35 });
     const { reply: last, gate } = await openGate();
     const silenceStart = performance.now();
     const requestCount = sim.count;

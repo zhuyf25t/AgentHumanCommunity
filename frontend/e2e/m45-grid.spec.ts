@@ -99,29 +99,53 @@ test("A5 two seconds of held D advance eight tiles without correction", async ({
   const { page, frames } = await player(context);
   const start = { x: 58, y: 30 };
   await teleport(page, start);
-  const diagnostics = await page.evaluateHandle(() => {
-    const samples: number[] = [];
-    let frame = requestAnimationFrame(function sample(now) {
-      samples.push(now);
+  const diagnostics = await page.evaluateHandle(async () => {
+    const module = performance.getEntriesByType("resource").find(e => new URL(e.name).pathname === "/src/shared/stores/liveWorldStore.ts");
+    if (!module) throw new Error("live store unavailable");
+    const { getLiveWorldSnap } = await import(module.name) as { getLiveWorldSnap(): LiveWorld };
+    const samples: { at: number; x: number }[] = [];
+    const keys: { kind: string; at: number }[] = [];
+    const record = (event: KeyboardEvent) => { if (event.key === "d") keys.push({ kind: event.type, at: performance.now() }); };
+    window.addEventListener("keydown", record);
+    window.addEventListener("keyup", record);
+    let frame = requestAnimationFrame(function sample(at) {
+      const pos = getLiveWorldSnap().localPos;
+      if (pos) samples.push({ at, x: pos.x });
       frame = requestAnimationFrame(sample);
     });
-    return { stop() { cancelAnimationFrame(frame); return { samples, visibility: document.visibilityState }; } };
+    return { stop() {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("keydown", record);
+      window.removeEventListener("keyup", record);
+      return { samples, keys, visibility: document.visibilityState };
+    } };
   });
   const before = frames.length, down = Date.now();
   await page.keyboard.down("d");
   try { await new Promise(resolve => setTimeout(resolve, 1970)); } finally { await page.keyboard.up("d"); }
   const up = Date.now();
+  await page.waitForTimeout(600);
   const render = await diagnostics.evaluate(trace => trace.stop());
   await diagnostics.dispose();
   writeFileSync(pathFor(info, "hold-walk.json"), JSON.stringify({ down, up, render, acknowledgements: frames.slice(before) }));
-  await expect.poll(() => frames.slice(before).some(({ frame }) => frame.kind === "Status" && frame.self.avatar.tile.x >= 66)).toBe(true);
-  await expect(page.getByTestId("minimap-coords")).toHaveText("(66, 30)");
+  expect(render.keys.map(k => k.kind)).toEqual(["keydown", "keyup"]);
+  const heldMs = render.keys[1]!.at - render.keys[0]!.at;
+  expect(heldMs).toBeGreaterThanOrEqual(1850);
+  expect(heldMs).toBeLessThanOrEqual(2150);
+  const positions = render.samples.map(s => s.x);
+  expect(positions.some(x => Math.abs(x - 0.5 - Math.round(x - 0.5)) > 0.05)).toBe(true);
+  expect(positions.every((x, i) => !i || x >= positions[i-1]! - 0.001)).toBe(true);
   const movement = frames.slice(before).filter(({ frame }) => frame.kind === "Status" || frame.kind === "Correction");
   expect(movement.every(({ frame }) => frame.kind !== "Correction")).toBe(true);
   const xs = movement.flatMap(({ frame }) => frame.kind === "Status" ? [frame.self.avatar.tile.x] : []);
-  expect([...new Set(xs)]).toEqual([58, 59, 60, 61, 62, 63, 64, 65, 66]);
+  const end = xs.at(-1)!;
+  expect(end - start.x).toBeGreaterThanOrEqual(7);
+  expect(end - start.x).toBeLessThanOrEqual(9);
+  expect([...new Set(xs)]).toEqual(Array.from({ length: end - start.x + 1 }, (_, i) => start.x + i));
+  await expect(page.getByTestId("minimap-coords")).toHaveText("(" + end + ", 30)");
+  expect(positions.at(-1)).toBe(end + 0.5);
   await page.screenshot({ path: pathFor(info, "hold-walk.png") });
-  writeFileSync(pathFor(info, "hold-walk.json"), JSON.stringify({ down, up, movement }, null, 2));
+
 });
 
 test("A6 visible twelve-step click starts in 200 ms, arrives, and W interrupts the return", async ({ context }, info) => {

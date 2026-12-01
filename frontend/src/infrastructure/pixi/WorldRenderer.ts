@@ -30,6 +30,8 @@ export class WorldRenderer {
   private readonly resizeObserver: ResizeObserver;
   private center = { x: 0, y: 0 };
   private tilePx = 0;
+  private renderPending = false;
+  private destroyed = false;
 
   private constructor(private readonly app: Application, host: HTMLElement) {
     this.player.tint = palette.human;
@@ -38,7 +40,11 @@ export class WorldRenderer {
     this.resizeObserver = new ResizeObserver(() => {
       const scale = viewportTileSize(host.clientWidth, host.clientHeight);
       if (scale <= 0) return;
-      app.renderer.resize(Math.round(scale * 25), Math.round(scale * 15));
+      const width = Math.round(scale * 25), height = Math.round(scale * 15);
+      // Preserve the CSS viewport and camera coordinates while rasterizing at pixel-art resolution.
+      app.renderer.resize(width, height, Math.min(1, 24 / scale));
+      app.canvas.style.width = width + "px";
+      app.canvas.style.height = height + "px";
       this.resizeTiles();
     });
     this.resizeObserver.observe(host);
@@ -46,6 +52,7 @@ export class WorldRenderer {
 
   static async create(host: HTMLElement, signal?: AbortSignal): Promise<WorldRenderer> {
     const canvas = document.createElement("canvas");
+    canvas.tabIndex = -1;
     canvas.dataset.testid = "world-canvas";
     canvas.style.display = "block";
     canvas.style.position = "absolute";
@@ -199,10 +206,16 @@ export class WorldRenderer {
     this.others.position.set(origin.x, origin.y);
     this.player.position.set(screen.width / 2, screen.height / 2);
     this.playerHp.position.copyFrom(this.player.position);
-    this.app.render();
+    if (this.renderPending) return;
+    this.renderPending = true;
+    queueMicrotask(() => {
+      this.renderPending = false;
+      if (!this.destroyed) this.app.render();
+    });
   }
 
   destroy(): void {
+    this.destroyed = true;
     window.clearTimeout(this.flashTimer);
     this.resizeObserver.disconnect();
     const texture = this.terrain.texture;

@@ -263,10 +263,10 @@ test("A4 人类托管、Monitor 闸门、镜头跟随与恢复 Pilot", async ({ 
       const arrived = SelfStatusSchema.safeParse(await teleported.json());
       check(teleported.status() === 200 && arrived.success && arrived.data.avatar.accountId === accountId &&
         arrived.data.avatar.tile.x === startTile.x && arrived.data.avatar.tile.y === startTile.y,
-      "人类穿越未返回 (61.5, 32.5)");
+      "人类穿越未返回 (61, 32)");
       await expect(page.getByTestId("big-map")).toHaveCount(0);
       await expect(coords).toHaveText(tileText(startTile));
-      note("H POST world/teleport HTTP=200 server_pos=(61.5, 32.5) minimap=(61, 32)");
+      note("H POST world/teleport HTTP=200 server_pos=(61, 32) minimap=(61, 32)");
     });
 
     await step("② 页面生成配对码、无 Cookie 的 T 配对并打开真实圈聊", async () => {

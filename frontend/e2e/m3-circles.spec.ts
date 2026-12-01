@@ -147,7 +147,7 @@ async function walk(p: Player, key: "a" | "d", evidence: Evidence) {
   const { page } = p;
   await page.bringToFront();
   await expect.poll(() => page.evaluate(() => document.visibilityState)).toBe("visible");
-  await page.getByTestId("world-canvas").click({ position: { x: 535, y: 410 } });
+  await page.getByTestId("world-canvas").focus();
   const before = latest(p);
   const ledger = await ledgerReading(p);
   const cursor = p.wire.statuses.length;

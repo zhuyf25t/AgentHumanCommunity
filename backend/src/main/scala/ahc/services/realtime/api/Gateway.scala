@@ -263,8 +263,13 @@ object Gateway:
         case ClientFrame.Walk(dir) =>
           if !tabs.tabs.exists(t => t.id == id && t.role == TabRole.Pilot) then IO.unit
           else world.walk(peer.account, dir).flatMap {
-            case Right(WalkResult.Accepted(self)) => peer.out.send(ServerFrame.Status(self))
-            case Right(WalkResult.Corrected(pos)) => peer.out.send(ServerFrame.Correction(pos))
+            case Right(result) =>
+              val reply = result match
+                case WalkResult.Accepted(self) => ServerFrame.Status(self)
+                case WalkResult.Corrected(tile) => ServerFrame.Correction(tile)
+              world.takeCorrection(peer.account).flatMap { earlier =>
+                peer.out.sendBatch(earlier.toList.map(ServerFrame.Correction.apply) :+ reply)
+              }
             case Left(_) => IO.unit
           }
 

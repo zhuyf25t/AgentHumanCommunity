@@ -133,7 +133,11 @@ object WorldApi:
                         .as(avatar.copy(state = stopMoving(state), agent = None))
                   persist.transact(xa)
                     .onError { case _ => online.update(_.updated(account, avatar)) }
-                    .flatMap(next => online.update(_.updated(account, next)))
+                    .flatMap(next => online.update { current =>
+                      // A route may be crossing another avatar when control changes.
+                      val stopped = Movement.stop(next.state, occupied(account, current), map.grid)
+                      current.updated(account, next.copy(state = stopped))
+                    })
                 })
             } *> delegations.update(_.updated(account, delegation))
           }
@@ -214,8 +218,11 @@ object WorldApi:
               case Some(a) if a.agent.isDefined => (current, Left(CommandError.Forbidden("delegatedToAgent")))
               case Some(previous) =>
                 val avatar = settled(previous, now)
-                val state = Movement.walk(avatar.state, dir, now, occupied(account, current), map.grid, rules)
-                val next = avatar.copy(state = state.copy(correction = None))
+                val taken = occupied(account, current)
+                // An input may arrive after a deadline but before the next 10 Hz tick.
+                val ready = Movement.advance(avatar.state, now, taken, map.grid, rules)
+                val state = Movement.walk(ready.copy(correction = None), dir, now, taken, map.grid, rules)
+                val next = avatar.copy(state = state.copy(correction = ready.correction))
                 val result = state.correction.fold[WalkResult](WalkResult.Accepted(status(account, next)))(WalkResult.Corrected.apply)
                 (current.updated(account, next), Right(result))
           }
