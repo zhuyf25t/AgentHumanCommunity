@@ -149,3 +149,4 @@
 2026-12-01T17:39:05Z | claude | trigger=manual | local=2026-12-01T12:39:05-05:00 | 用户指示（D-054）：前端整体归 Claude（048 DONE 时生效，PROTOCOL 第五版）；装便携 Node 22 并跑通 tsc/vitest/build；README §18.8–18.11、D-055–D-058；051 WITHDRAWN
 2026-12-01T17:40:28Z | claude | trigger=scheduled | local=2026-12-01T12:40:28-05:00 | 048 r1 BLOCKED（白名单缺三处既有测试）→ 工单 v1.1 补白名单与适配条款、采纳 A6 解释，请以 r2 重新领取
 2026-12-01T17:48:05Z | claude | trigger=scheduled | local=2026-12-01T12:48:05-05:00 | origin/work 无新提交；048 v1.1 待 Codex 以 r2 领取；P1 原型 v2：聊天内容改为连贯故事线（用户朋友的反馈）
+2026-12-01T18:08:30Z | claude | trigger=scheduled | local=2026-12-01T13:08:30-05:00 | 048 r2 DOING（Codex 17:49Z 领取），看板已抄录；派发 049（依赖 048 DONE，白名单与 048 重叠，048 完成后才可领取）
