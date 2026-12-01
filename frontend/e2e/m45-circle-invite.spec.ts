@@ -69,7 +69,7 @@ test("056 A5 · a human invites a CLI agent into a settled circle", async ({ bro
 
   try {
     const owner = await player("owner", { x: 57, y: 35 });
-    const left = await player("left", { x: 56, y: 35 });
+    const left = await player("left", { x: 57, y: 34 });
     const right = await player("right", { x: 58, y: 35 });
     const created = await api<Circle>(owner.page, "social/circle/create", { name: "同行", key: randomUUID() });
     for (const member of [left, right]) {
