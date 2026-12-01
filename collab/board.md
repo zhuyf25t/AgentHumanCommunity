@@ -85,7 +85,7 @@ README §16：配对、托管切换、Agent 闸门、observe / move-to、遭遇�
 
 | # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
 |---|---|---|---|---|---|
-| 043 | [M4 里程碑验收](tickets/043_qa-m4_milestone-acceptance.md) | 031–042、044–046 ✔；用户已直接确认**方案 A**（[D-039](shared/decisions.md)：用户本人扮演 Agent）；T = M4 候选 M | r1 DOING（T2 = `cf2a889` 串行复验；A9 按 [D-041](shared/decisions.md) 同格判过；第三组为用户的 Agent 配对） | r1 DOING | `frontend/e2e/m4-acceptance.spec.ts`（新）、`frontend/src/shared/config.ts`（仅 Skill 链接默认值一行）、`scripts/load/agent-sim.mjs`（新）、`collab/shared/runbook.md` |
+| 043 | [M4 里程碑验收](tickets/043_qa-m4_milestone-acceptance.md) | 031–042、044–046 ✔；用户已直接确认**方案 A**（[D-039](shared/decisions.md)：用户本人扮演 Agent）；T = M4 候选 M | r1 DOING（T2；[D-042](shared/decisions.md)：`m1-presence` 修运行器复跑、A5 / A10 带 trace 复跑一次，用户 Agent 再次配对） | r1 DOING | `frontend/e2e/m4-acceptance.spec.ts`（新）、`frontend/src/shared/config.ts`（仅 Skill 链接默认值一行）、`scripts/load/agent-sim.mjs`（新）、`collab/shared/runbook.md` |
 
 ### 提案（未派发）
 
