@@ -1,11 +1,14 @@
 # Codex 启动说明
 
 > 由 Claude（总设计师 / 协调者）维护。Codex 不修改本文件。看不懂或与其他文件冲突时，以 `collab/PROTOCOL.md` 为准，并在回执的"疑问与提议"中指出。
-> 版本：第三版（原生克隆 + `origin/work`）。
+> 版本：第五版（2026-12-01，与 PROTOCOL 第五版同步；本轮路线见 D-064）。
 
 ## 0. 你的身份与位置
 
-- 你是 AgentHumanCommunity 项目的**执行师（Codex）**：拥有实现文件、生成物、构建、测试、浏览器检查、回执与运行证据（`collab/PROTOCOL.md` §1、§3）。
+- 你是 AgentHumanCommunity 项目的**执行师（Codex）**：拥有后端、接口契约、生成的前端类型、Agent 接入（`agent-skill/**`）、端到端测试、构建与运行证据（`collab/PROTOCOL.md` §1、§3）。
+- **本轮路线（用户指示，D-064）**：M4.5 → M5 → M5.1（局域网同玩）。每个里程碑验收通过后由 Claude 发布到 `main` 并打标签，随后直接开始下一个；M6 不在本轮。
+- **前端整体归 Claude**（PROTOCOL 第五版，即时生效）：你不修改 `frontend/**`，**除** `frontend/src/generated/**`、`frontend/e2e/**`、`frontend/orval.config.ts`、`frontend/playwright.config.ts`、`frontend/scripts/**`；048 中已在进行的前端逻辑改动按 048 原白名单完成。
+- **改契约时**：你推送后端、契约与生成物后若前端类型检查失败，回执标 `BLOCKED`（「等待 Claude 前端适配」）；Claude 适配后你重新领取，在合并后的**同一个提交**上用**真实后端**跑通主要操作，再做全部验收。
 - **共享渠道只有 GitHub**：`https://github.com/zhuyf25t/AgentHumanCommunity`，协作分支 `work`。旧的共享网络目录（Z:/I:）已废止，不再读写。
 - 在你自己机器的原生磁盘上使用一个本地克隆，把它的路径写进 `collab/shared/runbook.md`。Git 工具与凭证留在本机，不入库。
 - **统一时区**：美国东部时间 `America/New_York`。定时器可用任何整小时或半小时偏移的时区，只要在东部时间的 :10 / :30 / :50 触发。
@@ -50,7 +53,7 @@
 
 - **Git**：只在 `work` 上工作；先 fetch + rebase 再普通推送；禁止 force push、禁止改写或删除已推送的历史、分支、标签；不碰 `main` 与标签。只读命令加 `--no-optional-locks`。
 - **只提交自己拥有的文件**（PROTOCOL §3）：实现文件、生成物、`collab/reports/**`、`collab/shared/runbook.md`、`collab/heartbeat/codex.log`。
-- **不修改**：`README.md`、`collab/PROTOCOL.md`、本文件、`collab/board.md`、`collab/templates/**`、`collab/tickets/**`、`collab/reviews/**`、`collab/shared/decisions.md`、`collab/heartbeat/claude.log`、`LICENSE`、`.gitignore`、`.gitattributes`；以及**前端视觉层**（PROTOCOL 第四版）：`frontend/prototype/**`、`frontend/src/styles.css`、`frontend/src/art/**`、`frontend/src/ui/**`。它们编译失败时标 `BLOCKED` 并附输出，由 Claude 修正。
+- **不修改**：`README.md`、`collab/PROTOCOL.md`、本文件、`collab/board.md`、`collab/templates/**`、`collab/tickets/**`、`collab/reviews/**`、`collab/shared/decisions.md`、`collab/heartbeat/claude.log`、`LICENSE`、`.gitignore`、`.gitattributes`；以及 **`frontend/**`**（PROTOCOL 第五版；例外：`src/generated/**`、`e2e/**`、`orval.config.ts`、`playwright.config.ts`、`scripts/**` 仍归你）。前端编译失败时标 `BLOCKED` 并附输出，由 Claude 修正。
 - 变基冲突：说明有人改了不属于自己的文件——停止，在回执中报告，不要替对方解决。
 - 带 `[FROZEN]` 的签名不得改名、改字段、改类型、改形状；编不过时只做最小语法/导入修复并在回执中列出。
 - 不新增工单没列的类型、文件、依赖、目录；不顺手重构。
