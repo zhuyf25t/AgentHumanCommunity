@@ -61,7 +61,8 @@ object ApiRouter:
         case _ => fallback(ctx)
 
   def httpApp(auth: Auth, identity: IdentityApi, profile: ProfileApi, world: WorldApi, gateway: Gateway, chat: ChatApi,
-      social: SocialApi, agent: AgentApi, cookieSecure: Boolean, publicOrigin: String): WebSocketBuilder2[IO] => HttpApp[IO] = // [FROZEN]
+      social: SocialApi, agent: AgentApi, cookieSecure: Boolean, publicOrigin: String,
+      limiter: RateLimiter = RateLimiter.unlimited): WebSocketBuilder2[IO] => HttpApp[IO] = // [FROZEN]
     val options = Http4sServerOptions.customiseInterceptors[IO]
       .decodeFailureHandler(decodeFailures)
       // Tapir 的缺省解码日志可带原始请求体、Cookie 或解析异常。
@@ -72,4 +73,6 @@ object ApiRouter:
         WorldRoutes.serverEndpoints(auth, world, gateway) ++ ProfileRoutes.serverEndpoints(auth, profile) ++
         ChatRoutes.serverEndpoints(auth, chat) ++ SocialRoutes.serverEndpoints(auth, social) ++
         AgentRoutes.serverEndpoints(auth, gateway, IO(toolsBody), agent))
-    builder => Csrf((WsRoutes.routes(identity, gateway, publicOrigin, builder) <+> routes).orNotFound)
+    builder => RateLimit.unauthenticated(limiter)(
+      Csrf((WsRoutes.routes(identity, gateway, publicOrigin, builder) <+> routes).orNotFound)
+    )

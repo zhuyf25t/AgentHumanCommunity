@@ -24,13 +24,18 @@ object Auth:
   val credentials: EndpointInput[Credentials] = // [FROZEN]
     cookie[Option[SessionToken]](sessionCookie).and(auth.bearer[Option[AgentToken]]())
 
-  def live(identity: IdentityApi, gateway: Gateway): Auth = new Auth: // [FROZEN]
+  def live(identity: IdentityApi, gateway: Gateway, limiter: RateLimiter = RateLimiter.unlimited): Auth = new Auth: // [FROZEN]
     private def resolve(credentials: Credentials, requireOpenGate: Boolean): IO[Either[CommandError, Actor]] =
       identity.actorFor(credentials).flatMap {
-        case Right(actor) if actor.via == ActorKind.Agent =>
-          gateway.agentSeen(actor.account.id).map { gate =>
-            Either.cond(!requireOpenGate || gate.blockers.isEmpty, actor, CommandError.Paused(gate.blockers))
-          }
+        case Right(actor) =>
+          val key = RateKey.Account(actor.account.id, actor.via)
+          if actor.via == ActorKind.Agent then
+            gateway.agentSeen(actor.account.id).flatMap { gate =>
+              limiter.take(key).map(_.flatMap { _ =>
+                Either.cond(!requireOpenGate || gate.blockers.isEmpty, actor, CommandError.Paused(gate.blockers))
+              })
+            }
+          else limiter.take(key).map(_.map(_ => actor))
         case result => IO.pure(result)
       }
 

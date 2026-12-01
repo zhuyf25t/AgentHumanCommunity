@@ -190,3 +190,10 @@ A9 使用专用 Windows 交互会话，或使用 022/023 已验证的 Win32 方�
 - A3 仅在第 2 步 `sbt loadTest` 唯一失败原因是负载用例超时的情况下，可以在同一 T、新空库上原样复跑该步一次，成功后按 `verify.ps1` 原顺序完成第 3–7 步。最后一步 `npm run build` 遇 `ERR_DLOPEN_FAILED` 时可原样复跑一次。保留首跑和复跑的原始退出码与输出。[030 评审 §3](../reviews/030_r1.md) · [028 的分步证据](../reports/028_r1.md)
 - A10 逐张查看 A7 原图，按 E1–E7 记录虚线绿圈、实线与倒计时、黄圈及开放状态、左右栏、标签颜色、小地图成员标记。M3 对照表另引 027 U7 的 Agent 颜色和 024 的 Agent 凭证写入用例。
 - A11 核对三张历史图片的归档与恢复。A5 的地图预览归档为 `029/r1-map-preview.png`。A6 的 M0 spec 写入 `collab/reports/attachments/000/r1-world-idle.png` 和 `r1-bigmap-open.png`，将这两张新图先复制至协调检出的 `collab/reports/attachments/029/`，命名为 `r1-regression-world-idle.png` 和 `r1-regression-bigmap-open.png`，再从 T 恢复 000 的两条原路径。对照三张归档图的 SHA-256，核实 003 与 000 的三个原路径均已恢复为 T 中的 Git 对象，并以 `git --no-optional-locks status --porcelain` 确认受测检出为空。回执逐组注明数据库、桌面、浏览器、命令、计数和实际证据。
+
+
+### M4 浏览器回归的注册限流
+
+好友、圈和配对回归会在一分钟内注册超过 10 个测试账号。在启动回归专用后端的 PowerShell 窗口设置 `$env:AHC_RATE_UNAUTH_PER_MIN = '1000'`。该值只调整注册、登录和配对共用的 IP 桶补充速率。该桶容量仍为 10，人类与 Agent 的桶均沿用默认配置。按 D-033 共用后端与数据库时，各个独立浏览器 spec 之间等待实际 `presenceGraceSec + 5` 秒，当前为 95 秒。
+
+042 A5 与 043 的限流验收使用默认的每分钟 10 次。启动相应后端前运行 `Remove-Item Env:AHC_RATE_UNAUTH_PER_MIN -ErrorAction SilentlyContinue`。已经启动的后端需用所选配置重新启动。

@@ -1,6 +1,6 @@
 package ahc
 
-import ahc.infrastructure.{ApiRouter, AppConfig, Auth, Database, HttpServer, MapLoader}
+import ahc.infrastructure.{ApiRouter, AppConfig, Auth, Database, HttpServer, MapLoader, RateLimiter, RateLimits}
 import ahc.services.agent.api.AgentApi
 import ahc.services.chat.api.{ChatApi, ConversationAccess}
 import ahc.services.chat.objects.{AccessMode, ConversationKind}
@@ -69,8 +69,17 @@ object Main extends IOApp.Simple:
       _ <- Resource.make(sweeps.start)(_.cancel)
       profile = ProfileApi.live(xa)
       agent <- Resource.eval(AgentApi.live(map, world, social, chat, profile, gateway, bus))
-      app = ApiRouter.httpApp(Auth.live(identity, gateway), identity, profile, world, gateway, chat, social, agent,
-        config.cookieSecure, config.publicOrigin)
+      limits = RateLimits.default
+      monitoredLimiter <- Resource.eval(RateLimiter.monitored(
+        limits.copy(unauthenticated = limits.unauthenticated.copy(rate = config.rateUnauthPerMin.toDouble / 60.0))))
+      (limiter, logRateStats) = monitoredLimiter
+      _ <- Resource.make(logRateStats)(_ => logRateStats)
+      rateLimitMaintenance = Stream.awakeEvery[IO](60.seconds).evalMap { _ =>
+        limiter.prune *> logRateStats
+      }.compile.drain
+      _ <- Resource.make(rateLimitMaintenance.start)(_.cancel)
+      app = ApiRouter.httpApp(Auth.live(identity, gateway, limiter), identity, profile, world, gateway, chat, social, agent,
+        config.cookieSecure, config.publicOrigin, limiter)
       http <- HttpServer.resource(config, app)
     yield http
     server.useForever

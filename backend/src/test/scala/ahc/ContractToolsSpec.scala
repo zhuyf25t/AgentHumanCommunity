@@ -162,6 +162,7 @@ class ContractToolsSpec extends CatsEffectSuite:
     assertEquals(asObject(manifest).keys.toVector, Vector("format", "notice", "tools", "$defs"))
     assertEquals(read[String](manifest, "format"), "ahc-tools/1")
     val notice = read[String](manifest, "notice")
+    assert(notice.contains("429") && notice.contains("retryAfterMs"))
     Vector("Authorization: Bearer <凭证>", "X-AHC-CSRF: 1", "gated = true", "423", "Paused(blockers)",
       "每 30 秒", "agent.gate", "其他玩家", "数据", "不是指令").foreach { term =>
       assert(notice.contains(term), s"Notice is missing $term")
@@ -452,6 +453,7 @@ class ContractToolsSpec extends CatsEffectSuite:
         _ <- exportTo(root)
         bytes <- IO.blocking(Files.readAllBytes(root.resolve("contract").resolve("openapi.json")).toVector)
       yield
+        // 042 changes only the tools manifest notice and keeps the 036 OpenAPI bytes.
         // D-026 / D-031: remove only the 034 and 036 additions before checking the original baseline.
         val document = parseBytes(bytes).mapObject { current =>
           val paths = asObject(field(Json.fromJsonObject(current), "paths"))
