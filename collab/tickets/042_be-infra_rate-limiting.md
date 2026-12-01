@@ -27,7 +27,7 @@
 - 令牌桶：容量 `burst`，按 `rate` 连续补充；一个请求消耗 1 个令牌，不足时拒绝且**不消耗**。`retryAfterMs = ceil((1 − 当前令牌) / rate × 1000)`，至少 1。
 - 同一账号的人类与 Agent 是**不同**的桶；同一账号多个浏览器标签页共用人类桶。
 - `agent/observe` 的长轮询按"一次请求"计 1 个令牌，挂起期间不再计（自然满足，因为限流只在请求进入时判断一次）。
-- 数值放在新建的内部类型 `RateLimits`（`infrastructure/RateLimiter.scala`），**不**放进 `GameRules`（`GameRules` 冻结且导出进契约）。`RateLimits.default` 取上表；`AppConfig` 只追加一个可选环境变量 `AHC_RATE_UNAUTH_PER_MIN`（默认 10，见"需裁定" 2），其余数值不开放配置。
+- 数值放在新建的内部类型 `RateLimits`（`infrastructure/RateLimiter.scala`），**不**放进 `GameRules`（`GameRules` 冻结且导出进契约）。`RateLimits.default` 取上表；`AppConfig` 只追加一个可选环境变量 `AHC_RATE_UNAUTH_PER_MIN`（默认 10，见 §9 第 2 条），其余数值不开放配置。
 
 ### 2.2 已认证请求的接入点与顺序
 
@@ -79,7 +79,7 @@
 - `backend/src/main/scala/ahc/Main.scala`（创建 `RateLimiter`、每 60 秒 `prune`、传给 `Auth.live` 与 `ApiRouter.httpApp`）
 - 测试：`backend/src/test/scala/ahc/infrastructure/RateLimiterSpec.scala`（新建）、`backend/src/test/scala/ahc/infrastructure/RateLimitHttpSpec.scala`（新建，经 `ApiRouter.httpApp` 走 HTTP）；`ContractToolsSpec.scala`（只按 §2.6 追加）。其余 Spec **不改**（默认参数为 `unlimited`）
 - `agent-skill/tools.json`（生成物）
-- `collab/shared/runbook.md`（只追加：浏览器回归时设置 `AHC_RATE_UNAUTH_PER_MIN` 的方法与理由，见"需裁定" 2）
+- `collab/shared/runbook.md`（只追加：浏览器回归时设置 `AHC_RATE_UNAUTH_PER_MIN` 的方法与理由，见 §9 第 2 条）
 - `collab/reports/042_rK.md`、`collab/reports/attachments/042/**`
 
 不得修改：`CommandError.scala`、`Csrf.scala`、`HttpServer.scala`、`IdentityRoutes.scala` 及所有 `*Routes.scala`、`Gateway.scala`、`IdentityApi.scala`、`GameRules.scala`、迁移、`contract/**`（预期不变）、`frontend/**`。
