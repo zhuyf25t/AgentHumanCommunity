@@ -1,0 +1,16 @@
+{
+  "tested": "8e64b47e3c2ac12844f602bb331092a2de3ea72f",
+  "step": "A4-gen1",
+  "directory": "frontend",
+  "program": "npm.cmd",
+  "arguments": [
+    "run",
+    "gen:api"
+  ],
+  "startUtc": "2026-12-01T00:44:24.7534390+00:00",
+  "endUtc": "2026-12-01T00:44:32.1004116+00:00",
+  "seconds": 7.346,
+  "exitCode": 0,
+  "invocationError": null,
+  "stdoutParts": 1
+}

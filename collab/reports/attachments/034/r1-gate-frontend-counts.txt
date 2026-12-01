@@ -1,0 +1,17 @@
+tested=8e64b47e3c2ac12844f602bb331092a2de3ea72f
+A6 | src/pages/world/WorldPage/functions/social.test.ts | tests=42 | failed=0 | duration=57ms
+A6 | src/pages/me/functions/agentPage.test.ts | tests=14 | failed=0 | duration=15ms
+A6 | src/pages/auth/functions/authForm.test.ts | tests=28 | failed=0 | duration=21ms
+A6 | src/pages/world/WorldPage/functions/chat.test.ts | tests=5 | failed=0 | duration=11ms
+A6 | src/pages/me/functions/cardForm.test.ts | tests=13 | failed=0 | duration=13ms
+A6 | src/pages/world/WorldPage/functions/circles.test.ts | tests=18 | failed=0 | duration=20ms
+A6 | src/shared/map/tiledMap.test.ts | tests=4 | failed=0 | duration=24ms
+A6 | src/infrastructure/contract.test.ts | tests=4 | failed=0 | duration=25ms
+A6 | src/infrastructure/wsFrames.test.ts | tests=22 | failed=0 | duration=44ms
+A6 | src/pages/world/WorldPage/functions/liveReducer.test.ts | tests=6 | failed=0 | duration=14ms
+A6 | src/pages/world/WorldPage/functions/pilot.test.ts | tests=19 | failed=0 | duration=19ms
+A6 | src/pages/world/WorldPage/functions/mapProjection.test.ts | tests=10 | failed=0 | duration=9ms
+A6 | src/shared/map/terrainPixels.test.ts | tests=1 | failed=0 | duration=15ms
+A6 | src/pages/world/WorldPage/functions/bigMapState.test.ts | tests=2 | failed=0 | duration=6ms
+A6 | src/shared/map/camera.test.ts | tests=1 | failed=0 | duration=6ms
+A6 | native files passed/total=15/15 | native tests passed/total=189/189 | tracked test files=15 | printed per-file rows=15

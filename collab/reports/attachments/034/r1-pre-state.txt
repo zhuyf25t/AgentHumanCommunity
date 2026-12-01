@@ -1,0 +1,35 @@
+tested=8e64b47e3c2ac12844f602bb331092a2de3ea72f
+phase=Pre
+initial | HEAD=8e64b47e3c2ac12844f602bb331092a2de3ea72f | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A1 before | HEAD=8e64b47e3c2ac12844f602bb331092a2de3ea72f | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A1 after | HEAD=8e64b47e3c2ac12844f602bb331092a2de3ea72f | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A2 before | HEAD=8e64b47e3c2ac12844f602bb331092a2de3ea72f | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A2 after | HEAD=8e64b47e3c2ac12844f602bb331092a2de3ea72f | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A3-export1 before | HEAD=8e64b47e3c2ac12844f602bb331092a2de3ea72f | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A3-export1 after | HEAD=8e64b47e3c2ac12844f602bb331092a2de3ea72f | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A3-audit1 before | HEAD=8e64b47e3c2ac12844f602bb331092a2de3ea72f | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A3-audit1 after | HEAD=8e64b47e3c2ac12844f602bb331092a2de3ea72f | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A3-export2 before | HEAD=8e64b47e3c2ac12844f602bb331092a2de3ea72f | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A3-export2 after | HEAD=8e64b47e3c2ac12844f602bb331092a2de3ea72f | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A3-audit2 before | HEAD=8e64b47e3c2ac12844f602bb331092a2de3ea72f | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A3-audit2 after | HEAD=8e64b47e3c2ac12844f602bb331092a2de3ea72f | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A3-specs before | HEAD=8e64b47e3c2ac12844f602bb331092a2de3ea72f | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A3-specs after | HEAD=8e64b47e3c2ac12844f602bb331092a2de3ea72f | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A4-ci before | HEAD=8e64b47e3c2ac12844f602bb331092a2de3ea72f | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A4-ci after | HEAD=8e64b47e3c2ac12844f602bb331092a2de3ea72f | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A4-gen1 before | HEAD=8e64b47e3c2ac12844f602bb331092a2de3ea72f | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A4-gen1 after | HEAD=8e64b47e3c2ac12844f602bb331092a2de3ea72f | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A4-manifest1 before | HEAD=8e64b47e3c2ac12844f602bb331092a2de3ea72f | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A4-manifest1 after | HEAD=8e64b47e3c2ac12844f602bb331092a2de3ea72f | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A4-gen2 before | HEAD=8e64b47e3c2ac12844f602bb331092a2de3ea72f | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A4-gen2 after | HEAD=8e64b47e3c2ac12844f602bb331092a2de3ea72f | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A4-manifest2 before | HEAD=8e64b47e3c2ac12844f602bb331092a2de3ea72f | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A4-manifest2 after | HEAD=8e64b47e3c2ac12844f602bb331092a2de3ea72f | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A4-typecheck before | HEAD=8e64b47e3c2ac12844f602bb331092a2de3ea72f | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A4-typecheck after | HEAD=8e64b47e3c2ac12844f602bb331092a2de3ea72f | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A4-test before | HEAD=8e64b47e3c2ac12844f602bb331092a2de3ea72f | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A4-test after | HEAD=8e64b47e3c2ac12844f602bb331092a2de3ea72f | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+final | HEAD=8e64b47e3c2ac12844f602bb331092a2de3ea72f | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+037 T=a764be7df5354a3bc30b4abf5213aa130c77b5dc | 034 claim=7e3d9e074b05fb88828a986b20cea96bbc60fd0b | 034 T=8e64b47e3c2ac12844f602bb331092a2de3ea72f | detached branch=<empty>
+database=ahc_m4_034_r1_a2 | psql -X -w -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 55431 -U ahc -d ahc_m4_034_r1_a2 -Atc <catalog query> | startUTC=2026-12-01T00:41:35.9091661+00:00 | native exit=0
+database=ahc_m4_034_r1_a2 | oid=181386 | server_version_num=160013 | extra schemas=0 | user relations=0 | user routines=0 | extra extensions=0

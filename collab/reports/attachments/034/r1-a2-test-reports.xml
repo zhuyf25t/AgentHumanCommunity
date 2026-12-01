@@ -1,0 +1,204 @@
+<testsuites tested="8e64b47e3c2ac12844f602bb331092a2de3ea72f" step="A2" report-directory="test-reports" skipped="0" tests="172" failures="0" errors="0">
+  <testsuite name="ahc.ContractToolsSpec" raw-sha256="124111de9fc1d27136e883c474b969426ca8032f9525e58bbdb3e881b08022d6" tests="10" failures="0" errors="0" skipped="0">
+    <testcase name="T1 export twice to an isolated directory and keep sorted tools and one final LF" classname="ahc.ContractToolsSpec" time="4.271" />
+    <testcase name="T2 manifest members correspond one-to-one with agent-tool endpoints" classname="ahc.ContractToolsSpec" time="0.019" />
+    <testcase name="T3 session lifecycle, human-only operations and agent/tools are excluded and untagged" classname="ahc.ContractToolsSpec" time="0.006" />
+    <testcase name="T4 fields are ordered and each tool preserves endpoint metadata and explicit nulls" classname="ahc.ContractToolsSpec" time="0.168" />
+    <testcase name="T5 input and output references resolve to exactly the reachable OpenAPI schemas" classname="ahc.ContractToolsSpec" time="0.067" />
+    <testcase name="T6 error statuses and kinds follow OpenAPI, credentials and the gate" classname="ahc.ContractToolsSpec" time="0.02" />
+    <testcase name="T7 tool names omit path parameters and append the method to non-GET collisions" classname="ahc.ContractToolsSpec" time="0.017" />
+    <testcase name="T8 review every tool description against D1–D7" classname="ahc.ContractToolsSpec" time="0.038" />
+    <testcase name="T9 ApiRouter returns the exported bytes to anonymous, closed-gate Agent and invalid Bearer callers" classname="ahc.ContractToolsSpec" time="4.092" />
+    <testcase name="T10 OpenAPI adds only the public GET agent/tools and changes only existing operation text since 032" classname="ahc.ContractToolsSpec" time="0.203" />
+  </testsuite>
+  <testsuite name="ahc.services.realtime.AgentAvatarSpec" raw-sha256="5433570d0b08c6a1dfc431157bfde750373b891f4db07a00dc427adc82ca51d7" tests="11" failures="0" errors="0" skipped="0">
+    <testcase name="L3 enters and is rendered as Agent, L4 sweep persists departure, L5 first teleport re-enters" classname="ahc.services.realtime.AgentAvatarSpec" time="7.6" />
+    <testcase name="L6 loads, regenerates and persists HP on departure, re-entry and snapshot" classname="ahc.services.realtime.AgentAvatarSpec" time="2.654" />
+    <testcase name="L7 Human takeover assigns both roles, keeps the avatar online and writes HP" classname="ahc.services.realtime.AgentAvatarSpec" time="1.862" />
+    <testcase name="L8 Monitor tabs cannot step or take over, and only Agent credentials can teleport" classname="ahc.services.realtime.AgentAvatarSpec" time="1.583" />
+    <testcase name="L9 an offline Agent page welcomes a Monitor without Status until an Agent request" classname="ahc.services.realtime.AgentAvatarSpec" time="1.392" />
+    <testcase name="L10 closing the last Monitor keeps the Agent for 89 seconds and sweep removes it at 90" classname="ahc.services.realtime.AgentAvatarSpec" time="1.787" />
+    <testcase name="L11 reopening during browser grace sends Welcome then Status without a Gone to the observer" classname="ahc.services.realtime.AgentAvatarSpec" time="2.557" />
+    <testcase name="L12 restart reads persisted delegation and HP but does not resurrect an avatar without Agent activity" classname="ahc.services.realtime.AgentAvatarSpec" time="1.758" />
+    <testcase name="L13 twenty concurrent teleports and Human takeover finish in five seconds with no late Agent movement" classname="ahc.services.realtime.AgentAvatarSpec" time="2.086" />
+    <testcase name="L14 fifty gate cycles interleave HTTP requests, delegation changes and timeout sweeps" classname="ahc.services.realtime.AgentAvatarSpec" time="27.048" />
+    <testcase name="L16 a Human cookie sends in an existing direct chat while Monitor and spends one avatar MP" classname="ahc.services.realtime.AgentAvatarSpec" time="2.763" />
+  </testsuite>
+  <testsuite name="ahc.services.realtime.GateSpec" raw-sha256="924ceaab05d38bff860c840b257e7b6166dc958a809596ec52220c990cc9b97d" tests="16" failures="0" errors="0" skipped="0">
+    <testcase name="G1 a blocked directory request records the authenticated Agent before checking all blockers" classname="ahc.services.realtime.GateSpec" time="3.63" />
+    <testcase name="G2 identity/me and agent/gate are exempt and each advances seen to its request time" classname="ahc.services.realtime.GateSpec" time="2.145" />
+    <testcase name="G3 delegating on a Pilot tab and the first Agent request each notify the world page" classname="ahc.services.realtime.GateSpec" time="2.858" />
+    <testcase name="G4 a background page answering Pong and an Agent polling every 30 seconds stay active for six minutes" classname="ahc.services.realtime.GateSpec" time="3.681" />
+    <testcase name="G5 closing the last page permits second 89 and refuses at the exact 90-second deadline" classname="ahc.services.realtime.GateSpec" time="1.769" />
+    <testcase name="G6 reconnecting during grace clears the deadline and stays active past the old expiry" classname="ahc.services.realtime.GateSpec" time="1.893" />
+    <testcase name="G7 the sweep sends one AgentOffline at 60 seconds and an Agent request reopens the gate" classname="ahc.services.realtime.GateSpec" time="1.976" />
+    <testcase name="G8 taking and returning Human control broadcasts each change and preserves the gate exemption" classname="ahc.services.realtime.GateSpec" time="1.887" />
+    <testcase name="G9 new world and gateway load delegation from PostgreSQL and start with no Agent seen" classname="ahc.services.realtime.GateSpec" time="1.506" />
+    <testcase name="G10 delegation before first entry creates the avatar with its spawn position and default MP" classname="ahc.services.realtime.GateSpec" time="2.001" />
+    <testcase name="G11 a revoked credential returns 401 and cannot defer the AgentOffline notification" classname="ahc.services.realtime.GateSpec" time="1.826" />
+    <testcase name="G12 all four Human-only endpoints return 403 before the gate, update seen and preserve state" classname="ahc.services.realtime.GateSpec" time="1.553" />
+    <testcase name="G13 Human reads bypass the gate and do not mark the Agent online" classname="ahc.services.realtime.GateSpec" time="1.812" />
+    <testcase name="G14 public world info ignores an optional Agent credential and does not update seen" classname="ahc.services.realtime.GateSpec" time="1.147" />
+    <testcase name="G15 changing delegation requires CSRF, a valid body and a valid session" classname="ahc.services.realtime.GateSpec" time="1.368" />
+    <testcase name="G16 twenty concurrent Agent reads and a Human takeover linearize within five seconds" classname="ahc.services.realtime.GateSpec" time="2.141" />
+  </testsuite>
+  <testsuite name="ahc.services.realtime.GatewaySpec" raw-sha256="ff561710016b19131132a2fa6a6e5d84a0a1bf42753c37b31dd09c823af8853a" tests="13" failures="0" errors="0" skipped="0">
+    <testcase name="G1 first session sends Welcome(Pilot) then Status and enters the world once" classname="ahc.services.realtime.GatewaySpec" time="1.096" />
+    <testcase name="G2 second session is Occupied and both tabs receive the two-page gate" classname="ahc.services.realtime.GatewaySpec" time="0.051" />
+    <testcase name="G3 takeover notifies both tabs of their exchanged roles" classname="ahc.services.realtime.GatewaySpec" time="0.046" />
+    <testcase name="G4 Occupied step is ignored before the next processed takeover" classname="ahc.services.realtime.GatewaySpec" time="0.053" />
+    <testcase name="G5 Pilot accepted and blocked steps receive Status and Correction" classname="ahc.services.realtime.GatewaySpec" time="0.033" />
+    <testcase name="G6 reconnecting within grace clears the deadline without leaving the world" classname="ahc.services.realtime.GatewaySpec" time="0.034" />
+    <testcase name="G7 grace expiry calls leave once and the observing client receives Gone" classname="ahc.services.realtime.GatewaySpec" time="0.067" />
+    <testcase name="G8 nearby players each see only the other human in their roster" classname="ahc.services.realtime.GatewaySpec" time="0.046" />
+    <testcase name="G9 fifteen text frames are accepted in one second and the sixteenth closes with 1008" classname="ahc.services.realtime.GatewaySpec" time="0.074" />
+    <testcase name="G10 server Ping keeps a Pong responder online while the silent peer times out" classname="ahc.services.realtime.GatewaySpec" time="1.235" />
+    <testcase name="G11 undecodable client text closes with 1003" classname="ahc.services.realtime.GatewaySpec" time="0.011" />
+    <testcase name="C3 a blocked enter lets another pilot connect, acknowledge ten steps and receive periodic rosters" classname="ahc.services.realtime.GatewaySpec" time="0.129" />
+    <testcase name="C4 at the exact grace deadline a reconnect waits for the in-flight leave, 50 times" classname="ahc.services.realtime.GatewaySpec" time="1.056" />
+  </testsuite>
+  <testsuite name="ahc.services.realtime.objects.FramesSpec" raw-sha256="612bbe318c941cb6750e65f7726868aa5119864dc1cd9aafa58a9d85cd0ce1f9" tests="20" failures="0" errors="0" skipped="0">
+    <testcase name="client 0 round trip" classname="ahc.services.realtime.objects.FramesSpec" time="0.238" />
+    <testcase name="client 1 round trip" classname="ahc.services.realtime.objects.FramesSpec" time="0.001" />
+    <testcase name="server 0 round trip" classname="ahc.services.realtime.objects.FramesSpec" time="0.132" />
+    <testcase name="server 1 round trip" classname="ahc.services.realtime.objects.FramesSpec" time="0.02" />
+    <testcase name="server 2 round trip" classname="ahc.services.realtime.objects.FramesSpec" time="0.002" />
+    <testcase name="server 3 round trip" classname="ahc.services.realtime.objects.FramesSpec" time="0.005" />
+    <testcase name="server 4 round trip" classname="ahc.services.realtime.objects.FramesSpec" time="0.015" />
+    <testcase name="server 5 round trip" classname="ahc.services.realtime.objects.FramesSpec" time="0.003" />
+    <testcase name="server 6 round trip" classname="ahc.services.realtime.objects.FramesSpec" time="0.006" />
+    <testcase name="server 7 round trip" classname="ahc.services.realtime.objects.FramesSpec" time="0.002" />
+    <testcase name="server 8 round trip" classname="ahc.services.realtime.objects.FramesSpec" time="0.051" />
+    <testcase name="server 9 round trip" classname="ahc.services.realtime.objects.FramesSpec" time="0.044" />
+    <testcase name="server 10 round trip" classname="ahc.services.realtime.objects.FramesSpec" time="0.072" />
+    <testcase name="invalid 0 rejected by both decoders" classname="ahc.services.realtime.objects.FramesSpec" time="0.009" />
+    <testcase name="invalid 1 rejected by both decoders" classname="ahc.services.realtime.objects.FramesSpec" time="0.001" />
+    <testcase name="invalid 2 rejected by both decoders" classname="ahc.services.realtime.objects.FramesSpec" time="0.023" />
+    <testcase name="invalid 3 rejected by both decoders" classname="ahc.services.realtime.objects.FramesSpec" time="0.0" />
+    <testcase name="invalid 4 rejected by both decoders" classname="ahc.services.realtime.objects.FramesSpec" time="0.001" />
+    <testcase name="invalid 5 rejected by both decoders" classname="ahc.services.realtime.objects.FramesSpec" time="0.004" />
+    <testcase name="Human controller discards supplied hp" classname="ahc.services.realtime.objects.FramesSpec" time="0.017" />
+  </testsuite>
+  <testsuite name="ahc.services.realtime.objects.RosterViewSpec" raw-sha256="0c4459a180bb35fbbc3edc5c83b20cb15420edd9da14bdf82930671eea9ff4a7" tests="2" failures="0" errors="0" skipped="0">
+    <testcase name="R1 rectangular bounds include both edges and exclude positions just outside" classname="ahc.services.realtime.objects.RosterViewSpec" time="0.021" />
+    <testcase name="R2 gone contains only accounts previously visible and now absent" classname="ahc.services.realtime.objects.RosterViewSpec" time="0.004" />
+  </testsuite>
+  <testsuite name="ahc.services.realtime.objects.TabSessionsSpec" raw-sha256="65702a001008f7c355f70507ccea5ab332439fe1415deb07bf4a9f6024e299a8" tests="11" failures="0" errors="0" skipped="0">
+    <testcase name="T1 first connection pilots; second connection is occupied and both count as present" classname="ahc.services.realtime.objects.TabSessionsSpec" time="0.009" />
+    <testcase name="T2 takeover swaps both roles and preserves opening order" classname="ahc.services.realtime.objects.TabSessionsSpec" time="0.005" />
+    <testcase name="T3 takeover by the current pilot changes nothing" classname="ahc.services.realtime.objects.TabSessionsSpec" time="0.004" />
+    <testcase name="T4 disconnecting the pilot promotes only the earliest remaining connection" classname="ahc.services.realtime.objects.TabSessionsSpec" time="0.004" />
+    <testcase name="T5 grace starts on the last disconnect and expires exactly at 90 seconds" classname="ahc.services.realtime.objects.TabSessionsSpec" time="0.005" />
+    <testcase name="T6 reconnecting in the grace period clears the deadline and assigns pilot" classname="ahc.services.realtime.objects.TabSessionsSpec" time="0.002" />
+    <testcase name="G17 presence combines world delegation and agent activity with tab count and grace" classname="ahc.services.realtime.objects.TabSessionsSpec" time="0.002" />
+    <testcase name="T7 human control and agent offline always block; a world page or grace prevents NoWorldPage" classname="ahc.services.realtime.objects.TabSessionsSpec" time="0.003" />
+    <testcase name="L2 Agent connections are monitors, including reconnects during grace" classname="ahc.services.realtime.objects.TabSessionsSpec" time="0.003" />
+    <testcase name="L2 roles follow delegation in opening order and notify only for changes" classname="ahc.services.realtime.objects.TabSessionsSpec" time="0.019" />
+    <testcase name="L2 assigning roles preserves an empty account's grace deadline" classname="ahc.services.realtime.objects.TabSessionsSpec" time="0.001" />
+  </testsuite>
+  <testsuite name="ahc.services.world.MoveToSpec" raw-sha256="de8ea329773ada34875446cfdb67d39f4278fb5b86e186d3021f10305437c223" tests="24" failures="0" errors="0" skipped="0">
+    <testcase name="M4 accepts Agent move-to through HTTP with the exact ticket and no immediate movement" classname="ahc.services.world.MoveToSpec" time="3.466" />
+    <testcase name="M5 validates view, terrain, reachability and presence without disturbing a previous route" classname="ahc.services.world.MoveToSpec" time="3.337" />
+    <testcase name="M6 rejects Human callers in either mode and an authenticated Agent after Human takeover" classname="ahc.services.world.MoveToSpec" time="2.475" />
+    <testcase name="M7 ten 100 ms ticks move 2.5 tiles, settle MP before charging, and retain the remaining waypoints" classname="ahc.services.world.MoveToSpec" time="0.23" />
+    <testcase name="M8 arrives exactly at the target center and later advance only allows MP recovery" classname="ahc.services.world.MoveToSpec" time="0.223" />
+    <testcase name="M9 caps a two-second clock jump at half a second of walking" classname="ahc.services.world.MoveToSpec" time="0.199" />
+    <testcase name="M10 walks at full speed for one second with zero MP throughout" classname="ahc.services.world.MoveToSpec" time="0.205" />
+    <testcase name="M11 follows a bent route from the exact position and stays on walkable terrain" classname="ahc.services.world.MoveToSpec" time="0.245" />
+    <testcase name="M12.1 a new order replaces the old route from the current fractional position" classname="ahc.services.world.MoveToSpec" time="0.203" />
+    <testcase name="M12.1 a zero-step order clears an active route without recentering" classname="ahc.services.world.MoveToSpec" time="0.392" />
+    <testcase name="M12.2 Agent teleport stops the path at the teleport target" classname="ahc.services.world.MoveToSpec" time="1.504" />
+    <testcase name="M12.3 taking Human control discards the route through a subsequent Agent redelegation" classname="ahc.services.world.MoveToSpec" time="1.836" />
+    <testcase name="M12.4 gateway timeout persists the current tile, and Agent reentry has no path" classname="ahc.services.world.MoveToSpec" time="1.87" />
+    <testcase name="M13 emits sightings on entry and reentry, including the final tick, and ignores others after arrival" classname="ahc.services.world.MoveToSpec" time="1.04" />
+    <testcase name="M14 assigns same-tick encounters by ascending account ID for both controllers" classname="ahc.services.world.MoveToSpec" time="0.849" />
+    <testcase name="M15 acknowledgement is inclusive and idempotent, and a high acknowledgement empties the buffer" classname="ahc.services.world.MoveToSpec" time="0.372" />
+    <testcase name="M16 encounters survive offline delegation changes and continue the sequence after reentry" classname="ahc.services.world.MoveToSpec" time="0.729" />
+    <testcase name="M17 keeps only encounter sequence numbers 6 through 205 after 205 entries" classname="ahc.services.world.MoveToSpec" time="0.56" />
+    <testcase name="M18 snapshotAll and leave persist their respective intermediate tiles and vitals" classname="ahc.services.world.MoveToSpec" time="0.382" />
+    <testcase name="M19 twenty concurrent orders, snapshot, advance and delegation changes finish within five seconds" classname="ahc.services.world.MoveToSpec" time="2.337" />
+    <testcase name="M20 twenty real gateway timeouts and reopenings clear paths and preserve the encounter sequence" classname="ahc.services.world.MoveToSpec" time="6.628" />
+    <testcase name="M21 observer receives real Roster frames with smooth Agent walking at 0.25 tiles per tick" classname="ahc.services.world.MoveToSpec" time="4.205" />
+    <testcase name="M22 advance leaves pathless Human and Agent avatars alone and preserves keyboard allowance" classname="ahc.services.world.MoveToSpec" time="0.346" />
+    <testcase name="M23 exported world.move-to declares the schemas, errors and Agent operating constraints" classname="ahc.services.world.MoveToSpec" time="0.066" />
+  </testsuite>
+  <testsuite name="ahc.services.world.objects.AgentStateSpec" raw-sha256="aba6996d5c46e5978c6c3503f6323c6d469acf624ee082591534e1c9f46867ff" tests="6" failures="0" errors="0" skipped="0">
+    <testcase name="L1 restores ten HP in 100 seconds at six per minute" classname="ahc.services.world.objects.AgentStateSpec" time="0.005" />
+    <testcase name="L1 caps HP and updates the timestamp at and above the cap" classname="ahc.services.world.objects.AgentStateSpec" time="0.002" />
+    <testcase name="L1 retains partial progress until enough time has passed for one HP" classname="ahc.services.world.objects.AgentStateSpec" time="0.002" />
+    <testcase name="L1 a clock rollback below the cap leaves HP and its timestamp intact" classname="ahc.services.world.objects.AgentStateSpec" time="0.001" />
+    <testcase name="L1 a disabled recovery rate leaves HP and its timestamp intact below the cap" classname="ahc.services.world.objects.AgentStateSpec" time="0.001" />
+    <testcase name="L1 consumed time is truncated to whole milliseconds" classname="ahc.services.world.objects.AgentStateSpec" time="0.001" />
+  </testsuite>
+  <testsuite name="ahc.services.world.objects.MovementSpec" raw-sha256="65e3c0881abe9931eb97f776ad02cfda09b5890f386150782c7e79c2dbdd8ea2" tests="10" failures="0" errors="0" skipped="0">
+    <testcase name="M1 a two-tile step leaves one tile of allowance" classname="ahc.services.world.objects.MovementSpec" time="0.022" />
+    <testcase name="M2 a 3.5-tile step is too fast and leaves the full bucket" classname="ahc.services.world.objects.MovementSpec" time="0.007" />
+    <testcase name="M3 400ms refills an empty bucket by 1.2 tiles before spending one" classname="ahc.services.world.objects.MovementSpec" time="0.002" />
+    <testcase name="M4 ten steps at walking speed tolerate alternating 50ms and 150ms intervals" classname="ahc.services.world.objects.MovementSpec" time="0.006" />
+    <testcase name="M5 sustained five tiles per second is repeatedly rejected within three seconds" classname="ahc.services.world.objects.MovementSpec" time="0.011" />
+    <testcase name="M6 a walkable endpoint beyond a one-tile wall is blocked" classname="ahc.services.world.objects.MovementSpec" time="0.001" />
+    <testcase name="M7 a negative endpoint is outside the map even for a sub-sample step" classname="ahc.services.world.objects.MovementSpec" time="0.002" />
+    <testcase name="M8 a wall takes precedence over excess speed" classname="ahc.services.world.objects.MovementSpec" time="0.001" />
+    <testcase name="refill leaves the balance and timestamp alone when time moves backwards" classname="ahc.services.world.objects.MovementSpec" time="0.002" />
+    <testcase name="segmentClear checks the start and rejects positions without a representable tile" classname="ahc.services.world.objects.MovementSpec" time="0.025" />
+  </testsuite>
+  <testsuite name="ahc.services.world.objects.PathFinderSpec" raw-sha256="35db3e3699e6c238745b8103b3738fc2c1220ebcc27e615b3285dbd486f86f98" tests="10" failures="0" errors="0" skipped="0">
+    <testcase name="M1 returns five straight steps on open ground" classname="ahc.services.world.objects.PathFinderSpec" time="0.037" />
+    <testcase name="M1 takes the minimum-cost detour around a wall" classname="ahc.services.world.objects.PathFinderSpec" time="0.015" />
+    <testcase name="M1 returns no path to a surrounded walkable target" classname="ahc.services.world.objects.PathFinderSpec" time="0.005" />
+    <testcase name="M1 returns an empty path when the start equals the goal" classname="ahc.services.world.objects.PathFinderSpec" time="0.002" />
+    <testcase name="M1 rejects a diagonal between two obstacles and detours around either obstacle" classname="ahc.services.world.objects.PathFinderSpec" time="0.004" />
+    <testcase name="M1 selects the same wall detour for 100 identical searches" classname="ahc.services.world.objects.PathFinderSpec" time="0.16" />
+    <testcase name="M2 accepts 48 straight steps and rejects 49" classname="ahc.services.world.objects.PathFinderSpec" time="0.003" />
+    <testcase name="M2 accepts 48 diagonal steps and rejects 49" classname="ahc.services.world.objects.PathFinderSpec" time="0.008" />
+    <testcase name="M2 takes a higher-cost route when the cheaper path uses too many steps" classname="ahc.services.world.objects.PathFinderSpec" time="0.02" />
+    <testcase name="M3 includes horizontal and vertical view boundaries and excludes points beyond them" classname="ahc.services.world.objects.PathFinderSpec" time="0.006" />
+  </testsuite>
+  <testsuite name="ahc.services.world.objects.PresenceSpec" raw-sha256="dd75a29b6d2afc6f8daf20f4b89e7912b9c324919a821c1ecf8a72544ad914c0" tests="9" failures="0" errors="0" skipped="0">
+    <testcase name="present" classname="ahc.services.world.objects.PresenceSpec" time="0.003" />
+    <testcase name="grace active" classname="ahc.services.world.objects.PresenceSpec" time="0.002" />
+    <testcase name="grace expired" classname="ahc.services.world.objects.PresenceSpec" time="0.0" />
+    <testcase name="no page" classname="ahc.services.world.objects.PresenceSpec" time="0.001" />
+    <testcase name="never online" classname="ahc.services.world.objects.PresenceSpec" time="0.001" />
+    <testcase name="timeout boundary" classname="ahc.services.world.objects.PresenceSpec" time="0.001" />
+    <testcase name="before timeout" classname="ahc.services.world.objects.PresenceSpec" time="0.0" />
+    <testcase name="human control" classname="ahc.services.world.objects.PresenceSpec" time="0.0" />
+    <testcase name="all blockers" classname="ahc.services.world.objects.PresenceSpec" time="0.001" />
+  </testsuite>
+  <testsuite name="ahc.services.world.objects.VitalsSpec" raw-sha256="06f83aace60a4ee25745b7aef775600e16c10beed7757a25f8c427f7852e7d3e" tests="8" failures="0" errors="0" skipped="0">
+    <testcase name="V1 regeneration includes fractional seconds" classname="ahc.services.world.objects.VitalsSpec" time="0.002" />
+    <testcase name="V2 regeneration stops at maximum MP" classname="ahc.services.world.objects.VitalsSpec" time="0.001" />
+    <testcase name="V3 an earlier timestamp preserves MP" classname="ahc.services.world.objects.VitalsSpec" time="0.001" />
+    <testcase name="V4 walking with insufficient MP drains the balance to zero" classname="ahc.services.world.objects.VitalsSpec" time="0.001" />
+    <testcase name="V5 walking charges the actual distance" classname="ahc.services.world.objects.VitalsSpec" time="0.002" />
+    <testcase name="V6 teleport cost uses the distance to the destination tile center" classname="ahc.services.world.objects.VitalsSpec" time="0.001" />
+    <testcase name="V7 teleport cost stops at the configured ceiling" classname="ahc.services.world.objects.VitalsSpec" time="0.001" />
+    <testcase name="V8 spending requires sufficient MP and permits an exact balance" classname="ahc.services.world.objects.VitalsSpec" time="0.019" />
+  </testsuite>
+  <testsuite name="ahc.services.world.objects.WalkGridSpec" raw-sha256="12e07642b0c312b6249a2ef9582e5d6adad151013e5d861c52468e434b2c9304" tests="3" failures="0" errors="0" skipped="0">
+    <testcase name="from rejects incorrect cell counts, including overflowing dimensions" classname="ahc.services.world.objects.WalkGridSpec" time="0.017" />
+    <testcase name="from rejects nonpositive width or height" classname="ahc.services.world.objects.WalkGridSpec" time="0.002" />
+    <testcase name="terrainAt uses row-major coordinates in a nonsquare grid" classname="ahc.services.world.objects.WalkGridSpec" time="0.009" />
+  </testsuite>
+  <testsuite name="ahc.services.world.WorldSpec" raw-sha256="c3cf5064fadc71d90c8566812343f1dea0fe3bed6fe0ecc6402a2fef0d138cff" tests="19" failures="0" errors="0" skipped="0">
+    <testcase name="W1 info returns the real auditorium and default game rules" classname="ahc.services.world.WorldSpec" time="0.333" />
+    <testcase name="W2 first enter creates one full-health human at the spawn center" classname="ahc.services.world.WorldSpec" time="0.387" />
+    <testcase name="W3 repeated enter preserves in-memory movement and a single avatar row" classname="ahc.services.world.WorldSpec" time="0.313" />
+    <testcase name="W4 two-tile walk charges one MP; a later walk settles elapsed regeneration first" classname="ahc.services.world.WorldSpec" time="0.208" />
+    <testcase name="W5 a short step into the auditorium is corrected without a charge" classname="ahc.services.world.WorldSpec" time="0.172" />
+    <testcase name="W6 step and teleport outside the world report notInWorld" classname="ahc.services.world.WorldSpec" time="0.163" />
+    <testcase name="W7 teleport charges the distance cost and immediately restores three tiles of allowance" classname="ahc.services.world.WorldSpec" time="0.185" />
+    <testcase name="W8 building and out-of-bounds teleports preserve the original state" classname="ahc.services.world.WorldSpec" time="0.198" />
+    <testcase name="W9 repeated teleports cannot overspend; rejected cost and current MP are exact" classname="ahc.services.world.WorldSpec" time="0.19" />
+    <testcase name="W10 leave persists a fractional position as a tile; reconnect settles ten offline seconds" classname="ahc.services.world.WorldSpec" time="0.352" />
+    <testcase name="W10 reconnect falls back to spawn when the stored tile has become a building" classname="ahc.services.world.WorldSpec" time="0.397" />
+    <testcase name="W11 snapshotAll persists both players' settled MP, positions and timestamp" classname="ahc.services.world.WorldSpec" time="0.781" />
+    <testcase name="W12 real teleport HTTP route distinguishes 401, 403, 409 and malformed-body 400" classname="ahc.services.world.WorldSpec" time="2.0" />
+    <testcase name="W13 twenty concurrent steps share one allowance and one final position" classname="ahc.services.world.WorldSpec" time="0.161" />
+    <testcase name="avatars lists online human players at their current positions and removes departed players" classname="ahc.services.world.WorldSpec" time="0.439" />
+    <testcase name="C2 one account's concurrent enter, twenty steps, teleport and leave have a legal serial result" classname="ahc.services.world.WorldSpec" time="0.382" />
+    <testcase name="026 W1 spend debits the online balance and settles regeneration before a later charge" classname="ahc.services.world.WorldSpec" time="0.158" />
+    <testcase name="026 W2 spend preserves insufficient MP and rejects an account outside the world" classname="ahc.services.world.WorldSpec" time="0.156" />
+    <testcase name="026 W3 ten concurrent fifteen-MP charges against one full balance admit exactly six" classname="ahc.services.world.WorldSpec" time="0.139" />
+  </testsuite>
+</testsuites>

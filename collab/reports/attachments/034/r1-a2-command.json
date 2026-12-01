@@ -1,0 +1,17 @@
+{
+  "tested": "8e64b47e3c2ac12844f602bb331092a2de3ea72f",
+  "step": "A2",
+  "directory": "backend",
+  "program": "sbt",
+  "arguments": [
+    "testOnly ahc.services.world.* ahc.services.realtime.* ahc.ContractToolsSpec"
+  ],
+  "startUtc": "2026-12-01T00:41:36.2928630+00:00",
+  "endUtc": "2026-12-01T00:43:15.9089039+00:00",
+  "seconds": 99.615,
+  "exitCode": 0,
+  "invocationError": null,
+  "stdoutParts": 1,
+  "database": "ahc_m4_034_r1_a2",
+  "databaseOid": 181386
+}

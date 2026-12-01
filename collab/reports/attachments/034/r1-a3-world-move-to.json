@@ -1,0 +1,72 @@
+{
+  "name": "world.move-to",
+  "method": "POST",
+  "path": "/api/v1/world/move-to",
+  "summary": "沿路径走到目标格",
+  "description": "请携带 X-AHC-CSRF: 1。你须使用 Agent 凭证，角色须在世界中且托管给 Agent。目标须在你的视野内（以你为中心左右各 16 格、上下各 10 格），可行走且能在 48 步以内到达。每走一格消耗 0.5 MP，MP 不足也不会被拒绝，扣到 0 为止。服务器以每秒 2.5 格推进，arriveAt 是预计到达时刻。新的 move-to 会取代旧路径，穿越会取消路径。",
+  "auth": "bearer",
+  "csrf": true,
+  "gated": true,
+  "input": {
+    "path": null,
+    "query": null,
+    "body": {
+      "$ref": "#/$defs/MoveToRequest"
+    }
+  },
+  "output": {
+    "$ref": "#/$defs/MoveTicket"
+  },
+  "errors": [
+    {
+      "status": 400,
+      "kinds": [
+        "Invalid"
+      ]
+    },
+    {
+      "status": 401,
+      "kinds": [
+        "Unauthenticated"
+      ]
+    },
+    {
+      "status": 403,
+      "kinds": [
+        "Forbidden"
+      ]
+    },
+    {
+      "status": 404,
+      "kinds": [
+        "NotFound"
+      ]
+    },
+    {
+      "status": 409,
+      "kinds": [
+        "Conflict"
+      ]
+    },
+    {
+      "status": 422,
+      "kinds": [
+        "NotEnoughMp",
+        "OutOfRange"
+      ]
+    },
+    {
+      "status": 423,
+      "kinds": [
+        "Paused"
+      ]
+    },
+    {
+      "status": 429,
+      "kinds": [
+        "Cooldown",
+        "RateLimited"
+      ]
+    }
+  ]
+}

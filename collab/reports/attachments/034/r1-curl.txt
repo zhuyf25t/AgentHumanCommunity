@@ -1,0 +1,48 @@
+034 A5 | tested T=8e64b47e3c2ac12844f602bb331092a2de3ea72f | claim=7e3d9e074b05fb88828a986b20cea96bbc60fd0b | 037 T=a764be7df5354a3bc30b4abf5213aa130c77b5dc | route=north3 | UTC 2026-12-01T00:45:36.480Z
+Account IDs use H and O aliases. Credentials are redacted. Clean HEAD verified before first request.
+2026-12-01T00:45:36.484Z | +3.9ms | map preflight | spawn={"x":61,"y":35} | route=north3 | start={"x":61,"y":32} | east target={"x":71,"y":32} | blocked=[]
+2026-12-01T00:45:36.939Z | +459.2ms | Windows curl 8.13.0 | credentials are supplied on stdin
+2026-12-01T00:45:37.897Z | +1417.1ms | setup register H POST /api/v1/identity/register | anonymous | requestUTC=2026-12-01T00:45:36.941Z | request={"handle":"[redacted]","email":"[redacted]","password":"[redacted]"} | responseUTC=2026-12-01T00:45:37.897Z | elapsed=955.946ms | HTTP 200 | response={"account":{"id":"[redacted]","email":"[redacted]","handle":"[redacted]"},"via":"Human"}
+2026-12-01T00:45:37.898Z | +1417.8ms | setup register H account alias [H] assigned; issued session value redacted
+2026-12-01T00:45:37.977Z | +1497.0ms | setup pairing code POST /api/v1/identity/pairing-code | H Cookie [redacted] | requestUTC=2026-12-01T00:45:37.898Z | responseUTC=2026-12-01T00:45:37.977Z | elapsed=78.576ms | HTTP 200 | response={"code":"[redacted]","expiresAt":"2026-12-01T00:55:37.965Z"}
+2026-12-01T00:45:38.087Z | +1607.2ms | setup pair T POST /api/v1/identity/agent/pair | anonymous | requestUTC=2026-12-01T00:45:37.978Z | request={"code":"[redacted]"} | responseUTC=2026-12-01T00:45:38.087Z | elapsed=109.549ms | HTTP 200 | response={"token":"[redacted]"}
+2026-12-01T00:45:38.759Z | +2278.8ms | setup register O POST /api/v1/identity/register | anonymous | requestUTC=2026-12-01T00:45:38.088Z | request={"handle":"[redacted]","email":"[redacted]","password":"[redacted]"} | responseUTC=2026-12-01T00:45:38.759Z | elapsed=670.863ms | HTTP 200 | response={"account":{"id":"[redacted]","email":"[redacted]","handle":"[redacted]"},"via":"Human"}
+2026-12-01T00:45:38.759Z | +2279.3ms | setup register O account alias [O] assigned; issued session value redacted
+2026-12-01T00:45:39.359Z | +2878.6ms | setup native headless Chromium 159.0.8154.6 | native WebSocket and automatic protocol Pong
+2026-12-01T00:45:39.955Z | +3475.1ms | setup H same-origin backend document 200; /ws 101; Welcome Pilot followed by Human Status
+2026-12-01T00:45:40.304Z | +3823.9ms | setup O same-origin backend document 200; /ws 101; Welcome Pilot followed by Human Status
+2026-12-01T00:45:40.367Z | +3887.4ms | setup O Step O #4 native Step accepted by O #6 at {"x":62,"y":35.5}
+2026-12-01T00:45:40.526Z | +4046.3ms | setup O Step O #8 native Step accepted by O #9 at {"x":62.5,"y":35.5}
+2026-12-01T00:45:40.527Z | +4047.1ms | setup O Step H #10 Roster [O] Human pos={"x":62.5,"y":35.5}
+2026-12-01T00:45:40.594Z | +4114.1ms | setup H Human teleport north3 POST /api/v1/world/teleport | H Cookie [redacted] | requestUTC=2026-12-01T00:45:40.528Z | request={"target":{"x":61,"y":32}} | responseUTC=2026-12-01T00:45:40.594Z | elapsed=66.454ms | HTTP 200 | response={"avatar":{"accountId":"[H]","pos":{"x":61.5,"y":32.5},"controller":{"kind":"Human"}},"mp":79.7}
+2026-12-01T00:45:40.651Z | +4171.3ms | setup H Human teleport north3 O #11 Roster [H] Human pos={"x":61.5,"y":32.5}
+2026-12-01T00:45:40.655Z | +4175.2ms | setup O final pos={"x":62.5,"y":35.5} | H path start={"x":61.5,"y":32.5} | H target center={"x":71.5,"y":32.5} | out-of-view walkable={"x":71,"y":21} | visible Building={"x":71,"y":33} | off-path teleport={"x":71,"y":31}
+2026-12-01T00:45:40.745Z | +4265.3ms | 01 POST /api/v1/world/delegation | H Cookie [redacted] | requestUTC=2026-12-01T00:45:40.656Z | request={"delegation":"Agent"} | responseUTC=2026-12-01T00:45:40.745Z | elapsed=89.319ms | HTTP 200 | response={"presence":{"delegation":"Agent","worldPages":1},"blockers":["AgentOffline"]}
+2026-12-01T00:45:40.775Z | +4294.6ms | 01 H #13 Monitor and H #14 GateChanged ["AgentOffline"]
+2026-12-01T00:45:40.837Z | +4356.8ms | 01 O #13 Gone [H] then O Roster without [H]
+2026-12-01T00:45:40.925Z | +4445.1ms | 02 GET /api/v1/agent/gate | T Bearer [redacted] | requestUTC=2026-12-01T00:45:40.837Z | responseUTC=2026-12-01T00:45:40.925Z | elapsed=87.688ms | HTTP 200 | response={"presence":{"delegation":"Agent","worldPages":1,"agentLastSeen":"2026-12-01T00:45:40.906Z"},"blockers":[]}
+2026-12-01T00:45:40.961Z | +4480.7ms | 02 H #18 GateChanged []
+2026-12-01T00:45:41.055Z | +4575.4ms | 02 O #16 Roster [H] Agent pos={"x":61.5,"y":32.5}
+2026-12-01T00:45:41.056Z | +4575.9ms | 02 H #20 Roster [O] Human pos={"x":62.5,"y":35.5}
+2026-12-01T00:45:41.056Z | +4576.3ms | 02 H #19 Agent entry Status at {"x":61.5,"y":32.5}
+2026-12-01T00:45:41.133Z | +4652.7ms | 03 POST /api/v1/world/move-to | T Bearer [redacted] | requestUTC=2026-12-01T00:45:41.057Z | request={"target":{"x":71,"y":32}} | responseUTC=2026-12-01T00:45:41.133Z | elapsed=75.812ms | HTTP 200 | response={"steps":10,"arriveAt":"2026-12-01T00:45:45.125Z"}
+2026-12-01T00:45:46.250Z | +9770.1ms | 04 First exact target=O #58 UTC=2026-12-01T00:45:45.221Z | elapsed since server-estimated start=4096.568ms | observed minus arriveAt=96.568ms | O Roster rows=52 | final sample=O #68
+2026-12-01T00:45:46.251Z | +9770.9ms | 04 H #21 Roster [O] Human pos={"x":62.5,"y":35.5}
+2026-12-01T00:45:46.305Z | +9825.2ms | 05 POST /api/v1/world/move-to | T Bearer [redacted] | requestUTC=2026-12-01T00:45:46.252Z | request={"target":{"x":71,"y":21}} | responseUTC=2026-12-01T00:45:46.305Z | elapsed=53.547ms | HTTP 400 | response={"field":"target","reason":"目标须在视野内","kind":"Invalid"}
+2026-12-01T00:45:46.363Z | +9882.8ms | 05 POST /api/v1/world/move-to | T Bearer [redacted] | requestUTC=2026-12-01T00:45:46.306Z | request={"target":{"x":71,"y":33}} | responseUTC=2026-12-01T00:45:46.363Z | elapsed=56.992ms | HTTP 400 | response={"field":"target","reason":"目标格须可行走","kind":"Invalid"}
+2026-12-01T00:45:46.393Z | +9912.6ms | 05 O #69 Roster [H] Agent pos={"x":71.5,"y":32.5}
+2026-12-01T00:45:46.430Z | +9950.2ms | 06 POST /api/v1/world/move-to | H Cookie [redacted] | requestUTC=2026-12-01T00:45:46.393Z | request={"target":{"x":61,"y":32}} | responseUTC=2026-12-01T00:45:46.430Z | elapsed=37.127ms | HTTP 403 | response={"reason":"delegatedToAgent","kind":"Forbidden"}
+2026-12-01T00:45:46.470Z | +9990.1ms | 06 O #70 Roster [H] Agent pos={"x":71.5,"y":32.5}
+2026-12-01T00:45:46.508Z | +10028.4ms | 07 POST /api/v1/world/move-to | T Bearer [redacted] | requestUTC=2026-12-01T00:45:46.471Z | request={"target":{"x":61,"y":32}} | responseUTC=2026-12-01T00:45:46.509Z | elapsed=37.818ms | HTTP 200 | response={"steps":10,"arriveAt":"2026-12-01T00:45:50.505Z"}
+2026-12-01T00:45:46.545Z | +10064.6ms | 07 POST /api/v1/world/teleport | T Bearer [redacted] | requestUTC=2026-12-01T00:45:46.509Z | request={"target":{"x":71,"y":31}} | responseUTC=2026-12-01T00:45:46.545Z | elapsed=35.857ms | HTTP 200 | response={"avatar":{"accountId":"[H]","pos":{"x":71.5,"y":31.5},"controller":{"hp":100,"kind":"Agent"}},"mp":78.41600000000003}
+2026-12-01T00:45:46.545Z | +10065.0ms | 07 teleport request followed the move response by 0.385ms | canceled path arriveAt=2026-12-01T00:45:50.505Z | waiting through canceled arriveAt + 1s
+2026-12-01T00:45:51.552Z | +15072.3ms | 07 O #72 through O #121 stationary {"x":71.5,"y":31.5} | 50 O Rosters | 4897.6ms observed
+2026-12-01T00:45:51.553Z | +15073.3ms | 07 H #75 Roster [O] Human pos={"x":62.5,"y":35.5}
+2026-12-01T00:45:51.623Z | +15143.1ms | 08 POST /api/v1/world/delegation | H Cookie [redacted] | requestUTC=2026-12-01T00:45:51.554Z | request={"delegation":"Human"} | responseUTC=2026-12-01T00:45:51.623Z | elapsed=68.959ms | HTTP 200 | response={"presence":{"delegation":"Human","worldPages":1,"agentLastSeen":"2026-12-01T00:45:46.540Z"},"blockers":["HumanControl"]}
+2026-12-01T00:45:51.659Z | +15178.4ms | 08 H #127 Pilot and H #128 GateChanged ["HumanControl"]
+2026-12-01T00:45:51.752Z | +15271.8ms | 08 O #123 Roster [H] Human pos={"x":71.5,"y":31.5}
+2026-12-01T00:45:51.792Z | +15312.0ms | 08 POST /api/v1/world/move-to | T Bearer [redacted] | requestUTC=2026-12-01T00:45:51.752Z | request={"target":{"x":61,"y":32}} | responseUTC=2026-12-01T00:45:51.792Z | elapsed=39.617ms | HTTP 423 | response={"blockers":["HumanControl"],"kind":"Paused"}
+2026-12-01T00:45:51.860Z | +15380.1ms | 08 O #124 Roster [H] Human pos={"x":71.5,"y":31.5}
+2026-12-01T00:45:51.907Z | +15427.3ms | teardown O CDP RX text=122 | page message count=122 | close code=1000
+2026-12-01T00:45:51.908Z | +15427.7ms | teardown H CDP RX text=130 | page message count=130 | close code=1000
+2026-12-01T00:45:52.322Z | +15841.7ms | PASS all eight steps | Candidate HEAD equals --tested and Git status is empty before and after

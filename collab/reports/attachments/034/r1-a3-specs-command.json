@@ -1,0 +1,17 @@
+{
+  "tested": "8e64b47e3c2ac12844f602bb331092a2de3ea72f",
+  "step": "A3-specs",
+  "directory": "backend",
+  "program": "sbt",
+  "arguments": [
+    "testOnly ahc.ContractSchemaSpec ahc.ContractToolsSpec"
+  ],
+  "startUtc": "2026-12-01T00:43:42.7710809+00:00",
+  "endUtc": "2026-12-01T00:43:57.0537747+00:00",
+  "seconds": 14.282,
+  "exitCode": 0,
+  "invocationError": null,
+  "stdoutParts": 1,
+  "database": "ahc_m4_034_r1_a2",
+  "databaseOid": 181386
+}
