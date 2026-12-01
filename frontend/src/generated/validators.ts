@@ -673,7 +673,7 @@ export const postApiV1WorldTeleportDefaultResponse = zod.union([zod.object({
 
 
 /**
- * 请携带 X-AHC-CSRF: 1。人类与 Agent 可在各自操控模式下使用。目标须在半径 10 格的可见区域内、可行走、无人占据，并有不超过 40 步的四向可见路径。每走一格消耗 0.5 MP，MP 不足也不会被拒绝，扣到 0 为止。服务器以每秒 4 格推进，arriveAt 是预计到达时刻。新的 move-to 会取代旧路径，穿越会取消路径。
+ * 请携带 X-AHC-CSRF: 1。你可在自己的操控模式下发起寻路，人类与 Agent 均可使用。目标须在半径 10 格的可见区域内、可行走、无人占据，并有不超过 40 步的四向可见路径。每走一格消耗 0.5 MP，MP 不足也不会被拒绝，扣到 0 为止。服务器以每秒 4 格推进，arriveAt 是预计到达时刻。新的 move-to 会取代旧路径，穿越会取消路径。
  * @summary 沿路径走到目标格
  */
 

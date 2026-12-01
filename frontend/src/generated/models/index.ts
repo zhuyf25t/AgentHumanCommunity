@@ -96,7 +96,6 @@ export * from './permanentKind';
 export * from './player';
 export * from './playerCard';
 export * from './playerKind';
-export * from './pos';
 export * from './presence';
 export * from './promote';
 export * from './promoteKind';
