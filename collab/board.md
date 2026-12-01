@@ -14,9 +14,9 @@ README §18；决策 D-047 – D-064。047 **WITHDRAWN**（D-047：相关 spec �
 
 | # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
 |---|---|---|---|---|---|
-| 048 | [按格移动、视线视野与点击寻路](tickets/048_be-world_grid-movement-vision.md) | 无（基于 `m4`） | TODO（**v1.1**：回应 r1 BLOCKED，白名单已补。**答复 r2 疑问**：`scripts/load/**` 已在白名单内，可以把 `agent-sim.mjs` 的坐标读取与断言迁到 `Tile`，继续复用原来的独立 Agent 进程） | r2 DOING（2026-12-01T17:49Z 领取；r1 阶段提交 `96ba855`） | `services/{world,realtime,agent,social}/**`（main + test）、v1.1 新增 `JsonConventionsSpec`、`RateLimitHttpSpec`、`ContractToolsSpec` 及仅因删改类型而需适配的 `backend/src/test/**`、`ContractExport`、`Main`（仅装配）、`contract/**`、`agent-skill/tools.json`、`src/generated/**`、`src/infrastructure/**`、`src/shared/**`（不含 `styles.css`）、`src/pages/world/**`、`frontend/e2e/**`、`scripts/load/**` |
+| 048 | [按格移动、视线视野与点击寻路](tickets/048_be-world_grid-movement-vision.md) | 无（基于 `m4`） | **DONE**（[r2](reviews/048_r2.md)，T = `55ce2bc`） | — | `services/{world,realtime,agent,social}/**`（main + test）、v1.1 新增 `JsonConventionsSpec`、`RateLimitHttpSpec`、`ContractToolsSpec` 及仅因删改类型而需适配的 `backend/src/test/**`、`ContractExport`、`Main`（仅装配）、`contract/**`、`agent-skill/tools.json`、`src/generated/**`、`src/infrastructure/**`、`src/shared/**`（不含 `styles.css`）、`src/pages/world/**`、`frontend/e2e/**`、`scripts/load/**` |
 | 051 | [模拟模式 `/dev/world`、`/dev/ui` 与一键截图](tickets/051_fe-dev_mock-mode-shots.md) | — | **WITHDRAWN**（D-054，由 Claude 的 F1 完成） | — | — |
-| 049 | [Agent 身体模式与 `agent/wait`·`look`·`act`·`history`（含分级唤醒与 `Digest`）](tickets/049_be-agent_body-modes-wait-act.md) | **048 DONE**（按格移动、`Vision`、H A 版 `move-to`、新 `AvatarView`） | TODO | — | `services/agent/**`、`services/world/**`（main + test）、`chat/api`·`social/api`（仅新增只读查询）、`ContractExport`、`Main`（仅装配）、仅因删类型而需适配的 `backend/src/test/**`、`contract/**`、`agent-skill/tools.json`、`src/generated/**`、`agent-skill/test/**`（最小适配）、`scripts/load/**` |
+| 049 | [Agent 身体模式与 `agent/wait`·`look`·`act`·`history`（含分级唤醒与 `Digest`）](tickets/049_be-agent_body-modes-wait-act.md) | 048 DONE ✔ | TODO（**可领取**） | — | `services/agent/**`、`services/world/**`（main + test）、`chat/api`·`social/api`（仅新增只读查询）、`ContractExport`、`Main`（仅装配）、仅因删类型而需适配的 `backend/src/test/**`、`contract/**`、`agent-skill/tools.json`、`src/generated/**`、`agent-skill/test/**`（最小适配）、`scripts/load/**` |
 
 ### 提案（未派发，Claude 会在 048 进行期间写完）
 

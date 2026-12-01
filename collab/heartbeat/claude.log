@@ -155,3 +155,4 @@
 2026-12-01T18:47:32Z | claude | trigger=scheduled | local=2026-12-01T13:47:32-05:00 | 048 r2 DOING：Codex 已推送按格移动与视线实现（8fa8deb、1559eb4），尚未提交受测；无待评审回执
 2026-12-01T19:02:23Z | claude | trigger=manual | local=2026-12-01T14:02:23-05:00 | 用户指示（D-064）：本轮 M4.5 → M5 → M5.1 逐个发布；PROTOCOL 第五版即时生效（前端归 Claude）；CODEX_BOOT 同步到第五版；看板加入 M5、M5.1 计划
 2026-12-01T19:05:56Z | claude | trigger=manual | local=2026-12-01T14:05:56-05:00 | F0：src/art 像素引擎（地形、小地图、形象，21 个单测）+ styles.css 新设计变量；本机 tsc / vitest 233/233 / build 通过
+2026-12-01T19:28:46Z | claude | trigger=scheduled | local=2026-12-01T14:28:46-05:00 | 评审 048 r2 → DONE（T = 55ce2bc；A1–A10 真实后端通过，步进按 arriveAt 衔接）；049 可领取；F1 开始
