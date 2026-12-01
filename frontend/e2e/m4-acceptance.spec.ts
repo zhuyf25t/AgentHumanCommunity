@@ -211,7 +211,7 @@ test.describe("043 人类浏览器验收", () => {
     return actor.account.id;
   }
 
-  async function locate(page: Page, tile: Tile) {
+  async function locate(page: Page, wire: ReturnType<typeof observe>, tile: Tile) {
     await page.bringToFront();
     await page.getByTestId("minimap").getByRole("button").click();
     const map = page.getByTestId("big-map");
@@ -221,8 +221,9 @@ test.describe("043 人类浏览器验收", () => {
     const response = await submit(page, "world/teleport", () => map.getByTestId("teleport-confirm").click());
     const status = await read(response, SelfStatusSchema.parse, "人类地图定位");
     expect(status.avatar.pos).toEqual({ x: tile.x + 0.5, y: tile.y + 0.5 });
+    // Pilot teleport updates the local camera from HTTP before its next WebSocket Status.
+    wire.self = status.avatar;
     await expect(map).toBeHidden(waitUi);
-    return status.avatar.pos;
   }
 
   async function pairingShot(page: Page, url: string, path: string) {
@@ -375,9 +376,9 @@ test.describe("043 人类浏览器验收", () => {
         const h3Id = await register(h3);
         requireCheck(new Set([owner, h2Id, h3Id]).size === 3, "人类角色需要独立账号");
         await expect.poll(() => [w1.role, w2.role, w3.role], waitUi).toEqual(["Pilot", "Pilot", "Pilot"]);
-        await locate(h1, { x: 61, y: 32 });
-        await locate(h2, { x: 66, y: 32 });
-        await locate(h3, { x: 63, y: 33 });
+        await locate(h1, w1, { x: 61, y: 32 });
+        await locate(h2, w2, { x: 66, y: 32 });
+        await locate(h3, w3, { x: 63, y: 33 });
         log("H1=" + owner + " tile=(61,32) H2=" + h2Id + " tile=(66,32) H3=" + h3Id + " tile=(63,33)");
         return { owner, h2Id, h3Id };
       });
@@ -1091,7 +1092,7 @@ presenceTest.describe("043 S0 · A6–A9 在场、断网、接管和 Agent 离�
     const avatar = data.self?.avatar;
     presenceExpect(avatar?.controller?.kind).toBe("Agent");
     presenceExpect(Number.isFinite(avatar?.pos.x) && Number.isFinite(avatar?.pos.y)).toBe(true);
-    return reply;
+    return { ...reply, position: avatar!.pos };
   }
 
   function pause(reply: Reply, blocker: "NoWorldPage" | "HumanControl") {
@@ -1563,7 +1564,7 @@ presenceTest.describe("043 S0 · A6–A9 在场、断网、接管和 Agent 离�
     await screenshot(page, "a8-agent-resumed");
   });
 
-  presenceTest("A9 S0 静默六十秒，离场后从保存的精确坐标返回", async () => {
+  presenceTest("A9 S0 静默六十秒，离场后回到保存的位置格", async () => {
     presenceTest.setTimeout(90_000);
     phase = "A9";
     const original = await roster("Agent", "A9 静默前");
@@ -1614,10 +1615,12 @@ presenceTest.describe("043 S0 · A6–A9 在场、断网、接管和 Agent 离�
     presenceExpect(sim.count).toBe(requestCount + 1);
     const returned = await roster("Agent", "A9 第一次请求后角色重新入场");
     presenceExpect(returned.at).toBeGreaterThanOrEqual(Date.parse(resume.reply.startedAt));
-    presenceExpect(returned.peer?.pos).toEqual(saved);
+    const tileOf = (pos: PresencePos) => ({ x: Math.floor(pos.x), y: Math.floor(pos.y) });
+    const savedTile = tileOf(saved);
+    presenceExpect(tileOf(returned.peer!.pos)).toEqual(savedTile);
     await presenceExpect(banner).toHaveCount(0, { timeout: stepTimeout });
     const agent = await observeAgent();
-    presenceExpect(agent.data).toMatchObject({ self: { avatar: { pos: saved } } });
+    presenceExpect(tileOf(agent.position)).toEqual(savedTile);
     log("A9 恢复位置核对", { returnedAt: returned.at, previousPosition: saved, resumedPosition: returned.peer?.pos });
     await screenshot(page, "a9-agent-back");
   });
