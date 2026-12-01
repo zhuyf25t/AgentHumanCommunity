@@ -13,6 +13,26 @@
   --color-circle-forming: #5bbf6a;
   --color-circle-settled: #e8c547;
   --font-pixel: "Fusion Pixel 12px Proportional zh_hans", "Ark Pixel 12px Proportional zh_cn", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+
+  /* M4.5 新视觉（Claude，README §18.5；与 frontend/prototype/shared.css 一致）。
+     旧的 paper / ink 变量在 F2、F3 替换完页面后删除；在此之前新旧并存，避免影响进行中的验收。 */
+  --color-ground: #0e151c;          /* 画布外、雾的底色 */
+  --color-panel: rgb(18 29 39 / 0.94);
+  --color-panel-solid: #121d27;
+  --color-raise: #1b2a37;           /* 面板内可点的元素 */
+  --color-raise-2: #223444;
+  --color-line: rgb(214 232 245 / 0.10);
+  --color-text: #eef3f6;
+  --color-muted: #9fb1bf;
+  --color-mp-new: #4fa3ff;
+  --color-hp-new: #e8604c;
+  --color-settled: #f5c542;
+  --color-forming: #57c77a;
+  --color-danger: #ff6b5e;
+  --font-text: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-hud: "Silkscreen", ui-monospace, "Consolas", monospace;
+  --radius-panel: 14px;
+  --radius-control: 9px;
 }
 
 html,
