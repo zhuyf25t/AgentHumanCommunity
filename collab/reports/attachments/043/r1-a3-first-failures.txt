@@ -1,0 +1,12 @@
+T=eeaae915602becac1740819293653a1ae4d8a4c4
+.> powershell.exe -NoProfile -File scripts/verify.ps1
+startUTC=2026-12-01T08:59:03.0193765+00:00
+endUTC=2026-12-01T09:07:35.6058828+00:00
+seconds=512.587
+exit=1
+rawSHA256=426d6a3e11cf2e509bdaf48a7e5363a33d8f3b2b31103fd45a9ed24618644efa
+command | seconds | exit
+backend> sbt test | 508.93 | 1
+==> X ahc.infrastructure.RateLimitHttpSpec.R18 a Human first load and 60 seconds of browser polling all get 200  30.064s java.util.concurrent.TimeoutException: test timed out after 30 seconds
+==> X ahc.services.world.MoveToSpec.M4 accepts Agent move-to through HTTP with the exact ticket and no immediate movement  8.71s java.lang.AssertionError: unexpected close 1013
+[error] Failed: Total 367, Failed 2, Errors 0, Passed 365
