@@ -13,7 +13,7 @@ README §18；决策 D-047 – D-053。047 **WITHDRAWN**（D-047：相关 spec �
 
 | # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
 |---|---|---|---|---|---|
-| 048 | [按格移动、视线视野与点击寻路](tickets/048_be-world_grid-movement-vision.md) | 无（基于 `m4`） | TODO | — | `services/{world,realtime,agent,social}/**`（main + test）、`ContractExport`、`Main`（仅装配）、`contract/**`、`agent-skill/tools.json`、`src/generated/**`、`src/infrastructure/**`、`src/shared/**`（不含 `styles.css`）、`src/pages/world/**`、`frontend/e2e/**`、`scripts/load/**` |
+| 048 | [按格移动、视线视野与点击寻路](tickets/048_be-world_grid-movement-vision.md) | 无（基于 `m4`） | TODO | r1 DOING（2026-12-01T17:01Z 领取） | `services/{world,realtime,agent,social}/**`（main + test）、`ContractExport`、`Main`（仅装配）、`contract/**`、`agent-skill/tools.json`、`src/generated/**`、`src/infrastructure/**`、`src/shared/**`（不含 `styles.css`）、`src/pages/world/**`、`frontend/e2e/**`、`scripts/load/**` |
 | 051 | [模拟模式 `/dev/world`、`/dev/ui` 与一键截图](tickets/051_fe-dev_mock-mode-shots.md) | 048 DONE（新契约类型） | TODO | — | `src/dev/**`、`AppRouter.tsx`、`WorldPage/index.tsx` 与 `WorldPage/hooks/**`（仅数据源切换）、`e2e/dev-shots.spec.ts`、`playwright.config.ts`、`package.json`（仅脚本） |
 
 ### 提案（未派发，Claude 会在 048 进行期间写完）
