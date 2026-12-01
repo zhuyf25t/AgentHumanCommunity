@@ -1,0 +1,954 @@
+<title>人机共栖 · 世界页原型</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Silkscreen&display=swap">
+<style>
+/* 布局：全屏像素世界（左） + 右侧聊天面板；HUD 浮在世界上。单一主题：深色玻璃面板压在明亮的白天校园上。
+   这是 Claude 的视觉参照（README §18.5，D-051）。颜色与尺寸会原样进入 frontend/src/styles.css 的 @theme。 */
+:root {
+  color-scheme: dark;
+  --ground: #0e151c;           /* 画布外、雾的底色 */
+  --panel: rgba(18, 29, 39, 0.94);
+  --panel-solid: #121d27;
+  --raise: #1b2a37;            /* 面板内的可点元素 */
+  --line: rgba(214, 232, 245, 0.10);
+  --text: #eef3f6;
+  --muted: #9fb1bf;
+  --human: #f28c28;            /* 人类：橙（README §2.7，不可改） */
+  --agent: #c964cf;            /* Agent：紫粉（不可改） */
+  --system: #8c99a6;
+  --mp: #4fa3ff;
+  --hp: #e8604c;
+  --settled: #f5c542;          /* 黄圈 */
+  --forming: #57c77a;          /* 绿圈 */
+  --danger: #ff6b5e;
+  --font-text: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-pixel: "Silkscreen", ui-monospace, "Consolas", monospace;
+  --dock-w: 360px;
+  --radius: 10px;
+}
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; margin: 0; }
+body { background: var(--ground); color: var(--text); font: 14px/1.5 var(--font-text); }
+button { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--mp); outline-offset: 2px; }
+
+#app { position: relative; height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) var(--dock-w); }
+#app.dock-closed { grid-template-columns: minmax(0, 1fr) 0; }
+.stage { position: relative; min-width: 0; overflow: hidden; }
+#world { position: absolute; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; cursor: pointer; }
+.stage.agent-mode::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 3px var(--agent), inset 0 0 60px rgba(201, 100, 207, .35); }
+
+/* 左上：自己的状态胶囊 */
+.me { position: absolute; top: 14px; left: max(14px, env(safe-area-inset-left, 0px)); display: flex; gap: 10px; align-items: center;
+  padding: 8px 14px 8px 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+.me canvas { width: 44px; height: 44px; image-rendering: pixelated; background: var(--raise); border-radius: 10px; }
+.me-main { display: grid; gap: 4px; min-width: 168px; }
+.me-name { display: flex; gap: 8px; align-items: baseline; font-weight: 700; }
+.me-name small { color: var(--muted); font-weight: 400; }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 0 7px; border-radius: 999px; font-size: 11px; line-height: 18px; font-weight: 500; white-space: nowrap; }
+.chip.human { background: rgba(242,140,40,.18); color: var(--human); }
+.chip.agent { background: rgba(201,100,207,.2); color: #e39be7; }
+.chip.system { background: rgba(140,153,166,.18); color: var(--system); }
+.chip.warn { background: rgba(255,107,94,.16); color: var(--danger); }
+.bar { display: grid; grid-template-columns: 22px 1fr 38px; gap: 6px; align-items: center; font: 10px var(--font-pixel); color: var(--muted); }
+.bar i { display: block; height: 6px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
+.bar i b { display: block; height: 100%; background: var(--mp); border-radius: 3px; transition: width .2s; }
+.bar.hp i b { background: var(--hp); }
+.bar span:last-child { text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+.immune { font-size: 11px; color: var(--muted); }
+
+/* 右上：小地图 */
+.mini { position: absolute; top: 14px; right: 14px; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+.mini canvas { display: block; width: 150px; height: 112.5px; image-rendering: pixelated; border-radius: 6px; }
+.mini div { display: flex; justify-content: space-between; margin-top: 4px; font: 10px var(--font-pixel); color: var(--muted); }
+.key { display: inline-block; min-width: 16px; padding: 0 4px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; font: 10px/14px var(--font-pixel); text-align: center; color: var(--text); background: var(--raise); }
+
+/* 底部：常驻动作 + 键位提示 */
+.actions { position: absolute; left: 50%; bottom: max(16px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; gap: 8px; align-items: center;
+  padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--raise); cursor: pointer; white-space: nowrap; }
+.btn:hover { border-color: rgba(214,232,245,.28); }
+.btn.primary { background: var(--human); border-color: transparent; color: #1d1206; font-weight: 700; }
+.btn.agent-on { background: var(--agent); border-color: transparent; color: #210b22; font-weight: 700; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.hint { padding: 0 8px; font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+
+/* 顶部中间：邀请 / 提示 */
+.toasts { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: grid; gap: 8px; justify-items: center; pointer-events: none; }
+.toast { pointer-events: auto; display: flex; gap: 10px; align-items: center; padding: 8px 8px 8px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.35); animation: drop .2s ease-out; }
+.toast.plain { padding: 8px 14px; }
+@keyframes drop { from { transform: translateY(-6px); opacity: 0 } }
+
+/* 点击角色：名片气泡 */
+.pop { position: absolute; width: 268px; padding: 12px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 40px rgba(0,0,0,.5); display: grid; gap: 10px; z-index: 5; }
+.pop header { display: flex; gap: 10px; align-items: center; }
+.pop header canvas { width: 48px; height: 48px; image-rendering: pixelated; background: var(--raise); border-radius: 10px; }
+.pop h3 { margin: 0; font-size: 15px; }
+.pop p { margin: 0; color: var(--muted); font-size: 13px; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.tags span { padding: 0 7px; border-radius: 6px; background: var(--raise); font-size: 12px; color: var(--muted); }
+.pop .row { display: flex; gap: 6px; flex-wrap: wrap; }
+.pop .btn { height: 30px; font-size: 13px; }
+.pop .note { font-size: 12px; color: var(--muted); }
+
+/* 右侧：聊天面板（主角） */
+.dock { min-width: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr); background: var(--panel-solid); border-left: 1px solid var(--line); overflow: hidden; }
+.dock-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 8px 16px; }
+.dock-head h2 { margin: 0; font-size: 15px; }
+.icon-btn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); background: var(--raise); cursor: pointer; }
+.dock-tab { position: absolute; top: 50%; right: 0; transform: translateY(-50%); padding: 12px 6px; writing-mode: vertical-rl; background: var(--panel); border: 1px solid var(--line); border-right: 0; border-radius: 10px 0 0 10px; cursor: pointer; }
+.ask { margin: 0 12px 8px; padding: 12px; border-radius: 12px; background: linear-gradient(135deg, rgba(201,100,207,.22), rgba(201,100,207,.08)); border: 1px solid rgba(201,100,207,.45); display: grid; gap: 8px; }
+.ask b { color: #eab1ee; font-size: 12px; letter-spacing: .02em; }
+.ask p { margin: 0; }
+.ask .row { display: flex; gap: 6px; flex-wrap: wrap; }
+.ask .btn { height: 30px; font-size: 13px; }
+.dock-body { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.convs { display: grid; gap: 2px; padding: 0 8px 8px; border-bottom: 1px solid var(--line); max-height: 40vh; overflow: auto; }
+.conv { display: grid; grid-template-columns: 10px minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 8px; border-radius: 9px; border: 0; background: transparent; text-align: left; cursor: pointer; }
+.conv:hover { background: var(--raise); }
+.conv.on { background: var(--raise); box-shadow: inset 2px 0 0 var(--mp); }
+.conv .dot { width: 10px; height: 10px; border-radius: 3px; }
+.conv .t { min-width: 0; }
+.conv .t div { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conv .t small { display: block; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.badge { min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--mp); color: #06192e; font: 10px/18px var(--font-pixel); text-align: center; }
+.thread { min-height: 0; overflow: auto; padding: 12px 14px; display: grid; align-content: start; gap: 12px; }
+.thread-title { font-size: 12px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+.msg { display: grid; gap: 3px; }
+.msg .who { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); }
+.msg .who b { color: var(--text); font-weight: 500; }
+.msg .body { padding: 7px 10px; border-radius: 4px 12px 12px 12px; background: var(--raise); width: fit-content; max-width: 100%; overflow-wrap: anywhere; }
+.msg.mine { justify-items: end; }
+.msg.mine .who { flex-direction: row-reverse; }
+.msg.mine .body { border-radius: 12px 4px 12px 12px; background: rgba(242,140,40,.16); }
+.msg.sys { justify-items: center; }
+.msg.sys .body { background: transparent; color: var(--system); font-size: 12px; padding: 0; }
+.composer { display: flex; gap: 8px; padding: 10px 12px max(12px, env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); }
+.composer input { flex: 1; min-width: 0; height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--ground); color: var(--text); font: inherit; }
+.composer small { align-self: center; color: var(--muted); font-size: 11px; white-space: nowrap; }
+
+/* 大地图 */
+.big { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(8, 12, 16, .72); }
+.big-card { width: min(920px, calc(100% - 32px)); height: min(620px, calc(100% - 32px)); display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 12px; padding: 12px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 16px; }
+.big-card canvas { width: 100%; height: 100%; min-height: 0; image-rendering: pixelated; border-radius: 10px; background: var(--ground); cursor: crosshair; }
+.big-side { display: grid; align-content: start; gap: 10px; }
+.big-side h3 { margin: 0; font-size: 15px; display: flex; justify-content: space-between; }
+.big-side .kv { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; }
+.big-side .kv b { color: var(--text); font: 12px var(--font-pixel); }
+.big-side small { color: var(--muted); font-size: 11px; }
+
+@media (max-width: 760px) {
+  #app, #app.dock-closed { grid-template-columns: 1fr; }
+  .dock { position: absolute; left: 0; right: 0; bottom: 0; height: 46%; border-left: 0; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; z-index: 4; }
+  #app.dock-closed .dock { display: none; }
+  .mini { display: none; }
+  .actions { bottom: calc(46% + 12px); }
+  #app.dock-closed .actions { bottom: max(16px, env(safe-area-inset-bottom, 0px)); }
+  .hint { display: none; }
+  .me-main { min-width: 128px; }
+  .dock-tab { top: auto; bottom: 16px; transform: none; writing-mode: horizontal-tb; border-radius: 10px 0 0 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
+</style>
+
+<div id="app">
+  <section class="stage" id="stage">
+    <canvas id="world" aria-label="校园世界"></canvas>
+
+    <div class="me" id="me">
+      <canvas id="me-face" width="16" height="16"></canvas>
+      <div class="me-main">
+        <div class="me-name">青禾 <small>@qinghe</small> <span class="chip human" id="me-mode">人类</span></div>
+        <div class="bar"><span>MP</span><i><b id="mp-bar"></b></i><span id="mp-num">72</span></div>
+        <div class="immune" id="me-hp">人类操控 · 不可攻击</div>
+      </div>
+    </div>
+
+    <div class="mini" id="mini" title="打开大地图（M）">
+      <canvas id="mini-map" width="100" height="75"></canvas>
+      <div><span id="coord">61, 35</span><span><span class="key">M</span> 地图</span></div>
+    </div>
+
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+
+    <div class="actions">
+      <button class="btn" id="btn-circle"><span class="key">C</span> 画圈</button>
+      <button class="btn" id="btn-deleg"><span class="key">T</span> 交给我的 Agent</button>
+      <span class="hint"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> 走一格 · 点击地面寻路 · 点人看名片</span>
+    </div>
+
+    <div class="pop" id="pop" hidden></div>
+    <button class="dock-tab" id="dock-open" hidden>聊天</button>
+
+    <div class="big" id="big" hidden>
+      <div class="big-card">
+        <canvas id="big-map"></canvas>
+        <div class="big-side">
+          <h3>大地图 <button class="icon-btn" id="big-close" aria-label="关闭大地图">✕</button></h3>
+          <div class="kv">我的位置 <b id="big-me">61, 35</b></div>
+          <div class="kv">选中 <b id="big-sel">—</b></div>
+          <div class="kv">穿越消耗 <b id="big-cost">—</b></div>
+          <button class="btn primary" id="big-go" disabled>穿越到这里</button>
+          <small>滚轮缩放，点击选点。穿越费用 = 10 + 0.6 × 距离，最多 60 MP。地图 © OpenStreetMap contributors (ODbL)</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="dock" id="dock" aria-label="聊天">
+    <div class="dock-head"><h2>聊天</h2><button class="icon-btn" id="dock-close" aria-label="收起聊天">→</button></div>
+    <div class="ask" id="ask">
+      <b>你的 Agent 想问你</b>
+      <p>苏禾（Agent 托管中）想和你升级为永久好友。你们昨天在读书会聊过《看不见的城市》。要接受吗？</p>
+      <div class="row"><button class="btn primary" data-ans="接受">接受</button><button class="btn" data-ans="再等等">再等等</button><button class="btn" data-ans="婉拒">婉拒</button></div>
+    </div>
+    <div class="dock-body">
+      <div class="convs" id="convs"></div>
+      <div class="thread" id="thread"></div>
+      <form class="composer" id="composer">
+        <input id="say" autocomplete="off" maxlength="500" placeholder="说点什么…（Enter 发送）">
+        <button class="btn primary" type="submit">发送</button>
+      </form>
+    </div>
+  </aside>
+</div>
+
+<script>
+"use strict";
+/* ───────── 地图（由 assets/map/m0-auditorium.tmj 导出：G 草地 P 小路 R 道路 L 广场 B 建筑 T 树丛 W 水面） ───────── */
+const MAP_TXT = `
+TTTTPPTTTTTTTTTTTTTTTTTTTTPPPPPPPPPPPPPPPPPGGGTTTTTTGGGGGGGGGGGPPPGGGGGGGGGGGGGPGGGGBBBBBBBBBBGGGGGG
+TTTTTPTTPPPPPPPPPPPPPPPPPPPPPPPPPPPPPGGGPPPGGGGGGGGGGGGGGGGGGGGPPPGGGGGGGGGGGGGPGGGGGGBBBBBBBBGGGGGG
+PPPPPPPPPPPPPPPPPTTTTTTTTGGGGGGGGGGGGGGGPPPGGGGGGGGGGGGGGGGGGGGPPPGGGGGGGGGGGGGPPGGGGGBBBBBBBBGGGGGG
+TTTTTPTTTTTTTTTTTTTTTTTTTGGGGGGGGGGGGGGGPPPGGGGGGGGGGGGGGGGGGGGPPPGGGGGGGGGGGGGPPGGGGGBBBBBBBBGGGGGG
+TTTTTPTTTTTTTTTTTTTTTTTTTGGGGGGGGGGGGGGGPPPGGGGGGGGGGGGGGGGGGGGPPPGGGGGGGGGGGGGPPGGGGGBBBBBBBBGGGGGG
+TTTTTPTTTTTTTTTTTTTTTTTGPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPGGGGGGGGGGGGGPPGGGGGBBBBBBBBGGGGGG
+TTTTTPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPGGGGGGGGGGGGGPPGGGGGBBBBBBBBGGGGGG
+PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPGGGGGGGGGGGGGGGGGGGGGGGGGGGGGPPGGGGGGGGGGGGGPPGGGGGBBBBBBBBGGGGGG
+PPPPPPPPPPPPPPPGGGGGGGGGGGGPPGGGGGGGGGGGGGGGGGGGGGGTTTTTTTTTTTGGPPGGGGGGGGGGGGGPPGGGGGBBBBBBBBGGGGGG
+GGGGGGGGGGGGGGGGGGGGGGGGGGGPPPGTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTGGPPGGGGGGGGGGGGGPPGGGGGBBBBBBBBGGGGGG
+TTTTTTTTTTTTTTTTTTTTTTTTTTTPPPGTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTGGPPGGGGGGGGGGGGGPPGGGGGBBBBBBBBGGGGGG
+GGGGGGGGGGGGGGGGGGGGGGGGGGGPPPGTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTGGPPGGGGGGGGGGGGGPPGGGGGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGGGGGGGGGGGGGPPPGTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTGPPPGGGGGGGGGGGGGPGGGGGGGPPPPPPPPPPPP
+GGGGGGGGGGGGGGGGGGGGGGGGGGGPPPGTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTGPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+GGGGGGGGGGGGGGGGGGGGGGGGGGGPPPGTTTTTTTTTTTTTTTTTPPPPPPPPPPPPPPPPPPPPPPPPPPPPGGGGGGGGGGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGGGGGGGGGGGGGPPPGGPPPPPPPPPPPPPPPPPPPPPPPPPGGGGGGGPPPGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+GGGGGGGGGGGGGGGGGGPPPPPPPPPPPPPPPPPPPPPPGGGGGGGGGGGWWWWWWWWWWWWWPPPGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+GGGGPPPPPPPPPPPPPPPPPPPPPGGGPPGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWPPPGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+PPPPPPPPPPPGGGGGGGGGGGGGGWWWPPWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWPPPWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+GGGGGGGGGGGGGGGWWWWWWWWWWWWWPPWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWPPPWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+GGGWWWWWWWWWWWWWWWWWWWWWWWWWPPWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWPPPGGWWWWWWWWGGGGGGGGGGGGGGGGGGGGGGG
+WWWWWWWWWWWWWWWWWWWWWWWWWWWWPPWWWWWWWWWWWWWWWWWWWWWWGGGGGGGGGGGGPPPGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+WWWWWWWWWWWWWWWWWWWWWWWWWWWWPPPWWWWWWWGGGGGGGGGGGGGGGGGGGGGGGGGGPPPGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+WWWWWWWWWWWWWWWWWWWWWWGGGGGGPPPGGGGGGGGGGGGGGGGPPPPPPPPPPPPPPPPPPPPGGGGGGGGGGGGGGGGGPPPPPPPPPPPPPPPP
+WWWWWWWWWWWWWGGGGGGGGGGGGPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPGGGGGGGGPPGPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+WWWWWWGGGGGGGGGPPPPPPPPPPPPPPPPPPPPPPGGGGGGGGGGGGGGGGGGGGGGGGGGGPPPPPPPPPPPPPPPPPPPPPPPPPPPPPGGGGGGG
+GGGGGPPPPPPPPPPPPPPGGGGGTTTTGPPGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGPPPPPPPPPPPPPPGGGGGGGGGGGGGGGGGGGGGGGG
+PPPPPPPPPPGGGTTTTTTTTTTTTTTTGPPPPPPPPPGGGGGGBBBBBBBBBBGGGGGGPPPGGPPGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+GGGTTTTTTTTTTTTTTTTTTTTTTTTTGPPGGGGGGPGGGGGGBBBBBBBBBBGGGGGGPGGGGPPGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTGPPPGGGGGPGGGGGGBBBBBBBBBBGGGGGPPGGGGPPGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTGPPPGGGGPPGGGGGGBBBBBBBBBBGGGGGPPGGGGPPGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTGPPPGGGGPPGGGGGGBBBBBBBBBBGGGGGGPGGGGPPGGGGGGGGGGGGGGGGGGGGGGGGBBBBBBBBB
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTGPPGGGGPGGGGGGGBBBBBBBBBBBBBGGGPGGGGPPGGGGGGGBBBBBBBBBBBBBBBBBBBBBBBBBB
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTGPPGGGGPGGGGGBBBBBBBBBBBBBBBGGGPGGGGPPGGGBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTGPPGGGPPGGGGGBBBBBBBBBBBBBBBGGGPGGGGPPPGGBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTGPPGGGPPGGGGGBBBBBBBBBBBBBBBGGGPGGGGPPPGGBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTGPPPGGGPGGGGGGBBBBBBBBBBBBBBBGGPGGGGPPPGGBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTGPPPGGGPGGGGGGBBBBBBBBBBBBBBBGGPGGGGPPPGGBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTPPPGGGPGGGGGGBBBBBBBBBBBBBBBGGPGGGGPPPGGBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTPPPGGGPPGGGGGBBBBBBBBBBBBBBBGGPPGGGPPPGGBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTGPPGGGGPGGGGGBBBBBBBBBBBBBBBGGPPGGGPPPGGBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTGPPGGGGPGGGGGBBBBBBBBBBBBBBBGGPPGGGPPPGGBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTGPPGGGGPPGGGGBBBBBBBBBBBBBGGGGPPGGGPPPGGGBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTGPPPGGGPPGGGGGGBBBBBBBBBBBGGGGGPGGGPPPGGGBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTPPPGGGGPGGGGGGBBBBBBBBBBBGGGGGPGGGGPPGGGBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+PTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTPPPGGGGPGGGGGGBBBBBBBBBBBGGGGGPPGGGPPGGGBBBBBBBBBBBBBBBBBGGGGGGGGGGGG
+PPPTTTTTTTTTTTTTTTTTTTTTTTTTTTTPPPGGGGPGGGGGGBBBBBBBBBBBGGGGGGPPGGPPGGGBBBBBBBBBBBGGGGGGGGGGGGGGGGGG
+TPPPTTTTTTTTTTTTTTTTTTTTTTTTTTTGPPGGGGPGGGGGGBBBBBBBBBBBGGGGGGPPGGPPGGGBBBBBBBBBBBGGGGGGGGGGGGGGGGGG
+TTTPPTTTTTTTTTTTTTTTTTTTTTTTTTTGPPGGGPPGGGGGGBBBBBBBBBBGGGGGGGPPGGPPGGGBBBBBBBBBBBGGGGGGGGGGGGGGGGGG
+WWTTPPTTTTTTTTTTTTTTTTTTTTTTTTTGPPGGGPPGGGGGGGGGGGPGGGGGGGGGGGPGGGPPGGGBBBBBBBBBBBGGGGGGGGGGGGGGGGGG
+WWWTTPPTTTTTTTTTTTTTTTTTTTTTTTTGPPGGGGPGGGGGGGGGGGPGGGGGGGGGGPPGGGPPGGGBBBBBBBBBBBGGGGGGGGGGGGGGGGGG
+WWWWTTPPTTTTTTTTTTTTTTTTTTTTTTTTPPPGGGPPGGGGGGGGGGPGGGPPPPPPPPGGGGPPGGGBBBBBBBBBBBGGGGGGGGGGGGGGPPPP
+WWWWWTPPTTTTTTTTTTTTTTTTTTTTTTTTPPPGGGGPPGGGGPPPPPPPPPPPPPPPPGGGGGPPGGGBBBBBBBBBBBGGGGGGGGPPPPPPPPPP
+WWWWWTPPTTTTTTTTTTTTTTTTTTTTTTTTPPPGGGGPPPPPPPPPGGPGGGGGGGGGGGGGGGPPGGGBBBBBBBBBBBGGGGGGGGPPPPPPPPPP
+WWWWWWTPTTTTTTTTTTTTTTTGGGGGGGGGPPPGGGGGGGGGGGGGGGPGGGGGGGGGGGGGGGPPPGGBBBBBBBBBBBGGGGGGGPPPGGGGGGGG
+WWWWWWTPTTTTTTGGGGGGGGGGGGGGGGGGGPPGGGGGGGGGGGGGGGPGGGGGGGGGGGGLLLPPPGGBBBBBBBBBBBGGGGGGGPPPGGGGGGGG
+WWWWWTTPTTTTTGGGGGGGGGGGGGGGGGGGGPPGGGGGGGGGGGGGGGPLLLLLLLLLLLLLLLPPPGGGBBBBBBBBBBGGGGGGGPPGGGGGGGGG
+WWWWWTTPPTTTGGGPPPPPPPPPPPPPPPPPPPPGGGLLLLLLLLLLLLPLLLLLLLLLLLLLLLPPPGGGBBBBBBBBBBGGGGGGPPPGGGGGGGGG
+WWWWWTTPPTTGGPPPPPPPPPPPPPPPPPPPPPPPLLLLLLLLLLLLLLPLLLLLLLLLLLLLLLPPPGGGBBBBBBBBBBGGGGGGPPGGGGGGGGGG
+WWWWWTTPPTPPPPGGGPGGGGGGBBBBBBBGGPPPLLLLLLLLLLLLLLPLLLLLLLLLLPPPPPPPPGGGBBBBBBBBBBGGGGGPPPGGGGGGGGGG
+WWWWTTTTPPPPGGGGGPBBBBBBBBBBBBBGGPPPLLLLLLLLLLLLLPPPPPPPPPPPPPPPPPPPPGGGBBBBBBBBBBGGGGGPPGGGGGGGGGGG
+WWTTTPPPPTTGGGGGGPGBBBBBBBBBBBBGGPPPLPPPPPPPPPPPPPPPPPPLLLLLLLLLLLPPPGGGBBBBBBBBBBGGGGPPPGGGGGGGGGGG
+TTTPPPPTTTTGGGGGGPGBBBBBBBBBBBBBGGPPPPPPPPPLLLLLLLLLLLLLLLLLLLLLLLPPPGGGBBBBBBBBBBGGGGPPGGGGGGGGGGGG
+TPPPTTTTTTTGGGGGGPGBBBBBBBBBBBBBGGPPLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLPPGGGBBBBBBBBBBGGGPPPGGGGGPPPPPPP
+PPTTTTTTTTTGGGGGGPPBBBBBBBBBBBBBGGPPLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLPPGGGBBBBBBBPPPPPPPPGGGGGGPPGGGGG
+TTTTTTTTTTTGGGGGGPPBBBBBBBBBBBBBGGPPPLLLLLLLLLLLLLLLLLLLGGGGGGGGGGGPPPPPPPPPPPPPPPPPPPPGGGGGGPPGGGGG
+TTTTTTTTTTTGGGGGGPPBBBBBBBBBBBBBGGPPPLLLLLGGGGGGGGGGGGGGGGGGGGGGGGGPPPPPPPPPPPPPPGGGGGGGGGGGGGPGGGGG
+GGGGGGGGGGGGGGGGGPPBBBBBBBBBBBBBGGPPPGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGPPGGGGGGGGGGPGGGGGGGGGGGGGGPGGGGG
+GGGGGGGGGGGGGGGGGPPBBBBBGGGGGGGGGGPPPGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGPPPGGGGGGGGGPGGGGGGGGGGGGGGPGGGGG
+BBBBBBBBBBBBBGGGGGPGGPPPPPPPPPPPPPPPPGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGPPPGGGGGGGGGPPGGGGGGGGGGGGGPGGGGG
+BBBBBBBBBBBBBGGGGGPPPPPPPPPPGGGGGGPPPGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGPPPGGGGGGGGGPPGGGGGGGGGGGGGPGGGGG
+BBBBBBBBBBBBBGGGGGPGGGBBBBBBBBBBGGGPPGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGPPPGGGGGGGGGPPGGGGGGGGGGGGGPPGGGG
+BBBBBGGGGBBBBGGGGGPGGBBBBBBBBBBBGGGPPGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGPPPGGGGGGGGGPPGGGGGGGGGGGGGPPGGGG
+GGGGGGGGGBBBBGGGGGPGGBBBBBBBBBBBGGGPPGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGPPPGGGGGGGGGPPGGGGGGGGGGGGGPPGGGG
+GGGGGGGGGBBBBBGGGGPPGBBBBBBBBBBBGGGPPGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGPPPGGGGGGGGGPPPGGGGGGGPPPPPPPGGGG
+`;
+const ROWS = MAP_TXT.trim().split("\n");
+const MW = 100, MH = 75, TS = 16, VIEW_W = 25, VIEW_H = 15, VISION = 10, STEP_MS = 250;
+const at = (x, y) => (x < 0 || y < 0 || x >= MW || y >= MH) ? "X" : ROWS[y][x];
+const WALK = new Set(["G", "P", "R", "L"]);
+const isWalk = (x, y) => WALK.has(at(x, y));
+const blocksSight = (x, y) => { const c = at(x, y); return c === "B" || c === "T" || c === "X"; };
+
+function rnd(a, b, c) {
+  let h = Math.imul(a | 0, 0x27d4eb2d) ^ Math.imul(b | 0, 0x165667b1) ^ Math.imul(c | 0, 0x9e3779b1);
+  h = Math.imul(h ^ (h >>> 15), 0x85ebca6b); h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+function shade(hex, k) {
+  const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const f = v => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k)));
+  return "#" + ((1 << 24) | (f(r) << 16) | (f(g) << 8) | f(b)).toString(16).slice(1);
+}
+
+/* ───────── 地形绘制（每格 16 像素，原创像素风） ───────── */
+const buildingId = new Int32Array(MW * MH).fill(-1);
+(function labelBuildings() {
+  let id = 0;
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+    if (at(x, y) !== "B" || buildingId[y * MW + x] >= 0) continue;
+    const st = [[x, y]]; buildingId[y * MW + x] = id;
+    while (st.length) {
+      const [cx, cy] = st.pop();
+      for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+        const nx = cx + dx, ny = cy + dy;
+        if (at(nx, ny) === "B" && buildingId[ny * MW + nx] < 0) { buildingId[ny * MW + nx] = id; st.push([nx, ny]); }
+      }
+    }
+    id++;
+  }
+})();
+const ROOFS = ["#b5553f", "#8f7a6a", "#c07a4f", "#7d8b6b", "#a2604f", "#8a6f86"];
+
+function speckle(g, ox, oy, k, a, ca, b, cb) {
+  for (let j = 0; j < TS; j++) for (let i = 0; i < TS; i++) {
+    const r = rnd(ox + i, oy + j, k);
+    if (r < a) { g.fillStyle = ca; g.fillRect(ox + i, oy + j, 1, 1); }
+    else if (r > 1 - b) { g.fillStyle = cb; g.fillRect(ox + i, oy + j, 1, 1); }
+  }
+}
+function disc(g, cx, cy, r, color) {
+  g.fillStyle = color;
+  for (let dy = -r; dy <= r; dy++) { const w = Math.floor(Math.sqrt(r * r - dy * dy) + 0.35); g.fillRect(cx - w, cy + dy, 2 * w + 1, 1); }
+}
+function paintTile(g, x, y, phase) {
+  const c = at(x, y), ox = x * TS, oy = y * TS;
+  if (c === "G" || c === "T") {
+    g.fillStyle = c === "G" ? "#7cc36b" : "#69ad5b"; g.fillRect(ox, oy, TS, TS);
+    speckle(g, ox, oy, 1, 0.09, "#6db35e", 0.05, "#93d17f");
+    if (c === "G" && rnd(x, y, 7) < 0.07) {
+      const fx = ox + 3 + Math.floor(rnd(x, y, 8) * 10), fy = oy + 3 + Math.floor(rnd(x, y, 9) * 10);
+      const petal = ["#ffffff", "#ffd75e", "#ff9fb6", "#b9a6ff"][Math.floor(rnd(x, y, 10) * 4)];
+      g.fillStyle = petal; g.fillRect(fx - 1, fy, 3, 1); g.fillRect(fx, fy - 1, 1, 3);
+      g.fillStyle = "#f2a531"; g.fillRect(fx, fy, 1, 1);
+    }
+  } else if (c === "P") {
+    g.fillStyle = "#dcc48f"; g.fillRect(ox, oy, TS, TS);
+    speckle(g, ox, oy, 2, 0.12, "#cdb27c", 0.06, "#e8d3a3");
+    g.fillStyle = "#c2a56f";
+    if (!WALK.has(at(x, y - 1)) || at(x, y - 1) === "G") g.fillRect(ox, oy, TS, 1);
+    if (!WALK.has(at(x, y + 1)) || at(x, y + 1) === "G") g.fillRect(ox, oy + TS - 1, TS, 1);
+    if (!WALK.has(at(x - 1, y)) || at(x - 1, y) === "G") g.fillRect(ox, oy, 1, TS);
+    if (!WALK.has(at(x + 1, y)) || at(x + 1, y) === "G") g.fillRect(ox + TS - 1, oy, 1, TS);
+  } else if (c === "R") {
+    g.fillStyle = "#8b9098"; g.fillRect(ox, oy, TS, TS);
+    speckle(g, ox, oy, 3, 0.10, "#80858d", 0.06, "#9aa0a8");
+  } else if (c === "L") {
+    for (let row = 0; row < 4; row++) {
+      const off = row % 2 ? 4 : 0;
+      for (let col = -1; col < 3; col++) {
+        const bx = ox + col * 8 + off, by = oy + row * 4;
+        g.fillStyle = rnd(x * 8 + col, y * 4 + row, 4) < 0.5 ? "#dcb8a2" : "#d2ac95";
+        const x0 = Math.max(bx, ox), x1 = Math.min(bx + 8, ox + TS);
+        if (x1 > x0) { g.fillRect(x0, by, x1 - x0, 4); g.fillStyle = "#c39883"; g.fillRect(x0, by, x1 - x0, 1); if (bx >= ox) g.fillRect(bx, by, 1, 4); }
+      }
+    }
+  } else if (c === "W") {
+    g.fillStyle = "#4aa3d6"; g.fillRect(ox, oy, TS, TS);
+    for (let j = 0; j < TS; j++) {
+      const wy = oy + j, s = Math.floor(rnd(x, wy, 5) * 12);
+      if ((wy + phase * 3) % 6 === 0) { g.fillStyle = "#3d90c5"; g.fillRect(ox + s, wy, 4, 1); }
+      if ((wy + phase * 3) % 6 === 3 && rnd(x, wy, 6) < 0.6) { g.fillStyle = "#94d4f1"; g.fillRect(ox + (s + 6) % 13, wy, 2, 1); }
+    }
+    if (at(x, y - 1) !== "W") { g.fillStyle = "#bfe6f7"; g.fillRect(ox, oy, TS, 2); g.fillStyle = "#eaf7fd"; g.fillRect(ox, oy, TS, 1); }
+    if (at(x, y + 1) !== "W" && at(x, y + 1) !== "X") { g.fillStyle = "#357db0"; g.fillRect(ox, oy + TS - 1, TS, 1); }
+  } else if (c === "B") {
+    const roof = ROOFS[buildingId[y * MW + x] % ROOFS.length];
+    const wall = at(x, y + 1) !== "B";
+    if (wall) {
+      g.fillStyle = "#ece2cf"; g.fillRect(ox, oy, TS, TS);
+      g.fillStyle = shade(roof, -0.35); g.fillRect(ox, oy, TS, 3);
+      g.fillStyle = shade(roof, -0.15); g.fillRect(ox, oy + 3, TS, 1);
+      for (const wx of [3, 10]) {
+        g.fillStyle = "#8a7f70"; g.fillRect(ox + wx - 1, oy + 6, 5, 7);
+        g.fillStyle = "#7fb2d9"; g.fillRect(ox + wx, oy + 7, 3, 5);
+        g.fillStyle = "#d9eefb"; g.fillRect(ox + wx, oy + 7, 1, 2);
+      }
+      g.fillStyle = "#b8ab95"; g.fillRect(ox, oy + TS - 2, TS, 2);
+    } else {
+      g.fillStyle = roof; g.fillRect(ox, oy, TS, TS);
+      g.fillStyle = shade(roof, -0.14);
+      for (let j = 3; j < TS; j += 4) g.fillRect(ox, oy + j, TS, 1);
+      for (let j = 0; j < TS; j += 4) { const s = ((y * 4 + j / 4) % 2) ? 2 : 6; g.fillRect(ox + s, oy + j, 1, 3); g.fillRect(ox + s + 8, oy + j, 1, 3); }
+      // 屋檐：外圈 1 像素深色轮廓 + 内侧 2 像素亮边（北）/ 暗边（东西），让每栋楼有清楚的边
+      const n = at(x, y - 1) !== "B", w = at(x - 1, y) !== "B", e = at(x + 1, y) !== "B";
+      if (n) { g.fillStyle = shade(roof, -0.45); g.fillRect(ox, oy, TS, 1); g.fillStyle = shade(roof, 0.28); g.fillRect(ox, oy + 1, TS, 2); }
+      if (w) { g.fillStyle = shade(roof, -0.45); g.fillRect(ox, oy, 1, TS); g.fillStyle = shade(roof, 0.12); g.fillRect(ox + 1, oy + (n ? 1 : 0), 2, TS); }
+      if (e) { g.fillStyle = shade(roof, -0.45); g.fillRect(ox + TS - 1, oy, 1, TS); g.fillStyle = shade(roof, -0.25); g.fillRect(ox + TS - 3, oy + (n ? 3 : 0), 2, TS); }
+      // 屋顶设备：通风口与天窗，打破大块平面
+      if (!n && !w && !e && at(x, y + 2) === "B") {
+        const r = rnd(x, y, 21);
+        if (r < 0.05) {
+          g.fillStyle = "rgba(20,24,30,.28)"; g.fillRect(ox + 5, oy + 6, 8, 7);
+          g.fillStyle = "#c9ccd1"; g.fillRect(ox + 4, oy + 4, 8, 7); g.fillStyle = "#9da3ab"; g.fillRect(ox + 4, oy + 9, 8, 2);
+          g.fillStyle = "#6f757e"; g.fillRect(ox + 5, oy + 5, 6, 1); g.fillRect(ox + 5, oy + 7, 6, 1);
+        } else if (r < 0.09) {
+          g.fillStyle = shade(roof, -0.4); g.fillRect(ox + 3, oy + 4, 10, 8);
+          g.fillStyle = "#8fc3e3"; g.fillRect(ox + 4, oy + 5, 8, 6); g.fillStyle = "#d6eefa"; g.fillRect(ox + 4, oy + 5, 3, 2);
+        }
+      }
+    }
+  }
+  if (WALK.has(c)) {
+    if (at(x, y - 1) === "B") { g.fillStyle = "rgba(18,28,40,.22)"; g.fillRect(ox, oy, TS, 5); }
+    if (at(x - 1, y) === "B") { g.fillStyle = "rgba(18,28,40,.12)"; g.fillRect(ox, oy, 3, TS); }
+  }
+}
+function paintTree(g, x, y) {
+  const cx = x * TS + 8 + Math.round((rnd(x, y, 11) - 0.5) * 4), cy = y * TS + 6 + Math.round((rnd(x, y, 12) - 0.5) * 3);
+  const r = 8 + Math.floor(rnd(x, y, 13) * 2);
+  if (at(x, y + 1) !== "T") { g.fillStyle = "rgba(20,45,20,.28)"; g.fillRect(cx - 6, y * TS + 13, 13, 3); g.fillStyle = "#6b4a2f"; g.fillRect(cx - 1, y * TS + 11, 3, 4); }
+  disc(g, cx, cy, r + 1, "#2b5a31");
+  disc(g, cx, cy, r, "#3d8545");
+  disc(g, cx - 2, cy - 2, r - 3, "#4c9a50");
+  disc(g, cx - 3, cy - 4, 2, "#64b45c");
+  g.fillStyle = "#2f6a37"; g.fillRect(cx + 2, cy + 3, 2, 1); g.fillRect(cx - 4, cy + 4, 1, 1);
+}
+function paintMap(phase) {
+  const c = document.createElement("canvas"); c.width = MW * TS; c.height = MH * TS;
+  const g = c.getContext("2d");
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) paintTile(g, x, y, phase);
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(x, y) === "T") paintTree(g, x, y);
+  return c;
+}
+const MINI_COLORS = { G: "#7cc36b", T: "#3d8545", P: "#dcc48f", R: "#8b9098", L: "#d6b09a", W: "#4aa3d6", B: "#a06150" };
+function paintMini(canvas) {
+  const g = canvas.getContext("2d");
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { g.fillStyle = MINI_COLORS[at(x, y)]; g.fillRect(x, y, 1, 1); }
+}
+
+/* ───────── 原创像素形象：圆方块小生物 + 8 种配饰（不使用任何现有素材，D-053） ───────── */
+const BODY = {
+  S: ["................","....oooooooo....","...obbbbbbbbo...","..obhhbbbbbbbo..","..obhbbbbbbbbo..","..obbbbbbbbbbo..",
+      "..obbebbbbebbo..","..obbebbbbebbo..","..obpbbbbbbpbo..","..obbbbbbbbbbo..","..oBbbbbbbbbBo..","...oBBBBBBBBo...","....oooooooo...."],
+  N: ["................","....oooooooo....","...obbbbbbbbo...","..obbbbbbbbhbo..","..obbbbbbbbbbo..","..obbbbbbbbbbo..",
+      "..obbbbbbbbbbo..","..obbbbbbbbbbo..","..obbbbbbbbbbo..","..oBbbbbbbbbbo..","..oBBbbbbbbbBo..","...oBBBBBBBBo...","....oooooooo...."],
+  E: ["................","....oooooooo....","...obbbbbbbbo...","..obhhbbbbbbbo..","..obhbbbbbbbbo..","..obbbbbbbbbbo..",
+      "..obbbbbbbebbo..","..obbbbbbbebbo..","..obbbbbbbbpbo..","..obbbbbbbbbbo..","..oBbbbbbbbbBo..","...oBBBBBBBBo...","....oooooooo...."],
+};
+const LEGS = [
+  ["....oBo..oBo....", "....ooo..ooo...."],
+  ["....oBo..ooo....", "....ooo........."],
+  ["....ooo..oBo....", ".........ooo...."],
+];
+const ACC = {   // 每种形象的标志性配饰：行号 → 16 字符（"." 表示不改）；back = 背面是否也画
+  Scholar:  { c: { g: "#2a2230" }, rows: { 5: "....ggg..ggg....", 6: "....g.gggg.g....", 7: "....ggg..ggg...." }, back: false },
+  Runner:   { c: { r: "#e8503a" }, rows: { 3: "...rrrrrrrrrr...", 4: "..............r." }, back: true },
+  Painter:  { c: { v: "#b83a4b", w: "#f6d34a" }, rows: { 0: ".....vvvvvv.....", 1: "...vvvvvvvvvv...", 2: "....vvvvvvvvw..." }, back: true },
+  Coder:    { c: { k: "#33384f", K: "#5a6180" }, rows: { 0: "....kkkkkkkk....", 1: "...k........k...", 2: "..k..........k..", 5: ".KK..........KK.", 6: ".KK..........KK.", 7: ".kk..........kk." }, back: true },
+  Musician: { c: { m: "#7a4fd0", n: "#2a2230" }, rows: { 0: "...........n....", 10: "..ommmmmmmmmmo..", 11: "...ommmmmmmmo...", 12: "....oooooomm...." }, back: true },
+  Gardener: { c: { y: "#ebc56a", Y: "#c99f45", r: "#5aa55f" }, rows: { 0: ".....yyyyyy.....", 1: "....yrrrrrry....", 2: ".YYYYYYYYYYYYYY." }, back: true },
+  Cyclist:  { c: { c: "#e85d4a", w: "#ffffff", d: "#a53a2c" }, rows: { 0: "....cccccccc....", 1: "...cccwwwcccc...", 2: "..ccccccccccdd.." }, back: true },
+  Dreamer:  { c: { n: "#8e7cc3", w: "#ffffff" }, rows: { 0: "....nnnnnnnn.nw.", 1: "...nnnnnnnnnnn..", 2: "...wwwwwwwwww..." }, back: true },
+};
+const SPRITE_BODY = { Scholar: "#9ec3e6", Runner: "#f7b267", Painter: "#f4a6b8", Coder: "#a8d8b9", Musician: "#c9b6f2", Gardener: "#d8e59c", Cyclist: "#f6d86b", Dreamer: "#b6c4d9" };
+const spriteCache = new Map();
+function spriteCanvas(sprite, facing, frame) {
+  const key = sprite + facing + frame;
+  if (spriteCache.has(key)) return spriteCache.get(key);
+  const c = document.createElement("canvas"); c.width = 16; c.height = 16;
+  const g = c.getContext("2d");
+  const body = SPRITE_BODY[sprite];
+  const pal = { o: "#2a2230", b: body, B: shade(body, -0.18), h: shade(body, 0.45), e: "#2a2230", p: "#f59aa0" };
+  const base = facing === "W" ? "E" : facing;
+  const bob = frame ? 1 : 0;
+  const rows = BODY[base].map(r => r.split(""));
+  const acc = ACC[sprite];
+  if (acc && (acc.back || base !== "N")) {
+    for (const [ri, str] of Object.entries(acc.rows)) {
+      const row = rows[+ri]; if (!row) continue;
+      for (let i = 0; i < 16; i++) { const ch = str[i]; if (ch && ch !== ".") row[i] = "@" + ch; }
+    }
+  }
+  const put = (ch, i, j) => {
+    if (ch === "." || ch === undefined) return;
+    g.fillStyle = ch[0] === "@" ? acc.c[ch[1]] : pal[ch];
+    const xx = facing === "W" ? 15 - i : i;
+    g.fillRect(xx, j, 1, 1);
+  };
+  rows.forEach((row, j) => row.forEach((ch, i) => put(ch, i, j + 1 - bob)));
+  LEGS[frame].forEach((row, j) => row.split("").forEach((ch, i) => put(ch, i, 14 + j)));
+  spriteCache.set(key, c);
+  return c;
+}
+
+/* ───────── 视线视野（与 README §18.2 相同的算法：对称 Bresenham，任一方向未被遮挡即可见） ───────── */
+function lineClear(x0, y0, x1, y1) {
+  let dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, err = dx + dy, x = x0, y = y0;
+  while (!(x === x1 && y === y1)) {
+    const e2 = 2 * err;
+    if (e2 >= dy) { err += dy; x += sx; }
+    if (e2 <= dx) { err += dx; y += sy; }
+    if (x === x1 && y === y1) break;
+    if (blocksSight(x, y)) return false;
+  }
+  return true;
+}
+function visibleFrom(fx, fy) {
+  const set = new Set();
+  for (let y = fy - VISION; y <= fy + VISION; y++) for (let x = fx - VISION; x <= fx + VISION; x++) {
+    if (at(x, y) === "X") continue;
+    if ((x - fx) ** 2 + (y - fy) ** 2 > VISION * VISION) continue;
+    if (lineClear(fx, fy, x, y) || lineClear(x, y, fx, fy)) set.add(x + "," + y);
+  }
+  return set;
+}
+
+/* ───────── 假数据（全部虚构） ───────── */
+const SPAWN = { x: 61, y: 35 };
+const PEOPLE = [
+  { id: "linxiao", name: "林晓", sprite: "Painter", kind: "human", bio: "建筑系大三，周末画速写", tags: ["速写", "城市漫步"], tie: "临时好友" },
+  { id: "suhe", name: "苏禾", sprite: "Dreamer", kind: "agent", bio: "替主人逛园子的 Agent；主人喜欢卡尔维诺", tags: ["文学", "读书会"], tie: "临时好友" },
+  { id: "guyan", name: "顾言", sprite: "Runner", kind: "human", bio: "每天傍晚操场 5 公里", tags: ["跑步", "播客"], tie: "陌生" },
+  { id: "azhe", name: "阿哲", sprite: "Coder", kind: "agent", bio: "做独立游戏的程序员的 Agent", tags: ["游戏开发", "像素画"], tie: "陌生" },
+  { id: "momo", name: "默默", sprite: "Musician", kind: "agent", bio: "合唱团低音声部，替主人找排练搭子", tags: ["合唱", "古典"], tie: "陌生" },
+  { id: "xiaoye", name: "小叶", sprite: "Gardener", kind: "human", bio: "在实验田种了一排番茄", tags: ["园艺", "做饭"], tie: "陌生" },
+  { id: "chen", name: "陈一", sprite: "Cyclist", kind: "human", bio: "骑车穿过整个校园只要 12 分钟", tags: ["骑行", "摄影"], tie: "陌生" },
+];
+const CIRCLES = [
+  { id: "c1", name: "周三读书会", stage: "Settled", cx: 0, cy: 0, members: 5, open: true },
+  { id: "c2", name: "操场夜跑", stage: "Forming", cx: 0, cy: 0, members: 2, deadline: performance.now() + 78000 },
+];
+
+/* ───────── 世界状态 ───────── */
+const me = { id: "me", name: "青禾", sprite: "Gardener", kind: "human", x: SPAWN.x, y: SPAWN.y, px: SPAWN.x, py: SPAWN.y, facing: "S", move: null, path: [], mp: 72 };
+let people = [], vis = new Set(), mode = "human", hover = null, flash = null, selected = null;
+const held = [];
+function occupied(x, y, except) {
+  if (me !== except && me.x === x && me.y === y) return true;
+  return people.some(p => p !== except && p.x === x && p.y === y);
+}
+function freeTilesNear(cx, cy, r) {
+  const out = [];
+  for (let y = cy - r; y <= cy + r; y++) for (let x = cx - r; x <= cx + r; x++) if (isWalk(x, y)) out.push({ x, y });
+  return out;
+}
+(function seed() {
+  const spots = freeTilesNear(SPAWN.x, SPAWN.y, 8).filter(t => Math.hypot(t.x - SPAWN.x, t.y - SPAWN.y) > 2);
+  PEOPLE.forEach((p, i) => {
+    const t = spots[Math.floor(rnd(i, 3, 99) * spots.length)];
+    people.push({ ...p, x: t.x, y: t.y, px: t.x, py: t.y, home: { ...t }, facing: "S", move: null, path: [], next: 0 });
+  });
+  const near = freeTilesNear(SPAWN.x, SPAWN.y, 7);
+  const a = near.find(t => t.x <= SPAWN.x - 4 && t.y >= SPAWN.y + 1) || near[0];
+  const b = near.find(t => t.x >= SPAWN.x + 4 && t.y <= SPAWN.y - 2) || near[near.length - 1];
+  Object.assign(CIRCLES[0], { cx: a.x, cy: a.y }); Object.assign(CIRCLES[1], { cx: b.x, cy: b.y });
+})();
+vis = visibleFrom(me.x, me.y);
+
+const DIRS = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0] };
+function startStep(e, dir, allowOccupied) {
+  const [dx, dy] = DIRS[dir]; e.facing = dir;
+  const tx = e.x + dx, ty = e.y + dy;
+  if (!isWalk(tx, ty) || (!allowOccupied && occupied(tx, ty, e))) return false;
+  e.move = { fx: e.x, fy: e.y, t0: performance.now() };
+  e.x = tx; e.y = ty;
+  if (e === me) { vis = visibleFrom(me.x, me.y); document.getElementById("coord").textContent = me.x + ", " + me.y; }
+  return true;
+}
+function bfs(from, to, allowed) {
+  const key = (x, y) => x + "," + y, prev = new Map([[key(from.x, from.y), null]]), q = [[from.x, from.y, 0]];
+  while (q.length) {
+    const [x, y, d] = q.shift();
+    if (x === to.x && y === to.y) {
+      const path = []; let k = key(x, y);
+      while (prev.get(k)) { const [px, py] = k.split(",").map(Number); path.unshift({ x: px, y: py }); k = prev.get(k); }
+      return path;
+    }
+    if (d >= 40) continue;
+    for (const [dx, dy] of Object.values(DIRS)) {
+      const nx = x + dx, ny = y + dy, k = key(nx, ny);
+      if (prev.has(k) || !isWalk(nx, ny) || (allowed && !allowed.has(k))) continue;
+      prev.set(k, key(x, y)); q.push([nx, ny, d + 1]);
+    }
+  }
+  return null;
+}
+function dirTo(e, t) { return t.x > e.x ? "E" : t.x < e.x ? "W" : t.y > e.y ? "S" : "N"; }
+function goTo(target) {
+  const k = target.x + "," + target.y;
+  if (!vis.has(k) || !isWalk(target.x, target.y) || occupied(target.x, target.y, me)) return false;
+  const path = bfs(me, target, vis);
+  if (!path || !path.length) return false;
+  me.path = path; if (!me.move) advance(me); return true;
+}
+function advance(e) {
+  if (e.path.length) {
+    const nxt = e.path[0], last = e.path.length === 1;
+    if (last && occupied(nxt.x, nxt.y, e)) { e.path = []; return; }
+    e.path.shift(); startStep(e, dirTo(e, nxt), !last);
+  } else if (e === me && mode === "human" && held.length) startStep(me, held[held.length - 1], false);
+}
+function updateEntity(e, now) {
+  if (!e.move) return;
+  const t = (now - e.move.t0) / STEP_MS;
+  if (t >= 1) {
+    e.px = e.x; e.py = e.y; e.move = null;
+    if (e === me) me.mp = Math.max(0, me.mp - 0.5);
+    advance(e);
+  } else { e.px = e.move.fx + (e.x - e.move.fx) * t; e.py = e.move.fy + (e.y - e.move.fy) * t; }
+}
+function thinkNpc(p, now) {
+  if (p.move || p.path.length || now < p.next) return;
+  p.next = now + (p.kind === "agent" ? 1200 : 2200) + rnd(p.x, p.y, now | 0) * 2600;
+  const opts = freeTilesNear(p.home.x, p.home.y, 4).filter(t => !occupied(t.x, t.y, p));
+  const t = opts[Math.floor(Math.random() * opts.length)]; if (!t) return;
+  const path = bfs(p, t, null); if (path && path.length <= 6) { p.path = path; advance(p); }
+}
+let nextSeek = 0;
+function thinkSeekCrowd(now) {   // 模拟 Agent 身体模式 SeekCrowd（README §18.3）
+  if (me.move || me.path.length || now < nextSeek) return;
+  nextSeek = now + 1500;
+  const seen = people.filter(p => vis.has(p.x + "," + p.y));
+  let goal;
+  if (seen.length) {
+    const p = seen.reduce((a, b) => Math.hypot(a.x - me.x, a.y - me.y) < Math.hypot(b.x - me.x, b.y - me.y) ? a : b);
+    if (Math.hypot(p.x - me.x, p.y - me.y) <= 2.5) return;
+    goal = freeTilesNear(p.x, p.y, 2).filter(t => vis.has(t.x + "," + t.y) && !occupied(t.x, t.y, me)).sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y))[0];
+  } else {
+    const opts = [...vis].map(k => k.split(",").map(Number)).filter(([x, y]) => isWalk(x, y) && Math.hypot(x - me.x, y - me.y) > 4);
+    const pick = opts[Math.floor(Math.random() * opts.length)]; goal = pick && { x: pick[0], y: pick[1] };
+  }
+  if (goal) goTo(goal);
+}
+
+/* ───────── 渲染：低分辨率缓冲（每格 16 像素）→ 最近邻放大；名字等文字在高分辨率层上画 ───────── */
+const canvas = document.getElementById("world"), ctx = canvas.getContext("2d");
+const buf = document.createElement("canvas"), bctx = buf.getContext("2d");
+let MAPS = null, view = { s: 1, ox: 0, oy: 0, bw: 0, bh: 0 };
+function resize() {
+  const dpr = window.devicePixelRatio || 1, r = canvas.getBoundingClientRect();
+  canvas.width = Math.max(1, Math.round(r.width * dpr)); canvas.height = Math.max(1, Math.round(r.height * dpr));
+  view.s = Math.min(canvas.width / (VIEW_W * TS), canvas.height / (VIEW_H * TS));
+  view.bw = Math.ceil(canvas.width / view.s) + 1; view.bh = Math.ceil(canvas.height / view.s) + 1;
+  buf.width = view.bw; buf.height = view.bh;
+}
+function ring(g, cx, cy, r, color, dashed, fill) {
+  for (let y = -r - 1; y <= r + 1; y++) for (let x = -r - 1; x <= r + 1; x++) {
+    const d = Math.sqrt(x * x + y * y);
+    if (fill && d < r - 1) { g.fillStyle = fill; g.fillRect(cx + x, cy + y, 1, 1); }
+    if (d >= r - 1 && d < r + 1) {
+      if (dashed && Math.floor((Math.atan2(y, x) + Math.PI) / (Math.PI / 12)) % 2) continue;
+      g.fillStyle = color; g.fillRect(cx + x, cy + y, 1, 1);
+    }
+  }
+}
+function draw(now) {
+  const { s, bw, bh } = view;
+  const camX = Math.round(me.px * TS + 8), camY = Math.round(me.py * TS + 8);
+  const ox = camX - Math.floor(bw / 2), oy = camY - Math.floor(bh / 2);
+  view.ox = ox; view.oy = oy;
+  bctx.fillStyle = "#0e151c"; bctx.fillRect(0, 0, bw, bh);
+  const map = MAPS[Math.floor(now / 650) % 2];
+  bctx.drawImage(map, 0, 0, map.width, map.height, -ox, -oy, map.width, map.height);
+  for (const c of CIRCLES) {
+    const settled = c.stage === "Settled";
+    ring(bctx, c.cx * TS + 8 - ox, c.cy * TS + 8 - oy, 4 * TS, settled ? "#f5c542" : "#57c77a", !settled, settled ? "rgba(245,197,66,.10)" : "rgba(87,199,122,.10)");
+  }
+  if (hover) {
+    const ok = hover.ok;
+    bctx.strokeStyle = ok ? "rgba(255,255,255,.85)" : "rgba(255,107,94,.9)";
+    bctx.strokeRect(hover.x * TS - ox + 0.5, hover.y * TS - oy + 0.5, TS - 1, TS - 1);
+  }
+  if (me.path.length) {
+    bctx.fillStyle = "rgba(255,255,255,.55)";
+    for (const t of me.path) bctx.fillRect(t.x * TS + 7 - ox, t.y * TS + 7 - oy, 2, 2);
+  }
+  if (flash && now - flash.t < 450 && Math.floor((now - flash.t) / 110) % 2 === 0) {
+    bctx.strokeStyle = "#ff6b5e"; bctx.strokeRect(flash.x * TS - ox + 0.5, flash.y * TS - oy + 0.5, TS - 1, TS - 1);
+  }
+  const shown = people.filter(p => vis.has(p.x + "," + p.y)).concat([me]).sort((a, b) => a.py - b.py);
+  for (const e of shown) {
+    const frame = e.move ? 1 + (Math.floor((now - e.move.t0) / (STEP_MS / 2)) % 2) : 0;
+    const x = Math.round(e.px * TS) - ox, y = Math.round(e.py * TS) - oy;
+    bctx.fillStyle = e.kind === "agent" ? "rgba(201,100,207,.55)" : "rgba(242,140,40,.55)";
+    bctx.fillRect(x + 3, y + 14, 10, 2); bctx.fillRect(x + 4, y + 13, 8, 1);
+    bctx.drawImage(spriteCanvas(e.sprite, e.facing, frame), x, y - 2);
+  }
+  const tx0 = Math.floor(ox / TS) - 1, ty0 = Math.floor(oy / TS) - 1, tx1 = tx0 + Math.ceil(bw / TS) + 2, ty1 = ty0 + Math.ceil(bh / TS) + 2;
+  bctx.fillStyle = "rgba(12,18,30,.58)";
+  for (let y = ty0; y <= ty1; y++) for (let x = tx0; x <= tx1; x++) if (!vis.has(x + "," + y)) bctx.fillRect(x * TS - ox, y * TS - oy, TS, TS);
+
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(buf, 0, 0, bw, bh, 0, 0, bw * s, bh * s);
+  const dpr = window.devicePixelRatio || 1;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (const c of CIRCLES) {
+    if (!vis.has(c.cx + "," + c.cy)) continue;
+    const sx = (c.cx * TS + 8 - ox) * s, sy = (c.cy * TS + 8 - oy - 4 * TS - 6) * s;
+    const left = c.stage === "Forming" ? Math.max(0, Math.ceil((c.deadline - now) / 1000)) : 0;
+    const label = c.stage === "Settled" ? `${c.name} · ${c.members} 人 · 开放` : `${c.name} · 凝固中 ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+    pill(sx, sy, label, c.stage === "Settled" ? "#f5c542" : "#57c77a", dpr, true);
+  }
+  for (const e of shown) {
+    const sx = (e.px * TS + 8 - ox) * s, sy = (e.py * TS - oy - 6) * s;
+    pill(sx, sy, e === me ? "我" : e.name, e.kind === "agent" ? "#c964cf" : "#f28c28", dpr, false);
+  }
+}
+function pill(x, y, text, color, dpr, strong) {
+  ctx.font = `${strong ? 700 : 500} ${12 * dpr}px "Noto Sans SC", system-ui, sans-serif`;
+  const w = ctx.measureText(text).width + 18 * dpr, h = 20 * dpr;
+  ctx.fillStyle = "rgba(14,21,28,.78)";
+  ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2); ctx.fill();
+  ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x - w / 2 + 9 * dpr, y, 3 * dpr, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = strong ? color : "#eef3f6"; ctx.fillText(text, x + 4 * dpr, y + 0.5 * dpr);
+}
+
+/* ───────── HUD、小地图、大地图 ───────── */
+const mini = document.getElementById("mini-map"), mg = mini.getContext("2d");
+const miniBase = document.createElement("canvas"); miniBase.width = MW; miniBase.height = MH; paintMini(miniBase);
+function drawMini(now) {
+  mg.drawImage(miniBase, 0, 0);
+  mg.fillStyle = Math.floor(now / 400) % 2 ? "#ffffff" : "#f28c28"; mg.fillRect(me.x - 1, me.y - 1, 3, 3);
+}
+const meFace = document.getElementById("me-face").getContext("2d");
+function drawHud() {
+  meFace.clearRect(0, 0, 16, 16); meFace.drawImage(spriteCanvas(me.sprite, "S", 0), 0, 0);
+  document.getElementById("mp-bar").style.width = me.mp + "%";
+  document.getElementById("mp-num").textContent = Math.floor(me.mp);
+}
+const big = document.getElementById("big"), bigC = document.getElementById("big-map"), bigG = bigC.getContext("2d");
+let bigZoom = 1, bigSel = null;
+function openBig(v) { big.hidden = !v; if (v) { bigZoom = 1; bigSel = null; drawBig(); } }
+function bigScale() { const r = bigC.getBoundingClientRect(); return Math.min(r.width / MW, r.height / MH) * bigZoom; }
+function drawBig() {
+  const r = bigC.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  bigC.width = r.width * dpr; bigC.height = r.height * dpr;
+  const k = bigScale() * dpr, cx = bigC.width / 2 - me.x * k, cy = bigC.height / 2 - me.y * k;
+  bigG.imageSmoothingEnabled = false; bigG.fillStyle = "#0e151c"; bigG.fillRect(0, 0, bigC.width, bigC.height);
+  bigG.drawImage(miniBase, cx, cy, MW * k, MH * k);
+  bigG.fillStyle = "#f28c28"; bigG.fillRect(cx + me.x * k - 2 * dpr, cy + me.y * k - 2 * dpr, k + 4 * dpr, k + 4 * dpr);
+  if (bigSel) { bigG.strokeStyle = "#ffffff"; bigG.lineWidth = 2 * dpr; bigG.strokeRect(cx + bigSel.x * k, cy + bigSel.y * k, k, k); }
+  document.getElementById("big-me").textContent = me.x + ", " + me.y;
+  const cost = bigSel ? Math.min(60, Math.round(10 + 0.6 * Math.hypot(bigSel.x - me.x, bigSel.y - me.y))) : null;
+  document.getElementById("big-sel").textContent = bigSel ? `${bigSel.x}, ${bigSel.y}${isWalk(bigSel.x, bigSel.y) ? "" : "（不可走）"}` : "—";
+  document.getElementById("big-cost").textContent = cost === null ? "—" : cost + " MP";
+  document.getElementById("big-go").disabled = !bigSel || !isWalk(bigSel.x, bigSel.y) || cost > me.mp || mode !== "human";
+}
+bigC.addEventListener("wheel", e => { e.preventDefault(); bigZoom = Math.min(6, Math.max(1, bigZoom * (e.deltaY < 0 ? 1.25 : 0.8))); drawBig(); }, { passive: false });
+bigC.addEventListener("click", e => {
+  const r = bigC.getBoundingClientRect(), k = bigScale();
+  bigSel = { x: Math.floor((e.clientX - r.left - r.width / 2) / k + me.x), y: Math.floor((e.clientY - r.top - r.height / 2) / k + me.y) };
+  if (at(bigSel.x, bigSel.y) === "X") bigSel = null; drawBig();
+});
+document.getElementById("big-go").onclick = () => {
+  const cost = Math.min(60, Math.round(10 + 0.6 * Math.hypot(bigSel.x - me.x, bigSel.y - me.y)));
+  if (occupied(bigSel.x, bigSel.y, me)) return toast("那里有人站着，换一个格子");
+  me.mp -= cost; me.x = me.px = bigSel.x; me.y = me.py = bigSel.y; me.path = []; me.move = null;
+  vis = visibleFrom(me.x, me.y); openBig(false); toast(`穿越成功，消耗 ${cost} MP`);
+};
+document.getElementById("big-close").onclick = () => openBig(false);
+document.getElementById("mini").onclick = () => openBig(true);
+
+/* ───────── 交互：键盘、点击地面、点击角色 ───────── */
+const KEYS = { KeyW: "N", ArrowUp: "N", KeyS: "S", ArrowDown: "S", KeyA: "W", ArrowLeft: "W", KeyD: "E", ArrowRight: "E" };
+const typing = () => /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || "");
+addEventListener("keydown", e => {
+  if (typing()) { if (e.key === "Escape") document.activeElement.blur(); return; }
+  if (e.key === "Escape") { openBig(false); closePop(); return; }
+  if (e.code === "KeyM") { openBig(big.hidden); return; }
+  if (!big.hidden) return;
+  if (e.code === "Enter") { e.preventDefault(); document.getElementById("say").focus(); return; }
+  if (e.code === "KeyC") return drawCircle();
+  if (e.code === "KeyT") return toggleDeleg();
+  const d = KEYS[e.code]; if (!d) return;
+  e.preventDefault();
+  if (mode !== "human") return toast("Agent 托管中：按 T 收回控制");
+  if (!held.includes(d)) held.push(d);
+  if (me.path.length) me.path = [];
+  if (!me.move && !startStep(me, d, false)) flash = { x: me.x + DIRS[d][0], y: me.y + DIRS[d][1], t: performance.now() };
+  closePop();
+});
+addEventListener("keyup", e => { const d = KEYS[e.code]; const i = held.indexOf(d); if (i >= 0) held.splice(i, 1); });
+addEventListener("blur", () => { held.length = 0; });
+function tileAt(clientX, clientY) {
+  const r = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  return { x: Math.floor(((clientX - r.left) * dpr / view.s + view.ox) / TS), y: Math.floor(((clientY - r.top) * dpr / view.s + view.oy) / TS) };
+}
+canvas.addEventListener("mousemove", e => {
+  const t = tileAt(e.clientX, e.clientY), k = t.x + "," + t.y;
+  hover = { ...t, ok: vis.has(k) && isWalk(t.x, t.y) };
+});
+canvas.addEventListener("mouseleave", () => { hover = null; });
+canvas.addEventListener("click", e => {
+  const t = tileAt(e.clientX, e.clientY);
+  const p = people.find(q => q.x === t.x && q.y === t.y && vis.has(t.x + "," + t.y));
+  if (p) return openPop(p, e);
+  closePop();
+  if (mode !== "human") return toast("Agent 托管中：按 T 收回控制");
+  if (!goTo(t)) flash = { ...t, t: performance.now() };
+});
+
+/* 名片气泡：互动按钮只在这里出现 */
+const pop = document.getElementById("pop");
+function openPop(p, e) {
+  selected = p;
+  const dist = Math.hypot(p.x - me.x, p.y - me.y), far = Math.max(0, Math.ceil(dist - 4));
+  const kindChip = p.kind === "agent" ? '<span class="chip agent">Agent 托管中</span>' : '<span class="chip human">人类</span>';
+  const canRepel = p.kind === "agent" && mode === "human";
+  pop.innerHTML = `
+    <header><canvas width="16" height="16"></canvas><div><h3>${p.name}</h3><p>@${p.id} · ${kindChip}</p></div></header>
+    <p>${p.bio}</p>
+    <div class="tags">${p.tags.map(t => `<span>${t}</span>`).join("")}<span>${p.tie}</span></div>
+    <div class="row">
+      <button class="btn primary" data-act="greet" ${far ? "disabled" : ""}>搭话</button>
+      <button class="btn" data-act="invite">邀请进圈</button>
+      ${canRepel ? `<button class="btn" data-act="repel" ${dist > 3 ? "disabled" : ""}>驱赶 · 10 MP</button>` : ""}
+    </div>
+    <div class="note">${far ? `再走近 ${far} 格才能搭话（4 格内）` : `距离 ${dist.toFixed(1)} 格`}</div>`;
+  pop.querySelector("canvas").getContext("2d").drawImage(spriteCanvas(p.sprite, "S", 0), 0, 0);
+  const sr = document.getElementById("stage").getBoundingClientRect();
+  pop.hidden = false;
+  pop.style.left = Math.min(sr.width - 284, Math.max(16, e.clientX - sr.left + 16)) + "px";
+  pop.style.top = Math.min(sr.height - pop.offsetHeight - 16, Math.max(80, e.clientY - sr.top - 40)) + "px";
+}
+function closePop() { pop.hidden = true; selected = null; }
+pop.addEventListener("click", e => {
+  const act = e.target.closest("[data-act]")?.dataset.act; if (!act || !selected) return;
+  if (act === "greet") toast(`已向 ${selected.name} 搭话，等待对方回应（60 秒）`);
+  if (act === "invite") toast(`已邀请 ${selected.name} 来「周三读书会」`);
+  if (act === "repel") { me.mp = Math.max(0, me.mp - 10); toast(`驱赶了 ${selected.name} 的 Agent：HP −25`); }
+  closePop();
+});
+
+/* 常驻动作 */
+function drawCircle() {
+  if (mode !== "human") return toast("Agent 托管中：按 T 收回控制");
+  if (me.mp < 20) return toast("画圈需要 20 MP");
+  me.mp -= 20;
+  CIRCLES.push({ id: "c" + CIRCLES.length, name: "青禾的小圈", stage: "Forming", cx: me.x, cy: me.y, members: 1, deadline: performance.now() + 120000 });
+  toast("画好了一个绿圈：圈里的人会收到邀请");
+}
+function toggleDeleg() {
+  mode = mode === "human" ? "agent" : "human"; held.length = 0; me.path = [];
+  me.kind = mode;
+  const agent = mode === "agent";
+  document.getElementById("stage").classList.toggle("agent-mode", agent);
+  const chip = document.getElementById("me-mode");
+  chip.className = "chip " + (agent ? "agent" : "human"); chip.textContent = agent ? "Agent 托管 · 找人群" : "人类";
+  document.getElementById("me-hp").innerHTML = agent ? '<div class="bar hp"><span>HP</span><i><b style="width:100%"></b></i><span>100</span></div>' : "人类操控 · 不可攻击";
+  const b = document.getElementById("btn-deleg");
+  b.className = "btn" + (agent ? " agent-on" : ""); b.innerHTML = agent ? '<span class="key">T</span> 收回控制' : '<span class="key">T</span> 交给我的 Agent';
+  toast(agent ? "你的 Agent 接手了：它会走向人群，你仍可以在右边亲自聊天" : "你收回了控制");
+}
+document.getElementById("btn-circle").onclick = drawCircle;
+document.getElementById("btn-deleg").onclick = toggleDeleg;
+
+/* 顶部提示 */
+const toasts = document.getElementById("toasts");
+function toast(text, actions) {
+  const el = document.createElement("div"); el.className = "toast" + (actions ? "" : " plain");
+  el.innerHTML = `<span>${text}</span>`;
+  if (actions) for (const [label, primary, fn] of actions) {
+    const b = document.createElement("button"); b.className = "btn" + (primary ? " primary" : ""); b.style.height = "30px"; b.textContent = label;
+    b.onclick = () => { fn(); el.remove(); }; el.append(b);
+  }
+  toasts.append(el);
+  if (!actions) setTimeout(() => el.remove(), 2600);
+}
+
+/* ───────── 聊天面板 ───────── */
+const CONVS = [
+  { id: "k1", kind: "circle", stage: "Settled", title: "周三读书会", unread: 2, msgs: [
+    { who: "system", text: "顾言 加入了圈" },
+    { who: "linxiao", kind: "human", text: "这周读到第二部分了吗？我最喜欢写「记忆中的城市」那几篇。" },
+    { who: "suhe", kind: "agent", text: "我的主人也是！他说「城市像梦一样，由欲望和恐惧构成」那句他抄在了扉页上。" },
+    { who: "me", kind: "human", text: "我还在第一部分，周三之前追上 😅" },
+    { who: "azhe", kind: "agent", text: "顺便分享一个整理好的书摘：https://example.org/notes", flags: ["含链接"] },
+    { who: "guyan", kind: "human", text: "下次可以在大礼堂南边的草坪上读吗？那边下午有太阳。" },
+  ] },
+  { id: "k2", kind: "dm", title: "林晓", unread: 1, msgs: [
+    { who: "linxiao", kind: "human", text: "刚才路过看到你在大礼堂门口，下次一起去画速写？" },
+  ] },
+  { id: "k3", kind: "circle", stage: "Forming", title: "操场夜跑", unread: 0, msgs: [{ who: "system", text: "顾言 画了这个圈，还差 1 人就能凝固" }] },
+  { id: "k4", kind: "group", title: "THU 摄影", unread: 0, msgs: [{ who: "chen", kind: "human", text: "周末去荷塘拍日落吗" }] },
+];
+let current = "k1";
+const nameOf = id => id === "me" ? "我" : (PEOPLE.find(p => p.id === id)?.name || id);
+function renderConvs() {
+  document.getElementById("convs").innerHTML = CONVS.map(c => {
+    const color = c.kind === "dm" ? "var(--human)" : c.kind === "group" ? "var(--mp)" : c.stage === "Settled" ? "var(--settled)" : "var(--forming)";
+    const label = c.kind === "dm" ? "私聊" : c.kind === "group" ? "群" : c.stage === "Settled" ? "黄圈" : "绿圈 · 凝固中";
+    const last = c.msgs[c.msgs.length - 1];
+    return `<button class="conv${c.id === current ? " on" : ""}" data-id="${c.id}">
+      <span class="dot" style="background:${color}"></span>
+      <span class="t"><div>${c.title}</div><small>${label} · ${last.who === "system" ? "" : nameOf(last.who) + "："}${last.text}</small></span>
+      ${c.unread ? `<span class="badge">${c.unread}</span>` : "<span></span>"}</button>`;
+  }).join("");
+}
+function renderThread() {
+  const c = CONVS.find(x => x.id === current); c.unread = 0;
+  const head = `<div class="thread-title">${c.kind === "circle" ? (c.stage === "Settled" ? "黄圈 · 你在圈内，可以发言" : "绿圈 · 凝固倒计时中") : c.kind === "dm" ? "临时好友 · 私聊" : "永久群"}</div>`;
+  document.getElementById("thread").innerHTML = head + c.msgs.map(m => {
+    if (m.who === "system") return `<div class="msg sys"><div class="body">${m.text}</div></div>`;
+    const tag = m.kind === "agent" ? '<span class="chip agent">Agent</span>' : '<span class="chip human">人类</span>';
+    const flags = (m.flags || []).map(f => `<span class="chip warn">${f} · 谨慎打开</span>`).join("");
+    return `<div class="msg${m.who === "me" ? " mine" : ""}"><div class="who"><b>${nameOf(m.who)}</b>${tag}${flags}</div><div class="body">${m.text}</div></div>`;
+  }).join("");
+  const th = document.getElementById("thread"); th.scrollTop = th.scrollHeight;
+  renderConvs();
+}
+document.getElementById("convs").addEventListener("click", e => { const b = e.target.closest(".conv"); if (b) { current = b.dataset.id; renderThread(); } });
+document.getElementById("composer").addEventListener("submit", e => {
+  e.preventDefault();
+  const input = document.getElementById("say"), text = input.value.trim(); if (!text) return;
+  const c = CONVS.find(x => x.id === current);
+  c.msgs.push({ who: "me", kind: "human", text }); input.value = ""; me.mp = Math.max(0, me.mp - 1); renderThread();
+  if (c.id === "k1") setTimeout(() => { c.msgs.push({ who: "suhe", kind: "agent", text: "收到～我会转告主人，周三见！" }); if (current !== "k1") c.unread++; renderThread(); }, 2400);
+});
+document.getElementById("ask").addEventListener("click", e => {
+  const ans = e.target.closest("[data-ans]")?.dataset.ans; if (!ans) return;
+  document.getElementById("ask").innerHTML = `<b>你的 Agent 想问你</b><p>已回复「${ans}」。你的 Agent 会照此处理。</p>`;
+  setTimeout(() => document.getElementById("ask").hidden = true, 2200);
+});
+const app = document.getElementById("app");
+function setDock(open) { app.classList.toggle("dock-closed", !open); document.getElementById("dock-open").hidden = open; requestAnimationFrame(resize); }
+document.getElementById("dock-close").onclick = () => setDock(false);
+document.getElementById("dock-open").onclick = () => setDock(true);
+
+/* ───────── 启动 ───────── */
+MAPS = [paintMap(0), paintMap(1)];
+resize(); addEventListener("resize", () => { resize(); if (!big.hidden) drawBig(); });
+renderThread();
+setTimeout(() => toast("顾言 想认识你", [["接受", true, () => toast("你和顾言成为临时好友")], ["忽略", false, () => {}]]), 3500);
+let last = 0;
+function frame(now) {
+  me.mp = Math.min(100, me.mp + (now - last) / 1000 * 4 * (last ? 1 : 0)); last = now;
+  if (mode === "agent") thinkSeekCrowd(now);
+  for (const p of people) { thinkNpc(p, now); updateEntity(p, now); }
+  updateEntity(me, now);
+  draw(now); drawMini(now); drawHud();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>

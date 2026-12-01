@@ -32,7 +32,7 @@ README §18；决策 D-047 – D-053。047 **WITHDRAWN**（D-047：相关 spec �
 | 提交 | 内容 | 状态 |
 |---|---|---|
 | U0 | `frontend/src/ui/Gallery.tsx` 占位（051 的 `/dev/ui` 路由需要它） | 已推送 |
-| P1 | `frontend/prototype/world.html`：世界页高保真原型（真实地图、原创像素形象、新布局） | 进行中 |
+| P1 | `frontend/prototype/world.html`：世界页高保真原型（真实地图、原创像素形象、新布局、按格移动、视线雾、点击寻路、SeekCrowd 演示）。可直接用浏览器打开 | 已推送（v1） |
 | U1 | `styles.css` 设计变量、`art/**` 地形与精灵绘制、`ui/**` 世界页组件 | 计划中（052 的前置） |
 
 ---
