@@ -1,0 +1,30 @@
+command.txt
+T=999ce5e743450eafc8926db55668841399074e83
+backend> sbt loadTest
+start=2026-12-01T06:19:39.4998862+00:00
+end=2026-12-01T06:20:07.0478564+00:00
+seconds=27.548
+exit=0
+database|oid|serverVersion|nonstandardSchemas|userRelations=ahc_m4_045_r1_load1|303518|160013|0|0
+raw-sha256=b8cbd9dbd5ec7a6b9f9f90abc364471e2cd9235c7d3fca7706b3f16b70c09431
+
+state.txt
+2026-12-01T06:19:39.3043860+00:00 | before | HEAD=999ce5e743450eafc8926db55668841399074e83 | git --no-optional-locks status --porcelain exit=0 stdout=0 bytes
+2026-12-01T06:20:07.2033810+00:00 | immediately after command | HEAD=999ce5e743450eafc8926db55668841399074e83 | git --no-optional-locks status --porcelain exit=0 stdout=0 bytes
+
+summary.txt
+  + C5/C6 fifty concurrent pilots complete twenty steps each in five seconds with snapshots, then leave 1.649s
+  + E2 300 publishes finish within the limits and a slow subscriber keeps the newest 256 0.084s
+  + C1 a blocked leave writes once; B takes ten steps in 500ms during both leave and snapshot writes 1.46s
+  + C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds 10.149s
+  + E12 acquaintance, circle creation and chat each send one current Status to every payer page within one second 2.661s
+[info] Passed: Total 5, Failed 0, Errors 0, Passed 5
+[success] Total time: 22 s, completed 2026年12月1日 14:20:06
+
+load-cases.txt
+T=999ce5e743450eafc8926db55668841399074e83 | load | count=5
+ahc.services.realtime.EventBusSpec | E2 300 publishes finish within the limits and a slow subscriber keeps the newest 256 | 0.084 s
+ahc.services.realtime.GatewaySpec | C5/C6 fifty concurrent pilots complete twenty steps each in five seconds with snapshots, then leave | 1.649 s
+ahc.services.realtime.RelaySpec | E12 acquaintance, circle creation and chat each send one current Status to every payer page within one second | 2.661 s
+ahc.services.world.WorldSpec | C1 a blocked leave writes once; B takes ten steps in 500ms during both leave and snapshot writes | 1.46 s
+ahc.services.world.WorldSpec | C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds | 10.149 s

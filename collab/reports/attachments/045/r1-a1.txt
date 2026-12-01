@@ -1,0 +1,28 @@
+command.txt
+T=999ce5e743450eafc8926db55668841399074e83
+backend> sbt compile
+start=2026-12-01T06:10:31.2533368+00:00
+end=2026-12-01T06:11:36.3363967+00:00
+seconds=65.083
+exit=0
+database|oid|serverVersion|nonstandardSchemas|userRelations=ahc_m4_045_r1_a3|303517|160013|0|0
+raw-sha256=3afabb03fd9b4abd46fe65aa7815de9b714d395de6154f529cbfba6a3209e7e7
+
+state.txt
+2026-12-01T06:10:31.1347888+00:00 | before | HEAD=999ce5e743450eafc8926db55668841399074e83 | git --no-optional-locks status --porcelain exit=0 stdout=0 bytes
+2026-12-01T06:11:36.5131674+00:00 | immediately after command | HEAD=999ce5e743450eafc8926db55668841399074e83 | git --no-optional-locks status --porcelain exit=0 stdout=0 bytes
+
+summary.txt
+[success] Total time: 54 s, completed 2026年12月1日 14:11:36
+
+last10.txt
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from <checkout>\backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build fil<local-path>
+[info] Executing in batch mode. For better performance use sbt's shell
+[info] compiling 78 Scala sources to <checkout>\backend\target\scala-3.3.4\classes ...
+[info] done compiling
+[success] Total time: 54 s, completed 2026年12月1日 14:11:36
