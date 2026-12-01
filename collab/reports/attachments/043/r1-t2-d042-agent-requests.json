@@ -1,0 +1,31 @@
+{
+  "tested": "cf2a889e3fe6dc4c3109b6f5bf921b05e777dc77",
+  "databaseOid": 376329,
+  "distinctAuthenticatedAgentCredentials": 1,
+  "requests": [
+    {
+      "utc": "2026-12-01T12:14:33.357Z",
+      "method": "POST",
+      "path": "/api/v1/identity/agent/pair",
+      "status": 200,
+      "credential": "pairing"
+    },
+    {
+      "utc": "2026-12-01T12:14:48.976Z",
+      "method": "PUT",
+      "path": "/api/v1/profile/card",
+      "status": 200,
+      "credential": "gB…"
+    },
+    {
+      "utc": "2026-12-01T12:14:49.408Z",
+      "method": "GET",
+      "path": "/api/v1/agent/gate",
+      "status": 200,
+      "credential": "gB…"
+    }
+  ],
+  "skillBlob": "017648d2b25992123c49866e30dbe49264369225",
+  "skillSHA256": "5c47e1e8313de73506712d0305ab00dd8d980d2829910127d1ff9f3864a8aa69",
+  "playerConfirmation": "独立玩家会话确认已配对并上传名片、托管已启用、活动闸门开放。"
+}
