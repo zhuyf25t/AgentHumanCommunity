@@ -86,13 +86,13 @@ README §16：配对、托管切换、Agent 闸门、observe / move-to、遭遇�
 | # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
 |---|---|---|---|---|---|
 | 035 | [EventBus、`Relay` 推送与扣费后的 `Status`（后端）](tickets/035_be-realtime_event-bus-relay.md) | 034 ✔；不改契约 | TODO | – | `realtime/api/EventBus.scala`（新）、`social/api/SocialEvents.scala`（新）、`chat/api/ChatEvents.scala`（新）、`Gateway`、`SocialApi`、`SocialTables`（仅受众查询）、`ConversationAccess`（追加 `audience`）、`ChatApi`、`Main`、`EventBusSpec` / `RelaySpec`（新）、含 `ConversationAccess` 替身的 Spec（仅补 `audience`） |
+| 036 | [`agent/observe`：长轮询观察、视野文字画与遭遇确认（后端）](tickets/036_be-agent_observe.md) | **035 DONE 后才可领取**（EventBus 订阅；契约链 034 → 036）；034 ✔ `encounters` / `ViewRect` | TODO（等 035） | – | `agent/api/AgentApi.scala`（新）、`agent/objects/ViewRender.scala`（新）、`AgentRoutes`（仅追加 `observe`）、`Auth.scala`（仅追加 `agentOnly`）、`ApiRouter`、`Main`、`AgentSpec` / `ViewRenderSpec`（新）、`ContractToolsSpec`（仅追加期望，D-026）、调用 `httpApp` 的 Spec（仅装配）、`contract/openapi.json`、`src/generated/**`、`agent-skill/tools.json` |
 | 040 | [托管切换、闸门横幅、Monitor 模式与 Agent 角色渲染（前端 + 网关一处补帧）](tickets/040_fe-world_delegation-monitor-gate.md) | 032 ✔、033 ✔、034 ✔；**035 DONE 后才可领取**（共用 `Gateway.scala`）；不改契约 | TODO（等 035） | – | `contract.ts`（追加）、`pixi/WorldRenderer.ts`（追加 Agent 颜色与 HP 条）、`functions/delegation`（新，含测试）、`liveReducer`（仅 `Status` 分支，含测试）、`components/{GateBanner（新）,ActionBar,PlayerCardHud,WorldViewport,ChatDock（仅提示）,BigMapOverlay（仅文案）}`、`WorldPage/index.tsx`、`e2e/m4-delegation.spec.ts`、`Gateway.scala`（仅 Monitor `Status` 补帧）与对应 Spec（仅追加 B1–B2） |
 
 ### 提案（未派发）
 
 | 提案 | 内容 | 实际依赖（具体产物或接口） |
 |---|---|---|
-| 036 | be-agent：`agent/observe`（长轮询 + `ack`、提前返回）✱（`agent/tools` 已移到 037） | 032–035；026 `nearbyCircles`；027 `inbox` |
 | 038 | agent-skill：`ahc.mjs`、SKILL.md、约 30 题问卷、本地披露检查、`node --test` | 037；031；032 |
 | 041 | fe-realtime（可选，不阻塞 043）：`Relay` 取代 027 / 028 的轮询 | 035 |
 | 042 | be-infra：限流（Agent、人类、未登录按 IP）✱ | 031；032 |
