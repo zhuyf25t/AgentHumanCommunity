@@ -1,0 +1,4 @@
+T=c6cc154c25865a6a1d3f9704c3206f607a06460d | tests=3 failures=0 errors=0 skipped=0
+ahc.services.realtime.GatewaySpec | C5/C6 fifty concurrent pilots complete twenty steps each in five seconds with snapshots, then leave
+ahc.services.world.WorldSpec | C1 a blocked leave writes once; B takes ten steps in 500ms during both leave and snapshot writes
+ahc.services.world.WorldSpec | C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds
