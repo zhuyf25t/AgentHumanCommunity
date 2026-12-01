@@ -87,12 +87,12 @@ README §16：配对、托管切换、Agent 闸门、observe / move-to、遭遇�
 |---|---|---|---|---|---|
 | 037 | [Agent 工具清单 `tools.json`、`agent/tools` 与端点描述审校（契约）](tickets/037_ct-tools_tools-json.md) | 032 ✔（契约链下一张） | TODO | r1 DOING | `ContractExport`、`infrastructure/ToolManifest.scala`（新）、`shared/AgentText.scala`（新）、`AgentRoutes`（仅追加 `agent/tools`）、`ApiRouter`、各 `*Routes.scala` 中 A 端点的 summary / description 文本、`ContractToolsSpec`（新）、`ContractSchemaSpec`（仅追加公开操作）、`agent-skill/tools.json`（生成物）、`contract/openapi.json`、`src/generated/**` |
 | 034 | [`move-to`：A* 寻路、服务器 10 Hz 推进与途中遭遇（后端）](tickets/034_be-world_move-to-encounters.md) | **033 与 037 都 DONE 后才可领取**（`AgentState`；契约链 031 → 032 → 037 → 034）；[D-024](shared/decisions.md) | TODO（等 037） | – | `world/objects/{PathFinder,ViewRect}.scala`（新）、`AgentState`（追加路径字段）、`WorldApi`（`moveTo`、`advance`、`encounters`）、`WorldRoutes`（`move-to`）、`Main`（10 Hz 推进）、`PathFinderSpec`（新）、`WorldSpec` / 相关 Spec（追加或仅装配）、`contract/openapi.json`、`src/generated/**`、`agent-skill/tools.json` |
+| 035 | [EventBus、`Relay` 推送与扣费后的 `Status`（后端）](tickets/035_be-realtime_event-bus-relay.md) | **034 DONE 后才可领取**（共用 `Main`；复用 `ViewRect`）；不改契约 | TODO（等 034） | – | `realtime/api/EventBus.scala`（新）、`social/api/SocialEvents.scala`（新）、`chat/api/ChatEvents.scala`（新）、`Gateway`、`SocialApi`、`SocialTables`（仅受众查询）、`ConversationAccess`（追加 `audience`）、`ChatApi`、`Main`、`EventBusSpec` / `RelaySpec`（新）、含 `ConversationAccess` 替身的 Spec（仅补 `audience`） |
 
 ### 提案（未派发）
 
 | 提案 | 内容 | 实际依赖（具体产物或接口） |
 |---|---|---|
-| 035 | be-realtime：EventBus、`Relay`、HTTP 扣费后推 `Status`（原 026b 后端） | 033；025 / 026 |
 | 036 | be-agent：`agent/observe`（长轮询 + `ack`、提前返回）✱（`agent/tools` 已移到 037） | 032–035；026 `nearbyCircles`；027 `inbox` |
 | 038 | agent-skill：`ahc.mjs`、SKILL.md、约 30 题问卷、本地披露检查、`node --test` | 037；031；032 |
 | 040 | fe-world：托管切换、`GateBanner`、Monitor 模式、Agent 紫粉色与 HP 条 | 032；033 |
