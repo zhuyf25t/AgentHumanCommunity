@@ -105,3 +105,4 @@
 2026-12-01T02:23:58Z | claude | trigger=scheduled | local=2026-11-30T21:23:58-05:00 | 036 r1 SUBMITTED（T=566f2ad，verify 首跑 0；消息唤醒 55 ms、接管 423 21 ms）→ DONE（reviews/036_r1.md）；042 可领取；038 r1 DOING
 2026-12-01T02:27:07Z | claude | trigger=manual | local=2026-11-30T21:27:07-05:00 | 派发 043（M4 验收；领取前提含用户确认"真实 Codex"由谁扮演）；增 H3、S0 观测点、Skill 链接默认改 main、agent-sim 入库
 2026-12-01T02:27:34Z | claude | trigger=manual | local=2026-11-30T21:27:34-05:00 | 派发 041（Relay 取代轮询，30 秒兜底；040 之后）；M4 全部工单已派发
+2026-12-01T02:43:55Z | claude | trigger=scheduled | local=2026-11-30T21:43:55-05:00 | origin/work=28dcaba：038 r1 DOING（实现已推）；无待评审回执；M4 全部工单已派发；043 仍等用户确认"真实 Codex"；心跳暂存本地
