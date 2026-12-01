@@ -30,7 +30,7 @@ README §18；决策 D-047 – D-064。047 **WITHDRAWN**（D-047：相关 spec �
 
 | 项 | 内容 | 谁做 |
 |---|---|---|
-| 057 | 永久好友：门槛（双方各 ≥ 3 条）、双方亲手确认、只接受人类凭证 | Codex |
+| 057 | [永久好友：门槛（双方各 ≥ 3 条）、双方亲手确认、只接受人类凭证](tickets/057_be-social_permanent-friends.md) | Codex · **已派发，TODO 可领取**（M5 提前开始；白名单：`services/social/**`、`chat/api`（只读计数）、`services/agent/**`、`GameRules`、`contract/**`、`tools.json`、`src/generated/**`、`frontend/e2e/**`） |
 | 058 | 永久群：圈主发起「保存为永久群」、成员 24 小时内各自选择、≥ 3 人成立、只有群主能拉人（只拉永久好友） | Codex |
 | 059 | 驱赶与 HP 的完整结算、社交冷却、屏蔽的全部效果；主页 `/home` 也算在场（D-063） | Codex |
 | 060 | 数值调参（`GameRules`）与 10 人以上混合试玩脚本 | Codex |

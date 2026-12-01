@@ -168,3 +168,4 @@
 2026-12-01T22:37:35Z | claude | trigger=scheduled | local=2026-12-01T17:37:35-05:00 | F2b 第二步：聊天面板改为整高右栏 + 分层列表 + 通讯录视图（收纳好友栏、圈 / 群栏）；本机浏览器验证与 tsc / vitest 233/233 / build 通过；054 r1 DOING
 2026-12-01T22:49:07Z | claude | trigger=scheduled | local=2026-12-01T17:49:07-05:00 | 评审 054 r1 → DONE（T = 96e8ebf；回答到 CLI p95 66 ms）；M4.5 后端全部完成；派发 055（等前端冻结后领取）；/home 移到 M5
 2026-12-01T22:53:51Z | claude | trigger=scheduled | local=2026-12-01T17:53:51-05:00 | F2b 第三步：请示卡片（askStore + Relay AskPosted/AskClosed + GET agent/asks + 回答），浏览器验证；tsc / vitest 235/235 / build 通过
+2026-12-01T23:08:59Z | claude | trigger=scheduled | local=2026-12-01T18:08:59-05:00 | Codex 空闲：提前派发 M5 的 057（永久好友门槛与只限人类）；Claude 继续 F2b（请求收件箱、名片气泡）
