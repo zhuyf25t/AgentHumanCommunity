@@ -159,3 +159,7 @@ export function useWorldConnection(accountId: string | null, onRelay?: (event: E
 
 - 白名单追加 `frontend/e2e/m3-circles.spec.ts`：**只**把第 262 行附近"未受邀"断言的新鲜度屏障改为"D 收到同一圈的 `CircleChanged`"，并追加一次独立真实 `GET social/relations` 核对；其他断言不变，回执贴出 diff。
 - 浏览器回归按 D-030 设 `AHC_RATE_UNAUTH_PER_MIN=1000`。
+
+## 11. 澄清（v1.2，2026-12-01，D-035）
+
+- 修正 MP 重复扣减：`mpStore.recordSpend(cost, sentAtMs)`——基准时间不早于请求发出时刻时不再记账。白名单追加 `shared/stores/mpStore.ts`（只改 `recordSpend`）、`CircleDrawDialog.tsx` / `AcquaintPicker.tsx` / `useConversation.ts`（只改调用处），以及追加两个单元用例的测试文件。新 T 上 A1–A7 全部重跑。

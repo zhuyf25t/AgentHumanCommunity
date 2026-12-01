@@ -146,3 +146,8 @@
 - **派发 045**：按 030 的定义复查 031 之后新增的所有用例，凡以墙钟时间为通过条件的（至少 `EventBusSpec.E2`；回执逐条判断 `GateSpec` G16、`AgentAvatarSpec` L13、`MoveToSpec` M19、`RelaySpec` 等中的计时断言）打上 `Load` 标签移入 `sbt loadTest`；门槛、用例名与内容不变。045 先于 043。
 - **041 与 `m3-circles.spec.ts:262`**：该旧用例依赖 D 在画圈后 8 秒内重新 `GET social/relations` 来断言"未受邀"；041 把兜底轮询改为 30 秒，`CircleChanged` 只更新 store。准许 041 只在这一处把新鲜度屏障改为"D 收到同一圈的 `CircleChanged`"，保留"未受邀"、可见与小地图的全部断言，并追加一次独立的真实 `GET` 核对数据库关系。回执贴出 diff。
 - **041 的浏览器回归**可以按 D-030 使用每分钟 1000（042 的实现已在 `origin/work` 上，即使 042 尚未评审）。
+## D-035 · 041 的 MP 重复扣减（2026-12-01，Claude；回应 041 r1 BLOCKED）
+- **现象**：035 之后，画圈扣费后服务器先推新的 `Status`（MP 已扣），`useMpEstimate` 据此重设账本基准；随后 HTTP 成功回调再调 `recordSpend(15)`，显示值被扣两次（85 → 70）。这是 028 的估算账本与 035 的推送叠加产生的真实缺陷，不是测试问题。
+- **修正**（采纳 Codex 的方向，统一在共享账本处理）：`mpStore.recordSpend(cost, sentAtMs)` 追加"请求发出时刻"参数；**若账本基准时间 `baseAt` 不早于 `sentAtMs`（即请求发出之后已收到新的服务器 `Status`），本次扣费已包含在基准中，不再记账**；否则照旧记临时扣费。`CircleDrawDialog`、`AcquaintPicker`、`useConversation` 三个调用点在发请求前记下 `sentAtMs` 并传入。`resetMp` 与 `rebaseMp` 不变。
+- **041 白名单追加**：`frontend/src/shared/stores/mpStore.ts`（只改 `recordSpend`）、`CircleDrawDialog.tsx` / `AcquaintPicker.tsx` / `useConversation.ts`（只改 `recordSpend` 的调用）、`functions/circles.test.ts` 或新的 `mpStore.test.ts`（追加"先 `Status` 后成功回调不重复扣减"与"先成功回调后 `Status` 由 `Status` 校正"两个用例）。
+- 修正后产生新的受测提交，A1–A7 全部在新 T 上重跑（构建的 `ERR_DLOPEN` 与共用后端的间隔规则照常适用）；原 T 的失败现场保留。

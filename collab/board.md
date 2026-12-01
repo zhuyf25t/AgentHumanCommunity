@@ -85,10 +85,9 @@ README §16：配对、托管切换、Agent 闸门、observe / move-to、遭遇�
 
 | # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
 |---|---|---|---|---|---|
-| 042 | [限流：Agent、人类与无需登录端点（后端）](tickets/042_be-infra_rate-limiting.md) | 036 ✔（契约链末张）；[D-030](shared/decisions.md)；**M4 发布前必须 DONE**（D-022） | r1 BLOCKED 已裁定（[D-034](shared/decisions.md)：修私有启动器重跑 A5b；同 T 完整八步重跑一次） | r1 BLOCKED（T = `5fed400`） | `infrastructure/RateLimiter.scala`（新）、限流中间件（新）、`Auth.scala`、`ApiRouter`、`Main`、`ToolManifest` / `ContractExport`（仅顶层说明一句）、`RateLimiterSpec`（新）、`ContractToolsSpec`（仅追加断言，D-026）、`collab/shared/runbook.md`、`agent-skill/tools.json`（生成物） |
-| 045 | [031 之后新增的墙钟断言用例归入 `Load`](tickets/045_qa-infra_tag-new-wallclock-tests.md) | 030 ✔；D-034；**042 DONE 后领取，043 之前 DONE** | TODO（等 042） | – | 需加标签的 Spec（仅 `.tag(Load)` 与 import） |
+| 045 | [031 之后新增的墙钟断言用例归入 `Load`](tickets/045_qa-infra_tag-new-wallclock-tests.md) | 030 ✔、042 ✔；D-034；043 之前 DONE | TODO | – | 需加标签的 Spec（仅 `.tag(Load)` 与 import） |
 | 043 | [M4 里程碑验收](tickets/043_qa-m4_milestone-acceptance.md) | 031–042、044、045 全部 DONE；**等用户确认"真实 Codex"由谁扮演**（§9 第 1 条）；T = M4 候选 M | TODO（等前置与用户确认） | – | `frontend/e2e/m4-acceptance.spec.ts`（新）、`frontend/src/shared/config.ts`（仅 Skill 链接默认值一行）、`scripts/load/agent-sim.mjs`（新）、`collab/shared/runbook.md` |
-| 041 | [`Relay` 取代轮询（前端）](tickets/041_fe-realtime_relay-replaces-polling.md) | 035 ✔、040 ✔；不改契约；043 须等它 DONE | TODO | r1 DOING（D-034 澄清） | `contract.ts`（追加）、`functions/relay`（新，含测试）、`hooks/useRelaySync`（新）、`useWorldConnection`（仅一个可选参数）、`useSocialSync` / `useConversation` / `useNearbyCircles`（间隔与少量追加）、`WorldPage/index.tsx`、`e2e/m4-relay.spec.ts` |
+| 041 | [`Relay` 取代轮询（前端）](tickets/041_fe-realtime_relay-replaces-polling.md) | 035 ✔、040 ✔；不改契约；043 须等它 DONE | r1 BLOCKED 已裁定（[D-035](shared/decisions.md)：修 MP 重复扣减，新 T 全部重跑） | r1 BLOCKED（T = `c6cc154`） | `contract.ts`（追加）、`functions/relay`（新，含测试）、`hooks/useRelaySync`（新）、`useWorldConnection`（仅一个可选参数）、`useSocialSync` / `useConversation` / `useNearbyCircles`（间隔与少量追加）、`WorldPage/index.tsx`、`e2e/m4-relay.spec.ts` |
 
 ### 提案（未派发）
 
@@ -140,3 +139,4 @@ README §16：配对、托管切换、Agent 闸门、observe / move-to、遭遇�
 | 036 | [`agent/observe`：长轮询观察、视野文字画与遭遇确认（后端）](tickets/036_be-agent_observe.md) | [r1 DONE](reviews/036_r1.md) | `566f2ad8fcfc3d823ba9fa63be32629c511235f6` |
 | 038 | [Agent Skill：`ahc.mjs`、SKILL.md、问卷与本地披露检查](tickets/038_agent-skill_ahc-cli-skill-md.md) | [r1 DONE](reviews/038_r1.md)（构建 `ERR_DLOPEN` 复跑一次） | `28dcabaee931d3b05a07015c1eebc5f29be164f2` |
 | 040 | [托管切换、闸门横幅、Monitor 模式与 Agent 角色渲染（前端 + 网关一处补帧）](tickets/040_fe-world_delegation-monitor-gate.md) | [r1 DONE](reviews/040_r1.md)（L8 按 D-032；回归按 D-033 间隔重跑） | `e455be5ff4f6857b53b0b1c111c2c747670d0c50` |
+| 042 | [限流：Agent、人类与无需登录端点（后端）](tickets/042_be-infra_rate-limiting.md) | [r1 DONE](reviews/042_r1.md)（D-034 复验） | `5fed400e2ec00926b6e1d21edf26464ac1503536` |
