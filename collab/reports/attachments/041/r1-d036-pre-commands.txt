@@ -1,0 +1,57 @@
+[
+  {
+    "T": "d0a914f403a8e50c415d7ff1108d24483b0eb9e3",
+    "command": "frontend> npm.cmd ci",
+    "database": "ahc_m4_041_r1_a1_t3",
+    "oid": 303524,
+    "startUtc": "2026-12-01T06:14:17.0203242+00:00",
+    "endUtc": "2026-12-01T06:14:43.9263142+00:00",
+    "seconds": 26.906,
+    "exitCode": 0,
+    "rawSHA256": "a250acc7a2e0e40d0ebc022f57e51d83133e2d4e13ed83660f829f86c93270ba"
+  },
+  {
+    "T": "d0a914f403a8e50c415d7ff1108d24483b0eb9e3",
+    "command": "frontend> npm.cmd run typecheck",
+    "database": "ahc_m4_041_r1_a1_t3",
+    "oid": 303524,
+    "startUtc": "2026-12-01T06:14:44.4310857+00:00",
+    "endUtc": "2026-12-01T06:15:00.0056038+00:00",
+    "seconds": 15.575,
+    "exitCode": 0,
+    "rawSHA256": "95265172443ceea8bd34509c52928150a6720a306be1ab443242ec0ada58a494"
+  },
+  {
+    "T": "d0a914f403a8e50c415d7ff1108d24483b0eb9e3",
+    "command": "frontend> npm.cmd test",
+    "database": "ahc_m4_041_r1_a1_t3",
+    "oid": 303524,
+    "startUtc": "2026-12-01T06:15:00.4111008+00:00",
+    "endUtc": "2026-12-01T06:15:04.6748860+00:00",
+    "seconds": 4.264,
+    "exitCode": 0,
+    "rawSHA256": "3191f68b8252cccfb3a92d63d3ba733515a0c419c7cb0ecfb0621da84a2b8dfa"
+  },
+  {
+    "T": "d0a914f403a8e50c415d7ff1108d24483b0eb9e3",
+    "command": "frontend> node node_modules/vitest/vitest.mjs run src/pages/world/WorldPage/functions/relay.test.ts --reporter=verbose",
+    "database": "ahc_m4_041_r1_a1_t3",
+    "oid": 303524,
+    "startUtc": "2026-12-01T06:15:05.1411104+00:00",
+    "endUtc": "2026-12-01T06:15:07.3391212+00:00",
+    "seconds": 2.198,
+    "exitCode": 0,
+    "rawSHA256": "062c1b15362df13b028d20cb69dd999cea345d2d30840c3d1a3c4870e5d6f87c"
+  },
+  {
+    "T": "d0a914f403a8e50c415d7ff1108d24483b0eb9e3",
+    "command": "frontend> npm.cmd run build",
+    "database": "ahc_m4_041_r1_a1_t3",
+    "oid": 303524,
+    "startUtc": "2026-12-01T06:15:07.8981564+00:00",
+    "endUtc": "2026-12-01T06:15:09.4375379+00:00",
+    "seconds": 1.539,
+    "exitCode": 1,
+    "rawSHA256": "edb9c6c2eb8cca232cfd08917e9d850da0ea87d77d25709eefbc1c7044bb9c16"
+  }
+]

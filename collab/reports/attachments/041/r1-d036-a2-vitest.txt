@@ -1,0 +1,22 @@
+{"T":"d0a914f403a8e50c415d7ff1108d24483b0eb9e3","command":"frontend> npm.cmd test","database":"ahc_m4_041_r1_a1_t3","oid":303524,"startUtc":"2026-12-01T06:15:00.4111008+00:00","endUtc":"2026-12-01T06:15:04.6748860+00:00","seconds":4.264,"exitCode":0,"rawSHA256":"3191f68b8252cccfb3a92d63d3ba733515a0c419c7cb0ecfb0621da84a2b8dfa"}
+ ✓ src/pages/world/WorldPage/functions/social.test.ts (42 tests) 31ms
+ ✓ src/pages/me/functions/agentPage.test.ts (14 tests) 11ms
+ ✓ src/pages/world/WorldPage/functions/relay.test.ts (10 tests) 21ms
+ ✓ src/pages/world/WorldPage/functions/circles.test.ts (18 tests) 13ms
+ ✓ src/pages/auth/functions/authForm.test.ts (28 tests) 14ms
+ ✓ src/shared/map/tiledMap.test.ts (4 tests) 21ms
+ ✓ src/infrastructure/contract.test.ts (4 tests) 17ms
+ ✓ src/infrastructure/wsFrames.test.ts (22 tests) 34ms
+ ✓ src/pages/world/WorldPage/functions/delegation.test.ts (5 tests) 17ms
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts (8 tests) 13ms
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts (19 tests) 15ms
+ ✓ src/pages/me/functions/cardForm.test.ts (13 tests) 14ms
+ ✓ src/pages/world/WorldPage/functions/chat.test.ts (5 tests) 12ms
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts (10 tests) 11ms
+ ✓ src/pages/world/WorldPage/functions/bigMapState.test.ts (2 tests) 6ms
+ ✓ src/shared/map/terrainPixels.test.ts (1 test) 15ms
+ ✓ src/shared/stores/mpStore.test.ts (2 tests) 5ms
+ ✓ src/shared/map/camera.test.ts (1 test) 4ms
+ Test Files  18 passed (18)
+      Tests  208 passed (208)
+   Duration  2.33s (transform 1.60s, setup 0ms, collect 4.59s, tests 272ms, environment 7ms, prepare 5.81s)
