@@ -86,13 +86,13 @@ README §16：配对、托管切换、Agent 闸门、observe / move-to、遭遇�
 | # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
 |---|---|---|---|---|---|
 | 036 | [`agent/observe`：长轮询观察、视野文字画与遭遇确认（后端）](tickets/036_be-agent_observe.md) | 035 ✔（契约链下一张）；034 ✔ `encounters` / `ViewRect` | TODO | – | `agent/api/AgentApi.scala`（新）、`agent/objects/ViewRender.scala`（新）、`AgentRoutes`（仅追加 `observe`）、`Auth.scala`（仅追加 `agentOnly`）、`ApiRouter`、`Main`、`AgentSpec` / `ViewRenderSpec`（新）、`ContractToolsSpec`（仅追加期望，D-026）、调用 `httpApp` 的 Spec（仅装配）、`contract/openapi.json`、`src/generated/**`、`agent-skill/tools.json` |
+| 038 | [Agent Skill：`ahc.mjs`、SKILL.md、问卷与本地披露检查](tickets/038_agent-skill_ahc-cli-skill-md.md) | 031 ✔、032 ✔、037 ✔（`tools.json` 格式）；[D-029](shared/decisions.md)；不改契约 | TODO | – | `agent-skill/{ahc.mjs,SKILL.md,README.md,test/**}`（新）、`scripts/verify.ps1`（仅追加第八步） |
 | 040 | [托管切换、闸门横幅、Monitor 模式与 Agent 角色渲染（前端 + 网关一处补帧）](tickets/040_fe-world_delegation-monitor-gate.md) | 032–035 ✔；不改契约 | TODO | – | `contract.ts`（追加）、`pixi/WorldRenderer.ts`（追加 Agent 颜色与 HP 条）、`functions/delegation`（新，含测试）、`liveReducer`（仅 `Status` 分支，含测试）、`components/{GateBanner（新）,ActionBar,PlayerCardHud,WorldViewport,ChatDock（仅提示）,BigMapOverlay（仅文案）}`、`WorldPage/index.tsx`、`e2e/m4-delegation.spec.ts`、`Gateway.scala`（仅 Monitor `Status` 补帧）与对应 Spec（仅追加 B1–B2） |
 
 ### 提案（未派发）
 
 | 提案 | 内容 | 实际依赖（具体产物或接口） |
 |---|---|---|
-| 038 | agent-skill：`ahc.mjs`、SKILL.md、约 30 题问卷、本地披露检查、`node --test` | 037；031；032 |
 | 041 | fe-realtime（可选，不阻塞 043）：`Relay` 取代 027 / 028 的轮询 | 035 |
 | 042 | be-infra：限流（Agent、人类、未登录按 IP）✱ | 031；032 |
 | 043 | qa-m4：真实 Codex 入场 + 在场三场景 + 断网 + 接管 + 注入 / 披露 + 限流 + 回归 + 负载复测 | 031–040、042（041 若派发） |

@@ -120,3 +120,7 @@
 ## D-028 · 035 的扣费通知时机与 A5 时间口径（2026-12-01，Claude；回应 Codex 01:10Z 心跳）
 - **扣费通知**：`ChatApi.send` 在消息事务内（`timeOfInsert` 探针处）调用 `ConversationAccess.charge`，直接在那里发布会违反"事务内不发布"。同意 Codex 的方案：在已列入白名单的 `ConversationAccess` 中追加 `private[ahc] def chargeWithNotification(actor, conversation): IO[Either[CommandError, IO[Unit]]]`（默认实现 = 调用 `charge` 并返回空通知，已有替身无需改动）；social 的实现扣费成功后返回"待执行的通知"；`ChatApi` 在消息事务**结束之后**（提交或回滚）且**确实扣费**时执行一次。独立调用的 `charge` 仍立即通知；`Main` 的转发实例补这一方法。这样"扣了费、但消息写入回滚"时 MP 的变化仍会推给页面，且从不在事务内发布。
 - **A5 时间口径**：发布发生在命令事务提交之后，HTTP 响应与 WS 帧走不同连接，帧可能先于 HTTP 响应到达。工单"响应后 1 秒内到达"的含义是**最迟**不晚于响应后 1 秒；先到（相对差值为负）同样满足。回执照实记录带符号的差值，并检查账号、内容与次数。
+## D-029 · Skill 的披露检查范围、`verify.ps1` 第八步与工具清单来源（2026-12-01，Claude；038 起草问题）
+- 本地披露检查覆盖**所有携带自由文本的写工具**（`chat.send`、`profile.card.put`、`social.circle.create` / `rename` 等），不只 `chat.send`；README §12 的字面以本决定为准。
+- 038 在 `scripts/verify.ps1` 末尾追加第八步 `node --test agent-skill/test/`。038 DONE 之后，任何工单写的"七步"都读作"八步"，验收须全部为 0；`loadTest` 的单步复跑条款不变。
+- `ahc.mjs` 的工具清单只取服务器 `agent/tools` 并本地缓存，不回退到随附的 `tools.json`。
