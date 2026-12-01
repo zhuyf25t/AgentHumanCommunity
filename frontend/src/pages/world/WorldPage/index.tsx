@@ -13,6 +13,7 @@ import { ActionBar } from "./components/ActionBar";
 import { BigMapOverlay } from "./components/BigMapOverlay";
 import { CircleBanner } from "./components/CircleBanner";
 import { ChatDock, DOCK_WIDTH_PX } from "./components/ChatDock";
+import { useLoadAsks } from "./components/AskCards";
 import { useChat } from "@/shared/stores/chatStore";
 import { GateBanner } from "./components/GateBanner";
 import { InvitationPrompts } from "./components/InvitationPrompts";
@@ -73,6 +74,7 @@ export default function WorldPage() {
     refreshHistory();
   }, [accountId, connection.kind, refreshSocial, refreshHistory]);
   const { relations } = useSocial();
+  useLoadAsks(accountId);
   const chatState = useChat();
   const dockOpen = accountId !== null && chatState.expanded;
   const role = session.kind === "signedIn" && connection.kind === "live" ? connection.role : null;

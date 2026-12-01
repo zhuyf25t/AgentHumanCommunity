@@ -66,3 +66,10 @@ export {
 } from "../generated/validators";
 
 export type { Event, SocialEvent, ChatEvent, Relay } from "../generated/ws/models";
+
+// 请示主人（054）与请求收件箱（056）。
+export type { OwnerAsk, AskAnswerRequest, Requests, MissedRequest } from "../generated/models";
+export {
+  getApiV1AgentAsks200Response as OwnerAskListSchema,
+  getApiV1SocialRequests200Response as RequestsSchema,
+} from "../generated/validators";

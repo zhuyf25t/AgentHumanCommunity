@@ -9,6 +9,7 @@ import type { ConversationController } from "@/pages/world/WorldPage/hooks/useCo
 import { setChat, useChat } from "@/shared/stores/chatStore";
 import { setSocial } from "@/shared/stores/socialStore";
 import { setWorldInfo } from "@/shared/stores/worldStore";
+import { setAsks } from "@/shared/stores/askStore";
 import { MinimapCorner } from "@/pages/world/WorldPage/components/MinimapCorner";
 import { PlayerCardHud } from "@/pages/world/WorldPage/components/PlayerCardHud";
 import { WorldViewport } from "@/pages/world/WorldPage/components/WorldViewport";
@@ -55,6 +56,8 @@ export default function DevWorld() {
     const chat = devChat();
     setSocial({ relations: { ...chat.relations, circles: devCircles(grid.spawn) }, inbox: chat.inbox, syncedAt: Date.now() });
     setChat({ expanded: true, open: null, messages: chat.messages, reachedStart: new Set(chat.messages.keys()) });
+    setAsks([{ id: "dev-ask-1", question: "你和 苏禾 已经各聊了 3 条以上，满足永久好友的条件。要不要由你发起永久好友申请？",
+      options: ["去发起申请", "再等等", "不用了"], askedAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 30 * 60_000).toISOString() }]);
     setWorldInfo({ map: { version: grid.version, width: grid.width, height: grid.height, tileSize: grid.tileSize, spawn: grid.spawn, attribution: "© OpenStreetMap contributors (ODbL)" }, rules: devRules });
     const start = new Map<string, AvatarView>();
     for (const p of devPeople) {

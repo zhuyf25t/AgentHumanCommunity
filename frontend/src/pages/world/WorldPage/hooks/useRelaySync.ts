@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useMemo } from "react";
 import type { Event } from "@/infrastructure/contract";
+import { addAsk, removeAsk } from "@/shared/stores/askStore";
 import { getChatSnap, setChat } from "@/shared/stores/chatStore";
 import { getCirclesSnap, setCircles } from "@/shared/stores/circleStore";
 import { getSocialSnap, setSocial } from "@/shared/stores/socialStore";
@@ -30,6 +31,9 @@ export function useRelaySync(
 
   return useCallback((event: Event) => {
     if (!batch.active || accountId === null || !isAccount(accountId)) return;
+    // 请示主人（054）：只推给本账号的人类页面。
+    if (event.kind === "AskPosted") { addAsk(event.ask); return; }
+    if (event.kind === "AskClosed") { removeAsk(event.id); return; }
     const social = getSocialSnap();
     const chat = getChatSnap();
     const circles = getCirclesSnap();

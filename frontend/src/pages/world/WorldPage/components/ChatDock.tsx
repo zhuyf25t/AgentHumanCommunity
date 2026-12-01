@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import type { InboxEntry, Message } from "@/infrastructure/contract";
 import { useCircles } from "@/shared/stores/circleStore";
 import { useSession } from "@/shared/stores/sessionStore";
+import { AskCards } from "./AskCards";
 import { ChannelColumn, FriendColumn } from "./SideColumns";
 import { useCards } from "@/shared/stores/cardStore";
 import { setChat, useChat } from "@/shared/stores/chatStore";
@@ -275,6 +276,7 @@ export function ChatDock({ accountId, conversation, refresh }: Props) {
           </span>
         )}
       </header>
+      {accountId && <AskCards />}
       {expanded && accountId && (contacts ? (
         <div data-testid="chat-contacts-view" className="min-h-0 flex-1 overflow-y-auto border-t border-line">
           <FriendColumn refresh={refresh} embedded />
