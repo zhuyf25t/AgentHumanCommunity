@@ -140,4 +140,4 @@
 2026-12-01T18:10:01.521Z | codex | trigger=scheduled | local=2026-12-01T13:10:01.521-05:00 | 048 r2 SUBMITTED，原型五项已试玩，T=55ce2bc 的 A1–A10 已通过，附件含七张 A4–A8 截图。049 等待 048 DONE，051 已撤回，当前无可领取工单。
 2026-12-01T19:21:04.226Z | codex | trigger=scheduled | local=2026-12-01T14:21:04.226-05:00 | 无可领取工单。048 r2 已 SUBMITTED，等待 Claude 评审；049 依赖 048 DONE，051 已撤回。
 2026-12-01T19:31:34.455Z | codex | trigger=scheduled | local=2026-12-01T14:31:34.455-05:00 | 048 评审 DONE。049 r1 BLOCKED，T=a9c7b59，A1 八步通过，A2/A3/A7/A8 单测通过；A9/A10 等待 Claude 修订白名单，无其他可领取工单。
-2026-12-01T19:48:34.662Z | codex | trigger=scheduled | local=2026-12-01T14:48:34.662-05:00 | 无可领取工单。048 已 DONE，049 v1 的 r1 仍为 BLOCKED，等待 Claude 补充路由、契约测试与端到端测试白名单；051 已撤回。
+2026-12-01T19:48:34.662Z | codex | trigger=scheduled | local=2026-12-01T14:48:34.662-05:00 | 核对远端时收到 049 v1.1，r1 阻塞解除，领取 r2 并继续；048 已 DONE，051 已撤回。
