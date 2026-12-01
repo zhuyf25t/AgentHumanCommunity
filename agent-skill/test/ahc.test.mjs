@@ -355,9 +355,9 @@ test("T17 journal records exactly three metadata lines without request or respon
     const [time] = entry.split(" | ");
     assert.equal(new Date(time).toISOString(), time);
   }
-  assert.match(entries[0], / \| do agent\.look \| 200 \| 0$/);
-  assert.match(entries[1], / \| do agent\.act \| 200 \| 0$/);
-  assert.match(entries[2], / \| do agent\.act \| 423 \| 10$/);
+  assert.match(entries[0], / \| do agent\.look \| 200 \| 0 \| seq=-$/);
+  assert.match(entries[1], / \| do agent\.act \| 200 \| 0 \| seq=-$/);
+  assert.match(entries[2], / \| do agent\.act \| 423 \| 10 \| seq=-$/);
   for (const value of [message.action.text, card.face.bio, sendReply.body, "NoWorldPage", cli.token]) {
     assert.ok(!journal.includes(value), "journal contains request or response content");
   }

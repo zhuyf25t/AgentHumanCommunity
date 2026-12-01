@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { appendFile, mkdir, open, readFile, realpath, rename, rm, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -126,10 +126,10 @@ export function buildRequest(tool, args = {}, { server, token } = {}) {
   url.search = query.toString()
 
   let timeoutMs = requestTimeoutMs
-  if (tool.name === 'agent.observe') {
-    const wait = Number(query.get('wait') ?? 0)
-    const observeTimeoutMs = (wait + 10) * 1000
-    if (Number.isInteger(wait) && wait >= 0 && observeTimeoutMs <= maxTimerMs) timeoutMs = observeTimeoutMs
+  if (tool.name === 'agent.wait') {
+    const wait = Number(query.get('timeout') ?? 25)
+    const waitTimeoutMs = (wait + 10) * 1000
+    if (Number.isInteger(wait) && wait >= 0 && waitTimeoutMs <= maxTimerMs) timeoutMs = waitTimeoutMs
   }
   return {
     url,
@@ -138,6 +138,115 @@ export function buildRequest(tool, args = {}, { server, token } = {}) {
     body: bodyInput == null ? undefined : JSON.stringify(Object.fromEntries(bodyEntries)),
     timeoutMs,
   }
+}
+
+const dirs = { N: '北', NE: '东北', E: '东', SE: '东南', S: '南', SW: '西南', W: '西', NW: '西北', Here: '同格' }
+const ties = { Stranger: '陌生', Pending: '邀请待定', TempFriend: '临时好友', Friend: '永久好友', Blocked: '已屏蔽' }
+const stages = { Proposed: '绿圈·待接受', Forming: '绿圈·凝固中', Open: '黄圈·开放', Closed: '黄圈·关闭' }
+const riskNames = { ContainsUrl: '含链接', InstructionLike: '像指令', CredentialLike: '像凭证', CodeLike: '像代码' }
+const viaName = via => via === 'Human' ? '人类' : via === 'Agent' ? 'Agent' : '系统'
+const inline = text => String(text).replace(/[\p{Cc}\u2028\u2029]/gu, ' ')
+const clipChars = (text, limit) => [...text].slice(0, limit).join('')
+const where = item => `${dirs[item.dir]} ${item.dist} 格`
+
+function lineText(line) {
+  return [inline(line.text), ...line.flags.map(flag => '⚠ ' + (riskNames[flag] ?? '风险标记'))].join(' ')
+}
+
+function chatName(place) {
+  if (place.kind === 'Dm') return '私聊 @' + inline(place.handle)
+  return (place.kind === 'InCircle' ? '圈聊' : '群聊') + '「' + inline(place.name) + '」'
+}
+
+function bodyName(body) {
+  switch (body.kind) {
+    case 'Idle': return '原地停留'
+    case 'Wander': return '漫步'
+    case 'SeekCrowd': return '找人群'
+    case 'Follow': return '跟随 @' + inline(body.handle)
+    case 'Stay': return '留在圈 [' + inline(body.circle) + ']'
+    case 'GoTo': return `前往 (${body.target.x},${body.target.y})`
+    default: throw new CliError('服务器返回了未知身体模式。', 12)
+  }
+}
+
+function invitation(i, view, event) {
+  const person = '@' + inline(i.from)
+  const time = `（剩 ${Math.ceil(i.expiresInSec / 60)} 分钟）`
+  if (i.kind === 'Acquaint') return person + (event ? ' 向你搭话' : ' → 搭话') + time
+  if (i.kind === 'Promote') return person + (event ? ' 邀你升为永久好友' : ' → 升永久好友') + time
+  const type = i.kind === 'ToCircle' ? '圈' : '永久群'
+  const name = event && i.kind === 'ToCircle' && view.circles.find(c => c.ref === i.target)?.name
+  return person + (event ? ' 邀你进' : ' → ') + type + (name ? '「' + inline(name) + '」' : '') +
+    (i.target ? (name ? '[' : ' [') + inline(i.target) + ']' : '') + time
+}
+
+export function formatView(view) {
+  const { me } = view
+  const self = [`【周围】我在 (${me.tile.x},${me.tile.y})`, me.place && inline(me.place), 'MP ' + me.mp,
+    me.hp != null && 'HP ' + me.hp, me.cooldownSec != null && '冷却 ' + me.cooldownSec + ' 秒',
+    '身体：' + bodyName(me.body), me.inCircle && '在圈 [' + inline(me.inCircle) + ']']
+  const rows = [self.filter(Boolean).join(' · ')]
+  for (const p of view.nearby) {
+    const profile = [`  附近：@${inline(p.handle)} ${where(p)} ${viaName(p.via)} ${ties[p.tie]}`,
+      p.bio && inline(p.bio), p.tags.map(t => '#' + inline(t)).join(' ')]
+    rows.push(profile.filter(Boolean).join('｜'))
+  }
+  for (const c of view.circles) {
+    rows.push(`  圈：「${inline(c.name)}」[${inline(c.ref)}] ${stages[c.stage]} ${c.members} 人 ${where(c)}` + (c.mine ? '（我在其中）' : ''))
+  }
+  for (const i of view.invites) rows.push('  邀请：' + invitation(i, view, false))
+  for (const c of view.chats) {
+    const last = c.lines.at(-1)
+    rows.push(`  未读：${chatName(c.place)} [${inline(c.ref)}] ${c.unread} 条` + (last ? '｜最后：' + lineText(last) : ''))
+  }
+  return rows.join('\n')
+}
+
+async function eventText(event, view, getMemo) {
+  switch (event.kind) {
+    case 'Said': {
+      const line = event.line
+      const peer = view.nearby.find(p => p.handle === line.from)
+      if (event.place.kind === 'Dm') {
+        const who = [peer && ties[peer.tie], viaName(line.via)].filter(Boolean).join('·')
+        return `${chatName(event.place)}（${who}）：${lineText(line)}`
+      }
+      return `${chatName(event.place)} [${inline(event.ref)}] @${inline(line.from)}（${viaName(line.via)}）：${lineText(line)}`
+    }
+    case 'Digest': {
+      const title = event.place.kind === 'InCircle' ? '圈聊摘要' : '群聊摘要'
+      const count = event.lines.length + event.skipped
+      const rows = [`${title}「${inline(event.place.name)}」[${inline(event.ref)}] 新消息 ${count} 条，略过 ${event.skipped} 条`]
+      const memo = await getMemo(event.ref)
+      if (memo) rows.push('  你的本地摘要：' + inline(clipChars(memo, 300)))
+      for (const l of event.lines) {
+        rows.push('  ' + (l.from ? '@' + inline(l.from) + '（' + viaName(l.via) + '）' : '系统') + '：' + lineText(l))
+      }
+      return rows.join('\n')
+    }
+    case 'Approached': {
+      const peer = view.nearby.find(p => p.handle === event.handle)
+      return '@' + inline(event.handle) + ' 进入视野' + (peer ? `（${where(peer)}，${viaName(peer.via)}，${ties[peer.tie]}）` : '')
+    }
+    case 'Left': return '@' + inline(event.handle) + ' 离开视野'
+    case 'Invited': return '邀请：' + invitation(event.invite, view, true)
+    case 'CircleChanged': return `圈「${inline(event.name)}」[${inline(event.ref)}] ${event.stage ? stages[event.stage] : '已解散'}`
+    case 'BodyDone': return '身体模式结束：' + inline(event.reason)
+    case 'Answered': return `主人已回答请示 [${inline(event.ask)}]，选项 ${event.choice}`
+    default: throw new CliError('服务器返回了未知事件，游标尚未推进。', 12)
+  }
+}
+
+export async function formatDigest(digest, getMemo = async () => '') {
+  const rows = []
+  if (digest.gap) rows.push('【注意】有事件因积压被丢弃，请用 ahc look 重新了解周围。')
+  if (!digest.events.length) rows.push('【无新事件】')
+  for (const { seq, event } of [...digest.events].sort((a, b) => a.seq - b.seq)) {
+    rows.push(`【事件 #${seq}】` + await eventText(event, digest.view, getMemo))
+  }
+  rows.push(formatView(digest.view))
+  return rows.join('\n')
 }
 
 function normalizeDisclosure(text) {
@@ -286,8 +395,11 @@ async function request({ url, method, headers, body, timeoutMs = requestTimeoutM
     const bytes = Buffer.from(await response.arrayBuffer())
     const raw = textDecoder.decode(bytes)
     return { ok: response.ok, status: response.status, bytes, raw, json: parseJson(raw) }
-  } catch {
-    throw new CliError(signal.aborted ? '请求超时。' : '无法完成服务器请求，请检查服务器地址与网络。', 13)
+  } catch (cause) {
+    const timedOut = signal.aborted || cause?.name === 'TimeoutError' || ['UND_ERR_CONNECT_TIMEOUT','UND_ERR_HEADERS_TIMEOUT','UND_ERR_BODY_TIMEOUT'].includes(cause?.cause?.code)
+    const failure = new CliError(timedOut ? '请求超时。' : '无法完成服务器请求，请检查服务器地址与网络。', 13)
+    failure.timedOut = timedOut
+    throw failure
   }
 }
 
@@ -361,7 +473,7 @@ async function getTools(local, connection, { refresh = false, updating = false }
     const tools = cached && parseManifest(cached)
     if (tools) return { tools }
   }
-  const reply = await request({ url: endpoint(connection.server, '/api/v1/agent/tools'), method: 'GET' })
+  const reply = await local.send({ url: endpoint(connection.server, '/api/v1/agent/tools'), method: 'GET' })
   if (!reply.ok) return { reply }
   const tools = parseManifest(reply.bytes)
   if (!tools) throw new CliError('服务器没有返回有效的 ahc-tools/1 工具清单。', 12)
@@ -399,7 +511,7 @@ async function exchangePairingCode(code, override, local) {
   const configuredServer = override ?? settings.server
   const server = typeof configuredServer === 'string' ? configuredServer.trim() : undefined
   const url = endpoint(server, '/api/v1/identity/agent/pair')
-  const reply = await request({
+  const reply = await local.send({
     url,
     method: 'POST',
     headers: { 'X-AHC-CSRF': '1', 'Content-Type': 'application/json' },
@@ -493,11 +605,215 @@ async function appendJournal(local, entry) {
   await appendFile(local.journal, `${new Date().toISOString()} | ${local.oneLine(entry)}\n`, { mode: 0o600 })
 }
 
+function shortRef(value) {
+  if (!/^[0-9a-f]{8}$/u.test(value ?? '')) throw new CliError('会话或圈的 ref 须为八位小写十六进制。')
+  return value
+}
+
+function handle(value) {
+  if (!/^@[a-z0-9_]{3,20}$/u.test(value ?? '')) throw new CliError('玩家须写成 @handle。')
+  return value.slice(1)
+}
+
+function target(value) {
+  return value?.startsWith('@') ? '@' + handle(value) : shortRef(value)
+}
+
+function wholeNumber(value, min, max, label) {
+  const n = Number(value)
+  if (!/^-?\d+$/u.test(value ?? '') || !Number.isSafeInteger(n) || n < min || n > max) throw new CliError(label + '超出允许的整数范围。')
+  return n
+}
+
+function optionsFor(args, allowed) {
+  const result = {}
+  for (let i = 0; i < args.length; i++) {
+    const flag = args[i]
+    if (!allowed.includes(flag) || Object.hasOwn(result, flag)) throw new CliError('未知或重复的命令选项。')
+    if (flag === '--json') result[flag] = true
+    else {
+      if (i + 1 === args.length) throw new CliError('命令选项缺少值。')
+      result[flag] = args[++i]
+    }
+  }
+  return result
+}
+
+function bodyMode(args) {
+  const [mode, value] = args
+  if (args.length === 1) {
+    const kind = { idle: 'Idle', wander: 'Wander', crowd: 'SeekCrowd' }[mode]
+    if (typeof kind === 'string') return { kind }
+  }
+  if (args.length === 2) {
+    if (mode === 'follow') return { kind: 'Follow', handle: handle(value) }
+    if (mode === 'stay') return { kind: 'Stay', circle: shortRef(value) }
+    if (mode === 'goto' && /^-?\d+,-?\d+$/u.test(value)) {
+      const [x, y] = value.split(',').map(n => wholeNumber(n, -2147483648, 2147483647, '坐标'))
+      return { kind: 'GoTo', target: { x, y } }
+    }
+  }
+  throw new CliError('用法：ahc body idle|wander|crowd|follow @handle|stay 圈ref|goto x,y')
+}
+
+function actionFor(command, args, key) {
+  const [first, second] = args
+  switch (command) {
+    case 'act': {
+      const action = args.length === 1 && parseJson(first)
+      if (isObject(action) && typeof action.kind === 'string') return action
+      break
+    }
+    case 'say':
+      if (args.length >= 2 && args.slice(1).join(' ').trim()) return { kind: 'Say', to: target(first), text: args.slice(1).join(' '), key }
+      break
+    case 'greet':
+      if (args.length === 1) return { kind: 'Greet', to: handle(first), key }
+      break
+    case 'answer':
+      if (args.length === 2 && ['yes', 'no'].includes(second)) return { kind: 'Answer', to: target(first), accept: second === 'yes' }
+      break
+    case 'invite':
+      if (args.length === 2) return { kind: 'InviteTo', to: handle(first), circle: shortRef(second) }
+      break
+    case 'ask':
+      if (args.length >= 3 && args.length <= 5 && args.every(s => s.trim())) return { kind: 'Ask', question: first, options: args.slice(1) }
+      break
+    case 'read':
+      if (args.length === 1) return { kind: 'Read', ref: shortRef(first) }
+      break
+    case 'body': return { kind: 'Body', mode: bodyMode(args) }
+  }
+  throw new CliError('ahc ' + command + ' 的参数无效，请查看 agent-skill/README.md。')
+}
+
+async function readMemo(local, ref) {
+  return await readOptional(join(local.home, 'chats', shortRef(ref) + '.md'), '会话摘要', 'utf8') ?? ''
+}
+
+async function memoCommand(local, args) {
+  const ref = shortRef(args[0])
+  await readToken(local)
+  if (args.length === 1) return local.output(await readMemo(local, ref))
+  if (args.length !== 3 || args[1] !== '--set') throw new CliError('用法：ahc memo <ref> [--set 摘要文字]')
+  const text = clipChars(args[2], 1500)
+  if (text !== args[2]) local.warn('摘要已截断至 1500 字。')
+  await mkdir(join(local.home, 'chats'), { recursive: true, mode: 0o700 })
+  await writeAtomic(local, join(local.home, 'chats', ref + '.md'), text)
+  await local.output('已保存本地摘要 [' + ref + ']')
+}
+
+async function cursorFile(local) {
+  const raw = await readOptional(local.cursor, '事件游标', 'utf8')
+  if (raw === undefined) return {}
+  const file = parseJson(raw)
+  if (!isObject(file)) throw new CliError('本地 cursor 不是有效的游标记录。')
+  return file
+}
+
+function cursorFor(record, server, owner) {
+  const value = record[server]
+  return value?.owner === owner && Number.isSafeInteger(value.after) && value.after >= 0 ? value.after : 0
+}
+
+async function toolRequest(local, connection, name, input, key) {
+  const manifest = await getTools(local, connection)
+  if (manifest.reply) return manifest.reply
+  const tool = manifest.tools.find(candidate => candidate.name === name)
+  if (!tool) throw unknownTool(name, manifest.tools)
+  local.toolName = name
+  const options = buildRequest(tool, input, connection)
+  if (tool.csrf) await checkDisclosure(options.body === undefined ? undefined : JSON.parse(options.body), local)
+  // Ask and InviteTo have no key in their frozen JSON shapes. Carry their retry key on the request.
+  if (key) options.headers['Idempotency-Key'] = key
+  const send = async () => {
+    await checkConnection(local, connection)
+    return local.send(options)
+  }
+  const reply = key ? await sendWithRetry(send) : await send()
+  if (name === 'agent.wait' && reply.ok && Array.isArray(reply.json?.events)) {
+    const seqs = reply.json.events.map(e => e.seq).filter(Number.isSafeInteger)
+    if (seqs.length) local.sequence = Math.min(...seqs) + '-' + Math.max(...seqs)
+  }
+  return reply
+}
+
+export async function sendWithRetry(send) {
+  try {
+    const reply = await send()
+    if (reply.status < 500 || reply.status >= 600) return reply
+  } catch (error) {
+    if (!error.timedOut) throw error
+  }
+  return send()
+}
+
+export async function deliverDigest(reply, { json, getMemo, output, commit }) {
+  const d = reply.json
+  if (!isObject(d) || !Number.isSafeInteger(d.cursor) || d.cursor < 0 || !Array.isArray(d.events) || !isObject(d.view)) {
+    throw new CliError('服务器没有返回有效的 AgentDigest。', 12)
+  }
+  const outputText = json ? reply.raw : await formatDigest(d, getMemo)
+  await output(outputText)
+  await commit(d.cursor)
+}
+
+async function agentCommand(command, args, local) {
+  if (command === 'memo') {
+    await memoCommand(local, args)
+    return 0
+  }
+  const connection = await readConnection(local)
+  if (command === 'wait') {
+    const flags = optionsFor(args, ['--json', '--timeout'])
+    const timeout = wholeNumber(flags['--timeout'] ?? '25', 0, 25, 'timeout')
+    const server = serverUrl(connection.server).href.replace(/\/+$/, '')
+    const owner = createHash('sha256').update(bearerHeader(connection.token)).digest('hex')
+    const after = cursorFor(await cursorFile(local), server, owner)
+    const reply = await toolRequest(local, connection, 'agent.wait', { after, timeout })
+    if (!reply.ok) return reportReply(reply, local)
+    await deliverDigest(reply, {
+      json: flags['--json'], getMemo: ref => readMemo(local, ref), output: local.output,
+      commit: cursor => withUpdateLock(local, async () => {
+        await checkConnection(local, connection)
+        if (await readToken(local) !== connection.token) throw new CliError('配对凭证已更新，请重新执行 wait。')
+        const data = await cursorFile(local)
+        const current = cursorFor(data, server, owner)
+        data[server] = { owner, after: current === after ? cursor : Math.max(current, cursor) }
+        await writeAtomic(local, local.cursor, JSON.stringify(data) + '\n')
+      }),
+    })
+    return 0
+  }
+  if (command === 'history') {
+    const ref = shortRef(args[0])
+    const flags = optionsFor(args.slice(1), ['--before','--limit'])
+    const input = { ref }
+    if ('--before' in flags) input.before = wholeNumber(flags['--before'], 0, Number.MAX_SAFE_INTEGER, 'before')
+    if ('--limit' in flags) input.limit = wholeNumber(flags['--limit'], 1, 20, 'limit')
+    const reply = await toolRequest(local, connection, 'agent.history', input)
+    if (!reply.ok) return reportReply(reply, local)
+    if (!Array.isArray(reply.json)) throw new CliError('服务器没有返回消息列表。', 12)
+    await local.output(reply.json.map(l => `#${l.seq} ${l.from ? '@' + inline(l.from) : '系统'}（${viaName(l.via)}）：${lineText(l)}`).join('\n') || '【无历史消息】')
+    return 0
+  }
+  let reply, json = false
+  if (command === 'look') {
+    json = optionsFor(args, ['--json'])['--json']
+    reply = await toolRequest(local, connection, 'agent.look', {})
+  } else {
+    const key = ['say','greet','invite','ask'].includes(command) ? randomUUID() : undefined
+    const action = actionFor(command, args, key)
+    reply = await toolRequest(local, connection, 'agent.act', { action }, key)
+  }
+  if (!reply.ok) return reportReply(reply, local)
+  await local.output(json ? reply.raw : formatView(reply.json))
+  return 0
+}
+
 async function doTool(args, local) {
   const [name = '', raw, ...rest] = args
-  let status = 'local'
   let code = 2
-  let loggedName = '?'
   let chatDetails = ''
   try {
     const connection = await readConnection(local)
@@ -511,26 +827,13 @@ async function doTool(args, local) {
       chatDetails = ` | conversation=${conversation} | length=${length}`
     }
 
-    const manifest = await getTools(local, connection)
-    if (manifest.reply) {
-      status = manifest.reply.status
-      code = reportReply(manifest.reply, local)
-      return code
-    }
-    const tool = manifest.tools.find((candidate) => candidate.name === name)
-    if (!tool) throw unknownTool(name, manifest.tools)
-    loggedName = tool.name
-    const options = buildRequest(tool, input, connection)
-    if (tool.csrf) await checkDisclosure(options.body === undefined ? undefined : JSON.parse(options.body), local)
-    await checkConnection(local, connection)
-    const reply = await request(options)
-    status = reply.status
+    const reply = await toolRequest(local, connection, name, input)
     code = reportReply(reply, local)
   } catch (error) {
     code = reportError(error, local)
   } finally {
     try {
-      await appendJournal(local, `do ${loggedName} | ${status} | ${code}${chatDetails}`)
+      await appendJournal(local, `do ${local.toolName ?? '?'} | ${local.httpStatus} | ${code} | seq=${local.sequence}${chatDetails}`)
     } catch {
       local.warn('警告：无法追加本地 journal.md。')
     }
@@ -557,7 +860,7 @@ async function waitGate(args, local) {
     if (remaining <= 0) break
     let reply
     try {
-      reply = await request({
+      reply = await local.send({
         url,
         method: 'GET',
         headers,
@@ -601,6 +904,23 @@ function localContext() {
     profile: join(home, 'profile.json'),
     settings: join(home, 'settings.json'),
     journal: join(home, 'journal.md'),
+    cursor: join(home, 'cursor'),
+    sequence: '-',
+    httpStatus: 'local',
+    async send(options) {
+      const reply = await request(options)
+      this.httpStatus = reply.status
+      return reply
+    },
+    output: text => new Promise((done, reject) => {
+      const failed = () => reject(new CliError('标准输出未能完整写入。'))
+      process.stdout.once('error', failed)
+      process.stdout.write(redact(text) + '\n', error => {
+        if (error) return failed()
+        process.stdout.off('error', failed)
+        done()
+      })
+    }),
     updateLock: join(home, '.update.lock'),
     rememberSecret,
     redact,
@@ -610,8 +930,10 @@ function localContext() {
   }
 }
 
-async function main([command, ...args]) {
-  const local = localContext()
+const agentCommands = new Set(['wait', 'look', 'say', 'greet', 'answer', 'invite', 'ask', 'body', 'act', 'history', 'read', 'memo'])
+const commands = new Set(['pair', 'tools', 'note', 'wait-gate', ...agentCommands])
+
+async function run(command, args, local) {
   if (command === 'pair') local.rememberSecret(args[0]?.trim(), true)
   if (command === 'do') return doTool(args, local)
   try {
@@ -635,17 +957,30 @@ async function main([command, ...args]) {
         if (args.length !== 1 || !args[0].trim()) throw new CliError('用法：ahc note <文本>')
         await readToken(local)
         try {
-          await appendJournal(local, `note | ${args[0]}`)
+          await appendJournal(local, `note | local | 0 | seq=- | ${args[0]}`)
         } catch {
           throw new CliError('无法追加本地 journal.md。')
         }
         return 0
       }
-      default: throw new CliError('用法：ahc <pair|do|wait-gate|tools|note> …')
+      default:
+        if (agentCommands.has(command)) return await agentCommand(command, args, local)
+        throw new CliError('用法：ahc <pair|wait-gate|wait|look|say|greet|answer|invite|body|read|history|memo|ask|act|do|tools|note> …')
     }
   } catch (error) {
     return reportError(error, local)
   }
+}
+
+async function main([command, ...args]) {
+  const local = localContext()
+  const code = await run(command, args, local)
+  if (command !== 'do' && !(command === 'note' && code === 0)) {
+    const name = commands.has(command) ? command : '?'
+    try { await appendJournal(local, `${name} | ${local.httpStatus} | ${code} | seq=${local.sequence}`) }
+    catch { local.warn('警告：无法追加本地 journal.md。') }
+  }
+  return code
 }
 
 const entrypoint = process.argv[1] && await realpath(process.argv[1]).catch(() => process.argv[1])

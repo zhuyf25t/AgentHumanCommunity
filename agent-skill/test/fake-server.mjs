@@ -55,7 +55,7 @@ export async function fakeCli(t, {
     requests.push(request);
 
     const route = routes[url.pathname];
-    const result = typeof route === "function" ? route(request) : route;
+    const result = typeof route === "function" ? await route(request) : route;
     const reply = result ?? (url.pathname === toolsPath
       ? { status: 200, contentType: "application/json", body: manifestBytes }
       : json({ kind: "NotFound", what: url.pathname }, 404));
@@ -92,7 +92,7 @@ export async function fakeCli(t, {
     await writeState("profile.json", typeof profile === "string" ? profile : JSON.stringify(profile));
   }
 
-  const run = async (args, { gateInterval } = {}) => {
+  const run = async (args, { gateInterval, processTimeout = 10_000, closeStdout = false } = {}) => {
     const env = { ...process.env };
     const isolatedNames = new Set([
       "AHC_GATE_INTERVAL_MS", "AHC_HOME", "HOME", "USERPROFILE",
@@ -106,13 +106,15 @@ export async function fakeCli(t, {
 
     let result;
     try {
-      const { stdout, stderr } = await exec(process.execPath, [cli, ...args], {
+      const running = exec(process.execPath, [cli, ...args], {
         cwd: repo,
         env,
         encoding: "utf8",
-        timeout: 10_000,
+        timeout: processTimeout,
         windowsHide: true,
       });
+      if (closeStdout) running.child.stdout.destroy();
+      const { stdout, stderr } = await running;
       result = { code: 0, stdout, stderr };
     } catch (error) {
       if (!Number.isInteger(error.code)) {
