@@ -1,0 +1,29 @@
+041 D-035 · A5 旧回归等待点
+T=65cf3edddfd62f680d19618b70137c5d0fd28f9d
+
+A5 十一份 spec 当中十份通过，20/21 用例通过，单 worker、零重试。唯一失败另见 r1-a5m3-first-failure.txt。
+原 A4 原生命令结束到 A5 第一个命令开始 340.917 秒，A5 的十个相邻命令间隔 98.551–101.178 秒。
+A5 复用 A4 启动时为空的 PostgreSQL ahc_m4_041_r1_browser_v2（OID 294288），用相同的环境和端口重新启动 API（JVM 18052）与 Vite（24148）。A5 十一份文件全程保持这两个进程。D-030 未认证 IP 桶补充速率 1000/min。
+A4 中捕获的 WS 帧与界面时序用于验证通用推送路径。下列逐等待点的归类结合受测源码、旧测试自己的原始观测和 A4 逐帧证据。
+
+027 · e2e/m3-friends.spec.ts，全通过
+- 295–296：搭话按钮禁用及说明在距离变化后 1 秒窗内更新，来自世界 WS 的附近玩家位置。
+- 308–326：发起端已发送标记跟随 HTTP 成功，接收端搭话提示由 InvitationSent 更新。接受后双方的好友栏和期限字段靠 InvitationClosed(accepted) 与 FriendshipChanged 合并补取 relations/inbox，原 7 秒窗全部满足。
+- 352–369：发送端立即合并消息，折叠端未读由 Posted 更新，打开会话立即取 history 并报已读，回信由 Posted 合并到已加载会话。原 7 秒未读/清零与 5 秒回信门槛通过。
+- 377–386：升永久的等待态和提示走 InvitationSent，同意后的好友栏来自合并补取，已打开会话的升级系统消息由 Posted 合并。原等待保持。
+- 392：真实隐藏 12,236 ms 时 relations、inbox、history 各 0；恢复可见后的首请求分别 0.82、1.44、2.90 ms，来自即时可见性刷新。
+- 400–429：删除后两端好友消失由 FriendshipChanged 与发起端命令成功刷新；屏蔽栏、拒绝原因和解除后的界面由原命令响应与刷新路径满足。
+
+028 · e2e/m3-circles.spec.ts，全通过
+- 250–273：画圈后 HUD 在 124 ms 读到 85，来自服务器 Status；B/C 邀请走 InvitationSent。D 的同圈 CircleChanged 屏障与独立 relations GET 均通过，可见圈、无邀请和小地图断言保留。
+- 281–308：接受后初次 Forming 386 ms，后续成员数与 Settled 阶段由 CircleChanged 更新。C 接受 HTTP 到 A 首见 Settled 119,974 ms，实测三人原地凝固。
+- 324–346：开放和加入后的成员/阶段用 CircleChanged 及原命令成功刷新。D 返回视野后原 4 秒门槛的 joinable 提示由位置触发 nearby 刷新取得既有圈，随后加入的关系和地图标记通过。
+- 348–387：打开圈聊时立即取 history，B 的人类消息在 A/C/D 上于 100 ms 内都显示；D 的后续发言在离开圈几何范围、仍有成员资格的 C 端按 Posted 更新。离开圈内位置造成只读，经世界位置/圈模型；退圈后的频道移除及成员数经 CircleChanged 与命令成功补取。
+
+040 · e2e/m4-delegation.spec.ts，全通过
+- 289–305：创建圈后会话出现由画圈命令成功刷新及相关 Relay 配合，打开会话后立即取 history。
+- 314–347：托管切换由 RoleChanged，离线闸门、只读状态、实际键盘与穿越权限由既有世界帧和连接状态驱动。从切换点击至 Agent 显示 125.3 ms。
+- 350–429：闸门开启到横幅消失 85.7 ms，Agent 的 HP 100/100，收到世界状态后地图观察到四个中间格，在 arriveAt 后 29 ms 核实目标格。
+- 442–471：静默 65,037.8 ms，60,739.1 ms 出现 AgentOffline，切回 Human 的界面变化 134.9 ms；使用 GateChanged、RoleChanged、Status、Roster 世界状态路径。
+
+A7 先按 SHA-256 保存 M0 新生成的 world-idle 和 bigmap-open，再恢复两张历史 PNG 的 T 原始字节。逐张核对新截图确为匿名出生视图和打开大地图的匿名视图。264 张已跟踪 PNG 全部符合 T 的 Git blob，状态输出为空，8080 与 5173 的自有监听均已停止。
