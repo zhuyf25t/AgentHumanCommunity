@@ -1,0 +1,92 @@
+{"T":"65cf3edddfd62f680d19618b70137c5d0fd28f9d","command":".> powershell.exe -NoProfile -File scripts/verify.ps1","database":"ahc_m4_041_r1_gate_t2","oid":294287,"startUtc":"2026-12-01T05:45:25.8603918+00:00","endUtc":"2026-12-01T05:49:44.3540589+00:00","seconds":258.494,"exitCode":0,"rawSHA256":"faf3144d16143f44de82d727a580d889f46efff62b607bd5a51e33489a7e2891"}
+[info] done compiling
+[info] done compiling
+  + L2 Agent connections are monitors, including reconnects during grace 0.003s
+  + L2 roles follow delegation in opening order and notify only for changes 0.061s
+  + L2 assigning roles preserves an empty account's grace deadline 0.001s
+  + L1 restores ten HP in 100 seconds at six per minute 0.003s
+  + L1 caps HP and updates the timestamp at and above the cap 0.001s
+  + L1 retains partial progress until enough time has passed for one HP 0.001s
+  + L1 a clock rollback below the cap leaves HP and its timestamp intact 0.001s
+  + L1 a disabled recovery rate leaves HP and its timestamp intact below the cap 0.001s
+  + L1 consumed time is truncated to whole milliseconds 0.001s
+  + L3 enters and is rendered as Agent, L4 sweep persists departure, L5 first teleport re-enters 6.253s
+  + L6 loads, regenerates and persists HP on departure, re-entry and snapshot 3.497s
+  + L7 Human takeover assigns both roles, keeps the avatar online and writes HP 3.769s
+  + L8 Monitor tabs cannot step or take over, and only Agent credentials can teleport 4.448s
+  + L9 an offline Agent page welcomes a Monitor without Status until an Agent request 2.631s
+  + L10 closing the last Monitor keeps the Agent for 89 seconds and sweep removes it at 90 2.936s
+  + L11 reopening during browser grace sends Welcome then Status without a Gone to the observer 3.729s
+  + L12 restart reads persisted delegation and HP but does not resurrect an avatar without Agent activity 2.925s
+  + L13 twenty concurrent teleports and Human takeover finish in five seconds with no late Agent movement 2.559s
+  + L14 fifty gate cycles interleave HTTP requests, delegation changes and timeout sweeps 36.326s
+  + L16 a Human cookie sends in an existing direct chat while Monitor and spends one avatar MP 4.301s
+  + B1 each Monitor gets one Status per movement or controller change, with no quiet duplicates 2.43s
+  + B2 after Human delegation restores Pilot and Occupied, only the Pilot Step gets Status 1.681s
+[info] Passed: Total 369, Failed 0, Errors 0, Passed 369
+[success] Total time: 164 s (02:44), completed 2026��12��1�� 13:48:20
+[info] Passed: Total 3, Failed 0, Errors 0, Passed 3
+[success] Total time: 16 s, completed 2026��12��1�� 13:48:42
+[success] Total time: 6 s, completed 2026��12��1�� 13:48:53
+ ✓ src/pages/world/WorldPage/functions/relay.test.ts (10 tests) 26ms
+ ✓ src/pages/me/functions/agentPage.test.ts (14 tests) 12ms
+ ✓ src/pages/world/WorldPage/functions/social.test.ts (42 tests) 44ms
+ ✓ src/pages/auth/functions/authForm.test.ts (28 tests) 16ms
+ ✓ src/pages/world/WorldPage/functions/circles.test.ts (18 tests) 16ms
+ ✓ src/shared/map/tiledMap.test.ts (4 tests) 24ms
+ ✓ src/infrastructure/contract.test.ts (4 tests) 19ms
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts (19 tests) 16ms
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts (8 tests) 12ms
+ ✓ src/infrastructure/wsFrames.test.ts (22 tests) 40ms
+ ✓ src/pages/world/WorldPage/functions/delegation.test.ts (5 tests) 15ms
+ ✓ src/pages/me/functions/cardForm.test.ts (13 tests) 14ms
+ ✓ src/pages/world/WorldPage/functions/chat.test.ts (5 tests) 8ms
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts (10 tests) 9ms
+ ✓ src/pages/world/WorldPage/functions/bigMapState.test.ts (2 tests) 6ms
+ ✓ src/shared/map/terrainPixels.test.ts (1 test) 11ms
+ ✓ src/shared/stores/mpStore.test.ts (2 tests) 5ms
+ ✓ src/shared/map/camera.test.ts (1 test) 6ms
+ Test Files  18 passed (18)
+      Tests  208 passed (208)
+   Duration  2.42s (transform 1.56s, setup 0ms, collect 5.11s, tests 300ms, environment 8ms, prepare 6.12s)
+vite v6.4.6 building for production...
+✓ 876 modules transformed.
+✓ built in 7.29s
+✔ T1 pair normalizes the code and caches the manifest byte for byte (602.9638ms)
+✔ T2 an invalid pairing code exits 12 without writing a token (298.0294ms)
+✔ T4 chat.history uses query parameters and has no request body (254.0743ms)
+✔ T5 chat.send attaches Bearer, CSRF, and JSON and prints an empty 204 as {} (316.5578ms)
+✔ T6 world.info does not send Authorization even with a local credential (403.353ms)
+✔ T7 four usage errors exit 2 before sending any request (1070.3277ms)
+✔ T8 423 reports both gate blockers and suggests wait-gate (326.0183ms)
+✔ T9 429 shows retryAfterMs for RateLimited and handles Cooldown (559.293ms)
+✔ T10 other HTTP errors exit 12 and bound non-JSON output to 200 bytes (1060.4674ms)
+✔ T11 a closed server exits 13 with or without a cached manifest (757.1371ms)
+✔ T12 wait-gate reports AgentOffline twice and returns on its third poll (519.7913ms)
+✔ T13 wait-gate --timeout 1 exits 10 if the gate remains closed (1241.7906ms)
+✔ T14 normalized local-only text and keywords block all tested write tools (1961.7068ms)
+✔ T15 missing or malformed profile warns once and still sends (739.0611ms)
+✔ T16 pairing into two AHC_HOME directories keeps credentials isolated (1515.1008ms)
+✔ T17 journal records exactly three metadata lines without request or response bodies (870.6326ms)
+✔ T18 audit every stdout, stderr, and journal snapshot from T1 through T17 (1.4824ms)
+✔ T19 buildRequest assembles minimum valid inputs for every manifest tool (6.0848ms)
+ℹ T19 tools checked=28
+✔ T20 agent.observe sends wait and ack and uses a wait + 10s timeout (352.2048ms)
+✔ T21 CLI imports only node: modules and has no agent-skill/package.json (2.2621ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13374.4588
+Step                                                Seconds ExitCode
+backend> sbt test                                     174.3        0
+backend> sbt loadTest                                 21.77        0
+backend> sbt runMain ahc.ContractExport ../contract   11.57        0
+frontend> npm.cmd run gen:api                           9.1        0
+frontend> npm.cmd run typecheck                       13.98        0
+frontend> npm.cmd test                                 4.52        0
+frontend> npm.cmd run build                            9.22        0
+.> node --test agent-skill/test/                       13.5        0
