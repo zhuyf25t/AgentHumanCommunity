@@ -85,8 +85,7 @@ README §16：配对、托管切换、Agent 闸门、observe / move-to、遭遇�
 
 | # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
 |---|---|---|---|---|---|
-| 046 | [人类请求的突发容量由 20 提高到 40（后端）](tickets/046_be-infra_human-burst-40.md) | 042 ✔、041 ✔；[D-037](shared/decisions.md)；043 之前 DONE | TODO | – | `RateLimiter.scala`（仅人类突发数值）、`RateLimiterSpec` / `RateLimitHttpSpec`（仅相关期望数值）、`tools.json` / `ToolManifest`（仅当说明含该数值）、`runbook.md` |
-| 043 | [M4 里程碑验收](tickets/043_qa-m4_milestone-acceptance.md) | 031–042、044–046 全部 DONE；**等用户确认"真实 Codex"由谁扮演**（§9 第 1 条）；T = M4 候选 M | TODO（等前置与用户确认） | – | `frontend/e2e/m4-acceptance.spec.ts`（新）、`frontend/src/shared/config.ts`（仅 Skill 链接默认值一行）、`scripts/load/agent-sim.mjs`（新）、`collab/shared/runbook.md` |
+| 043 | [M4 里程碑验收](tickets/043_qa-m4_milestone-acceptance.md) | 031–042、044–046 全部 DONE；**等用户确认"真实 Codex"由谁扮演**（§9 第 1 条）；T = M4 候选 M | TODO（前置全部 DONE；**只等用户确认**） | – | `frontend/e2e/m4-acceptance.spec.ts`（新）、`frontend/src/shared/config.ts`（仅 Skill 链接默认值一行）、`scripts/load/agent-sim.mjs`（新）、`collab/shared/runbook.md` |
 
 ### 提案（未派发）
 
@@ -141,3 +140,4 @@ README §16：配对、托管切换、Agent 闸门、observe / move-to、遭遇�
 | 042 | [限流：Agent、人类与无需登录端点（后端）](tickets/042_be-infra_rate-limiting.md) | [r1 DONE](reviews/042_r1.md)（D-034 复验） | `5fed400e2ec00926b6e1d21edf26464ac1503536` |
 | 045 | [031 之后新增的墙钟断言用例归入 `Load`](tickets/045_qa-infra_tag-new-wallclock-tests.md) | [r1 DONE](reviews/045_r1.md)（E2、E12 归入；D-036） | `999ce5e743450eafc8926db55668841399074e83` |
 | 041 | [`Relay` 取代轮询（前端）](tickets/041_fe-realtime_relay-replaces-polling.md) | [r1 DONE](reviews/041_r1.md)（v1.3；D-034–D-036） | `d0a914f403a8e50c415d7ff1108d24483b0eb9e3` |
+| 046 | [人类请求的突发容量由 20 提高到 40（后端）](tickets/046_be-infra_human-burst-40.md) | [r1 DONE](reviews/046_r1.md)（A3 的 41 / 9 含一次真实回补） | `4864c545e9e013f1da6f08135917a9b23776865e` |
