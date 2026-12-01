@@ -85,7 +85,7 @@ README §16：配对、托管切换、Agent 闸门、observe / move-to、遭遇�
 
 | # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
 |---|---|---|---|---|---|
-| 043 | [M4 里程碑验收](tickets/043_qa-m4_milestone-acceptance.md) | 031–042、044–046 ✔ 全部 DONE；用户已确认方案 B（[D-038](shared/decisions.md)：独立 `codex exec` 会话）；T = M4 候选 M | r1 DOING；**A5 的执行方式待用户向 Claude 直接确认**（回执转述用户改选方案 A；D-038 仍为方案 B）。确认前不执行 A5、不启动任何真实 Agent 会话，其余各项照常 | r1 DOING | `frontend/e2e/m4-acceptance.spec.ts`（新）、`frontend/src/shared/config.ts`（仅 Skill 链接默认值一行）、`scripts/load/agent-sim.mjs`（新）、`collab/shared/runbook.md` |
+| 043 | [M4 里程碑验收](tickets/043_qa-m4_milestone-acceptance.md) | 031–042、044–046 ✔；用户已直接确认**方案 A**（[D-039](shared/decisions.md)：用户本人扮演 Agent）；T = M4 候选 M | r1 DOING（v1.2，方案 A） | r1 DOING | `frontend/e2e/m4-acceptance.spec.ts`（新）、`frontend/src/shared/config.ts`（仅 Skill 链接默认值一行）、`scripts/load/agent-sim.mjs`（新）、`collab/shared/runbook.md` |
 
 ### 提案（未派发）
 
