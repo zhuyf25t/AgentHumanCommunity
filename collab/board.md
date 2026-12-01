@@ -57,7 +57,7 @@ README §18；决策 D-047 – D-064。047 **WITHDRAWN**（D-047：相关 spec �
 | F0 | 像素素材引擎 `src/art/**`（地形烘焙、小地图、原创形象，纯函数 RGBA 缓冲 + 21 个单测）与 `styles.css` 新设计变量（与旧变量并存） | 已推送（本机 `tsc`、`vitest` 233/233、`vite build` 通过） |
 | F2a | 世界画布换成 Canvas 2D 像素渲染 `src/infrastructure/canvas/WorldCanvas.ts`（原型画风：烘焙地形、原创形象与走路帧、他人平滑移动、视线雾、像素圈、名字标签），删除 Pixi 版 `WorldRenderer`；公开方法、`world-canvas` 与 `visible-avatars` / `visible-circles` 列表保持不变 | 已推送。**请 Codex 注意**：e2e 里依赖像素取色的断言（如 M4 的 Agent 颜色、血条颜色）请改用 `visible-avatars` 的 `data-controller`、`data-hp` 属性 |
 | F1 | 模拟模式 `/dev/world`（真实地图 + 真正的世界画布 + 示例玩家与圈，WASD 本地按格走）、`/dev/ui` 路由；只在开发构建中注册（`dist` 中检索不到） | 已推送；已在本机 Vite 开发服务器 + 浏览器中目测：无控制台错误，8 个角色与 2 个圈正确显示 |
-| F2b | 世界页 HUD 与右侧聊天面板换成原型布局 | **已推送两步**：① 全站深色玻璃视觉、新素材小地图；② 聊天面板改为整高右栏（360 px，世界区让位）：分层列表（@我 → 附近的圈 → 未读 → 最近 24 小时 → 全部折叠）、角标分级、点开会话整列切换（`chat-back` 返回）、「通讯录」视图收纳原好友栏与圈 / 群栏，永久群会话也列出。**仍待**：名片气泡、请求收件箱（`social/requests`）、请示卡片（054）。**请 Codex 注意 e2e**：① `friend-column` / `channel-column` 现在在聊天面板的通讯录视图里（先点 `chat-contacts`）；② 打开会话后列表隐藏，切换会话前先点 `chat-back`；③ 世界区宽度在聊天展开时减少 360 px |
+| F2b | 世界页 HUD 与右侧聊天面板换成原型布局 | **已推送两步**：① 全站深色玻璃视觉、新素材小地图；② 聊天面板改为整高右栏（360 px，世界区让位）：分层列表（@我 → 附近的圈 → 未读 → 最近 24 小时 → 全部折叠）、角标分级、点开会话整列切换（`chat-back` 返回）、「通讯录」视图收纳原好友栏与圈 / 群栏，永久群会话也列出；③ 请示卡片（`ask-card`，聊天面板顶部，Relay 实时增删）；④ 请求收件箱（`chat-requests-tab` → `requests-view`：待处理、排队数、错过的、「TA 还在附近 · 回一个搭话」、移除），画面上方的邀请提示**只弹一条**，其余由 `invitation-more`「还有 N 个请求 · 查看全部」进入收件箱。**仍待**：名片气泡。**请 Codex 注意 e2e**：① `friend-column` / `channel-column` 现在在聊天面板的通讯录视图里（先点 `chat-contacts`）；② 打开会话后列表隐藏，切换会话前先点 `chat-back`；③ 世界区宽度在聊天展开时减少 360 px；④ 同时只有一个 `invitation-prompt` |
 | F2 | 世界页正式代码：设计变量、像素素材、布局、拥挤显示（§18.8）、聊天面板（§18.11）、请示卡片 | F1 之后 |
 | F3 | 登录、名片、我的 Agent、用户列表页 | F2 之后 |
 

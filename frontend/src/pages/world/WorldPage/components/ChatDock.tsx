@@ -2,7 +2,9 @@ import { useLayoutEffect, useRef, useState } from "react";
 import type { InboxEntry, Message } from "@/infrastructure/contract";
 import { useCircles } from "@/shared/stores/circleStore";
 import { useSession } from "@/shared/stores/sessionStore";
+import { setDockView, useDockView } from "@/shared/stores/dockViewStore";
 import { AskCards } from "./AskCards";
+import { RequestsView } from "./RequestsView";
 import { ChannelColumn, FriendColumn } from "./SideColumns";
 import { useCards } from "@/shared/stores/cardStore";
 import { setChat, useChat } from "@/shared/stores/chatStore";
@@ -141,7 +143,8 @@ export function ChatDock({ accountId, conversation, refresh }: Props) {
   const session = useSession();
   const myHandle = session.kind === "signedIn" ? session.actor.account.handle : null;
   const { nearby } = useCircles();
-  const [contacts, setContacts] = useState(false);
+  const view = useDockView();
+  const contacts = view === "contacts";
   const { inbox, relations } = useSocial();
   const cards = useCards();
   const { localPos, gate, self } = useLiveWorld();
@@ -261,7 +264,11 @@ export function ChatDock({ accountId, conversation, refresh }: Props) {
         {expanded ? (
           <span className="flex items-center gap-1.5">
             <button type="button" data-testid="chat-contacts" aria-pressed={contacts} className="pixel-button text-xs"
-              onClick={() => setContacts((value) => !value)}>{contacts ? "会话" : "通讯录"}</button>
+              onClick={() => setDockView(contacts ? "list" : "contacts")}>{contacts ? "会话" : "通讯录"}</button>
+            <button type="button" data-testid="chat-requests-tab" aria-pressed={view === "requests"} className="pixel-button text-xs"
+              onClick={() => setDockView(view === "requests" ? "list" : "requests")}>
+              {view === "requests" ? "会话" : <>请求{pendingInvites > 0 && <span className="rounded-full bg-hp px-1.5 text-[10px] leading-4 text-white">{pendingInvites}</span>}</>}
+            </button>
             <button type="button" aria-label="收起聊天" className="pixel-button text-xs"
               onClick={() => setChat((state) => ({ ...state, expanded: false }))}>→</button>
           </span>
@@ -277,7 +284,7 @@ export function ChatDock({ accountId, conversation, refresh }: Props) {
         )}
       </header>
       {accountId && <AskCards />}
-      {expanded && accountId && (contacts ? (
+      {expanded && accountId && (view === "requests" ? <RequestsView refresh={refresh} /> : contacts ? (
         <div data-testid="chat-contacts-view" className="min-h-0 flex-1 overflow-y-auto border-t border-line">
           <FriendColumn refresh={refresh} embedded />
           <ChannelColumn top={0} refresh={refresh} embedded />
@@ -285,9 +292,10 @@ export function ChatDock({ accountId, conversation, refresh }: Props) {
       ) : !chat.open ? (
         <nav aria-label="聊天会话" className="min-h-0 flex-1 overflow-y-auto border-t border-line px-2 py-1">
           {pendingInvites > 0 && (
-            <p data-testid="chat-requests" className="mx-1 my-2 rounded-[10px] bg-human/10 px-3 py-2 text-xs">
-              你有 {pendingInvites} 个待处理的邀请，在画面上方处理。
-            </p>
+            <button type="button" data-testid="chat-requests" onClick={() => setDockView("requests")}
+              className="mx-1 my-2 w-[calc(100%-0.5rem)] rounded-[10px] bg-human/10 px-3 py-2 text-left text-xs hover:bg-human/20">
+              需要你处理：{pendingInvites} 个请求 →
+            </button>
           )}
           {rows.length === 0 && <p className="p-2 text-xs text-muted">暂无会话。走近别人点「搭话」，或在人群里画一个圈。</p>}
           {sections.map((section) => section.rows.length > 0 && (

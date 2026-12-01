@@ -4,6 +4,8 @@ import { socialClient } from "@/infrastructure/socialClient";
 import { useCards } from "@/shared/stores/cardStore";
 import { useCircles } from "@/shared/stores/circleStore";
 import { setSocial, useSocial } from "@/shared/stores/socialStore";
+import { setChat } from "@/shared/stores/chatStore";
+import { setDockView } from "@/shared/stores/dockViewStore";
 import { circlePrompts, inviteExpiryMs } from "../functions/circles";
 import { pendingPrompts, socialErrorText } from "../functions/social";
 import { usePlayerNames } from "../hooks/usePlayerNames";
@@ -23,7 +25,7 @@ export function InvitationPrompts({ refresh }: { refresh: () => void }) {
   const { command, run } = useCircleCommand(refresh);
   const prompts = relations ? [...pendingPrompts(relations, now), ...circlePrompts(relations, now)]
     .sort((left, right) => inviteExpiryMs(left) - inviteExpiryMs(right)) : [];
-  const visible = prompts.slice(0, 3);
+  const visible = prompts.slice(0, 1);   // 同一时刻只弹一个，其余都在请求收件箱里（README §18.9）
   usePlayerNames(visible.map(invite => invite.from));
   const busy = command.kind === "submitting";
 
@@ -73,7 +75,12 @@ export function InvitationPrompts({ refresh }: { refresh: () => void }) {
           </article>
         );
       })}
-      {prompts.length > visible.length && <p className="pixel-panel justify-self-center px-2 py-1 text-xs">还有 {prompts.length - visible.length} 条邀请</p>}
+      {prompts.length > visible.length && (
+        <button type="button" data-testid="invitation-more" className="pixel-panel pointer-events-auto justify-self-center px-3 py-1.5 text-xs hover:bg-raise"
+          onClick={() => { setChat((state) => ({ ...state, expanded: true })); setDockView("requests"); }}>
+          还有 {prompts.length - visible.length} 个请求 · 查看全部
+        </button>
+      )}
     </section>
   );
 }

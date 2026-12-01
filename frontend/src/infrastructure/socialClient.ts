@@ -5,6 +5,7 @@ import {
   AcquaintRequestSchema, HistorySchema, InboxSchema, InvitationSchema, MessageSchema, RelationsSchema, SendRequestSchema,
   type AcquaintRequest, type InboxEntry, type Invitation, type Message, type OtherRequest, type PromoteRequest,
   type ReadRequest, type Relations, type RespondRequest, type SendRequest,
+  RequestsSchema, type Requests,
 } from "@/infrastructure/contract";
 import { getJson, sendJson, sendJsonNoContent } from "@/infrastructure/httpClient";
 import type { Outcome } from "@/shared/commandState";
@@ -19,6 +20,15 @@ function invalidRequest(): Outcome<never> {
 export const socialClient = {
   relations(): Promise<Outcome<Relations>> {
     return getJson(`${social}/relations`, RelationsSchema);
+  },
+
+  /** 请求收件箱（README §18.9，工单 056）：待处理、错过的、排队数。 */
+  requests(): Promise<Outcome<Requests>> {
+    return getJson(`${social}/requests`, RequestsSchema);
+  },
+
+  dismissMissed(from: string, subject: Invitation["subject"]): Promise<Outcome<null>> {
+    return sendJsonNoContent(`${social}/requests/dismiss-missed`, { from, subject });
   },
 
   async acquaint(to: string, key: string): Promise<Outcome<Invitation>> {
