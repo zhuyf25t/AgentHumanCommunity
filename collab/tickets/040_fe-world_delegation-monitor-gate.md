@@ -164,3 +164,6 @@ export function avatarLook(controller: Controller, hpMax: number): { color: stri
 1. **网关的 Monitor `Status` 补发留在本工单**（每个 Roster 周期，对自身位置或控制者有变化的 Monitor 连接发 `Status`；用已有帧、不改契约）：同意。因为与 035 共用 `Gateway.scala`，**035 DONE 之后才可领取**。
 2. **未配对时也允许切换为 Agent 托管**：同意；`GateBanner` 显示"去配对 Agent"链接（指向 039 的页面）。
 3. **Monitor 下禁用搭话与画圈，保留聊天与邀请回应**：同意——搭话与画圈是"角色的动作"，由 Agent 执行；聊天与回应是人类本人的社交行为（凭证标签为"人类"），仍受 026 / 033 的"须在世界中"规则约束。
+## 10. 澄清（v1.1，2026-12-01，D-032）
+
+- 白名单追加 `backend/src/test/scala/ahc/services/realtime/AgentAvatarSpec.scala` 的 L8：**只**把"无 `Status` 帧"的观测窗口截止到合法穿越之前（以禁止命令处理完后的 `GateChanged` 帧为截止点）；其余断言不变，回执贴出 diff。
