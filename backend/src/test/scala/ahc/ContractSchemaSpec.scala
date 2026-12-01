@@ -128,7 +128,8 @@ class ContractSchemaSpec extends FunSuite:
     val published = operations(exported)
     val publicOperations = List(
       ("/api/v1/world/info", "get"), ("/api/v1/identity/register", "post"),
-      ("/api/v1/identity/login", "post"), ("/api/v1/identity/logout", "post")
+      ("/api/v1/identity/login", "post"), ("/api/v1/identity/logout", "post"),
+      ("/api/v1/agent/tools", "get")
     )
     publicOperations.foreach { key =>
       val op = published.getOrElse(key, fail(s"missing public operation $key"))

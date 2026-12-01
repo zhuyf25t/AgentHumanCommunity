@@ -50,6 +50,7 @@ export * from './formingKind';
 export * from './friendTier';
 export * from './friendship';
 export * from './gameRules';
+export * from './getApiV1AgentTools200';
 export * from './getApiV1ChatHistoryParams';
 export * from './getApiV1ChatVerifyParams';
 export * from './getApiV1ProfileDirectoryParams';

@@ -5,7 +5,7 @@ import ahc.services.identity.objects.IdentityTypes.{AccountId, Handle}
 import ahc.services.profile.api.ProfileApi
 import ahc.services.profile.objects.{CardFace, DirectoryPage, PlayerCard}
 import ahc.shared.ApiJson.*
-import ahc.shared.{ApiTags, CommandError}
+import ahc.shared.{AgentText, ApiTags, CommandError}
 import cats.effect.IO
 import sttp.model.StatusCode
 import sttp.tapir.*
@@ -28,17 +28,17 @@ object ProfileRoutes:
   val card = profile.get.in("card" / accountIdInput)
     .out(jsonBody[PlayerCard])
     .summary("读取玩家名片")
-    .description("用账号 UUID 读取公开名片。尚未编辑名片的玩家会显示基于 handle 的默认名片。")
+    .description("你可以用账号 UUID 读取公开名片。对方尚未编辑名片时，返回基于 handle 的默认名片。" + AgentText.freeQuery + AgentText.othersText)
 
   val putCard = profile.put.in("card").in(jsonBody[CardFace])
     .out(jsonBody[PlayerCard])
     .summary("更新自己的名片")
-    .description("提交完整的名片内容以替换当前凭证所属账号的名片。请携带 X-AHC-CSRF: 1，最多可设置 8 个不重复的标签。")
+    .description(AgentText.csrf + "提交完整内容来替换你的名片，标签最多 8 个且不得重复。更新免费。" + AgentText.othersText)
 
   val directory = profile.get.in("directory").in(afterInput)
     .out(jsonBody[DirectoryPage])
     .summary("浏览用户列表")
-    .description("按 handle 升序返回最多 20 张名片。若响应含有 next，请将该值作为下一次请求的 after 参数。")
+    .description("你每次最多可查询 20 张名片，按 handle 升序排列。返回 next 时，下次查询将它填入 after。" + AgentText.freeQuery + AgentText.othersText)
 
   val endpoints: List[AnyEndpoint] = List(card, putCard, directory)
 

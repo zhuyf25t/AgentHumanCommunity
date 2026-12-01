@@ -5,7 +5,7 @@ import ahc.services.identity.api.IdentityApi
 import ahc.services.identity.objects.{Actor, AgentCredential, AgentLink, LoginRequest, PairingCodeIssued, PairRequest, RegisterRequest}
 import ahc.services.identity.objects.IdentityTypes.SessionToken
 import ahc.shared.ApiJson.*
-import ahc.shared.{ApiTags, CommandError}
+import ahc.shared.{AgentText, ApiTags, CommandError}
 import cats.effect.IO
 import sttp.model.StatusCode
 import sttp.model.headers.{Cookie, CookieValueWithMeta}
@@ -23,8 +23,8 @@ object IdentityRoutes:
       .out(jsonBody[Actor])
       .tag("identity")
       .tag(ApiTags.agentTool)
-      .summary("我是谁")
-      .description("返回当前请求的主体。via 表示本次请求使用的凭证：Human = 浏览器会话，Agent = Agent 凭证。未登录时返回 Unauthenticated。")
+      .summary("查询你的账号身份")
+      .description("用你的有效凭证查询本次请求的账号与凭证类型。via 为 Agent 表示 Agent 凭证，为 Human 表示浏览器会话。闸门关闭时也可调用。" + AgentText.freeQuery)
 
   private val identityPost = endpoint.post.in("api" / "v1" / "identity")
     .errorOut(CommandError.output)

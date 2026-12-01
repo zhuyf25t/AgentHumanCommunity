@@ -1,6 +1,6 @@
 package ahc
 
-import ahc.infrastructure.{ApiRouter, Auth}
+import ahc.infrastructure.{ApiRouter, Auth, ToolManifest}
 import ahc.services.realtime.objects.{ClientFrame, ServerFrame}
 import cats.effect.{ExitCode, IO, IOApp}
 import io.circe.{Json, Printer}
@@ -8,22 +8,16 @@ import io.circe.syntax.*
 import sttp.apispec.openapi.circe.*
 import sttp.tapir.docs.openapi.OpenAPIDocsInterpreter
 import sttp.model.Method
-import sttp.tapir.{EndpointInput, Schema}
+import sttp.tapir.Schema
 import sttp.tapir.docs.apispec.schema.TapirSchemaToJsonSchema
 
 import java.nio.file.{Files, Path, Paths}
 import java.util.Locale
 
 /** 导出契约（README §11.3）。用法：`sbt "runMain ahc.ContractExport ../contract"`。
-  * 同时导出 HTTP 端点和 WebSocket 帧的契约。
+  * 同时导出 HTTP 端点、WebSocket 帧与 Agent 工具清单。
   */
 object ContractExport extends IOApp:
-  private def usesCredentials(input: EndpointInput[?]): Boolean = input match
-    case Auth.credentials => true
-    case pair: EndpointInput.Pair[?, ?, ?] => usesCredentials(pair.left) || usesCredentials(pair.right)
-    case pair: EndpointInput.MappedPair[?, ?, ?, ?] => usesCredentials(pair.input)
-    case _ => false
-
   private[ahc] def openApiDocument: Json =
     val document = OpenAPIDocsInterpreter().toOpenAPI(ApiRouter.endpoints, "AgentHumanCommunity API", "v1").asJson
     val cookie = "sessionCookie"
@@ -35,7 +29,7 @@ object ContractExport extends IOApp:
     val required = Json.arr(Json.obj(cookie -> Json.arr()), Json.obj(bearer -> Json.arr()))
 
     // Tapir treats the two optional credential inputs as allowing anonymous requests.
-    val secured = ApiRouter.endpoints.filter(e => usesCredentials(e.securityInput)).foldLeft(document) { (doc, endpoint) =>
+    val secured = ApiRouter.endpoints.filter(e => ToolManifest.usesCredentials(e.securityInput)).foldLeft(document) { (doc, endpoint) =>
       val path = endpoint.showPathTemplate(showQueryParam = None)
       val method = endpoint.method.getOrElse(Method.GET).method.toLowerCase(Locale.ROOT)
       doc.hcursor.downField("paths").downField(path).downField(method)
@@ -44,6 +38,14 @@ object ContractExport extends IOApp:
     }
     secured.hcursor.downField("components").withFocus(_.mapObject(_.add("securitySchemes", schemes))).top
       .getOrElse(throw IllegalStateException("Missing OpenAPI components"))
+
+  private def buildTools(openApi: Json): Json = ToolManifest.build(ApiRouter.endpoints, openApi)
+
+  private[ahc] def toolsDocument: Json = buildTools(openApiDocument)
+
+  private val toolsPrinter = Printer.spaces2.copy(dropNullValues = false)
+
+  private[ahc] def renderTools(document: Json): String = toolsPrinter.print(document) + "\n"
 
   private[ahc] def frameDocument: Json =
     // 两种帧作为同一棵类型树导出，使重名分支和共享类型获得一致的引用。
@@ -62,9 +64,13 @@ object ContractExport extends IOApp:
 
   def run(args: List[String]): IO[ExitCode] =
     val outDir: Path = Paths.get(args.headOption.getOrElse("../contract"))
+    val toolsDir = outDir.toAbsolutePath.normalize().resolveSibling("agent-skill")
     val printer = Printer.spaces2.copy(dropNullValues = true)
     IO.blocking {
+      val openApi = openApiDocument
       Files.createDirectories(outDir)
-      Files.writeString(outDir.resolve("openapi.json"), printer.print(openApiDocument) + "\n")
+      Files.writeString(outDir.resolve("openapi.json"), printer.print(openApi) + "\n")
       Files.writeString(outDir.resolve("ws-frames.schema.json"), printer.print(frameDocument) + "\n")
+      Files.createDirectories(toolsDir)
+      Files.writeString(toolsDir.resolve("tools.json"), renderTools(buildTools(openApi)))
     }.as(ExitCode.Success)

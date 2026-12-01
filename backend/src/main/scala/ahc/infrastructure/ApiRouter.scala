@@ -1,5 +1,6 @@
 package ahc.infrastructure
 
+import ahc.ContractExport
 import ahc.services.agent.routes.AgentRoutes
 import ahc.services.chat.api.ChatApi
 import ahc.services.chat.routes.ChatRoutes
@@ -34,6 +35,9 @@ object ApiRouter:
     IdentityRoutes.endpoints ++ WorldRoutes.endpoints ++ ProfileRoutes.endpoints ++ ChatRoutes.endpoints ++
       SocialRoutes.endpoints ++ AgentRoutes.endpoints
 
+  // 在收到清单请求时生成正文，端点定义本身不依赖清单。
+  private lazy val toolsBody: String = ContractExport.renderTools(ContractExport.toolsDocument)
+
   private val decodeFailures = new DecodeFailureHandler[IO]:
     private val fallback = DefaultDecodeFailureHandler[IO]
 
@@ -64,5 +68,5 @@ object ApiRouter:
       .toRoutes(IdentityRoutes.serverEndpoints(auth, identity, cookieSecure) ++
         WorldRoutes.serverEndpoints(auth, world, gateway) ++ ProfileRoutes.serverEndpoints(auth, profile) ++
         ChatRoutes.serverEndpoints(auth, chat) ++ SocialRoutes.serverEndpoints(auth, social) ++
-        AgentRoutes.serverEndpoints(auth, gateway))
+        AgentRoutes.serverEndpoints(auth, gateway, IO(toolsBody)))
     builder => Csrf((WsRoutes.routes(identity, gateway, publicOrigin, builder) <+> routes).orNotFound)

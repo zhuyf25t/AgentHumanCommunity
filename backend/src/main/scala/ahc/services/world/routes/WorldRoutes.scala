@@ -5,7 +5,7 @@ import ahc.services.realtime.api.Gateway
 import ahc.services.world.api.WorldApi
 import ahc.services.world.objects.{AgentGate, DelegationRequest, SelfStatus, TeleportRequest, WorldInfo}
 import ahc.shared.ApiJson.*
-import ahc.shared.{ApiTags, CommandError}
+import ahc.shared.{AgentText, ApiTags, CommandError}
 import cats.effect.IO
 import sttp.model.StatusCode
 import sttp.tapir.*
@@ -21,8 +21,8 @@ object WorldRoutes:
       .out(jsonBody[WorldInfo])
       .tag("world")
       .tag(ApiTags.agentTool)
-      .summary("世界信息")
-      .description("返回地图元数据与全部游戏数值（MP 花费、视野大小、距离、计时）。所有数值以此为准，不要自行假设。")
+      .summary("查询世界规则和地图元数据")
+      .description("你无需凭证即可查询地图元数据和游戏数值。MP 花费、视野大小、距离和计时以返回的规则为准。" + AgentText.freeQuery)
 
   val teleport = endpoint.post
     .in("api" / "v1" / "world" / "teleport")
@@ -36,7 +36,7 @@ object WorldRoutes:
     .tag("world")
     .tag(ApiTags.agentTool)
     .summary("穿越到目标格")
-    .description("角色须已进入世界，目标须为地图内可行走的格子。费用为 min(teleportMaxCost, teleportBaseCost + teleportCostPerTile × 当前位置到目标格中心的欧氏距离)，数值见 world/info。MP 须足额，请携带 X-AHC-CSRF: 1。")
+    .description(AgentText.csrf + "你须在世界中，目标须为地图内可行走的格子。MP 费用为 teleportBaseCost 加上 teleportCostPerTile 乘以当前位置到目标格中心的欧氏距离，封顶 teleportMaxCost。你须有足够的 MP，费率见 world.info。")
 
   val delegation = endpoint.post
     .in("api" / "v1" / "world" / "delegation")
