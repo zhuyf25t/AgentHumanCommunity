@@ -1,0 +1,20 @@
+{
+  "tested": "566f2ad8fcfc3d823ba9fa63be32629c511235f6",
+  "step": "A6",
+  "directory": ".",
+  "program": "powershell.exe",
+  "arguments": [
+    "-NoProfile",
+    "-File",
+    "scripts/verify.ps1"
+  ],
+  "startUtc": "2026-12-01T02:12:53.9902138+00:00",
+  "endUtc": "2026-12-01T02:15:32.6139411+00:00",
+  "seconds": 158.621,
+  "exitCode": 0,
+  "invocationError": null,
+  "stdoutParts": 1,
+  "database": "ahc_m4_036_r1_a6",
+  "databaseOid": 213785,
+  "rawConsoleSHA256": "68b85a2caf01581b923d3b4ea0bf68a1550bdf9de06a0c65a850c373e639c8a3"
+}

@@ -1,0 +1,18 @@
+{
+  "tested": "566f2ad8fcfc3d823ba9fa63be32629c511235f6",
+  "step": "A4-manifest1",
+  "directory": ".",
+  "program": "node",
+  "arguments": [
+    "../m4-036-validation/Contract-036.cjs",
+    "566f2ad8fcfc3d823ba9fa63be32629c511235f6",
+    "generated"
+  ],
+  "startUtc": "2026-12-01T02:10:53.3156155+00:00",
+  "endUtc": "2026-12-01T02:10:53.7338021+00:00",
+  "seconds": 0.416,
+  "exitCode": 0,
+  "invocationError": null,
+  "stdoutParts": 1,
+  "rawConsoleSHA256": "240c44c025bf333cf75e891e890abac414253efe58c4344df28fd6119f907863"
+}

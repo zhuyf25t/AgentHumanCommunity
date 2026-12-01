@@ -1,0 +1,23 @@
+<testsuites tested="566f2ad8fcfc3d823ba9fa63be32629c511235f6" step="A3-specs" report-directory="test-reports" errors="0" tests="17" failures="0" skipped="0">
+  <testsuite name="ahc.ContractSchemaSpec" raw-sha256="fd4c61277f8f053257f474d95f082c1f7485044f542fef07bf1aaa5ccec12efc" tests="7" failures="0" errors="0" skipped="0">
+    <testcase name="S1 every array and map property is required" classname="ahc.ContractSchemaSpec" time="2.211" />
+    <testcase name="S2 list all integer properties by document and schema" classname="ahc.ContractSchemaSpec" time="0.083" />
+    <testcase name="017 S1 no operation advertises anonymous access through an empty security requirement" classname="ahc.ContractSchemaSpec" time="0.103" />
+    <testcase name="017 S2 components declare exactly the session cookie and agent bearer schemes" classname="ahc.ContractSchemaSpec" time="0.003" />
+    <testcase name="017 S3 every operation using Auth.credentials requires either cookie or bearer in order" classname="ahc.ContractSchemaSpec" time="0.078" />
+    <testcase name="017 S4 public world info and session lifecycle operations omit security" classname="ahc.ContractSchemaSpec" time="0.002" />
+    <testcase name="017 S5 all other fields structurally match the original Tapir OpenAPI document" classname="ahc.ContractSchemaSpec" time="0.084" />
+  </testsuite>
+  <testsuite name="ahc.ContractToolsSpec" raw-sha256="c802ad548f66f8045acc65c0ae85afc06e03d8e56b25c4bde04b264e03f5b148" tests="10" failures="0" errors="0" skipped="0">
+    <testcase name="T1 export twice to an isolated directory and keep sorted tools and one final LF" classname="ahc.ContractToolsSpec" time="2.215" />
+    <testcase name="T2 manifest members correspond one-to-one with agent-tool endpoints" classname="ahc.ContractToolsSpec" time="0.019" />
+    <testcase name="T3 session lifecycle, human-only operations and agent/tools are excluded and untagged" classname="ahc.ContractToolsSpec" time="0.006" />
+    <testcase name="T4 fields are ordered and each tool preserves endpoint metadata and explicit nulls" classname="ahc.ContractToolsSpec" time="0.109" />
+    <testcase name="T5 input and output references resolve to exactly the reachable OpenAPI schemas" classname="ahc.ContractToolsSpec" time="0.036" />
+    <testcase name="T6 error statuses and kinds follow OpenAPI, credentials and the gate" classname="ahc.ContractToolsSpec" time="0.011" />
+    <testcase name="T7 tool names omit path parameters and append the method to non-GET collisions" classname="ahc.ContractToolsSpec" time="0.012" />
+    <testcase name="T8 review every tool description against D1–D7" classname="ahc.ContractToolsSpec" time="0.026" />
+    <testcase name="T9 ApiRouter returns the exported bytes to anonymous, closed-gate Agent and invalid Bearer callers" classname="ahc.ContractToolsSpec" time="4.124" />
+    <testcase name="T10 OpenAPI adds only the public GET agent/tools and changes only existing operation text since 032" classname="ahc.ContractToolsSpec" time="0.094" />
+  </testsuite>
+</testsuites>

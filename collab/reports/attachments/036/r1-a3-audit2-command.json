@@ -1,0 +1,20 @@
+{
+  "tested": "566f2ad8fcfc3d823ba9fa63be32629c511235f6",
+  "step": "A3-audit2",
+  "directory": ".",
+  "program": "node",
+  "arguments": [
+    "../m4-036-validation/Contract-036.cjs",
+    "566f2ad8fcfc3d823ba9fa63be32629c511235f6",
+    "contract",
+    "2",
+    "F:\\AgentHumanCommunity\\.scratch\\codex\\m4-036-r1-evidence\\pre\\stage"
+  ],
+  "startUtc": "2026-12-01T02:10:02.1660010+00:00",
+  "endUtc": "2026-12-01T02:10:02.7668405+00:00",
+  "seconds": 0.599,
+  "exitCode": 0,
+  "invocationError": null,
+  "stdoutParts": 1,
+  "rawConsoleSHA256": "61faba748e25b57cb54867e8cfaa98a04419828cd477a0809d6c8ba8ac15e372"
+}

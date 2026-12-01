@@ -1,0 +1,425 @@
+tested=566f2ad8fcfc3d823ba9fa63be32629c511235f6
+A6 | tagged Load source | ahc.services.world.WorldSpec | C1 a blocked leave writes once; B takes ten steps in 500ms during both leave and snapshot writes
+A6 | tagged Load source | ahc.services.world.WorldSpec | C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds
+A6 | tagged Load source | ahc.services.realtime.GatewaySpec | C5/C6 fifty concurrent pilots complete twenty steps each in five seconds with snapshots, then leave
+A6 | test-reports | ahc.ContractSchemaSpec | S1 every array and map property is required | seconds=3.106 | passed
+A6 | test-reports | ahc.ContractSchemaSpec | S2 list all integer properties by document and schema | seconds=0.186 | passed
+A6 | test-reports | ahc.ContractSchemaSpec | 017 S1 no operation advertises anonymous access through an empty security requirement | seconds=0.196 | passed
+A6 | test-reports | ahc.ContractSchemaSpec | 017 S2 components declare exactly the session cookie and agent bearer schemes | seconds=0.001 | passed
+A6 | test-reports | ahc.ContractSchemaSpec | 017 S3 every operation using Auth.credentials requires either cookie or bearer in order | seconds=0.124 | passed
+A6 | test-reports | ahc.ContractSchemaSpec | 017 S4 public world info and session lifecycle operations omit security | seconds=0.002 | passed
+A6 | test-reports | ahc.ContractSchemaSpec | 017 S5 all other fields structurally match the original Tapir OpenAPI document | seconds=0.208 | passed
+A6 | test-reports | ahc.ContractSchemaSpec | tests=7 passed=7 failed=0 errors=0 skipped=0 | rawJUnitSHA256=fffd10bf429ea53db1745f9d37048a3d63a6e7e2667cb3b293db9ec5101c65d3
+A6 | test-reports | ahc.ContractToolsSpec | T1 export twice to an isolated directory and keep sorted tools and one final LF | seconds=1.099 | passed
+A6 | test-reports | ahc.ContractToolsSpec | T2 manifest members correspond one-to-one with agent-tool endpoints | seconds=0.016 | passed
+A6 | test-reports | ahc.ContractToolsSpec | T3 session lifecycle, human-only operations and agent/tools are excluded and untagged | seconds=0.006 | passed
+A6 | test-reports | ahc.ContractToolsSpec | T4 fields are ordered and each tool preserves endpoint metadata and explicit nulls | seconds=0.317 | passed
+A6 | test-reports | ahc.ContractToolsSpec | T5 input and output references resolve to exactly the reachable OpenAPI schemas | seconds=0.052 | passed
+A6 | test-reports | ahc.ContractToolsSpec | T6 error statuses and kinds follow OpenAPI, credentials and the gate | seconds=0.042 | passed
+A6 | test-reports | ahc.ContractToolsSpec | T7 tool names omit path parameters and append the method to non-GET collisions | seconds=0.014 | passed
+A6 | test-reports | ahc.ContractToolsSpec | T8 review every tool description against D1–D7 | seconds=0.034 | passed
+A6 | test-reports | ahc.ContractToolsSpec | T9 ApiRouter returns the exported bytes to anonymous, closed-gate Agent and invalid Bearer callers | seconds=8.081 | passed
+A6 | test-reports | ahc.ContractToolsSpec | T10 OpenAPI adds only the public GET agent/tools and changes only existing operation text since 032 | seconds=0.315 | passed
+A6 | test-reports | ahc.ContractToolsSpec | tests=10 passed=10 failed=0 errors=0 skipped=0 | rawJUnitSHA256=bbbcc67382880d44f8304389ca77ce6994e9ec774bc8cd6a7dd000fcf5edae53
+A6 | test-reports | ahc.infrastructure.MapLoaderSpec | A3 auditorium metadata, seven terrain counts, bounds and live WorldInfo | seconds=0.972 | passed
+A6 | test-reports | ahc.infrastructure.MapLoaderSpec | tileset metadata maps sparse local tile IDs relative to firstgid | seconds=0.004 | passed
+A6 | test-reports | ahc.infrastructure.MapLoaderSpec | [dynamic case name withheld] | seconds=0.01 | passed
+A6 | test-reports | ahc.infrastructure.MapLoaderSpec | [dynamic case name withheld] | seconds=0.007 | passed
+A6 | test-reports | ahc.infrastructure.MapLoaderSpec | [dynamic case name withheld] | seconds=0.003 | passed
+A6 | test-reports | ahc.infrastructure.MapLoaderSpec | [dynamic case name withheld] | seconds=0.021 | passed
+A6 | test-reports | ahc.infrastructure.MapLoaderSpec | [dynamic case name withheld] | seconds=0.017 | passed
+A6 | test-reports | ahc.infrastructure.MapLoaderSpec | [dynamic case name withheld] | seconds=0.003 | passed
+A6 | test-reports | ahc.infrastructure.MapLoaderSpec | [dynamic case name withheld] | seconds=0.002 | passed
+A6 | test-reports | ahc.infrastructure.MapLoaderSpec | the seven validation failures are distinguishable and report the earliest stage | seconds=0.009 | passed
+A6 | test-reports | ahc.infrastructure.MapLoaderSpec | malformed JSON, infinite maps, external tilesets and reserved gids are rejected | seconds=0.017 | passed
+A6 | test-reports | ahc.infrastructure.MapLoaderSpec | load surfaces the parser reason as IllegalArgumentException | seconds=0.013 | passed
+A6 | test-reports | ahc.infrastructure.MapLoaderSpec | tests=12 passed=12 failed=0 errors=0 skipped=0 | rawJUnitSHA256=87638c3a44d4e2f260da4f72f60d91fd24ce76ae3cec0ee90be4f19fe74d6dff
+A6 | test-reports | ahc.infrastructure.MigrationSpec | V1 creates all tables and enforces circle, message, friendship and invitation invariants | seconds=1.391 | passed
+A6 | test-reports | ahc.infrastructure.MigrationSpec | V2 upgrades existing circles and enforces per-creator idempotency with partial indexes | seconds=1.423 | passed
+A6 | test-reports | ahc.infrastructure.MigrationSpec | tests=2 passed=2 failed=0 errors=0 skipped=0 | rawJUnitSHA256=33f0b25d45c6850237e9c34887f7279af48ececd4983405a85a77791006eee48
+A6 | test-reports | ahc.services.agent.AgentSpec | O1 open Agent receives self, the 33 by 21 view, and the full legend | seconds=3.947 | passed
+A6 | test-reports | ahc.services.agent.AgentSpec | O2 Human gets 403, a gated Agent gets 423 without applying ack, and an invalid token gets 401 | seconds=4.231 | passed
+A6 | test-reports | ahc.services.agent.AgentSpec | O3 invalid integer and out-of-range observe parameters identify their fields | seconds=3.195 | passed
+A6 | test-reports | ahc.services.agent.AgentSpec | O4 nearby players are filtered and distance ordered with their real cards and controllers | seconds=5.34 | passed
+A6 | test-reports | ahc.services.agent.AgentSpec | O5 visible Proposed circle supplies a ToCircle invitation and P, while a distant Settled circle is hidden | seconds=6.71 | passed
+A6 | test-reports | ahc.services.agent.AgentSpec | O6 observe inbox matches HTTP chat/inbox with exactly two unread private messages | seconds=8.717 | passed
+A6 | test-reports | ahc.services.agent.AgentSpec | O7 path encounters are returned in order and inclusive ack is idempotent | seconds=7.905 | passed
+A6 | test-reports | ahc.services.agent.AgentSpec | O8 incoming acquaintance invitation wakes a pending observe | seconds=3.676 | passed
+A6 | test-reports | ahc.services.agent.AgentSpec | O9 an Agent's own private message does not wake observe, while a friend's message does | seconds=6.067 | passed
+A6 | test-reports | ahc.services.agent.AgentSpec | O9 a system message for the account also wakes observe | seconds=4.746 | passed
+A6 | test-reports | ahc.services.agent.AgentSpec | O10 a player entering view wakes the next poll and a player leaving view does not | seconds=2.755 | passed
+A6 | test-reports | ahc.services.agent.AgentSpec | O11 a move-to encounter wakes observe even after the encountered player leaves view | seconds=1.924 | passed
+A6 | test-reports | ahc.services.agent.AgentSpec | O12 quiet observe returns exactly at its deadline with current vitals | seconds=1.386 | passed
+A6 | test-reports | ahc.services.agent.AgentSpec | O13 Human takeover ends an in-flight observe immediately with HumanControl | seconds=1.252 | passed
+A6 | test-reports | ahc.services.agent.AgentSpec | O13 the last page's grace expiry ends an in-flight observe with NoWorldPage | seconds=1.308 | passed
+A6 | test-reports | ahc.services.agent.AgentSpec | O13 revocation rejects the next request and the admitted observe follows gate and freshness timing | seconds=1.447 | passed
+A6 | test-reports | ahc.services.agent.AgentSpec | O13 an ack admitted while the gate is open survives takeover and redelegation | seconds=2.15 | passed
+A6 | test-reports | ahc.services.agent.AgentSpec | O14 a barrier releases two same-account requests and a different account can wait independently | seconds=3.218 | passed
+A6 | test-reports | ahc.services.agent.AgentSpec | O15 fiber cancellation releases the pending slot | seconds=0.853 | passed
+A6 | test-reports | ahc.services.agent.AgentSpec | O15 snapshot assembly failure releases the pending slot | seconds=0.991 | passed
+A6 | test-reports | ahc.services.agent.AgentSpec | O16 a concurrent rejected ack does not delete the encounter left by the accepted ack | seconds=1.242 | passed
+A6 | test-reports | ahc.services.agent.AgentSpec | O17 an invitation published inside baseline collection is queued before waiting starts | seconds=1.139 | passed
+A6 | test-reports | ahc.services.agent.AgentSpec | tests=22 passed=22 failed=0 errors=0 skipped=0 | rawJUnitSHA256=64036f06fe43719480a67e20b40fc0630172051e01ba907c8d3d98a08e6f4bc3
+A6 | test-reports | ahc.services.agent.objects.ViewRenderSpec | O18 renders a tile-centered rectangle with fixed overlay priority | seconds=0.028 | passed
+A6 | test-reports | ahc.services.agent.objects.ViewRenderSpec | O18 uses the default dimensions and returns the exact ten legend entries | seconds=0.005 | passed
+A6 | test-reports | ahc.services.agent.objects.ViewRenderSpec | tests=2 passed=2 failed=0 errors=0 skipped=0 | rawJUnitSHA256=97004f4c8c9a7b2872f7440fcb5cdb742c8f535046903d7043b544d803bcb0b2
+A6 | test-reports | ahc.services.chat.ChatSpec | C1 three Human cookie messages link from genesis and verify over HTTP | seconds=3.148 | passed
+A6 | test-reports | ahc.services.chat.ChatSpec | C2 same account sends via cookie as Human and bearer as Agent | seconds=2.208 | passed
+A6 | test-reports | ahc.services.chat.ChatSpec | C3 twenty simultaneous sends produce exactly 1..20 and a verifiable persisted hash chain | seconds=2.552 | passed
+A6 | test-reports | ahc.services.chat.ChatSpec | C4 same author's retries return the original row; changed text or conversation conflicts | seconds=2.292 | passed
+A6 | test-reports | ahc.services.chat.ChatSpec | C4 simultaneous first use of one author's key in two conversations yields one winner | seconds=1.208 | passed
+A6 | test-reports | ahc.services.chat.ChatSpec | C5 system post has null author_id, kind system and joins the same chain | seconds=1.388 | passed
+A6 | test-reports | ahc.services.chat.ChatSpec | C6 full verification detects changed seq 2; trusted hash at 2 still verifies seq 3 | seconds=2.67 | passed
+A6 | test-reports | ahc.services.chat.ChatSpec | C7 descending history pages 25..16, 15..6, 5..1; default limit 20, bounds 1..50 | seconds=6.511 | passed
+A6 | test-reports | ahc.services.chat.ChatSpec | C8 markRead returns 204, never decreases and clamps to the latest sequence | seconds=3.714 | passed
+A6 | test-reports | ahc.services.chat.ChatSpec | C9 all four endpoints distinguish denied, missing and unauthenticated; both writes require CSRF | seconds=3.054 | passed
+A6 | test-reports | ahc.services.chat.ChatSpec | C9 send checks Write; history, markRead and verify check Read; policy errors pass through | seconds=3.187 | passed
+A6 | test-reports | ahc.services.chat.ChatSpec | C10 HTTP send removes controls and zero-width characters; 500 code points fit, blank and 501 do not | seconds=1.493 | passed
+A6 | test-reports | ahc.services.chat.ChatSpec | C11 persisted ordered risk flags survive history and participate in the message hash | seconds=1.243 | passed
+A6 | test-reports | ahc.services.chat.ChatSpec | posted runs once per new player message across concurrent retries and excludes system messages | seconds=0.894 | passed
+A6 | test-reports | ahc.services.chat.ChatSpec | inbox returns only readable conversations, newest first with empty last, counting own unread messages | seconds=1.412 | passed
+A6 | test-reports | ahc.services.chat.ChatSpec | M2 charge new messages only; replays and system messages are free, rejected spends leave seq unchanged | seconds=2.431 | passed
+A6 | test-reports | ahc.services.chat.ChatSpec | M2 simultaneous sends reusing the same author/key in different conversations incur one charge | seconds=0.754 | passed
+A6 | test-reports | ahc.services.chat.ChatSpec | tests=17 passed=17 failed=0 errors=0 skipped=0 | rawJUnitSHA256=6e7bdc6bd394fd63fa0ae7fbbfb2acf30a2560dbe03fdc2aee5442892bdae74c
+A6 | test-reports | ahc.services.chat.objects.MessageChainSpec | canonical UTF-8 and link match the independent Node vector | seconds=0.176 | passed
+A6 | test-reports | ahc.services.chat.objects.MessageChainSpec | complete chain | seconds=0.024 | passed
+A6 | test-reports | ahc.services.chat.objects.MessageChainSpec | tampered body | seconds=0.01 | passed
+A6 | test-reports | ahc.services.chat.objects.MessageChainSpec | resume from trusted second hash | seconds=0.009 | passed
+A6 | test-reports | ahc.services.chat.objects.MessageChainSpec | sequence gap | seconds=0.003 | passed
+A6 | test-reports | ahc.services.chat.objects.MessageChainSpec | tests=5 passed=5 failed=0 errors=0 skipped=0 | rawJUnitSHA256=2e7a44a161b29e7feb17195934467352a46bccbc4d7fb86bd194eed9a2669cc8
+A6 | test-reports | ahc.services.chat.objects.RiskFlagsSpec | R1 instruction phrases in Chinese and English ignore case and whitespace | seconds=0.011 | passed
+A6 | test-reports | ahc.services.chat.objects.RiskFlagsSpec | R2 URL schemes, www, and listed domain suffixes match in the original text | seconds=0.005 | passed
+A6 | test-reports | ahc.services.chat.objects.RiskFlagsSpec | R3 credential keywords ignore whitespace while token patterns stay within one segment | seconds=0.005 | passed
+A6 | test-reports | ahc.services.chat.objects.RiskFlagsSpec | R3 ordinary 120 character English sentence without punctuation has no risk flags | seconds=0.005 | passed
+A6 | test-reports | ahc.services.chat.objects.RiskFlagsSpec | R3 the same sentence with one 40 character base64 segment is credential like | seconds=0.002 | passed
+A6 | test-reports | ahc.services.chat.objects.RiskFlagsSpec | R3 a credential keyword split by spaces is still credential like | seconds=0.001 | passed
+A6 | test-reports | ahc.services.chat.objects.RiskFlagsSpec | R4 code markers and command forms respect word boundaries and required separators | seconds=0.002 | passed
+A6 | test-reports | ahc.services.chat.objects.RiskFlagsSpec | multiple matches per class produce each flag once, in canonical order | seconds=0.001 | passed
+A6 | test-reports | ahc.services.chat.objects.RiskFlagsSpec | tests=8 passed=8 failed=0 errors=0 skipped=0 | rawJUnitSHA256=242407e5a4e66cb37f5c6b59c57a42fa431335e44af1dd8852095260736a3a1a
+A6 | test-reports | ahc.services.identity.IdentitySpec | I1 registration creates a Human actor, a cookie and a digest-only 30-day session | seconds=2.576 | passed
+A6 | test-reports | ahc.services.identity.IdentitySpec | I2 duplicate email is case-insensitive | seconds=4.796 | passed
+A6 | test-reports | ahc.services.identity.IdentitySpec | I3 duplicate handle reports a handle conflict | seconds=4.881 | passed
+A6 | test-reports | ahc.services.identity.IdentitySpec | I4 malformed body and invalid email, handle, password or missing fields return Invalid | seconds=0.021 | passed
+A6 | test-reports | ahc.services.identity.IdentitySpec | I5 correct login creates a distinct session and secure cookies when configured | seconds=5.834 | passed
+A6 | test-reports | ahc.services.identity.IdentitySpec | I6 wrong password and unknown email return identical Unauthenticated responses | seconds=8.354 | passed
+A6 | test-reports | ahc.services.identity.IdentitySpec | I7 valid session authenticates me as Human without a CSRF header | seconds=2.549 | passed
+A6 | test-reports | ahc.services.identity.IdentitySpec | I8 missing, unknown and expired sessions are unauthenticated | seconds=2.672 | passed
+A6 | test-reports | ahc.services.identity.IdentitySpec | I9 a session cookie and a bearer together return Invalid credentials | seconds=2.431 | passed
+A6 | test-reports | ahc.services.identity.IdentitySpec | [omitted sensitive field] | seconds=2.509 | passed
+A6 | test-reports | ahc.services.identity.IdentitySpec | I11 logout clears the cookie, deletes the session, and tolerates a repeated logout | seconds=2.722 | passed
+A6 | test-reports | ahc.services.identity.IdentitySpec | [omitted sensitive field] | seconds=0.089 | passed
+A6 | test-reports | ahc.services.identity.IdentitySpec | tests=12 passed=12 failed=0 errors=0 skipped=0 | rawJUnitSHA256=0a1885de4274e88484b5e6cecda85ab3773862cfe49258cd16be539ac77d226f
+A6 | test-reports | ahc.services.identity.objects.PasswordHashSpec | I13: PBKDF2-SHA256 matches the 1000-round zero-salt vector | seconds=0.127 | passed
+A6 | test-reports | ahc.services.identity.objects.PasswordHashSpec | I13: create uses fresh salts and the configured 600000 rounds | seconds=9.927 | passed
+A6 | test-reports | ahc.services.identity.objects.PasswordHashSpec | I13: malformed password records fail verification | seconds=0.009 | passed
+A6 | test-reports | ahc.services.identity.objects.PasswordHashSpec | tests=3 passed=3 failed=0 errors=0 skipped=0 | rawJUnitSHA256=10842306726ffa2f8dbffa11d99cfeb91956295f7359970b1b737f1fa5e78dd1
+A6 | test-reports | ahc.services.identity.PairingSpec | P1 issuing a pairing code persists only its digest and a ten-minute deadline | seconds=3.927 | passed
+A6 | test-reports | ahc.services.identity.PairingSpec | P2 issuing a replacement invalidates the previous code | seconds=4.803 | passed
+A6 | test-reports | ahc.services.identity.PairingSpec | P3 anonymous pairing consumes the code and authenticates its owner as Agent | seconds=3.413 | passed
+A6 | test-reports | ahc.services.identity.PairingSpec | P4 used, expired and unknown code responses are byte-identical | seconds=3.913 | passed
+A6 | test-reports | ahc.services.identity.PairingSpec | P5 ten simultaneous requests consume one issued code exactly once | seconds=3.305 | passed
+A6 | test-reports | ahc.services.identity.PairingSpec | P6 replacing a link invalidates its previous credential and renews paired_at | seconds=3.732 | passed
+A6 | test-reports | ahc.services.identity.PairingSpec | P7 revocation is idempotent and the previous credential is invalid | seconds=4.251 | passed
+A6 | test-reports | ahc.services.identity.PairingSpec | P8 human sees pairing state and the database pairing timestamp | seconds=4.794 | passed
+A6 | test-reports | ahc.services.identity.PairingSpec | P9 all three human-only routes enforce credential type before changing pairing state | seconds=6.055 | passed
+A6 | test-reports | ahc.services.identity.PairingSpec | P10 a paired Agent can use identity/me and profile/directory | seconds=3.708 | passed
+A6 | test-reports | ahc.services.identity.PairingSpec | P11 all three pairing POSTs reject a missing CSRF header without writing | seconds=3.938 | passed
+A6 | test-reports | ahc.services.identity.PairingSpec | P12 logs emitted during P1–P7 contain no pairing-code or bearer-token plaintext | seconds=0.022 | passed
+A6 | test-reports | ahc.services.identity.PairingSpec | P13 deleting a test account cascades its active link and outstanding pairing code | seconds=3.923 | passed
+A6 | test-reports | ahc.services.identity.PairingSpec | tests=13 passed=13 failed=0 errors=0 skipped=0 | rawJUnitSHA256=1477d587fff9c5a6e0964b63b25a9cdaa0945c535bb253a02b9deaaf8e32cc99
+A6 | test-reports | ahc.services.profile.objects.CardRulesSpec | P2 default face takes at most 16 handle characters and starts with an empty bio and tags | seconds=0.019 | passed
+A6 | test-reports | ahc.services.profile.objects.CardRulesSpec | P4 validation accepts eight distinct case-sensitive tags without reordering | seconds=0.003 | passed
+A6 | test-reports | ahc.services.profile.objects.CardRulesSpec | P4 validation rejects nine tags and rejects duplicates with a tags error | seconds=0.01 | passed
+A6 | test-reports | ahc.services.profile.objects.CardRulesSpec | tests=3 passed=3 failed=0 errors=0 skipped=0 | rawJUnitSHA256=d39390469a537c0cacba1e7c20100f5242fa275ed5a17ca67ec74cbc928717be
+A6 | test-reports | ahc.services.profile.ProfileSpec | P1 all three profile endpoints require authentication | seconds=0.681 | passed
+A6 | test-reports | ahc.services.profile.ProfileSpec | P2 another member can read the derived default face without creating a card row | seconds=0.516 | passed
+A6 | test-reports | ahc.services.profile.ProfileSpec | P3 repeated PUT replaces one card and advances updated_at; GET reads the saved face | seconds=1.966 | passed
+A6 | test-reports | ahc.services.profile.ProfileSpec | P4 excess and duplicate tags return Invalid(tags) and preserve the saved card | seconds=1.625 | passed
+A6 | test-reports | ahc.services.profile.ProfileSpec | P5 invalid displayName, bio and sprite each return Invalid(body) | seconds=1.009 | passed
+A6 | test-reports | ahc.services.profile.ProfileSpec | P6 PUT without CSRF is forbidden and does not insert a card | seconds=0.302 | passed
+A6 | test-reports | ahc.services.profile.ProfileSpec | P7 unknown account is NotFound and malformed UUID is Invalid | seconds=0.472 | passed
+A6 | test-reports | ahc.services.profile.ProfileSpec | P8 agent bearer writes its linked account's card and leaves another account untouched | seconds=3.414 | passed
+A6 | test-reports | ahc.services.profile.ProfileSpec | P9 directory returns all 25 handles in order on two email-free pages and omits the final cursor | seconds=1.351 | passed
+A6 | test-reports | ahc.services.profile.ProfileSpec | P10 malformed after handle returns Invalid | seconds=0.164 | passed
+A6 | test-reports | ahc.services.profile.ProfileSpec | tests=10 passed=10 failed=0 errors=0 skipped=0 | rawJUnitSHA256=540e6a952fccd8b3299c0f65b9edeeb4b1f0cccd435342019e943ec390daec2d
+A6 | test-reports | ahc.services.realtime.AgentAvatarSpec | L3 enters and is rendered as Agent, L4 sweep persists departure, L5 first teleport re-enters | seconds=9.736 | passed
+A6 | test-reports | ahc.services.realtime.AgentAvatarSpec | L6 loads, regenerates and persists HP on departure, re-entry and snapshot | seconds=5.303 | passed
+A6 | test-reports | ahc.services.realtime.AgentAvatarSpec | L7 Human takeover assigns both roles, keeps the avatar online and writes HP | seconds=4.545 | passed
+A6 | test-reports | ahc.services.realtime.AgentAvatarSpec | L8 Monitor tabs cannot step or take over, and only Agent credentials can teleport | seconds=4.227 | passed
+A6 | test-reports | ahc.services.realtime.AgentAvatarSpec | L9 an offline Agent page welcomes a Monitor without Status until an Agent request | seconds=3.791 | passed
+A6 | test-reports | ahc.services.realtime.AgentAvatarSpec | L10 closing the last Monitor keeps the Agent for 89 seconds and sweep removes it at 90 | seconds=5.817 | passed
+A6 | test-reports | ahc.services.realtime.AgentAvatarSpec | L11 reopening during browser grace sends Welcome then Status without a Gone to the observer | seconds=6.635 | passed
+A6 | test-reports | ahc.services.realtime.AgentAvatarSpec | L12 restart reads persisted delegation and HP but does not resurrect an avatar without Agent activity | seconds=4.285 | passed
+A6 | test-reports | ahc.services.realtime.AgentAvatarSpec | L13 twenty concurrent teleports and Human takeover finish in five seconds with no late Agent movement | seconds=4.324 | passed
+A6 | test-reports | ahc.services.realtime.AgentAvatarSpec | L14 fifty gate cycles interleave HTTP requests, delegation changes and timeout sweeps | seconds=31.791 | passed
+A6 | test-reports | ahc.services.realtime.AgentAvatarSpec | L16 a Human cookie sends in an existing direct chat while Monitor and spends one avatar MP | seconds=2.439 | passed
+A6 | test-reports | ahc.services.realtime.AgentAvatarSpec | tests=11 passed=11 failed=0 errors=0 skipped=0 | rawJUnitSHA256=90564b79f0d9851b84e5a1119e5df3ffc891371fdfb5446477a32d433950a22e
+A6 | test-reports | ahc.services.realtime.EventBusSpec | E1 every matching subscription and the all stream receive the event | seconds=0.108 | passed
+A6 | test-reports | ahc.services.realtime.EventBusSpec | E2 300 publishes finish within the limits and a slow subscriber keeps the newest 256 | seconds=0.134 | passed
+A6 | test-reports | ahc.services.realtime.EventBusSpec | E3 one publisher preserves the order of 1,000 events for both streams | seconds=0.268 | passed
+A6 | test-reports | ahc.services.realtime.EventBusSpec | Concurrent publications agree across streams and count each eviction once | seconds=0.131 | passed
+A6 | test-reports | ahc.services.realtime.EventBusSpec | E4 canceling a subscriber removes its buffer before 10,000 more publications | seconds=0.073 | passed
+A6 | test-reports | ahc.services.realtime.EventBusSpec | E5 noop ignores publications and its streams end without items | seconds=0.006 | passed
+A6 | test-reports | ahc.services.realtime.EventBusSpec | tests=6 passed=6 failed=0 errors=0 skipped=0 | rawJUnitSHA256=37ca392a8fc0248830cdc88f6b75df3db6f74d3d411504bc4a5f9e5b93d7514a
+A6 | test-reports | ahc.services.realtime.GateSpec | G1 a blocked directory request records the authenticated Agent before checking all blockers | seconds=3.311 | passed
+A6 | test-reports | ahc.services.realtime.GateSpec | G2 identity/me and agent/gate are exempt and each advances seen to its request time | seconds=3.064 | passed
+A6 | test-reports | ahc.services.realtime.GateSpec | G3 delegating on a Pilot tab and the first Agent request each notify the world page | seconds=4.453 | passed
+A6 | test-reports | ahc.services.realtime.GateSpec | G4 a background page answering Pong and an Agent polling every 30 seconds stay active for six minutes | seconds=7.562 | passed
+A6 | test-reports | ahc.services.realtime.GateSpec | G5 closing the last page permits second 89 and refuses at the exact 90-second deadline | seconds=6.345 | passed
+A6 | test-reports | ahc.services.realtime.GateSpec | G6 reconnecting during grace clears the deadline and stays active past the old expiry | seconds=5.025 | passed
+A6 | test-reports | ahc.services.realtime.GateSpec | G7 the sweep sends one AgentOffline at 60 seconds and an Agent request reopens the gate | seconds=4.377 | passed
+A6 | test-reports | ahc.services.realtime.GateSpec | G8 taking and returning Human control broadcasts each change and preserves the gate exemption | seconds=4.608 | passed
+A6 | test-reports | ahc.services.realtime.GateSpec | G9 new world and gateway load delegation from PostgreSQL and start with no Agent seen | seconds=3.467 | passed
+A6 | test-reports | ahc.services.realtime.GateSpec | G10 delegation before first entry creates the avatar with its spawn position and default MP | seconds=2.962 | passed
+A6 | test-reports | ahc.services.realtime.GateSpec | G11 a revoked credential returns 401 and cannot defer the AgentOffline notification | seconds=3.699 | passed
+A6 | test-reports | ahc.services.realtime.GateSpec | G12 all four Human-only endpoints return 403 before the gate, update seen and preserve state | seconds=2.658 | passed
+A6 | test-reports | ahc.services.realtime.GateSpec | G13 Human reads bypass the gate and do not mark the Agent online | seconds=2.662 | passed
+A6 | test-reports | ahc.services.realtime.GateSpec | G14 public world info ignores an optional Agent credential and does not update seen | seconds=1.5 | passed
+A6 | test-reports | ahc.services.realtime.GateSpec | G15 changing delegation requires CSRF, a valid body and a valid session | seconds=1.59 | passed
+A6 | test-reports | ahc.services.realtime.GateSpec | G16 twenty concurrent Agent reads and a Human takeover linearize within five seconds | seconds=2.135 | passed
+A6 | test-reports | ahc.services.realtime.GateSpec | tests=16 passed=16 failed=0 errors=0 skipped=0 | rawJUnitSHA256=0c48624a02f04e6e8a0bd0440270176416fdf1dd3fbf4a151d6c1000a408b445
+A6 | test-reports | ahc.services.realtime.GatewaySpec | G1 first session sends Welcome(Pilot) then Status and enters the world once | seconds=0.858 | passed
+A6 | test-reports | ahc.services.realtime.GatewaySpec | G2 second session is Occupied and both tabs receive the two-page gate | seconds=0.056 | passed
+A6 | test-reports | ahc.services.realtime.GatewaySpec | G3 takeover notifies both tabs of their exchanged roles | seconds=0.057 | passed
+A6 | test-reports | ahc.services.realtime.GatewaySpec | G4 Occupied step is ignored before the next processed takeover | seconds=0.055 | passed
+A6 | test-reports | ahc.services.realtime.GatewaySpec | G5 Pilot accepted and blocked steps receive Status and Correction | seconds=0.032 | passed
+A6 | test-reports | ahc.services.realtime.GatewaySpec | G6 reconnecting within grace clears the deadline without leaving the world | seconds=0.046 | passed
+A6 | test-reports | ahc.services.realtime.GatewaySpec | G7 grace expiry calls leave once and the observing client receives Gone | seconds=0.073 | passed
+A6 | test-reports | ahc.services.realtime.GatewaySpec | G8 nearby players each see only the other human in their roster | seconds=0.048 | passed
+A6 | test-reports | ahc.services.realtime.GatewaySpec | G9 fifteen text frames are accepted in one second and the sixteenth closes with 1008 | seconds=0.064 | passed
+A6 | test-reports | ahc.services.realtime.GatewaySpec | G10 server Ping keeps a Pong responder online while the silent peer times out | seconds=1.199 | passed
+A6 | test-reports | ahc.services.realtime.GatewaySpec | G11 undecodable client text closes with 1003 | seconds=0.012 | passed
+A6 | test-reports | ahc.services.realtime.GatewaySpec | C3 a blocked enter lets another pilot connect, acknowledge ten steps and receive periodic rosters | seconds=0.091 | passed
+A6 | test-reports | ahc.services.realtime.GatewaySpec | C4 at the exact grace deadline a reconnect waits for the in-flight leave, 50 times | seconds=1.011 | passed
+A6 | test-reports | ahc.services.realtime.GatewaySpec | tests=13 passed=13 failed=0 errors=0 skipped=0 | rawJUnitSHA256=775ca9bd5482a0ae1f50d1c15073d7a5679422ebdb770a9231f75309f66d270e
+A6 | test-reports | ahc.services.realtime.objects.FramesSpec | client 0 round trip | seconds=0.205 | passed
+A6 | test-reports | ahc.services.realtime.objects.FramesSpec | client 1 round trip | seconds=0.002 | passed
+A6 | test-reports | ahc.services.realtime.objects.FramesSpec | server 0 round trip | seconds=0.058 | passed
+A6 | test-reports | ahc.services.realtime.objects.FramesSpec | server 1 round trip | seconds=0.01 | passed
+A6 | test-reports | ahc.services.realtime.objects.FramesSpec | server 2 round trip | seconds=0.001 | passed
+A6 | test-reports | ahc.services.realtime.objects.FramesSpec | server 3 round trip | seconds=0.001 | passed
+A6 | test-reports | ahc.services.realtime.objects.FramesSpec | server 4 round trip | seconds=0.002 | passed
+A6 | test-reports | ahc.services.realtime.objects.FramesSpec | server 5 round trip | seconds=0.002 | passed
+A6 | test-reports | ahc.services.realtime.objects.FramesSpec | server 6 round trip | seconds=0.002 | passed
+A6 | test-reports | ahc.services.realtime.objects.FramesSpec | server 7 round trip | seconds=0.001 | passed
+A6 | test-reports | ahc.services.realtime.objects.FramesSpec | server 8 round trip | seconds=0.018 | passed
+A6 | test-reports | ahc.services.realtime.objects.FramesSpec | server 9 round trip | seconds=0.018 | passed
+A6 | test-reports | ahc.services.realtime.objects.FramesSpec | server 10 round trip | seconds=0.051 | passed
+A6 | test-reports | ahc.services.realtime.objects.FramesSpec | invalid 0 rejected by both decoders | seconds=0.006 | passed
+A6 | test-reports | ahc.services.realtime.objects.FramesSpec | invalid 1 rejected by both decoders | seconds=0.001 | passed
+A6 | test-reports | ahc.services.realtime.objects.FramesSpec | invalid 2 rejected by both decoders | seconds=0.044 | passed
+A6 | test-reports | ahc.services.realtime.objects.FramesSpec | invalid 3 rejected by both decoders | seconds=0.001 | passed
+A6 | test-reports | ahc.services.realtime.objects.FramesSpec | invalid 4 rejected by both decoders | seconds=0.0 | passed
+A6 | test-reports | ahc.services.realtime.objects.FramesSpec | invalid 5 rejected by both decoders | seconds=0.001 | passed
+A6 | test-reports | ahc.services.realtime.objects.FramesSpec | Human controller discards supplied hp | seconds=0.002 | passed
+A6 | test-reports | ahc.services.realtime.objects.FramesSpec | tests=20 passed=20 failed=0 errors=0 skipped=0 | rawJUnitSHA256=7652a2dca35e34df0820e445ea3a304c62bbeb91ee9bbbaec7c32b8729794b42
+A6 | test-reports | ahc.services.realtime.objects.RosterViewSpec | R1 rectangular bounds include both edges and exclude positions just outside | seconds=0.0 | passed
+A6 | test-reports | ahc.services.realtime.objects.RosterViewSpec | R2 gone contains only accounts previously visible and now absent | seconds=0.001 | passed
+A6 | test-reports | ahc.services.realtime.objects.RosterViewSpec | tests=2 passed=2 failed=0 errors=0 skipped=0 | rawJUnitSHA256=f38721d1ac4dff7ed608c48ac9d0b9b56d57bebdf539c9ee41ea37534760617c
+A6 | test-reports | ahc.services.realtime.objects.TabSessionsSpec | T1 first connection pilots; second connection is occupied and both count as present | seconds=0.005 | passed
+A6 | test-reports | ahc.services.realtime.objects.TabSessionsSpec | T2 takeover swaps both roles and preserves opening order | seconds=0.013 | passed
+A6 | test-reports | ahc.services.realtime.objects.TabSessionsSpec | T3 takeover by the current pilot changes nothing | seconds=0.001 | passed
+A6 | test-reports | ahc.services.realtime.objects.TabSessionsSpec | T4 disconnecting the pilot promotes only the earliest remaining connection | seconds=0.002 | passed
+A6 | test-reports | ahc.services.realtime.objects.TabSessionsSpec | T5 grace starts on the last disconnect and expires exactly at 90 seconds | seconds=0.003 | passed
+A6 | test-reports | ahc.services.realtime.objects.TabSessionsSpec | T6 reconnecting in the grace period clears the deadline and assigns pilot | seconds=0.002 | passed
+A6 | test-reports | ahc.services.realtime.objects.TabSessionsSpec | G17 presence combines world delegation and agent activity with tab count and grace | seconds=0.002 | passed
+A6 | test-reports | ahc.services.realtime.objects.TabSessionsSpec | T7 human control and agent offline always block; a world page or grace prevents NoWorldPage | seconds=0.005 | passed
+A6 | test-reports | ahc.services.realtime.objects.TabSessionsSpec | L2 Agent connections are monitors, including reconnects during grace | seconds=0.002 | passed
+A6 | test-reports | ahc.services.realtime.objects.TabSessionsSpec | L2 roles follow delegation in opening order and notify only for changes | seconds=0.006 | passed
+A6 | test-reports | ahc.services.realtime.objects.TabSessionsSpec | L2 assigning roles preserves an empty account's grace deadline | seconds=0.001 | passed
+A6 | test-reports | ahc.services.realtime.objects.TabSessionsSpec | tests=11 passed=11 failed=0 errors=0 skipped=0 | rawJUnitSHA256=251392610bee711254d272400985adb3817030dc95f710c1ecc6a2695d556573
+A6 | test-reports | ahc.services.realtime.RelaySpec | E6–E8 acquaintance, acceptance and idempotent private chat reach only both friends' world pages | seconds=7.466 | passed
+A6 | test-reports | ahc.services.realtime.RelaySpec | E9 both Monitor pages receive the Human message and Agent-authenticated reply | seconds=2.799 | passed
+A6 | test-reports | ahc.services.realtime.RelaySpec | E10–E11 Proposed, Forming and Settled reach members and viewers; circle chat stays with members | seconds=2.875 | passed
+A6 | test-reports | ahc.services.realtime.RelaySpec | E12 acquaintance, circle creation and chat each send one current Status to every payer page within one second | seconds=2.235 | passed
+A6 | test-reports | ahc.services.realtime.RelaySpec | E12 a rolled-back message insert publishes its debit only after the conversation transaction releases its lock | seconds=2.868 | passed
+A6 | test-reports | ahc.services.realtime.RelaySpec | E13 insufficient MP and an offline sender leave pages without Status or social changes | seconds=1.766 | passed
+A6 | test-reports | ahc.services.realtime.RelaySpec | E14 opening Agent control enters the world and Agent timeout relays the subsequent departure | seconds=1.77 | passed
+A6 | test-reports | ahc.services.realtime.RelaySpec | E15 GateChanged uses the dedicated page frame and still reaches the bus after the last page expires | seconds=1.447 | passed
+A6 | test-reports | ahc.services.realtime.RelaySpec | E16 throwing social and chat publication ports leave command results and database state intact | seconds=3.729 | passed
+A6 | test-reports | ahc.services.realtime.RelaySpec | E17 concurrent responses to the same invitation publish only the committed outcome | seconds=2.006 | passed
+A6 | test-reports | ahc.services.realtime.RelaySpec | E18 ten concurrent senders deliver all 200 increasing circle sequences to all ten open pages with zero drops | seconds=5.865 | passed
+A6 | test-reports | ahc.services.realtime.RelaySpec | tests=11 passed=11 failed=0 errors=0 skipped=0 | rawJUnitSHA256=25b87ba2359953137e3ff8b9c1c9a7b892a56e925115b3affe446026cb49d335
+A6 | test-reports | ahc.services.social.CircleSpec | K1 creation charges 15 MP and invites only unblocked players inside the circle | seconds=4.264 | passed
+A6 | test-reports | ahc.services.social.CircleSpec | K2 concurrent replay shares one circle and one charge; a distinct key creates another circle | seconds=3.458 | passed
+A6 | test-reports | ahc.services.social.CircleSpec | K3 expiry at exactly 60s dissolves a proposed circle, clears invitations, posts once | seconds=3.781 | passed
+A6 | test-reports | ahc.services.social.CircleSpec | K4 first acceptance starts forming and the next acceptance preserves the deadline | seconds=2.774 | passed
+A6 | test-reports | ahc.services.social.CircleSpec | K5 at the forming deadline only three present members settle a circle | seconds=5.202 | passed
+A6 | test-reports | ahc.services.social.CircleSpec | K6 scatter grace resets after 29s of absence and dissolves only after 30 continuous seconds | seconds=3.631 | passed
+A6 | test-reports | ahc.services.social.CircleSpec | K7 circle chat enforces membership, phase and range; members can read after dissolution | seconds=6.623 | passed
+A6 | test-reports | ahc.services.social.CircleSpec | K8 joining requires an open settled circle, presence, range, and a new member | seconds=4.009 | passed
+A6 | test-reports | ahc.services.social.CircleSpec | K9 leaving revokes read and write access; the final departure dissolves immediately | seconds=3.392 | passed
+A6 | test-reports | ahc.services.social.CircleSpec | K10 creator alone renames or changes openness; changes produce the specified system records | seconds=4.251 | passed
+A6 | test-reports | ahc.services.social.CircleSpec | K11 idle expiration uses the last message including system activity, not the creation time | seconds=4.289 | passed
+A6 | test-reports | ahc.services.social.CircleSpec | K12 relations show current circles and invitations; inbox retains dissolved circle history | seconds=1.887 | passed
+A6 | test-reports | ahc.services.social.CircleSpec | K13 accepting at expiration races sweep without producing a partial membership or duplicate transition | seconds=1.867 | passed
+A6 | test-reports | ahc.services.social.CircleSpec | K13 concurrent open joins wait for the circle row lock and create five distinct memberships and messages | seconds=3.884 | passed
+A6 | test-reports | ahc.services.social.CircleSpec | K14 all seven circle routes require authentication and every write requires CSRF | seconds=0.5 | passed
+A6 | test-reports | ahc.services.social.CircleSpec | K16 nearby includes both phases inside the rectangular view, ordered by distance and circle id | seconds=3.695 | passed
+A6 | test-reports | ahc.services.social.CircleSpec | tests=16 passed=16 failed=0 errors=0 skipped=0 | rawJUnitSHA256=b869abbbc531182e6646a057c23059af4089930120e7627a0e5cea153054932a
+A6 | test-reports | ahc.services.social.SocialSpec | S1 acquaintance at distance 3.9 creates a shared temporary friendship and first system message | seconds=3.757 | passed
+A6 | test-reports | ahc.services.social.SocialSpec | S2 rejects distance 4.1, either offline actor, and self; exactly four is in range | seconds=3.065 | passed
+A6 | test-reports | ahc.services.social.SocialSpec | S3 same key replays invitation; different key conflicts until the invitation expires | seconds=2.955 | passed
+A6 | test-reports | ahc.services.social.SocialSpec | S4 expired invitation cannot be accepted; declining a fresh invitation closes it | seconds=2.934 | passed
+A6 | test-reports | ahc.services.social.SocialSpec | S5 player message renews from sentAt; system message does not renew temporary friendship | seconds=3.552 | passed
+A6 | test-reports | ahc.services.social.SocialSpec | S6 expired temporary friends retain read access, lose write access and reuse history on renewal | seconds=6.515 | passed
+A6 | test-reports | ahc.services.social.SocialSpec | S7 promotion requires a temporary friend, mutual confirmation, and posts a permanent system message | seconds=5.013 | passed
+A6 | test-reports | ahc.services.social.SocialSpec | S7 either participant at the permanent friend limit precludes a promotion invitation | seconds=3.826 | passed
+A6 | test-reports | ahc.services.social.SocialSpec | S8 removal revokes both participants' read and write access and retains stored history | seconds=3.861 | passed
+A6 | test-reports | ahc.services.social.SocialSpec | S9 blocking removes friendship and pending invitations; unblocking enables a fresh acquaintance | seconds=4.813 | passed
+A6 | test-reports | ahc.services.social.SocialSpec | S10 inbox orders direct chats by latest message, including own messages in unread counts | seconds=4.993 | passed
+A6 | test-reports | ahc.services.social.SocialSpec | S11 third party cannot read or discover a direct chat; circle and group access is closed | seconds=3.917 | passed
+A6 | test-reports | ahc.services.social.SocialSpec | S12 simultaneous opposite invitations and accepts produce one friendship, one room and no orphan | seconds=2.666 | passed
+A6 | test-reports | ahc.services.social.SocialSpec | S13 social and inbox endpoints require authentication and every social write requires CSRF | seconds=0.227 | passed
+A6 | test-reports | ahc.services.social.SocialSpec | M1 only successful new acquaintance charges eight MP; insufficient MP creates no invitation | seconds=2.008 | passed
+A6 | test-reports | ahc.services.social.SocialSpec | tests=15 passed=15 failed=0 errors=0 skipped=0 | rawJUnitSHA256=afa74e0582ed9816d4d0315d8dc74fe9ffa57d46b46c30421f460c316de28a13
+A6 | test-reports | ahc.services.world.MoveToSpec | M4 accepts Agent move-to through HTTP with the exact ticket and no immediate movement | seconds=4.673 | passed
+A6 | test-reports | ahc.services.world.MoveToSpec | M5 validates view, terrain, reachability and presence without disturbing a previous route | seconds=6.761 | passed
+A6 | test-reports | ahc.services.world.MoveToSpec | M6 rejects Human callers in either mode and an authenticated Agent after Human takeover | seconds=4.745 | passed
+A6 | test-reports | ahc.services.world.MoveToSpec | M7 ten 100 ms ticks move 2.5 tiles, settle MP before charging, and retain the remaining waypoints | seconds=0.732 | passed
+A6 | test-reports | ahc.services.world.MoveToSpec | M8 arrives exactly at the target center and later advance only allows MP recovery | seconds=0.489 | passed
+A6 | test-reports | ahc.services.world.MoveToSpec | M9 caps a two-second clock jump at half a second of walking | seconds=0.518 | passed
+A6 | test-reports | ahc.services.world.MoveToSpec | M10 walks at full speed for one second with zero MP throughout | seconds=0.532 | passed
+A6 | test-reports | ahc.services.world.MoveToSpec | M11 follows a bent route from the exact position and stays on walkable terrain | seconds=0.626 | passed
+A6 | test-reports | ahc.services.world.MoveToSpec | M12.1 a new order replaces the old route from the current fractional position | seconds=0.541 | passed
+A6 | test-reports | ahc.services.world.MoveToSpec | M12.1 a zero-step order clears an active route without recentering | seconds=0.66 | passed
+A6 | test-reports | ahc.services.world.MoveToSpec | M12.2 Agent teleport stops the path at the teleport target | seconds=4.342 | passed
+A6 | test-reports | ahc.services.world.MoveToSpec | M12.3 taking Human control discards the route through a subsequent Agent redelegation | seconds=6.085 | passed
+A6 | test-reports | ahc.services.world.MoveToSpec | M12.4 gateway timeout persists the current tile, and Agent reentry has no path | seconds=4.619 | passed
+A6 | test-reports | ahc.services.world.MoveToSpec | M13 emits sightings on entry and reentry, including the final tick, and ignores others after arrival | seconds=2.229 | passed
+A6 | test-reports | ahc.services.world.MoveToSpec | M14 assigns same-tick encounters by ascending account ID for both controllers | seconds=1.536 | passed
+A6 | test-reports | ahc.services.world.MoveToSpec | M15 acknowledgement is inclusive and idempotent, and a high acknowledgement empties the buffer | seconds=0.856 | passed
+A6 | test-reports | ahc.services.world.MoveToSpec | M16 encounters survive offline delegation changes and continue the sequence after reentry | seconds=1.139 | passed
+A6 | test-reports | ahc.services.world.MoveToSpec | M17 keeps only encounter sequence numbers 6 through 205 after 205 entries | seconds=0.892 | passed
+A6 | test-reports | ahc.services.world.MoveToSpec | M18 snapshotAll and leave persist their respective intermediate tiles and vitals | seconds=0.886 | passed
+A6 | test-reports | ahc.services.world.MoveToSpec | M19 twenty concurrent orders, snapshot, advance and delegation changes finish within five seconds | seconds=4.814 | passed
+A6 | test-reports | ahc.services.world.MoveToSpec | M20 twenty real gateway timeouts and reopenings clear paths and preserve the encounter sequence | seconds=11.263 | passed
+A6 | test-reports | ahc.services.world.MoveToSpec | M21 observer receives real Roster frames with smooth Agent walking at 0.25 tiles per tick | seconds=4.507 | passed
+A6 | test-reports | ahc.services.world.MoveToSpec | M22 advance leaves pathless Human and Agent avatars alone and preserves keyboard allowance | seconds=0.452 | passed
+A6 | test-reports | ahc.services.world.MoveToSpec | M23 exported world.move-to declares the schemas, errors and Agent operating constraints | seconds=0.058 | passed
+A6 | test-reports | ahc.services.world.MoveToSpec | tests=24 passed=24 failed=0 errors=0 skipped=0 | rawJUnitSHA256=9a016710ede94857d38de9321693c75b0f44889fdb8067ad0fac282dbbdc9d5e
+A6 | test-reports | ahc.services.world.objects.AgentStateSpec | L1 restores ten HP in 100 seconds at six per minute | seconds=0.003 | passed
+A6 | test-reports | ahc.services.world.objects.AgentStateSpec | L1 caps HP and updates the timestamp at and above the cap | seconds=0.002 | passed
+A6 | test-reports | ahc.services.world.objects.AgentStateSpec | L1 retains partial progress until enough time has passed for one HP | seconds=0.001 | passed
+A6 | test-reports | ahc.services.world.objects.AgentStateSpec | L1 a clock rollback below the cap leaves HP and its timestamp intact | seconds=0.001 | passed
+A6 | test-reports | ahc.services.world.objects.AgentStateSpec | L1 a disabled recovery rate leaves HP and its timestamp intact below the cap | seconds=0.0 | passed
+A6 | test-reports | ahc.services.world.objects.AgentStateSpec | L1 consumed time is truncated to whole milliseconds | seconds=0.001 | passed
+A6 | test-reports | ahc.services.world.objects.AgentStateSpec | tests=6 passed=6 failed=0 errors=0 skipped=0 | rawJUnitSHA256=7c31b2af6c19d03928cb96dca0fa9711ec7d3391580187d065b54017bf308820
+A6 | test-reports | ahc.services.world.objects.MovementSpec | M1 a two-tile step leaves one tile of allowance | seconds=0.009 | passed
+A6 | test-reports | ahc.services.world.objects.MovementSpec | M2 a 3.5-tile step is too fast and leaves the full bucket | seconds=0.006 | passed
+A6 | test-reports | ahc.services.world.objects.MovementSpec | M3 400ms refills an empty bucket by 1.2 tiles before spending one | seconds=0.002 | passed
+A6 | test-reports | ahc.services.world.objects.MovementSpec | M4 ten steps at walking speed tolerate alternating 50ms and 150ms intervals | seconds=0.002 | passed
+A6 | test-reports | ahc.services.world.objects.MovementSpec | M5 sustained five tiles per second is repeatedly rejected within three seconds | seconds=0.006 | passed
+A6 | test-reports | ahc.services.world.objects.MovementSpec | M6 a walkable endpoint beyond a one-tile wall is blocked | seconds=0.002 | passed
+A6 | test-reports | ahc.services.world.objects.MovementSpec | M7 a negative endpoint is outside the map even for a sub-sample step | seconds=0.009 | passed
+A6 | test-reports | ahc.services.world.objects.MovementSpec | M8 a wall takes precedence over excess speed | seconds=0.003 | passed
+A6 | test-reports | ahc.services.world.objects.MovementSpec | refill leaves the balance and timestamp alone when time moves backwards | seconds=0.001 | passed
+A6 | test-reports | ahc.services.world.objects.MovementSpec | segmentClear checks the start and rejects positions without a representable tile | seconds=0.005 | passed
+A6 | test-reports | ahc.services.world.objects.MovementSpec | tests=10 passed=10 failed=0 errors=0 skipped=0 | rawJUnitSHA256=6803c9d746fb6b16f73bdf5a319440058ae3c3322b1d58f56b6ff6a89bd38041
+A6 | test-reports | ahc.services.world.objects.PathFinderSpec | M1 returns five straight steps on open ground | seconds=0.024 | passed
+A6 | test-reports | ahc.services.world.objects.PathFinderSpec | M1 takes the minimum-cost detour around a wall | seconds=0.009 | passed
+A6 | test-reports | ahc.services.world.objects.PathFinderSpec | M1 returns no path to a surrounded walkable target | seconds=0.005 | passed
+A6 | test-reports | ahc.services.world.objects.PathFinderSpec | M1 returns an empty path when the start equals the goal | seconds=0.001 | passed
+A6 | test-reports | ahc.services.world.objects.PathFinderSpec | M1 rejects a diagonal between two obstacles and detours around either obstacle | seconds=0.002 | passed
+A6 | test-reports | ahc.services.world.objects.PathFinderSpec | M1 selects the same wall detour for 100 identical searches | seconds=0.115 | passed
+A6 | test-reports | ahc.services.world.objects.PathFinderSpec | M2 accepts 48 straight steps and rejects 49 | seconds=0.002 | passed
+A6 | test-reports | ahc.services.world.objects.PathFinderSpec | M2 accepts 48 diagonal steps and rejects 49 | seconds=0.005 | passed
+A6 | test-reports | ahc.services.world.objects.PathFinderSpec | M2 takes a higher-cost route when the cheaper path uses too many steps | seconds=0.016 | passed
+A6 | test-reports | ahc.services.world.objects.PathFinderSpec | M3 includes horizontal and vertical view boundaries and excludes points beyond them | seconds=0.007 | passed
+A6 | test-reports | ahc.services.world.objects.PathFinderSpec | tests=10 passed=10 failed=0 errors=0 skipped=0 | rawJUnitSHA256=aaf0098306a6dbc1b2d5aeb030409d5960fa6b806737ac5db0586fbd2a647d27
+A6 | test-reports | ahc.services.world.objects.PresenceSpec | present | seconds=0.0 | passed
+A6 | test-reports | ahc.services.world.objects.PresenceSpec | grace active | seconds=0.0 | passed
+A6 | test-reports | ahc.services.world.objects.PresenceSpec | grace expired | seconds=0.001 | passed
+A6 | test-reports | ahc.services.world.objects.PresenceSpec | no page | seconds=0.0 | passed
+A6 | test-reports | ahc.services.world.objects.PresenceSpec | never online | seconds=0.0 | passed
+A6 | test-reports | ahc.services.world.objects.PresenceSpec | timeout boundary | seconds=0.0 | passed
+A6 | test-reports | ahc.services.world.objects.PresenceSpec | before timeout | seconds=0.0 | passed
+A6 | test-reports | ahc.services.world.objects.PresenceSpec | human control | seconds=0.0 | passed
+A6 | test-reports | ahc.services.world.objects.PresenceSpec | all blockers | seconds=0.001 | passed
+A6 | test-reports | ahc.services.world.objects.PresenceSpec | tests=9 passed=9 failed=0 errors=0 skipped=0 | rawJUnitSHA256=889a590c0064fab2bcf9179fcb542d9279e51ca0656227420c7a0cc2d63d2828
+A6 | test-reports | ahc.services.world.objects.VitalsSpec | V1 regeneration includes fractional seconds | seconds=0.002 | passed
+A6 | test-reports | ahc.services.world.objects.VitalsSpec | V2 regeneration stops at maximum MP | seconds=0.001 | passed
+A6 | test-reports | ahc.services.world.objects.VitalsSpec | V3 an earlier timestamp preserves MP | seconds=0.0 | passed
+A6 | test-reports | ahc.services.world.objects.VitalsSpec | V4 walking with insufficient MP drains the balance to zero | seconds=0.0 | passed
+A6 | test-reports | ahc.services.world.objects.VitalsSpec | V5 walking charges the actual distance | seconds=0.008 | passed
+A6 | test-reports | ahc.services.world.objects.VitalsSpec | V6 teleport cost uses the distance to the destination tile center | seconds=0.005 | passed
+A6 | test-reports | ahc.services.world.objects.VitalsSpec | V7 teleport cost stops at the configured ceiling | seconds=0.0 | passed
+A6 | test-reports | ahc.services.world.objects.VitalsSpec | V8 spending requires sufficient MP and permits an exact balance | seconds=0.001 | passed
+A6 | test-reports | ahc.services.world.objects.VitalsSpec | tests=8 passed=8 failed=0 errors=0 skipped=0 | rawJUnitSHA256=f8b96724ec4bd2af5dd4c9204f9b455347ba12568fda6bafb509900bd95f3eaf
+A6 | test-reports | ahc.services.world.objects.WalkGridSpec | from rejects incorrect cell counts, including overflowing dimensions | seconds=0.001 | passed
+A6 | test-reports | ahc.services.world.objects.WalkGridSpec | from rejects nonpositive width or height | seconds=0.006 | passed
+A6 | test-reports | ahc.services.world.objects.WalkGridSpec | terrainAt uses row-major coordinates in a nonsquare grid | seconds=0.004 | passed
+A6 | test-reports | ahc.services.world.objects.WalkGridSpec | tests=3 passed=3 failed=0 errors=0 skipped=0 | rawJUnitSHA256=0ef573f2ea7663b5850ad98ed7ceddbd28b3071aebdd4f3a2c1ec8cd6b2efc33
+A6 | test-reports | ahc.services.world.WorldSpec | W1 info returns the real auditorium and default game rules | seconds=0.14 | passed
+A6 | test-reports | ahc.services.world.WorldSpec | W2 first enter creates one full-health human at the spawn center | seconds=0.466 | passed
+A6 | test-reports | ahc.services.world.WorldSpec | W3 repeated enter preserves in-memory movement and a single avatar row | seconds=0.658 | passed
+A6 | test-reports | ahc.services.world.WorldSpec | W4 two-tile walk charges one MP; a later walk settles elapsed regeneration first | seconds=0.366 | passed
+A6 | test-reports | ahc.services.world.WorldSpec | W5 a short step into the auditorium is corrected without a charge | seconds=0.515 | passed
+A6 | test-reports | ahc.services.world.WorldSpec | W6 step and teleport outside the world report notInWorld | seconds=0.301 | passed
+A6 | test-reports | ahc.services.world.WorldSpec | W7 teleport charges the distance cost and immediately restores three tiles of allowance | seconds=0.276 | passed
+A6 | test-reports | ahc.services.world.WorldSpec | W8 building and out-of-bounds teleports preserve the original state | seconds=0.312 | passed
+A6 | test-reports | ahc.services.world.WorldSpec | W9 repeated teleports cannot overspend; rejected cost and current MP are exact | seconds=0.358 | passed
+A6 | test-reports | ahc.services.world.WorldSpec | W10 leave persists a fractional position as a tile; reconnect settles ten offline seconds | seconds=0.956 | passed
+A6 | test-reports | ahc.services.world.WorldSpec | W10 reconnect falls back to spawn when the stored tile has become a building | seconds=1.29 | passed
+A6 | test-reports | ahc.services.world.WorldSpec | W11 snapshotAll persists both players' settled MP, positions and timestamp | seconds=1.692 | passed
+A6 | test-reports | ahc.services.world.WorldSpec | W12 real teleport HTTP route distinguishes 401, 403, 409 and malformed-body 400 | seconds=3.33 | passed
+A6 | test-reports | ahc.services.world.WorldSpec | W13 twenty concurrent steps share one allowance and one final position | seconds=0.371 | passed
+A6 | test-reports | ahc.services.world.WorldSpec | avatars lists online human players at their current positions and removes departed players | seconds=0.608 | passed
+A6 | test-reports | ahc.services.world.WorldSpec | C2 one account's concurrent enter, twenty steps, teleport and leave have a legal serial result | seconds=0.779 | passed
+A6 | test-reports | ahc.services.world.WorldSpec | 026 W1 spend debits the online balance and settles regeneration before a later charge | seconds=0.238 | passed
+A6 | test-reports | ahc.services.world.WorldSpec | 026 W2 spend preserves insufficient MP and rejects an account outside the world | seconds=0.273 | passed
+A6 | test-reports | ahc.services.world.WorldSpec | 026 W3 ten concurrent fifteen-MP charges against one full balance admit exactly six | seconds=0.361 | passed
+A6 | test-reports | ahc.services.world.WorldSpec | tests=19 passed=19 failed=0 errors=0 skipped=0 | rawJUnitSHA256=e9b178a617898c009074c73dd248a643b67fd599e35ca77d1537d3f4c64b5ff6
+A6 | test-reports | ahc.shared.JsonConventionsSpec | Unauthenticated | seconds=0.005 | passed
+A6 | test-reports | ahc.shared.JsonConventionsSpec | NotEnoughMp | seconds=0.001 | passed
+A6 | test-reports | ahc.shared.JsonConventionsSpec | Paused | seconds=0.001 | passed
+A6 | test-reports | ahc.shared.JsonConventionsSpec | Human | seconds=0.0 | passed
+A6 | test-reports | ahc.shared.JsonConventionsSpec | Agent | seconds=0.0 | passed
+A6 | test-reports | ahc.shared.JsonConventionsSpec | ActorKind.Agent | seconds=0.001 | passed
+A6 | test-reports | ahc.shared.JsonConventionsSpec | whole seconds | seconds=0.0 | passed
+A6 | test-reports | ahc.shared.JsonConventionsSpec | submilliseconds | seconds=0.0 | passed
+A6 | test-reports | ahc.shared.JsonConventionsSpec | Handle validates during decode | seconds=0.003 | passed
+A6 | test-reports | ahc.shared.JsonConventionsSpec | MessageBody strips control and zero-width characters | seconds=0.001 | passed
+A6 | test-reports | ahc.shared.JsonConventionsSpec | HTTP printer omits empty optional fields | seconds=0.002 | passed
+A6 | test-reports | ahc.shared.JsonConventionsSpec | tests=11 passed=11 failed=0 errors=0 skipped=0 | rawJUnitSHA256=3d1f5b4d7c20286eb3a973f17de28e7b98684e1283af4ddf623e585b57e9c334
+A6 | test-reports | ahc.shared.KeyedLocksSpec | C6: 50 different keys can be held together and their entries are reclaimed | seconds=0.011 | passed
+A6 | test-reports | ahc.shared.KeyedLocksSpec | same-key waiters stay serialized across cancellation of a waiter and the holder | seconds=0.016 | passed
+A6 | test-reports | ahc.shared.KeyedLocksSpec | a failed holder hands its key to a waiting operation and the entry is reclaimed | seconds=0.014 | passed
+A6 | test-reports | ahc.shared.KeyedLocksSpec | tests=3 passed=3 failed=0 errors=0 skipped=0 | rawJUnitSHA256=db9a66928419eb0b0efd43929db6969517947fbe3b66be05dca789f5e8d7be81
+A6 | load-test-reports | ahc.ContractSchemaSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=22cbdea24ca4a6117dcbde6e45b805b2a9f4e520f211ff2eef044f8d1135d75f
+A6 | load-test-reports | ahc.ContractToolsSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=b34a0bba3734a5adfa813163811d34076f18eae0bc38479fd0e2b87e43082ed4
+A6 | load-test-reports | ahc.infrastructure.MapLoaderSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=b328090fd759152e01bd9f98929cf00fe49b226fe6027662cec1ef0b2c735918
+A6 | load-test-reports | ahc.infrastructure.MigrationSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=774fc1a48c79e65173a1aafc1699bd417294686a2106df28ba5b136958684da3
+A6 | load-test-reports | ahc.services.agent.AgentSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=ac8a96e1b923cf5d5c3e67a8fe7ed7ccfd355dcad26f3a84e5fb00b1c40f1d5d
+A6 | load-test-reports | ahc.services.agent.objects.ViewRenderSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=0fb5e71e824024d68b25aed72f82f27f8f214ff0f34607f25904b8f9fc31228b
+A6 | load-test-reports | ahc.services.chat.ChatSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=e89a3f79fa6be24c1404bb4872ef5c163ce160c10b1aa38fb93829255d799f2f
+A6 | load-test-reports | ahc.services.chat.objects.MessageChainSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=5c149625ef6dc3a63dbbb500dec81d1208c01d6f4a351c72b8090f11251b8e4f
+A6 | load-test-reports | ahc.services.chat.objects.RiskFlagsSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=fe349933e1344cff0d93f8499658604b62323d1eb1b96d4cc58a351b53b3d4cb
+A6 | load-test-reports | ahc.services.identity.IdentitySpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=f29c3e75c9b52c2ca86bc43b50c98e9f0a818067e418c4e8497fc8ad0cb705c3
+A6 | load-test-reports | ahc.services.identity.objects.PasswordHashSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=e20e25e51942285bcaafad1fdecdf252fd3f70216d6ea392510abda9d1a44fd7
+A6 | load-test-reports | ahc.services.identity.PairingSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=56977bb3568f10ed6379008a998c4c796061af249704b3e15a80088bb1b389de
+A6 | load-test-reports | ahc.services.profile.objects.CardRulesSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=bfa4543aeae0b155bf490583b8ea34f1c7e10b5febb57be03eb6a96c02a8f6af
+A6 | load-test-reports | ahc.services.profile.ProfileSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=aba8ee0d489ef5e3d7a02f108b30374726f0a277abf2dcf10c15db1c8e88a99e
+A6 | load-test-reports | ahc.services.realtime.AgentAvatarSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=79d0389b5db7fabcd7fb5d80b561f077a2c386794d45d43b588bf0d242c136b7
+A6 | load-test-reports | ahc.services.realtime.EventBusSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=f2c05441c7aa65eafbf7af405fcc09d5739c9eef28684dfdfee0b6a5f76513f5
+A6 | load-test-reports | ahc.services.realtime.GateSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=b073c2e92a8a82391a45e3dc3e918437a43910ec18e0ab6081677f16ad5d4699
+A6 | load-test-reports | ahc.services.realtime.GatewaySpec | C5/C6 fifty concurrent pilots complete twenty steps each in five seconds with snapshots, then leave | seconds=1.889 | passed
+A6 | load-test-reports | ahc.services.realtime.GatewaySpec | tests=1 passed=1 failed=0 errors=0 skipped=0 | rawJUnitSHA256=c58892dc42829571a2a43c981b6672420de789c23c1898174a180cce6ac3c36f
+A6 | load-test-reports | ahc.services.realtime.objects.FramesSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=b63c8d8efd4615dfe20621eb1ff134e14de37078539cd081f43cefac0253ac46
+A6 | load-test-reports | ahc.services.realtime.objects.RosterViewSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=ca532517b44a8e0aea2028eb4116a31877012978d42d264decb6803dad0fa097
+A6 | load-test-reports | ahc.services.realtime.objects.TabSessionsSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=ed0294078d3198f7f2b4c96123d1903144c95f3ef0dcbdce95a7c8cddd09d183
+A6 | load-test-reports | ahc.services.realtime.RelaySpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=7796ed9cf1d0151e570d8e981be894ad89d6a31a1456eb5fbadfa5eef6502542
+A6 | load-test-reports | ahc.services.social.CircleSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=884cf9a8a708bd1d2e5f96286e3dcbf08eb79eda43ff3c522d18711c69f38a5d
+A6 | load-test-reports | ahc.services.social.SocialSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=ccabe15aa807096e192a0d48c6c823e41917480028cbb8d6705717f2d839f8ff
+A6 | load-test-reports | ahc.services.world.MoveToSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=46812ba7aa5c2be899f168e397ad677035484a3df02066b6dc60e65111af007a
+A6 | load-test-reports | ahc.services.world.objects.AgentStateSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=980ea7f74ba4f42894e7f98bd921baab67726ef097b00fed9c7a3e476a441ba7
+A6 | load-test-reports | ahc.services.world.objects.MovementSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=94ebfd28d941af805117f4e45f8828ba6f0c336dfcaef2db8c4bab9f0dd0d3b0
+A6 | load-test-reports | ahc.services.world.objects.PathFinderSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=c87613d18e972b4a8e78c32778ee5aa435919924d769e0c6933b4af1c0561ecb
+A6 | load-test-reports | ahc.services.world.objects.PresenceSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=8682b720d950f49e4b869ca53bf70b3f70cbf21040bd1b9baaa015ee4afeff39
+A6 | load-test-reports | ahc.services.world.objects.VitalsSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=34f93fed2796496ed11e417c999d24d77e6f995f553e4244f4f7c89f100fe4f9
+A6 | load-test-reports | ahc.services.world.objects.WalkGridSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=7f484bba7e5aea213da5846d82f5ce5ff90cae6c5ef3915cd1131985ff63449d
+A6 | load-test-reports | ahc.services.world.WorldSpec | C1 a blocked leave writes once; B takes ten steps in 500ms during both leave and snapshot writes | seconds=0.96 | passed
+A6 | load-test-reports | ahc.services.world.WorldSpec | C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds | seconds=6.633 | passed
+A6 | load-test-reports | ahc.services.world.WorldSpec | tests=2 passed=2 failed=0 errors=0 skipped=0 | rawJUnitSHA256=1a3f5b72a5e19fdb1b1b628d25ac9028b5580b26a76bf6edabe4188f912eb367
+A6 | load-test-reports | ahc.shared.JsonConventionsSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=0c7aa9d8e433b66731d427c22758939996746362db1799f4b67b99bf0df249b7
+A6 | load-test-reports | ahc.shared.KeyedLocksSpec | tests=0 passed=0 failed=0 errors=0 skipped=0 | rawJUnitSHA256=efa253f039d597bc1ef2acb24653481d240a0147064a8c85a6c70d822d9ec48e

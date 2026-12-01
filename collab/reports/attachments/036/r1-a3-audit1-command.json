@@ -1,0 +1,19 @@
+{
+  "tested": "566f2ad8fcfc3d823ba9fa63be32629c511235f6",
+  "step": "A3-audit1",
+  "directory": ".",
+  "program": "node",
+  "arguments": [
+    "../m4-036-validation/Contract-036.cjs",
+    "566f2ad8fcfc3d823ba9fa63be32629c511235f6",
+    "contract",
+    "1"
+  ],
+  "startUtc": "2026-12-01T02:09:48.5603541+00:00",
+  "endUtc": "2026-12-01T02:09:49.0988297+00:00",
+  "seconds": 0.537,
+  "exitCode": 0,
+  "invocationError": null,
+  "stdoutParts": 1,
+  "rawConsoleSHA256": "68d59677eda892903cae9ba00d779bf8a90ac6b0647759c7442351bb62720937"
+}

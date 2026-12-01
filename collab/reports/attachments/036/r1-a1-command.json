@@ -1,0 +1,16 @@
+{
+  "tested": "566f2ad8fcfc3d823ba9fa63be32629c511235f6",
+  "step": "A1",
+  "directory": "backend",
+  "program": "sbt",
+  "arguments": [
+    "compile"
+  ],
+  "startUtc": "2026-12-01T02:06:43.0438826+00:00",
+  "endUtc": "2026-12-01T02:07:37.0308821+00:00",
+  "seconds": 53.984,
+  "exitCode": 0,
+  "invocationError": null,
+  "stdoutParts": 1,
+  "rawConsoleSHA256": "2e2b9a6bce77552f5de5700422bf3775b449fa56cbea7eb0770ee563f96bdc26"
+}
