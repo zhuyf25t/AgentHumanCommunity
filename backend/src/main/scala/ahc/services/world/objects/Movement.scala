@@ -1,8 +1,20 @@
 package ahc.services.world.objects
 
 import ahc.shared.SharedTypes.Timestamp
+import ahc.shared.CommandError
 
 private[ahc] object Movement:
+  def route(state: AvatarState, target: Tile, seen: Set[Tile], occupied: Set[Tile], grid: WalkGrid,
+            rules: GameRules): Either[CommandError, List[Tile]] =
+    for
+      _ <- Either.cond(seen(target), (), CommandError.Invalid("target", "not visible"))
+      _ <- Either.cond(grid.isWalkable(target), (), CommandError.Invalid("target", "blocked"))
+      _ <- Either.cond(!occupied(target), (), CommandError.Invalid("target", "occupied"))
+      from = state.stride.fold(state.tile)(_.to)
+      path <- PathFinder.find(grid, from, target, seen, rules.moveMaxSteps)
+        .toRight(CommandError.Invalid("target", "unreachable"))
+    yield path
+
   def nearestFree(grid: WalkGrid, preferred: Tile, occupied: Set[Tile]): Option[Tile] =
     if grid.isWalkable(preferred) && !occupied(preferred) then Some(preferred)
     else

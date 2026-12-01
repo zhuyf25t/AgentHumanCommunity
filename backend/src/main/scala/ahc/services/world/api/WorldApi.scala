@@ -276,14 +276,7 @@ object WorldApi:
                 case Some(avatar) =>
                   val state = avatar.state
                   val seen = visible(state.tile)
-                  val result = for
-                    _ <- Either.cond(seen(target), (), CommandError.Invalid("target", "not visible"))
-                    _ <- Either.cond(map.grid.isWalkable(target), (), CommandError.Invalid("target", "blocked"))
-                    _ <- Either.cond(!occupied(id, current)(target), (), CommandError.Invalid("target", "occupied"))
-                    from = state.stride.fold(state.tile)(_.to)
-                    path <- PathFinder.find(map.grid, from, target, seen, rules.moveMaxSteps)
-                      .toRight(CommandError.Invalid("target", "unreachable"))
-                  yield path
+                  val result = Movement.route(state, target, seen, occupied(id, current), map.grid, rules)
                   result match
                     case Left(err) => (current, Left(err))
                     case Right(path) =>

@@ -1,0 +1,108 @@
+package ahc.services.world.objects
+
+import ahc.shared.SharedTypes.Timestamp
+
+/** In-memory planning state. The world's ordinary movement queue executes every selected segment. */
+private[ahc] final case class BodyState(mode: BodyMode = BodyMode.Idle, visited: Vector[Tile] = Vector.empty,
+                                        due: Option[Timestamp] = None, missingSince: Option[Timestamp] = None,
+                                        wanderingTo: Option[Tile] = None)
+
+private[ahc] final case class BodyScene(people: Set[Tile], followed: Option[Tile], circle: Option[Tile],
+                                        openCircles: Set[Tile], occupied: Set[Tile])
+
+private[ahc] final case class BodyStep(body: BodyState, avatar: AvatarState, done: Option[String] = None)
+
+private[ahc] object BodyPlanner:
+  def advance(previous: BodyState, avatar: AvatarState, grid: WalkGrid, seen: Set[Tile], scene: BodyScene,
+              now: Timestamp, rules: GameRules, seed: Int): BodyStep =
+    val here = avatar.tile
+    val visited = if previous.visited.lastOption.contains(here) then previous.visited else (previous.visited :+ here).takeRight(20)
+    val body = previous.copy(visited = visited)
+    val busy = avatar.stride.isDefined
+    val ready = !body.due.exists(now.isBefore)
+    val salt = seed ^ now.instant.toEpochMilli.hashCode
+    def jitter(t: Tile): Int = scala.util.hashing.MurmurHash3.mix(salt, t.hashCode)
+    def keep = BodyStep(body, avatar)
+    def pause(seconds: Int) = BodyStep(body.copy(due = Some(now.plusSeconds(seconds)), wanderingTo = None), avatar)
+    def stop = if busy then Movement.stop(avatar, scene.occupied, grid) else avatar
+    def done(reason: String) = BodyStep(BodyState(), stop, Some(reason))
+    lazy val free = seen.iterator.filter(t => t != here && grid.isWalkable(t) && !scene.occupied(t)).toVector
+
+    def segment(choices: Iterable[Tile], wander: Boolean = false, reevaluate: Option[Timestamp] = None): BodyStep =
+      choices.iterator.flatMap { target =>
+        Movement.route(avatar, target, seen, scene.occupied, grid, rules).toOption.filter(_.nonEmpty).map { path =>
+          BodyStep(body.copy(due = reevaluate, missingSince = None, wanderingTo = Option.when(wander)(target)),
+            Movement.follow(avatar, target, path, now, rules))
+        }
+      }.nextOption().getOrElse(pause(1))
+
+    def toward(target: Tile): BodyStep =
+      PathFinder.acrossMap(grid, here, target) match
+        case None => done("unreachable")
+        case Some(path) => segment(path.reverseIterator.filter(t => seen(t) && !scene.occupied(t)).toList)
+
+    def wander(): BodyStep =
+      if busy then keep
+      else body.wanderingTo match
+        case Some(goal) if goal == here => pause(1 + Math.floorMod(jitter(here), 3))
+        case Some(_) => pause(1)
+        case None if !ready => keep
+        case None =>
+          val choices = free.filter(t => t.distanceTo(here) >= 4 && t.distanceTo(here) <= 10)
+            .sortBy(t => (-visited.iterator.map(_.distanceTo(t)).min, jitter(t), t.y, t.x))
+          segment(choices, wander = true)
+
+    body.mode match
+      case BodyMode.Idle => keep
+      case BodyMode.Wander => wander()
+      case BodyMode.SeekCrowd if scene.people.isEmpty => wander()
+      case BodyMode.SeekCrowd if !ready => keep
+      case BodyMode.SeekCrowd =>
+        def nearest(t: Tile) = scene.people.iterator.map(_.distanceTo(t)).min
+        if nearest(here) <= 3 then
+          BodyStep(body.copy(due = Some(now.plusSeconds(3)), wanderingTo = None), stop)
+        else
+          val cx = scene.people.iterator.map(_.x.toDouble).sum / scene.people.size
+          val cy = scene.people.iterator.map(_.y.toDouble).sum / scene.people.size
+          val closestCircle = scene.openCircles.minByOption(c => (here.distanceTo(c), c.y, c.x))
+          def attraction(t: Tile) =
+            if closestCircle.exists(_.distanceTo(here) < math.hypot(cx - here.x, cy - here.y)) then closestCircle.get.distanceTo(t)
+            else math.hypot(cx - t.x, cy - t.y)
+          val targets = free.filter(t => nearest(t) >= 2 && nearest(t) <= 3)
+            .sortBy(t => (attraction(t), here.distanceTo(t), t.y, t.x))
+          segment(targets, reevaluate = Some(now.plusSeconds(3)))
+      case BodyMode.Follow(_) => scene.followed match
+        case None =>
+          val since = body.missingSince.getOrElse(now)
+          if !now.isBefore(since.plusSeconds(10)) then done("lost")
+          else BodyStep(body.copy(missingSince = Some(since), due = None), stop)
+        case Some(peer) if here.distanceTo(peer) <= 2.5 =>
+          BodyStep(body.copy(missingSince = None, due = None), stop)
+        case Some(peer) if !ready || (busy && avatar.target.exists(_.distanceTo(peer) <= 3)) =>
+          BodyStep(body.copy(missingSince = None), avatar)
+        case Some(peer) =>
+          val choices = free.filter(_.distanceTo(peer) <= 3)
+            .sortBy(t => (math.abs(t.distanceTo(peer) - 2), here.distanceTo(t), t.y, t.x))
+          segment(choices)
+      case BodyMode.Stay(_) => scene.circle match
+        case None => done("dissolved")
+        case Some(center) if here.distanceTo(center) <= rules.circleRadius - 1 => BodyStep(body, stop)
+        case Some(_) if busy || !ready => keep
+        case Some(center) =>
+          val interior = free.filter(_.distanceTo(center) <= rules.circleRadius - 1)
+          if interior.nonEmpty then segment(interior.sortBy(t => (here.distanceTo(t), t.y, t.x)))
+          else if !seen(center) then
+            val approaches = for
+              y <- math.max(0, center.y - rules.circleRadius.toInt) to math.min(grid.height - 1, center.y + rules.circleRadius.toInt)
+              x <- math.max(0, center.x - rules.circleRadius.toInt) to math.min(grid.width - 1, center.x + rules.circleRadius.toInt)
+              t = Tile(x, y) if t.distanceTo(center) <= rules.circleRadius - 1 && grid.isWalkable(t)
+            yield t
+            val path = approaches.sortBy(t => (here.distanceTo(t), t.y, t.x)).iterator
+              .flatMap(t => PathFinder.acrossMap(grid, here, t)).nextOption()
+            path.fold(pause(1))(p => segment(p.reverseIterator.filter(seen).toList))
+          else pause(1)
+      case BodyMode.GoTo(target) =>
+        if here == target && !busy then done("arrived")
+        else if busy || !ready then keep
+        else if seen(target) && scene.occupied(target) then pause(1)
+        else toward(target)

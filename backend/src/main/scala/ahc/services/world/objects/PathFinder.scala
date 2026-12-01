@@ -5,6 +5,12 @@ import scala.collection.mutable
 object PathFinder:
   /** Four-neighbour A*, restricted to the tiles visible when the request was accepted. */
   def find(grid: WalkGrid, from: Tile, to: Tile, visible: Set[Tile], maxSteps: Int): Option[List[Tile]] =
+    search(grid, from, to, visible, maxSteps)
+
+  private[world] def acrossMap(grid: WalkGrid, from: Tile, to: Tile): Option[List[Tile]] =
+    search(grid, from, to, grid.isWalkable, grid.width * grid.height)
+
+  private def search(grid: WalkGrid, from: Tile, to: Tile, visible: Tile => Boolean, maxSteps: Int): Option[List[Tile]] =
     def distance(tile: Tile): Int = math.abs(tile.x - to.x) + math.abs(tile.y - to.y)
     if !visible(from) || !visible(to) || !grid.isWalkable(to) || distance(from) > maxSteps then return None
     val order = Ordering.by[(Tile, Int), (Int, Int, Int, Int)] { (tile, steps) =>
