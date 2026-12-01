@@ -7,7 +7,7 @@
 | 里程碑 | M4.5 |
 | 层-模块 | be-agent（含 world 的身体模式）+ ct |
 | 依赖 | 048 DONE（需要它的按格移动、`Vision.visible`、`world/move-to` 的 H A 版本、新的 `AvatarView` / `SelfStatus`） |
-| 版本 | v1（2026-12-01） |
+| 版本 | v1.1（2026-12-01：回应 r1 BLOCKED，§3 增补路由标签、工具清单、路由器、契约测试、M4 e2e 与 CLI 测试，并加一条通用的最小改动条款） |
 
 ## 1. 目标
 
@@ -30,6 +30,13 @@ Agent 设定一次身体模式，角色就由服务器持续行动；Agent 只�
 - `agent-skill/test/**`（仅当旧测试引用 `agent.observe` 而失败时做最小适配；CLI 新命令在 050）
 - `scripts/load/**`（负载脚本若调用 `observe`，改为 `wait`）
 - `collab/reports/049_*`、`collab/reports/attachments/049/**`
+- **v1.1 新增**（r1 回执 §6，全部批准）：
+  - `ChatRoutes.scala`、`SocialRoutes.scala`、`ProfileRoutes.scala`：只改 `agent-tool` 标签的归属与工具描述（使工具清单恰为 README §18.3 的 8 个），不改端点行为。
+  - `infrastructure/ToolManifest.scala`（公告中的端点名）、`infrastructure/ApiRouter.scala`（`waitInput` / `ackInput` 迁到新参数）。
+  - `ContractToolsSpec`：T2 的标签与清单一一对应断言、必备清单、受影响的元数据断言，以及 T10 的契约指纹。
+  - `frontend/e2e/m4-acceptance.spec.ts`、`frontend/e2e/m4-delegation.spec.ts`（PROTOCOL 第五版下 `e2e/**` 本就归 Codex）：更新 Agent 调用、断言与证据。
+  - `agent-skill/test/**`：因工具清单缩为 8 项而失效的测试都可改写，保留凭证、CSRF、错误处理等原有检查；CLI 新命令仍属 050。
+  - **通用条款**：为实现本工单而**必须**修改的其他后端文件与测试（标签、清单、路由装配、契约测试），可以做最小改动，不必再等白名单修订；回执逐个列出文件与原因。不得借此改动与本工单无关的行为。
 
 **前端**：若生成物变化导致前端类型检查失败，按 PROTOCOL §3 第五版标 `BLOCKED`（「等待 Claude 前端适配」），不要改 `frontend/src/**`（`generated/**` 除外）。
 
