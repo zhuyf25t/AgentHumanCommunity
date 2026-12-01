@@ -1,0 +1,10 @@
+042 A5b first-run launcher diagnosis
+First-run worker.cjs SHA-256:
+913a1185da8f92e106119df9969ca073d917930af3412028b3e9bcabf2afe444
+First Playwright process exited 1 before its reporter loaded or Chromium launched.
+Independent Node preload, original quoted Windows path: exit 1 (MODULE_NOT_FOUND).
+Independent Node preload, same file with forward slashes: exit 0 (module loaded).
+Quoted NODE_OPTIONS paths treat backslashes as escapes on this Node/Windows setup.
+Corrected worker.cjs SHA-256:
+dd2f9874cab337330bf3411239438a28142ae74cd7bbbff319d11d7537bd9803
+Only the private launcher path was corrected. First-run process and server files were retained.

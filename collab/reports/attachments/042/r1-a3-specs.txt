@@ -1,0 +1,3 @@
+{"T":"5fed400e2ec00926b6e1d21edf26464ac1503536","command":"backend> sbt testOnly ahc.ContractSchemaSpec ahc.ContractToolsSpec","database":"ahc_m4_042_r1_a2","oid":259642,"startUtc":"2026-12-01T04:07:26.0319987+00:00","endUtc":"2026-12-01T04:07:40.5926148+00:00","seconds":14.561,"exitCode":0,"rawSHA256":"7bd334b2169050cee02b6d6b92faa641d002dad86f591a45306828f50eefecd2"}
+[info] Passed: Total 17, Failed 0, Errors 0, Passed 17
+[success] Total time: 9 s, completed 2026��12��1�� 12:07:40

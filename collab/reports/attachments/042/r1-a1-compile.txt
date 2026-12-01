@@ -1,0 +1,3 @@
+{"T":"5fed400e2ec00926b6e1d21edf26464ac1503536","command":"backend> sbt compile","database":"ahc_m4_042_r1_a2","oid":259642,"startUtc":"2026-12-01T04:02:24.3366474+00:00","endUtc":"2026-12-01T04:04:18.6770457+00:00","seconds":114.34,"exitCode":0,"rawSHA256":"424e1290f1a4d9274d901f4358a8fc9814a52b47b8fa60e9a6c7f347dd8944d3"}
+[info] done compiling
+[success] Total time: 94 s (01:34), completed 2026��12��1�� 12:04:18

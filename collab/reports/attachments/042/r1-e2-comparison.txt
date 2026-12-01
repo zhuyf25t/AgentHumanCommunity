@@ -1,0 +1,12 @@
+042 r1 A6 首跑 / 同一用例的 A2 对照
+T=5fed400e2ec00926b6e1d21edf26464ac1503536
+A6: powershell -NoProfile -File scripts/verify.ps1, PG16 ahc_m4_042_r1_a6 OID 259645, exit 1.
+A2: sbt "testOnly ahc.infrastructure.* ahc.services.identity.* ahc.services.realtime.* ahc.services.agent.* ahc.ContractToolsSpec", PG16 ahc_m4_042_r1_a2 OID 259642, exit 0.
+pre/private/a2.txt
+E2 publish timing count=300 max_ms=10.399 total_ms=75.805
+[info] Passed: Total 185, Failed 0, Errors 0, Passed 185
+gate/private/a6.txt
+E2 publish timing count=300 max_ms=54.476 total_ms=122.875
+==> X ahc.services.realtime.EventBusSpec.E2 300 publishes finish within the limits and a slow subscriber keeps the newest 256  0.206s munit.FailException: src\test\scala\ahc\services\realtime\EventBusSpec.scala:74 slowest publish took 54475700 nanoseconds
+[error] Failed: Total 369, Failed 1, Errors 0, Passed 368
+E2 source: EventBusSpec.scala line 74, slowest < 50 milliseconds; next condition total < 1 second.

@@ -1,0 +1,28 @@
+{"T":"5fed400e2ec00926b6e1d21edf26464ac1503536","command":".> powershell.exe -NoProfile -File scripts/verify.ps1","database":"ahc_m4_042_r1_a6","oid":259645,"startUtc":"2026-12-01T04:10:12.8830085+00:00","endUtc":"2026-12-01T04:12:22.6561729+00:00","seconds":129.773,"exitCode":1,"rawSHA256":"a0b0e9378cb59cca8fabea37ec2198837ca5d4dd3cbb10a9b0749578902a17be"}
+  + L2 Agent connections are monitors, including reconnects during grace 0.003s
+  + L2 roles follow delegation in opening order and notify only for changes 0.005s
+  + L2 assigning roles preserves an empty account's grace deadline 0.001s
+  + L1 restores ten HP in 100 seconds at six per minute 0.004s
+  + L1 caps HP and updates the timestamp at and above the cap 0.001s
+  + L1 retains partial progress until enough time has passed for one HP 0.002s
+  + L1 a clock rollback below the cap leaves HP and its timestamp intact 0.0s
+  + L1 a disabled recovery rate leaves HP and its timestamp intact below the cap 0.001s
+  + L1 consumed time is truncated to whole milliseconds 0.001s
+  + L3 enters and is rendered as Agent, L4 sweep persists departure, L5 first teleport re-enters 12.214s
+  + L6 loads, regenerates and persists HP on departure, re-entry and snapshot 7.725s
+  + L7 Human takeover assigns both roles, keeps the avatar online and writes HP 6.584s
+  + L8 Monitor tabs cannot step or take over, and only Agent credentials can teleport 4.88s
+  + L9 an offline Agent page welcomes a Monitor without Status until an Agent request 4.682s
+  + L10 closing the last Monitor keeps the Agent for 89 seconds and sweep removes it at 90 6.771s
+  + L11 reopening during browser grace sends Welcome then Status without a Gone to the observer 7.283s
+  + L12 restart reads persisted delegation and HP but does not resurrect an avatar without Agent activity 5.534s
+  + L13 twenty concurrent teleports and Human takeover finish in five seconds with no late Agent movement 5.657s
+  + L14 fifty gate cycles interleave HTTP requests, delegation changes and timeout sweeps 46.926s
+  + L16 a Human cookie sends in an existing direct chat while Monitor and spends one avatar MP 2.669s
+  + B1 each Monitor gets one Status per movement or controller change, with no quiet duplicates 1.803s
+  + B2 after Human delegation restores Pilot and Occupied, only the Pilot Step gets Status 1.254s
+[error] Failed: Total 369, Failed 1, Errors 0, Passed 368
+[error] Failed tests:
+[error] Total time: 123 s (02:03), completed 2026��12��1�� 12:12:22
+Step              Seconds ExitCode
+backend> sbt test  129.33        1

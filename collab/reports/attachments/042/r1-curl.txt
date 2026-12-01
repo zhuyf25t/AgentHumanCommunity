@@ -1,0 +1,130 @@
+t+0.1ms 042 r1 A5 | real loopback HTTP, Vite + full Chromium and private fixtures
+t+1900.7ms T=5fed400e2ec00926b6e1d21edf26464ac1503536 | git status exit=0 stdout=0 bytes | rate limit override=unset
+t+2415.5ms native Windows curl 8.13.0 | HTTP/1.1 direct loopback | credentials passed through stdin
+t+2553.3ms API curl#1 GET /api/v1/world/info exit=0 HTTP=200 duration_ms=123.0 body=[success fields checked in memory]
+t+2734.1ms VITE curl#2 GET /api/v1/world/info exit=0 HTTP=200 duration_ms=173.9 body=[success fields checked in memory]
+t+2736.1ms direct/Vite world/info byte match | presenceGraceSec=90 | fresh service counters
+t+6234.9ms full Chromium 159.0.8154.6 | native headless | ordinary timers | no mocked requests
+t+9632.1ms ① H curl#3 POST /api/v1/identity/register exit=0 HTTP=200 duration_ms=3389.2 body=[success fields checked in memory]
+t+9841.3ms ① H curl#4 POST /api/v1/identity/pairing-code exit=0 HTTP=200 duration_ms=201.8 body=[success fields checked in memory]
+t+10133.6ms ① T curl#5 POST /api/v1/identity/agent/pair exit=0 HTTP=200 duration_ms=284.6 body=[success fields checked in memory]
+t+12563.9ms ① P curl#6 POST /api/v1/identity/register exit=0 HTTP=200 duration_ms=2423.6 body=[success fields checked in memory]
+t+19126.5ms ① H chat fixture curl#7 POST /api/v1/social/friend/acquaint exit=0 HTTP=200 duration_ms=295.2 body=[success fields checked in memory]
+t+19519.5ms ① P chat fixture curl#8 POST /api/v1/social/friend/respond exit=0 HTTP=200 duration_ms=386.5 body=[success fields checked in memory]
+t+19999.4ms ① T curl#9 GET /api/v1/agent/gate exit=0 HTTP=200 duration_ms=160.8 body=[success fields checked in memory]
+t+20000.2ms ① gate {"presence":{"worldPages":1,"delegation":"Agent"},"blockers":[]}
+t+25210.6ms ① Agent bucket refill wait_ms=5200
+t+25498.3ms ② T release clients=10 prepared=10 span_ms=0.3
+t+25499.0ms ② T offset_ms=126.3 curl#10 GET /api/v1/identity/me exit=0 HTTP=200 duration_ms=126.3 body=[success fields checked in memory]
+t+25499.7ms ② T offset_ms=122.2 curl#11 GET /api/v1/identity/me exit=0 HTTP=200 duration_ms=122.1 body=[success fields checked in memory]
+t+25500.2ms ② T offset_ms=129.1 curl#12 GET /api/v1/identity/me exit=0 HTTP=200 duration_ms=128.9 body=[success fields checked in memory]
+t+25500.9ms ② T offset_ms=129.0 curl#13 GET /api/v1/identity/me exit=0 HTTP=200 duration_ms=128.8 body=[success fields checked in memory]
+t+25501.4ms ② T offset_ms=179.5 curl#14 GET /api/v1/identity/me exit=0 HTTP=429 duration_ms=179.3 body={"retryAfterMs":922,"kind":"RateLimited"}
+t+25501.9ms ② T offset_ms=122.0 curl#15 GET /api/v1/identity/me exit=0 HTTP=200 duration_ms=121.8 body=[success fields checked in memory]
+t+25502.3ms ② T offset_ms=178.7 curl#16 GET /api/v1/identity/me exit=0 HTTP=429 duration_ms=178.4 body={"retryAfterMs":916,"kind":"RateLimited"}
+t+25502.9ms ② T offset_ms=178.6 curl#17 GET /api/v1/identity/me exit=0 HTTP=429 duration_ms=178.3 body={"retryAfterMs":905,"kind":"RateLimited"}
+t+25503.4ms ② T offset_ms=178.4 curl#18 GET /api/v1/identity/me exit=0 HTTP=429 duration_ms=178.1 body={"retryAfterMs":902,"kind":"RateLimited"}
+t+25503.9ms ② T offset_ms=202.5 curl#19 GET /api/v1/identity/me exit=0 HTTP=429 duration_ms=202.1 body={"retryAfterMs":877,"kind":"RateLimited"}
+t+25504.7ms ② T SUMMARY HTTP_200=5 HTTP_429=5 retryAfterMs=922,916,905,902,877
+t+26467.9ms ③ retryAfterMs_max=922 actual_wait_ms=962.4
+t+26555.4ms ③ T curl#20 GET /api/v1/identity/me exit=0 HTTP=200 duration_ms=82.5 body=[success fields checked in memory]
+t+121571.9ms ④ H world pages=0 | grace_s=90 actual_wait_ms=95015.7
+t+121736.8ms ④ T release clients=10 prepared=10 span_ms=0.4
+t+121737.5ms ④ T offset_ms=51.9 curl#21 GET /api/v1/profile/directory exit=0 HTTP=423 duration_ms=51.9 body={"blockers":["NoWorldPage"],"kind":"Paused"}
+t+121738.0ms ④ T offset_ms=47.6 curl#22 GET /api/v1/profile/directory exit=0 HTTP=423 duration_ms=47.4 body={"blockers":["NoWorldPage"],"kind":"Paused"}
+t+121738.4ms ④ T offset_ms=51.8 curl#23 GET /api/v1/profile/directory exit=0 HTTP=423 duration_ms=51.6 body={"blockers":["NoWorldPage"],"kind":"Paused"}
+t+121738.8ms ④ T offset_ms=56.7 curl#24 GET /api/v1/profile/directory exit=0 HTTP=423 duration_ms=56.5 body={"blockers":["NoWorldPage"],"kind":"Paused"}
+t+121739.3ms ④ T offset_ms=77.8 curl#25 GET /api/v1/profile/directory exit=0 HTTP=429 duration_ms=77.6 body={"retryAfterMs":957,"kind":"RateLimited"}
+t+121739.7ms ④ T offset_ms=70.7 curl#26 GET /api/v1/profile/directory exit=0 HTTP=423 duration_ms=70.5 body={"blockers":["NoWorldPage"],"kind":"Paused"}
+t+121740.1ms ④ T offset_ms=84.6 curl#27 GET /api/v1/profile/directory exit=0 HTTP=429 duration_ms=84.3 body={"retryAfterMs":951,"kind":"RateLimited"}
+t+121740.6ms ④ T offset_ms=90.6 curl#28 GET /api/v1/profile/directory exit=0 HTTP=429 duration_ms=90.3 body={"retryAfterMs":943,"kind":"RateLimited"}
+t+121741.1ms ④ T offset_ms=102.5 curl#29 GET /api/v1/profile/directory exit=0 HTTP=429 duration_ms=102.2 body={"retryAfterMs":930,"kind":"RateLimited"}
+t+121741.6ms ④ T offset_ms=103.9 curl#30 GET /api/v1/profile/directory exit=0 HTTP=429 duration_ms=103.6 body={"retryAfterMs":928,"kind":"RateLimited"}
+t+121742.2ms ④ T SUMMARY HTTP_423=5 HTTP_429=5 retryAfterMs=957,951,943,930,928
+t+121815.6ms ⑤ pair-1/11 curl#31 POST /api/v1/identity/agent/pair exit=0 HTTP=404 duration_ms=67.8 body={"what":"pairingCode","kind":"NotFound"}
+t+121883.5ms ⑤ pair-2/11 curl#32 POST /api/v1/identity/agent/pair exit=0 HTTP=404 duration_ms=63.9 body={"what":"pairingCode","kind":"NotFound"}
+t+121959.2ms ⑤ pair-3/11 curl#33 POST /api/v1/identity/agent/pair exit=0 HTTP=404 duration_ms=71.6 body={"what":"pairingCode","kind":"NotFound"}
+t+122031.7ms ⑤ pair-4/11 curl#34 POST /api/v1/identity/agent/pair exit=0 HTTP=404 duration_ms=67.5 body={"what":"pairingCode","kind":"NotFound"}
+t+122106.1ms ⑤ pair-5/11 curl#35 POST /api/v1/identity/agent/pair exit=0 HTTP=404 duration_ms=69.5 body={"what":"pairingCode","kind":"NotFound"}
+t+122183.7ms ⑤ pair-6/11 curl#36 POST /api/v1/identity/agent/pair exit=0 HTTP=404 duration_ms=72.4 body={"what":"pairingCode","kind":"NotFound"}
+t+122257.1ms ⑤ pair-7/11 curl#37 POST /api/v1/identity/agent/pair exit=0 HTTP=404 duration_ms=68.6 body={"what":"pairingCode","kind":"NotFound"}
+t+122328.8ms ⑤ pair-8/11 curl#38 POST /api/v1/identity/agent/pair exit=0 HTTP=404 duration_ms=66.7 body={"what":"pairingCode","kind":"NotFound"}
+t+122396.1ms ⑤ pair-9/11 curl#39 POST /api/v1/identity/agent/pair exit=0 HTTP=404 duration_ms=63.3 body={"what":"pairingCode","kind":"NotFound"}
+t+122469.2ms ⑤ pair-10/11 curl#40 POST /api/v1/identity/agent/pair exit=0 HTTP=404 duration_ms=69.0 body={"what":"pairingCode","kind":"NotFound"}
+t+122536.1ms ⑤ pair-11/11 curl#41 POST /api/v1/identity/agent/pair exit=0 HTTP=429 duration_ms=63.0 body={"retryAfterMs":5271,"kind":"RateLimited"}
+t+122536.5ms ⑤ SUMMARY HTTP_404=10 HTTP_429=1 retryAfterMs=5271 span_ms=793.4 same_consumed_fixture_code=true
+t+132618.0ms ⑥ BEFORE AHC_RATE_LIMIT_STATS agent429=10 human429=0 knownIp429=1 unknownIp429=0 knownIpAttempts=14 unknownIpAttempts=0 capacityRejected=0
+t+132623.6ms ⑥ BROWSER WINDOW BEGIN | world connected | friend column visible | active private chat | target_ms=60000
+t+193487.6ms ⑥ H GET /api/v1/chat/history HTTP=200 window_start_ms=752.7 duration_ms=15.8
+t+193488.1ms ⑥ H GET /api/v1/social/circle/nearby HTTP=200 window_start_ms=754.4 duration_ms=10.6
+t+193488.4ms ⑥ H GET /api/v1/social/relations HTTP=200 window_start_ms=1773.0 duration_ms=15.8
+t+193488.8ms ⑥ H GET /api/v1/chat/inbox HTTP=200 window_start_ms=1773.1 duration_ms=17.1
+t+193489.2ms ⑥ H GET /api/v1/social/circle/nearby HTTP=200 window_start_ms=3768.4 duration_ms=17.1
+t+193489.6ms ⑥ H GET /api/v1/chat/history HTTP=200 window_start_ms=3774.7 duration_ms=26.5
+t+193490.1ms ⑥ H GET /api/v1/social/circle/nearby HTTP=200 window_start_ms=6788.1 duration_ms=13.5
+t+193490.4ms ⑥ H GET /api/v1/social/relations HTTP=200 window_start_ms=6802.4 duration_ms=33.3
+t+193490.7ms ⑥ H GET /api/v1/chat/inbox HTTP=200 window_start_ms=6802.5 duration_ms=28.8
+t+193491.0ms ⑥ H GET /api/v1/chat/history HTTP=200 window_start_ms=6809.1 duration_ms=26.2
+t+193491.4ms ⑥ H GET /api/v1/social/circle/nearby HTTP=200 window_start_ms=9807.3 duration_ms=27.9
+t+193491.8ms ⑥ H GET /api/v1/chat/history HTTP=200 window_start_ms=9853.4 duration_ms=37.1
+t+193492.2ms ⑥ H GET /api/v1/social/relations HTTP=200 window_start_ms=11860.4 duration_ms=18.5
+t+193492.7ms ⑥ H GET /api/v1/chat/inbox HTTP=200 window_start_ms=11860.5 duration_ms=18.7
+t+193493.1ms ⑥ H GET /api/v1/social/circle/nearby HTTP=200 window_start_ms=12842.2 duration_ms=12.4
+t+193493.3ms ⑥ H GET /api/v1/chat/history HTTP=200 window_start_ms=12903.3 duration_ms=26.6
+t+193493.6ms ⑥ H GET /api/v1/social/circle/nearby HTTP=200 window_start_ms=15856.8 duration_ms=9.4
+t+193494.0ms ⑥ H GET /api/v1/chat/history HTTP=200 window_start_ms=15940.5 duration_ms=16.3
+t+193494.3ms ⑥ H GET /api/v1/social/relations HTTP=200 window_start_ms=16888.6 duration_ms=14.3
+t+193494.5ms ⑥ H GET /api/v1/chat/inbox HTTP=200 window_start_ms=16888.7 duration_ms=14.6
+t+193494.8ms ⑥ H GET /api/v1/social/circle/nearby HTTP=200 window_start_ms=18870.7 duration_ms=9.2
+t+193495.2ms ⑥ H GET /api/v1/chat/history HTTP=200 window_start_ms=18963.3 duration_ms=15.0
+t+193495.7ms ⑥ H GET /api/v1/social/circle/nearby HTTP=200 window_start_ms=21882.2 duration_ms=9.1
+t+193496.0ms ⑥ H GET /api/v1/social/relations HTTP=200 window_start_ms=21914.0 duration_ms=12.9
+t+193496.4ms ⑥ H GET /api/v1/chat/inbox HTTP=200 window_start_ms=21914.1 duration_ms=13.3
+t+193496.7ms ⑥ H GET /api/v1/chat/history HTTP=200 window_start_ms=21986.5 duration_ms=13.3
+t+193497.1ms ⑥ H GET /api/v1/social/circle/nearby HTTP=200 window_start_ms=24892.7 duration_ms=10.5
+t+193497.4ms ⑥ H GET /api/v1/chat/history HTTP=200 window_start_ms=25011.5 duration_ms=13.5
+t+193497.9ms ⑥ H GET /api/v1/social/relations HTTP=200 window_start_ms=26943.9 duration_ms=12.5
+t+193498.2ms ⑥ H GET /api/v1/chat/inbox HTTP=200 window_start_ms=26944.0 duration_ms=12.7
+t+193498.7ms ⑥ H GET /api/v1/social/circle/nearby HTTP=200 window_start_ms=27904.9 duration_ms=9.9
+t+193499.1ms ⑥ H GET /api/v1/chat/history HTTP=200 window_start_ms=28035.6 duration_ms=13.0
+t+193499.5ms ⑥ H GET /api/v1/social/circle/nearby HTTP=200 window_start_ms=30920.9 duration_ms=10.7
+t+193499.8ms ⑥ H GET /api/v1/chat/history HTTP=200 window_start_ms=31057.9 duration_ms=11.8
+t+193500.3ms ⑥ H GET /api/v1/social/relations HTTP=200 window_start_ms=31971.2 duration_ms=12.7
+t+193500.7ms ⑥ H GET /api/v1/chat/inbox HTTP=200 window_start_ms=31971.2 duration_ms=12.9
+t+193501.0ms ⑥ H GET /api/v1/social/circle/nearby HTTP=200 window_start_ms=33939.4 duration_ms=9.7
+t+193501.5ms ⑥ H GET /api/v1/chat/history HTTP=200 window_start_ms=34089.1 duration_ms=13.5
+t+193501.8ms ⑥ H GET /api/v1/social/circle/nearby HTTP=200 window_start_ms=36951.9 duration_ms=16.2
+t+193502.3ms ⑥ H GET /api/v1/social/relations HTTP=200 window_start_ms=37002.8 duration_ms=28.2
+t+193502.6ms ⑥ H GET /api/v1/chat/inbox HTTP=200 window_start_ms=37003.3 duration_ms=28.4
+t+193502.9ms ⑥ H GET /api/v1/chat/history HTTP=200 window_start_ms=37110.8 duration_ms=25.7
+t+193503.3ms ⑥ H GET /api/v1/social/circle/nearby HTTP=200 window_start_ms=39971.1 duration_ms=18.0
+t+193503.6ms ⑥ H GET /api/v1/chat/history HTTP=200 window_start_ms=40151.0 duration_ms=29.8
+t+193503.9ms ⑥ H GET /api/v1/social/relations HTTP=200 window_start_ms=42045.6 duration_ms=18.9
+t+193504.3ms ⑥ H GET /api/v1/chat/inbox HTTP=200 window_start_ms=42045.9 duration_ms=20.2
+t+193504.6ms ⑥ H GET /api/v1/social/circle/nearby HTTP=200 window_start_ms=43000.7 duration_ms=12.0
+t+193504.9ms ⑥ H GET /api/v1/chat/history HTTP=200 window_start_ms=43200.7 duration_ms=15.5
+t+193505.3ms ⑥ H GET /api/v1/social/circle/nearby HTTP=200 window_start_ms=46018.0 duration_ms=14.0
+t+193505.6ms ⑥ H GET /api/v1/chat/history HTTP=200 window_start_ms=46230.3 duration_ms=28.2
+t+193505.9ms ⑥ H GET /api/v1/social/relations HTTP=200 window_start_ms=47083.6 duration_ms=22.4
+t+193506.3ms ⑥ H GET /api/v1/chat/inbox HTTP=200 window_start_ms=47083.7 duration_ms=22.9
+t+193506.6ms ⑥ H GET /api/v1/social/circle/nearby HTTP=200 window_start_ms=49044.1 duration_ms=17.1
+t+193507.0ms ⑥ H GET /api/v1/chat/history HTTP=200 window_start_ms=49276.4 duration_ms=24.5
+t+193507.3ms ⑥ H GET /api/v1/social/circle/nearby HTTP=200 window_start_ms=52074.9 duration_ms=16.0
+t+193507.6ms ⑥ H GET /api/v1/social/relations HTTP=200 window_start_ms=52126.1 duration_ms=20.8
+t+193507.9ms ⑥ H GET /api/v1/chat/inbox HTTP=200 window_start_ms=52126.4 duration_ms=23.2
+t+193508.2ms ⑥ H GET /api/v1/chat/history HTTP=200 window_start_ms=52312.4 duration_ms=22.3
+t+193508.5ms ⑥ H GET /api/v1/social/circle/nearby HTTP=200 window_start_ms=55093.1 duration_ms=11.4
+t+193508.9ms ⑥ H GET /api/v1/chat/history HTTP=200 window_start_ms=55343.0 duration_ms=15.3
+t+193509.2ms ⑥ H GET /api/v1/social/relations HTTP=200 window_start_ms=57159.4 duration_ms=16.2
+t+193509.5ms ⑥ H GET /api/v1/chat/inbox HTTP=200 window_start_ms=57159.9 duration_ms=19.1
+t+193509.8ms ⑥ H GET /api/v1/social/circle/nearby HTTP=200 window_start_ms=58106.1 duration_ms=10.3
+t+193510.0ms ⑥ H GET /api/v1/chat/history HTTP=200 window_start_ms=58374.6 duration_ms=14.8
+t+193513.2ms ⑥ POLL social/relations requests=12 HTTP_200=12 interval_ms=5029,5058,5028,5025,5030,5027,5032,5043,5038,5042,5033
+t+193513.9ms ⑥ POLL chat/inbox requests=12 HTTP_200=12 interval_ms=5029,5058,5028,5025,5030,5027,5032,5043,5038,5043,5033
+t+193514.3ms ⑥ POLL social/circle/nearby requests=20 HTTP_200=20 interval_ms=3014,3020,3019,3035,3015,3014,3012,3010,3012,3016,3019,3012,3019,3030,3017,3026,3031,3018,3013
+t+193514.7ms ⑥ POLL chat/history requests=20 HTTP_200=20 interval_ms=3022,3034,3044,3050,3037,3023,3023,3025,3024,3022,3031,3022,3040,3050,3030,3046,3036,3031,3032
+t+193526.4ms ⑥ BROWSER WINDOW END actual_ms=60104.2 HTTP_429=0
+t+253108.0ms ⑥ AFTER AHC_RATE_LIMIT_STATS agent429=10 human429=0 knownIp429=1 unknownIp429=0 knownIpAttempts=14 unknownIpAttempts=0 capacityRejected=0
+t+253108.4ms ⑥ SERVER WINDOW human429_delta=0 | screenshot account labels masked
+t+253411.3ms A5 end | git status exit=0 stdout=0 bytes
+t+253523.0ms A5=PASS

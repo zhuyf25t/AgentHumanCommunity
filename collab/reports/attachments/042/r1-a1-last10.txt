@@ -1,0 +1,10 @@
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from <T>\backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/<T>/backend/)
+[info] Executing in batch mode. For better performance use sbt's shell
+[info] compiling 78 Scala sources to <T>\backend\target\scala-3.3.4\classes ...
+[info] done compiling
+[success] Total time: 94 s (01:34), completed 2026��12��1�� 12:04:18

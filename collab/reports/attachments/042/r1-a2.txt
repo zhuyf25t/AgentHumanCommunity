@@ -1,0 +1,20 @@
+{"T":"5fed400e2ec00926b6e1d21edf26464ac1503536","command":"backend> sbt testOnly ahc.infrastructure.* ahc.services.identity.* ahc.services.realtime.* ahc.services.agent.* ahc.ContractToolsSpec","database":"ahc_m4_042_r1_a2","oid":259642,"startUtc":"2026-12-01T04:04:19.6797221+00:00","endUtc":"2026-12-01T04:06:59.0875098+00:00","seconds":159.408,"exitCode":0,"rawSHA256":"6a755b0cc5852080e7d64364802bb482f3495b151c538b76eb5a28757edd1c27"}
+[info] done compiling
+  + L2 Agent connections are monitors, including reconnects during grace 0.002s
+  + L2 roles follow delegation in opening order and notify only for changes 0.007s
+  + L2 assigning roles preserves an empty account's grace deadline 0.002s
+  + L3 enters and is rendered as Agent, L4 sweep persists departure, L5 first teleport re-enters 10.761s
+  + L6 loads, regenerates and persists HP on departure, re-entry and snapshot 5.097s
+  + L7 Human takeover assigns both roles, keeps the avatar online and writes HP 4.571s
+  + L8 Monitor tabs cannot step or take over, and only Agent credentials can teleport 4.121s
+  + L9 an offline Agent page welcomes a Monitor without Status until an Agent request 5.471s
+  + L10 closing the last Monitor keeps the Agent for 89 seconds and sweep removes it at 90 4.717s
+  + L11 reopening during browser grace sends Welcome then Status without a Gone to the observer 4.685s
+  + L12 restart reads persisted delegation and HP but does not resurrect an avatar without Agent activity 2.743s
+  + L13 twenty concurrent teleports and Human takeover finish in five seconds with no late Agent movement 2.76s
+  + L14 fifty gate cycles interleave HTTP requests, delegation changes and timeout sweeps 27.943s
+  + L16 a Human cookie sends in an existing direct chat while Monitor and spends one avatar MP 3.072s
+  + B1 each Monitor gets one Status per movement or controller change, with no quiet duplicates 1.829s
+  + B2 after Human delegation restores Pilot and Occupied, only the Pilot Step gets Status 1.13s
+[info] Passed: Total 185, Failed 0, Errors 0, Passed 185
+[success] Total time: 151 s (02:31), completed 2026��12��1�� 12:06:58

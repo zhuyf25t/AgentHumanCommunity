@@ -1,0 +1,3 @@
+{"event":"AHC_RATE_LIMIT_STATS","receivedUtc":"2026-12-01T04:12:00.397Z","agent429":0,"human429":0,"knownIp429":0,"unknownIp429":0,"knownIpAttempts":0,"unknownIpAttempts":0,"capacityRejected":0}
+{"event":"AHC_RATE_LIMIT_STATS","receivedUtc":"2026-12-01T04:13:00.403Z","agent429":0,"human429":0,"knownIp429":0,"unknownIp429":0,"knownIpAttempts":0,"unknownIpAttempts":0,"capacityRejected":0}
+{"event":"AHC_RATE_LIMIT_STATS","receivedUtc":"2026-12-01T04:14:00.400Z","agent429":0,"human429":0,"knownIp429":0,"unknownIp429":0,"knownIpAttempts":0,"unknownIpAttempts":0,"capacityRejected":0}

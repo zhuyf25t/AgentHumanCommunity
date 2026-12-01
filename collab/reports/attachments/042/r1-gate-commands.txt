@@ -1,0 +1,11 @@
+{
+  "T": "5fed400e2ec00926b6e1d21edf26464ac1503536",
+  "command": ".> powershell.exe -NoProfile -File scripts/verify.ps1",
+  "database": "ahc_m4_042_r1_a6",
+  "oid": 259645,
+  "startUtc": "2026-12-01T04:10:12.8830085+00:00",
+  "endUtc": "2026-12-01T04:12:22.6561729+00:00",
+  "seconds": 129.773,
+  "exitCode": 1,
+  "rawSHA256": "a0b0e9378cb59cca8fabea37ec2198837ca5d4dd3cbb10a9b0749578902a17be"
+}
