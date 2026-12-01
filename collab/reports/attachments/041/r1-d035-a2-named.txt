@@ -1,0 +1,14 @@
+{"T":"65cf3edddfd62f680d19618b70137c5d0fd28f9d","command":"frontend> node node_modules/vitest/vitest.mjs run src/pages/world/WorldPage/functions/relay.test.ts --reporter=verbose","database":"ahc_m4_041_r1_a1_t2","oid":294286,"startUtc":"2026-12-01T05:41:44.0404371+00:00","endUtc":"2026-12-01T05:41:46.3077493+00:00","seconds":2.267,"exitCode":0,"rawSHA256":"8d4b73c1bd953b374bdfa59dd7bbd736c34143c98a51cc3bb3a23e7303777894"}
+ ✓ src/pages/world/WorldPage/functions/relay.test.ts > U1 按邀请方向追加，按双方与完整主题替换，从旁观者处忽略
+ ✓ src/pages/world/WorldPage/functions/relay.test.ts > U2 按邀请键关闭来信或去信，接受后才补取
+ ✓ src/pages/world/WorldPage/functions/relay.test.ts > U3 仅为涉及我的好友变化补取已加载的关系和收件箱
+ ✓ src/pages/world/WorldPage/functions/relay.test.ts > U4 nearby 按 id 追加、替换和删除，关系只保留我所在的未消散圈
+ ✓ src/pages/world/WorldPage/functions/relay.test.ts > U5 已加载会话按 seq 合并、去重和升序排列，保留其他会话引用
+ ✓ src/pages/world/WorldPage/functions/relay.test.ts > U6 收件箱按 seq 差增加未读并按发送时间重排，缺失会话时补取
+ ✓ src/pages/world/WorldPage/functions/relay.test.ts > U7 迟到 seq 可以补齐历史，收件箱最新消息与未读不会倒退
+ ✓ src/pages/world/WorldPage/functions/relay.test.ts > U8 忽略未知事件、GroupChanged 和全部 World 事件
+ ✓ src/pages/world/WorldPage/functions/relay.test.ts > U9 未加载关系时为邀请、好友和圈事件补取，仍即时更新 nearby
+ ✓ src/pages/world/WorldPage/functions/relay.test.ts > U10 初次取数以及欧氏距离至少四格时触发移动刷新
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Duration  944ms (transform 107ms, setup 0ms, collect 162ms, tests 18ms, environment 0ms, prepare 278ms)

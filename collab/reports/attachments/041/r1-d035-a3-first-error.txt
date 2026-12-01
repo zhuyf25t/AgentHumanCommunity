@@ -1,0 +1,5 @@
+{"T":"65cf3edddfd62f680d19618b70137c5d0fd28f9d","command":"frontend> npm.cmd run build","database":"ahc_m4_041_r1_a1_t2","oid":294286,"startUtc":"2026-12-01T13:41:46.9445295+08:00","endUtc":"2026-12-01T13:41:48.6242923+08:00","seconds":1.68,"exitCode":1,"rawSHA256":"5e2c63ed3d750b26e7b332aa6555de15a84799ef9936e2e514e3a76b5629f9e3"}
+The process cannot access the file because it is being used by another process.
+rollup.win32-x64-msvc.node
+ERR_DLOPEN_FAILED
+Node.js v24.11.1
