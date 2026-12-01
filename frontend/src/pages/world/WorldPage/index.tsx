@@ -12,13 +12,13 @@ import { useWorldInfo } from "@/shared/stores/worldStore";
 import { ActionBar } from "./components/ActionBar";
 import { BigMapOverlay } from "./components/BigMapOverlay";
 import { CircleBanner } from "./components/CircleBanner";
-import { ChatDock } from "./components/ChatDock";
+import { ChatDock, DOCK_WIDTH_PX } from "./components/ChatDock";
+import { useChat } from "@/shared/stores/chatStore";
 import { GateBanner } from "./components/GateBanner";
 import { InvitationPrompts } from "./components/InvitationPrompts";
 import { MinimapCorner } from "./components/MinimapCorner";
 import { OccupiedNotice } from "./components/OccupiedNotice";
 import { PlayerCardHud } from "./components/PlayerCardHud";
-import { ChannelColumn, FriendColumn } from "./components/SideColumns";
 import { WorldViewport } from "./components/WorldViewport";
 import { minimapHeightPx } from "./functions/mapProjection";
 import { closedBigMap, selectTile, toggleBigMap, zoomBigMap, type BigMapState } from "./functions/bigMapState";
@@ -73,6 +73,8 @@ export default function WorldPage() {
     refreshHistory();
   }, [accountId, connection.kind, refreshSocial, refreshHistory]);
   const { relations } = useSocial();
+  const chatState = useChat();
+  const dockOpen = accountId !== null && chatState.expanded;
   const role = session.kind === "signedIn" && connection.kind === "live" ? connection.role : null;
   const occupied = role === "Occupied";
   let avatar: AvatarView | null = away ? null : self?.avatar ?? null;
@@ -135,14 +137,14 @@ export default function WorldPage() {
   }
 
   return (
-    <div data-testid="world-page" className="relative h-full w-full overflow-hidden">
+    <div data-testid="world-page" className="relative h-full w-full overflow-hidden bg-ground">
       <div inert={occupied}>
+        {/* 世界区：聊天面板展开时让出右侧 DOCK_WIDTH_PX（README §18.11）；画布、HUD、浮层都以它为参照。 */}
+        <div className="absolute inset-y-0 left-0" style={{ right: dockOpen ? DOCK_WIDTH_PX : 0 }}>
         <WorldViewport load={load} grid={terrain.grid} error={terrain.error} you={pos} self={avatar} previewSelf={mode === "Human"}
           others={others} hpMax={worldInfo?.rules.hpMax ?? 0} connection={connection} monitorAway={role === "Monitor" && away} />
         <PlayerCardHud session={session} rules={worldInfo?.rules ?? null} delegation={mode} controller={avatar?.controller ?? null} />
-        <FriendColumn refresh={refresh} />
         <MinimapCorner grid={terrain.grid} map={map} you={tile} onOpen={toggle} />
-        <ChannelColumn top={minimapHeight + 60} refresh={refresh} />
         <ActionBar onOpenBigMap={toggle} signedIn={accountId !== null} role={role}
           inWorld={connection.kind === "live" && localPos !== null} nearby={nearby} refresh={refresh}
           delegation={delegation} delegationCommand={delegationCommand} onToggleDelegation={toggleDelegation} />
@@ -151,7 +153,8 @@ export default function WorldPage() {
           <InvitationPrompts refresh={refresh} />
           <CircleBanner refresh={refresh} />
         </div>
-        <ChatDock accountId={accountId} conversation={conversation} />
+        </div>
+        <ChatDock accountId={accountId} conversation={conversation} refresh={refresh} />
         {bigMap.kind === "open" && worldInfo && (
           <BigMapOverlay
             grid={terrain.grid}

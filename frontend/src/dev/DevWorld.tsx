@@ -4,6 +4,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { AvatarView, Facing, WorldInfo } from "@/infrastructure/contract";
 import { mapText } from "@/infrastructure/mapAsset";
 import { ActionBar } from "@/pages/world/WorldPage/components/ActionBar";
+import { ChatDock, DOCK_WIDTH_PX } from "@/pages/world/WorldPage/components/ChatDock";
+import type { ConversationController } from "@/pages/world/WorldPage/hooks/useConversation";
+import { setChat, useChat } from "@/shared/stores/chatStore";
+import { setSocial } from "@/shared/stores/socialStore";
+import { setWorldInfo } from "@/shared/stores/worldStore";
 import { MinimapCorner } from "@/pages/world/WorldPage/components/MinimapCorner";
 import { PlayerCardHud } from "@/pages/world/WorldPage/components/PlayerCardHud";
 import { WorldViewport } from "@/pages/world/WorldPage/components/WorldViewport";
@@ -11,7 +16,7 @@ import type { Pos } from "@/shared/map/camera";
 import { parseTerrainGrid, terrainAt, walkableTerrain, type TerrainGrid } from "@/shared/map/tiledMap";
 import { setCards } from "@/shared/stores/cardStore";
 import { setCircles } from "@/shared/stores/circleStore";
-import { devCards, devCircles, devPeople, devRules, devSelf } from "./fixtures";
+import { devCards, devChat, devCircles, devPeople, devRules, devSelf } from "./fixtures";
 
 const STEP_MS = 250;
 const DIRS: Readonly<Record<Facing, readonly [number, number]>> = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0] };
@@ -47,6 +52,10 @@ export default function DevWorld() {
     document.documentElement.style.overflow = "hidden";
     setCards(devCards());
     setCircles({ nearby: devCircles(grid.spawn), syncedAt: Date.now() });
+    const chat = devChat();
+    setSocial({ relations: { ...chat.relations, circles: devCircles(grid.spawn) }, inbox: chat.inbox, syncedAt: Date.now() });
+    setChat({ expanded: true, open: null, messages: chat.messages, reachedStart: new Set(chat.messages.keys()) });
+    setWorldInfo({ map: { version: grid.version, width: grid.width, height: grid.height, tileSize: grid.tileSize, spawn: grid.spawn, attribution: "© OpenStreetMap contributors (ODbL)" }, rules: devRules });
     const start = new Map<string, AvatarView>();
     for (const p of devPeople) {
       const t = nearestWalkable(grid, grid.spawn.x + p.dx, grid.spawn.y + p.dy);
@@ -55,7 +64,7 @@ export default function DevWorld() {
     setOthers(start);
     setSelf({ accountId: devSelf.id, tile: grid.spawn, facing: "S", controller: { kind: "Human" } });
     setYou({ x: grid.spawn.x + 0.5, y: grid.spawn.y + 0.5 });
-    return () => { document.documentElement.style.overflow = ""; setCards(null); setCircles(null); };
+    return () => { document.documentElement.style.overflow = ""; setCards(null); setCircles(null); setSocial(null); setChat(null); };
   }, [grid]);
 
   // 示例玩家：每 1.2–3.2 秒随机走一格，不离开出生点附近 6 格。
@@ -116,9 +125,28 @@ export default function DevWorld() {
     return () => { removeEventListener("keydown", down); removeEventListener("keyup", up); cancelAnimationFrame(frame); };
   }, [grid]);
 
+  // 模拟的会话控制器：发出的消息直接追加到本地聊天记录。
+  const chatState = useChat();
+  const [draft, setDraft] = useState("");
+  const conversation: ConversationController = {
+    draft, setDraft, sending: false, loadingEarlier: false, error: null, loadEarlier: () => undefined, refreshHistory: () => undefined,
+    send: () => {
+      const id = chatState.open;
+      if (!id || !draft.trim()) return;
+      setChat(state => {
+        const list = state.messages.get(id) ?? [];
+        const next = { conversation: id, seq: (list.at(-1)?.seq ?? 0) + 1, author: { kind: "Player" as const, id: devSelf.id, via: "Human" as const },
+          body: draft, flags: [], sentAt: new Date().toISOString(), hash: "0".repeat(64) };
+        return { ...state, messages: new Map(state.messages).set(id, [...list, next]) };
+      });
+      setDraft("");
+    },
+  };
+
   if (!grid || !info) return <p style={{ padding: 24 }}>地图读取失败</p>;
   return (
     <div data-testid="dev-world" style={{ position: "fixed", inset: 0, background: "#0e151c" }}>
+      <div style={{ position: "absolute", top: 0, bottom: 0, left: 0, right: chatState.expanded ? DOCK_WIDTH_PX : 0 }}>
       <WorldViewport load={{ kind: "succeeded", result: info }} grid={grid} error={null} you={you} self={self} previewSelf
         others={others} hpMax={devRules.hpMax} connection={{ kind: "live", role: "Pilot" }} monitorAway={false} />
       <PlayerCardHud session={{ kind: "signedIn", actor: { account: { id: devSelf.id, email: "dev@example.org", handle: devSelf.handle }, via: "Human" } }}
@@ -126,6 +154,8 @@ export default function DevWorld() {
       <MinimapCorner map={info.map} grid={grid} you={self?.tile ?? null} onOpen={() => undefined} />
       <ActionBar onOpenBigMap={() => undefined} signedIn inWorld role="Pilot" nearby={[]} refresh={() => undefined}
         delegation={null} delegationCommand={{ kind: "idle" }} onToggleDelegation={() => undefined} />
+      </div>
+      <ChatDock accountId={devSelf.id} conversation={conversation} refresh={() => undefined} />
     </div>
   );
 }

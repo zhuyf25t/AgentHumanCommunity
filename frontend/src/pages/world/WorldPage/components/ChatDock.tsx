@@ -1,5 +1,8 @@
-import { useLayoutEffect, useRef } from "react";
-import type { Message } from "@/infrastructure/contract";
+import { useLayoutEffect, useRef, useState } from "react";
+import type { InboxEntry, Message } from "@/infrastructure/contract";
+import { useCircles } from "@/shared/stores/circleStore";
+import { useSession } from "@/shared/stores/sessionStore";
+import { ChannelColumn, FriendColumn } from "./SideColumns";
 import { useCards } from "@/shared/stores/cardStore";
 import { setChat, useChat } from "@/shared/stores/chatStore";
 import { getLiveWorldSnap, useLiveWorld } from "@/shared/stores/liveWorldStore";
@@ -30,7 +33,47 @@ const readOnlyText: Record<Extract<Writability, { writable: false }>["reason"] |
   unknown: "暂时无法确认会话权限",
 };
 
-type Props = { accountId: string | null; conversation: ConversationController };
+type Props = { accountId: string | null; conversation: ConversationController; refresh: () => void };
+
+/** 右侧聊天面板的宽度（README §18.11）；世界页用它给画布与右侧 HUD 让位。 */
+export const DOCK_WIDTH_PX = 360;
+const DAY_MS = 24 * 3600 * 1000;
+
+type Row = { entry: InboxEntry; peer: string | undefined; expired: boolean; circleName: string | undefined };
+
+function RowButton({ row, active, nameOf, mention, onOpen }: {
+  row: Row; active: boolean; nameOf: (id: string) => string; mention: boolean; onOpen: () => void;
+}) {
+  const { entry, peer, expired, circleName } = row;
+  const direct = entry.channel.kind === "Direct";
+  const title = circleName !== undefined ? circleName : peer ? nameOf(peer) : "已过期的私聊";
+  const kind = direct ? (expired ? "已过期" : "私聊") : entry.channel.kind === "InCircle" ? "圈" : "群";
+  const last = entry.last;
+  const preview = last ? (last.author.kind === "System" ? last.body : `${last.author.kind === "Player" ? nameOf(last.author.id) : ""}：${last.body}`) : "还没有消息";
+  const color = direct ? "var(--color-human)" : entry.channel.kind === "InCircle" ? "var(--color-settled)" : "var(--color-mp-new)";
+  return (
+    <button type="button" data-testid="conversation-item" data-conversation={entry.conversation} data-channel={entry.channel.kind}
+      aria-pressed={active} onClick={onOpen}
+      className="flex w-full items-center gap-2.5 rounded-[9px] px-2 py-1.5 text-left hover:bg-raise aria-pressed:bg-raise">
+      <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-[9px] text-sm font-bold text-ground" style={{ background: color }}>
+        {title.slice(0, 1)}
+      </span>
+      <span className="grid min-w-0 flex-1">
+        <span className="truncate text-sm font-medium">{title}</span>
+        <small className="truncate text-xs text-muted">{kind} · {preview}</small>
+      </span>
+      <span className="flex shrink-0 flex-col items-end gap-1">
+        {direct || mention
+          ? <span data-testid="conversation-unread" aria-label={`未读 ${entry.unread} 条`}
+              className={entry.unread ? `min-w-5 rounded-full px-1.5 text-center text-[10px] leading-[18px] ${mention ? "bg-mp-new text-ground" : "bg-hp text-white"}` : "sr-only"}>
+              {mention && entry.unread ? "@" : ""}{entry.unread}
+            </span>
+          : <span data-testid="conversation-unread" aria-label={`未读 ${entry.unread} 条`}
+              className={entry.unread ? "h-2 w-2 rounded-full bg-muted text-[0px]" : "sr-only"}>{entry.unread}</span>}
+      </span>
+    </button>
+  );
+}
 
 function MessageHistory({ messages, nameOf, accountId, canLoadEarlier, conversation }: {
   messages: readonly Message[];
@@ -73,8 +116,8 @@ function MessageHistory({ messages, nameOf, accountId, canLoadEarlier, conversat
           const mine = author.kind === "Player" && author.id === accountId;
           return (
             <li key={message.seq} data-testid="message" data-seq={message.seq}
-              className={`max-w-[92%] border px-2 py-1.5 [overflow-wrap:anywhere] ${
-                mine ? "self-end border-ink/40 bg-paper-deep" : "self-start border-ink/25 bg-paper"
+              className={`max-w-[88%] px-2.5 py-1.5 [overflow-wrap:anywhere] ${
+                mine ? "self-end rounded-[12px] rounded-tr-[4px] bg-human/15" : "self-start rounded-[12px] rounded-tl-[4px] bg-raise"
               }`}>
               {author.kind === "Player" && (
                 <div data-testid="message-author" className="mb-0.5 text-xs font-bold">{nameOf(author.id)}</div>
@@ -92,8 +135,12 @@ function MessageHistory({ messages, nameOf, accountId, canLoadEarlier, conversat
   );
 }
 
-export function ChatDock({ accountId, conversation }: Props) {
+export function ChatDock({ accountId, conversation, refresh }: Props) {
   const chat = useChat();
+  const session = useSession();
+  const myHandle = session.kind === "signedIn" ? session.actor.account.handle : null;
+  const { nearby } = useCircles();
+  const [contacts, setContacts] = useState(false);
   const { inbox, relations } = useSocial();
   const cards = useCards();
   const { localPos, gate, self } = useLiveWorld();
@@ -103,10 +150,13 @@ export function ChatDock({ accountId, conversation }: Props) {
   const messages = (chat.open && chat.messages.get(chat.open)) || emptyMessages;
   const friends = new Map(relations?.friends.map((friend) => [friend.conversation, friend]));
   const circles = new Map(relations?.circles.map((circle) => [circle.conversation, circle]));
-  const channels = inbox.filter((entry) => entry.channel.kind === "Direct" || entry.channel.kind === "InCircle");
-  const rows = channels.map((entry) => {
+  const groups = new Map(relations?.groups.map((group) => [group.conversation, group]));
+  const rows = inbox.map((entry): Row => {
     if (entry.channel.kind === "InCircle") {
       return { entry, circleName: circles.get(entry.conversation)?.name ?? "已消散的圈", peer: undefined, expired: false };
+    }
+    if (entry.channel.kind === "InGroup") {   // 永久群（M5）
+      return { entry, circleName: groups.get(entry.conversation)?.name ?? "群聊", peer: undefined, expired: false };
     }
     const friend = friends.get(entry.conversation);
     const expired = !friend || (friend.tier.kind === "Temporary" && Date.parse(friend.tier.expiresAt) <= Date.now());
@@ -168,49 +218,100 @@ export function ChatDock({ accountId, conversation }: Props) {
     if (canSend && !agentAwayFromWorld(delegationView(current.gate), current.self !== null)) conversation.send();
   }
 
+  // 分层列表（README §18.11）：@我 → 附近的圈 → 未读 → 最近 24 小时 → 全部（折叠）。角标：私聊与 @我 显示数字，圈与群只显示一个点。
+  const mentionOf = (entry: InboxEntry) =>
+    !!myHandle && entry.unread > 0 && entry.channel.kind !== "Direct" && !!entry.last?.body.includes(`@${myHandle}`);
+  const nearbyConversations = new Set(nearby.map((circle) => circle.conversation));
+  const nowMs = Date.now();
+  const age = (row: Row) => (row.entry.last ? nowMs - Date.parse(row.entry.last.sentAt) : Infinity);
+  const byRecent = (a: Row, b: Row) => age(a) - age(b);
+  const used = new Set<string>();
+  const take = (list: Row[]) => list.filter((row) => !used.has(row.entry.conversation) && !!used.add(row.entry.conversation));
+  const sections = [
+    { title: "@我", rows: take(rows.filter((row) => mentionOf(row.entry))) },
+    { title: "附近 · 你所在与看得见的圈", rows: take(rows.filter((row) => row.entry.channel.kind === "InCircle" && nearbyConversations.has(row.entry.conversation))) },
+    { title: "未读", rows: take(rows.filter((row) => row.entry.unread > 0).sort(byRecent)) },
+    { title: "最近 24 小时", rows: take(rows.filter((row) => age(row) < DAY_MS).sort(byRecent)) },
+  ];
+  const rest = rows.filter((row) => !used.has(row.entry.conversation)).sort(byRecent);
+  const pendingInvites = relations?.incoming.length ?? 0;
+  const threadTitle = selected?.circleName ?? (selected?.peer ? nameOf(selected.peer) : friend ? nameOf(friend.other) : circle?.name ?? "会话");
+  const openRow = (id: string) => setChat((state) => ({ ...state, open: id, expanded: true }));
+  const rowButton = (row: Row) => (
+    <RowButton key={row.entry.conversation} row={row} active={row.entry.conversation === chat.open} nameOf={nameOf}
+      mention={mentionOf(row.entry)} onOpen={() => openRow(row.entry.conversation)} />
+  );
+
   return (
-    <section data-testid="chat-dock" aria-label="聊天" className={`pixel-panel absolute right-3 bottom-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-col ${
-      expanded ? "h-[min(29rem,55dvh)] w-96" : "w-80"
-    }`}>
-      <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-2.5 py-1.5">
+    <section data-testid="chat-dock" aria-label="聊天" data-expanded={expanded}
+      className={expanded
+        ? "absolute inset-y-0 right-0 z-20 flex max-w-full flex-col border-l border-line bg-panel-solid"
+        : "pixel-panel absolute bottom-3 right-3 z-10 flex flex-col"}
+      style={expanded ? { width: DOCK_WIDTH_PX } : undefined}>
+      <header className="flex shrink-0 items-center justify-between gap-2 px-3 py-2.5">
         <h2>
           <button type="button" className="flex items-center gap-2 text-sm font-bold" disabled={!accountId}
             aria-expanded={expanded} onClick={() => setChat((state) => ({ ...state, expanded: !state.expanded }))}>
-            聊天 <span className="text-xs font-normal" aria-label={`未读 ${unread} 条`}>
+            聊天 <span className="text-xs font-normal text-muted" aria-label={`未读 ${unread} 条`}>
               ✉<span data-testid="chat-unread-total">{unread}</span>
             </span>
           </button>
         </h2>
-        <div className="flex flex-wrap gap-x-2.5 text-[11px]">
-          {labels.map((label) => (
-            <span key={label.text} className="flex items-center gap-1">
-              <span aria-hidden="true" className="inline-block h-2.5 w-2.5 border border-ink" style={{ background: label.color }} />
-              {label.text}
-            </span>
-          ))}
-        </div>
-      </header>
-      {expanded && accountId && (
-        <>
-          <nav aria-label="聊天会话" className="max-h-24 shrink-0 overflow-y-auto border-y border-ink/30 bg-paper-deep/65 px-2 py-1">
-            {rows.length === 0 && <p className="py-1 text-xs opacity-70">暂无会话。</p>}
-            {rows.map(({ entry, peer, expired, circleName }) => (
-              <button key={entry.conversation} type="button" data-testid="conversation-item" data-conversation={entry.conversation} data-channel={entry.channel.kind}
-                aria-pressed={entry.conversation === chat.open}
-                className="flex w-full items-center gap-2 px-2 py-1 text-left text-xs hover:bg-paper aria-pressed:bg-paper aria-pressed:font-bold"
-                onClick={() => setChat((state) => ({ ...state, open: entry.conversation, expanded: true }))}>
-                <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{circleName !== undefined ? "◯ " + circleName : peer ? nameOf(peer) : "已过期的私聊"}</span>
-                {expired && peer && <span className="font-normal opacity-70">已过期</span>}
-                <span data-testid="conversation-unread" aria-label={`未读 ${entry.unread} 条`}>{entry.unread}</span>
-              </button>
+        {expanded ? (
+          <span className="flex items-center gap-1.5">
+            <button type="button" data-testid="chat-contacts" aria-pressed={contacts} className="pixel-button text-xs"
+              onClick={() => setContacts((value) => !value)}>{contacts ? "会话" : "通讯录"}</button>
+            <button type="button" aria-label="收起聊天" className="pixel-button text-xs"
+              onClick={() => setChat((state) => ({ ...state, expanded: false }))}>→</button>
+          </span>
+        ) : (
+          <span className="flex gap-x-2 text-[11px] text-muted">
+            {labels.map((label) => (
+              <span key={label.text} className="flex items-center gap-1">
+                <span aria-hidden="true" className="inline-block h-2 w-2 rounded-full" style={{ background: label.color }} />
+                {label.text}
+              </span>
             ))}
-          </nav>
-          {chat.open ? (
+          </span>
+        )}
+      </header>
+      {expanded && accountId && (contacts ? (
+        <div data-testid="chat-contacts-view" className="min-h-0 flex-1 overflow-y-auto border-t border-line">
+          <FriendColumn refresh={refresh} embedded />
+          <ChannelColumn top={0} refresh={refresh} embedded />
+        </div>
+      ) : !chat.open ? (
+        <nav aria-label="聊天会话" className="min-h-0 flex-1 overflow-y-auto border-t border-line px-2 py-1">
+          {pendingInvites > 0 && (
+            <p data-testid="chat-requests" className="mx-1 my-2 rounded-[10px] bg-human/10 px-3 py-2 text-xs">
+              你有 {pendingInvites} 个待处理的邀请，在画面上方处理。
+            </p>
+          )}
+          {rows.length === 0 && <p className="p-2 text-xs text-muted">暂无会话。走近别人点「搭话」，或在人群里画一个圈。</p>}
+          {sections.map((section) => section.rows.length > 0 && (
+            <div key={section.title} className="grid gap-0.5 py-1">
+              <h3 className="px-2 pt-1 text-[11px] font-medium tracking-wide text-muted">{section.title}</h3>
+              {section.rows.map(rowButton)}
+            </div>
+          ))}
+          {rest.length > 0 && (
+            <details className="py-1" open={rows.length <= 8}>
+              <summary className="cursor-pointer rounded-[8px] px-2 py-1.5 text-xs text-muted hover:bg-raise">全部会话（{rows.length}）· 其余 {rest.length} 个</summary>
+              {rest.map(rowButton)}
+            </details>
+          )}
+        </nav>
+      ) : (
             <>
+              <div className="flex shrink-0 items-center gap-2 border-y border-line px-3 py-2">
+                <button type="button" data-testid="chat-back" aria-label="返回会话列表" className="pixel-button text-xs"
+                  onClick={() => setChat((state) => ({ ...state, open: null }))}>←</button>
+                <span className="truncate text-sm font-medium">{threadTitle}</span>
+              </div>
               <MessageHistory key={chat.open} messages={readable ? messages : emptyMessages}
                 accountId={accountId} nameOf={nameOf} conversation={conversation}
                 canLoadEarlier={readable && (messages[0]?.seq ?? 0) > 1 && !chat.reachedStart.has(chat.open)} />
-              <div className="shrink-0 border-t border-ink/30 px-2.5 py-2">
+              <div className="shrink-0 border-t border-line px-3 py-2.5">
                 {reason && (
                   <p data-testid="chat-readonly" className="mb-1 text-xs">
                     <span data-testid={denied || dissolved || serverText === readOnlyText[reason] ? "chat-error" : undefined}>
@@ -223,7 +324,7 @@ export function ChatDock({ accountId, conversation }: Props) {
                 )}
                 <div className="flex items-end gap-2">
                   <textarea rows={2} data-testid="chat-input" aria-label="消息正文" placeholder="输入消息…"
-                    className="min-w-0 flex-1 resize-none border border-ink/60 bg-paper px-2 py-1 text-sm disabled:opacity-50"
+                    className="min-w-0 flex-1 resize-none rounded-[9px] border border-line bg-ground px-2.5 py-1.5 text-sm disabled:opacity-50"
                     value={conversation.draft} disabled={!writable} readOnly={conversation.sending}
                     onChange={(event) => conversation.setDraft(event.target.value)}
                     onKeyDown={(event) => {
@@ -238,9 +339,7 @@ export function ChatDock({ accountId, conversation }: Props) {
                 {count > 500 && <p role="alert" className="mt-1 text-xs">{count}/500 字</p>}
               </div>
             </>
-          ) : rows.length > 0 && <p className="p-3 text-xs opacity-70">选择会话查看消息。</p>}
-        </>
-      )}
+      ))}
     </section>
   );
 }

@@ -129,7 +129,10 @@ function BlockedItem({ id, label, refresh }: { id: string; label: RowLabel; refr
   );
 }
 
-export function FriendColumn({ refresh }: { refresh: () => void }) {
+// embedded：放进右侧聊天面板的「通讯录」视图（README §18.11），不再浮在画布上。
+const EMBEDDED = "border-b border-line p-3 text-xs";
+
+export function FriendColumn({ refresh, embedded = false }: { refresh: () => void; embedded?: boolean }) {
   const { relations, inbox } = useSocial();
   const cards = useCards();
   const ids = useMemo(() => relations ? [...relations.friends.map((f) => f.other), ...relations.blocked] : [], [relations]);
@@ -142,7 +145,7 @@ export function FriendColumn({ refresh }: { refresh: () => void }) {
     label(a.accountId).name.localeCompare(label(b.accountId).name, "zh-CN") || a.accountId.localeCompare(b.accountId));
 
   return (
-    <aside data-testid="friend-column" className="pixel-panel absolute left-3 top-[132px] max-h-[calc(100%_-_15rem)] w-48 overflow-y-auto p-2 text-[11px]">
+    <aside data-testid="friend-column" className={embedded ? EMBEDDED : "pixel-panel absolute left-3 top-[132px] max-h-[calc(100%_-_15rem)] w-48 overflow-y-auto p-2 text-[11px]"}>
       <h2 className="mb-2 text-sm">好友</h2>
       {[
         { tier: "temporary", title: "● 临时", items: temporary, empty: "走近别人，点「搭话」。" },
@@ -239,14 +242,14 @@ function CircleItem({ row, now, refresh }: { row: CircleRow; now: number; refres
   );
 }
 
-export function ChannelColumn({ top, refresh }: { top: number; refresh: () => void }) {
+export function ChannelColumn({ top, refresh, embedded = false }: { top: number; refresh: () => void; embedded?: boolean }) {
   const { relations, inbox } = useSocial();
   const session = useSession();
   const rows = session.kind === "signedIn" && relations ? circleRows(relations, inbox, session.actor.account.id) : [];
   const now = useCircleClock(rows.some(({ circle }) => circle.phase.kind === "Proposed" || circle.phase.kind === "Forming"));
   return (
-    <aside data-testid="channel-column" className="pixel-panel absolute right-3 w-48 overflow-y-auto p-2 text-[11px]"
-      style={{ top, maxHeight: `calc(100% - ${top + 70}px)` }}>
+    <aside data-testid="channel-column" className={embedded ? EMBEDDED : "pixel-panel absolute right-3 w-48 overflow-y-auto p-2 text-[11px]"}
+      style={embedded ? undefined : { top, maxHeight: `calc(100% - ${top + 70}px)` }}>
       <h2 className="mb-2 text-sm">圈 / 群</h2>
       {rows.length > 0 ? <section className="mb-2">
         <h3 className="mb-1 border-b-2 border-ink/30 text-xs">● 临时（圈）</h3>
