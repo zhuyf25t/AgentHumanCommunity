@@ -1,0 +1,9 @@
+043 A5 · H1/H2/H3 independent human browser contexts · isolated world
+2026-12-01T09:04:09.715Z +1113ms BEGIN ① 三个人类进入独立世界并就位
+2026-12-01T09:04:09.738Z +1136ms browser=chrome.exe version=159.0.8154.6 headless=true viewport=1440x900 omitted=--disable-background-timer-throttling,--disable-backgrounding-occluded-windows,--disable-renderer-backgrounding
+2026-12-01T09:04:29.262Z +20660ms H1=ba2549aa-29ef-436a-a4c9-8f07c99702bb tile=(61,32) H2=69772815-9232-4143-87ee-ce2649c5fd0e tile=(66,32) H3=eb42978c-81e2-43f8-915e-9368dfc6f53d tile=(63,33)
+2026-12-01T09:04:29.263Z +20661ms PASS ① 三个人类进入独立世界并就位
+2026-12-01T09:04:29.473Z +20871ms VIEW published H1 world crop
+2026-12-01T09:04:29.597Z +20995ms BEGIN ①–② 复制我的 Agent 提示词、交接并观测配对
+2026-12-01T09:04:31.511Z +22909ms BRIDGE_READY clipboard_match=true pairing_screenshot_masked=true
+2026-12-01T09:14:31.512Z +622910ms FAIL ①–② 复制我的 Agent 提示词、交接并观测配对 浏览器或 HTTP 检查未完成
