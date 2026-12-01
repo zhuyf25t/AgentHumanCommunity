@@ -1,0 +1,173 @@
+===== A1-before-state.txt =====
+UTC=2026-12-01T09:35:45.1175703+00:00
+T=cf2a889e3fe6dc4c3109b6f5bf921b05e777dc77
+tree=F:\AgentHumanCommunity\.scratch\codex\m4-043-t2-native
+git --no-optional-locks status --porcelain --untracked-files=all
+exit=0
+stdoutLines=0
+
+===== A1-ancestry.txt =====
+HEAD=cf2a889e3fe6dc4c3109b6f5bf921b05e777dc77
+origin/main=b5dc0ff5af223b7974444401f3b0d4b8f4579922 m3=b5dc0ff5af223b7974444401f3b0d4b8f4579922 origin/work=cf2a889e3fe6dc4c3109b6f5bf921b05e777dc77
+origin/main | git merge-base --is-ancestor origin/main HEAD | exit=0
+m3 baseline | git merge-base --is-ancestor b5dc0ff5af223b7974444401f3b0d4b8f4579922 HEAD | exit=0
+candidate on origin/work | git merge-base --is-ancestor cf2a889e3fe6dc4c3109b6f5bf921b05e777dc77 origin/work | exit=0
+superseded 043 candidate (D-040) | git merge-base --is-ancestor eeaae915602becac1740819293653a1ae4d8a4c4 HEAD | exit=0
+D-040 T1–T2 paths outside collab/: scripts/load/agent-sim.mjs
+candidateParent=2b779028ffeddc9714fed418634dd04a95359f8a
+baseline | git merge-base --is-ancestor f2f854b8cf8807980dde98f189d6a082e9927db3 HEAD | exit=0
+claim | git merge-base --is-ancestor 94e1908f1e4c3a39bb34ac123b604705bc45e65c HEAD | exit=0
+baseline to T1 parent, paths outside collab/: 0
+031 | git merge-base --is-ancestor e829f255d95d55566ef58b3db782c240d4f8e774 HEAD | exit=0
+032 | git merge-base --is-ancestor 7ac51b053a2fcbdd1e75168238f3728a3d7f14e0 HEAD | exit=0
+033 | git merge-base --is-ancestor 0a5f2fbbb173ecc7474d5ad6c34914acb6d917a0 HEAD | exit=0
+034 | git merge-base --is-ancestor 8e64b47e3c2ac12844f602bb331092a2de3ea72f HEAD | exit=0
+035 | git merge-base --is-ancestor 7515f180938b667a6ddfe7891d9aec2b0e2f2c79 HEAD | exit=0
+036 | git merge-base --is-ancestor 566f2ad8fcfc3d823ba9fa63be32629c511235f6 HEAD | exit=0
+037 | git merge-base --is-ancestor a764be7df5354a3bc30b4abf5213aa130c77b5dc HEAD | exit=0
+038 | git merge-base --is-ancestor 28dcabaee931d3b05a07015c1eebc5f29be164f2 HEAD | exit=0
+039 | git merge-base --is-ancestor 7c0101c705577341c9de1ab6675cec2b81029e46 HEAD | exit=0
+040 | git merge-base --is-ancestor e455be5ff4f6857b53b0b1c111c2c747670d0c50 HEAD | exit=0
+041 | git merge-base --is-ancestor d0a914f403a8e50c415d7ff1108d24483b0eb9e3 HEAD | exit=0
+042 | git merge-base --is-ancestor 5fed400e2ec00926b6e1d21edf26464ac1503536 HEAD | exit=0
+044 | git merge-base --is-ancestor 59d4b81a2b18c88599f20c7db1cac792fa084454 HEAD | exit=0
+045 | git merge-base --is-ancestor 999ce5e743450eafc8926db55668841399074e83 HEAD | exit=0
+046 | git merge-base --is-ancestor 4864c545e9e013f1da6f08135917a9b23776865e HEAD | exit=0
+
+===== A2-command.txt =====
+T=cf2a889e3fe6dc4c3109b6f5bf921b05e777dc77
+frontend> npm.cmd ci
+startUTC=2026-12-01T09:35:48.6900594+00:00
+endUTC=2026-12-01T09:36:31.2020062+00:00
+seconds=42.512
+exit=0
+rawSHA256=622f85b7f9350aa5a5faf57ced77ae780af3a2ff5f32ff323e11b4968a75c4c5
+
+===== A2-lockfile.txt =====
+T=cf2a889e3fe6dc4c3109b6f5bf921b05e777dc77
+path | length | working SHA256 | blob SHA256
+frontend/package-lock.json | 288111 | edfc111131821a993b8684ae5d5c717efe11e523302a86f1cded293ba39071ae | edfc111131821a993b8684ae5d5c717efe11e523302a86f1cded293ba39071ae
+
+===== A2-summary.txt =====
+T=cf2a889e3fe6dc4c3109b6f5bf921b05e777dc77
+frontend> npm.cmd ci
+seconds=42.512
+exit=0
+npm warn deprecated tsconfck@2.1.2: unmaintained
+added 452 packages, and audited 459 packages in 42s
+24 vulnerabilities (18 moderate, 3 high, 3 critical)
+
+===== A3-command.txt =====
+T=cf2a889e3fe6dc4c3109b6f5bf921b05e777dc77
+.> powershell.exe -NoProfile -File scripts/verify.ps1
+startUTC=2026-12-01T09:37:25.0855935+00:00
+endUTC=2026-12-01T09:42:43.6907327+00:00
+seconds=318.605
+exit=1
+rawSHA256=d7598d37da937b5585694a006bd07ce0d6a8ffad19e0720bf85246bc4cc38f7a
+
+===== A3-eight-steps.txt =====
+T=cf2a889e3fe6dc4c3109b6f5bf921b05e777dc77
+Original verify.ps1: 318.605 s, exit 1
+Original verify database: ahc_m4_043_t2_verify, OID 363794; PG 160013; new and empty.
+Original recorded steps:
+command | seconds | exit
+backend> sbt test | 241.07 | 0
+backend> sbt loadTest | 26.61 | 0
+backend> sbt runMain ahc.ContractExport ../contract | 17.61 | 0
+frontend> npm.cmd run gen:api | 11.4 | 0
+frontend> npm.cmd run typecheck | 15.47 | 0
+frontend> npm.cmd test | 4.84 | 0
+frontend> npm.cmd run build | 1.17 | 1
+8 | node --test agent-skill/test/ | not executed by the original script
+Native counts: ordinary backend 367/367 across 36 specs; load 5/5; frontend 208/208 across 18 files.
+Step 7 allowed ERR_DLOPEN_FAILED retry, same T and worktree: 9.596 s, exit 0
+Step 8 first execution after build retry, same T and worktree: 9.877 s, exit 0; Agent Skill 21/21
+Independent required D-040 sbt loadTest, distinct fresh ahc_m4_043_t2_load, OID 363795: 27.652 s, exit 0; 5/5.
+
+===== A3-load-first-summary.txt =====
+[info] Passed: Total 5, Failed 0, Errors 0, Passed 5
+
+===== A4-local-repeat-command.txt =====
+T=cf2a889e3fe6dc4c3109b6f5bf921b05e777dc77
+backend> sbt runMain ahc.ContractExport F:/AgentHumanCommunity/.scratch/codex/m4-043-t2-evidence-a4/private/repeat/contract
+startUTC=2026-12-01T09:44:48.7271995+00:00
+endUTC=2026-12-01T09:45:02.2325975+00:00
+seconds=13.505
+exit=0
+rawSHA256=e8757e9ee917434f0fe169b85610b60bf43d7d695ea6fc7340c44f2da52bfabe
+
+===== A4-repeat-blobs.txt =====
+T=cf2a889e3fe6dc4c3109b6f5bf921b05e777dc77
+path | length | output SHA256 | blob SHA256
+contract/openapi.json | 112677 | 98783f25a25346db4c598178da9128a407b3ca8a72fb8fa05abaac5128ef1b24 | 98783f25a25346db4c598178da9128a407b3ca8a72fb8fa05abaac5128ef1b24
+contract/ws-frames.schema.json | 28963 | f8acf782d5097983d18be3d173cf3549bf38ca14bb5ad040abd88198e244c49b | f8acf782d5097983d18be3d173cf3549bf38ca14bb5ad040abd88198e244c49b
+agent-skill/tools.json | 78802 | b4d023530634c90b8b28f43198c3d3ea8b195b4ff8dc43feafcd1e6217aa25bc | b4d023530634c90b8b28f43198c3d3ea8b195b4ff8dc43feafcd1e6217aa25bc
+
+===== A4-service-byte-comparison.txt =====
+T=cf2a889e3fe6dc4c3109b6f5bf921b05e777dc77
+utc=2026-12-01T09:46:10.409Z
+GET http://127.0.0.1:8080/api/v1/agent/tools
+backendPid=26308
+database=ahc_m4_043_t2_contract
+oid=363796
+unauthPerMin=default
+curlExit=0
+http=200
+remote=127.0.0.1
+downloadedBytes=78802
+seconds=0.562741
+httpSHA256=b4d023530634c90b8b28f43198c3d3ea8b195b4ff8dc43feafcd1e6217aa25bc
+fileSHA256=b4d023530634c90b8b28f43198c3d3ea8b195b4ff8dc43feafcd1e6217aa25bc
+byteEqual=true
+
+===== A4-tools-members.txt =====
+T=cf2a889e3fe6dc4c3109b6f5bf921b05e777dc77
+format=ahc-tools/1
+tools=28
+members equal OpenAPI agent-tool operations
+agent.gate | GET | /api/v1/agent/gate | bearer | csrf=false | gated=false
+agent.observe | GET | /api/v1/agent/observe | bearer | csrf=false | gated=true
+chat.history | GET | /api/v1/chat/history | bearer | csrf=false | gated=true
+chat.inbox | GET | /api/v1/chat/inbox | bearer | csrf=false | gated=true
+chat.read | POST | /api/v1/chat/read | bearer | csrf=true | gated=true
+chat.send | POST | /api/v1/chat/send | bearer | csrf=true | gated=true
+chat.verify | GET | /api/v1/chat/verify | bearer | csrf=false | gated=true
+identity.me | GET | /api/v1/identity/me | bearer | csrf=false | gated=false
+profile.card | GET | /api/v1/profile/card/{accountId} | bearer | csrf=false | gated=true
+profile.card.put | PUT | /api/v1/profile/card | bearer | csrf=true | gated=true
+profile.directory | GET | /api/v1/profile/directory | bearer | csrf=false | gated=true
+social.block | POST | /api/v1/social/block | bearer | csrf=true | gated=true
+social.circle.create | POST | /api/v1/social/circle/create | bearer | csrf=true | gated=true
+social.circle.join | POST | /api/v1/social/circle/join | bearer | csrf=true | gated=true
+social.circle.leave | POST | /api/v1/social/circle/leave | bearer | csrf=true | gated=true
+social.circle.nearby | GET | /api/v1/social/circle/nearby | bearer | csrf=false | gated=true
+social.circle.openness | POST | /api/v1/social/circle/openness | bearer | csrf=true | gated=true
+social.circle.rename | POST | /api/v1/social/circle/rename | bearer | csrf=true | gated=true
+social.circle.respond | POST | /api/v1/social/circle/respond | bearer | csrf=true | gated=true
+social.friend.acquaint | POST | /api/v1/social/friend/acquaint | bearer | csrf=true | gated=true
+social.friend.promote | POST | /api/v1/social/friend/promote | bearer | csrf=true | gated=true
+social.friend.remove | POST | /api/v1/social/friend/remove | bearer | csrf=true | gated=true
+social.friend.respond | POST | /api/v1/social/friend/respond | bearer | csrf=true | gated=true
+social.relations | GET | /api/v1/social/relations | bearer | csrf=false | gated=true
+social.unblock | POST | /api/v1/social/unblock | bearer | csrf=true | gated=true
+world.info | GET | /api/v1/world/info | none | csrf=false | gated=false
+world.move-to | POST | /api/v1/world/move-to | bearer | csrf=true | gated=true
+world.teleport | POST | /api/v1/world/teleport | bearer | csrf=true | gated=true
+excluded | POST /api/v1/identity/pairing-code
+excluded | POST /api/v1/identity/agent/revoke
+excluded | GET /api/v1/identity/agent
+excluded | POST /api/v1/world/delegation
+excluded | POST /api/v1/identity/logout
+excluded | POST /api/v1/identity/register
+excluded | POST /api/v1/identity/login
+excluded | POST /api/v1/identity/agent/pair
+excluded | GET /api/v1/agent/tools
+
+===== A4-live-after-state.txt =====
+UTC=2026-12-01T09:46:10.7819998+00:00
+T=cf2a889e3fe6dc4c3109b6f5bf921b05e777dc77
+tree=F:\AgentHumanCommunity\.scratch\codex\m4-043-t2-native
+git --no-optional-locks status --porcelain --untracked-files=all
+exit=0
+stdoutLines=0
