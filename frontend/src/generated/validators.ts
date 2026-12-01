@@ -508,13 +508,12 @@ export const getApiV1WorldInfo200Response = zod.object({
   "hpRegenPerMin": zod.number().int(),
   "repelDamage": zod.number().int(),
   "knockoutCooldownSec": zod.number().int(),
-  "viewHalfWidth": zod.number().int(),
-  "viewHalfHeight": zod.number().int(),
+  "visionRadius": zod.number().int(),
   "interactRadius": zod.number(),
   "repelRadius": zod.number(),
   "circleRadius": zod.number(),
   "walkSpeedTilesPerSec": zod.number(),
-  "agentMoveMaxSteps": zod.number().int(),
+  "moveMaxSteps": zod.number().int(),
   "inviteTtlSec": zod.number().int(),
   "formingSec": zod.number().int(),
   "settleQuorum": zod.number().int(),
@@ -581,10 +580,11 @@ export const postApiV1WorldTeleportBody = zod.object({
 export const postApiV1WorldTeleport200Response = zod.object({
   "avatar": zod.object({
   "accountId": zod.string().uuid(),
-  "pos": zod.object({
-  "x": zod.number(),
-  "y": zod.number()
+  "tile": zod.object({
+  "x": zod.number().int(),
+  "y": zod.number().int()
 }),
+  "facing": zod.enum(['E', 'N', 'S', 'W']),
   "controller": zod.union([zod.object({
   "hp": zod.number().int(),
   "kind": zod.enum(['Agent'])
@@ -593,7 +593,14 @@ export const postApiV1WorldTeleport200Response = zod.object({
 })])
 }),
   "mp": zod.number(),
-  "socialCooldownUntil": zod.string().datetime({}).optional()
+  "socialCooldownUntil": zod.string().datetime({}).optional(),
+  "route": zod.object({
+  "target": zod.object({
+  "x": zod.number().int(),
+  "y": zod.number().int()
+}),
+  "remaining": zod.number().int()
+}).optional()
 })
 
 
@@ -666,7 +673,7 @@ export const postApiV1WorldTeleportDefaultResponse = zod.union([zod.object({
 
 
 /**
- * 请携带 X-AHC-CSRF: 1。你须使用 Agent 凭证，角色须在世界中且托管给 Agent。目标须在你的视野内（以你为中心左右各 16 格、上下各 10 格），可行走且能在 48 步以内到达。每走一格消耗 0.5 MP，MP 不足也不会被拒绝，扣到 0 为止。服务器以每秒 2.5 格推进，arriveAt 是预计到达时刻。新的 move-to 会取代旧路径，穿越会取消路径。
+ * 请携带 X-AHC-CSRF: 1。人类与 Agent 可在各自操控模式下使用。目标须在半径 10 格的可见区域内、可行走、无人占据，并有不超过 40 步的四向可见路径。每走一格消耗 0.5 MP，MP 不足也不会被拒绝，扣到 0 为止。服务器以每秒 4 格推进，arriveAt 是预计到达时刻。新的 move-to 会取代旧路径，穿越会取消路径。
  * @summary 沿路径走到目标格
  */
 
@@ -3087,10 +3094,11 @@ export const getApiV1AgentObserve200Response = zod.object({
   "self": zod.object({
   "avatar": zod.object({
   "accountId": zod.string().uuid(),
-  "pos": zod.object({
-  "x": zod.number(),
-  "y": zod.number()
+  "tile": zod.object({
+  "x": zod.number().int(),
+  "y": zod.number().int()
 }),
+  "facing": zod.enum(['E', 'N', 'S', 'W']),
   "controller": zod.union([zod.object({
   "hp": zod.number().int(),
   "kind": zod.enum(['Agent'])
@@ -3099,7 +3107,14 @@ export const getApiV1AgentObserve200Response = zod.object({
 })])
 }),
   "mp": zod.number(),
-  "socialCooldownUntil": zod.string().datetime({}).optional()
+  "socialCooldownUntil": zod.string().datetime({}).optional(),
+  "route": zod.object({
+  "target": zod.object({
+  "x": zod.number().int(),
+  "y": zod.number().int()
+}),
+  "remaining": zod.number().int()
+}).optional()
 }),
   "view": zod.object({
   "origin": zod.object({
@@ -3122,10 +3137,11 @@ export const getApiV1AgentObserve200Response = zod.object({
 }),
   "avatar": zod.object({
   "accountId": zod.string().uuid(),
-  "pos": zod.object({
-  "x": zod.number(),
-  "y": zod.number()
+  "tile": zod.object({
+  "x": zod.number().int(),
+  "y": zod.number().int()
 }),
+  "facing": zod.enum(['E', 'N', 'S', 'W']),
   "controller": zod.union([zod.object({
   "hp": zod.number().int(),
   "kind": zod.enum(['Agent'])

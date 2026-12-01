@@ -4,8 +4,9 @@
  * AgentHumanCommunity API
  * OpenAPI spec version: v1
  */
+import type { Tile } from './tile';
 
-export interface Pos {
-  x: number;
-  y: number;
+export interface Route {
+  target: Tile;
+  remaining: number;
 }

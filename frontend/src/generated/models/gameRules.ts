@@ -20,13 +20,12 @@ export interface GameRules {
   hpRegenPerMin: number;
   repelDamage: number;
   knockoutCooldownSec: number;
-  viewHalfWidth: number;
-  viewHalfHeight: number;
+  visionRadius: number;
   interactRadius: number;
   repelRadius: number;
   circleRadius: number;
   walkSpeedTilesPerSec: number;
-  agentMoveMaxSteps: number;
+  moveMaxSteps: number;
   inviteTtlSec: number;
   formingSec: number;
   settleQuorum: number;

@@ -1880,7 +1880,7 @@
       "method" : "POST",
       "path" : "/api/v1/world/move-to",
       "summary" : "沿路径走到目标格",
-      "description" : "请携带 X-AHC-CSRF: 1。你须使用 Agent 凭证，角色须在世界中且托管给 Agent。目标须在你的视野内（以你为中心左右各 16 格、上下各 10 格），可行走且能在 48 步以内到达。每走一格消耗 0.5 MP，MP 不足也不会被拒绝，扣到 0 为止。服务器以每秒 2.5 格推进，arriveAt 是预计到达时刻。新的 move-to 会取代旧路径，穿越会取消路径。",
+      "description" : "请携带 X-AHC-CSRF: 1。你可在自己的操控模式下发起寻路，人类与 Agent 均可使用。目标须在半径 10 格的可见区域内、可行走、无人占据，并有不超过 40 步的四向可见路径。每走一格消耗 0.5 MP，MP 不足也不会被拒绝，扣到 0 为止。服务器以每秒 4 格推进，arriveAt 是预计到达时刻。新的 move-to 会取代旧路径，穿越会取消路径。",
       "auth" : "bearer",
       "csrf" : true,
       "gated" : true,
@@ -2157,7 +2157,8 @@
       "type" : "object",
       "required" : [
         "accountId",
-        "pos",
+        "tile",
+        "facing",
         "controller"
       ],
       "properties" : {
@@ -2165,8 +2166,11 @@
           "type" : "string",
           "format" : "uuid"
         },
-        "pos" : {
-          "$ref" : "#/$defs/Pos"
+        "tile" : {
+          "$ref" : "#/$defs/Tile"
+        },
+        "facing" : {
+          "$ref" : "#/$defs/Facing"
         },
         "controller" : {
           "$ref" : "#/$defs/Controller"
@@ -2506,6 +2510,16 @@
         }
       }
     },
+    "Facing" : {
+      "title" : "Facing",
+      "type" : "string",
+      "enum" : [
+        "E",
+        "N",
+        "S",
+        "W"
+      ]
+    },
     "Forming" : {
       "title" : "Forming",
       "type" : "object",
@@ -2582,13 +2596,12 @@
         "hpRegenPerMin",
         "repelDamage",
         "knockoutCooldownSec",
-        "viewHalfWidth",
-        "viewHalfHeight",
+        "visionRadius",
         "interactRadius",
         "repelRadius",
         "circleRadius",
         "walkSpeedTilesPerSec",
-        "agentMoveMaxSteps",
+        "moveMaxSteps",
         "inviteTtlSec",
         "formingSec",
         "settleQuorum",
@@ -2658,11 +2671,7 @@
           "type" : "integer",
           "format" : "int32"
         },
-        "viewHalfWidth" : {
-          "type" : "integer",
-          "format" : "int32"
-        },
-        "viewHalfHeight" : {
+        "visionRadius" : {
           "type" : "integer",
           "format" : "int32"
         },
@@ -2682,7 +2691,7 @@
           "type" : "number",
           "format" : "double"
         },
-        "agentMoveMaxSteps" : {
+        "moveMaxSteps" : {
           "type" : "integer",
           "format" : "int32"
         },
@@ -3179,24 +3188,6 @@
         }
       }
     },
-    "Pos" : {
-      "title" : "Pos",
-      "type" : "object",
-      "required" : [
-        "x",
-        "y"
-      ],
-      "properties" : {
-        "x" : {
-          "type" : "number",
-          "format" : "double"
-        },
-        "y" : {
-          "type" : "number",
-          "format" : "double"
-        }
-      }
-    },
     "Presence" : {
       "title" : "Presence",
       "type" : "object",
@@ -3366,6 +3357,23 @@
         "InstructionLike"
       ]
     },
+    "Route" : {
+      "title" : "Route",
+      "type" : "object",
+      "required" : [
+        "target",
+        "remaining"
+      ],
+      "properties" : {
+        "target" : {
+          "$ref" : "#/$defs/Tile"
+        },
+        "remaining" : {
+          "type" : "integer",
+          "format" : "int32"
+        }
+      }
+    },
     "SelfStatus" : {
       "title" : "SelfStatus",
       "type" : "object",
@@ -3384,6 +3392,9 @@
         "socialCooldownUntil" : {
           "type" : "string",
           "format" : "date-time"
+        },
+        "route" : {
+          "$ref" : "#/$defs/Route"
         }
       }
     },

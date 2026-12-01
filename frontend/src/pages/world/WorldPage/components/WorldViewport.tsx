@@ -1,5 +1,10 @@
+import { visibleTiles } from "@/shared/map/vision";
+import { terrainAt, walkableTerrain } from "@/shared/map/tiledMap";
+import { MoveTicketSchema, type Tile } from "@/infrastructure/contract";
+import { sendJson } from "@/infrastructure/httpClient";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { AvatarView, Circle, Pos, WorldInfo } from "@/infrastructure/contract";
+import type { AvatarView, Circle, WorldInfo } from "@/infrastructure/contract";
+import type { Pos } from "@/shared/map/camera";
 import { WorldRenderer, type CircleShape } from "@/infrastructure/pixi/WorldRenderer";
 import type { CommandState } from "@/shared/commandState";
 import type { TerrainGrid } from "@/shared/map/tiledMap";
@@ -46,12 +51,17 @@ type TerrainProps = Pick<Props, "self" | "previewSelf" | "others" | "hpMax"> & {
   grid: TerrainGrid;
   you: Pos;
   circleRadius: number | null;
+  visionRadius: number;
+  canWalk: boolean;
 };
 type VisibleCircle = CircleShape & Pick<Circle, "phase" | "name">;
 
-function TerrainView({ grid, you, self, previewSelf, others, hpMax, circleRadius }: TerrainProps) {
+function TerrainView({ grid, you, self, previewSelf, others, hpMax, circleRadius, visionRadius, canWalk }: TerrainProps) {
   const { nearby } = useCircles();
-  const avatars = useMemo(() => Array.from(others.values()), [others]);
+  const x = self?.tile.x ?? Math.floor(you.x);
+  const y = self?.tile.y ?? Math.floor(you.y);
+  const seen = useMemo(() => visibleTiles(grid, { x, y }, visionRadius), [grid, x, y, visionRadius]);
+  const avatars = useMemo(() => Array.from(others.values()).filter(a => seen.has(`${a.tile.x},${a.tile.y}`)), [others, seen]);
   const look = self && avatarLook(self.controller, hpMax);
   const playerColor = look?.color ?? (previewSelf ? palette.human : null);
   const playerHpRatio = look?.hpRatio ?? null;
@@ -59,11 +69,11 @@ function TerrainView({ grid, you, self, previewSelf, others, hpMax, circleRadius
     if (circleRadius === null) return [];
     return nearby.flatMap((circle) => {
       const style = circleStyle(circle.phase);
-      if (!style) return [];
+      if (!style || !seen.has(`${circle.center.x},${circle.center.y}`)) return [];
       const { x, y } = circleCenter(circle);
       return [{ id: circle.id, cx: x, cy: y, radius: circleRadius, style, name: circle.name, phase: circle.phase }];
     });
-  }, [nearby, circleRadius]);
+  }, [nearby, circleRadius, seen]);
   const host = useRef<HTMLDivElement>(null);
   const [renderer, setRenderer] = useState<WorldRenderer | null>(null);
   const [renderError, setRenderError] = useState<string | null>(null);
@@ -102,6 +112,20 @@ function TerrainView({ grid, you, self, previewSelf, others, hpMax, circleRadius
     renderer?.setCamera(you, playerColor, playerHpRatio);
   }, [renderer, you, playerColor, playerHpRatio]);
 
+  useEffect(() => { renderer?.setVision(grid, seen); }, [renderer, grid, seen]);
+
+  async function moveTo(tile: Tile) {
+    if (!canWalk || !renderer) return;
+    const terrain = terrainAt(grid, tile);
+    if (!seen.has(`${tile.x},${tile.y}`) || !terrain || !walkableTerrain[terrain] ||
+        avatars.some(avatar => avatar.tile.x === tile.x && avatar.tile.y === tile.y)) {
+      renderer.flashRejected(tile);
+      return;
+    }
+    const result = await sendJson("POST", "/api/v1/world/move-to", { target: tile }, MoveTicketSchema);
+    if (result.kind === "failed" && host.current?.isConnected) renderer.flashRejected(tile);
+  }
+
   useEffect(() => {
     renderer?.setAvatars(avatars, hpMax);
   }, [renderer, avatars, hpMax]);
@@ -112,7 +136,10 @@ function TerrainView({ grid, you, self, previewSelf, others, hpMax, circleRadius
 
   return (
     <>
-      <div ref={host} className="absolute inset-0" />
+      <div ref={host} className="absolute inset-0" onClick={event => {
+        const tile = renderer?.tileAt(event.clientX, event.clientY);
+        if (tile) void moveTo(tile);
+      }} />
       <ul data-testid="visible-circles" className="sr-only" aria-label="视野内的圈">
         {renderer && !renderError && circles.map(({ id, name, phase }) => (
           <li key={id} data-testid="visible-circle" data-circle={id} data-phase={phase.kind}
@@ -144,6 +171,8 @@ export function WorldViewport({ load, grid, error, you, self, previewSelf, other
       {error !== null
         ? <MapError reason={error} />
         : grid && you && <TerrainView grid={grid} you={you} self={self} previewSelf={previewSelf} others={others} hpMax={hpMax}
+            canWalk={connection.kind === "live" && connection.role === "Pilot" && self?.controller.kind === "Human"}
+            visionRadius={load.kind === "succeeded" ? load.result.rules.visionRadius : 0}
             circleRadius={load.kind === "succeeded" ? load.result.rules.circleRadius : null} />}
       <p data-testid="world-status" className="pixel-panel absolute bottom-24 left-1/2 -translate-x-1/2 px-2 py-1 text-xs">
         {statusText(load)}

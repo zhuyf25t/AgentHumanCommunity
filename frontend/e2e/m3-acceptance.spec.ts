@@ -5,7 +5,7 @@ import { basename, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import {
   ActorSchema, CircleSchema, ClientFrameSchema, CommandErrorSchema, MessageSchema, HistorySchema, RelationsSchema,
-  ServerFrameSchema, type Circle, type Pos,
+  ServerFrameSchema, type Circle, type Tile,
 } from "../src/infrastructure/contract";
 
 const viewport = { width: 1440, height: 900 };
@@ -15,14 +15,14 @@ test.use({ browserName: "chromium", viewport, launchOptions: {
 } });
 
 type Role = "A" | "B" | "C";
-type Status = { at: number; pos: Pos; mp: number; account: string };
+type Status = { at: number; pos: Tile; mp: number; account: string };
 type Player = { role: Role; page: Page; context: BrowserContext; handle: string; wire: {
   statuses: Status[]; stepCount: number; connections: number; closes: number;
 } };
 type Spend = { player: Player; label: string; start: number; before: number; prior: Status; receivedAt?: number; after?: number; readAt?: number };
 const latest = (p: Player) => p.wire.statuses.at(-1)!;
 const within = (deadline: number) => ({ timeout: Math.max(1, deadline - Date.now()) });
-const distance = (p: Pos, center: Pos) => Math.hypot(p.x - center.x, p.y - center.y);
+const distance = (p: Tile, center: Tile) => Math.hypot(p.x - center.x, p.y - center.y);
 const utc = (at: number) => new Date(at).toISOString();
 async function checkBrowser(browser: Browser) {
   const cdp = await browser.newBrowserCDPSession();
@@ -144,11 +144,11 @@ async function player(browser: Browser, role: Role, origin: string, evidence: Ev
       const frame = ServerFrameSchema.parse(JSON.parse(payload.toString()));
       if (frame.kind === "Status") {
         receivedStatus = true;
-        p.wire.statuses.push({ at: Date.now(), pos: frame.self.avatar.pos, mp: frame.self.mp, account: frame.self.avatar.accountId });
+        p.wire.statuses.push({ at: Date.now(), pos: frame.self.avatar.tile, mp: frame.self.mp, account: frame.self.avatar.accountId });
       }
     });
     socket.on("framesent", ({ payload }) => {
-      if (ClientFrameSchema.parse(JSON.parse(payload.toString())).kind === "Step") p.wire.stepCount++;
+      if (ClientFrameSchema.parse(JSON.parse(payload.toString())).kind === "Walk") p.wire.stepCount++;
     });
   });
   return p;
@@ -194,7 +194,7 @@ async function shot(p: Player, evidence: Evidence, name: string) {
   await p.page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => resolve())));
   await p.page.screenshot({ path: join(evidence.dir, "r1-" + name + ".png"), fullPage: true, timeout: 15_000 });
 }
-async function moveUntil(p: Player, key: string, arrived: (pos: Pos) => boolean) {
+async function moveUntil(p: Player, key: string, arrived: (pos: Tile) => boolean) {
   await p.page.bringToFront();
   await p.page.getByTestId("world-canvas").click({ position: { x: 535, y: 410 } });
   await p.page.keyboard.down(key);
@@ -204,7 +204,7 @@ async function moveUntil(p: Player, key: string, arrived: (pos: Pos) => boolean)
   return Date.now();
 }
 
-async function gather(p: Player, center: Pos, notes: string[]) {
+async function gather(p: Player, center: Tile, notes: string[]) {
   const start = latest(p).pos;
   notes.push(p.role + " 初始位置 " + JSON.stringify(start) + " 距 A 所在格中心 " + distance(start, center).toFixed(3));
   if (distance(start, center) <= 3.5) return;
@@ -378,7 +378,7 @@ test("三个账号完成绿圈到黄圈、圈聊、私聊与消息链验收", as
   const row = (p: Player) => element(p, "circle-row", circle);
   const visible = (p: Player) => element(p, "visible-circle", circle);
   const invite = (p: Player) => p.page.locator('[data-testid="invitation-prompt"][data-subject="ToCircle"][data-circle="' + circle.id + '"]');
-  const center = () => ({ x: circle.center.x + 0.5, y: circle.center.y + 0.5 });
+  const center = () => ({ x: circle.center.x, y: circle.center.y });
   const stepCounts = () => all.map(p => p.wire.stepCount);
 
   try {

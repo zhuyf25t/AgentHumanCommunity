@@ -1,6 +1,8 @@
+import { tileCenter } from "@/shared/map/camera";
 // 世界页总装图（README §11.1）。
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AgentGateSchema, DelegationRequestSchema, type AgentGate, type AvatarView, type Pos } from "@/infrastructure/contract";
+import { AgentGateSchema, DelegationRequestSchema, type AgentGate, type AvatarView } from "@/infrastructure/contract";
+import type { Pos } from "@/shared/map/camera";
 import { sendJson } from "@/infrastructure/httpClient";
 import type { CommandState } from "@/shared/commandState";
 import { getLiveWorldSnap, setLiveWorld, useLiveWorld } from "@/shared/stores/liveWorldStore";
@@ -56,7 +58,7 @@ export default function WorldPage() {
   const mode = delegation?.delegation ?? "Human";
   const away = agentAwayFromWorld(delegation, self !== null);
   const refreshSocial = useSocialSync(accountId);
-  const refreshNearby = useNearbyCircles(accountId, connection.kind === "live", self?.avatar.pos ?? null);
+  const refreshNearby = useNearbyCircles(accountId, connection.kind === "live", self?.avatar.tile ?? null);
   const onRelay = useRelaySync(accountId, { social: refreshSocial, nearby: refreshNearby });
   const send = useWorldConnection(accountId, onRelay);
   const refresh = useCallback(() => {
@@ -85,8 +87,8 @@ export default function WorldPage() {
   const blocked = useMemo(() => new Set(relations?.blocked ?? []), [relations?.blocked]);
   const radius = worldInfo?.rules.interactRadius;
   const nearby = useMemo(
-    () => localPos && radius !== undefined ? nearbyPlayers(localPos, others.values(), radius, blocked) : [],
-    [localPos, others, radius, blocked],
+    () => self && radius !== undefined ? nearbyPlayers(self.avatar.tile, others.values(), radius, blocked) : [],
+    [self, others, radius, blocked],
   );
 
   const [bigMap, setBigMap] = useState<BigMapState>(closedBigMap);
@@ -96,7 +98,7 @@ export default function WorldPage() {
 
   const map = worldInfo?.map ?? null;
   const terrain = useTerrainGrid(map);
-  const currentPos = role === "Monitor" || mode === "Agent" ? self?.avatar.pos ?? localPos : localPos;
+  const currentPos = role === "Monitor" || mode === "Agent" ? self ? tileCenter(self.avatar.tile) : localPos : localPos;
   const lastPosition = useRef<{ accountId: string; pos: Pos } | null>(null);
   useLayoutEffect(() => {
     if (accountId === null) lastPosition.current = null;

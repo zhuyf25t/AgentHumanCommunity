@@ -51,7 +51,7 @@ function observeWorld(page: Page) {
     socket.on("framesent", frame => {
       if (typeof frame.payload !== "string") return;
       const { kind } = JSON.parse(frame.payload);
-      if (kind === "Step") wire.steps++;
+      if (kind === "Walk") wire.steps++;
       if (kind === "TakeOver") wire.takeovers++;
     });
     socket.on("framereceived", frame => {
@@ -262,7 +262,7 @@ test("A4 人类托管、Monitor 闸门、镜头跟随与恢复 Pilot", async ({ 
       ]);
       const arrived = SelfStatusSchema.safeParse(await teleported.json());
       check(teleported.status() === 200 && arrived.success && arrived.data.avatar.accountId === accountId &&
-        arrived.data.avatar.pos.x === startTile.x + 0.5 && arrived.data.avatar.pos.y === startTile.y + 0.5,
+        arrived.data.avatar.tile.x === startTile.x && arrived.data.avatar.tile.y === startTile.y,
       "人类穿越未返回 (61.5, 32.5)");
       await expect(page.getByTestId("big-map")).toHaveCount(0);
       await expect(coords).toHaveText(tileText(startTile));

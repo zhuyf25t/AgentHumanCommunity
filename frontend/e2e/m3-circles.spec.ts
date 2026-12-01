@@ -2,7 +2,7 @@ import { chromium, expect, test, type Browser, type BrowserContext, type Page } 
 import { randomBytes, randomUUID } from "node:crypto";
 import { appendFileSync, mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import { ActorSchema, CircleSchema, ClientFrameSchema, RelationsSchema, ServerFrameSchema, type Circle, type GameRules, type Pos } from "../src/infrastructure/contract";
+import { ActorSchema, CircleSchema, ClientFrameSchema, RelationsSchema, ServerFrameSchema, type Circle, type GameRules, type Facing, type Tile } from "../src/infrastructure/contract";
 
 const viewport = { width: 1440, height: 900 };
 const excluded = ["--disable-background-timer-throttling", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding"];
@@ -11,14 +11,14 @@ test.use({ browserName: "chromium", viewport, launchOptions: {
 } });
 
 type Role = "A" | "B" | "C" | "D";
-type Status = { at: number; pos: Pos; mp: number; account: string };
-type Wire = { statuses: Status[]; steps: Pos[]; changedCircles: Set<string>; rules?: GameRules };
+type Status = { at: number; pos: Tile; mp: number; account: string };
+type Wire = { statuses: Status[]; steps: Facing[]; changedCircles: Set<string>; rules?: GameRules };
 type Player = { role: Role; page: Page; context: BrowserContext; wire: Wire; handle: string };
 type Stage = { name: string; start: number; end?: number; result: string; hud?: number; details: string[] };
 const delay = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 const within = (deadline: number) => ({ timeout: Math.max(1, deadline - Date.now()) });
 const utc = (ms: number) => new Date(ms).toISOString();
-const distance = (a: Pos, b: Pos) => Math.hypot(a.x - b.x, a.y - b.y);
+const distance = (a: Tile, b: Tile) => Math.hypot(a.x - b.x, a.y - b.y);
 const latest = (p: Player) => p.wire.statuses.at(-1)!;
 
 async function checkBrowser(browser: Browser) {
@@ -41,7 +41,7 @@ class Evidence {
     this.statusFile = join(dir, "r1-circle-status.tsv");
     writeFileSync(this.statusFile, "utc\tphase\trole\tevent\tx\ty\tserver_mp\tdetails\n");
   }
-  event(at: number, role: Role, kind: string, pos?: Pos, mp?: number, details = "") {
+  event(at: number, role: Role, kind: string, pos?: Tile, mp?: number, details = "") {
     appendFileSync(this.statusFile, [utc(at), this.phase, role, kind, pos?.x, pos?.y, mp, details].join("\t") + "\n");
   }
   save(a: Player) {
@@ -91,15 +91,15 @@ async function player(browser: Browser, role: Role, origin: string, evidence: Ev
         wire.changedCircles.add(frame.event.event.circle.id);
       }
       if (frame.kind !== "Status") return;
-      const status = { at: Date.now(), pos: frame.self.avatar.pos, mp: frame.self.mp, account: frame.self.avatar.accountId };
+      const status = { at: Date.now(), pos: frame.self.avatar.tile, mp: frame.self.mp, account: frame.self.avatar.accountId };
       wire.statuses.push(status);
       evidence.event(status.at, role, "Status", status.pos, status.mp);
     });
     socket.on("framesent", ({ payload }) => {
       const frame = ClientFrameSchema.parse(JSON.parse(payload.toString()));
-      if (frame.kind !== "Step") return;
-      wire.steps.push(frame.pos);
-      evidence.event(Date.now(), role, "Step", frame.pos);
+      if (frame.kind !== "Walk") return;
+      wire.steps.push(frame.dir);
+      evidence.event(Date.now(), role, "Walk", undefined, undefined, frame.dir);
     });
   });
   return { role, page, context, wire, handle: "circ_" + randomBytes(5).toString("hex") };
@@ -157,7 +157,9 @@ async function walk(p: Player, key: "a" | "d", evidence: Evidence) {
   try { await delay(2500); } finally { await page.keyboard.up(key); }
   const releasedAt = Date.now();
   await expect.poll(() => p.wire.statuses.length).toBeGreaterThan(cursor);
-  const first = p.wire.statuses[cursor]!;
+  const moved = () => p.wire.statuses.slice(cursor).find(status => distance(before.pos, status.pos) > 0);
+  await expect.poll(() => Boolean(moved())).toBe(true);
+  const first = moved()!;
   expect(distance(before.pos, first.pos)).toBeGreaterThan(0);
   const delta = first.mp - ledger.estimate;
   const details = `key=${key} pre_ledger_utc=${utc(ledger.at)} pre_hud=${ledger.hud} pre_estimate=${ledger.estimate} first_status_utc=${utc(first.at)} first_server_mp=${first.mp} delta=${delta} from_keydown_ms=${first.at - start}`;
@@ -206,7 +208,7 @@ test("四人画圈、凝固、开放加入、圈聊与离圈只读", async ({ br
   const marker = (p: Player) => p.page.getByTestId("minimap").locator(`[data-testid="minimap-circle"][data-circle="${circle.id}"]`);
   const invite = (p: Player) => p.page.locator(`[data-testid="invitation-prompt"][data-subject="ToCircle"][data-circle="${circle.id}"]`);
   const banner = (p: Player) => element(p, "circle-banner", circle);
-  const center = () => ({ x: circle.center.x + 0.5, y: circle.center.y + 0.5 });
+  const center = () => ({ x: circle.center.x, y: circle.center.y });
   const inside = (p: Player) => distance(latest(p).pos, center()) <= p.wire.rules!.circleRadius;
   const members = (p: Player, n: number) => expect(row(p).getByTestId("circle-members")).toHaveText(String(n), { timeout: 7000 });
   const send = async (p: Player, text: string) => {

@@ -3,7 +3,7 @@ package ahc.services.realtime.objects
 import ahc.services.chat.objects.ChatEvent
 import ahc.services.identity.objects.IdentityTypes.*
 import ahc.services.social.objects.SocialEvent
-import ahc.services.world.objects.{AgentGate, AvatarView, Pos, SelfStatus, WorldEvent, WorldInfo}
+import ahc.services.world.objects.{AgentGate, AvatarView, Facing, Tile, SelfStatus, WorldEvent, WorldInfo}
 import ahc.shared.JsonConventions.given
 import io.circe.derivation.{ConfiguredCodec, ConfiguredEnumCodec}
 import sttp.tapir.Schema
@@ -27,7 +27,7 @@ object TabRole:
   * 因此没有应用层的 Ping 帧。
   */
 enum ClientFrame derives ConfiguredCodec, Schema: // [FROZEN]
-  case Step(pos: Pos) // Pilot 的位置上报（≤10Hz）
+  case Walk(dir: Facing) // Pilot 请求沿四方向走一格
   case TakeOver       // Occupied 标签页请求接管
 
 /** 服务器 → 浏览器。 */
@@ -35,7 +35,7 @@ enum ServerFrame derives ConfiguredCodec, Schema: // [FROZEN]
   case Welcome(role: TabRole, info: WorldInfo, gate: AgentGate)
   case Roster(avatars: List[AvatarView])  // 视野内角色，10Hz
   case Gone(account: AccountId)           // 离开视野或离开世界
-  case Correction(pos: Pos)               // 位置校验失败，回滚到此
+  case Correction(tile: Tile)               // 位置校验失败，回滚到此
   case Status(self: SelfStatus)           // 自己在世界中时：MP/HP/冷却/位置变化
   case GateChanged(gate: AgentGate)       // 三个在场条件任一变化
   case RoleChanged(role: TabRole)         // 被接管、托管切换

@@ -1,7 +1,7 @@
 package ahc.services.agent.objects
 
 import ahc.services.social.objects.{Circle, CirclePhase}
-import ahc.services.world.objects.{AvatarView, Controller, GameRules, Pos, Terrain, Tile, WalkGrid}
+import ahc.services.world.objects.{AvatarView, Controller, GameRules, Vision, Terrain, Tile, WalkGrid}
 
 object ViewRender: // [FROZEN]
   val legend: Map[String, String] = Map(
@@ -14,19 +14,19 @@ object ViewRender: // [FROZEN]
     "~" -> "水面，不可走",
     "#" -> "障碍，不可走",
     "." -> "可走",
-    " " -> "地图外"
+    "?" -> "视线外"
   )
 
   private val markerPriority = "AHPGY"
 
-  def render(grid: WalkGrid, self: Pos, others: List[AvatarView], circles: List[Circle], rules: GameRules): ViewGrid =
-    val center = self.tile
-    val origin = Tile(center.x - rules.viewHalfWidth, center.y - rules.viewHalfHeight)
+  def render(grid: WalkGrid, center: Tile, others: List[AvatarView], circles: List[Circle], rules: GameRules): ViewGrid =
+    val seen = Vision.visible(grid, center, rules.visionRadius)
+    val origin = Tile(center.x - rules.visionRadius, center.y - rules.visionRadius)
     val avatarMarkers = others.map { avatar =>
       val marker = avatar.controller match
         case Controller.Agent(_) => 'A'
         case Controller.Human    => 'H'
-      avatar.pos.tile -> marker
+      avatar.tile -> marker
     }
     val circleMarkers = circles.flatMap { circle =>
       val marker = circle.phase match
@@ -40,10 +40,11 @@ object ViewRender: // [FROZEN]
       if markerPriority.indexOf(left) <= markerPriority.indexOf(right) then left else right
     }
 
-    val rows = List.tabulate(2 * rules.viewHalfHeight + 1) { row =>
-      (0 to 2 * rules.viewHalfWidth).iterator.map { column =>
+    val rows = List.tabulate(2 * rules.visionRadius + 1) { row =>
+      (0 to 2 * rules.visionRadius).iterator.map { column =>
         val tile = Tile(origin.x + column, origin.y + row)
-        if tile == center then '@'
+        if !seen(tile) then '?'
+        else if tile == center then '@'
         else markers.getOrElse(tile, terrainMarker(grid, tile))
       }.mkString
     }

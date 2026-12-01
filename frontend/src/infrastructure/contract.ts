@@ -20,8 +20,9 @@ export {
   getApiV1ProfileDirectory200Response as DirectoryPageSchema,
 } from "../generated/validators";
 
-export type { SelfStatus, AvatarView, Pos, TeleportRequest } from "../generated/models";
+export type { SelfStatus, AvatarView, Facing, MoveTicket, TeleportRequest } from "../generated/models";
 export {
+  postApiV1WorldMoveTo200Response as MoveTicketSchema,
   postApiV1WorldTeleportBody as TeleportRequestSchema,
   postApiV1WorldTeleport200Response as SelfStatusSchema,
 } from "../generated/validators";

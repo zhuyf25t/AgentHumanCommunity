@@ -161,7 +161,7 @@ class RateLimitHttpSpec extends CatsEffectSuite:
       request(path, Method.POST, body = Some("{"), remote = remote, csrf = csrf)
 
   private def observed(world: WorldApi, clock: IO[Timestamp], polls: Queue[IO, Timestamp]): WorldApi = new WorldApi:
-    export world.{info, enter, leave, step, teleport, selfStatus, snapshotAll, spend, delegation, setDelegation,
+    export world.{info, enter, leave, walk, visible, takeCorrection, teleport, selfStatus, snapshotAll, spend, delegation, setDelegation,
       agentSeen, agentLastSeen, moveTo, advance, encounters}
     def avatars: IO[List[AvatarView]] = world.avatars.flatTap(_ => clock.flatMap(polls.offer))
 

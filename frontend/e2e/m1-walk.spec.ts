@@ -2,7 +2,7 @@ import { expect, test, type BrowserContext, type Page, type TestInfo } from "@pl
 import { randomBytes, randomUUID } from "node:crypto";
 import { appendFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ServerFrameSchema, SelfStatusSchema, type GameRules, type Pos } from "../src/infrastructure/contract";
+import { ServerFrameSchema, SelfStatusSchema, type GameRules, type Tile } from "../src/infrastructure/contract";
 import type { LiveWorld } from "../src/shared/stores/liveWorldStore";
 import type { TerrainGrid } from "../src/shared/map/tiledMap";
 
@@ -61,7 +61,7 @@ function account() {
 }
 
 function observeWorld(page: Page) {
-  const statuses: Pos[] = [];
+  const statuses: Tile[] = [];
   let rules: GameRules | undefined;
   let corrections = 0;
   page.on("websocket", socket => {
@@ -69,14 +69,14 @@ function observeWorld(page: Page) {
     socket.on("framereceived", ({ payload }) => {
       const frame = ServerFrameSchema.parse(JSON.parse(payload.toString()));
       if (frame.kind === "Welcome") rules = frame.info.rules;
-      if (frame.kind === "Status") statuses.push(frame.self.avatar.pos);
+      if (frame.kind === "Status") statuses.push(frame.self.avatar.tile);
       if (frame.kind === "Correction") corrections++;
     });
   });
   return { statuses, rules: () => rules, corrections: () => corrections };
 }
 
-async function coords(page: Page): Promise<Pos> {
+async function coords(page: Page): Promise<Tile> {
   const text = await page.getByTestId("minimap-coords").innerText();
   const match = /^\((\d+), (\d+)\)$/.exec(text);
   if (!match) throw new Error("小地图坐标无法读取：" + text);
@@ -159,7 +159,7 @@ async function teleport(page: Page, x: number, y: number, ok: (action: string) =
   expect(response.status()).toBe(200);
   const self = SelfStatusSchema.parse(await response.json());
   ok("穿越响应 HTTP 200、结构已核对");
-  expect(self.avatar.pos).toEqual({ x: x + 0.5, y: y + 0.5 });
+  expect(self.avatar.tile).toEqual({ x: x + 0.5, y: y + 0.5 });
   ok("服务端穿越落点已核对");
   await expect(map).toBeHidden();
   ok("大地图已收起");
@@ -350,13 +350,13 @@ test("A4 注册、连续行走、撞墙、穿越、标签页接管及双人视�
         const { getLiveWorldSnap } = await import(entry.name) as { getLiveWorldSnap(): LiveWorld };
         const state = getLiveWorldSnap();
         const peer = state.others.get(id);
-        return { bServer: state.self?.avatar.pos, bLocal: state.localPos, aRoster: peer?.pos, aController: peer?.controller.kind };
+        return { bServer: state.self?.avatar.tile, bLocal: state.localPos, aRoster: peer?.tile, aController: peer?.controller.kind };
       }, aAtMeeting.avatar.accountId);
-      note("A teleport=" + JSON.stringify(aAtMeeting.avatar.pos) + "; B observation=" + JSON.stringify(observed));
+      note("A teleport=" + JSON.stringify(aAtMeeting.avatar.tile) + "; B observation=" + JSON.stringify(observed));
       return observed;
     }, { timeout: 45_000, intervals: [300, 1000] }).toEqual({
-      bServer: { x: 61.5, y: 35.5 }, bLocal: { x: 61.5, y: 35.5 },
-      aRoster: aAtMeeting.avatar.pos, aController: "Human",
+      bServer: { x: 61, y: 35 }, bLocal: { x: 61.5, y: 35.5 },
+      aRoster: aAtMeeting.avatar.tile, aController: "Human",
     });
     stages.ok("双人实时世界状态已核对");
 

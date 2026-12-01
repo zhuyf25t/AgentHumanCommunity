@@ -1,13 +1,14 @@
-import type { AvatarView, InboxEntry, Invitation, Pos, Relations } from "@/infrastructure/contract";
+import type { AvatarView, InboxEntry, Invitation, Relations } from "@/infrastructure/contract";
+import type { Pos } from "@/shared/map/camera";
 import type { Failure } from "@/shared/commandState";
 
 export type Nearby = { accountId: string; distance: number; controller: AvatarView["controller"] };
 
 export function nearbyPlayers(self: Pos, others: Iterable<AvatarView>, radius: number, excluded: ReadonlySet<string>): Nearby[] {
   const nearby: Nearby[] = [];
-  for (const { accountId, pos, controller } of others) {
+  for (const { accountId, tile, controller } of others) {
     if (excluded.has(accountId)) continue;
-    const distance = Math.hypot(pos.x - self.x, pos.y - self.y);
+    const distance = Math.hypot(tile.x - self.x, tile.y - self.y);
     if (distance <= radius) nearby.push({ accountId, distance, controller });
   }
   return nearby.sort((a, b) => a.distance - b.distance || a.accountId.localeCompare(b.accountId));

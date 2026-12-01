@@ -5,10 +5,13 @@
  * OpenAPI spec version: 1
  */
 
-export type StepKind = typeof StepKind[keyof typeof StepKind];
+export type Facing = typeof Facing[keyof typeof Facing];
 
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
-export const StepKind = {
-  Step: 'Step',
+export const Facing = {
+  E: 'E',
+  N: 'N',
+  S: 'S',
+  W: 'W',
 } as const;

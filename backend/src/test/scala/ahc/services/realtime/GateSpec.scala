@@ -389,7 +389,7 @@ class GateSpec extends CatsEffectSuite:
       _ <- s.agent("agent/gate").map(_.expect[AgentGate])
       _ <- page(s).use { p =>
         IO {
-          assertEquals(p.firstStatus.avatar.pos, spawn.center)
+          assertEquals(p.firstStatus.avatar.tile, spawn)
           assertEquals(p.firstStatus.mp, rules.mpMax)
         }
       }

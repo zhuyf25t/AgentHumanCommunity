@@ -95,7 +95,7 @@ async function observeSockets(context: BrowserContext) {
           const frame = JSON.parse(e.data);
           if (frame.kind === "Welcome") audit.welcomes++;
           if (frame.kind === "Status") {
-            const pos = frame.self.avatar.pos;
+            const pos = frame.self.avatar.tile;
             audit.lastServerTile = "(" + Math.floor(pos.x) + ", " + Math.floor(pos.y) + ")";
           }
           if (frame.kind === "Roster") {
@@ -336,7 +336,7 @@ test("P3 关闭后 30 秒重新入场，原位置保留且观察者持续 120 �
   expect(response.status()).toBe(200);
   const landed = SelfStatusSchema.parse(await response.json());
   expect(landed.avatar.accountId === aId).toBe(true);
-  expect(landed.avatar.pos).toEqual({ x: target.x + 0.5, y: target.y + 0.5 });
+  expect(landed.avatar.tile).toEqual(target);
   const marker = "(" + target.x + ", " + target.y + ")";
   await world.reload({ waitUntil: "domcontentloaded" });
   await expect(world.getByTestId("connection-state")).toHaveText("已连接");

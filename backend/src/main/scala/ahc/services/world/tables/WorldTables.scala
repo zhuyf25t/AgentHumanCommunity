@@ -46,7 +46,7 @@ private[world] object WorldTables:
           WHERE account_id = ${id.value}""".update.run.void
 
   def save(id: AccountId, avatar: AvatarState, hp: Option[Hp]): ConnectionIO[Unit] =
-    val tile = avatar.pos.tile
+    val tile = avatar.tile
     val at = avatar.vitalsAt.instant.atOffset(ZoneOffset.UTC)
     val vitals = fr"UPDATE avatars SET tile_x = ${tile.x}, tile_y = ${tile.y}, mp = ${avatar.mp.value}, vitals_at = $at"
     val health = hp.fold(Fragment.empty)(value => fr", hp = ${value.value}")

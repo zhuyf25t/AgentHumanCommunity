@@ -3,7 +3,7 @@ package ahc.shared
 import ahc.services.chat.objects.ChatTypes.MessageBody
 import ahc.services.identity.objects.ActorKind
 import ahc.services.identity.objects.IdentityTypes.{AccountId, Handle}
-import ahc.services.world.objects.{AvatarView, Controller, Pos, SelfStatus}
+import ahc.services.world.objects.{AvatarView, Controller, Facing, Tile, SelfStatus}
 import ahc.services.world.objects.WorldTypes.Hp
 import ahc.shared.SharedTypes.{Mp, Timestamp}
 import io.circe.{Encoder, Json, Printer}
@@ -40,8 +40,9 @@ class JsonConventionsSpec extends munit.FunSuite:
   }
 
   test("HTTP printer omits empty optional fields") {
-    val avatar = AvatarView(AccountId(new UUID(0, 2)), Pos(0.5, 0.5), Controller.Human)
-    val output = ApiJson.jsonPrinter.print(SelfStatus(avatar, Mp(100), None).asJson)
+    val avatar = AvatarView(AccountId(new UUID(0, 2)), Tile(0, 0), Facing.S, Controller.Human)
+    val output = ApiJson.jsonPrinter.print(SelfStatus(avatar, Mp(100), None, None).asJson)
     assert(!output.contains("socialCooldownUntil"))
+    assert(!output.contains("route"))
     assert(!output.contains("null"))
   }

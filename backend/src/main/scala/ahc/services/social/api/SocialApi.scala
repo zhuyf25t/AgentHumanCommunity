@@ -10,7 +10,7 @@ import ahc.services.social.objects.*
 import ahc.services.social.objects.SocialTypes.*
 import ahc.services.social.tables.SocialTables
 import ahc.services.world.api.WorldApi
-import ahc.services.world.objects.{GameRules, Pos, ViewRect}
+import ahc.services.world.objects.{GameRules, Tile}
 import ahc.shared.{CommandError, KeyedLocks}
 import ahc.shared.SharedTypes.{IdempotencyKey, Timestamp}
 import cats.data.EitherT
@@ -77,7 +77,7 @@ object SocialApi:
       publishSafely {
         world.avatars.flatMap { online =>
           val viewers = online.iterator.collect {
-            case avatar if ViewRect.contains(avatar.pos, circle.center.center, rules) => avatar.accountId
+            case avatar if world.visible(avatar.tile)(circle.center) => avatar.accountId
           }.toSet
           events.publish(circle.members.toSet ++ viewers ++ departed, SocialEvent.CircleChanged(circle))
         }
@@ -107,7 +107,7 @@ object SocialApi:
         val b = avatars.find(_.accountId == y)
         (a, b) match
           case (Some(from), Some(to)) =>
-            Either.cond(from.pos.distanceTo(to.pos) <= rules.interactRadius, (), CommandError.OutOfRange(rules.interactRadius))
+            Either.cond(from.tile.distanceTo(to.tile) <= rules.interactRadius, (), CommandError.OutOfRange(rules.interactRadius))
           case _ => Left(CommandError.Conflict("notInWorld"))
       })
 
@@ -262,9 +262,9 @@ object SocialApi:
     private final case class CircleChanges(notices: List[String], closed: Option[(Invitation, Boolean)] = None)
     private type CircleEdit = EitherT[ConnectionIO, CommandError, CircleChanges]
 
-    private def inRange(circle: Circle, pos: Option[Pos]): Either[CommandError, Unit] =
+    private def inRange(circle: Circle, pos: Option[Tile]): Either[CommandError, Unit] =
       pos.toRight(notInWorld).flatMap { p =>
-        Either.cond(p.distanceTo(circle.center.center) <= rules.circleRadius, (), CommandError.OutOfRange(rules.circleRadius))
+        Either.cond(p.distanceTo(circle.center) <= rules.circleRadius, (), CommandError.OutOfRange(rules.circleRadius))
       }
 
     private def announcement(c: ConversationId, text: String): IO[Unit] =
@@ -278,9 +278,9 @@ object SocialApi:
           case None => (for
             online <- EitherT.liftF(world.avatars)
             creator <- EitherT.fromOption[IO](online.find(_.accountId == me), notInWorld: CommandError)
-            center = creator.pos.tile
+            center = creator.tile
             recipients = online.collect {
-              case avatar if avatar.accountId != me && avatar.pos.distanceTo(center.center) <= rules.circleRadius => avatar.accountId
+              case avatar if avatar.accountId != me && avatar.tile.distanceTo(center) <= rules.circleRadius => avatar.accountId
             }
             now <- EitherT.liftF(clock)
             id <- EitherT.liftF(IO(CircleId(UUID.randomUUID())))
@@ -353,7 +353,7 @@ object SocialApi:
     def joinCircle(actor: Actor, request: CircleRequest): IO[Either[CommandError, Circle]] =
       val me = actor.account.id
       world.avatars.flatMap { online =>
-        val position = online.find(_.accountId == me).map(_.pos)
+        val position = online.find(_.accountId == me).map(_.tile)
         editCircle(request.circle) { (circle, now) =>
           for
             _ <- EitherT.cond[ConnectionIO](circle.phase == CirclePhase.Settled(Openness.Open), (), CommandError.Forbidden("circleClosed"): CommandError)
@@ -397,19 +397,20 @@ object SocialApi:
     def nearbyCircles(actor: Actor): IO[Either[CommandError, List[Circle]]] =
       (for
         online <- EitherT.liftF(world.avatars)
-        viewer <- EitherT.fromOption[IO](online.find(_.accountId == actor.account.id).map(_.pos), notInWorld: CommandError)
+        viewer <- EitherT.fromOption[IO](online.find(_.accountId == actor.account.id).map(_.tile), notInWorld: CommandError)
         circles <- EitherT.liftF(SocialTables.liveCircles.transact(xa))
-      yield circles.map(_._1).filter(c => ViewRect.contains(viewer, c.center.center, rules))
-        .sortBy(c => (viewer.distanceTo(c.center.center), c.id.value.toString))).value
+        visible = world.visible(viewer)
+      yield circles.map(_._1).filter(c => visible(c.center))
+        .sortBy(c => (viewer.distanceTo(c.center), c.id.value.toString))).value
 
     // Return the new phase, if any, and the next continuous-scatter start time.
-    private def advance(circle: Circle, now: Timestamp, positions: Map[AccountId, Pos],
+    private def advance(circle: Circle, now: Timestamp, positions: Map[AccountId, Tile],
                         since: Option[Timestamp], idle: Boolean): (Option[CirclePhase], Option[Timestamp]) =
       circle.phase match
         case CirclePhase.Proposed(expiry) =>
           (Option.when(!now.isBefore(expiry))(CirclePhase.Dissolved), None)
         case CirclePhase.Forming(deadline) =>
-          val present = circle.members.count(id => positions.get(id).exists(_.distanceTo(circle.center.center) <= rules.circleRadius))
+          val present = circle.members.count(id => positions.get(id).exists(_.distanceTo(circle.center) <= rules.circleRadius))
           if !now.isBefore(deadline) then
             val phase = if present >= rules.settleQuorum then CirclePhase.Settled(Openness.Closed) else CirclePhase.Dissolved
             (Some(phase), None)
@@ -425,7 +426,7 @@ object SocialApi:
       for
         now <- clock
         online <- world.avatars
-        positions = online.iterator.map(v => v.accountId -> v.pos).toMap
+        positions = online.iterator.map(v => v.accountId -> v.tile).toMap
         live <- SocialTables.liveCircles.transact(xa)
         settled = live.collect { case (circle, _) if circle.phase.isInstanceOf[CirclePhase.Settled] => circle.conversation }
         last <- if settled.isEmpty then IO.pure(Map.empty[ConversationId, Timestamp]) else chat.lastMessageAt(settled)
@@ -474,7 +475,7 @@ object SocialApi:
                 case Some(circle) if circle.members.contains(me) =>
                   if mode == AccessMode.Read then IO.pure(Right(()))
                   else if circle.phase == CirclePhase.Dissolved then IO.pure(Left(CommandError.Conflict("circleDissolved")))
-                  else world.avatars.map(online => inRange(circle, online.find(_.accountId == me).map(_.pos)))
+                  else world.avatars.map(online => inRange(circle, online.find(_.accountId == me).map(_.tile)))
                 case _ => IO.pure(Left(CommandError.Forbidden("conversation")))
               }
             }

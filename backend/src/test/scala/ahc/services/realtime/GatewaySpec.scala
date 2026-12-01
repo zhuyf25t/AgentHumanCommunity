@@ -46,8 +46,8 @@ private[services] object WorldPageFixture:
 class GatewaySpec extends CatsEffectSuite:
   private val alice = AccountId(new UUID(0L, 1L))
   private val bob = AccountId(new UUID(0L, 2L))
-  private val spawn = Tile(61, 35).center
-  private val wall = Tile(50, 37).center
+  private val spawn = Tile(61, 35)
+  private val wall = Facing.N
   private val timing = GatewayTiming(80.millis, 5.seconds, 300.millis, 25.millis, 20.millis)
 
   private case class WorldState(
@@ -59,23 +59,25 @@ class GatewaySpec extends CatsEffectSuite:
 
   private class TestWorld(val state: Ref[IO, WorldState]) extends WorldApi:
     export WorldApi.m0Placeholder.{delegation, setDelegation, agentSeen, agentLastSeen}
-    export WorldApi.m0Placeholder.{moveTo, advance, encounters}
+    export WorldApi.m0Placeholder.{moveTo, advance, encounters, takeCorrection}
+    def visible(from: Tile): Set[Tile] =
+      (for x <- -10 to 10; y <- -10 to 10 if x*x + y*y <= 100 yield Tile(from.x + x, from.y + y)).toSet
     def info = WorldApi.m0Placeholder.info
     def selfStatus(id: AccountId) = state.get.map(_.online.get(id))
     def avatars = state.get.map(_.online.values.map(_.avatar).toList)
     def enter(id: AccountId) = state.modify { s =>
-      val self = s.online.getOrElse(id, SelfStatus(AvatarView(id, spawn, Controller.Human), GameRules.default.mpMax, None))
+      val self = s.online.getOrElse(id, SelfStatus(AvatarView(id, spawn, Facing.S, Controller.Human), GameRules.default.mpMax, None, None))
       (s.copy(online = s.online.updated(id, self), enters = id :: s.enters), self)
     }
     def leave(id: AccountId) = state.update(s => s.copy(online = s.online - id, leaves = id :: s.leaves))
-    def step(id: AccountId, to: Pos): IO[Either[CommandError, StepResult]] = state.modify { s =>
+    def walk(id: AccountId, dir: Facing): IO[Either[CommandError, WalkResult]] = state.modify { s =>
       val seen = s.copy(steps = id :: s.steps)
       s.online.get(id) match
         case None => (seen, Left(CommandError.Conflict("notInWorld")))
-        case Some(self) if to == wall => (seen, Right(StepResult.Corrected(self.avatar.pos)))
+        case Some(self) if dir == wall => (seen, Right(WalkResult.Corrected(self.avatar.tile)))
         case Some(self) =>
-          val next = self.copy(avatar = self.avatar.copy(pos = to))
-          (seen.copy(online = s.online.updated(id, next)), Right(StepResult.Moved(next)))
+          val next = self.copy(avatar = self.avatar.copy(tile = self.avatar.tile.next(dir), facing = dir))
+          (seen.copy(online = s.online.updated(id, next)), Right(WalkResult.Accepted(next)))
     }
     def teleport(actor: Actor, target: Tile): IO[Either[CommandError, SelfStatus]] =
       IO.raiseError(new IllegalStateException("Gateway must not call teleport"))
@@ -188,7 +190,7 @@ class GatewaySpec extends CatsEffectSuite:
       (socket(f.gw, alice), socket(f.gw, alice)).tupled.use { (_, b) =>
         for
           _ <- b.status // Drain initial Status; TakeOver delimits the observation without a sleep.
-          _ <- b.send(ClientFrame.Step(wall))
+          _ <- b.send(ClientFrame.Walk(wall))
           _ <- b.send(ClientFrame.TakeOver)
           seen <- Stream.repeatEval(b.next).takeThrough(_ != ServerFrame.RoleChanged(TabRole.Pilot))
             .compile.toList.timeout(5.seconds)
@@ -206,15 +208,15 @@ class GatewaySpec extends CatsEffectSuite:
   test("G5 Pilot accepted and blocked steps receive Status and Correction") {
     fixture().use { f =>
       socket(f.gw, alice).use { a =>
-        val road = Pos(62.5, 35.5)
+        val road = spawn.next(Facing.E)
         for
           _ <- a.status
-          _ <- a.send(ClientFrame.Step(road))
+          _ <- a.send(ClientFrame.Walk(Facing.E))
           after <- a.status
-          _ <- a.send(ClientFrame.Step(wall))
+          _ <- a.send(ClientFrame.Walk(wall))
           correction <- a.until { case ServerFrame.Correction(pos) => pos }
         yield
-          assertEquals(after.avatar.pos, road)
+          assertEquals(after.avatar.tile, road)
           assertEquals(correction, road)
       }
     }
@@ -269,8 +271,8 @@ class GatewaySpec extends CatsEffectSuite:
           forA <- a.roster(bob)
           forB <- b.roster(alice)
         yield
-          assertEquals(forA, List(AvatarView(bob, spawn, Controller.Human)))
-          assertEquals(forB, List(AvatarView(alice, spawn, Controller.Human)))
+          assertEquals(forA, List(AvatarView(bob, spawn, Facing.S, Controller.Human)))
+          assertEquals(forB, List(AvatarView(alice, spawn, Facing.S, Controller.Human)))
       }
     }
   }
@@ -280,9 +282,9 @@ class GatewaySpec extends CatsEffectSuite:
       socket(f.gw, alice).use { a =>
         for
           _ <- a.status
-          _ <- a.send(ClientFrame.Step(spawn)).replicateA_(15)
+          _ <- a.send(ClientFrame.Walk(Facing.E)).replicateA_(15)
           _ <- a.status.replicateA_(15)
-          _ <- a.send(ClientFrame.Step(spawn))
+          _ <- a.send(ClientFrame.Walk(Facing.E))
           code <- a.closed
           state <- f.world.state.get
         yield
@@ -305,10 +307,10 @@ class GatewaySpec extends CatsEffectSuite:
           }
           offline <- f.gw.gate(alice)
           _ <- IO.sleep(200.millis)
-          _ <- b.send(ClientFrame.Step(spawn))
+          _ <- b.send(ClientFrame.Walk(Facing.E))
           // Bob's original Status was queued before this movement. Use a distinct position.
-          _ <- b.send(ClientFrame.Step(Pos(62.5, 35.5)))
-          moved <- b.until { case ServerFrame.Status(s) if s.avatar.pos == Pos(62.5, 35.5) => s }
+          _ <- b.send(ClientFrame.Walk(Facing.E))
+          moved <- b.until { case ServerFrame.Status(s) if s.avatar.tile == spawn.next(Facing.E) => s }
           online <- f.gw.gate(bob)
         yield
           assertEquals(moved.avatar.accountId, bob)
@@ -345,8 +347,8 @@ class GatewaySpec extends CatsEffectSuite:
             welcome <- b.welcome
             initial <- b.status
             _ <- (1 to 10).toList.traverse_ { n =>
-              val to = Pos(spawn.x + n / 32.0, spawn.y)
-              b.send(ClientFrame.Step(to)) *> b.status.map(s => assertEquals(s.avatar.pos, to))
+              val to = Tile(spawn.x + n, spawn.y)
+              b.send(ClientFrame.Walk(Facing.E)) *> b.status.map(s => assertEquals(s.avatar.tile, to))
             }
             rosters <- b.until { case ServerFrame.Roster(nearby) => nearby }.replicateA(2)
             beforeRelease <- state.get
@@ -417,24 +419,24 @@ class GatewaySpec extends CatsEffectSuite:
   test("C5/C6 fifty concurrent pilots complete twenty steps each in five seconds with snapshots, then leave".tag(Load)) {
     val accounts = (1 to 50).toList.map(n => AccountId(new UUID(0L, n.toLong)))
     val quiet = timing.copy(ping = 30.seconds, timeout = 1.minute, roster = 5.seconds)
-    def target(index: Int, step: Int): Pos = Pos(spawn.x + step / 32.0, spawn.y + index / 128.0)
+    def target(step: Int): Tile = Tile(spawn.x + step, spawn.y)
     for
       clock <- Ref.of[IO, Timestamp](Timestamp.fromInstant(Instant.EPOCH))
       state <- Ref.of[IO, WorldState](WorldState())
-      snapshot <- Deferred[IO, Map[AccountId, Pos]]
+      snapshot <- Deferred[IO, Map[AccountId, Tile]]
       world = new TestWorld(state):
         override def snapshotAll: IO[Unit] = this.state.get.flatMap { current =>
-          val positions = current.online.view.mapValues(_.avatar.pos).toMap
+          val positions = current.online.view.mapValues(_.avatar.tile).toMap
           snapshot.complete(positions).void.whenA(current.steps.nonEmpty && positions.size == accounts.size)
         }
       _ <- Gateway.live(world, quiet, clock.get).use { gw =>
         val load = accounts.parTraverse(id => socket(gw, id)).use { sockets =>
           def move(steps: Range.Inclusive): IO[Unit] = sockets.zipWithIndex.parTraverse_ { (s, index) =>
             steps.toList.traverse_ { n =>
-              val pos = target(index, n)
-              s.send(ClientFrame.Step(pos)) *> s.status.map { self =>
+              val pos = target(n)
+              s.send(ClientFrame.Walk(Facing.E)) *> s.status.map { self =>
                 assertEquals(self.avatar.accountId, accounts(index))
-                assertEquals(self.avatar.pos, pos)
+                assertEquals(self.avatar.tile, pos)
               }
             }
           }
@@ -451,7 +453,7 @@ class GatewaySpec extends CatsEffectSuite:
             assert(midway.values.exists(_ != spawn))
             assertEquals(finalState.steps.groupMapReduce(identity)(_ => 1)(_ + _), accounts.map(_ -> 20).toMap)
             accounts.zipWithIndex.foreach { (id, index) =>
-              assertEquals(finalState.online(id).avatar.pos, target(index, 20))
+              assertEquals(finalState.online(id).avatar.tile, target(20))
             }
         }
         val snapshots = Stream.awakeEvery[IO](10.millis).evalMap(_ => world.snapshotAll).compile.drain

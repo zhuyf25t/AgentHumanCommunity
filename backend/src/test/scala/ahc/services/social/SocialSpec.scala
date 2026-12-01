@@ -40,20 +40,22 @@ import scala.util.Using
 private[social] final class SocialTestWorld(
     val positions: Ref[IO, List[AvatarView]], val balances: Ref[IO, Map[AccountId, Mp]]
 ) extends WorldApi:
-  export WorldApi.m0Placeholder.{info, enter, leave, step, teleport, snapshotAll}
+  export WorldApi.m0Placeholder.{info, enter, leave, walk, takeCorrection, teleport, snapshotAll}
   export WorldApi.m0Placeholder.{delegation, setDelegation, agentSeen, agentLastSeen}
   export WorldApi.m0Placeholder.{moveTo, advance, encounters}
+  private val openGrid = WalkGrid.from(100, 75, Vector.fill(7500)(Terrain.Grass)).toOption.get
+  def visible(from: Tile): Set[Tile] = Vision.visible(openGrid, from, GameRules.default.visionRadius)
   def avatars: IO[List[AvatarView]] = positions.get
   def balance(id: AccountId): IO[Mp] = balances.get.map(_.getOrElse(id, GameRules.default.mpMax))
   def selfStatus(id: AccountId): IO[Option[SelfStatus]] =
-    (avatars, balance(id)).mapN((views, mp) => views.find(_.accountId == id).map(SelfStatus(_, mp, None)))
+    (avatars, balance(id)).mapN((views, mp) => views.find(_.accountId == id).map(SelfStatus(_, mp, None, None)))
   def spend(id: AccountId, cost: Mp): IO[Either[CommandError, SelfStatus]] =
     avatars.flatMap(_.find(_.accountId == id) match
       case None => IO.pure(Left(CommandError.Conflict("notInWorld")))
       case Some(view) => balances.modify { current =>
         Vitals.spend(current.getOrElse(id, GameRules.default.mpMax), cost) match
           case Left(error) => (current, Left(error))
-          case Right(mp) => (current.updated(id, mp), Right(SelfStatus(view, mp, None)))
+          case Right(mp) => (current.updated(id, mp), Right(SelfStatus(view, mp, None, None)))
       }
     )
 
@@ -90,7 +92,7 @@ class SocialSpec extends CatsEffectSuite:
   private def key(): IdempotencyKey = IdempotencyKey(UUID.randomUUID())
   private def body(text: String): MessageBody = MessageBody.parse(text).fold(s => fail(s), identity)
   private def ok[A](r: Either[CommandError, A]): A = r.fold(e => fail(s"unexpected $e"), identity)
-  private def avatar(who: Actor, x: Double): AvatarView = AvatarView(who.account.id, Pos(x, 0), Controller.Human)
+  private def avatar(who: Actor, x: Int): AvatarView = AvatarView(who.account.id, Tile(x, 0), Facing.S, Controller.Human)
 
   private case class Scene(a: Actor, b: Actor, c: Actor, time: Ref[IO, Timestamp],
       positions: Ref[IO, List[AvatarView]], world: SocialTestWorld, social: SocialApi, chat: ChatApi):
@@ -115,7 +117,7 @@ class SocialSpec extends CatsEffectSuite:
               VALUES (${account.id.value}, ${account.email.value}, ${account.handle.value}, 'unused', now())""".update.run
       }.transact(db())
       time <- Ref.of[IO, Timestamp](start)
-      positions <- Ref.of[IO, List[AvatarView]](List(avatar(a, 0), avatar(b, 3.9), avatar(c, 2)))
+      positions <- Ref.of[IO, List[AvatarView]](List(avatar(a, 0), avatar(b, 3), avatar(c, 2)))
       balances <- Ref.of[IO, Map[AccountId, Mp]](Map.empty)
       world = new SocialTestWorld(positions, balances)
       // Both facades use the real tables and clock. Social needs only the two internal chat operations.
@@ -148,7 +150,7 @@ class SocialSpec extends CatsEffectSuite:
   test("S2 rejects distance 4.1, either offline actor, and self; exactly four is in range") {
     for
       s <- scene("s02")
-      _ <- s.positions.set(List(avatar(s.a, 0), avatar(s.b, 4.1)))
+      _ <- s.positions.set(List(avatar(s.a, 0), avatar(s.b, 5)))
       far <- s.invite(s.a, s.b)
       _ <- s.positions.set(List(avatar(s.b, 1)))
       missingSender <- s.invite(s.a, s.b)

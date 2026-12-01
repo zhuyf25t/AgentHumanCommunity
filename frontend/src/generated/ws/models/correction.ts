@@ -4,10 +4,10 @@
  * WebSocket frames
  * OpenAPI spec version: 1
  */
-import type { Pos } from './pos';
+import type { Tile } from './tile';
 import type { CorrectionKind } from './correctionKind';
 
 export interface Correction {
-  pos: Pos;
+  tile: Tile;
   kind: CorrectionKind;
 }

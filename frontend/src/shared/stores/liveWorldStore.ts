@@ -1,5 +1,6 @@
 import { create } from "zustand";
-import type { AgentGate, AvatarView, Pos, SelfStatus, TabRole } from "@/infrastructure/contract";
+import type { AgentGate, AvatarView, SelfStatus, TabRole } from "@/infrastructure/contract";
+import type { Pos } from "@/shared/map/camera";
 
 export type ConnectionState =
   | { kind: "idle" }

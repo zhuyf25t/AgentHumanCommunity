@@ -49,7 +49,7 @@ class Evidence {
     });
     cdp.on("Network.webSocketFrameSent", event => {
       if (worldSockets.has(event.requestId) && event.response.opcode === 1) {
-        try { if (JSON.parse(event.response.payloadData).kind === "Step") sentSteps++; } catch { /* Not a game Step. */ }
+        try { if (JSON.parse(event.response.payloadData).kind === "Walk") sentSteps++; } catch { /* Not a game Step. */ }
       }
     });
     cdp.on("Network.requestWillBeSent", event => {

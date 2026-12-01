@@ -10,8 +10,6 @@ import java.time.Duration
 final case class AgentState(
     hp: Hp,
     hpAt: Timestamp,
-    path: List[Pos] = Nil,
-    pathAt: Option[Timestamp] = None,
     inView: Set[AccountId] = Set.empty
 )
 object AgentState:

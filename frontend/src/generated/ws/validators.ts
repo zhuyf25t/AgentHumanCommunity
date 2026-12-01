@@ -7,20 +7,17 @@
 import * as zod from 'zod';
 
 export const clientFrameResponse = zod.union([zod.object({
-  "pos": zod.object({
-  "x": zod.number(),
-  "y": zod.number()
-}),
-  "kind": zod.enum(['Step'])
-}),zod.object({
   "kind": zod.enum(['TakeOver'])
+}),zod.object({
+  "dir": zod.enum(['E', 'N', 'S', 'W']),
+  "kind": zod.enum(['Walk'])
 })])
 
 
 export const serverFrameResponse = zod.union([zod.object({
-  "pos": zod.object({
-  "x": zod.number(),
-  "y": zod.number()
+  "tile": zod.object({
+  "x": zod.number().int(),
+  "y": zod.number().int()
 }),
   "kind": zod.enum(['Correction'])
 }),zod.object({
@@ -179,10 +176,11 @@ export const serverFrameResponse = zod.union([zod.object({
 }),zod.object({
   "avatars": zod.array(zod.object({
   "accountId": zod.string().uuid(),
-  "pos": zod.object({
-  "x": zod.number(),
-  "y": zod.number()
+  "tile": zod.object({
+  "x": zod.number().int(),
+  "y": zod.number().int()
 }),
+  "facing": zod.enum(['E', 'N', 'S', 'W']),
   "controller": zod.union([zod.object({
   "hp": zod.number().int(),
   "kind": zod.enum(['Agent'])
@@ -195,10 +193,11 @@ export const serverFrameResponse = zod.union([zod.object({
   "self": zod.object({
   "avatar": zod.object({
   "accountId": zod.string().uuid(),
-  "pos": zod.object({
-  "x": zod.number(),
-  "y": zod.number()
+  "tile": zod.object({
+  "x": zod.number().int(),
+  "y": zod.number().int()
 }),
+  "facing": zod.enum(['E', 'N', 'S', 'W']),
   "controller": zod.union([zod.object({
   "hp": zod.number().int(),
   "kind": zod.enum(['Agent'])
@@ -207,7 +206,14 @@ export const serverFrameResponse = zod.union([zod.object({
 })])
 }),
   "mp": zod.number(),
-  "socialCooldownUntil": zod.string().datetime({}).optional()
+  "socialCooldownUntil": zod.string().datetime({}).optional(),
+  "route": zod.object({
+  "target": zod.object({
+  "x": zod.number().int(),
+  "y": zod.number().int()
+}),
+  "remaining": zod.number().int()
+}).optional()
 }),
   "kind": zod.enum(['Status'])
 }),zod.object({
@@ -239,13 +245,12 @@ export const serverFrameResponse = zod.union([zod.object({
   "hpRegenPerMin": zod.number().int(),
   "repelDamage": zod.number().int(),
   "knockoutCooldownSec": zod.number().int(),
-  "viewHalfWidth": zod.number().int(),
-  "viewHalfHeight": zod.number().int(),
+  "visionRadius": zod.number().int(),
   "interactRadius": zod.number(),
   "repelRadius": zod.number(),
   "circleRadius": zod.number(),
   "walkSpeedTilesPerSec": zod.number(),
-  "agentMoveMaxSteps": zod.number().int(),
+  "moveMaxSteps": zod.number().int(),
   "inviteTtlSec": zod.number().int(),
   "formingSec": zod.number().int(),
   "settleQuorum": zod.number().int(),

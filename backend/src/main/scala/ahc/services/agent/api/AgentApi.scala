@@ -11,7 +11,7 @@ import ahc.services.realtime.objects.Event
 import ahc.services.social.api.SocialApi
 import ahc.services.social.objects.SocialEvent
 import ahc.services.world.api.WorldApi
-import ahc.services.world.objects.{GameRules, LoadedMap, ViewRect, WorldEvent}
+import ahc.services.world.objects.{GameRules, LoadedMap, WorldEvent}
 import ahc.services.world.objects.WorldTypes.EncounterSeq
 import ahc.shared.CommandError
 import cats.data.EitherT
@@ -99,8 +99,9 @@ object AgentApi:
     private def visibleAccounts(me: AccountId): IO[Set[AccountId]] =
       world.avatars.map { avatars =>
         avatars.find(_.accountId == me).fold(Set.empty[AccountId]) { self =>
+          val visible = world.visible(self.tile)
           avatars.iterator
-            .filter(avatar => avatar.accountId != me && ViewRect.contains(self.pos, avatar.pos, rules))
+            .filter(avatar => avatar.accountId != me && visible(avatar.tile))
             .map(_.accountId)
             .toSet
         }
@@ -114,10 +115,11 @@ object AgentApi:
       (for
         self <- EitherT.fromOptionF(world.selfStatus(me), notInWorld)
         others <- EitherT.liftF(world.avatars.map(_.filterNot(_.accountId == me)))
-        pos = self.avatar.pos
-        players <- EitherT.liftF(others.filter(avatar => ViewRect.contains(pos, avatar.pos, rules)).traverse { avatar =>
+        pos = self.avatar.tile
+        visible = world.visible(pos)
+        players <- EitherT.liftF(others.filter(avatar => visible(avatar.tile)).traverse { avatar =>
           profile.cardOf(avatar.accountId).map { result =>
-            result.toOption.map(card => NearbyPlayer(card, avatar, pos.distanceTo(avatar.pos)))
+            result.toOption.map(card => NearbyPlayer(card, avatar, pos.distanceTo(avatar.tile)))
           }
         })
         circles <- EitherT(social.nearbyCircles(actor).map {

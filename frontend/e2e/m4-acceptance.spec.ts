@@ -6,7 +6,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { basename, isAbsolute, join, sep } from "node:path";
 import {
   ActorSchema, AgentGateSchema, AgentLinkSchema, CircleSchema, HistorySchema, MessageSchema, PlayerCardSchema,
-  SelfStatusSchema, ServerFrameSchema, type AvatarView, type Circle, type Message, type Pos, type TabRole, type Tile,
+  SelfStatusSchema, ServerFrameSchema, type AvatarView, type Circle, type Message, type TabRole, type Tile,
 } from "../src/infrastructure/contract";
 import { getApiV1ChatVerify200Response } from "../src/generated/validators";
 
@@ -133,7 +133,7 @@ test.describe("043 人类浏览器验收", () => {
     page.on("websocket", socket => {
       if (new URL(socket.url()).host !== new URL(origin).host || new URL(socket.url()).pathname !== "/ws") return;
       socket.on("framesent", ({ payload }) => {
-        if (typeof payload === "string" && JSON.parse(payload).kind === "Step") wire.steps++;
+        if (typeof payload === "string" && JSON.parse(payload).kind === "Walk") wire.steps++;
       });
       socket.on("framereceived", ({ payload }) => {
         const parsed = ServerFrameSchema.safeParse(JSON.parse(payload.toString()));
@@ -220,7 +220,7 @@ test.describe("043 人类浏览器验收", () => {
     await map.getByRole("button", { name: "定位", exact: true }).click();
     const response = await submit(page, "world/teleport", () => map.getByTestId("teleport-confirm").click());
     const status = await read(response, SelfStatusSchema.parse, "人类地图定位");
-    expect(status.avatar.pos).toEqual({ x: tile.x + 0.5, y: tile.y + 0.5 });
+    expect(status.avatar.tile).toEqual({ x: tile.x, y: tile.y });
     // Pilot teleport updates the local camera from HTTP before its next WebSocket Status.
     wire.self = status.avatar;
     await expect(map).toBeHidden(waitUi);
@@ -268,13 +268,13 @@ test.describe("043 人类浏览器验收", () => {
 
   async function agentPixels(page: Page, wire: ReturnType<typeof observe>, own: boolean, account: string) {
     const avatar = own ? wire.self : wire.roster.find(item => item.accountId === account);
-    const camera = wire.self?.pos;
+    const camera = wire.self?.tile;
     if (!avatar || avatar.controller.kind !== "Agent" || !camera || !wire.tileSize) return false;
     const box = await page.getByTestId("world-canvas").boundingBox();
     if (!box) return false;
     const scale = wire.tileSize * 3;
-    const x = Math.floor(box.x + box.width / 2 + (avatar.pos.x - camera.x - 0.25) * scale);
-    const centerY = box.y + box.height / 2 + (avatar.pos.y - camera.y) * scale;
+    const x = Math.floor(box.x + box.width / 2 + (avatar.tile.x - camera.x - 0.25) * scale);
+    const centerY = box.y + box.height / 2 + (avatar.tile.y - camera.y) * scale;
     const top = Math.floor(centerY - 0.625 * scale);
     const bottom = Math.floor(centerY);
     if (x < 0 || x >= viewport.width || top < 0 || bottom >= viewport.height) return false;
@@ -295,7 +295,7 @@ test.describe("043 人类浏览器验收", () => {
   }
 
   const circleSelector = (name: string, circle: Circle) => '[data-testid="' + name + '"][data-circle="' + circle.id + '"]';
-  const distance = (a: Pos, b: Pos) => Math.hypot(a.x - b.x, a.y - b.y);
+  const distance = (a: Tile, b: Tile) => Math.hypot(a.x - b.x, a.y - b.y);
 
   async function openCircleChat(page: Page, circle: Circle) {
     await page.bringToFront();
@@ -495,18 +495,18 @@ test.describe("043 人类浏览器验收", () => {
 
       const circle = await stage("④ H2 行走并画圈，H3 和 Agent 加入后凝固", async () => {
         await h2.bringToFront();
-        const before = w2.self?.pos;
+        const before = w2.self?.tile;
         const target = () => w2.roster.find(avatar => avatar.accountId === people.owner && avatar.controller.kind === "Agent");
-        requireCheck(before && target() && distance(before, target()!.pos) > 4, "H2 起点须在 Agent 四格以外");
+        requireCheck(before && target() && distance(before, target()!.tile) > 4, "H2 起点须在 Agent 四格以外");
         const steps = w2.steps;
         await h2.keyboard.down("a");
         try {
-          await expect.poll(() => Boolean(w2.self && w2.self.pos.x <= 64.5), { timeout: 12_000, intervals: [40, 50] }).toBe(true);
+          await expect.poll(() => Boolean(w2.self && w2.self.tile.x <= 64.5), { timeout: 12_000, intervals: [40, 50] }).toBe(true);
         } finally {
           await h2.keyboard.up("a");
         }
-        requireCheck(w2.steps > steps && w2.self && target() && distance(w2.self.pos, target()!.pos) <= 4, "H2 服务器座标未走入 Agent 四格内");
-        log("H2 WALK steps=" + (w2.steps - steps) + " pos=" + JSON.stringify(w2.self.pos));
+        requireCheck(w2.steps > steps && w2.self && target() && distance(w2.self.tile, target()!.tile) <= 4, "H2 服务器座标未走入 Agent 四格内");
+        log("H2 WALK steps=" + (w2.steps - steps) + " pos=" + JSON.stringify(w2.self.tile));
         await expect(h1.getByTestId("circle-draw")).toBeDisabled(waitUi);
         await h2.getByTestId("circle-draw").click();
         const dialog = h2.getByTestId("circle-draw-dialog");
@@ -731,7 +731,7 @@ import { createInterface as presenceReadline } from "node:readline";
 import { fileURLToPath as presenceFileURLToPath } from "node:url";
 import { ActorSchema as PresenceActorSchema, AgentGateSchema as PresenceGateSchema,
   SelfStatusSchema as PresenceSelfStatusSchema, ServerFrameSchema as PresenceServerFrameSchema,
-  type Pos as PresencePos, type ServerFrame as PresenceServerFrame } from "../src/infrastructure/contract";
+  type Tile as PresenceTile, type ServerFrame as PresenceServerFrame } from "../src/infrastructure/contract";
 
 
 presenceTest.describe("043 S0 · A6–A9 在场、断网、接管和 Agent 离线", () => {
@@ -751,13 +751,13 @@ presenceTest.describe("043 S0 · A6–A9 在场、断网、接管和 Agent 离�
     { action: "observe"; wait: 0 | 25 } | { action: "moveTo"; target: {x: number; y: number} };
   type Reply = { id: number; ok: boolean; status: number | null; startedAt: string; finishedAt: string;
     durationMs: number; data: unknown; error?: string };
-  type Peer = { pos: PresencePos; controller: "Human" | "Agent" };
+  type Peer = { pos: PresenceTile; controller: "Human" | "Agent" };
   type Wire = {
     welcomes: {at: number; socket: number; role: string; frame: Extract<PresenceServerFrame, {kind: "Welcome"}>}[];
     roles: {at: number; role: string}[];
     gates: {at: number; gate: Extract<PresenceServerFrame, {kind: "GateChanged"}>["gate"]}[];
     rosters: {at: number; peer: Peer | null}[];
-    statuses: {at: number; pos: PresencePos; controller: "Human" | "Agent"}[];
+    statuses: {at: number; pos: PresenceTile; controller: "Human" | "Agent"}[];
     steps: {at: number}[];
     sockets: {number: number; closedAt?: number}[];
     errors: number;
@@ -1001,10 +1001,10 @@ presenceTest.describe("043 S0 · A6–A9 在场、断网、接管和 Agent 离�
       socket.on("socketerror", () => log("WS 连接错误", { role, socket: session.number }));
       socket.on("framesent", event => {
         if (typeof event.payload !== "string") return;
-        if (JSON.parse(event.payload).kind === "Step") {
+        if (JSON.parse(event.payload).kind === "Walk") {
           const at = Date.now();
           wire.steps.push({ at });
-          log("WS Step", { role, at });
+          log("WS Walk", { role, at });
         }
       });
       socket.on("framereceived", event => {
@@ -1022,12 +1022,12 @@ presenceTest.describe("043 S0 · A6–A9 在场、断网、接管和 Agent 离�
               agentTimeoutSec: data.info.rules.agentTimeoutSec } : {}) });
         } else if (data.kind === "Roster" && role === "H2") {
           const avatar = data.avatars.find(item => item.accountId === h1);
-          const peer = avatar ? { pos: avatar.pos, controller: avatar.controller.kind } : null;
+          const peer = avatar ? { pos: avatar.tile, controller: avatar.controller.kind } : null;
           wire.rosters.push({ at, peer });
           if (JSON.stringify(peer) !== JSON.stringify(wire.rosters.at(-2)?.peer)) log("H2 WS Roster 变化", { at, peer });
         } else if (data.kind === "Status") {
           const { avatar } = data.self;
-          const state = { at, pos: avatar.pos, controller: avatar.controller.kind };
+          const state = { at, pos: avatar.tile, controller: avatar.controller.kind };
           wire.statuses.push(state);
         } else if (data.kind === "GateChanged") {
           wire.gates.push({ at, gate: data.gate });
@@ -1088,11 +1088,11 @@ presenceTest.describe("043 S0 · A6–A9 在场、断网、接管和 Agent 离�
   async function observeAgent() {
     const reply = await sim.request({ action: "observe", wait: 0 });
     presenceExpect(reply.status).toBe(200);
-    const data = reply.data as { self?: { avatar?: { pos: PresencePos; controller: {kind: string} } } };
+    const data = reply.data as { self?: { avatar?: { tile: PresenceTile; controller: {kind: string} } } };
     const avatar = data.self?.avatar;
     presenceExpect(avatar?.controller?.kind).toBe("Agent");
-    presenceExpect(Number.isFinite(avatar?.pos.x) && Number.isFinite(avatar?.pos.y)).toBe(true);
-    return { ...reply, position: avatar!.pos };
+    presenceExpect(Number.isFinite(avatar?.tile.x) && Number.isFinite(avatar?.tile.y)).toBe(true);
+    return { ...reply, position: avatar!.tile };
   }
 
   function pause(reply: Reply, blocker: "NoWorldPage" | "HumanControl") {
@@ -1219,8 +1219,8 @@ presenceTest.describe("043 S0 · A6–A9 在场、断网、接管和 Agent 离�
     presenceExpect(teleport.status()).toBe(200);
     const landed = PresenceSelfStatusSchema.parse(await teleport.json());
     presenceExpect(landed.avatar.accountId).toBe(h1);
-    presenceExpect(landed.avatar.pos).toEqual({ x: 61.5, y: 32.5 });
-    log("H1 设定 A8 路线起点", { status: teleport.status(), pos: landed.avatar.pos, target: { x: 73, y: 32 } });
+    presenceExpect(landed.avatar.tile).toEqual({ x: 61, y: 32 });
+    log("H1 设定 A8 路线起点", { status: teleport.status(), pos: landed.avatar.tile, target: { x: 70, y: 32 } });
     await world.page.reload({ waitUntil: "domcontentloaded", timeout: stepTimeout });
     await until(() => world.wire.welcomes.at(-1)?.socket === 2 ? true : undefined, "H1 路线准备后未重连");
     await presenceExpect(world.page.getByTestId("minimap-coords")).toHaveText("(61, 32)", { timeout: stepTimeout });
@@ -1479,7 +1479,7 @@ presenceTest.describe("043 S0 · A6–A9 在场、断网、接管和 Agent 离�
     presenceTest.setTimeout(55_000);
     phase = "A8";
     const before = await roster("Agent", "A8 路径开始前");
-    presenceExpect(before.peer?.pos).toEqual({ x: 61.5, y: 32.5 });
+    presenceExpect(before.peer?.pos).toEqual({ x: 61, y: 32 });
     let settled = false;
     const waiting = sim.request({ action: "observe", wait: 25 }, 32_000).then(
       reply => ({ reply }), (error: unknown) => ({ error }),
@@ -1491,7 +1491,7 @@ presenceTest.describe("043 S0 · A6–A9 在场、断网、接管和 Agent 离�
     presenceExpect(settled).toBe(false);
     log("并发 observe 证明长轮询已挂起", { status: proof.status, startedAt: proof.startedAt, finishedAt: proof.finishedAt });
 
-    const destination = { x: 73, y: 32 };
+    const destination = { x: 70, y: 32 };
     const move = await sim.request({ action: "moveTo", target: destination });
     presenceExpect(move.status).toBe(200);
     const ticket = move.data as { steps?: number; arriveAt?: string };
@@ -1499,7 +1499,7 @@ presenceTest.describe("043 S0 · A6–A9 在场、断网、接管和 Agent 离�
     const arrival = Date.parse(ticket.arriveAt ?? "");
     presenceExpect(arrival).toBeGreaterThan(Date.now());
     const intermediate = await until(() => observer.wire.rosters.find(frame => frame.at >= Date.parse(move.startedAt) &&
-      frame.peer?.controller === "Agent" && frame.peer.pos.x > 61.5 && frame.peer.pos.x < 73.5),
+      frame.peer?.controller === "Agent" && frame.peer.pos.x > 61.5 && frame.peer.pos.x < 70),
     "H2 没有看到途中移动的 Agent", 2_000);
     presenceExpect(settled, "切换前 observe 必须仍挂起").toBe(false);
     log("H2 看到尚未到达目的地的移动", { ...intermediate, arriveAt: ticket.arriveAt, destination });
@@ -1546,7 +1546,7 @@ presenceTest.describe("043 S0 · A6–A9 在场、断网、接管和 Agent 离�
     await page.keyboard.down("d");
     try { await sleep(1_000); }
     finally { await page.keyboard.up("d"); }
-    presenceExpect(world.wire.steps.some(frame => frame.at >= keyboardAt), "D 键必须产生真实 WS Step").toBe(true);
+    presenceExpect(world.wire.steps.some(frame => frame.at >= keyboardAt), "D 键必须产生真实 WS Walk").toBe(true);
     const walked = await until(() => observer.wire.rosters.find(frame => frame.at >= keyboardAt &&
       frame.peer?.controller === "Human" && frame.peer.pos.x > stopped.x + 0.75), "H2 未见 D 键改变 Pilot 位置");
     const authoritative = await until(() => world.wire.statuses.find(frame => frame.at >= keyboardAt &&
@@ -1615,7 +1615,7 @@ presenceTest.describe("043 S0 · A6–A9 在场、断网、接管和 Agent 离�
     presenceExpect(sim.count).toBe(requestCount + 1);
     const returned = await roster("Agent", "A9 第一次请求后角色重新入场");
     presenceExpect(returned.at).toBeGreaterThanOrEqual(Date.parse(resume.reply.startedAt));
-    const tileOf = (pos: PresencePos) => ({ x: Math.floor(pos.x), y: Math.floor(pos.y) });
+    const tileOf = (pos: PresenceTile) => ({ x: Math.floor(pos.x), y: Math.floor(pos.y) });
     const savedTile = tileOf(saved);
     presenceExpect(tileOf(returned.peer!.pos)).toEqual(savedTile);
     await presenceExpect(banner).toHaveCount(0, { timeout: stepTimeout });

@@ -1,4 +1,5 @@
-import type { Circle, CirclePhase, GameRules, InboxEntry, Invitation, Pos, Relations } from "@/infrastructure/contract";
+import type { Circle, CirclePhase, GameRules, InboxEntry, Invitation, Relations } from "@/infrastructure/contract";
+import type { Pos } from "@/shared/map/camera";
 import { palette } from "@/shared/theme";
 import { codePoints } from "./chat";
 

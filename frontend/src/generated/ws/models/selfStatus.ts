@@ -5,9 +5,11 @@
  * OpenAPI spec version: 1
  */
 import type { AvatarView } from './avatarView';
+import type { Route } from './route';
 
 export interface SelfStatus {
   avatar: AvatarView;
   mp: number;
   socialCooldownUntil?: string;
+  route?: Route;
 }

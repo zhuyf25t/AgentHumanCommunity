@@ -1,3 +1,4 @@
+import { tileCenter } from "@/shared/map/camera";
 import { describe, expect, it } from "vitest";
 import vectors from "../../../../../../contract/test-vectors/ws-frames.json";
 import { ServerFrameSchema, type ServerFrame } from "@/infrastructure/contract";
@@ -34,7 +35,7 @@ describe("applyServerFrame", () => {
   it("U5 initializes Pilot position from the first Status and preserves local movement on later Status", () => {
     const first = applyServerFrame(applyServerFrame(idle, welcome), status);
     expect(first.self).toEqual(status.self);
-    expect(first.localPos).toEqual(avatar.pos);
+    expect(first.localPos).toEqual(tileCenter(avatar.tile));
 
     const moving = { ...first, localPos: { x: 59, y: 62 } };
     const updated = { ...status.self, mp: status.self.mp - 1 };
@@ -46,15 +47,15 @@ describe("applyServerFrame", () => {
   it("U5 follows consecutive server positions in Monitor and resumes Pilot from the last Status", () => {
     const start = applyServerFrame(applyServerFrame(idle, welcome), status);
     const monitor = applyServerFrame(start, { kind: "RoleChanged", role: "Monitor" });
-    const firstPos = { x: avatar.pos.x + 1, y: avatar.pos.y };
+    const firstPos = { x: avatar.tile.x + 1, y: avatar.tile.y };
     const secondPos = { x: firstPos.x + 1, y: firstPos.y };
-    const first = applyServerFrame(monitor, { kind: "Status", self: { ...status.self, avatar: { ...avatar, pos: firstPos } } });
-    expect(first.localPos).toEqual(firstPos);
-    const second = applyServerFrame(first, { kind: "Status", self: { ...first.self!, avatar: { ...avatar, pos: secondPos } } });
-    expect(second.localPos).toEqual(secondPos);
+    const first = applyServerFrame(monitor, { kind: "Status", self: { ...status.self, avatar: { ...avatar, tile: firstPos } } });
+    expect(first.localPos).toEqual(tileCenter(firstPos));
+    const second = applyServerFrame(first, { kind: "Status", self: { ...first.self!, avatar: { ...avatar, tile: secondPos } } });
+    expect(second.localPos).toEqual(tileCenter(secondPos));
     const pilot = applyServerFrame({ ...second, localPos: firstPos }, { kind: "RoleChanged", role: "Pilot" });
     expect(pilot.connection).toEqual({ kind: "live", role: "Pilot" });
-    expect(pilot.localPos).toEqual(secondPos);
+    expect(pilot.localPos).toEqual(tileCenter(secondPos));
   });
 
   it("initializes Pilot from the re-entering Status when the Monitor's avatar was away", () => {
@@ -67,12 +68,13 @@ describe("applyServerFrame", () => {
     };
     const pilot = applyServerFrame(monitor, { kind: "RoleChanged", role: "Pilot" });
     expect(pilot.localPos).toBeNull();
-    expect(applyServerFrame(pilot, status).localPos).toEqual(avatar.pos);
+    expect(applyServerFrame(pilot, status).localPos).toEqual(tileCenter(avatar.tile));
   });
 
   it("replaces the entire roster and removes Gone accounts immediately", () => {
     const other = { ...avatar, accountId: "00000000-0000-0000-0000-000000000003" };
     const first = applyServerFrame(idle, { kind: "Roster", avatars: [avatar, other] });
+    expect(applyServerFrame(first, { kind: "Roster", avatars: [{ ...avatar }, { ...other }] })).toBe(first);
     const second = applyServerFrame(first, { kind: "Roster", avatars: [other] });
     expect(second.others).toEqual(new Map([[other.accountId, other]]));
     const third = applyServerFrame(second, { kind: "Gone", account: other.accountId });
@@ -84,7 +86,7 @@ describe("applyServerFrame", () => {
   it("applies Correction to the local position immediately", () => {
     const previous = applyServerFrame(idle, status);
     const pos = { x: 3, y: 4 };
-    expect(applyServerFrame(previous, { kind: "Correction", pos })).toEqual({ ...previous, localPos: pos });
+    expect(applyServerFrame(previous, { kind: "Correction", tile: pos })).toEqual({ ...previous, localPos: tileCenter(pos) });
   });
 
   it("updates the role on RoleChanged and the gate on GateChanged", () => {

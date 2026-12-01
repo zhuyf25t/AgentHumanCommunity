@@ -76,6 +76,14 @@ class WorldSpec extends CatsEffectSuite:
 
   private case class Scenario(world: WorldApi, owner: Actor, clock: Ref[IO, Timestamp]):
     val id = owner.account.id
+    def advance(ms: Long): IO[Unit] =
+      clock.update(at => Timestamp.fromInstant(at.instant.plusMillis(ms))) *> world.advance
+    def walk(dir: Facing): IO[SelfStatus] = for
+      result <- world.walk(id, dir)
+      _ = moved(result)
+      _ <- advance(250)
+      self <- world.selfStatus(id)
+    yield self.getOrElse(fail("missing avatar after completed walk"))
 
   private def scenario(name: String): IO[Scenario] =
     for
@@ -91,8 +99,8 @@ class WorldSpec extends CatsEffectSuite:
 
   private def success[A](result: Either[CommandError, A]): A =
     result.fold(e => fail(s"expected success, got $e"), identity)
-  private def moved(result: Either[CommandError, StepResult]): SelfStatus = success(result) match
-    case StepResult.Moved(self) => self
+  private def moved(result: Either[CommandError, WalkResult]): SelfStatus = success(result) match
+    case WalkResult.Accepted(self) => self
     case other => fail(s"expected Moved, got $other")
 
   test("W1 info returns the real auditorium and default game rules") {
@@ -109,7 +117,7 @@ class WorldSpec extends CatsEffectSuite:
       self <- s.world.enter(s.id)
       row <- saved(s.id)
     yield
-      assertEquals(self.avatar, AvatarView(s.id, Pos(61.5, 35.5), Controller.Human))
+      assertEquals(self.avatar, AvatarView(s.id, spawn, Facing.S, Controller.Human))
       assertEquals(self.mp, Mp(100))
       assertEquals((row.x, row.y, row.delegation, row.mp, row.hp), (61, 35, "human", 100.0, 100))
       assertEquals(row.at.toInstant, start.instant)
@@ -119,7 +127,7 @@ class WorldSpec extends CatsEffectSuite:
     for
       s <- scenario("world03")
       _ <- s.world.enter(s.id)
-      step <- s.world.step(s.id, Tile(63, 35).center)
+      step <- s.world.walk(s.id, Facing.E)
       again <- s.world.enter(s.id)
       count <- sql"SELECT count(*) FROM avatars WHERE account_id = ${s.id.value}".query[Long].unique.transact(database())
     yield
@@ -127,17 +135,17 @@ class WorldSpec extends CatsEffectSuite:
       assertEquals(count, 1L)
   }
 
-  test("W4 two-tile walk charges one MP; a later walk settles elapsed regeneration first") {
+  test("W4 walking charges on arrival and settles regeneration before the next charge") {
     for
       s <- scenario("world04")
       _ <- s.world.enter(s.id)
-      first <- s.world.step(s.id, Tile(63, 35).center)
-      _ <- s.clock.set(Timestamp.fromInstant(start.instant.plusMillis(125)))
-      next <- s.world.step(s.id, Tile(64, 35).center)
+      first <- s.walk(Facing.E)
+      next <- s.walk(Facing.E)
     yield
-      assertEquals(moved(first).avatar.pos, Tile(63, 35).center)
-      assertEquals(moved(first).mp, Mp(99))
-      assertEquals(moved(next).mp, Mp(99)) // 99 + 0.125 × 4 − 0.5
+      assertEquals(first.avatar.tile, spawn.next(Facing.E))
+      assertEquals(next.avatar.tile, spawn.next(Facing.E).next(Facing.E))
+      assertEquals(first.mp, Mp(99.5))
+      assertEquals(next.mp, Mp(99.5))
   }
 
   test("W5 a short step into the auditorium is corrected without a charge") {
@@ -147,37 +155,36 @@ class WorldSpec extends CatsEffectSuite:
       s <- scenario("world05")
       _ <- s.world.enter(s.id)
       arrived <- s.world.teleport(s.owner, edge)
-      denied <- s.world.step(s.id, wall.center)
+      denied <- s.world.walk(s.id, Facing.W)
       after <- s.world.selfStatus(s.id)
     yield
       assertEquals(map().grid.terrainAt(wall), Some(Terrain.Building))
-      assertEquals(success(denied), StepResult.Corrected(edge.center))
-      assertEquals(after, Some(success(arrived)))
+      assertEquals(success(denied), WalkResult.Corrected(edge))
+      assertEquals(after, Some(success(arrived).copy(avatar = success(arrived).avatar.copy(facing = Facing.W))))
   }
 
   test("W6 step and teleport outside the world report notInWorld") {
     for
       s <- scenario("world06")
-      step <- s.world.step(s.id, spawn.center)
+      step <- s.world.walk(s.id, Facing.E)
       tp <- s.world.teleport(s.owner, spawn)
     yield
       assertEquals(step.swap.toOption, Some(CommandError.Conflict("notInWorld")))
       assertEquals(tp.swap.toOption, Some(CommandError.Conflict("notInWorld")))
   }
 
-  test("W7 teleport charges the distance cost and immediately restores three tiles of allowance") {
-    val far = Tile(64, 35)
+  test("W7 teleport charges the tile distance and cancels an unfinished walk") {
     for
       s <- scenario("world07")
       _ <- s.world.enter(s.id)
-      first <- s.world.step(s.id, far.center)
-      tp <- s.world.teleport(s.owner, spawn)
-      next <- s.world.step(s.id, Tile(58, 35).center)
+      first <- s.walk(Facing.E)
+      _ <- s.world.walk(s.id, Facing.E).map(moved)
+      tp <- s.world.teleport(s.owner, spawn).map(success)
+      _ <- s.advance(250)
+      landed <- s.world.selfStatus(s.id)
     yield
-      val landed = success(tp)
-      assertEquals(landed.avatar.pos, spawn.center)
-      assertEquals(landed.mp, moved(first).mp - Vitals.teleportCost(far.center, spawn, rules))
-      assertEquals(moved(next).avatar.pos, Tile(58, 35).center)
+      assertEquals(landed.map(_.avatar.tile), Some(spawn))
+      assertEquals(tp.mp, first.mp - Vitals.teleportCost(first.avatar.tile, spawn, rules))
   }
 
   test("W8 building and out-of-bounds teleports preserve the original state") {
@@ -207,27 +214,27 @@ class WorldSpec extends CatsEffectSuite:
       denied <- s.world.teleport(s.owner, east)
       after <- s.world.selfStatus(s.id)
     yield
-      val required = Vitals.teleportCost(before.avatar.pos, east, rules)
+      val required = Vitals.teleportCost(before.avatar.tile, east, rules)
       assert(before.mp.value < required.value)
       assertEquals(denied.swap.toOption, Some(CommandError.NotEnoughMp(required, before.mp)))
       assertEquals(after, Some(before))
   }
 
-  test("W10 leave persists a fractional position as a tile; reconnect settles ten offline seconds") {
+  test("W10 leave persists the most recently completed tile; reconnect settles ten offline seconds") {
     val west = Tile(59, 35)
     for
       s <- scenario("world10")
       _ <- s.world.enter(s.id)
       _ <- List(west, spawn, west).traverse_(t => s.world.teleport(s.owner, t).map(success))
-      step <- s.world.step(s.id, Pos(59.75, 35.5))
+      step <- s.walk(Facing.E)
       _ <- s.world.leave(s.id)
       offline <- s.world.selfStatus(s.id)
       _ <- s.clock.update(_.plusSeconds(10))
       again <- s.world.enter(s.id)
     yield
       assertEquals(offline, None)
-      assertEquals(again.avatar.pos, west.center)
-      assertEqualsDouble(again.mp.value, moved(step).mp.value + 40.0, 0.000001)
+      assertEquals(again.avatar.tile, west.next(Facing.E))
+      assertEqualsDouble(again.mp.value, step.mp.value + 40.0, 0.000001)
       assert(again.mp.value < rules.mpMax.value)
   }
 
@@ -238,7 +245,7 @@ class WorldSpec extends CatsEffectSuite:
       _ <- s.world.leave(s.id)
       _ <- sql"UPDATE avatars SET tile_x = 50, tile_y = 37 WHERE account_id = ${s.id.value}".update.run.transact(database())
       again <- s.world.enter(s.id)
-    yield assertEquals(again.avatar.pos, spawn.center)
+    yield assertEquals(again.avatar.tile, spawn)
   }
 
   test("W11 snapshotAll persists both players' settled MP, positions and timestamp") {
@@ -303,31 +310,16 @@ class WorldSpec extends CatsEffectSuite:
         case other => fail(s"expected Invalid(body), got $other")
   }
 
-  test("W13 twenty concurrent steps share one allowance and one final position") {
-    val east = Tile(63, 35).center
-    val west = Tile(59, 35).center
+  test("W13 twenty concurrent walks occupy at most one active slot and one queued slot") {
     for
       s <- scenario("world13")
       _ <- s.world.enter(s.id)
-      go <- Deferred[IO, Unit]
-      fibers <- (1 to 20).toList.traverse { i =>
-        (go.get *> s.world.step(s.id, if i % 2 == 0 then east else west)).start
-      }
-      _ <- go.complete(())
-      results <- fibers.traverse(_.joinWithNever)
+      results <- List.fill(20)(s.world.walk(s.id, Facing.E)).parSequence
+      _ <- s.advance(2000)
       finalSelf <- s.world.selfStatus(s.id)
     yield
-      val verdicts = results.map(success)
-      val accepted = verdicts.collect { case StepResult.Moved(self) => self.avatar.pos }
-      val corrected = verdicts.collect { case StepResult.Corrected(pos) => pos }
-      val last = finalSelf.getOrElse(fail("missing final status"))
-      // The first two-tile step leaves one tile of allowance at the fixed time.
-      // Repeats of that destination cost zero; the opposite destination is four tiles away.
-      assertEquals(accepted.size, 10)
-      assertEquals(corrected.size, 10)
-      assertEquals(accepted.toSet, Set(last.avatar.pos))
-      assertEquals(corrected.toSet, Set(last.avatar.pos))
-      assertEquals(last.mp, Mp(99))
+      assertEquals(results.map(moved).map(_.avatar.tile).distinct, List(spawn))
+      assertEquals(finalSelf.map(_.avatar.tile), Some(spawn.next(Facing.E).next(Facing.E)))
   }
 
   test("avatars lists online human players at their current positions and removes departed players") {
@@ -337,7 +329,7 @@ class WorldSpec extends CatsEffectSuite:
       empty <- s.world.avatars
       _ <- s.world.enter(s.id)
       second <- s.world.enter(other.account.id)
-      result <- s.world.step(s.id, Tile(63, 35).center)
+      result <- s.world.walk(s.id, Facing.E)
       both <- s.world.avatars
       _ <- s.world.leave(s.id)
       remaining <- s.world.avatars
@@ -403,10 +395,10 @@ class WorldSpec extends CatsEffectSuite:
         a <- scenario("c1_blocked")
         b <- actor("c1_walker").map(_.account.id)
         _ <- a.world.enter(a.id) *> a.world.enter(b)
-        mark <- a.world.step(a.id, Tile(62, 35).center).map(moved)
+        mark <- a.walk(Facing.E)
         walk = (first: Int) => (first until first + 10).toList.traverse_ { i =>
-          val target = Pos(spawn.center.x + i / 10.0, spawn.center.y)
-          a.world.step(b, target).map(result => assertEquals(moved(result).avatar.pos, target))
+          val dir = if i % 2 == 1 then Facing.E else Facing.W
+          a.world.walk(b, dir).map(moved) *> a.advance(250)
         }.timeout(500.millis)
         _ <- whileWriteBlocked(a.id, a.world.leave(a.id))(walk(1))
         offline <- a.world.selfStatus(a.id)
@@ -414,29 +406,28 @@ class WorldSpec extends CatsEffectSuite:
         updates <- sql"SELECT count(*) FROM c1_avatar_updates WHERE account_id = ${a.id.value}".query[Long].unique.transact(database())
         row <- saved(a.id)
         restored <- a.world.enter(a.id)
-        _ <- a.world.step(a.id, Tile(63, 35).center).map(moved)
+        _ <- a.world.walk(a.id, Facing.E).map(moved)
         _ <- whileWriteBlocked(a.id, a.world.snapshotAll)(walk(11))
         lastB <- a.world.selfStatus(b)
       yield
         assertEquals(offline, None)
         assertEquals(updates, 1L)
-        assertEquals(Tile(row.x, row.y), mark.avatar.pos.tile)
+        assertEquals(Tile(row.x, row.y), mark.avatar.tile)
         assertEqualsDouble(row.mp, mark.mp.value, 1e-9)
-        assertEquals(restored, mark)
-        assertEquals(lastB.map(_.avatar.pos), Some(Tile(63, 35).center))
+        assertEquals(restored.avatar.tile, mark.avatar.tile)
+        assertEquals(lastB.map(_.avatar.tile), Some(spawn.next(Facing.N)))
     }
   }
 
   test("C2 one account's concurrent enter, twenty steps, teleport and leave have a legal serial result") {
     val target = Tile(62, 35)
-    val east = target.center
     val absent = CommandError.Conflict("notInWorld")
     for
       a <- scenario("c2_serial")
       initial <- a.world.enter(a.id)
       go <- Deferred[IO, Unit]
       entering = go.get *> a.world.enter(a.id)
-      walking = (1 to 20).toList.parTraverse(_ => go.get *> a.world.step(a.id, east))
+      walking = (1 to 20).toList.parTraverse(_ => go.get *> a.world.walk(a.id, Facing.E))
       jumping = go.get *> a.world.teleport(a.owner, target)
       leaving = go.get *> a.world.leave(a.id)
       raced <- (entering, walking, jumping, leaving, go.complete(())).parTupled.timeout(5.seconds)
@@ -444,69 +435,63 @@ class WorldSpec extends CatsEffectSuite:
       online <- a.world.selfStatus(a.id)
       persisted <- saved(a.id)
     yield
-      val afterWalk = initial.copy(avatar = initial.avatar.copy(pos = east),
-        mp = Vitals.chargeWalk(initial.mp, initial.avatar.pos.distanceTo(east), rules))
-      def jumped(from: SelfStatus): SelfStatus =
-        from.copy(avatar = from.avatar.copy(pos = east), mp = from.mp - Vitals.teleportCost(from.avatar.pos, target, rules))
-      val walkResults = steps.flatMap {
-        case Left(error) => assertEquals(error, absent); Nil
-        case Right(StepResult.Moved(status)) => List(status)
-        case other => fail(s"unexpected one-tile step: $other")
-      }
-      val jumpResult = jump.fold(error => { assertEquals(error, absent); None }, Some(_))
-      // With fixed time, the first move costs 0.5 MP. All repeats at its destination cost zero.
-      // Teleport either takes the first move itself, or charges its base cost at the destination.
-      val walkedFirst = walkResults.contains(afterWalk)
-      jumpResult.foreach(status => assertEquals(status, jumped(if walkedFirst then afterWalk else initial)))
-      val last = jumpResult.getOrElse(if walkedFirst then afterWalk else initial)
-      val legal = Set(initial, last) ++ Option.when(walkedFirst)(afterWalk)
-      assert(walkResults.forall(s => legal.contains(s) && s.avatar.pos == east && s.mp.value >= 0))
-      assert(legal.contains(entered))
-      assert(persisted.mp >= 0 && last.mp.value >= 0)
-      // If still online, the racing enter reopened the row written by leave. Otherwise leave
-      // was last for this account and the stored row must already be the final status.
-      online.foreach(status => assertEquals(status, last))
-      val storedStatus = if online.isDefined then entered else last
-      assertEquals(Tile(persisted.x, persisted.y), storedStatus.avatar.pos.tile)
-      assertEqualsDouble(persisted.mp, storedStatus.mp.value, 1e-9)
+      val accepted = steps.collect { case Right(WalkResult.Accepted(status)) => status }
+      assertEquals(steps.count(_.isLeft) + accepted.size, 20)
+      assert(steps.collect { case Left(e) => e }.forall(_ == absent))
+      val legalTiles = Set(spawn, target)
+      assert(accepted.forall(s => legalTiles(s.avatar.tile)))
+      assert(legalTiles(entered.avatar.tile))
+      val jumped = jump.fold(err => { assertEquals(err, absent); None }, Some(_))
+      val finalTile = jumped.fold(spawn)(_ => target)
+      val finalMp = jumped.fold(initial.mp)(_.mp)
+      assertEquals(online.map(_.avatar.tile).getOrElse(Tile(persisted.x, persisted.y)), finalTile)
+      assertEquals(online.map(_.mp.value).getOrElse(persisted.mp), finalMp.value)
+      assert(legalTiles(Tile(persisted.x, persisted.y)))
   }
 
   test("C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds".tag(Load)) {
     val players = (1 to 50).toList.map(i => (UUID.randomUUID(), s"c5_player_$i", if i % 2 == 0 then 1 else -1))
     val warmupPlayers = (1 to 10).toList.map(i => (UUID.randomUUID(), s"c5_warmup_$i", if i % 2 == 0 then 1 else -1))
     type Player = (UUID, String, Int)
-    def position(direction: Int, i: Int): Pos = Pos(spawn.center.x + direction * i / 10.0, spawn.center.y)
+    val starts = (for
+      y <- 0 until map().grid.height
+      x <- 0 until map().grid.width by 3
+      t = Tile(x, y) if map().grid.isWalkable(t) && map().grid.isWalkable(t.next(Facing.E))
+    yield t).take(50).toList
 
-    def provision(batch: List[Player]): IO[Int] =
-      doobie.Update[(UUID, String, String)](
-        "INSERT INTO accounts(id,email,handle,password_hash,created_at) VALUES (?, ?, ?, 'unused', now())"
-      ).updateMany(batch.map((id, name, _) => (id, s"$name@example.invalid", name))).transact(database())
+    def provision(batch: List[Player]): IO[Unit] =
+      val now = start.instant.atOffset(java.time.ZoneOffset.UTC)
+      batch.zip(starts).traverse_ { case ((id, name, _), tile) =>
+        val email = name + "@example.invalid"
+        sql"""INSERT INTO accounts(id,email,handle,password_hash,created_at)
+              VALUES ($id,$email,$name,'unused',now())""".update.run *>
+          sql"""INSERT INTO avatars(account_id,tile_x,tile_y,delegation,mp,hp,vitals_at)
+                VALUES ($id,${tile.x},${tile.y},'human',100,100,$now)""".update.run
+      }.transact(database())
 
-    def runBatch(world: WorldApi, batch: List[Player]): IO[List[SelfStatus]] =
-      def walk(steps: Range): IO[List[SelfStatus]] = batch.parTraverse { (id, _, direction) =>
-        steps.toList.traverse { i =>
-          val target = position(direction, i)
-          world.step(AccountId(id), target).map { result =>
-            val status = moved(result)
-            assertEquals(status.avatar.pos, target)
-            status
-          }
-        }.map(_.last)
+    def runBatch(world: WorldApi, clock: Ref[IO, Timestamp], batch: List[Player]): IO[List[SelfStatus]] =
+      val ids = batch.map(p => AccountId(p._1))
+      def walk(steps: Range): IO[Unit] = steps.toList.traverse_ { i =>
+        val dir = if i % 2 == 1 then Facing.E else Facing.W
+        ids.parTraverse_(id => world.walk(id, dir).map(moved)) *>
+          clock.update(t => Timestamp.fromInstant(t.instant.plusMillis(250))) *> world.advance
       }
       for
-        _ <- batch.parTraverse_((id, _, _) => world.enter(AccountId(id)))
+        _ <- ids.parTraverse_(world.enter)
         _ <- walk(1 to 10)
-        last <- whileWriteBlocked(AccountId(batch.head._1), world.snapshotAll)(walk(11 to 20))
+        _ <- whileWriteBlocked(ids.head, world.snapshotAll)(walk(11 to 20))
+        last <- ids.parTraverse(id => world.selfStatus(id).map(_.get))
       yield last
 
     for
       // Account provisioning is outside the five-second window; the real avatar enters are inside.
       _ <- provision(players)
-      world <- WorldApi.live(map(), database(), IO.pure(start))
-      warmup = provision(warmupPlayers) *> runBatch(world, warmupPlayers) *>
+      clock <- Ref.of[IO, Timestamp](start)
+      world <- WorldApi.live(map(), database(), clock.get)
+      warmup = provision(warmupPlayers) *> runBatch(world, clock, warmupPlayers) *>
         warmupPlayers.parTraverse_((id, _, _) => world.leave(AccountId(id)))
       warmupRun <- warmup.timeout(30.seconds).timed
-      workload = runBatch(world, players)
+      workload = runBatch(world, clock, players)
       timedRun <- workload.timeout(5.seconds).attempt.timed
       (elapsed, result) = timedRun
       _ <- IO.println(s"C5 timed=${elapsed.toMillis} warmup=${warmupRun._1.toMillis}")
@@ -522,9 +507,9 @@ class WorldSpec extends CatsEffectSuite:
       assertEquals(last.size, 50)
       last.foreach { s =>
         val (tile, mp) = stored(s.avatar.accountId.value)
-        assertEquals(tile, s.avatar.pos.tile)
+        assertEquals(tile, s.avatar.tile)
         assertEqualsDouble(mp, s.mp.value, 1e-9)
-        assertEqualsDouble(mp, 99.0, 1e-9)
+        assertEqualsDouble(mp, 99.5, 1e-9)
       }
   }
 

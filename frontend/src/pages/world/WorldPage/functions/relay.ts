@@ -1,4 +1,5 @@
-import type { ChatEvent, Circle, Event, InboxEntry, Invitation, Message, Pos, Relations, SocialEvent } from "@/infrastructure/contract";
+import type { ChatEvent, Circle, Event, InboxEntry, Invitation, Message, Relations, SocialEvent } from "@/infrastructure/contract";
+import type { Pos } from "@/shared/map/camera";
 import { mergeMessages } from "./chat";
 
 export type RelayInput = {

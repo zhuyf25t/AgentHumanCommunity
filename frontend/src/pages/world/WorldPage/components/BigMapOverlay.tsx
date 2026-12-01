@@ -1,3 +1,4 @@
+import { tileCenter } from "@/shared/map/camera";
 // 大地图浮层：滚轮缩放、点击选点、输入坐标、穿越确认（README §11.1）。
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { SelfStatusSchema, TeleportRequestSchema, type GameRules, type MapMeta, type SelfStatus, type Tile } from "@/infrastructure/contract";
@@ -68,7 +69,7 @@ export function BigMapOverlay({ map, rules, grid, you, zoom, selected, onSelect,
     if (result.kind === "succeeded") {
       const arrived = result.result;
       setLiveWorld((state) => state.self?.avatar.accountId === arrived.avatar.accountId
-        ? { ...state, self: arrived, localPos: arrived.avatar.pos }
+        ? { ...state, self: arrived, localPos: tileCenter(arrived.avatar.tile) }
         : state);
       if (mounted.current) onClose();
     } else if (mounted.current) {

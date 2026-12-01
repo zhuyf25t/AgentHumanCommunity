@@ -11,14 +11,14 @@ it("U1 半径包含边界，排除屏蔽账号，按距离与账号排序", () =
   const human = { kind: "Human" } as const;
   const agent = { kind: "Agent", hp: 80 } as const;
   const others: AvatarView[] = [
-    { accountId: "c", pos: { x: 0, y: -2 }, controller: human },
-    { accountId: "far", pos: { x: 4.1, y: 2 }, controller: human },
-    { accountId: "b", pos: { x: -4, y: 2 }, controller: agent },
-    { accountId: "close", pos: { x: 3.9, y: 2 }, controller: human },
-    { accountId: "hidden", pos: self, controller: agent },
+    { accountId: "c", facing: "S", tile: { x: 0, y: -2 }, controller: human },
+    { accountId: "far", facing: "S", tile: { x: 5, y: 2 }, controller: human },
+    { accountId: "b", facing: "S", tile: { x: -4, y: 2 }, controller: agent },
+    { accountId: "close", facing: "S", tile: { x: 3, y: 2 }, controller: human },
+    { accountId: "hidden", facing: "S", tile: self, controller: agent },
   ];
   expect(nearbyPlayers(self, others.values(), 4, new Set(["hidden"]))).toEqual([
-    { accountId: "close", distance: 3.9, controller: human },
+    { accountId: "close", distance: 3, controller: human },
     { accountId: "b", distance: 4, controller: agent },
     { accountId: "c", distance: 4, controller: human },
   ]);

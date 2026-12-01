@@ -5,11 +5,18 @@ import ahc.shared.SharedTypes.{Mp, Timestamp}
 import io.circe.Codec
 import sttp.tapir.Schema
 
-final case class AvatarState(pos: Pos, mp: Mp, vitalsAt: Timestamp, allowance: MoveAllowance) // [FROZEN]
+private[ahc] final case class Stride(from: Tile, to: Tile, arriveAt: Timestamp, through: Boolean)
 
-enum StepResult: // [FROZEN]
-  case Moved(self: SelfStatus)
-  case Corrected(pos: Pos)
+private[ahc] final case class AvatarState(
+    tile: Tile, facing: Facing, mp: Mp, vitalsAt: Timestamp, lastFree: Tile,
+    stride: Option[Stride] = None, queued: Option[Facing] = None, path: List[Tile] = Nil,
+    target: Option[Tile] = None, correction: Option[Tile] = None
+):
+  def route: Option[Route] = target.map(Route(_, path.size + stride.size))
+
+private[ahc] enum WalkResult:
+  case Accepted(self: SelfStatus)
+  case Corrected(tile: Tile)
 
 final case class TeleportRequest(target: Tile) derives Codec.AsObject, Schema // [FROZEN]
 final case class DelegationRequest(delegation: ActorKind) derives Codec.AsObject, Schema // [FROZEN]

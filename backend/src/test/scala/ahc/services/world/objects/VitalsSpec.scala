@@ -32,12 +32,12 @@ class VitalsSpec extends munit.FunSuite:
   }
 
   test("V6 teleport cost uses the distance to the destination tile center") {
-    assertEquals(Vitals.teleportCost(Pos(0.5, 0.5), Tile(30, 40), rules), Mp(25))
+    assertEquals(Vitals.teleportCost(Tile(0, 0), Tile(30, 40), rules), Mp(25))
   }
 
   test("V7 teleport cost stops at the configured ceiling") {
     val costly = rules.copy(teleportCostPerTile = Mp(1))
-    assertEquals(Vitals.teleportCost(Pos(0, 0), Tile(99, 74), costly), Mp(60))
+    assertEquals(Vitals.teleportCost(Tile(0, 0), Tile(99, 74), costly), Mp(60))
   }
 
   test("V8 spending requires sufficient MP and permits an exact balance") {

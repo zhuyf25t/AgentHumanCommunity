@@ -1,11 +1,8 @@
 {
   "client": [
     {
-      "kind": "Step",
-      "pos": {
-        "x": 50.5,
-        "y": 37.5
-      }
+      "kind": "Walk",
+      "dir": "E"
     },
     {
       "kind": "TakeOver"
@@ -42,13 +39,10 @@
           "hpRegenPerMin": 6,
           "repelDamage": 25,
           "knockoutCooldownSec": 300,
-          "viewHalfWidth": 16,
-          "viewHalfHeight": 10,
           "interactRadius": 4,
           "repelRadius": 3,
           "circleRadius": 4,
-          "walkSpeedTilesPerSec": 2.5,
-          "agentMoveMaxSteps": 48,
+          "walkSpeedTilesPerSec": 4,
           "inviteTtlSec": 60,
           "formingSec": 120,
           "settleQuorum": 3,
@@ -59,7 +53,9 @@
           "connectionTimeoutSec": 45,
           "presenceGraceSec": 90,
           "agentTimeoutSec": 60,
-          "observeMaxWaitSec": 25
+          "observeMaxWaitSec": 25,
+          "visionRadius": 10,
+          "moveMaxSteps": 40
         }
       },
       "gate": {
@@ -79,13 +75,14 @@
       "avatars": [
         {
           "accountId": "00000000-0000-0000-0000-000000000002",
-          "pos": {
-            "x": 50.5,
-            "y": 37.5
-          },
           "controller": {
             "kind": "Human"
-          }
+          },
+          "tile": {
+            "x": 50,
+            "y": 37
+          },
+          "facing": "S"
         }
       ]
     },
@@ -95,9 +92,9 @@
     },
     {
       "kind": "Correction",
-      "pos": {
-        "x": 50.5,
-        "y": 37.5
+      "tile": {
+        "x": 50,
+        "y": 37
       }
     },
     {
@@ -105,13 +102,14 @@
       "self": {
         "avatar": {
           "accountId": "00000000-0000-0000-0000-000000000002",
-          "pos": {
-            "x": 50.5,
-            "y": 37.5
-          },
           "controller": {
             "kind": "Human"
-          }
+          },
+          "tile": {
+            "x": 50,
+            "y": 37
+          },
+          "facing": "S"
         },
         "mp": 100
       }
@@ -121,14 +119,15 @@
       "self": {
         "avatar": {
           "accountId": "00000000-0000-0000-0000-000000000002",
-          "pos": {
-            "x": 50.5,
-            "y": 37.5
-          },
           "controller": {
             "kind": "Agent",
             "hp": 70
-          }
+          },
+          "tile": {
+            "x": 50,
+            "y": 37
+          },
+          "facing": "S"
         },
         "mp": 100
       }
@@ -240,13 +239,10 @@
           "hpRegenPerMin": 6,
           "repelDamage": 25,
           "knockoutCooldownSec": 300,
-          "viewHalfWidth": 16,
-          "viewHalfHeight": 10,
           "interactRadius": 4,
           "repelRadius": 3,
           "circleRadius": 4,
-          "walkSpeedTilesPerSec": 2.5,
-          "agentMoveMaxSteps": 48,
+          "walkSpeedTilesPerSec": 4,
           "inviteTtlSec": 60,
           "formingSec": 120,
           "settleQuorum": 3,
@@ -257,7 +253,9 @@
           "connectionTimeoutSec": 45,
           "presenceGraceSec": 90,
           "agentTimeoutSec": 60,
-          "observeMaxWaitSec": 25
+          "observeMaxWaitSec": 25,
+          "visionRadius": 10,
+          "moveMaxSteps": 40
         }
       }
     },
@@ -266,13 +264,14 @@
       "self": {
         "avatar": {
           "accountId": "00000000-0000-0000-0000-000000000002",
-          "pos": {
-            "x": 50.5,
-            "y": 37.5
-          },
           "controller": {
             "kind": "Agent"
-          }
+          },
+          "tile": {
+            "x": 50,
+            "y": 37
+          },
+          "facing": "S"
         },
         "mp": 100
       }
@@ -290,6 +289,13 @@
         },
         "blockers": []
       }
+    },
+    {
+      "kind": "Step",
+      "pos": {
+        "x": 50.5,
+        "y": 37.5
+      }
     }
   ],
   "humanWithHp": [
@@ -298,14 +304,15 @@
       "self": {
         "avatar": {
           "accountId": "00000000-0000-0000-0000-000000000002",
-          "pos": {
-            "x": 50.5,
-            "y": 37.5
-          },
           "controller": {
             "kind": "Human",
             "hp": 50
-          }
+          },
+          "tile": {
+            "x": 50,
+            "y": 37
+          },
+          "facing": "S"
         },
         "mp": 100
       }

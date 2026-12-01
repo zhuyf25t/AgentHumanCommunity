@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo } from "react";
-import type { Pos } from "@/infrastructure/contract";
+import type { Pos } from "@/shared/map/camera";
 import { socialClient } from "@/infrastructure/socialClient";
 import { setCircles } from "@/shared/stores/circleStore";
 import { getLiveWorldSnap } from "@/shared/stores/liveWorldStore";
@@ -15,7 +15,7 @@ export function useNearbyCircles(accountId: string | null, live: boolean, pos: P
     const world = getLiveWorldSnap();
     if (!isAccount(accountId) || world.connection.kind !== "live") return false;
     lastFetch.at = performance.now();
-    lastFetch.pos = world.self?.avatar.pos ?? null;
+    lastFetch.pos = world.self?.avatar.tile ?? null;
     lastFetch.movementQueued = false;
     const outcome = await socialClient.nearbyCircles();
     if (!current() || !isAccount(accountId) || getLiveWorldSnap().connection.kind !== "live") return false;
@@ -47,7 +47,7 @@ export function useNearbyCircles(accountId: string | null, live: boolean, pos: P
     let timer: number | undefined;
     function refreshAfterMovement() {
       const world = getLiveWorldSnap();
-      const currentPos = world.self?.avatar.pos;
+      const currentPos = world.self?.avatar.tile;
       if (!isAccount(scope) || world.connection.kind !== "live" || document.visibilityState !== "visible"
         || lastFetch.movementQueued || !currentPos || !movedEnough(lastFetch.pos, currentPos, 4)) return;
       const delay = lastFetch.at + 1000 - performance.now();

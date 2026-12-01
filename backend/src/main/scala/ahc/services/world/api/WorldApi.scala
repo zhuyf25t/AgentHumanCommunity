@@ -15,14 +15,14 @@ import doobie.Transactor
 import doobie.implicits.*
 import doobie.postgres.implicits.*
 
-import java.time.Duration
-import scala.annotation.tailrec
 
 trait WorldApi: // [FROZEN]
+  def visible(from: Tile): Set[Tile]
+  def takeCorrection(account: AccountId): IO[Option[Tile]]
   def info: IO[WorldInfo] // [FROZEN]
   def enter(account: AccountId): IO[SelfStatus]
   def leave(account: AccountId): IO[Unit]
-  def step(account: AccountId, to: Pos): IO[Either[CommandError, StepResult]]
+  def walk(account: AccountId, dir: Facing): IO[Either[CommandError, WalkResult]]
   def teleport(actor: Actor, target: Tile): IO[Either[CommandError, SelfStatus]]
   def selfStatus(account: AccountId): IO[Option[SelfStatus]]
   def snapshotAll: IO[Unit]
@@ -55,14 +55,16 @@ object WorldApi:
   private val notInWorld = CommandError.Conflict("notInWorld")
 
   val m0Placeholder: WorldApi = new WorldApi:
+    def visible(from: Tile): Set[Tile] = Set(from)
+    def takeCorrection(account: AccountId): IO[Option[Tile]] = IO.pure(None)
     private val spawn = Tile(50, 37)
     val info: IO[WorldInfo] = IO.pure(
       WorldInfo(MapMeta("m0-placeholder", 100, 75, 16, spawn, "© OpenStreetMap contributors (ODbL)"), rules)
     )
     def enter(account: AccountId): IO[SelfStatus] =
-      IO.pure(SelfStatus(AvatarView(account, spawn.center, Controller.Human), rules.mpMax, None))
+      IO.pure(SelfStatus(AvatarView(account, spawn, Facing.S, Controller.Human), rules.mpMax, None, None))
     def leave(account: AccountId): IO[Unit] = IO.unit
-    def step(account: AccountId, to: Pos): IO[Either[CommandError, StepResult]] = IO.pure(Left(notInWorld))
+    def walk(account: AccountId, dir: Facing): IO[Either[CommandError, WalkResult]] = IO.pure(Left(notInWorld))
     def teleport(actor: Actor, target: Tile): IO[Either[CommandError, SelfStatus]] = IO.pure(Left(notInWorld))
     def selfStatus(account: AccountId): IO[Option[SelfStatus]] = IO.pure(None)
     def delegation(account: AccountId): IO[ActorKind] = IO.pure(ActorKind.Human)
@@ -85,6 +87,8 @@ object WorldApi:
       locks <- KeyedLocks.create[AccountId]
     yield new WorldApi:
       val info: IO[WorldInfo] = IO.pure(WorldInfo(map.meta, rules))
+
+      def visible(from: Tile): Set[Tile] = Vision.visible(map.grid, from, rules.visionRadius)
 
       def avatars: IO[List[AvatarView]] = (clock, online.get).mapN { (now, current) =>
         current.iterator.map { (account, avatar) =>
@@ -119,14 +123,14 @@ object WorldApi:
                   val persist = avatar.agent match
                     case None =>
                       updateDelegation.map { (hp, since) =>
-                        avatar.copy(agent = Some(AgentState.settle(AgentState(hp, since), now, rules)))
+                        avatar.copy(state = stopMoving(avatar.state), agent = Some(AgentState.settle(AgentState(hp, since), now, rules)))
                       }
                     case Some(agent) =>
                       val state = settled(avatar.state, now)
                       val hp = AgentState.settle(agent, now, rules).hp
                       // Save MP and vitals_at with HP so a later switch starts from the same settlement.
                       WorldTables.setHumanDelegation(account, state.mp, hp, state.vitalsAt)
-                        .as(avatar.copy(state = state, agent = None))
+                        .as(avatar.copy(state = stopMoving(state), agent = None))
                   persist.transact(xa)
                     .onError { case _ => online.update(_.updated(account, avatar)) }
                     .flatMap(next => online.update(_.updated(account, next)))
@@ -145,10 +149,18 @@ object WorldApi:
       def agentLastSeen(account: AccountId): IO[Option[Timestamp]] = lastSeen.get.map(_.get(account))
 
       private def view(id: AccountId, state: AvatarState, agent: Option[AgentState]): AvatarView =
-        AvatarView(id, state.pos, agent.fold[Controller](Controller.Human)(s => Controller.Agent(s.hp)))
+        AvatarView(id, state.tile, state.facing, agent.fold[Controller](Controller.Human)(s => Controller.Agent(s.hp)))
 
       private def status(id: AccountId, avatar: OnlineAvatar): SelfStatus =
-        SelfStatus(view(id, avatar.state, avatar.agent), avatar.state.mp, None)
+        SelfStatus(view(id, avatar.state, avatar.agent), avatar.state.mp, None, avatar.state.route)
+
+      private def stopMoving(state: AvatarState): AvatarState =
+        state.copy(stride = None, path = Nil, queued = None, target = None, correction = None)
+
+      private def occupied(id: AccountId, current: Map[AccountId, OnlineAvatar]): Set[Tile] =
+        current.iterator.filterNot(_._1 == id).flatMap { (_, avatar) =>
+          Iterator.single(avatar.state.tile) ++ avatar.state.stride.iterator.filterNot(_.through).map(_.to)
+        }.toSet
 
       private def settled(state: AvatarState, now: Timestamp): AvatarState =
         if now.isBefore(state.vitalsAt) then state
@@ -177,12 +189,15 @@ object WorldApi:
                 loaded <- WorldTables.loadOrCreate(account, map.meta.spawn, now, rules).transact(xa)
                 (tile, mp, hp, since, storedDelegation) = loaded
                 delegation = cached.getOrElse(storedDelegation)
-                pos = (if map.grid.isWalkable(tile) then tile else map.meta.spawn).center
+                preferred = if map.grid.isWalkable(tile) then tile else map.meta.spawn
                 agent = Option.when(delegation == ActorKind.Agent)(AgentState(hp, since))
-                avatar = settled(OnlineAvatar(AvatarState(pos, mp, since, Movement.fresh(now, rules)), agent), now)
                 _ <- delegations.update(_.updated(account, delegation))
-                _ <- online.update(_.updated(account, avatar))
-              yield status(account, avatar)
+                self <- online.modify { current =>
+                  val spawn = Movement.nearestFree(map.grid, preferred, occupied(account, current)).getOrElse(preferred)
+                  val avatar = settled(OnlineAvatar(AvatarState(spawn, Facing.S, mp, since, spawn), agent), now)
+                  (current.updated(account, avatar), status(account, avatar))
+                }
+              yield self
           }
         }
       }
@@ -191,21 +206,28 @@ object WorldApi:
         clock.flatMap(now => modifyOnline(account, now)(avatar => (avatar, status(account, avatar))))
       }
 
-      def step(account: AccountId, to: Pos): IO[Either[CommandError, StepResult]] = locks.withKey(account) {
+      def walk(account: AccountId, dir: Facing): IO[Either[CommandError, WalkResult]] = locks.withKey(account) {
         clock.flatMap { now =>
-          modifyOnline[StepResult](account, now) { avatar =>
-            val state = avatar.state
-            val (verdict, allowance) = Movement.checkStep(state.pos, to, state.allowance, state.vitalsAt, rules, map.grid.isWalkable)
-            verdict match
-              case StepVerdict.Accepted(pos, distance) =>
-                val next = avatar.copy(state = state.copy(
-                  pos = pos, mp = Vitals.chargeWalk(state.mp, distance, rules), allowance = allowance))
-                (next, StepResult.Moved(status(account, next)))
-              case StepVerdict.Rejected(_) =>
-                (avatar.copy(state = state.copy(allowance = allowance)), StepResult.Corrected(state.pos))
-          }.map(_.toRight(notInWorld))
+          online.modify { current =>
+            current.get(account) match
+              case None => (current, Left(notInWorld))
+              case Some(a) if a.agent.isDefined => (current, Left(CommandError.Forbidden("delegatedToAgent")))
+              case Some(previous) =>
+                val avatar = settled(previous, now)
+                val state = Movement.walk(avatar.state, dir, now, occupied(account, current), map.grid, rules)
+                val next = avatar.copy(state = state.copy(correction = None))
+                val result = state.correction.fold[WalkResult](WalkResult.Accepted(status(account, next)))(WalkResult.Corrected.apply)
+                (current.updated(account, next), Right(result))
+          }
         }
       }
+
+      def takeCorrection(account: AccountId): IO[Option[Tile]] =
+        online.modify { current =>
+          current.get(account).filter(_.state.correction.isDefined) match
+            case None => (current, None)
+            case Some(a) => (current.updated(account, a.copy(state = a.state.copy(correction = None))), a.state.correction)
+        }
 
       def teleport(actor: Actor, target: Tile): IO[Either[CommandError, SelfStatus]] = locks.withKey(actor.account.id) {
         val id = actor.account.id
@@ -217,132 +239,98 @@ object WorldApi:
               IO.pure(Left(CommandError.Paused(List(Blocker.HumanControl))))
             case _ =>
               clock.flatMap { now =>
-                modifyOnline[Either[CommandError, SelfStatus]](id, now) { avatar =>
-                  val state = avatar.state
-                  if !map.grid.isWalkable(target) then
-                    (avatar, Left(CommandError.Invalid("target", "目标格须在地图内且可行走")))
-                  else
-                    Vitals.spend(state.mp, Vitals.teleportCost(state.pos, target, rules)) match
-                      case Left(error) => (avatar, Left(error))
-                      case Right(mp) =>
-                        val agent = avatar.agent.map(_.copy(path = Nil, pathAt = None, inView = Set.empty))
-                        val next = avatar.copy(agent = agent, state = state.copy(
-                          pos = target.center, mp = mp, allowance = Movement.fresh(state.vitalsAt, rules)))
-                        (next, Right(status(id, next)))
-                }.map(_.getOrElse(Left(notInWorld)))
+                online.modify { current =>
+                  current.get(id) match
+                    case None => (current, Left(notInWorld))
+                    case Some(_) if !map.grid.isWalkable(target) => (current, Left(CommandError.Invalid("target", "目标格须在地图内且可行走")))
+                    case Some(previous) =>
+                      val avatar = settled(previous, now)
+                      Movement.nearestFree(map.grid, target, occupied(id, current)) match
+                        case None => (current, Left(CommandError.Invalid("target", "occupied")))
+                        case Some(tile) =>
+                          Vitals.spend(avatar.state.mp, Vitals.teleportCost(avatar.state.tile, target, rules)) match
+                            case Left(error) => (current, Left(error))
+                            case Right(mp) =>
+                              val next = avatar.copy(state = stopMoving(avatar.state).copy(tile = tile, lastFree = tile, mp = mp))
+                              (current.updated(id, next), Right(status(id, next)))
+                }
               }
         }
       }
-
-      private def visibleOthers(
-          account: AccountId, from: Pos, snapshot: Map[AccountId, OnlineAvatar]
-      ): List[(AccountId, Pos)] =
-        snapshot.iterator.collect {
-          case (id, avatar) if id != account && ViewRect.contains(from, avatar.state.pos, rules) =>
-            id -> avatar.state.pos
-        }.toList
 
       def moveTo(actor: Actor, target: Tile): IO[Either[CommandError, MoveTicket]] =
         val id = actor.account.id
         locks.withKey(id) {
-          online.get.map(_.get(id)).flatMap {
-            case None => IO.pure(Left(notInWorld))
-            case Some(avatar) =>
-              (actor.via, avatar.agent) match
-                case (ActorKind.Human, Some(_)) => IO.pure(Left(CommandError.Forbidden("delegatedToAgent")))
-                case (ActorKind.Human, None) => IO.pure(Left(CommandError.Forbidden("keyboardControl")))
-                case (ActorKind.Agent, None) => IO.pure(Left(CommandError.Paused(List(Blocker.HumanControl))))
-                case (ActorKind.Agent, Some(_)) =>
-                  val from = avatar.state.pos
-                  if !ViewRect.contains(from, target.center, rules) then
-                    IO.pure(Left(CommandError.Invalid("target", "目标须在视野内")))
-                  else if !map.grid.isWalkable(target) then
-                    IO.pure(Left(CommandError.Invalid("target", "目标格须可行走")))
-                  else
-                    PathFinder.find(map.grid, from.tile, target, rules.agentMoveMaxSteps) match
-                      case None =>
-                        IO.pure(Left(CommandError.Invalid("target", s"${rules.agentMoveMaxSteps} 步内无可达路径")))
-                      case Some(tiles) =>
-                        val path = tiles.map(_.center)
-                        val length = (from :: path).iterator.zip(path.iterator).map((a, b) => a.distanceTo(b)).sum
-                        val travelMillis = (length / rules.walkSpeedTilesPerSec * 1000).toLong
-                        for
-                          now <- clock
-                          snapshot <- online.get
-                          inView =
-                            if path.isEmpty then Set.empty[AccountId]
-                            else visibleOthers(id, from, snapshot).iterator.map(_._1).toSet
-                          _ <- online.update { current =>
-                            val latest = current(id)
-                            val agent = latest.agent.map(_.copy(
-                              path = path, pathAt = Option.when(path.nonEmpty)(now), inView = inView
-                            ))
-                            current.updated(id, latest.copy(agent = agent))
-                          }
-                        yield Right(MoveTicket(path.size, Timestamp.fromInstant(now.instant.plusMillis(travelMillis))))
+          clock.flatMap { now =>
+            online.modify { current =>
+              current.get(id) match
+                case None => (current, Left(notInWorld))
+                case Some(avatar) if actor.via != avatar.delegation => (current, Left(CommandError.Forbidden("delegation")))
+                case Some(avatar) =>
+                  val state = avatar.state
+                  val seen = visible(state.tile)
+                  val result = for
+                    _ <- Either.cond(seen(target), (), CommandError.Invalid("target", "not visible"))
+                    _ <- Either.cond(map.grid.isWalkable(target), (), CommandError.Invalid("target", "blocked"))
+                    _ <- Either.cond(!occupied(id, current)(target), (), CommandError.Invalid("target", "occupied"))
+                    from = state.stride.fold(state.tile)(_.to)
+                    path <- PathFinder.find(map.grid, from, target, seen, rules.moveMaxSteps)
+                      .toRight(CommandError.Invalid("target", "unreachable"))
+                  yield path
+                  result match
+                    case Left(err) => (current, Left(err))
+                    case Right(path) =>
+                      val start = state.stride.fold(now)(_.arriveAt)
+                      val arrival = Timestamp.fromInstant(start.instant.plusMillis(math.round(path.size * 1000.0 / rules.walkSpeedTilesPerSec)))
+                      val next = avatar.copy(state = Movement.follow(state, target, path, now, rules))
+                      (current.updated(id, next), Right(MoveTicket(path.size, arrival)))
+            }
           }
         }
 
-      @tailrec
-      private def followPath(pos: Pos, path: List[Pos], budget: Double, walked: Double): (Pos, List[Pos], Double) =
-        path match
-          case Nil => (pos, Nil, walked)
-          case next :: rest =>
-            val length = pos.distanceTo(next)
-            if length <= budget then followPath(next, rest, budget - length, walked + length)
-            else
-              val fraction = budget / length
-              val point = Pos(pos.x + (next.x - pos.x) * fraction, pos.y + (next.y - pos.y) * fraction)
-              (point, path, walked + budget)
-
-      def advance: IO[Unit] =
-        for
-          now <- clock
-          snapshot <- online.get
-          moving = snapshot.iterator.collect {
-            case (id, avatar) if avatar.agent.exists(_.path.nonEmpty) => id
-          }.toList
-          _ <- moving.traverse_(id => advanceAvatar(id, now, snapshot))
-        yield ()
-
-      private def advanceAvatar(
-          account: AccountId, now: Timestamp, snapshot: Map[AccountId, OnlineAvatar]
-      ): IO[Unit] = locks.withKey(account) {
-        online.get.map(_.get(account)).flatMap(_.traverse_ { current =>
-          current.agent.filter(_.path.nonEmpty).traverse_ { agent =>
-            agent.pathAt.filter(_.isBefore(now)).traverse_ { previous =>
-              val seconds = Duration.between(previous.instant, now.instant).toMillis / 1000.0
-              val budget = rules.walkSpeedTilesPerSec * math.min(seconds, 0.5)
-              val (pos, path, walked) = followPath(current.state.pos, agent.path, budget, 0.0)
-              val visible = visibleOthers(account, pos, snapshot)
-              val inView = visible.iterator.map(_._1).toSet
-              val entered = visible.filterNot((id, _) => agent.inView.contains(id)).sortBy(_._1.value.toString)
-
-              // Keep movement and its encounter append together for this account's readers, even on cancellation.
-              IO.uncancelable { _ =>
-                online.update { latest =>
-                  // snapshotAll may have settled vitals or installed a batch while we computed the tick.
-                  val avatar = settled(latest(account), now)
-                  val state = avatar.state.copy(pos = pos, mp = Vitals.chargeWalk(avatar.state.mp, walked, rules))
-                  val nextAgent = avatar.agent.map(_.copy(
-                    path = path,
-                    pathAt = Option.when(path.nonEmpty)(now),
-                    inView = if path.isEmpty then Set.empty else inView
-                  ))
-                  latest.updated(account, avatar.copy(state = state, agent = nextAgent))
-                } *> recordEncounters(account, now, entered)
+      def advance: IO[Unit] = for
+        now <- clock
+        snapshot <- online.get
+        due = snapshot.iterator.flatMap { (id, a) =>
+          a.state.stride.filter(s => !now.isBefore(s.arriveAt)).map(s => (id, s.arriveAt.instant))
+        }.toList.sortBy((id, at) => (at, id.value.toString))
+        _ <- due.traverse_ { (id, _) =>
+          locks.withKey(id) {
+            online.update { current =>
+              current.get(id).fold(current) { previous =>
+                val avatar = settled(previous, now)
+                val next = Movement.advance(avatar.state, now, occupied(id, current), map.grid, rules)
+                current.updated(id, avatar.copy(state = next))
               }
             }
           }
-        })
-      }
+        }
+        _ <- snapshot.iterator.collect { case (id, a) if a.agent.isDefined => id }.toList.traverse_ { id =>
+          locks.withKey(id) {
+            IO.uncancelable { _ =>
+              online.modify { current =>
+                current.get(id).flatMap(a => a.agent.map((a, _))) match
+                  case None => (current, Nil)
+                  case Some((avatar, agent)) =>
+                    val seen = visible(avatar.state.tile)
+                    val nearby = current.iterator.collect {
+                      case (other, a) if other != id && seen(a.state.tile) => other -> a.state.tile
+                    }.toList
+                    val entered = nearby.filterNot((other, _) => agent.inView(other)).sortBy(_._1.value.toString)
+                    val next = avatar.copy(agent = Some(agent.copy(inView = nearby.iterator.map(_._1).toSet)))
+                    (current.updated(id, next), entered)
+              }.flatMap(recordEncounters(id, now, _))
+            }
+          }
+        }
+      yield ()
 
-      private def recordEncounters(account: AccountId, now: Timestamp, entered: List[(AccountId, Pos)]): IO[Unit] =
+      private def recordEncounters(account: AccountId, now: Timestamp, entered: List[(AccountId, Tile)]): IO[Unit] =
         if entered.isEmpty then IO.unit
         else encounterBuffers.update { current =>
           val buffer = current.getOrElse(account, EncounterBuffer())
           val added = entered.zipWithIndex.map { case ((id, pos), index) =>
-            Encounter(EncounterSeq(buffer.nextSeq.value + index), id, pos.tile, now)
+            Encounter(EncounterSeq(buffer.nextSeq.value + index), id, pos, now)
           }
           val next = EncounterBuffer(
             EncounterSeq(buffer.nextSeq.value + added.size),

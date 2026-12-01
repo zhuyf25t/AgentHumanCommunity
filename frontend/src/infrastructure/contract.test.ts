@@ -31,13 +31,12 @@ const worldInfo = {
     "hpRegenPerMin": 6,
     "repelDamage": 25,
     "knockoutCooldownSec": 300,
-    "viewHalfWidth": 16,
-    "viewHalfHeight": 10,
+    "visionRadius": 10,
     "interactRadius": 4,
     "repelRadius": 3,
     "circleRadius": 4,
-    "walkSpeedTilesPerSec": 2.5,
-    "agentMoveMaxSteps": 48,
+    "walkSpeedTilesPerSec": 4,
+    "moveMaxSteps": 40,
     "inviteTtlSec": 60,
     "formingSec": 120,
     "settleQuorum": 3,
@@ -77,8 +76,8 @@ it("requires mpMax in a real world/info response", () => {
   expect(WorldInfoSchema.safeParse({ ...worldInfo, rules: incompleteRules }).success).toBe(false);
 });
 
-it("accepts the backend default rules and rejects a fractional viewHalfWidth", () => {
+it("accepts the backend default rules and rejects a fractional visionRadius", () => {
   expect(WorldInfoSchema.parse(worldInfo).rules).toEqual(worldInfo.rules);
-  const fractional = { ...worldInfo, rules: { ...worldInfo.rules, viewHalfWidth: 1.5 } };
+  const fractional = { ...worldInfo, rules: { ...worldInfo.rules, visionRadius: 1.5 } };
   expect(WorldInfoSchema.safeParse(fractional).success).toBe(false);
 });

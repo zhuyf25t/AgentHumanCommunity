@@ -1,53 +1,57 @@
 package ahc.services.world.objects
 
 import ahc.shared.SharedTypes.Timestamp
-import java.time.Duration
-import scala.annotation.tailrec
 
-final case class MoveAllowance(tiles: Double, at: Timestamp) // [FROZEN]
-
-enum StepVerdict: // [FROZEN]
-  case Accepted(to: Pos, walked: Double)
-  case Rejected(reason: StepRejection)
-
-enum StepRejection: // [FROZEN]
-  case TooFast, Blocked
-
-object Movement: // [FROZEN]
-  val sampleSpacing: Double = 0.25
-
-  def capacity(rules: GameRules): Double = rules.walkSpeedTilesPerSec * 1.2
-
-  def fresh(now: Timestamp, rules: GameRules): MoveAllowance =
-    MoveAllowance(capacity(rules), now)
-
-  def refill(allowance: MoveAllowance, now: Timestamp, rules: GameRules): MoveAllowance =
-    if now.isBefore(allowance.at) then allowance
+private[ahc] object Movement:
+  def nearestFree(grid: WalkGrid, preferred: Tile, occupied: Set[Tile]): Option[Tile] =
+    if grid.isWalkable(preferred) && !occupied(preferred) then Some(preferred)
     else
-      val seconds = Duration.between(allowance.at.instant, now.instant).toMillis / 1000.0
-      val rate = capacity(rules)
-      MoveAllowance(math.min(rate, allowance.tiles + seconds * rate), now)
+      (for
+        y <- (0 until grid.height).iterator
+        x <- (0 until grid.width).iterator
+        tile = Tile(x, y) if grid.isWalkable(tile) && !occupied(tile)
+      yield tile).minByOption(t => (t.distanceTo(preferred), t.y, t.x))
 
-  def segmentClear(from: Pos, to: Pos, walkable: Tile => Boolean): Boolean =
-    // Reject positions outside Tile's integer range before floor(...).toInt could saturate.
-    def validAxis(value: Double): Boolean = value >= Int.MinValue && value < Int.MaxValue.toDouble + 1
-    def valid(pos: Pos): Boolean = validAxis(pos.x) && validAxis(pos.y)
+  private def start(s: AvatarState, to: Tile, at: Timestamp, through: Boolean, rules: GameRules): AvatarState =
+    val facing = Facing.values.find(d => s.tile.next(d) == to).get
+    val arrival = Timestamp.fromInstant(at.instant.plusMillis(math.round(1000.0 / rules.walkSpeedTilesPerSec)))
+    s.copy(facing = facing, stride = Some(Stride(s.tile, to, arrival, through)))
 
-    val length = from.distanceTo(to)
-    @tailrec
-    def sample(offset: Double): Boolean =
-      if offset >= length then true
+  private def halt(s: AvatarState, occupied: Set[Tile], grid: WalkGrid): AvatarState =
+    val tile = if occupied(s.tile) then nearestFree(grid, s.lastFree, occupied).getOrElse(s.tile) else s.tile
+    s.copy(tile = tile, lastFree = tile, stride = None, queued = None, path = Nil, target = None)
+
+  def walk(s: AvatarState, dir: Facing, at: Timestamp, occupied: Set[Tile], grid: WalkGrid, rules: GameRules): AvatarState =
+    val manual = s.copy(target = None, path = Nil, queued = None)
+    if manual.stride.isDefined then manual.copy(queued = Some(dir))
+    else
+      val to = manual.tile.next(dir)
+      if grid.isWalkable(to) && !occupied(to) then start(manual, to, at, false, rules)
       else
-        val fraction = offset / length
-        val point = Pos(from.x + (to.x - from.x) * fraction, from.y + (to.y - from.y) * fraction)
-        if walkable(point.tile) then sample(offset + sampleSpacing) else false
+        val stopped = halt(manual, occupied, grid)
+        stopped.copy(facing = dir, correction = Some(stopped.tile))
 
-    valid(from) && valid(to) && walkable(from.tile) && walkable(to.tile) && sample(sampleSpacing)
+  def follow(s: AvatarState, target: Tile, path: List[Tile], at: Timestamp, rules: GameRules): AvatarState =
+    val routed = s.copy(target = Some(target), queued = None, path = path)
+    if routed.stride.isDefined then routed
+    else path match
+      case next :: rest => start(routed.copy(path = rest), next, at, rest.nonEmpty, rules)
+      case Nil => routed.copy(target = None)
 
-  def checkStep(from: Pos, to: Pos, allowance: MoveAllowance, now: Timestamp, rules: GameRules,
-                walkable: Tile => Boolean): (StepVerdict, MoveAllowance) =
-    val available = refill(allowance, now, rules)
-    val walked = from.distanceTo(to)
-    if !segmentClear(from, to, walkable) then (StepVerdict.Rejected(StepRejection.Blocked), available)
-    else if walked > available.tiles then (StepVerdict.Rejected(StepRejection.TooFast), available)
-    else (StepVerdict.Accepted(to, walked), available.copy(tiles = available.tiles - walked))
+  def advance(initial: AvatarState, now: Timestamp, occupied: Set[Tile], grid: WalkGrid, rules: GameRules): AvatarState =
+    var s = initial
+    while s.stride.exists(step => !now.isBefore(step.arriveAt)) do
+      val step = s.stride.get
+      val passing = step.through && (s.path.nonEmpty || s.queued.isDefined)
+      if occupied(step.to) && !passing then
+        val stopped = halt(s, occupied, grid)
+        return stopped.copy(correction = Option.when(s.target.isEmpty || stopped.tile != s.tile)(stopped.tile))
+      s = s.copy(tile = step.to, stride = None, mp = Vitals.chargeWalk(s.mp, 1.0, rules),
+        lastFree = if occupied(step.to) then s.lastFree else step.to)
+      s.queued match
+        case Some(dir) => s = walk(s, dir, step.arriveAt, occupied, grid, rules)
+        case None => s.path match
+          case next :: Nil if occupied(next) => s = halt(s, occupied, grid)
+          case next :: rest => s = start(s.copy(path = rest), next, step.arriveAt, rest.nonEmpty, rules)
+          case Nil => s = s.copy(target = None)
+    s

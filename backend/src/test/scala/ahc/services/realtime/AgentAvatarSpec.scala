@@ -328,7 +328,7 @@ class AgentAvatarSpec extends CatsEffectSuite:
         assertEquals(rawAvatar.hcursor.get[Json]("controller").toOption,
           Some(Json.obj("kind" -> Json.fromString("Agent"), "hp" -> Json.fromInt(100))))
         assertEquals(beforeTimeout.blockers, List.empty[Blocker])
-        assertEquals(stillOnline.avatar.pos, moved.avatar.pos)
+        assertEquals(stillOnline.avatar.tile, moved.avatar.tile)
         assertEquals(timedOut.presence.agentLastSeen, Some(at.plusSeconds(-60)))
         assert(!roster.exists(_.accountId == s.id))
         assertEquals(left, Nil)
@@ -340,7 +340,7 @@ class AgentAvatarSpec extends CatsEffectSuite:
           case Received(ServerFrame.GateChanged(gate), _) => gate.blockers == List(AgentOffline)
           case _ => false
         }, "AgentOffline was sent more than once")
-        assertEquals(reentry.status.avatar.pos, stored.tile.center)
+        assertEquals(reentry.status.avatar.tile, stored.tile)
         assertEquals(reentry.status.mp, Vitals.regenMp(stored.mp, stored.at, later, rules))
         assertEquals(resumed, current)
         assertEquals(resumed.mp, reentry.status.mp - rules.teleportBaseCost)
@@ -389,15 +389,15 @@ class AgentAvatarSpec extends CatsEffectSuite:
             human <- s.delegate(ActorKind.Human)
             _ <- (first.roleThenGate(TabRole.Pilot, human), second.roleThenGate(TabRole.Occupied, human)).parTupled
             beforeStep <- s.avatar
-            _ <- first.send(ClientFrame.Step(east.center))
-            moved <- first.until { case Received(ServerFrame.Status(self), _) => self }
+            _ <- first.send(ClientFrame.Walk(Facing.E))
+            moved <- first.until { case Received(ServerFrame.Status(self), _) if self.avatar.facing == Facing.E => self }
             denied <- s.agent()
             stored <- s.stored
           yield
             assertEquals(secondGate.blockers, List.empty[Blocker])
             assertEquals(human.blockers, List[Blocker](HumanControl))
             assertEquals(beforeStep.avatar, initial.avatar.copy(controller = Controller.Human))
-            assertEquals(moved.avatar, beforeStep.avatar.copy(pos = east.center))
+            assertEquals(moved.avatar, beforeStep.avatar.copy(facing = Facing.E))
             denied.error(423, CommandError.Paused(List(HumanControl)))
             assertEquals(stored.hp, 43)
             assertEquals(stored.delegation, "human")
@@ -412,7 +412,7 @@ class AgentAvatarSpec extends CatsEffectSuite:
         for
           secondGate <- second.welcome(TabRole.Monitor)
           _ <- second.nextStatus
-          _ <- List(first, second).traverse_(_.send(ClientFrame.Step(east.center)))
+          _ <- List(first, second).traverse_(_.send(ClientFrame.Walk(Facing.E)))
           _ <- List(first, second).traverse_(_.send(ClientFrame.TakeOver))
           afterFrames <- s.avatar
           denied <- s.teleport(west, ActorKind.Human)
@@ -433,7 +433,7 @@ class AgentAvatarSpec extends CatsEffectSuite:
           assertEquals(afterFrames, initial)
           denied.error(403, CommandError.Forbidden("delegatedToAgent"))
           assertEquals(afterDenied, initial)
-          assertEquals(moved.avatar.pos, east.center)
+          assertEquals(moved.avatar.tile, east)
           assertEquals(moved.avatar.controller, Controller.Agent(rules.hpMax))
           assertNoStatus(commandFrames)
           assert(!(commandFrames ++ firstFrames ++ secondFrames).exists {
@@ -564,7 +564,7 @@ class AgentAvatarSpec extends CatsEffectSuite:
               assertEquals(stillAbsent, Nil)
               assertEquals(reply.status, 200)
               assertEquals(reentered.avatar.controller, Controller.Agent(Hp(44)))
-              assertEquals(reentered.avatar.pos, stored.tile.center)
+              assertEquals(reentered.avatar.tile, stored.tile)
           }
         yield
           assertEquals(stored.hp, 43)
@@ -619,7 +619,7 @@ class AgentAvatarSpec extends CatsEffectSuite:
           unchanged <- s.avatar
           persisted <- s.stored
         yield
-          assertEquals(first.avatar.pos, east.center)
+          assertEquals(first.avatar.tile, east)
           assertEquals(gate.blockers, List[Blocker](HumanControl))
           assertEquals(handoff, first.copy(avatar = first.avatar.copy(controller = Controller.Human)))
           replies.foreach(_.error(423, CommandError.Paused(List(HumanControl))))
@@ -661,7 +661,7 @@ class AgentAvatarSpec extends CatsEffectSuite:
             rows <- s.countRows
           yield
             assertEquals(openGate.blockers, List.empty[Blocker], s"cycle $cycle")
-            assertEquals(opened.avatar.pos, target.center)
+            assertEquals(opened.avatar.tile, target)
             assertEquals(online, List(opened.avatar), s"cycle $cycle")
             assertEquals(closedGate.presence.delegation, ActorKind.Agent)
             assertEquals(closedGate.blockers, List[Blocker](AgentOffline), s"cycle $cycle")
@@ -760,13 +760,13 @@ class AgentAvatarSpec extends CatsEffectSuite:
           yield
             assertEquals(welcome.blockers, List.empty[Blocker])
             assertEquals(joined, initial)
-            assertEquals(halfway.avatar.pos, initial.avatar.pos.copy(x = initial.avatar.pos.x + 0.5))
-            assertEquals(arrived.avatar.pos, east.center)
+            assertEquals(halfway.avatar.tile, initial.avatar.tile)
+            assertEquals(arrived.avatar.tile, east)
             assertEquals(arrived.avatar.controller, Controller.Agent(Hp(40)))
-            assertEquals(regenerated.avatar.pos, arrived.avatar.pos)
+            assertEquals(regenerated.avatar.tile, arrived.avatar.tile)
             assertEquals(regenerated.avatar.controller, Controller.Agent(Hp(41)))
             assertEquals(reply.status, 200)
-            assertEquals(entrances.map(_.avatar.pos), List.fill(2)(east.center))
+            assertEquals(entrances.map(_.avatar.tile), List.fill(2)(east))
         }
       }
     yield ()
@@ -780,9 +780,10 @@ class AgentAvatarSpec extends CatsEffectSuite:
           _ <- second.welcome(TabRole.Monitor) *> second.nextStatus
           human <- s.delegate(ActorKind.Human)
           _ <- (first.roleThenGate(TabRole.Pilot, human), second.roleThenGate(TabRole.Occupied, human)).parTupled
-          moved <- s.world.step(s.id, east.center)
-          _ <- (quiet(first), quiet(second)).parTupled
-          _ <- first.send(ClientFrame.Step(initial.avatar.pos))
+          moved <- s.world.walk(s.id, Facing.E)
+          _ <- first.until { case Received(ServerFrame.Status(self), _) if self.avatar.facing == Facing.E => self }
+          _ <- quiet(second)
+          _ <- first.send(ClientFrame.Walk(Facing.W))
           preceding <- first.through(_.frame.isInstanceOf[ServerFrame.Status])
           after <- s.avatar
           following <- rosterCycles(first)
@@ -790,10 +791,10 @@ class AgentAvatarSpec extends CatsEffectSuite:
         yield
           assertEquals(human.blockers, List[Blocker](HumanControl))
           moved match
-            case Right(StepResult.Moved(self)) => assertEquals(self.avatar.pos, east.center)
+            case Right(WalkResult.Accepted(self)) => assertEquals(self.avatar.tile, initial.avatar.tile)
             case other => fail(s"expected a world-side move, got $other")
           assertEquals(statuses(preceding ++ following), List(after))
-          assertEquals(after.avatar.pos, initial.avatar.pos)
+          assertEquals(after.avatar.tile, initial.avatar.tile)
           assertEquals(after.avatar.controller, Controller.Human)
       }
     }

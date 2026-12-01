@@ -15,8 +15,8 @@ object Vitals: // [FROZEN]
     val cost = rules.mpPerTileWalked * math.max(0.0, tilesWalked)
     (mp - cost).max(Mp.zero)
 
-  def teleportCost(from: Pos, to: Tile, rules: GameRules): Mp =
-    val distanceCost = rules.teleportCostPerTile * from.distanceTo(to.center)
+  def teleportCost(from: Tile, to: Tile, rules: GameRules): Mp =
+    val distanceCost = rules.teleportCostPerTile * from.distanceTo(to)
     (rules.teleportBaseCost + distanceCost).min(rules.teleportMaxCost)
 
   def spend(mp: Mp, cost: Mp): Either[CommandError, Mp] =

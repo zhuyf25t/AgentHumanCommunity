@@ -4,7 +4,7 @@ import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import {
   ActorSchema, CircleSchema, HistorySchema, MessageSchema, NearbyCirclesSchema, ServerFrameSchema,
-  type Pos, type ServerFrame,
+  type Tile, type ServerFrame,
 } from "../src/infrastructure/contract";
 
 const viewport = { width: 1440, height: 900 };
@@ -356,12 +356,12 @@ async function send(page: Page, wire: Wire, body: string) {
   return { request, message: message.data };
 }
 
-async function walk(page: Page, wire: Wire, key: "w" | "a" | "d", target: (pos: Pos) => boolean) {
+async function walk(page: Page, wire: Wire, key: "w" | "a" | "d", target: (pos: Tile) => boolean) {
   const cursor = wire.frames.length;
   await page.keyboard.down(key);
   try {
     return await observed(() => wire.frames.slice(cursor).find((frame): frame is Status =>
-      frame.data.kind === "Status" && target(frame.data.self.avatar.pos)), "服务端未确认移动到 " + key.toUpperCase() + " 路段目标", 16_000);
+      frame.data.kind === "Status" && target(frame.data.self.avatar.tile)), "服务端未确认移动到 " + key.toUpperCase() + " 路段目标", 16_000);
   } finally {
     await page.keyboard.up(key);
   }
@@ -623,21 +623,20 @@ test("两名玩家以 Relay 同步私聊、邀请和圈，并从实际断线和�
 
     evidence.phase = "⑥ 移动触发附近刷新";
     const rules = welcome.info.rules;
-    expect(rules.viewHalfWidth).toBe(16);
-    const center = { x: circle.center.x + 0.5, y: circle.center.y + 0.5 };
-    const inView = (pos: Pos) => Math.abs(pos.x - center.x) <= rules.viewHalfWidth &&
-      Math.abs(pos.y - center.y) <= rules.viewHalfHeight;
+    expect(rules.visionRadius).toBe(10);
+    const center = { x: circle.center.x, y: circle.center.y };
+    const inView = (pos: Tile) => Math.hypot(pos.x - center.x, pos.y - center.y) <= rules.visionRadius;
     await b.page.bringToFront();
     await b.page.getByTestId("world-canvas").click({ position: { x: 535, y: 410 } });
     const visibleSelector = selector("visible-circle");
     // An eastbound building blocks the spawn row. The open row four tiles north is still in view.
     const north = await walk(b.page, b.wire, "w", pos => pos.y <= center.y - 3.8);
-    expect(inView(north.data.self.avatar.pos)).toBe(true);
+    expect(inView(north.data.self.avatar.tile)).toBe(true);
     await arm(b.page, { name: "outside circle missing", selector: visibleSelector, absent: true });
     const beforeEast = Date.now();
-    const east = await walk(b.page, b.wire, "d", pos => pos.x - center.x >= rules.viewHalfWidth + 5);
+    const east = await walk(b.page, b.wire, "d", pos => pos.x - center.x >= rules.visionRadius + 5);
     const out = await hit(b.page, "outside circle missing");
-    const firstOutside = b.wire.statuses.find(frame => frame.at >= beforeEast && !inView(frame.data.self.avatar.pos));
+    const firstOutside = b.wire.statuses.find(frame => frame.at >= beforeEast && !inView(frame.data.self.avatar.tile));
     if (!firstOutside) throw new Error("未收到走出视野的 Status");
     evidence.timing("⑥ 离开视野", "B 出视野 WS Status", firstOutside.at, "B visible-circle 消失", out.at, undefined, true);
     const absent = await marker(b.page).count();
@@ -647,7 +646,7 @@ test("两名玩家以 Relay 同步私聊、邀请和圈，并从实际断线和�
     const beforeReturn = Date.now();
     await walk(b.page, b.wire, "a", pos => pos.x <= center.x);
     const returned = await hit(b.page, "returned circle");
-    const crossing = b.wire.statuses.find(frame => frame.at >= beforeReturn && inView(frame.data.self.avatar.pos));
+    const crossing = b.wire.statuses.find(frame => frame.at >= beforeReturn && inView(frame.data.self.avatar.tile));
     if (!crossing) throw new Error("未收到返回视野的 Status");
     const candidates = b.wire.requests.filter(request => request.endpoint === "circle/nearby" && request.at >= beforeReturn &&
       request.finishedAt !== undefined && request.status === 200 && request.replyAt !== undefined && request.replyAt <= returned.at + 2);
@@ -663,8 +662,8 @@ test("两名玩家以 Relay 同步私聊、邀请和圈，并从实际断线和�
     expect(movementRelay, "入视野时应由 nearby 取数补回已有圈").toBe(false);
     expect(await marker(b.page).getAttribute("data-circle") === circle.id, "回到视野后须出现同一个圈").toBe(true);
     evidence.steps.push({
-      name: "⑥ 键盘和坐标", keys: ["W", "D", "A"], outsideEastTiles: ms(east.data.self.avatar.pos.x - center.x),
-      outsideStatusUtc: utc(east.at), outsideDomUtc: utc(out.at), firstInViewPos: crossing.data.self.avatar.pos,
+      name: "⑥ 键盘和坐标", keys: ["W", "D", "A"], outsideEastTiles: ms(east.data.self.avatar.tile.x - center.x),
+      outsideStatusUtc: utc(east.at), outsideDomUtc: utc(out.at), firstInViewPos: crossing.data.self.avatar.tile,
       nearbyRequestUtc: utc(returnedFrom.at), recoveredViaNearby: true,
     });
     evidence.timing("⑥ 重回视野", "B 入视野 WS Status", crossing.at, "B visible-circle", returned.at, 2000);

@@ -51,8 +51,8 @@ object WorldRoutes:
     .tag(ApiTags.agentTool)
     .summary("沿路径走到目标格")
     .description(AgentText.csrf +
-      "你须使用 Agent 凭证，角色须在世界中且托管给 Agent。目标须在你的视野内（以你为中心左右各 16 格、上下各 10 格），可行走且能在 48 步以内到达。" +
-      "每走一格消耗 0.5 MP，MP 不足也不会被拒绝，扣到 0 为止。服务器以每秒 2.5 格推进，arriveAt 是预计到达时刻。" +
+      "你可在自己的操控模式下发起寻路，人类与 Agent 均可使用。目标须在半径 10 格的可见区域内、可行走、无人占据，并有不超过 40 步的四向可见路径。" +
+      "每走一格消耗 0.5 MP，MP 不足也不会被拒绝，扣到 0 为止。服务器以每秒 4 格推进，arriveAt 是预计到达时刻。" +
       "新的 move-to 会取代旧路径，穿越会取消路径。")
 
   val delegation = endpoint.post

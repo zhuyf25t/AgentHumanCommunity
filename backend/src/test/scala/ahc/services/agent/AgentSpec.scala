@@ -49,9 +49,9 @@ class AgentSpec extends CatsEffectSuite:
   private val origin = Tile(20, 20)
   private val near = Tile(22, 20)
   private val far = Tile(50, 50)
-  private val edge = Tile(origin.x, origin.y + rules.viewHalfHeight)
-  private val justOutside = Pos(edge.center.x, edge.center.y + 0.005)
-  private val justInside = Pos(edge.center.x, edge.center.y - 0.005)
+  private val edge = Tile(origin.x, origin.y + rules.visionRadius)
+  private val justOutside = edge.next(Facing.S)
+  private val justInside = Tile(origin.x + 3, origin.y + 7)
   private val grid = WalkGrid.from(64, 64, Vector.fill(64 * 64)(Terrain.Plaza)).fold(fail(_), identity)
   private val map = LoadedMap(MapMeta("observe-test", 64, 64, 16, origin, "observe fixture"), grid)
   private val timing = GatewayTiming.from(rules).copy(ping = 5.minutes, timeout = 5.minutes,
@@ -123,7 +123,7 @@ class AgentSpec extends CatsEffectSuite:
       def info: IO[WorldInfo] = world.info
       def enter(account: AccountId): IO[SelfStatus] = world.enter(account)
       def leave(account: AccountId): IO[Unit] = world.leave(account)
-      def step(account: AccountId, to: Pos): IO[Either[CommandError, StepResult]] = world.step(account, to)
+      export world.{walk, visible, takeCorrection}
       def teleport(actor: Actor, target: Tile): IO[Either[CommandError, SelfStatus]] = world.teleport(actor, target)
       def selfStatus(account: AccountId): IO[Option[SelfStatus]] = world.selfStatus(account)
       def snapshotAll: IO[Unit] = world.snapshotAll
@@ -221,14 +221,10 @@ class AgentSpec extends CatsEffectSuite:
         _ <- Resource.eval(ready.get)
       yield Pending(fiber, startedAt, result)
 
-    def step(human: Human, to: Pos): IO[Unit] =
-      world.step(human.id, to).map { result =>
-        ok(result) match
-          case StepResult.Moved(status) => assertEquals(status.avatar.pos, to)
-          case other => fail(s"expected to reach $to, got $other")
-      }
+    def step(human: Human, to: Tile): IO[Unit] =
+      world.teleport(human.actor, to).map(result => ok(result)).void
 
-    def watcher: IO[Human] = player(edge).flatTap(step(_, justOutside))
+    def watcher: IO[Human] = player(justOutside)
 
     def setPath(agent: Agent): IO[Unit] =
       request("world/move-to", agent.bearer, Method.POST, Some(MoveToRequest(Tile(30, 20)).asJson))
@@ -236,9 +232,9 @@ class AgentSpec extends CatsEffectSuite:
 
     def threeEncounters(agent: Agent): IO[List[Encounter]] =
       for
-        watchers <- List.fill(3)(watcher).sequence
+        watchers <- (0 until 3).toList.traverse(i => player(justOutside.copy(x = justOutside.x + i)))
         _ <- setPath(agent)
-        _ <- watchers.traverse_(step(_, justInside))
+        _ <- watchers.zipWithIndex.traverse_((human, i) => step(human, justInside.copy(x = justInside.x + i)))
         _ <- IO.sleep(100.millis) *> world.advance
         encounters <- world.encounters(agent.id, None)
       yield
@@ -294,17 +290,17 @@ class AgentSpec extends CatsEffectSuite:
   private def inboxEntry(observation: Observation, room: ConversationId): InboxEntry =
     observation.inbox.find(_.conversation == room).getOrElse(fail("conversation missing from observe"))
 
-  scenario("O1 open Agent receives self, the 33 by 21 view, and the full legend") { r =>
+  scenario("O1 open Agent receives self, the 21 by 21 view, and the full legend") { r =>
     r.active().use { a =>
       r.snapshot(a, "?wait=0").map { observed =>
         assertEquals(observed.self.avatar.accountId, a.id)
         assertEquals(observed.self.avatar.controller, Controller.Agent(rules.hpMax))
-        assertEquals(observed.view.rows.map(_.length), List.fill(21)(33))
-        assertEquals(observed.view.origin, Tile(origin.x - 16, origin.y - 10))
+        assertEquals(observed.view.rows.map(_.length), List.fill(21)(21))
+        assertEquals(observed.view.origin, Tile(origin.x - 10, origin.y - 10))
         assertEquals(character(observed.view, origin), '@')
         assertEquals(observed.view.legend, Map("@" -> "自己", "A" -> "Agent 托管的角色", "H" -> "人类操控的角色",
           "P" -> "待接受的圈心（虚线绿圈）", "G" -> "凝固中的圈心（绿圈）", "Y" -> "黄圈圈心",
-          "~" -> "水面，不可走", "#" -> "障碍，不可走", "." -> "可走", " " -> "地图外"))
+          "~" -> "水面，不可走", "#" -> "障碍，不可走", "." -> "可走", "?" -> "视线外"))
       }
     }
   }

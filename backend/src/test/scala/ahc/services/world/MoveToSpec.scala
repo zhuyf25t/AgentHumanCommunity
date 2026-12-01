@@ -44,9 +44,9 @@ class MoveToSpec extends CatsEffectSuite:
   private val eastTen = Tile(30, 20)
   private val blocked = Tile(23, 24)
   private val sealedTile = Tile(25, 25)
-  private val edge = Tile(origin.x, origin.y + rules.viewHalfHeight)
-  private val justOutside = Pos(edge.center.x, edge.center.y + 0.005)
-  private val justInside = Pos(edge.center.x, edge.center.y - 0.005)
+  private val edge = Tile(origin.x, origin.y + rules.visionRadius)
+  private val justOutside = edge.next(Facing.S)
+  private val justInside = edge
   private val epsilon = 1e-9
 
   private def loadedMap(walkable: Tile => Boolean): LoadedMap =
@@ -94,7 +94,7 @@ class MoveToSpec extends CatsEffectSuite:
   private def success[A](result: Either[CommandError, A]): A =
     result.fold(error => fail(s"expected success, got $error"), identity)
 
-  private def near(actual: Pos, expected: Pos): Unit =
+  private def near(actual: Tile, expected: Tile): Unit =
     assert(actual.distanceTo(expected) <= epsilon, s"expected $expected, got $actual")
 
   private def newActor(uuid: UUID = UUID.randomUUID()): IO[Actor] =
@@ -123,12 +123,8 @@ class MoveToSpec extends CatsEffectSuite:
       world.avatars.map(_.filter(_.accountId == id))
     def move(actor: Actor, target: Tile = eastTen): IO[MoveTicket] =
       world.moveTo(actor, target).map(success)
-    def moveHuman(actor: Actor, to: Pos): IO[Unit] =
-      world.step(actor.account.id, to).map { result =>
-        success(result) match
-          case StepResult.Moved(self) => assertEquals(self.avatar.pos, to)
-          case other => fail(s"expected to move to $to, got $other")
-      }
+    def moveHuman(actor: Actor, to: Tile): IO[Unit] =
+      world.teleport(actor, to).map(success).void
     def join(actor: Actor, tile: Tile, mp: Mp = rules.mpMax, vitalsAt: Timestamp = start): IO[SelfStatus] =
       val id = actor.account.id.value
       val at = vitalsAt.instant.atOffset(ZoneOffset.UTC)
@@ -139,11 +135,12 @@ class MoveToSpec extends CatsEffectSuite:
     def player(tile: Tile = origin, kind: ActorKind = ActorKind.Human): IO[Actor] =
       newActor().map(_.copy(via = kind)).flatTap(join(_, tile))
     def watcher: IO[Actor] =
-      player(edge).flatTap(moveHuman(_, justOutside))
+      player(justOutside)
     def sightings(viewer: Actor, ack: Option[EncounterSeq] = None): IO[List[Encounter]] =
       world.encounters(viewer.account.id, ack)
     def crossing(watcher: Actor, millis: Long): IO[Timestamp] =
-      moveHuman(watcher, justOutside) *> tick(millis) *> moveHuman(watcher, justInside) *> tick(millis)
+      clock.update(_.plusSeconds(10)) *> moveHuman(watcher, justOutside) *> tick(millis) *>
+        clock.update(_.plusSeconds(10)) *> moveHuman(watcher, justInside) *> tick(millis)
 
   private def simulation(terrain: LoadedMap = map): IO[Simulation] =
     for
@@ -286,18 +283,18 @@ class MoveToSpec extends CatsEffectSuite:
         ticket <- h.move().map(_.expect[MoveTicket])
         after <- h.s.views(h.id)
       yield
-        assertEquals(ticket, MoveTicket(10, start.plusSeconds(4)))
-        assertEquals(before.map(_.pos), List(origin.center))
-        assertEquals(after, before)
+        assertEquals(ticket, MoveTicket(10, plusMillis(start, 2500)))
+        assertEquals(before.map(_.tile), List(origin))
+        assertEquals(after.map(_.tile), before.map(_.tile))
     }
   }
 
   test("M5 validates view, terrain, reachability and presence without disturbing a previous route") {
     withAgentPage { (h, _) =>
       val failures = List(
-        Tile(origin.x + 17, origin.y) -> "目标须在视野内",
-        blocked -> "目标格须可行走",
-        sealedTile -> s"${rules.agentMoveMaxSteps} 步内无可达路径"
+        Tile(origin.x + 17, origin.y) -> "not visible",
+        blocked -> "blocked",
+        sealedTile -> "not visible"
       )
       for
         _ <- h.move().map(_.expect[MoveTicket])
@@ -311,7 +308,7 @@ class MoveToSpec extends CatsEffectSuite:
           yield
             rejected.error(400, CommandError.Invalid("target", message))
             assertEquals(after, before)
-            near(progressed.avatar.pos, origin.center.copy(x = origin.center.x + (index + 1) * 0.25))
+            near(progressed.avatar.tile, origin.copy(x = origin.x + (index + 1) * 100 / 250))
         }
         actor <- h.agentActor
         _ <- h.s.world.leave(h.id)
@@ -327,7 +324,7 @@ class MoveToSpec extends CatsEffectSuite:
     }
   }
 
-  test("M6 rejects Human callers in either mode and an authenticated Agent after Human takeover") {
+  test("M6 checks delegation and permits a Human route after takeover") {
     withAgentPage { (h, _) =>
       for
         actor <- h.agentActor
@@ -341,16 +338,16 @@ class MoveToSpec extends CatsEffectSuite:
         _ <- h.s.tick()
         humanPos <- h.self
       yield
-        delegated.error(403, CommandError.Forbidden("delegatedToAgent"))
-        keyboard.error(403, CommandError.Forbidden("keyboardControl"))
+        delegated.error(403, CommandError.Forbidden("delegation"))
+        assertEquals(keyboard.expect[MoveTicket].steps, 10)
         pausedHttp.error(423, CommandError.Paused(List(Blocker.HumanControl)))
-        assertEquals(pausedWorld, Left(CommandError.Paused(List(Blocker.HumanControl))))
-        assertEquals(agentPos.avatar.pos, origin.center)
-        assertEquals(humanPos.avatar.pos, origin.center)
+        assertEquals(pausedWorld, Left(CommandError.Forbidden("delegation")))
+        assertEquals(agentPos.avatar.tile, origin)
+        assertEquals(humanPos.avatar.tile, origin)
     }
   }
 
-  test("M7 ten 100 ms ticks move 2.5 tiles, settle MP before charging, and retain the remaining waypoints") {
+  test("M7 ten 100 ms ticks move four tiles, settle MP before charging, and retain the remaining waypoints") {
     for
       s <- simulation()
       a <- s.player(kind = ActorKind.Agent)
@@ -361,19 +358,20 @@ class MoveToSpec extends CatsEffectSuite:
           at <- s.tick()
           actual <- s.self(a.account.id)
         yield
-          val next = Vitals.chargeWalk(Vitals.regenMp(mp, previous, at, rules), 0.25, rules)
-          near(actual.avatar.pos, origin.center.copy(x = origin.center.x + i * 0.25))
+          val crossings = i * 100 / 250 - (i - 1) * 100 / 250
+          val next = Vitals.chargeWalk(Vitals.regenMp(mp, previous, at, rules), crossings.toDouble, rules)
+          near(actual.avatar.tile, origin.copy(x = origin.x + i * 100 / 250))
           assertEqualsDouble(actual.mp.value, next.value, epsilon)
           (next, at)
       }
-      _ <- s.ticks(29)
+      _ <- s.ticks(14)
       beforeLast <- s.self(a.account.id)
       _ <- s.tick()
       arrived <- s.self(a.account.id)
     yield
-      assertEqualsDouble(expected._1.value, rules.mpMax.value - 0.125, epsilon)
-      near(beforeLast.avatar.pos, eastTen.center.copy(x = eastTen.center.x - 0.25))
-      assertEquals(arrived.avatar.pos, eastTen.center)
+      assertEqualsDouble(expected._1.value, rules.mpMax.value - rules.mpPerTileWalked.value, epsilon)
+      near(beforeLast.avatar.tile, eastTen.copy(x = eastTen.x - 1))
+      assertEquals(arrived.avatar.tile, eastTen)
   }
 
   test("M8 arrives exactly at the target center and later advance only allows MP recovery") {
@@ -381,18 +379,18 @@ class MoveToSpec extends CatsEffectSuite:
       s <- simulation()
       a <- s.player(kind = ActorKind.Agent)
       ticket <- s.move(a)
-      at <- s.ticks(40)
+      at <- s.ticks(25)
       arrived <- s.self(a.account.id)
       later <- s.tick()
       rested <- s.self(a.account.id)
     yield
       assertEquals(at, ticket.arriveAt)
-      assertEquals(arrived.avatar.pos, eastTen.center)
-      assertEquals(rested.avatar.pos, eastTen.center)
+      assertEquals(arrived.avatar.tile, eastTen)
+      assertEquals(rested.avatar.tile, eastTen)
       assertEquals(rested.mp, Vitals.regenMp(arrived.mp, at, later, rules))
   }
 
-  test("M9 caps a two-second clock jump at half a second of walking") {
+  test("M9 advances eight completed tiles on a two-second clock jump") {
     for
       s <- simulation()
       a <- s.player(kind = ActorKind.Agent)
@@ -402,8 +400,8 @@ class MoveToSpec extends CatsEffectSuite:
       _ <- s.tick()
       resumed <- s.self(a.account.id)
     yield
-      near(capped.avatar.pos, origin.center.copy(x = origin.center.x + 1.25))
-      near(resumed.avatar.pos, origin.center.copy(x = origin.center.x + 1.5))
+      near(capped.avatar.tile, origin.copy(x = origin.x + 8))
+      near(resumed.avatar.tile, origin.copy(x = origin.x + 8))
   }
 
   test("M10 walks at full speed for one second with zero MP throughout") {
@@ -415,7 +413,7 @@ class MoveToSpec extends CatsEffectSuite:
       _ <- s.move(a)
       _ <- (1 to 10).toList.traverse_ { i =>
         s.tick() *> s.self(a.account.id).map { state =>
-          near(state.avatar.pos, origin.center.copy(x = origin.center.x + i * 0.25))
+          near(state.avatar.tile, origin.copy(x = origin.x + i * 100 / 250))
           assertEquals(state.mp, Mp.zero)
         }
       }
@@ -423,79 +421,48 @@ class MoveToSpec extends CatsEffectSuite:
   }
 
 
-  test("M11 follows a bent route from the exact position and stays on walkable terrain") {
-    for
-      s <- simulation(bentMap)
-      human <- s.player()
-      position = origin.center.copy(x = origin.center.x + 0.2)
-      _ <- s.moveHuman(human, position)
-      a = human.copy(via = ActorKind.Agent)
-      _ <- s.world.setDelegation(a.account.id, a.via)
-      ticket <- s.move(a, bentWaypoints.last)
-      segments = (position :: bentWaypoints.map(_.center)).zip(bentWaypoints.map(_.center))
-      ends = segments.scanLeft(0.0)((length, segment) => length + segment._1.distanceTo(segment._2))
-      tripMs = ends.last / rules.walkSpeedTilesPerSec * 1000
-      count = math.ceil(tripMs / 100).toInt
-      samples <- List.fill(count)(s.tick() *> s.self(a.account.id).map(_.avatar.pos)).sequence
-    yield
-      assertEquals(ticket.steps, bentWaypoints.size)
-      val etaMillis = ticket.arriveAt.instant.toEpochMilli - start.instant.toEpochMilli
-      assert(math.abs(etaMillis - tripMs) <= 1.0)
-      assert(!Movement.segmentClear(position, bentWaypoints.last.center, bentMap.grid.isWalkable))
-      samples.zipWithIndex.foreach { (sample, i) =>
-        val distance = math.min((i + 1) * 0.25, ends.last)
-        val segment = ends.tail.indexWhere(_ >= distance)
-        val (from, to) = segments(segment)
-        val fraction = (distance - ends(segment)) / from.distanceTo(to)
-        near(sample, Pos(from.x + fraction * (to.x - from.x), from.y + fraction * (to.y - from.y)))
-      }
-      (position :: samples).zip(samples).foreach { (previous, sample) =>
-        assert(Movement.segmentClear(previous, sample, bentMap.grid.isWalkable))
-      }
-      assertEquals(samples.last, bentWaypoints.last.center)
-  }
-
-  test("M12.1 a new order replaces the old route from the current fractional position") {
+  test("M11 follows a four-direction bend and completes only on walkable visible tiles") {
+    val destination = Tile(24, 21)
     for
       s <- simulation()
       a <- s.player(kind = ActorKind.Agent)
-      old <- s.move(a)
-      at <- s.tick()
-      before <- s.self(a.account.id)
-      north = Tile(origin.x, origin.y - 5)
-      first = Tile(origin.x, origin.y - 1).center
-      replacement <- s.move(a, north)
-      _ <- s.tick()
-      next <- s.self(a.account.id)
-      _ <- s.ticks(25)
-      arrived <- s.self(a.account.id)
+      ticket <- s.move(a, destination)
+      samples <- List.fill(5)(s.tick(250) *> s.self(a.account.id).map(_.avatar.tile)).sequence
     yield
-      val firstLeg = before.avatar.pos.distanceTo(first)
-      val tripMs = (firstLeg + 4.0) / rules.walkSpeedTilesPerSec * 1000
-      val etaMillis = replacement.arriveAt.instant.toEpochMilli - at.instant.toEpochMilli
-      assertEquals(replacement.steps, 5)
-      assert(math.abs(etaMillis - tripMs) <= 1.0)
-      assertNotEquals(replacement, old)
-      val fraction = 0.25 / firstLeg
-      val from = before.avatar.pos
-      near(next.avatar.pos, Pos(from.x + (first.x - from.x) * fraction, from.y + (first.y - from.y) * fraction))
-      assertEquals(arrived.avatar.pos, north.center)
+      assertEquals(ticket, MoveTicket(5, plusMillis(start, 1250)))
+      assertEquals(samples.last, destination)
+      assert((origin :: samples).zip(samples).forall((from, to) => from.distanceTo(to) == 1 && map.grid.isWalkable(to)))
   }
 
-  test("M12.1 a zero-step order clears an active route without recentering") {
+  test("M12.1 replacement finishes the active step before following the new route") {
     for
       s <- simulation()
       a <- s.player(kind = ActorKind.Agent)
       _ <- s.move(a)
-      at <- s.tick()
-      before <- s.self(a.account.id)
-      cancelled <- s.move(a, before.avatar.pos.tile)
-      _ <- s.ticks(6)
-      after <- s.self(a.account.id)
+      _ <- s.tick(100)
+      north = Tile(origin.x, origin.y - 5)
+      ticket <- s.move(a, north)
+      _ <- s.tick(150)
+      first <- s.self(a.account.id)
+      _ <- s.tick(1500)
+      arrived <- s.self(a.account.id)
+    yield
+      assertEquals(ticket, MoveTicket(6, plusMillis(start, 1750)))
+      assertEquals(first.avatar.tile, origin.next(Facing.E))
+      assertEquals(arrived.avatar.tile, north)
+      assertEquals(arrived.route, None)
+  }
+
+  test("M12.1 an empty route on the current tile returns a zero-step ticket") {
+    for
+      s <- simulation()
+      a <- s.player()
+      at <- s.clock.get
+      cancelled <- s.move(a, origin)
+      self <- s.self(a.account.id)
     yield
       assertEquals(cancelled, MoveTicket(0, at))
-      assertNotEquals(before.avatar.pos, before.avatar.pos.tile.center)
-      assertEquals(after.avatar.pos, before.avatar.pos)
+      assertEquals(self.route, None)
   }
 
   test("M12.2 Agent teleport stops the path at the teleport target") {
@@ -509,9 +476,9 @@ class MoveToSpec extends CatsEffectSuite:
         _ <- h.s.ticks(10)
         still <- h.self
       yield
-        assert(before.avatar.pos.x > origin.center.x)
-        assertEquals(teleported.avatar.pos, landing.center)
-        assertEquals(still.avatar.pos, landing.center)
+        assert(before.route.nonEmpty)
+        assertEquals(teleported.avatar.tile, landing)
+        assertEquals(still.avatar.tile, landing)
     }
   }
 
@@ -529,9 +496,9 @@ class MoveToSpec extends CatsEffectSuite:
         redelegated <- h.self
       yield
         assertEquals(stopped.avatar.controller, Controller.Human)
-        assertEquals(stopped.avatar.pos, before.avatar.pos)
+        assertEquals(stopped.avatar.tile, before.avatar.tile)
         assertEquals(redelegated.avatar.controller, Controller.Agent(rules.hpMax))
-        assertEquals(redelegated.avatar.pos, before.avatar.pos)
+        assertEquals(redelegated.avatar.tile, before.avatar.tile)
     }
   }
 
@@ -552,44 +519,41 @@ class MoveToSpec extends CatsEffectSuite:
       yield
         assertEquals(offline.blockers, List[Blocker](Blocker.AgentOffline))
         assertEquals(absent, Nil)
-        assertEquals(row.tile, moving.avatar.pos.tile)
+        assertEquals(row.tile, moving.avatar.tile)
         assertEquals(reopened.blockers, List.empty[Blocker])
-        assertEquals(returned.avatar.pos, row.tile.center)
-        assertEquals(after.avatar.pos, returned.avatar.pos)
+        assertEquals(returned.avatar.tile, row.tile)
+        assertEquals(after.avatar.tile, returned.avatar.tile)
     }
   }
 
-  test("M13 emits sightings on entry and reentry, including the final tick, and ignores others after arrival") {
+  test("M13 emits sightings on entry and reentry, while stationary, without duplicating continuously visible accounts") {
     for
       s <- simulation()
       a <- s.player(kind = ActorKind.Agent)
-      _ <- s.player(Tile(21, 21))
       c <- s.watcher
       d <- s.player(Tile(21, 34))
-      finalTickWatcher <- s.watcher
-      _ <- s.move(a)
+      finalTickWatcher <- s.player(justOutside.next(Facing.E))
       preexisting <- s.sightings(a)
       _ <- s.moveHuman(c, justInside)
       first <- s.tick()
       _ <- s.moveHuman(c, justOutside)
       _ <- s.tick()
-      anotherTile = justInside.copy(x = justInside.x + 1)
+      anotherTile = justInside.copy(y = justInside.y - 1)
       _ <- s.moveHuman(c, anotherTile)
       second <- s.tick()
-      _ <- s.ticks(36)
+      _ <- s.moveHuman(c, justOutside)
+      _ <- s.tick()
       _ <- s.moveHuman(finalTickWatcher, justInside)
       finalTick <- s.tick()
       arrived <- s.self(a.account.id)
-      _ <- s.world.teleport(d, Tile(28, 20)).map(success)
-      _ <- s.tick()
       result <- s.sightings(a)
     yield
       assertEquals(preexisting, Nil)
-      assertEquals(arrived.avatar.pos, eastTen.center)
+      assertEquals(arrived.avatar.tile, origin)
       assertEquals(result, List(
-        Encounter(EncounterSeq(1), c.account.id, justInside.tile, first),
-        Encounter(EncounterSeq(2), c.account.id, anotherTile.tile, second),
-        Encounter(EncounterSeq(3), finalTickWatcher.account.id, justInside.tile, finalTick)
+        Encounter(EncounterSeq(1), c.account.id, justInside, first),
+        Encounter(EncounterSeq(2), c.account.id, anotherTile, second),
+        Encounter(EncounterSeq(3), finalTickWatcher.account.id, justInside, finalTick)
       ))
   }
 
@@ -599,16 +563,17 @@ class MoveToSpec extends CatsEffectSuite:
       a <- s.player(kind = ActorKind.Agent)
       lower <- newActor(new UUID(0L, 1L))
       upper <- newActor(new UUID(0L, 2L))
-      _ <- List(upper, lower).traverse_(actor => s.join(actor, edge) *> s.moveHuman(actor, justOutside))
-      _ <- s.move(a)
-      _ <- List(upper, lower).traverse_(s.moveHuman(_, justInside))
+      _ <- s.join(lower, justOutside)
+      _ <- s.join(upper, justOutside.next(Facing.E))
+      _ <- s.moveHuman(lower, justInside)
+      _ <- s.moveHuman(upper, justInside.next(Facing.N))
       _ <- s.world.setDelegation(upper.account.id, ActorKind.Agent)
       at <- s.tick()
       result <- s.sightings(a)
     yield
       assertEquals(result, List(
-        Encounter(EncounterSeq(1), lower.account.id, justInside.tile, at),
-        Encounter(EncounterSeq(2), upper.account.id, justInside.tile, at)
+        Encounter(EncounterSeq(1), lower.account.id, justInside, at),
+        Encounter(EncounterSeq(2), upper.account.id, justInside.next(Facing.N), at)
       ))
   }
 
@@ -617,7 +582,6 @@ class MoveToSpec extends CatsEffectSuite:
       s <- simulation()
       a <- s.player(kind = ActorKind.Agent)
       other <- s.watcher
-      _ <- s.move(a)
       _ <- List.fill(5)(s.crossing(other, 5)).sequence_
       all <- s.sightings(a)
       ack <- s.sightings(a, Some(EncounterSeq(3)))
@@ -636,7 +600,6 @@ class MoveToSpec extends CatsEffectSuite:
       a <- s.player(kind = ActorKind.Agent)
       id = a.account.id
       other <- s.watcher
-      _ <- s.move(a)
       first <- s.crossing(other, 5)
       before <- s.sightings(a)
       _ <- s.world.leave(id)
@@ -651,11 +614,10 @@ class MoveToSpec extends CatsEffectSuite:
       reentered <- s.world.enter(id)
       _ <- s.tick()
       stopped <- s.self(id)
-      _ <- s.move(a)
       second <- s.crossing(other, 5)
       after <- s.sightings(a)
     yield
-      val old = Encounter(EncounterSeq(1), other.account.id, justInside.tile, first)
+      val old = Encounter(EncounterSeq(1), other.account.id, justInside, first)
       assertEquals(before, List(old))
       assertEquals(human, ActorKind.Human)
       assertEquals(agent, ActorKind.Agent)
@@ -663,7 +625,7 @@ class MoveToSpec extends CatsEffectSuite:
       assertEquals(agentBuffer, before)
       assertEquals(absent, Nil)
       assertEquals(stopped.avatar, reentered.avatar)
-      assertEquals(after, List(old, Encounter(EncounterSeq(2), other.account.id, justInside.tile, second)))
+      assertEquals(after, List(old, Encounter(EncounterSeq(2), other.account.id, justInside, second)))
   }
 
   test("M17 keeps only encounter sequence numbers 6 through 205 after 205 entries") {
@@ -671,12 +633,11 @@ class MoveToSpec extends CatsEffectSuite:
       s <- simulation()
       a <- s.player(kind = ActorKind.Agent)
       other <- s.watcher
-      _ <- s.move(a)
       seen <- List.fill(205)(s.crossing(other, 5)).sequence
       buffer <- s.sightings(a)
     yield
       val expected = seen.zipWithIndex.drop(5).map { (at, index) =>
-        Encounter(EncounterSeq(index + 1L), other.account.id, justInside.tile, at)
+        Encounter(EncounterSeq(index + 1L), other.account.id, justInside, at)
       }
       assertEquals(buffer, expected)
   }
@@ -687,20 +648,20 @@ class MoveToSpec extends CatsEffectSuite:
       a <- s.player(kind = ActorKind.Agent)
       id = a.account.id
       _ <- s.move(a)
-      snapshotAt <- s.ticks(8)
+      snapshotAt <- s.ticks(5)
       intermediate <- s.self(id)
       _ <- s.world.snapshotAll
       snap <- saved(id)
-      departureAt <- s.ticks(4)
+      departureAt <- s.ticks(3)
       departing <- s.self(id)
       _ <- s.world.leave(id)
       left <- saved(id)
       absent <- s.views(id)
     yield
-      assertEquals(intermediate.avatar.pos, Tile(22, 20).center)
-      assertEquals(departing.avatar.pos, Tile(23, 20).center)
-      assertEquals(snap.tile, intermediate.avatar.pos.tile)
-      assertEquals(left.tile, departing.avatar.pos.tile)
+      assertEquals(intermediate.avatar.tile, Tile(22, 20))
+      assertEquals(departing.avatar.tile, Tile(23, 20))
+      assertEquals(snap.tile, intermediate.avatar.tile)
+      assertEquals(left.tile, departing.avatar.tile)
       assertEquals(snap.mp, intermediate.mp.value)
       assertEquals(left.mp, departing.mp.value)
       assertEquals(snap.at.toInstant, snapshotAt.instant)
@@ -715,7 +676,7 @@ class MoveToSpec extends CatsEffectSuite:
       def healthy: IO[AvatarView] = h.s.views(h.id).map { avatars =>
         assertEquals(avatars.size, 1)
         val avatar = avatars.head
-        assert(map.grid.isWalkable(avatar.pos.tile), s"invalid position ${avatar.pos}")
+        assert(map.grid.isWalkable(avatar.tile), s"invalid position ${avatar.tile}")
         avatar
       }
       for
@@ -737,7 +698,8 @@ class MoveToSpec extends CatsEffectSuite:
         accepted = replies.flatMap { (target, reply) =>
           if reply.status == 200 then Some(target -> reply.expect[MoveTicket])
           else
-            reply.error(423, CommandError.Paused(List(Blocker.HumanControl)))
+            if reply.status == 403 then reply.error(403, CommandError.Forbidden("delegation"))
+            else reply.error(423, CommandError.Paused(List(Blocker.HumanControl)))
             None
         }.toMap
         begin <- healthy
@@ -745,19 +707,19 @@ class MoveToSpec extends CatsEffectSuite:
       yield
         assertEquals(replies.size, 20)
         assert(accepted.contains(targets.last))
-        val finalPos = samples.last._2.pos
-        assertEquals(finalPos, finalPos.tile.center)
-        val winner = accepted.getOrElse(finalPos.tile, fail(s"finished at $finalPos without a successful order"))
-        val arrivedAt = samples.collectFirst { case (at, avatar) if avatar.pos == finalPos => at }
+        val finalPos = samples.last._2.tile
+        assert(map.grid.isWalkable(finalPos))
+        val winner = accepted.getOrElse(finalPos, fail(s"finished at $finalPos without a successful order"))
+        val arrivedAt = samples.collectFirst { case (at, avatar) if avatar.tile == finalPos => at }
           .getOrElse(fail("never arrived at the winning target"))
         val arrivalDifference = arrivedAt.instant.toEpochMilli - winner.arriveAt.instant.toEpochMilli
         assert(arrivalDifference >= 0L && arrivalDifference <= 101L)
-        val positions = begin.pos :: samples.map(_._2.pos)
+        val positions = begin.tile :: samples.map(_._2.tile)
         positions.zip(positions.tail).foreach { (previous, next) =>
-          assert(previous.distanceTo(next) <= 0.25 + epsilon)
-          assert(Movement.segmentClear(previous, next, map.grid.isWalkable))
+          assert(previous.distanceTo(next) <= 1.0)
+          assert(map.grid.isWalkable(next))
         }
-        assert(samples.takeRight(3).forall(_._2.pos == finalPos))
+        assert(samples.takeRight(3).forall(_._2.tile == finalPos))
     }
   }
 
@@ -767,11 +729,12 @@ class MoveToSpec extends CatsEffectSuite:
         a <- h.agentActor
         observer <- h.s.watcher
         encounters <- (1 to 20).toList.foldLeftM(List.empty[Encounter]) { (previous, i) =>
-          val target = if i % 2 == 1 then eastTen else Tile(10, 20)
+          val target = if i % 2 == 1 then Tile(25, 20) else Tile(15, 20)
           for
             _ <- h.s.moveHuman(observer, justOutside)
             _ <- h.move(target).map(_.expect[MoveTicket])
-            _ <- h.s.moveHuman(observer, justInside)
+            inside = Tile(20, 28)
+            _ <- h.s.moveHuman(observer, inside)
             seenAt <- h.s.tick()
             _ <- h.s.ticks(2)
             before <- h.self
@@ -779,6 +742,7 @@ class MoveToSpec extends CatsEffectSuite:
             offline <- expireAgent(h, tab)
             absent <- h.s.views(h.id)
             sleeping <- h.s.sightings(a)
+            _ <- h.s.moveHuman(observer, justOutside.next(Facing.S))
             gate <- h.gate
             _ <- tab.online
             returned <- h.self
@@ -786,14 +750,14 @@ class MoveToSpec extends CatsEffectSuite:
             after <- h.self
             retained <- h.s.sightings(a)
           yield
-            val expected = previous :+ Encounter(EncounterSeq(i.toLong), observer.account.id, justInside.tile, seenAt)
+            val expected = previous :+ Encounter(EncounterSeq(i.toLong), observer.account.id, inside, seenAt)
             assertEquals(active, expected, s"round $i before timeout")
             assertEquals(sleeping, expected, s"round $i during timeout")
             assertEquals(retained, expected, s"round $i after reentry")
             assertEquals(offline.presence.worldPages, 1)
             assertEquals(absent, Nil)
             assertEquals(gate.blockers, List.empty[Blocker])
-            assertEquals(returned.avatar.pos, before.avatar.pos.tile.center)
+            assertEquals(returned.avatar.tile, before.avatar.tile)
             assertEquals(after.avatar, returned.avatar, s"round $i must resume without a path")
             retained
         }
@@ -801,35 +765,35 @@ class MoveToSpec extends CatsEffectSuite:
     }
   }
 
-  test("M21 observer receives real Roster frames with smooth Agent walking at 0.25 tiles per tick") {
+  test("M21 observer receives real Roster frames with smooth Agent walking at completed tile boundaries") {
     withAgentPage { (h, _) =>
       Resource.eval(register(h.app)).flatMap(observer => page(h, observer.id).map(observer -> _)).use { (observer, tab) =>
         def atX(x: Double)(avatars: List[AvatarView]): Boolean =
-          avatars.exists(a => a.accountId == h.id && math.abs(a.pos.x - x) <= epsilon)
+          avatars.exists(a => a.accountId == h.id && math.abs(a.tile.x - x) <= epsilon)
 
         def throughX(x: Double): IO[List[List[AvatarView]]] =
           Stream.repeatEval(tab.frames.take.flatMap(IO.fromEither)).collect { case ServerFrame.Roster(avatars) => avatars }
             .takeThrough(avatars => !atX(x)(avatars)).compile.toList.timeout(5.seconds)
         for
-          baseline <- tab.matching { case ServerFrame.Roster(avatars) if atX(origin.center.x)(avatars) => avatars }
+          baseline <- tab.matching { case ServerFrame.Roster(avatars) if atX(origin.x)(avatars) => avatars }
           _ <- h.move().map(_.expect[MoveTicket])
           samples <- (1 to 10).toList.traverse { i =>
-            h.s.tick() *> throughX(origin.center.x + i * 0.25)
+            h.s.tick() *> throughX(origin.x + i * 100 / 250)
           }
         yield
           val positions = (baseline :: samples.flatten).map { avatars =>
             assert(!avatars.exists(_.accountId == observer.id))
             val a = avatars.find(_.accountId == h.id).getOrElse(fail("observer lost a visible avatar"))
             assertEquals(a.controller, Controller.Agent(rules.hpMax))
-            a.pos
+            a.tile
           }
           assert(positions.size >= 11)
           positions.zip(positions.tail).foreach { (previous, next) =>
             assert(next.x >= previous.x)
-            assert(next.distanceTo(previous) <= 0.25 + epsilon)
-            assertEquals(next.y, origin.center.y)
+            assert(next.distanceTo(previous) <= 1.0)
+            assertEquals(next.y, origin.y)
           }
-          near(positions.last, origin.center.copy(x = origin.center.x + 2.5))
+          near(positions.last, origin.copy(x = origin.x + 4))
       }
     }
   }
@@ -839,7 +803,7 @@ class MoveToSpec extends CatsEffectSuite:
       s <- simulation()
       human <- s.player()
       agent <- s.player(kind = ActorKind.Agent)
-      _ <- s.moveHuman(human, Tile(22, 20).center)
+      _ <- s.moveHuman(human, Tile(22, 20))
       viewsBefore <- s.world.avatars
       humanBefore <- s.self(human.account.id)
       agentBefore <- s.self(agent.account.id)
@@ -847,16 +811,16 @@ class MoveToSpec extends CatsEffectSuite:
       viewsAfter <- s.world.avatars
       humanAfter <- s.self(human.account.id)
       agentAfter <- s.self(agent.account.id)
-      blockedStep <- s.world.step(human.account.id, Tile(24, 20).center).map(success)
-      _ <- s.moveHuman(human, Tile(23, 20).center)
+      walk <- s.world.walk(human.account.id, Facing.E).map(success)
+      _ <- s.moveHuman(human, Tile(23, 20))
       sightings <- s.sightings(agent)
     yield
       assertEquals(viewsAfter.toSet, viewsBefore.toSet)
       assertEquals(humanAfter.avatar.controller, Controller.Human)
       assertEquals(humanAfter.mp, Vitals.regenMp(humanBefore.mp, start, at, rules))
       assertEquals(agentAfter, agentBefore)
-      assertEquals(blockedStep, StepResult.Corrected(Tile(22, 20).center))
-      assertEquals(sightings, Nil)
+      assert(walk.isInstanceOf[WalkResult.Accepted])
+      assertEquals(sightings.map(_.accountId), List(human.account.id))
   }
 
   test("M23 exported world.move-to declares the schemas, errors and Agent operating constraints") {
@@ -882,8 +846,8 @@ class MoveToSpec extends CatsEffectSuite:
     }
     val description = read[String](move, "description")
     assert(description.startsWith(ahc.shared.AgentText.csrf))
-    List("Agent 凭证", "世界中", "视野内", "左右各 16 格", "上下各 10 格", "可行走", "48 步",
-      "0.5 MP", "MP 不足也不会被拒绝", "扣到 0", "每秒 2.5 格", "arriveAt", "预计到达时刻",
+    List("人类与 Agent", "半径 10 格", "可见区域", "可行走", "40 步",
+      "0.5 MP", "MP 不足也不会被拒绝", "扣到 0", "每秒 4 格", "arriveAt", "预计到达时刻",
       "取代旧路径", "穿越会取消路径").foreach { phrase =>
       assert(description.contains(phrase), s"description is missing $phrase")
     }

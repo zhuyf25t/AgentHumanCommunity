@@ -447,14 +447,37 @@ class ContractToolsSpec extends CatsEffectSuite:
     }
   }
 
-  test("T10 OpenAPI adds only the public GET agent/tools and changes only existing operation text since 032") {
+  test("T10 grid contracts and unchanged operations match the 048 baseline") {
     temporaryExport.use { root =>
       for
         _ <- exportTo(root)
         bytes <- IO.blocking(Files.readAllBytes(root.resolve("contract").resolve("openapi.json")).toVector)
       yield
-        // 042 changes only the tools manifest notice and keeps the 036 OpenAPI bytes.
-        // D-026 / D-031: remove only the 034 and 036 additions before checking the original baseline.
+        val schemas = field(field(parseBytes(bytes), "components"), "schemas")
+        def properties(name: String) = asObject(field(field(schemas, name), "properties"))
+        def required(name: String) = read[Set[String]](field(schemas, name), "required")
+        def ref(name: String) = Json.obj("$ref" -> Json.fromString("#/components/schemas/" + name))
+        assertEquals(properties("WorldInfo")("rules"), Some(ref("GameRules")))
+        val rules = properties("GameRules")
+        val int32 = Json.obj("type" -> Json.fromString("integer"), "format" -> Json.fromString("int32"))
+        List("visionRadius", "moveMaxSteps").foreach { key =>
+          assertEquals(rules(key), Some(int32))
+          assert(required("GameRules")(key))
+        }
+        assert(Set("viewHalfWidth", "viewHalfHeight", "agentMoveMaxSteps").intersect(rules.keys.toSet).isEmpty)
+        val avatar = properties("AvatarView")
+        assertEquals(required("AvatarView"), Set("accountId", "tile", "facing", "controller"))
+        assertEquals(avatar.keys.toSet, required("AvatarView"))
+        assertEquals(avatar("tile"), Some(ref("Tile")))
+        assertEquals(avatar("facing"), Some(ref("Facing")))
+        assertEquals(avatar("controller"), Some(ref("Controller")))
+        assertEquals(field(field(schemas, "Facing"), "type"), Json.fromString("string"))
+        assertEquals(read[Set[String]](field(schemas, "Facing"), "enum"), Set("N", "E", "S", "W"))
+        assertEquals(required("SelfStatus"), Set("avatar", "mp"))
+        assertEquals(properties("SelfStatus").keys.toSet, Set("avatar", "mp", "socialCooldownUntil", "route"))
+        assertEquals(properties("SelfStatus")("route"), Some(ref("Route")))
+        assertEquals(required("Route"), Set("target", "remaining"))
+        assertEquals(properties("Route").toMap, Map("target" -> ref("Tile"), "remaining" -> int32))
         val document = parseBytes(bytes).mapObject { current =>
           val paths = asObject(field(Json.fromJsonObject(current), "paths"))
           val components = asObject(field(Json.fromJsonObject(current), "components"))
@@ -476,9 +499,7 @@ class ContractToolsSpec extends CatsEffectSuite:
           obj.add("paths", Json.fromJsonObject(existing))
         }
 
-        // SHA-256 of the compact ordered JSON from 032 T
-        // 7ac51b053a2fcbdd1e75168238f3728a3d7f14e0:contract/openapi.json,
-        // with only summary and description removed from the operations.
-        assertEquals(sha256(utf8(normalized.noSpaces)), "9d8a378e67ed55ad7fd73ba18179d93e052d041dcf695e577060a87b4e956822")
+        // Byte-order-sensitive digest of the 048 OpenAPI after the historical normalizations above.
+        assertEquals(sha256(utf8(normalized.noSpaces)), "61bdd9ee02b5a2e36ce2d4d0644e98c31b909477b1a1712e2717c8b66bddabf3")
     }
   }

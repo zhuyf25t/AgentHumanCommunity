@@ -38,9 +38,9 @@ import scala.util.Using
 
 class CircleSpec extends CatsEffectSuite:
   private val start = Timestamp.fromInstant(Instant.parse("2026-01-01T00:00:00Z"))
-  private val center = Tile(50, 37).center
-  private val nearby = Pos(center.x + 1, center.y)
-  private val far = Pos(center.x + 20, center.y)
+  private val center = Tile(50, 37)
+  private val nearby = Tile(center.x + 1, center.y)
+  private val far = Tile(center.x + 20, center.y)
   private val unnamed = ChannelName.parse("游戏之夜").fold(e => fail(e), identity)
   private def key(): IdempotencyKey = IdempotencyKey(UUID.randomUUID())
   private def ok[A](r: Either[CommandError, A]): A = r.fold(e => fail(s"unexpected $e"), identity)
@@ -85,8 +85,8 @@ class CircleSpec extends CatsEffectSuite:
     val c = people(2)
     val d = people(3)
     def at(seconds: Long): IO[Unit] = time.set(start.plusSeconds(seconds))
-    def move(who: Actor, pos: Pos): IO[Unit] = world.positions.update(views =>
-      AvatarView(who.account.id, pos, Controller.Human) :: views.filterNot(_.accountId == who.account.id))
+    def move(who: Actor, pos: Tile): IO[Unit] = world.positions.update(views =>
+      AvatarView(who.account.id, pos, Facing.S, Controller.Human) :: views.filterNot(_.accountId == who.account.id))
     def offline(who: Actor): IO[Unit] = world.positions.update(_.filterNot(_.accountId == who.account.id))
     def create(k: IdempotencyKey = key()): IO[Circle] = social.createCircle(a, CircleCreateRequest(unnamed, k)).map(ok)
     def accept(who: Actor, circle: Circle) = social.respondCircle(who, CircleRespondRequest(circle.id, true))
@@ -129,7 +129,7 @@ class CircleSpec extends CatsEffectSuite:
       }.transact(xa)
       time <- Ref.of[IO, Timestamp](start)
       positions <- Ref.of[IO, List[AvatarView]](users.zipWithIndex.map { (actor, i) =>
-        AvatarView(actor.account.id, if i == 0 then center else if i < 3 then nearby else far, Controller.Human)
+        AvatarView(actor.account.id, if i == 0 then center else if i < 3 then nearby else far, Facing.S, Controller.Human)
       })
       balances <- Ref.of[IO, Map[AccountId, Mp]](Map.empty)
       world = new SocialTestWorld(positions, balances)
@@ -142,10 +142,10 @@ class CircleSpec extends CatsEffectSuite:
 
   scenario("K1 creation charges 15 MP and invites only unblocked players inside the circle") { s =>
     for
-      _ <- s.move(s.a, Pos(50.0, 37.0))
-      _ <- s.move(s.b, Pos(center.x + 3.9, center.y))
-      _ <- s.move(s.c, Pos(center.x + 4.1, center.y))
-      _ <- s.move(s.d, Pos(center.x + 2, center.y))
+      _ <- s.move(s.a, Tile(50, 37))
+      _ <- s.move(s.b, Tile(center.x + 4, center.y))
+      _ <- s.move(s.c, Tile(center.x + 5, center.y))
+      _ <- s.move(s.d, Tile(center.x + 2, center.y))
       _ <- s.social.block(s.d, OtherRequest(s.a.account.id)).map(ok)
       before <- s.world.balance(s.a.account.id)
       circle <- s.create()
@@ -305,7 +305,7 @@ class CircleSpec extends CatsEffectSuite:
       distant <- s.join(s.d, circle)
       _ <- s.offline(s.d)
       offline <- s.join(s.d, circle)
-      _ <- s.move(s.d, Pos(center.x + 4.0, center.y))
+      _ <- s.move(s.d, Tile(center.x + 4, center.y))
       joined <- s.join(s.d, circle).map(ok)
       repeated <- s.join(s.d, circle)
       text <- s.messages(circle)
@@ -507,12 +507,12 @@ class CircleSpec extends CatsEffectSuite:
   scenario("K16 nearby includes both phases inside the rectangular view, ordered by distance and circle id") { s =>
     for
       yellow <- s.settled
-      _ <- s.move(s.d, Pos(center.x + 16, center.y + 10))
-      _ <- s.move(s.a, Pos(center.x + 14, center.y + 10))
+      _ <- s.move(s.d, Tile(center.x + 6, center.y + 8))
+      _ <- s.move(s.a, Tile(center.x + 4, center.y + 8))
       green <- s.create()
-      _ <- s.move(s.a, Pos(center.x + 17, center.y + 21))
+      _ <- s.move(s.a, Tile(center.x + 17, center.y + 21))
       outside <- s.create()
-      _ <- s.move(s.a, Pos(center.x + 16, center.y + 10))
+      _ <- s.move(s.a, Tile(center.x + 6, center.y + 8))
       dissolved <- s.create()
       _ <- s.leave(s.a, dissolved).map(ok)
       before <- s.world.balance(s.d.account.id)

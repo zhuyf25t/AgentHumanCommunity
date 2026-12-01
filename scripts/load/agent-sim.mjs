@@ -208,9 +208,9 @@ function projectSuccess(action, json) {
   }
   if (action === 'observe') {
     const avatar = json?.self?.avatar;
-    const { x, y } = avatar?.pos ?? {};
+    const { x, y } = avatar?.tile ?? {};
     const controller = avatar?.controller;
-    check(Number.isFinite(x) && Number.isFinite(y) &&
+    check(Number.isInteger(x) && Number.isInteger(y) &&
       (controller?.kind === 'Human' || (controller?.kind === 'Agent' && Number.isFinite(controller.hp))),
     'invalid_observe_avatar');
     const events = {};
@@ -224,7 +224,7 @@ function projectSuccess(action, json) {
       lastEncounter = Math.max(lastEncounter ?? 0, encounter.seq);
     }
     return {
-      self: { avatar: { pos: { x, y }, controller: { kind: controller.kind, hp: controller.hp } } },
+      self: { avatar: { tile: { x, y }, controller: { kind: controller.kind, hp: controller.hp } } },
       events, lastEncounter,
     };
   }
@@ -296,11 +296,11 @@ function load(actor, evidence) {
       check(gate.blockers.length === 0 && gate.presence.delegation === 'Agent' &&
         gate.presence.worldPages > 0, role + '_gate_not_open');
       const observation = requireHttp200(track(agent, await client.observe()));
-      const { pos, controller } = observation.self.avatar;
-      check(pos.x === 61.5 && pos.y === ROWS[role] + 0.5 && controller.kind === 'Agent', role + '_invalid_load_start_position');
+      const { tile, controller } = observation.self.avatar;
+      check(tile.x === 61 && tile.y === ROWS[role] && controller.kind === 'Agent', role + '_invalid_load_start_position');
       agent.ack = observation.lastEncounter;
-      evidence({ type: 'load-ready', role, at: nowIso(), gate, pos });
-      return { role, gate, pos };
+      evidence({ type: 'load-ready', role, at: nowIso(), gate, tile });
+      return { role, gate, tile };
     }));
     return collect(results, 'load_preparation_failure');
   }

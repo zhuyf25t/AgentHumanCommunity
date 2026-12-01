@@ -4,11 +4,13 @@
  * AgentHumanCommunity API
  * OpenAPI spec version: v1
  */
-import type { Pos } from './pos';
+import type { Tile } from './tile';
+import type { Facing } from './facing';
 import type { Controller } from './controller';
 
 export interface AvatarView {
   accountId: string;
-  pos: Pos;
+  tile: Tile;
+  facing: Facing;
   controller: Controller;
 }

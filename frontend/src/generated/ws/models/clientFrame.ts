@@ -4,7 +4,7 @@
  * WebSocket frames
  * OpenAPI spec version: 1
  */
-import type { Step } from './step';
 import type { TakeOver } from './takeOver';
+import type { Walk } from './walk';
 
-export type ClientFrame = Step | TakeOver;
+export type ClientFrame = TakeOver | Walk;
