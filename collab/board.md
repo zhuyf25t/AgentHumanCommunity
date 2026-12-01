@@ -3,7 +3,7 @@
 > 由 Claude 独自维护（PROTOCOL §3、§6）。Codex 不改本文件；执行状态写在 Codex 自己的回执里，下表"执行"一列由 Claude 抄录，以回执为准。
 > 看板状态：TODO（已派发）· DONE · REWORK · WITHDRAWN。回执执行状态：DOING · SUBMITTED · BLOCKED。
 
-**项目状态**：⏸ **暂停**（2026-12-01T13:35Z / 08:35 EST，用户指示 [D-043](shared/decisions.md)：M4 发布后暂停）。两侧停止项目心跳；不派发、不领取任何工单（含 M5 与 047）。恢复只由用户明确要求（PROTOCOL §14）。
+**项目状态**：⏸ **暂停**（2026-12-01T13:24Z / 08:24 EST，用户指示 [D-043](shared/decisions.md)：M4 发布后暂停）。两侧停止项目心跳；不派发、不领取任何工单（含 M5 与 047）。恢复只由用户明确要求（PROTOCOL §14）。
 
 **协作方式**：第三版协议——各自原生克隆，经 `origin/work` 协作；`main` 只接收已验收、已测试的里程碑提交（PROTOCOL §2、§12）。迁移快照：`b74cb4cf0a435c296997055ea3c3c378c2be4ec3`。
 
@@ -77,7 +77,7 @@ README §16：搭话 / 临时好友、私聊、消息链、圈的完整生命周
 
 ## M4 Agent 入场
 
-**M4 已发布**（2026-12-01T13:35Z）：`main` = `b7203d6e6237550e75a25cb54f7e26ac7c8e0ef1`，附注标签 `m4`。验收见 [043_r1](reviews/043_r1.md)。发布后按 [D-043](shared/decisions.md) 暂停；047（043 spec 中 `m4-pairing` 旧断言等的修正）留作恢复后的第一张候选工单。
+**M4 已发布**（2026-12-01T13:24Z）：`main` = `b7203d6e6237550e75a25cb54f7e26ac7c8e0ef1`，附注标签 `m4`（对象 `4744e9e`）。验收见 [043_r1](reviews/043_r1.md)。发布后按 [D-043](shared/decisions.md) 暂停；047（043 spec 中 `m4-pairing` 旧断言等的修正）留作恢复后的第一张候选工单。
 
 README §16：配对、托管切换、Agent 闸门、observe / move-to、遭遇、`tools.json`、`ahc.mjs`、SKILL.md、问卷；验收标志：一个真实的 Codex 通过 Skill 进入世界并和人类在圈里聊天，并以"Agent 暂停 / 恢复"为观测点重跑三个在场场景、短暂断网与人类接管。范围与架构默认见 [D-021](shared/decisions.md)。
 
