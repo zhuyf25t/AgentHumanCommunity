@@ -1476,6 +1476,9 @@ presenceTest.describe("043 S0 · A6–A9 在场、断网、接管和 Agent 离�
     phase = "A8";
     const before = await roster("Agent", "A8 路径开始前");
     presenceExpect(before.peer?.pos).toEqual({ x: 61, y: 32 });
+    // This case submits five Agent requests in one burst. Let A7's requests leave the
+    // production bucket (one token per second, capacity five) before measuring takeover.
+    await sleep(5_000);
     let settled = false;
     await observeAgent();
     const waiting = sim.request({ action: "wait", wait: 25, after: cursor }, 32_000).then(
