@@ -92,5 +92,4 @@ private[agent] final class AgentActions(world: WorldApi, chat: ChatApi, social: 
           key = retryKey.getOrElse(IdempotencyKey(UUID.randomUUID()))
           _ <- EitherT(social.inviteCircle(actor, CircleInviteRequest(c.id, peer, key)))
         yield ()
-      case AgentAction.Ask(_, _) =>
-        EitherT.leftT[IO, Unit](CommandError.Invalid("action", "not yet"))
+      case _: AgentAction.Ask => EitherT.rightT(()) // OwnerAsks validates and publishes after the view succeeds.

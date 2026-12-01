@@ -1,5 +1,6 @@
 package ahc.services.realtime.objects
 
+import ahc.services.agent.objects.{AskId, OwnerAsk}
 import ahc.services.chat.objects.ChatEvent
 import ahc.services.identity.objects.IdentityTypes.*
 import ahc.services.social.objects.SocialEvent
@@ -13,6 +14,8 @@ enum Event derives ConfiguredCodec, Schema: // [FROZEN]
   case World(event: WorldEvent)
   case Social(event: SocialEvent)
   case Chat(event: ChatEvent)
+  case AskPosted(ask: OwnerAsk)
+  case AskClosed(id: AskId)
 
 /** 浏览器标签页在世界中的身份（README §2.2）。 */
 enum TabRole derives ConfiguredEnumCodec: // [FROZEN]

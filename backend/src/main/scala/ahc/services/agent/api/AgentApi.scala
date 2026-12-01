@@ -29,6 +29,8 @@ trait AgentApi:
   def act(actor: Actor, action: AgentAction, retryKey: Option[IdempotencyKey] = None): IO[Either[CommandError, AgentView]]
   def waitFor(actor: Actor, after: Long, timeout: Int): IO[Either[CommandError, AgentDigest]]
   def history(actor: Actor, ref: ShortRef, before: Option[MessageSeq], limit: Int): IO[Either[CommandError, List[Line]]]
+  def pendingAsks(actor: Actor): IO[List[OwnerAsk]]
+  def answerAsk(actor: Actor, request: AskAnswerRequest): IO[Either[CommandError, Unit]]
   def listen: Resource[IO, Unit]
 
 object AgentApi:
@@ -38,6 +40,8 @@ object AgentApi:
     def act(actor: Actor, action: AgentAction, retryKey: Option[IdempotencyKey]) = IO.pure(Left(offline))
     def waitFor(actor: Actor, after: Long, timeout: Int) = IO.pure(Left(offline))
     def history(actor: Actor, ref: ShortRef, before: Option[MessageSeq], limit: Int) = IO.pure(Left(offline))
+    def pendingAsks(actor: Actor) = IO.pure(Nil)
+    def answerAsk(actor: Actor, request: AskAnswerRequest) = IO.pure(Left(offline))
     def listen = Resource.unit
 
   private final case class Mail(buffer: EventBuffer = EventBuffer(), gateEpoch: Long = 0)
@@ -51,13 +55,20 @@ object AgentApi:
     boxes <- Ref.of[IO, Map[AccountId, Box]](Map.empty)
     waiting <- Ref.of[IO, Set[AccountId]](Set.empty)
     phases <- Ref.of[IO, Map[CircleId, Circle]](Map.empty)
+    askState <- Ref.of[IO, Map[AccountId, OwnerAsks.Inbox]](Map.empty)
     inviteLocks <- KeyedLocks.create[AccountId]
     model = new AgentReadModel(world, social, chat, profile, names, clock)
-  yield new Live(world, social, gateway, bus, model, new AgentActions(world, chat, social, model), boxes, waiting, phases, inviteLocks, clock)
+  yield new Live(world, social, gateway, bus, model, new AgentActions(world, chat, social, model), boxes, waiting, phases, inviteLocks, askState, clock)
 
   private final class Live(world: WorldApi, social: SocialApi, gateway: Gateway, bus: EventBus,
       model: AgentReadModel, actions: AgentActions, boxes: Ref[IO, Map[AccountId, Box]],
-      waiting: Ref[IO, Set[AccountId]], phases: Ref[IO, Map[CircleId, Circle]], inviteLocks: KeyedLocks[AccountId], clock: IO[Timestamp]) extends AgentApi:
+      waiting: Ref[IO, Set[AccountId]], phases: Ref[IO, Map[CircleId, Circle]], inviteLocks: KeyedLocks[AccountId],
+      askState: Ref[IO, Map[AccountId, OwnerAsks.Inbox]], clock: IO[Timestamp]) extends AgentApi:
+    private val asks = new OwnerAsks(askState, inviteLocks, clock, bus,
+      (id, ref, choice, at) => update(id)(_.append(AgentEvent.Answered(ref, choice), at)))
+    def pendingAsks(actor: Actor) = asks.pending(actor.account.id)
+    def answerAsk(actor: Actor, request: AskAnswerRequest) = asks.answer(actor.account.id, request)
+
     private def mailbox(id: AccountId): IO[Box] = boxes.get.flatMap(_.get(id) match
       case Some(b) => IO.pure(b)
       case None => SignallingRef[IO, Mail](Mail()).flatMap(b => boxes.modify { current =>
@@ -69,6 +80,7 @@ object AgentApi:
     def act(actor: Actor, action: AgentAction, retryKey: Option[IdempotencyKey]) =
       def run = (actions.run(actor, action, retryKey) *> model.view(actor)).value
       (action, retryKey) match
+        case (ask: AgentAction.Ask, key) => asks.post(actor.account.id, ask, key, run)
         case (_: AgentAction.InviteTo, Some(key)) =>
           val id = actor.account.id
           val fingerprint = action.asJson.noSpaces
@@ -174,7 +186,7 @@ object AgentApi:
       notify = (work: IO[Unit]) => work.handleErrorWith(e => IO.println(s"Agent 事件读取失败（${e.getClass.getSimpleName}）"))
       _ <- items.evalMap(i => notify(route(i))).compile.drain.background
       _ <- world.bodyNotices.evalMap(n => notify(body(n))).compile.drain.background
-      _ <- Stream.awakeEvery[IO](1.second).evalMap(_ => (clock, boxes.get).tupled.flatMap { (now, all) =>
+      _ <- Stream.awakeEvery[IO](1.second).evalMap(_ => asks.sweep *> (clock, boxes.get).tupled.flatMap { (now, all) =>
         all.values.toList.traverse_(b => b.get.flatMap(m => b.update(x => x.copy(buffer = x.buffer.flush(now))).whenA(m.buffer.batches.nonEmpty)))
       }).compile.drain.background
     yield ()

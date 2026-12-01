@@ -4,8 +4,10 @@
  * WebSocket frames
  * OpenAPI spec version: 1
  */
+import type { AskClosed } from './askClosed';
+import type { AskPosted } from './askPosted';
 import type { Chat } from './chat';
 import type { Social } from './social';
 import type { World } from './world';
 
-export type Event = Chat | Social | World;
+export type Event = AskClosed | AskPosted | Chat | Social | World;

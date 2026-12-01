@@ -36,6 +36,18 @@ export const serverFrameResponse = zod.union([zod.object({
   "kind": zod.enum(['Gone'])
 }),zod.object({
   "event": zod.union([zod.object({
+  "id": zod.string().uuid(),
+  "kind": zod.enum(['AskClosed'])
+}),zod.object({
+  "ask": zod.object({
+  "id": zod.string().uuid(),
+  "question": zod.string(),
+  "options": zod.array(zod.string()),
+  "askedAt": zod.string().datetime({}),
+  "expiresAt": zod.string().datetime({})
+}),
+  "kind": zod.enum(['AskPosted'])
+}),zod.object({
   "event": zod.object({
   "message": zod.object({
   "conversation": zod.string().uuid(),

@@ -112,7 +112,7 @@ class AgentSpec extends CatsEffectSuite:
     override def toString: String = s"Agent($id)"
 
   private case class Runtime(world: WorldApi, gateway: Gateway, chat: ChatApi, social: SocialApi,
-      app: HttpApp[IO]):
+      app: HttpApp[IO], advanceAskClock: Long => IO[Unit]):
     def user(tile: Tile = origin): IO[Human] =
       for
         id <- IO(UUID.randomUUID())
@@ -199,12 +199,14 @@ class AgentSpec extends CatsEffectSuite:
       (chat, social) = services
       identity = IdentityApi.live(database())
       profile = ProfileApi.live(database())
-      agent <- Resource.eval(AgentApi.live(map, world, social, chat, profile, gateway, bus))
+      offset <- Resource.eval(cats.effect.Ref.of[IO, Long](0L))
+      now = (Timestamp.now, offset.get).mapN((at, seconds) => at.plusSeconds(seconds))
+      agent <- Resource.eval(AgentApi.withClock(world, social, chat, profile, gateway, bus, now))
       _ <- agent.listen
       builder <- Resource.eval(WebSocketBuilder2[IO])
       app = ApiRouter.httpApp(Auth.live(identity, gateway), identity, profile, world, gateway, chat, social, agent,
         cookieSecure = false, publicOrigin = "http://localhost:5173")(builder)
-    yield Runtime(world, gateway, chat, social, app)
+    yield Runtime(world, gateway, chat, social, app, seconds => offset.update(_ + seconds))
 
   private def scenario(name: String)(run: Runtime => IO[Unit]): Unit =
     test(name)(runtime.use(run).timeout(90.seconds))
@@ -329,8 +331,72 @@ class AgentSpec extends CatsEffectSuite:
       assertEquals(history.expect[List[Line]].map(_.text.value), List("你好"))
       assertEquals(stay.expect[AgentView].me.body, BodyMode.Stay(circle.ref))
       assertEquals(left.status, 200)
-      ask.error(400, CommandError.Invalid("action", "not yet"))
+      assertEquals(ask.status, 200)
     }
+    }
+  }
+
+  scenario("054 A2 validates Unicode lengths and unique options, caps pending asks and replays within 24 hours") { r =>
+    r.active().use { agent =>
+      val action: AgentAction.Ask = AgentAction.Ask("🌱" * 140, List("🌱" * 20, "稍后"))
+      val k = key
+      def post(a: AgentAction.Ask, retry: IdempotencyKey) = r.request("agent/act", agent.bearer, Method.POST,
+        Some(Json.obj("action" -> (a: AgentAction).asJson)), Some(retry))
+      def pending = r.request("agent/asks", agent.human.cookie).map(_.expect[List[OwnerAsk]])
+      for
+        _ <- List("", " ", "🌱" * 141).traverse_(s => r.act(agent, action.copy(question = s)).map(_.invalid("question")))
+        _ <- List(List("一"), List("一","二","三","四","五"), List("","二"), List("一","一"),
+          List("🌱" * 21,"二")).traverse_(opts => r.act(agent, action.copy(options = opts)).map(_.invalid("options")))
+        twins <- (post(action, k), post(action, k)).parTupled
+        initial <- pending
+        _ <- (1 to 4).toList.traverse_(n => r.act(agent, action.copy(question = s"问题$n")).map(_.expect[AgentView]))
+        all <- pending
+        limit <- r.act(agent, action)
+        mismatch <- post(action.copy(question = "另一件事"), k)
+        outsider <- r.user()
+        privateList <- r.request("agent/asks", outsider.cookie)
+        answer = Some(AskAnswerRequest(initial.head.id, 1).asJson)
+        forbidden <- r.request("agent/asks/answer", agent.bearer, Method.POST, answer)
+        foreign <- r.request("agent/asks/answer", outsider.cookie, Method.POST, answer)
+        bad <- r.request("agent/asks/answer", agent.human.cookie, Method.POST, Some(AskAnswerRequest(initial.head.id, 2).asJson))
+        _ <- r.delegate(agent.human, ActorKind.Human)
+        kept <- pending
+        replies <- (r.request("agent/asks/answer", agent.human.cookie, Method.POST, answer),
+          r.request("agent/asks/answer", agent.human.cookie, Method.POST, answer)).parTupled
+        _ <- r.open(agent)
+        heard <- r.waitFor(agent)
+        repeat <- post(action, k)
+        _ <- r.advanceAskClock(1800)
+        _ <- until(r.waitFor(agent))(_.events.count(_.event match
+          case AgentEvent.Answered(_, -1) => true
+          case _ => false) == 4).timeout(4.seconds)
+        expired <- pending
+        afterClose <- post(action, k)
+        none <- pending
+        _ <- r.advanceAskClock(86400)
+        fresh <- post(action, k)
+        reopened <- pending
+      yield
+        assertEquals(List(twins._1.status, twins._2.status), List(200,200))
+        assertEquals(twins._1.raw, twins._2.raw)
+        assertEquals(initial.map(_.id.value), List(k.value))
+        assertEquals(initial.head.expiresAt, initial.head.askedAt.plusSeconds(1800))
+        assertEquals(all.map(_.question), action.question :: (1 to 4).map(n => s"问题$n").toList)
+        assertEquals(all.map(_.askedAt), all.map(_.askedAt).sorted)
+        limit.error(409, CommandError.Conflict("too many asks"))
+        mismatch.error(409, CommandError.Conflict("idempotencyKey"))
+        assertEquals(privateList.expect[List[OwnerAsk]], Nil)
+        forbidden.error(403, CommandError.Forbidden("humanOnly"))
+        assertEquals(foreign.status, 409)
+        bad.invalid("choice")
+        assertEquals(kept, all)
+        assertEquals(List(replies._1.status, replies._2.status).sorted, List(204,409))
+        assertEquals(heard.events.count(_.event == AgentEvent.Answered(ShortRef.from(k.value), 1)), 1)
+        assertEquals(repeat.raw, twins._1.raw)
+        assert(expired.isEmpty && none.isEmpty)
+        assertEquals(afterClose.raw, twins._1.raw)
+        assertEquals(fresh.status, 200)
+        assertEquals(reopened.size, 1)
     }
   }
 

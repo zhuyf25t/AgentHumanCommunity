@@ -128,7 +128,37 @@ test('050 A5 memo is local, truncates 1500 code points and contributes at most 3
   assert.doesNotMatch(await cli.readState('journal.md'), /🌱/)
 })
 
-test('050 commands honor action schemas, retry bounds, disclosure and 054/056 placeholder errors', async t => {
+test('054 A5 ask, Answered, expiry and a circle without a deadline match the Chinese CLI text', async t => {
+  let askRef
+  const indefinite = { kind: 'ToCircle', from: 'momo', target: '02d364c7' }
+  const cli = await fakeCli(t, { routes: {
+    [actPath]: req => {
+      askRef = req.headers['idempotency-key'].slice(0, 8)
+      return json(view)
+    },
+    [waitPath]: () => json({ cursor: 3, gap: false, view: { ...view, invites: [indefinite] }, events: [
+      { seq: 1, event: { kind: 'Answered', ask: askRef, choice: 1 } },
+      { seq: 2, event: { kind: 'Answered', ask: '1234abcd', choice: -1 } },
+      { seq: 3, event: { kind: 'Invited', invite: indefinite } },
+    ] }),
+  } })
+  const asked = await cli.run(['ask', '周几见？', '周三', '周四'])
+  assert.equal(asked.code, 0)
+  assert.equal(asked.stdout, `已请示主人 [${askRef}]：周几见？（选项：周三 / 周四）\n`)
+  const stored = JSON.parse(await cli.readState('asks.json'))
+  assert.deepEqual(Object.values(stored)[0][askRef], ['周三','周四'])
+  const output = await cli.run(['wait', '--timeout', '0'])
+  assert.equal(output.code, 0)
+  assert.equal(output.stdout, [
+    `【事件 #1】主人回答了请示 [${askRef}]：周四`,
+    '【事件 #2】请示 [1234abcd] 已过期，主人没有回答——按保守选项处理',
+    '【事件 #3】邀请：@momo 邀你进圈「合唱排练」[02d364c7]（至圈解散）',
+    formatView({ ...view, invites: [indefinite] }), '',
+  ].join('\n'))
+  assert.ok(output.stdout.includes('@momo → 圈 [02d364c7]（至圈解散）'))
+})
+
+test('050 commands honor action schemas, retry bounds, disclosure and server validation errors', async t => {
   const cli = await fakeCli(t, {
     routes: { [actPath]: json({ kind: 'Invalid', field: 'action', reason: 'not yet' }, 400) },
     profile: { version: 1, items: [{ id: 'secret', scope: 'local', text: '本机秘密', keywords: [] }] }

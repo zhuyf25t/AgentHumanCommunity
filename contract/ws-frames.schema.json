@@ -253,6 +253,12 @@
       "title" : "Event",
       "oneOf" : [
         {
+          "$ref" : "#/$defs/AskClosed"
+        },
+        {
+          "$ref" : "#/$defs/AskPosted"
+        },
+        {
           "$ref" : "#/$defs/Chat"
         },
         {
@@ -265,9 +271,80 @@
       "discriminator" : {
         "propertyName" : "kind",
         "mapping" : {
+          "AskClosed" : "#/$defs/AskClosed",
+          "AskPosted" : "#/$defs/AskPosted",
           "Chat" : "#/$defs/Chat",
           "Social" : "#/$defs/Social",
           "World" : "#/$defs/World"
+        }
+      }
+    },
+    "AskClosed" : {
+      "title" : "AskClosed",
+      "type" : "object",
+      "required" : [
+        "id",
+        "kind"
+      ],
+      "properties" : {
+        "id" : {
+          "type" : "string",
+          "format" : "uuid"
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "AskClosed"
+        }
+      }
+    },
+    "AskPosted" : {
+      "title" : "AskPosted",
+      "type" : "object",
+      "required" : [
+        "ask",
+        "kind"
+      ],
+      "properties" : {
+        "ask" : {
+          "$ref" : "#/$defs/OwnerAsk"
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "AskPosted"
+        }
+      }
+    },
+    "OwnerAsk" : {
+      "title" : "OwnerAsk",
+      "type" : "object",
+      "required" : [
+        "id",
+        "question",
+        "options",
+        "askedAt",
+        "expiresAt"
+      ],
+      "properties" : {
+        "id" : {
+          "type" : "string",
+          "format" : "uuid"
+        },
+        "question" : {
+          "type" : "string"
+        },
+        "options" : {
+          "type" : "array",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "askedAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "expiresAt" : {
+          "type" : "string",
+          "format" : "date-time"
         }
       }
     },

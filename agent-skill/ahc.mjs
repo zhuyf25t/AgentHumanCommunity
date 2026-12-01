@@ -172,7 +172,7 @@ function bodyName(body) {
 
 function invitation(i, view, event) {
   const person = '@' + inline(i.from)
-  const time = `（剩 ${Math.ceil(i.expiresInSec / 60)} 分钟）`
+  const time = i.expiresInSec == null ? '（至圈解散）' : `（剩 ${Math.ceil(i.expiresInSec / 60)} 分钟）`
   if (i.kind === 'Acquaint') return person + (event ? ' 向你搭话' : ' → 搭话') + time
   if (i.kind === 'Promote') return person + (event ? ' 邀你升为永久好友' : ' → 升永久好友') + time
   const type = i.kind === 'ToCircle' ? '圈' : '永久群'
@@ -203,7 +203,7 @@ export function formatView(view) {
   return rows.join('\n')
 }
 
-async function eventText(event, view, getMemo) {
+async function eventText(event, view, getMemo, getOptions) {
   switch (event.kind) {
     case 'Said': {
       const line = event.line
@@ -233,17 +233,23 @@ async function eventText(event, view, getMemo) {
     case 'Invited': return '邀请：' + invitation(event.invite, view, true)
     case 'CircleChanged': return `圈「${inline(event.name)}」[${inline(event.ref)}] ${event.stage ? stages[event.stage] : '已解散'}`
     case 'BodyDone': return '身体模式结束：' + inline(event.reason)
-    case 'Answered': return `主人已回答请示 [${inline(event.ask)}]，选项 ${event.choice}`
+    case 'Answered': {
+      const ref = shortRef(event.ask)
+      if (event.choice === -1) return `请示 [${ref}] 已过期，主人没有回答——按保守选项处理`
+      const options = await getOptions(ref)
+      const label = options?.[event.choice] ?? ('选项 ' + (event.choice + 1))
+      return `主人回答了请示 [${ref}]：${inline(label)}`
+    }
     default: throw new CliError('服务器返回了未知事件，游标尚未推进。', 12)
   }
 }
 
-export async function formatDigest(digest, getMemo = async () => '') {
+export async function formatDigest(digest, getMemo = async () => '', getOptions = async () => undefined) {
   const rows = []
   if (digest.gap) rows.push('【注意】有事件因积压被丢弃，请用 ahc look 重新了解周围。')
   if (!digest.events.length) rows.push('【无新事件】')
   for (const { seq, event } of [...digest.events].sort((a, b) => a.seq - b.seq)) {
-    rows.push(`【事件 #${seq}】` + await eventText(event, digest.view, getMemo))
+    rows.push(`【事件 #${seq}】` + await eventText(event, digest.view, getMemo, getOptions))
   }
   rows.push(formatView(digest.view))
   return rows.join('\n')
@@ -716,6 +722,36 @@ function cursorFor(record, server, owner) {
   return value?.owner === owner && Number.isSafeInteger(value.after) && value.after >= 0 ? value.after : 0
 }
 
+function askScope(connection) {
+  return createHash('sha256').update(serverUrl(connection.server).href).update('\0')
+    .update(bearerHeader(connection.token)).digest('hex')
+}
+
+async function readAsks(local) {
+  const raw = await readOptional(local.asks, '请示选项', 'utf8')
+  if (raw === undefined) return {}
+  const records = parseJson(raw)
+  if (!isObject(records)) throw new CliError('本地 asks.json 不是有效的请示记录。')
+  return records
+}
+
+async function saveAskOptions(local, connection, ref, options) {
+  await withUpdateLock(local, async () => {
+    await checkConnection(local, connection)
+    const records = await readAsks(local)
+    const scope = askScope(connection)
+    const byRef = records[scope] ?? {}
+    if (options) {
+      if (Object.hasOwn(byRef, ref)) throw new CliError('本地已有同一短引用，请重试。')
+      byRef[ref] = options
+    } else {
+      delete byRef[ref]
+    }
+    records[scope] = byRef
+    await writeAtomic(local, local.asks, JSON.stringify(records) + '\n')
+  })
+}
+
 async function toolRequest(local, connection, name, input, key) {
   const manifest = await getTools(local, connection)
   if (manifest.reply) return manifest.reply
@@ -730,7 +766,11 @@ async function toolRequest(local, connection, name, input, key) {
     await checkConnection(local, connection)
     return local.send(options)
   }
+  // Save before sending: a human can answer while the original HTTP response is still in flight.
+  const askRef = key && input?.action?.kind === 'Ask' ? key.slice(0, 8) : undefined
+  if (askRef) await saveAskOptions(local, connection, askRef, input.action.options)
   const reply = key ? await sendWithRetry(send) : await send()
+  if (askRef && reply.status >= 400 && reply.status < 500) await saveAskOptions(local, connection, askRef, null)
   if (name === 'agent.wait' && reply.ok && Array.isArray(reply.json?.events)) {
     const seqs = reply.json.events.map(e => e.seq).filter(Number.isSafeInteger)
     if (seqs.length) local.sequence = Math.min(...seqs) + '-' + Math.max(...seqs)
@@ -748,12 +788,12 @@ export async function sendWithRetry(send) {
   return send()
 }
 
-export async function deliverDigest(reply, { json, getMemo, output, commit }) {
+export async function deliverDigest(reply, { json, getMemo, getOptions, output, commit }) {
   const d = reply.json
   if (!isObject(d) || !Number.isSafeInteger(d.cursor) || d.cursor < 0 || !Array.isArray(d.events) || !isObject(d.view)) {
     throw new CliError('服务器没有返回有效的 AgentDigest。', 12)
   }
-  const outputText = json ? reply.raw : await formatDigest(d, getMemo)
+  const outputText = json ? reply.raw : await formatDigest(d, getMemo, getOptions)
   await output(outputText)
   await commit(d.cursor)
 }
@@ -774,6 +814,7 @@ async function agentCommand(command, args, local) {
     if (!reply.ok) return reportReply(reply, local)
     await deliverDigest(reply, {
       json: flags['--json'], getMemo: ref => readMemo(local, ref), output: local.output,
+      getOptions: async ref => (await readAsks(local))[askScope(connection)]?.[ref],
       commit: cursor => withUpdateLock(local, async () => {
         await checkConnection(local, connection)
         if (await readToken(local) !== connection.token) throw new CliError('配对凭证已更新，请重新执行 wait。')
@@ -805,6 +846,10 @@ async function agentCommand(command, args, local) {
     const key = ['say','greet','invite','ask'].includes(command) ? randomUUID() : undefined
     const action = actionFor(command, args, key)
     reply = await toolRequest(local, connection, 'agent.act', { action }, key)
+    if (reply.ok && command === 'ask') {
+      await local.output(`已请示主人 [${key.slice(0, 8)}]：${inline(action.question)}（选项：${action.options.map(inline).join(' / ')}）`)
+      return 0
+    }
   }
   if (!reply.ok) return reportReply(reply, local)
   await local.output(json ? reply.raw : formatView(reply.json))
@@ -905,6 +950,7 @@ function localContext() {
     settings: join(home, 'settings.json'),
     journal: join(home, 'journal.md'),
     cursor: join(home, 'cursor'),
+    asks: join(home, 'asks.json'),
     sequence: '-',
     httpStatus: 'local',
     async send(options) {
