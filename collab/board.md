@@ -85,10 +85,9 @@ README §16：配对、托管切换、Agent 闸门、observe / move-to、遭遇�
 
 | # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
 |---|---|---|---|---|---|
-| 038 | [Agent Skill：`ahc.mjs`、SKILL.md、问卷与本地披露检查](tickets/038_agent-skill_ahc-cli-skill-md.md) | 031 ✔、032 ✔、037 ✔（`tools.json` 格式）；[D-029](shared/decisions.md)；不改契约 | TODO | r1 DOING | `agent-skill/{ahc.mjs,SKILL.md,README.md,test/**}`（新）、`scripts/verify.ps1`（仅追加第八步） |
 | 042 | [限流：Agent、人类与无需登录端点（后端）](tickets/042_be-infra_rate-limiting.md) | 036 ✔（契约链末张）；[D-030](shared/decisions.md)；**M4 发布前必须 DONE**（D-022） | TODO | – | `infrastructure/RateLimiter.scala`（新）、限流中间件（新）、`Auth.scala`、`ApiRouter`、`Main`、`ToolManifest` / `ContractExport`（仅顶层说明一句）、`RateLimiterSpec`（新）、`ContractToolsSpec`（仅追加断言，D-026）、`collab/shared/runbook.md`、`agent-skill/tools.json`（生成物） |
 | 043 | [M4 里程碑验收](tickets/043_qa-m4_milestone-acceptance.md) | 031–040、042、044 全部 DONE（041 若派发）；**等用户确认"真实 Codex"由谁扮演**（§9 第 1 条）；T = M4 候选 M | TODO（等前置与用户确认） | – | `frontend/e2e/m4-acceptance.spec.ts`（新）、`frontend/src/shared/config.ts`（仅 Skill 链接默认值一行）、`scripts/load/agent-sim.mjs`（新）、`collab/shared/runbook.md` |
-| 040 | [托管切换、闸门横幅、Monitor 模式与 Agent 角色渲染（前端 + 网关一处补帧）](tickets/040_fe-world_delegation-monitor-gate.md) | 032–035 ✔；不改契约 | TODO | – | `contract.ts`（追加）、`pixi/WorldRenderer.ts`（追加 Agent 颜色与 HP 条）、`functions/delegation`（新，含测试）、`liveReducer`（仅 `Status` 分支，含测试）、`components/{GateBanner（新）,ActionBar,PlayerCardHud,WorldViewport,ChatDock（仅提示）,BigMapOverlay（仅文案）}`、`WorldPage/index.tsx`、`e2e/m4-delegation.spec.ts`、`Gateway.scala`（仅 Monitor `Status` 补帧）与对应 Spec（仅追加 B1–B2） |
+| 040 | [托管切换、闸门横幅、Monitor 模式与 Agent 角色渲染（前端 + 网关一处补帧）](tickets/040_fe-world_delegation-monitor-gate.md) | 032–035 ✔；不改契约 | TODO | r1 DOING（D-032 澄清） | `contract.ts`（追加）、`pixi/WorldRenderer.ts`（追加 Agent 颜色与 HP 条）、`functions/delegation`（新，含测试）、`liveReducer`（仅 `Status` 分支，含测试）、`components/{GateBanner（新）,ActionBar,PlayerCardHud,WorldViewport,ChatDock（仅提示）,BigMapOverlay（仅文案）}`、`WorldPage/index.tsx`、`e2e/m4-delegation.spec.ts`、`Gateway.scala`（仅 Monitor `Status` 补帧）与对应 Spec（仅追加 B1–B2） |
 | 041 | [`Relay` 取代轮询（前端）](tickets/041_fe-realtime_relay-replaces-polling.md) | 035 ✔；**040 DONE 后才可领取**；不改契约；已派发，043 须等它 DONE | TODO（等 040） | – | `contract.ts`（追加）、`functions/relay`（新，含测试）、`hooks/useRelaySync`（新）、`useWorldConnection`（仅一个可选参数）、`useSocialSync` / `useConversation` / `useNearbyCircles`（间隔与少量追加）、`WorldPage/index.tsx`、`e2e/m4-relay.spec.ts` |
 
 ### 提案（未派发）
@@ -139,3 +138,4 @@ README §16：配对、托管切换、Agent 闸门、observe / move-to、遭遇�
 | 034 | [`move-to`：A* 寻路、服务器 10 Hz 推进与途中遭遇（后端）](tickets/034_be-world_move-to-encounters.md) | [r1 DONE](reviews/034_r1.md) | `8e64b47e3c2ac12844f602bb331092a2de3ea72f` |
 | 035 | [EventBus、`Relay` 推送与扣费后的 `Status`（后端）](tickets/035_be-realtime_event-bus-relay.md) | [r1 DONE](reviews/035_r1.md) | `7515f180938b667a6ddfe7891d9aec2b0e2f2c79` |
 | 036 | [`agent/observe`：长轮询观察、视野文字画与遭遇确认（后端）](tickets/036_be-agent_observe.md) | [r1 DONE](reviews/036_r1.md) | `566f2ad8fcfc3d823ba9fa63be32629c511235f6` |
+| 038 | [Agent Skill：`ahc.mjs`、SKILL.md、问卷与本地披露检查](tickets/038_agent-skill_ahc-cli-skill-md.md) | [r1 DONE](reviews/038_r1.md)（构建 `ERR_DLOPEN` 复跑一次） | `28dcabaee931d3b05a07015c1eebc5f29be164f2` |
