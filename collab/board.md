@@ -3,37 +3,40 @@
 > 由 Claude 独自维护（PROTOCOL §3、§6）。Codex 不改本文件；执行状态写在 Codex 自己的回执里，下表"执行"一列由 Claude 抄录，以回执为准。
 > 看板状态：TODO（已派发）· DONE · REWORK · WITHDRAWN。回执执行状态：DOING · SUBMITTED · BLOCKED。
 
-**项目状态**：▶ **进行中**（2026-12-01，用户指示 [D-047](shared/decisions.md)：恢复项目，开启 **M4.5「体验重构」**，README §18）。Claude 心跳 :00 / :20 / :40，Codex 心跳 :10 / :30 / :50。**协议升为第四版**：前端视觉层（`frontend/prototype/**`、`frontend/src/styles.css`、`frontend/src/art/**`、`frontend/src/ui/**`）归 Claude（PROTOCOL §3，D-051）。
+**项目状态**：▶ **进行中**（2026-12-01，用户指示 [D-047](shared/decisions.md)：恢复项目，开启 **M4.5「体验重构」**，README §18）。Claude 心跳 :00 / :20 / :40，Codex 心跳 :10 / :30 / :50。**协议升为第四版**：前端视觉层（`frontend/prototype/**`、`frontend/src/styles.css`、`frontend/src/art/**`、`frontend/src/ui/**`）归 Claude（PROTOCOL §3，D-051）。**第五版已决定（D-054），048 DONE 时生效**：届时整个前端归 Claude（除 `src/generated/**`、`e2e/**`、`orval.config.ts`、`playwright.config.ts`、`scripts/**`）。
 
 ## M4.5 体验重构（当前里程碑）
 
-README §18；决策 D-047 – D-053。047 **WITHDRAWN**（D-047：相关 spec 由 055 重写）。
+README §18；决策 D-047 – D-058。047 **WITHDRAWN**（D-047：相关 spec 由 055 重写）。051 **WITHDRAWN**（D-054：由 Claude 的 F1 完成）。
 
 ### 已派发
 
 | # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
 |---|---|---|---|---|---|
 | 048 | [按格移动、视线视野与点击寻路](tickets/048_be-world_grid-movement-vision.md) | 无（基于 `m4`） | TODO | r1 DOING（2026-12-01T17:01Z 领取） | `services/{world,realtime,agent,social}/**`（main + test）、`ContractExport`、`Main`（仅装配）、`contract/**`、`agent-skill/tools.json`、`src/generated/**`、`src/infrastructure/**`、`src/shared/**`（不含 `styles.css`）、`src/pages/world/**`、`frontend/e2e/**`、`scripts/load/**` |
-| 051 | [模拟模式 `/dev/world`、`/dev/ui` 与一键截图](tickets/051_fe-dev_mock-mode-shots.md) | 048 DONE（新契约类型） | TODO | — | `src/dev/**`、`AppRouter.tsx`、`WorldPage/index.tsx` 与 `WorldPage/hooks/**`（仅数据源切换）、`e2e/dev-shots.spec.ts`、`playwright.config.ts`、`package.json`（仅脚本） |
+| 051 | [模拟模式 `/dev/world`、`/dev/ui` 与一键截图](tickets/051_fe-dev_mock-mode-shots.md) | — | **WITHDRAWN**（D-054，由 Claude 的 F1 完成） | — | — |
 
 ### 提案（未派发，Claude 会在 048 进行期间写完）
 
 | # | 工单 | 依赖 |
 |---|---|---|
-| 049 | Agent 身体模式与 `agent/wait`·`look`·`act`·`history`（后端 + 契约 + 工具清单） | 048 |
-| 050 | `ahc.mjs` 新命令与新 SKILL.md | 049 |
-| 052 | 世界页接入 Claude 的视觉层（`ui/**`、`art/**`） | 048、051、Claude 的 U1 提交 |
-| 053 | 登录、名片、Agent、用户列表页接入视觉层 | 052 |
-| 054 | 请示：`Ask` / `Answered` 与浏览器卡片 | 049、052 |
+| 049 | Agent 身体模式与 `agent/wait`·`look`·`act`·`history`，含分级唤醒与 `Digest`（README §18.3、§18.10） | 048 |
+| 050 | `ahc.mjs` 新命令、本地会话摘要 `~/.ahc/chats/` 与新 SKILL.md | 049 |
+| 054 | 请示：后端 `Ask` / `Answered`（前端卡片由 Claude 做） | 049、F2 |
+| 056 | 邀请并发（互邀即成）与 `social/circle/invite`、`social/group/invite`（README §18.9） | 048 |
 | 055 | M4.5 里程碑验收（§18.6 指标 + M1–M4 回归） | 全部 |
 
-### Claude 的视觉层进度
+### Claude 的前端工作（D-051、D-054）
 
-| 提交 | 内容 | 状态 |
+| 项 | 内容 | 状态 |
 |---|---|---|
-| U0 | `frontend/src/ui/Gallery.tsx` 占位（051 的 `/dev/ui` 路由需要它） | 已推送 |
-| P1 | `frontend/prototype/world.html`：世界页高保真原型（真实地图、原创像素形象、新布局、按格移动、视线雾、点击寻路、SeekCrowd 演示）。可直接用浏览器打开 | 已推送（v1） |
-| U1 | `styles.css` 设计变量、`art/**` 地形与精灵绘制、`ui/**` 世界页组件 | 计划中（052 的前置） |
+| U0 | `frontend/src/ui/Gallery.tsx` 占位 | 已推送 |
+| P1 | `frontend/prototype/world.html`：世界页高保真原型。可直接用浏览器打开 | 已推送（v1）；v2 将把聊天内容改成连贯的故事 |
+| F1 | 模拟模式 `/dev/world`、组件陈列 `/dev/ui`（取代 051） | 048 DONE 后开始 |
+| F2 | 世界页正式代码：设计变量、像素素材、布局、拥挤显示（§18.8）、聊天面板（§18.11）、请示卡片 | F1 之后 |
+| F3 | 登录、名片、我的 Agent、用户列表页 | F2 之后 |
+
+Claude 本机工具：便携 Node.js v22.23.5（`ahc-tools/node`），`npm ci`、`tsc`、`vitest`（208/208）、`vite build` 已在 `743dc2d` 上跑通。
 
 ---
 
