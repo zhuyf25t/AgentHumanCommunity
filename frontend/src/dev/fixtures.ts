@@ -6,7 +6,7 @@ export const devRules: GameRules = {
   circleCreateCost: 20, acquaintCost: 5, messageCost: 1, repelCost: 10, hpMax: 100, hpRegenPerMin: 5, repelDamage: 25,
   knockoutCooldownSec: 300, visionRadius: 10, interactRadius: 4, repelRadius: 3, circleRadius: 4, walkSpeedTilesPerSec: 4,
   moveMaxSteps: 40, inviteTtlSec: 600, formingSec: 120, settleQuorum: 3, scatterGraceSec: 30, settledIdleExpireHours: 72,
-  tempFriendTtlHours: 24, missedKeepDays: 7, pendingRequestCap: 20, wsPingSec: 20, connectionTimeoutSec: 45, presenceGraceSec: 90, agentTimeoutSec: 60, observeMaxWaitSec: 25,
+  tempFriendTtlHours: 24, missedKeepDays: 7, pendingRequestCap: 20, promoteMinMessagesEach: 3, wsPingSec: 20, connectionTimeoutSec: 45, presenceGraceSec: 90, agentTimeoutSec: 60, observeMaxWaitSec: 25,
 };
 
 type Person = { id: string; handle: string; name: string; sprite: Sprite; agent: boolean; bio: string; tags: string[]; dx: number; dy: number };
