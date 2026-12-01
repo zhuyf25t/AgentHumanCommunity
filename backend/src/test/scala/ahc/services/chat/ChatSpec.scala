@@ -1,5 +1,6 @@
 package ahc.services.chat
 
+import ahc.services.agent.api.AgentApi
 import ahc.infrastructure.{ApiRouter, AppConfig, Auth}
 import ahc.services.chat.api.{ChatApi, ConversationAccess, ConversationCategory}
 import ahc.services.chat.objects.*
@@ -90,7 +91,7 @@ class ChatSpec extends CatsEffectSuite:
     val page = services()._2
     SocialApi.live(database().xa, api, page.world).map { social =>
       ApiRouter.httpApp(Auth.live(identity, page.gateway), identity, ProfileApi.live(database().xa),
-        page.world, page.gateway, api, social, cookieSecure = false, publicOrigin = "http://localhost:5173")(page.builder)
+        page.world, page.gateway, api, social, AgentApi.unavailable, cookieSecure = false, publicOrigin = "http://localhost:5173")(page.builder)
     }
 
   private case class Reply(status: Int, text: String):

@@ -43,6 +43,7 @@ lazy val root = (project in file("."))
       "io.circe"                      %% "circe-core"          % circeVersion,
       "io.circe"                      %% "circe-parser"        % circeVersion,
       "ch.qos.logback"                 % "logback-classic"     % logbackVersion,
+      "org.typelevel"                 %% "cats-effect-testkit" % catsEffectVersion % Test,
       "org.scalameta"                 %% "munit"               % munitVersion   % Test,
       "org.typelevel"                 %% "munit-cats-effect"   % munitCEVersion % Test
     ),

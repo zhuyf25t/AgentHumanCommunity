@@ -1,5 +1,6 @@
 package ahc.services.social
 
+import ahc.services.agent.api.AgentApi
 import ahc.infrastructure.{ApiRouter, AppConfig, Auth}
 import ahc.services.chat.api.{ChatApi, ConversationAccess}
 import ahc.services.chat.objects.*
@@ -476,7 +477,7 @@ class CircleSpec extends CatsEffectSuite:
       _ <- Gateway.live(s.world, GatewayTiming.from(GameRules.default)).use { gateway =>
         val identity = IdentityApi.live(db().xa)
         val app = ApiRouter.httpApp(Auth.live(identity, gateway), identity, ProfileApi.live(db().xa), s.world, gateway, s.chat, s.social,
-          cookieSecure = false, publicOrigin = "http://localhost:5173")(builder)
+          AgentApi.unavailable, cookieSecure = false, publicOrigin = "http://localhost:5173")(builder)
         val id = CircleId(UUID.randomUUID())
         val writes = List(
           "create" -> CircleCreateRequest(unnamed, key()).asJson,

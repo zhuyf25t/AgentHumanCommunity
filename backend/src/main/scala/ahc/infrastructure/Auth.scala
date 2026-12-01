@@ -45,6 +45,10 @@ object Auth:
       IO.pure(Left(CommandError.Unauthenticated))
     def identify(credentials: Credentials): IO[Either[CommandError, Actor]] = authenticate(credentials)
 
+  /** Agent 凭证先通过闸门，人类会话收到 agentOnly。 */
+  def agentOnly(auth: Auth)(credentials: Credentials): IO[Either[CommandError, Actor]] =
+    auth.authenticate(credentials).map(_.filterOrElse(_.via == ActorKind.Agent, CommandError.Forbidden("agentOnly")))
+
   /** H 专用端点先记 Agent 在线，再返回 Forbidden("humanOnly")。 */
   def humanOnly(auth: Auth)(credentials: Credentials): IO[Either[CommandError, Actor]] =
     auth.identify(credentials).map(_.filterOrElse(_.via == ActorKind.Human, CommandError.Forbidden("humanOnly")))

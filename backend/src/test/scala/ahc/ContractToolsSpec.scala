@@ -1,5 +1,6 @@
 package ahc
 
+import ahc.services.agent.api.AgentApi
 import ahc.infrastructure.{ApiRouter, AppConfig, Auth, MapLoader, ToolManifest}
 import ahc.services.identity.api.IdentityApi
 import ahc.services.identity.objects.{Actor, AgentCredential, PairRequest, PairingCodeIssued, SessionSecret}
@@ -111,7 +112,7 @@ class ContractToolsSpec extends CatsEffectSuite:
     assertEquals(names.distinct.size, names.size)
     val required = Set("identity.me", "world.info", "world.teleport", "profile.card", "profile.card.put",
       "profile.directory", "social.relations", "social.circle.create", "social.circle.nearby",
-      "chat.send", "chat.history", "chat.inbox", "chat.verify", "agent.gate", "world.move-to")
+      "chat.send", "chat.history", "chat.inbox", "chat.verify", "agent.gate", "world.move-to", "agent.observe")
     assertEquals(required -- names, Set.empty[String])
   }
 
@@ -371,7 +372,7 @@ class ContractToolsSpec extends CatsEffectSuite:
       identity = IdentityApi.live(xa)
       ws <- Resource.eval(WebSocketBuilder2[IO])
       app = ApiRouter.httpApp(Auth.live(identity, gateway), identity, ProfileApi.live(xa), world, gateway,
-        chat, social, cookieSecure = false, publicOrigin = "http://localhost:5173")(ws)
+        chat, social, AgentApi.unavailable, cookieSecure = false, publicOrigin = "http://localhost:5173")(ws)
     yield LiveApp(app, gateway)
 
   private case class Reply(status: Int, bytes: Vector[Byte], cookie: Option[String], mediaType: Option[MediaType]):
@@ -451,15 +452,15 @@ class ContractToolsSpec extends CatsEffectSuite:
         _ <- exportTo(root)
         bytes <- IO.blocking(Files.readAllBytes(root.resolve("contract").resolve("openapi.json")).toVector)
       yield
-        // D-026: project the explicitly issued 034 additions out before applying the 037 baseline.
-        // The output type MoveTicket and input type MoveToRequest both first enter OpenAPI with move-to.
+        // D-026 / D-031: remove only the 034 and 036 additions before checking the original baseline.
         val document = parseBytes(bytes).mapObject { current =>
           val paths = asObject(field(Json.fromJsonObject(current), "paths"))
           val components = asObject(field(Json.fromJsonObject(current), "components"))
           val schemas = asObject(field(Json.fromJsonObject(components), "schemas"))
-          current.add("paths", Json.fromJsonObject(paths.remove("/api/v1/world/move-to")))
-            .add("components", Json.fromJsonObject(components.add("schemas",
-              Json.fromJsonObject(schemas.remove("MoveToRequest").remove("MoveTicket")))))
+          val addedSchemas = List("MoveToRequest", "MoveTicket", "Encounter", "Map_String", "NearbyPlayer", "Observation", "ViewGrid")
+          val previousSchemas = addedSchemas.foldLeft(schemas)((currentSchemas, name) => currentSchemas.remove(name))
+          current.add("paths", Json.fromJsonObject(paths.remove("/api/v1/world/move-to").remove("/api/v1/agent/observe")))
+            .add("components", Json.fromJsonObject(components.add("schemas", Json.fromJsonObject(previousSchemas))))
         }
         val paths = asObject(field(document, "paths"))
         val newPath = "/api/v1/agent/tools"

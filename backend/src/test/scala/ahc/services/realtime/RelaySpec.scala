@@ -1,5 +1,6 @@
 package ahc.services.realtime
 
+import ahc.services.agent.api.AgentApi
 import ahc.infrastructure.{ApiRouter, AppConfig, Auth}
 import ahc.services.chat.api.{ChatApi, ChatEvents, ConversationAccess, ConversationCategory}
 import ahc.services.chat.objects.{AccessMode, Author, ChatEvent, ConversationKind, Message, SendRequest}
@@ -197,7 +198,7 @@ class RelaySpec extends CatsEffectSuite:
       auth = Auth.live(identityApi, gateway)
       builder <- Resource.eval(WebSocketBuilder2[IO])
       app = ApiRouter.httpApp(auth, identityApi, ProfileApi.live(xa), world, gateway, chat, social,
-        cookieSecure = false, publicOrigin = "http://localhost:5173")(builder)
+        AgentApi.unavailable, cookieSecure = false, publicOrigin = "http://localhost:5173")(builder)
     yield Runtime(xa, clock, world, gateway, bus, chat, social, identityApi, auth, app)
 
   private case class Page(who: User, ready: ServerFrame.Welcome,

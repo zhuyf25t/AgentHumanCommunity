@@ -1,6 +1,7 @@
 package ahc.infrastructure
 
 import ahc.ContractExport
+import ahc.services.agent.api.AgentApi
 import ahc.services.agent.routes.AgentRoutes
 import ahc.services.chat.api.ChatApi
 import ahc.services.chat.routes.ChatRoutes
@@ -55,10 +56,12 @@ object ApiRouter:
         case ChatRoutes.limitInput => invalid("limit", "页大小须为 1 至 50 的整数。")
         case ChatRoutes.fromSeqInput => invalid("fromSeq", "起始序号须为整数。")
         case ChatRoutes.fromHashInput => invalid("fromHash", "起始哈希须为 64 位小写十六进制。")
+        case AgentRoutes.waitInput => invalid("wait", "等待秒数须为整数。")
+        case AgentRoutes.ackInput => invalid("ack", "遭遇序号须为非负整数。")
         case _ => fallback(ctx)
 
   def httpApp(auth: Auth, identity: IdentityApi, profile: ProfileApi, world: WorldApi, gateway: Gateway, chat: ChatApi,
-      social: SocialApi, cookieSecure: Boolean, publicOrigin: String): WebSocketBuilder2[IO] => HttpApp[IO] = // [FROZEN]
+      social: SocialApi, agent: AgentApi, cookieSecure: Boolean, publicOrigin: String): WebSocketBuilder2[IO] => HttpApp[IO] = // [FROZEN]
     val options = Http4sServerOptions.customiseInterceptors[IO]
       .decodeFailureHandler(decodeFailures)
       // Tapir 的缺省解码日志可带原始请求体、Cookie 或解析异常。
@@ -68,5 +71,5 @@ object ApiRouter:
       .toRoutes(IdentityRoutes.serverEndpoints(auth, identity, cookieSecure) ++
         WorldRoutes.serverEndpoints(auth, world, gateway) ++ ProfileRoutes.serverEndpoints(auth, profile) ++
         ChatRoutes.serverEndpoints(auth, chat) ++ SocialRoutes.serverEndpoints(auth, social) ++
-        AgentRoutes.serverEndpoints(auth, gateway, IO(toolsBody)))
+        AgentRoutes.serverEndpoints(auth, gateway, IO(toolsBody), agent))
     builder => Csrf((WsRoutes.routes(identity, gateway, publicOrigin, builder) <+> routes).orNotFound)

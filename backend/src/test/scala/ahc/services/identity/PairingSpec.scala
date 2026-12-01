@@ -1,5 +1,6 @@
 package ahc.services.identity
 
+import ahc.services.agent.api.AgentApi
 import ahc.Main
 import ahc.infrastructure.{ApiRouter, AppConfig, Auth}
 import ahc.services.identity.api.IdentityApi
@@ -98,7 +99,7 @@ class PairingSpec extends CatsEffectSuite:
     val (xa, chat, social, page) = services()
     val identity = IdentityApi.live(xa)
     ApiRouter.httpApp(Auth.live(identity, page.gateway), identity, ProfileApi.live(xa), page.world, page.gateway,
-      chat, social, cookieSecure = false, publicOrigin = "http://localhost:5173")(page.builder)
+      chat, social, AgentApi.unavailable, cookieSecure = false, publicOrigin = "http://localhost:5173")(page.builder)
 
   // Keep plaintext out of assertion diagnostics, including pretty-printed case classes.
   private def redacted(ok: Boolean, message: String): Unit = if !ok then fail(message)

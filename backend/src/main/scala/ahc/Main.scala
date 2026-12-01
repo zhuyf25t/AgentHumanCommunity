@@ -1,6 +1,7 @@
 package ahc
 
 import ahc.infrastructure.{ApiRouter, AppConfig, Auth, Database, HttpServer, MapLoader}
+import ahc.services.agent.api.AgentApi
 import ahc.services.chat.api.{ChatApi, ConversationAccess}
 import ahc.services.chat.objects.{AccessMode, ConversationKind}
 import ahc.services.chat.objects.ChatTypes.ConversationId
@@ -66,7 +67,9 @@ object Main extends IOApp.Simple:
         social.sweepCircles.handleErrorWith(error => IO.println(s"圈状态更新失败，将在下一轮重试（${error.getClass.getSimpleName}）"))
       }.compile.drain
       _ <- Resource.make(sweeps.start)(_.cancel)
-      app = ApiRouter.httpApp(Auth.live(identity, gateway), identity, ProfileApi.live(xa), world, gateway, chat, social,
+      profile = ProfileApi.live(xa)
+      agent <- Resource.eval(AgentApi.live(map, world, social, chat, profile, gateway, bus))
+      app = ApiRouter.httpApp(Auth.live(identity, gateway), identity, profile, world, gateway, chat, social, agent,
         config.cookieSecure, config.publicOrigin)
       http <- HttpServer.resource(config, app)
     yield http

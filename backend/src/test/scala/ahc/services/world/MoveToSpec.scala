@@ -1,5 +1,6 @@
 package ahc.services.world
 
+import ahc.services.agent.api.AgentApi
 import ahc.Main
 import ahc.infrastructure.{ApiRouter, AppConfig, Auth}
 import ahc.services.identity.api.IdentityApi
@@ -225,7 +226,7 @@ class MoveToSpec extends CatsEffectSuite:
       (chat, social) = services
       builder <- Resource.eval(WebSocketBuilder2[IO])
       app = ApiRouter.httpApp(Auth.live(identity, gateway), identity, ProfileApi.live(database()), s.world, gateway,
-        chat, social, cookieSecure = false, publicOrigin = "http://localhost:5173")(builder)
+        chat, social, AgentApi.unavailable, cookieSecure = false, publicOrigin = "http://localhost:5173")(builder)
       human <- Resource.eval(register(app))
       bearer <- Resource.eval(pair(app, human))
     yield HttpSimulation(s, gateway, app, human, bearer)

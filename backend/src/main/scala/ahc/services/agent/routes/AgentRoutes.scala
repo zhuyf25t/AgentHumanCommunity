@@ -1,8 +1,11 @@
 package ahc.services.agent.routes
 
 import ahc.infrastructure.Auth
+import ahc.services.agent.api.AgentApi
+import ahc.services.agent.objects.Observation
 import ahc.services.realtime.api.Gateway
-import ahc.services.world.objects.AgentGate
+import ahc.services.world.objects.{AgentGate, GameRules}
+import ahc.services.world.objects.WorldTypes.EncounterSeq
 import ahc.shared.ApiJson.*
 import ahc.shared.{AgentText, ApiTags, CommandError}
 import cats.effect.IO
@@ -31,9 +34,32 @@ object AgentRoutes:
     .summary("读取 Agent 工具清单")
     .description("公开读取工具清单，响应与 agent-skill/tools.json 逐字节相同。")
 
-  val endpoints: List[AnyEndpoint] = List(gate, tools)
+  val waitInput = query[Option[Int]]("wait")
+  val ackInput = query[Option[Long]]("ack")
+  val observe = endpoint.get
+    .in("api" / "v1" / "agent" / "observe")
+    .securityIn(Auth.credentials)
+    .in(waitInput)
+    .in(ackInput)
+    .errorOut(CommandError.output)
+    .out(jsonBody[Observation])
+    .tag("agent")
+    .tag(ApiTags.agentTool)
+    .summary("观察身边的玩家、圈、消息和遭遇")
+    .description("你须使用 Agent 凭证并保持活动闸门开放。wait 为 0 到 25 的整数秒，省略时立即返回。" +
+      "收到邀请或消息、有人进入视野或出现新的遭遇时提前返回。ack 确认至该序号的所有遭遇，响应丢失可用同一 ack 重试。" +
+      "同一账号只允许一个挂起的观察。等待中闸门关闭时返回 423 Paused。" + AgentText.freeQuery + AgentText.othersText)
 
-  def serverEndpoints(auth: Auth, gateway: Gateway, toolsBody: IO[String]): List[ServerEndpoint[Any, IO]] = List(
+  val endpoints: List[AnyEndpoint] = List(gate, tools, observe)
+
+  def serverEndpoints(auth: Auth, gateway: Gateway, toolsBody: IO[String], agent: AgentApi): List[ServerEndpoint[Any, IO]] = List(
     gate.serverSecurityLogic(auth.identify).serverLogicSuccess(actor => _ => gateway.gate(actor.account.id)),
-    tools.serverLogicSuccess[IO](_ => toolsBody)
+    tools.serverLogicSuccess[IO](_ => toolsBody),
+    observe.serverSecurityLogic(Auth.agentOnly(auth)).serverLogic { actor => (wait, ack) =>
+      val seconds = wait.getOrElse(0)
+      val limit = GameRules.default.observeMaxWaitSec
+      if seconds < 0 || seconds > limit then IO.pure(Left(CommandError.Invalid("wait", s"等待秒数须在 0 至 ${limit} 之间。")))
+      else if ack.exists(_ < 0) then IO.pure(Left(CommandError.Invalid("ack", "遭遇序号须为非负整数。")))
+      else agent.observe(actor, seconds, ack.map(EncounterSeq(_)))
+    }
   )

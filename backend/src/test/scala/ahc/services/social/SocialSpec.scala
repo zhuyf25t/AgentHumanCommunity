@@ -1,5 +1,6 @@
 package ahc.services.social
 
+import ahc.services.agent.api.AgentApi
 import ahc.infrastructure.{ApiRouter, AppConfig, Auth}
 import ahc.services.chat.api.{ChatApi, ConversationAccess, ConversationCategory}
 import ahc.services.chat.objects.*
@@ -398,7 +399,7 @@ class SocialSpec extends CatsEffectSuite:
       _ <- Gateway.live(s.world, GatewayTiming.from(GameRules.default)).use { gateway =>
         val identity = IdentityApi.live(db())
         val app = ApiRouter.httpApp(Auth.live(identity, gateway), identity, ProfileApi.live(db()), s.world, gateway, s.chat, s.social,
-          cookieSecure = false, publicOrigin = "http://localhost:5173")(builder)
+          AgentApi.unavailable, cookieSecure = false, publicOrigin = "http://localhost:5173")(builder)
         val cookie = Header.Raw(CIString("Cookie"), s"ahc_session=${session.value}")
         val csrf = Header.Raw(CIString("X-AHC-CSRF"), "1")
         val writes = List(

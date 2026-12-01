@@ -1,5 +1,6 @@
 package ahc.services.realtime
 
+import ahc.services.agent.api.AgentApi
 import ahc.Main
 import ahc.infrastructure.{ApiRouter, AppConfig, Auth, MapLoader}
 import ahc.services.chat.objects.{Author, Message, SendRequest}
@@ -134,7 +135,7 @@ class AgentAvatarSpec extends CatsEffectSuite:
       (chat, social) = services
       builder <- Resource.eval(WebSocketBuilder2[IO])
       build = (auth: Auth) => ApiRouter.httpApp(auth, identity, ProfileApi.live(database()), world, gateway,
-        chat, social, cookieSecure = false, publicOrigin = "http://localhost:5173")(builder)
+        chat, social, AgentApi.unavailable, cookieSecure = false, publicOrigin = "http://localhost:5173")(builder)
     yield Runtime(clock, world, gateway, Auth.live(identity, gateway), build)
 
   private case class Stored(tile: Tile, mp: Mp, hp: Int, at: Timestamp, delegation: String)

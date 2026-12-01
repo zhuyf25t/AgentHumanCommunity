@@ -1,5 +1,6 @@
 package ahc.services.identity
 
+import ahc.services.agent.api.AgentApi
 import ahc.Main
 import ahc.infrastructure.{ApiRouter, AppConfig, Auth}
 import ahc.services.identity.api.IdentityApi
@@ -72,7 +73,7 @@ class IdentitySpec extends CatsEffectSuite:
     val identity = IdentityApi.live(xa)
     val (gateway, builder) = websocket()
     ApiRouter.httpApp(Auth.live(identity, gateway), identity, ProfileApi.live(xa), WorldApi.m0Placeholder, gateway,
-      chat, social, cookieSecure = secure, publicOrigin = "http://localhost:5173")(builder)
+      chat, social, AgentApi.unavailable, cookieSecure = secure, publicOrigin = "http://localhost:5173")(builder)
 
   private case class Reply(status: Int, body: String, session: Option[ResponseCookie]):
     override def toString: String = s"HTTP $status"

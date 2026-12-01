@@ -1,5 +1,6 @@
 package ahc.services.profile
 
+import ahc.services.agent.api.AgentApi
 import ahc.Main
 import ahc.infrastructure.{ApiRouter, AppConfig, Auth}
 import ahc.services.identity.api.IdentityApi
@@ -92,7 +93,7 @@ class ProfileSpec extends CatsEffectSuite:
     val (xa, chat, social, page) = services()
     val identity = IdentityApi.live(xa)
     val app = ApiRouter.httpApp(Auth.live(identity, page.gateway), identity, ProfileApi.live(xa), page.world, page.gateway,
-      chat, social, cookieSecure = false, publicOrigin = "http://localhost:5173")(page.builder)
+      chat, social, AgentApi.unavailable, cookieSecure = false, publicOrigin = "http://localhost:5173")(page.builder)
     val base = Request[IO](method, Uri.unsafeFromString(s"/api/v1/profile/$path"))
     val entity = body.fold(base)(j => base.withEntity(j.noSpaces).putHeaders(Header.Raw(CIString("Content-Type"), "application/json")))
     val authenticated = auth.fold(entity)(h => entity.putHeaders(h))
