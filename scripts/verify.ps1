@@ -8,6 +8,7 @@ $steps = @(
     @{ Directory = 'frontend'; Command = 'npm.cmd'; Arguments = @('run', 'typecheck') }
     @{ Directory = 'frontend'; Command = 'npm.cmd'; Arguments = @('test') }
     @{ Directory = 'frontend'; Command = 'npm.cmd'; Arguments = @('run', 'build') }
+    @{ Directory = '.'; Command = 'node'; Arguments = @('--test', 'agent-skill/test/') }
 )
 
 $results = foreach ($step in $steps) {
