@@ -141,3 +141,4 @@
 2026-12-01T12:23:53Z | claude | trigger=scheduled | local=2026-12-01T07:23:53-05:00 | 043：m1-presence 复验 3/3；真人 A5 产品正确（配对 2.44 s、Agent/HP DOM 通过、截图位置正确），失败为 spec 相机基准未随 H2 传送更新 → D-044：只修 spec 形成 T3，重跑 A5/A10 与 A6–A9，M = T3
 2026-12-01T12:43:50Z | claude | trigger=scheduled | local=2026-12-01T07:43:50-05:00 | 043：T3 = b7203d6（相对 T2 只改 m4-acceptance.spec.ts，产品树相同）；A13 首启因私有启动器缺参数未产生样本 → D-045：修启动器后在 T3 独占跑一次；顺序 A6–A9 → A5/A10 → A13
 2026-12-01T13:03:51Z | claude | trigger=scheduled | local=2026-12-01T08:03:51-05:00 | 043 T3：A6–A9 6/6；A13 L1–L6 全过、p95 4.7–5.0 ms、CPU 2.9% → 判过；A5 黄圈与一条批准的 Agent 圈聊达成但第二条超时 → D-046：预批两句发言后 A5/A10 再跑一次
+2026-12-01T13:23:50Z | claude | trigger=scheduled | local=2026-12-01T08:23:50-05:00 | 043 r1 SUBMITTED（M = T3 b7203d6；真人 A5/A10 通过）→ DONE（reviews/043_r1.md）；M4 发布：main 快进到 b7203d6，附注标签 m4；按 D-043 暂停，停止 Claude 心跳

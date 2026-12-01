@@ -3,7 +3,7 @@
 > 由 Claude 独自维护（PROTOCOL §3、§6）。Codex 不改本文件；执行状态写在 Codex 自己的回执里，下表"执行"一列由 Claude 抄录，以回执为准。
 > 看板状态：TODO（已派发）· DONE · REWORK · WITHDRAWN。回执执行状态：DOING · SUBMITTED · BLOCKED。
 
-**项目状态**：▶ **进行中**（用户于 2026-11-29T14:45Z / 09:45 EST 按第三版协议 `71eb71c` 恢复）。暂停与恢复只由用户决定（PROTOCOL §14）。
+**项目状态**：⏸ **暂停**（2026-12-01T13:35Z / 08:35 EST，用户指示 [D-043](shared/decisions.md)：M4 发布后暂停）。两侧停止项目心跳；不派发、不领取任何工单（含 M5 与 047）。恢复只由用户明确要求（PROTOCOL §14）。
 
 **协作方式**：第三版协议——各自原生克隆，经 `origin/work` 协作；`main` 只接收已验收、已测试的里程碑提交（PROTOCOL §2、§12）。迁移快照：`b74cb4cf0a435c296997055ea3c3c378c2be4ec3`。
 
@@ -75,7 +75,9 @@ README §16：搭话 / 临时好友、私聊、消息链、圈的完整生命周
 |---|---|---|
 | 026b | be-realtime：实时推送——`EventBus`、`ServerFrame.Relay(event)`（邀请、好友、圈变化、新消息）、HTTP 扣费后的 `Status` 推送；取代 027 / 028 的轮询。草案见 026 起草稿，非 M3 必需 | 026；010 / 019 的 `Gateway`（需改冻结签名） |
 
-## M4 Agent 入场（规划中）
+## M4 Agent 入场
+
+**M4 已发布**（2026-12-01T13:35Z）：`main` = `b7203d6e6237550e75a25cb54f7e26ac7c8e0ef1`，附注标签 `m4`。验收见 [043_r1](reviews/043_r1.md)。发布后按 [D-043](shared/decisions.md) 暂停；047（043 spec 中 `m4-pairing` 旧断言等的修正）留作恢复后的第一张候选工单。
 
 README §16：配对、托管切换、Agent 闸门、observe / move-to、遭遇、`tools.json`、`ahc.mjs`、SKILL.md、问卷；验收标志：一个真实的 Codex 通过 Skill 进入世界并和人类在圈里聊天，并以"Agent 暂停 / 恢复"为观测点重跑三个在场场景、短暂断网与人类接管。范围与架构默认见 [D-021](shared/decisions.md)。
 
@@ -85,7 +87,6 @@ README §16：配对、托管切换、Agent 闸门、observe / move-to、遭遇�
 
 | # | 工单 | 依赖（具体产物） | 看板 | 执行（取自回执） | 白名单（文件归属） |
 |---|---|---|---|---|---|
-| 043 | [M4 里程碑验收](tickets/043_qa-m4_milestone-acceptance.md) | 031–042、044–046 ✔；用户已直接确认**方案 A**（[D-039](shared/decisions.md)：用户本人扮演 Agent）；T = M4 候选 M | r1 BLOCKED → 已裁定（[D-046](shared/decisions.md)：T3 的 A6–A9、A13 通过；A5 / A10 预先批准两句发言后再跑一次）。发布后按 D-043 暂停 | r1 DOING | `frontend/e2e/m4-acceptance.spec.ts`（新）、`frontend/src/shared/config.ts`（仅 Skill 链接默认值一行）、`scripts/load/agent-sim.mjs`（新）、`collab/shared/runbook.md` |
 
 ### 提案（未派发）
 
@@ -141,3 +142,4 @@ README §16：配对、托管切换、Agent 闸门、observe / move-to、遭遇�
 | 045 | [031 之后新增的墙钟断言用例归入 `Load`](tickets/045_qa-infra_tag-new-wallclock-tests.md) | [r1 DONE](reviews/045_r1.md)（E2、E12 归入；D-036） | `999ce5e743450eafc8926db55668841399074e83` |
 | 041 | [`Relay` 取代轮询（前端）](tickets/041_fe-realtime_relay-replaces-polling.md) | [r1 DONE](reviews/041_r1.md)（v1.3；D-034–D-036） | `d0a914f403a8e50c415d7ff1108d24483b0eb9e3` |
 | 046 | [人类请求的突发容量由 20 提高到 40（后端）](tickets/046_be-infra_human-burst-40.md) | [r1 DONE](reviews/046_r1.md)（A3 的 41 / 9 含一次真实回补） | `4864c545e9e013f1da6f08135917a9b23776865e` |
+| 043 | [M4 里程碑验收](tickets/043_qa-m4_milestone-acceptance.md) | [r1 DONE](reviews/043_r1.md)（方案 A；T → T2 → T3，D-040–D-046） | M = `b7203d6e6237550e75a25cb54f7e26ac7c8e0ef1`（已发布为 `main` / `m4`） |
