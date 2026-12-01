@@ -226,8 +226,9 @@ class AgentSpec extends CatsEffectSuite:
         look <- r.request("agent/look", agent.bearer)
         sample = wire.expect[AgentDigest]
         view = look.expect[AgentView]
-        bytes = wire.raw.getBytes(java.nio.charset.StandardCharsets.UTF_8).length
-        _ <- IO.println(s"049 A4-A5 waitBytes=$bytes sample=${wire.raw}")
+        rawBytes = wire.raw.getBytes(java.nio.charset.StandardCharsets.UTF_8)
+        bytes = rawBytes.length
+        _ <- IO.println(s"049 A4-A5 waitBytes=$bytes sampleBase64=${java.util.Base64.getEncoder.encodeToString(rawBytes)}")
         _ <- IO {
           List(view, sample.view).foreach { v =>
             assertEquals(v.nearby.size, 5)

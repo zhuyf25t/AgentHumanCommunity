@@ -270,28 +270,23 @@ test.describe("043 人类浏览器验收", () => {
     const avatar = own ? wire.self : wire.roster.find(item => item.accountId === account);
     const camera = wire.self?.tile;
     if (!avatar || avatar.controller.kind !== "Agent" || !camera || !wire.tileSize) return false;
-    const box = await page.getByTestId("world-canvas").boundingBox();
-    if (!box) return false;
-    const scale = Math.min(box.width / 25, box.height / 15);
-    const x = Math.floor(box.x + box.width / 2 + (avatar.tile.x - camera.x - 0.25) * scale);
-    const centerY = box.y + box.height / 2 + (avatar.tile.y - camera.y) * scale;
-    const top = Math.floor(centerY - 0.625 * scale);
-    const bottom = Math.floor(centerY);
-    if (x < 0 || x >= viewport.width || top < 0 || bottom >= viewport.height) return false;
-    const png = await page.screenshot({ scale: "css", clip: { x, y: top, width: 1, height: bottom - top + 1 } });
-    return page.evaluate(async source => {
-      const image = new Image();
-      image.src = "data:image/png;base64," + source;
-      await image.decode();
-      const canvas = document.createElement("canvas");
-      canvas.width = 1;
-      canvas.height = image.height;
-      const context = canvas.getContext("2d");
-      if (!context) return false;
-      context.drawImage(image, 0, 0);
-      const color = (y: number) => Array.from(context.getImageData(0, y, 1, 1).data).join(",");
-      return color(0) === "224,90,71,255" && color(image.height - 1) === "201,100,207,255";
-    }, png.toString("base64"));
+    return page.getByTestId("world-canvas").evaluate((element, delta) => {
+      const canvas = element as HTMLCanvasElement;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return false;
+      const tile = Math.min(canvas.width / 25, canvas.height / 15);
+      const cx = canvas.width / 2 + delta.x * tile, cy = canvas.height / 2 + delta.y * tile;
+      const region = (halfWidth: number, above: number, below: number, rgb: number) => {
+        const pixels = ctx.getImageData(Math.floor(cx - halfWidth), Math.floor(cy - above * tile),
+          Math.ceil(halfWidth * 2), Math.ceil((above - below) * tile)).data;
+        for (let i = 0; i < pixels.length; i += 4) {
+          if (pixels[i] === (rgb >> 16) && pixels[i + 1] === ((rgb >> 8) & 255) && pixels[i + 2] === (rgb & 255)) return true;
+        }
+        return false;
+      };
+      // F2a draws the controller dot in the nameplate and an HP bar immediately above the sprite.
+      return region(85 * window.devicePixelRatio, 1.6, 0.9, 0xc964cf) && region(tile / 3, 0.9, 0.45, 0xe8604c);
+    }, { x: avatar.tile.x - camera.x, y: avatar.tile.y - camera.y });
   }
 
   const circleSelector = (name: string, circle: Circle) => '[data-testid="' + name + '"][data-circle="' + circle.id + '"]';

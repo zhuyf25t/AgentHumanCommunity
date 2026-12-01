@@ -99,7 +99,7 @@ class RateLimitHttpSpec extends CatsEffectSuite:
 
     def error(code: Int, expected: CommandError): Unit =
       assertEquals(status, code)
-      assert(decoded[CommandError] == expected, "unexpected command error")
+      assertEquals(decoded[CommandError], expected)
 
     def limited(retryMs: Long): Unit =
       error(429, CommandError.RateLimited(retryMs))
@@ -315,14 +315,14 @@ class RateLimitHttpSpec extends CatsEffectSuite:
       yield (r, agent, sender)).use { (r, agent, sender) =>
         for
           finished <- Deferred[IO, Either[Throwable, Reply]]
-          observe = r.agentRequest(agent, "/api/v1/agent/wait?timeout=25")
-          _ <- Resource.make(observe.attempt.flatMap(finished.complete).void.start)(_.cancel).use { _ =>
+          waitRequest = r.agentRequest(agent, "/api/v1/agent/wait?timeout=25")
+          _ <- Resource.make(waitRequest.attempt.flatMap(finished.complete).void.start)(_.cancel).use { _ =>
             val later = atMillis(400)
             for
-              _ <- IO.sleep(120.millis)
+              // Advance the fake clock only after the real HTTP request has consumed its token.
+              _ <- (r.limiter.size <* IO.sleep(5.millis)).iterateUntil(_ == 1).timeout(10.seconds)
               _ <- r.domainClock.set(later)
               _ <- r.rateClock.set(later)
-              _ <- IO.sleep(100.millis)
               pending <- finished.tryGet
               other <- List.fill(5)(r.agentRequest(agent, me)).sequence
               stillPending <- finished.tryGet
@@ -330,8 +330,8 @@ class RateLimitHttpSpec extends CatsEffectSuite:
               result <- finished.get.timeout(10.seconds).flatMap(IO.fromEither)
               after <- r.agentRequest(agent, me)
             yield
-              assert(pending.isEmpty, "observe completed before the concurrent requests")
-              assert(stillPending.isEmpty, "observe completed before the invitation")
+              assert(pending.isEmpty, "wait completed before the concurrent requests")
+              assert(stillPending.isEmpty, "wait completed before the invitation")
               assertEquals(other.take(4).map(_.status), List.fill(4)(200))
               other.last.limited(600)
               assertEquals(result.status, 200)

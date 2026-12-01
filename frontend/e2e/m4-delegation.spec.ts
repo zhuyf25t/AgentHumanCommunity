@@ -9,7 +9,6 @@ import {
   getApiV1AgentGate200Response, postApiV1IdentityAgentPair200Response, postApiV1AgentAct200Response,
 } from "../src/generated/validators";
 import { parseTerrainGrid, terrainAt, walkableTerrain } from "../src/shared/map/tiledMap";
-import { palette } from "../src/shared/theme";
 
 const viewport = { width: 1440, height: 900 };
 const excluded = ["--disable-background-timer-throttling", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding"];
@@ -75,28 +74,23 @@ async function openMapAt(page: Page, tile: { x: number; y: number }) {
   return map;
 }
 
-async function centerIsAgentColor(page: Page) {
-  const canvas = page.getByTestId("world-canvas");
-  const box = await canvas.boundingBox();
-  if (!box) return false;
-  const png = await page.screenshot({
-    scale: "css",
-    clip: { x: Math.floor(box.x + box.width / 2), y: Math.floor(box.y + box.height / 2), width: 1, height: 1 },
-  });
-  return page.evaluate(async ({ source, color }) => {
-    const img = new Image();
-    img.src = "data:image/png;base64," + source;
-    await img.decode();
-    const canvas = document.createElement("canvas");
-    canvas.width = 1;
-    canvas.height = 1;
+async function hasAgentBadgeAndHp(page: Page) {
+  return page.getByTestId("world-canvas").evaluate(element => {
+    const canvas = element as HTMLCanvasElement;
     const ctx = canvas.getContext("2d");
     if (!ctx) return false;
-    ctx.drawImage(img, 0, 0);
-    const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
-    const rgb = Number.parseInt(color.slice(1), 16);
-    return r === (rgb >> 16) && g === ((rgb >> 8) & 255) && b === (rgb & 255) && a === 255;
-  }, { source: png.toString("base64"), color: palette.agent });
+    const tile = Math.min(canvas.width / 25, canvas.height / 15);
+    const cx = canvas.width / 2, cy = canvas.height / 2;
+    const band = (above: number, below: number, hex: number) => {
+      const pixels = ctx.getImageData(Math.floor(cx - tile / 2), Math.floor(cy - above * tile),
+        Math.ceil(tile), Math.ceil((above - below) * tile)).data;
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i] === (hex >> 16) && pixels[i + 1] === ((hex >> 8) & 255) && pixels[i + 2] === (hex & 255)) return true;
+      }
+      return false;
+    };
+    return band(1.6, 0.9, 0xc964cf) && band(0.9, 0.45, 0xe8604c);
+  });
 }
 
 test("A4 人类托管、Monitor 闸门、镜头跟随与恢复 Pilot", async ({ browser, page, playwright, baseURL }, info) => {
@@ -362,9 +356,9 @@ test("A4 人类托管、Monitor 闸门、镜头跟随与恢复 Pilot", async ({ 
       await expect(coords).toHaveText(tileText(startTile));
       await expect(chatInput).toBeEnabled();
       await expect(chatReadonly).toHaveCount(0);
-      await until("画布中央未绘制 Agent 紫粉色方块", () => centerIsAgentColor(page));
+      await until("本人头顶未同时绘制 Agent 紫色身份点与红色血条", () => hasAgentBadgeAndHp(page));
       await shot("agent-in-world");
-      note("gate_to_banner_absent_ms=" + (noBanner - sent).toFixed(1) + " Agent_hp=100/100 center_color=" + palette.agent + " chat=writable");
+      note("gate_to_banner_absent_ms=" + (noBanner - sent).toFixed(1) + " Agent_hp=100/100 agent_badge_and_hp=visible chat=writable");
     });
 
     await step("⑤ T 请求真实行走，记录小地图坐标并核对 arriveAt", async () => {
