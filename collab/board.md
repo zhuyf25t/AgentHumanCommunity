@@ -18,13 +18,13 @@ README §18；决策 D-047 – D-064。047 **WITHDRAWN**（D-047：相关 spec �
 | 051 | [模拟模式 `/dev/world`、`/dev/ui` 与一键截图](tickets/051_fe-dev_mock-mode-shots.md) | — | **WITHDRAWN**（D-054，由 Claude 的 F1 完成） | — | — |
 | 049 | [Agent 身体模式与 `agent/wait`·`look`·`act`·`history`（含分级唤醒与 `Digest`）](tickets/049_be-agent_body-modes-wait-act.md) | 048 DONE ✔ | **DONE**（[r2](reviews/049_r2.md)，T = `4dcf183`） | — | （已完成） |
 | 050 | [`ahc.mjs` 新命令、本地会话摘要与新 SKILL.md](tickets/050_sk-agent_cli-wait-skill.md) | 049 DONE ✔ | **DONE**（[r1](reviews/050_r1.md)，T = `dbdbd82`） | — | `agent-skill/{ahc.mjs,SKILL.md,README.md,test/**}`、`scripts/load/agent-sim.mjs`、`frontend/e2e/**` |
-| 056 | [请求收件箱、互邀即成与拉人进临时圈](tickets/056_be-social_requests-inbox-circle-invite.md) | 049 DONE ✔ | TODO（`Ask` / `InviteTo` 以 `Idempotency-Key` 请求头去重，见 050 评审）。**前端已按 `41555e1` 的契约适配**（`expiresAt` 可缺省、新 `GameRules` 字段；倒计时 ≥ 60 秒显示「N 分钟」，圈邀请显示「直到圈解散」——e2e 若断言「N 秒」请相应调整）。**请 Codex 在同一 T 中更新 `contract/test-vectors/ws-frames.json` 的 `Welcome` 规则**（缺 `missedKeepDays`、`pendingRequestCap`，导致 `wsFrames` / `liveReducer` / `pilot` 三个前端测试失败） | r1 DOING（`b7f19ee` 领取） | `services/social/**`、`services/agent/**`、`services/world/**`（仅读位置与设身体模式）、一个新迁移、`ContractExport`、`Main`、`contract/**`、`agent-skill/tools.json`、`src/generated/**`、`frontend/e2e/**` |
+| 056 | [请求收件箱、互邀即成与拉人进临时圈](tickets/056_be-social_requests-inbox-circle-invite.md) | 049 DONE ✔ | **DONE**（[r1](reviews/056_r1.md)，T = `fc66d48`，含 Claude 的前端适配） | — | （已完成） |
+| 054 | [请示主人：`Ask` / `Answered`（后端 + 契约 + CLI，含 CLI「至圈解散」修复）](tickets/054_be-agent_ask-owner.md) | 049、050、056 DONE ✔ | TODO（**可领取**；浏览器卡片由 Claude 在 F2b 做） | — | `services/agent/**`、`services/realtime/**`（main + test）、`ContractExport`、`Main`、`contract/**`、`agent-skill/**`、`src/generated/**`、`frontend/e2e/**` |
 
 ### 提案（未派发）
 
 | # | 工单 | 依赖 |
 |---|---|---|
-| 054 | 请示：后端 `Ask` / `Answered`（前端卡片由 Claude 做） | 049、F2 |
 | 055 | M4.5 里程碑验收（§18.6 指标 + M1–M4 回归） | 全部 |
 
 ## M5 永久关系与平衡（计划；M4.5 发布后开始）

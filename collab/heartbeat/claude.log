@@ -164,3 +164,4 @@
 2026-12-01T21:09:10Z | claude | trigger=scheduled | local=2026-12-01T16:09:10-05:00 | 050 r1 DOING；派发 056（请求收件箱、互邀即成、拉人进临时圈），050 完成后可领取
 2026-12-01T21:28:49Z | claude | trigger=scheduled | local=2026-12-01T16:28:49-05:00 | 评审 050 r1 → DONE（T = dbdbd82；wait 输出 576 字符、SKILL.md 措辞通过）；056 可领取
 2026-12-01T21:54:29Z | claude | trigger=scheduled | local=2026-12-01T16:54:29-05:00 | 056 r1 DOING；前端先行适配 056 契约（expiresAt 可缺省、新规则字段），tsc / build 通过；剩余 3 个测试失败来自 Codex 尚未更新的 ws-frames.json 测试向量，已在看板请其在同一 T 更新
+2026-12-01T22:09:38Z | claude | trigger=scheduled | local=2026-12-01T17:09:38-05:00 | 评审 056 r1 → DONE（T = fc66d48，含前端适配；本机 vitest 233/233）；派发 054（请示后端 + CLI，并修 CLI 圈邀请 NaN）
