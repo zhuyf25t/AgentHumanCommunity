@@ -13,7 +13,7 @@ import { expireSession, isAccount, useVisiblePoll } from "./useSocialSync";
 
 export type ConversationController = {
   draft: string; setDraft: (text: string) => void; send: () => void; sending: boolean;
-  loadEarlier: () => void; loadingEarlier: boolean; error: Failure | null;
+  loadEarlier: () => void; loadingEarlier: boolean; error: Failure | null; refreshHistory: () => void;
 };
 
 function addMessages(id: string, page: readonly Message[], reachedBeginning: boolean, latest = false) {
@@ -39,7 +39,8 @@ function viewing(id: string) {
 }
 
 export function useConversation(accountId: string | null, refresh: () => void): ConversationController {
-  const { expanded, open } = useChat();
+  const { expanded, open, messages } = useChat();
+  const latestSeq = open ? messages.get(open)?.at(-1)?.seq : undefined;
   const [draft, updateDraft] = useState("");
   const [sending, setSending] = useState<CommandState<Message>>({ kind: "idle" });
   const [earlier, setEarlier] = useState(false);
@@ -67,20 +68,25 @@ export function useConversation(accountId: string | null, refresh: () => void): 
 
   const reportRead = useCallback(async (id: string) => {
     if (!owner.mounted || !isAccount(accountId) || !viewing(id) || owner.reading.has(id)) return;
-    const target = readTarget(getChatSnap().messages.get(id) ?? [], owner.reported.get(id) ?? null);
-    if (target === null) return;
     owner.reading.add(id);
+    let advanced = false;
     try {
-      const reply = await socialClient.markRead(id, target);
-      if (!owner.mounted || !isAccount(accountId)) return;
-      if (reply.kind === "failed") {
-        expireSession(reply.failure, accountId);
-        return; // 保留旧位置，下一轮 history 再判断。
+      // 上报在途时仍可能收到新消息。每次成功后再检查最新位置。
+      while (owner.mounted && isAccount(accountId) && viewing(id)) {
+        const target = readTarget(getChatSnap().messages.get(id) ?? [], owner.reported.get(id) ?? null);
+        if (target === null) return;
+        const reply = await socialClient.markRead(id, target);
+        if (!owner.mounted || !isAccount(accountId)) return;
+        if (reply.kind === "failed") {
+          expireSession(reply.failure, accountId);
+          return; // 保留旧位置，下一轮 history 再判断。
+        }
+        owner.reported.set(id, target);
+        advanced = true;
       }
-      owner.reported.set(id, target);
-      refresh();
     } finally {
       owner.reading.delete(id);
+      if (advanced && owner.mounted && isAccount(accountId)) refresh();
     }
   }, [accountId, owner, refresh]);
 
@@ -106,10 +112,14 @@ export function useConversation(accountId: string | null, refresh: () => void): 
   }, [accountId, reportRead]);
 
   const poll = useCallback(async (current: () => boolean) => {
-    if (!open || historyFlight.current) return false;
+    if (!open) return false;
+    while (historyFlight.current && current()) await historyFlight.current;
     return fetchPage(open, undefined, current);
   }, [open, fetchPage]);
-  useVisiblePoll(accountId && expanded && open ? accountId + "/" + open : null, 3000, poll);
+  const refreshHistory = useVisiblePoll(accountId && expanded && open ? accountId + "/" + open : null, 30000, poll);
+  useEffect(() => {
+    if (expanded && open && latestSeq !== undefined) void reportRead(open);
+  }, [expanded, open, latestSeq, reportRead]);
 
   async function loadEarlier() {
     if (!open || !isAccount(accountId) || !viewing(open) || editor.earlier || getChatSnap().reachedStart.has(open)) return;
@@ -118,8 +128,8 @@ export function useConversation(accountId: string | null, refresh: () => void): 
     editor.earlier = true;
     setEarlier(true);
     try {
-      // 点击翻页时若正在取最新一页，等它结束；背景轮询碰到翻页则跳过。
-      if (historyFlight.current) await historyFlight.current;
+      // 翻页与最新一页串行取数，重连刷新也不会被翻页跳过。
+      while (historyFlight.current && editor.active) await historyFlight.current;
       await fetchPage(open, before, () => editor.active);
     } finally {
       editor.earlier = false;
@@ -162,7 +172,7 @@ export function useConversation(accountId: string | null, refresh: () => void): 
   }
 
   return {
-    draft, setDraft, send, sending: sending.kind === "submitting", loadEarlier, loadingEarlier: earlier,
+    draft, setDraft, send, sending: sending.kind === "submitting", loadEarlier, loadingEarlier: earlier, refreshHistory,
     error: sending.kind === "failed" ? sending.failure : historyError,
   };
 }

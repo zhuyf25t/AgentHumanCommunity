@@ -63,3 +63,5 @@ export {
   postApiV1WorldDelegationBody as DelegationRequestSchema,
   postApiV1WorldDelegation200Response as AgentGateSchema,
 } from "../generated/validators";
+
+export type { Event, SocialEvent, ChatEvent, Relay } from "../generated/ws/models";

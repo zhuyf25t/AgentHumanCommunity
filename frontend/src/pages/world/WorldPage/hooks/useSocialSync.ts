@@ -96,5 +96,5 @@ export function useSocialSync(accountId: string | null): () => void {
     }));
     return [relations, inbox].some((r) => r.kind === "failed" && r.failure.kind === "transport");
   }, [accountId]);
-  return useVisiblePoll(accountId, 5000, poll);
+  return useVisiblePoll(accountId, 30000, poll);
 }

@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useRef } from "react";
-import type { ClientFrame } from "@/infrastructure/contract";
+import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import type { ClientFrame, Event } from "@/infrastructure/contract";
 import { openWorldSocket, type WsHandle } from "@/infrastructure/wsClient";
 import { setLiveWorld } from "@/shared/stores/liveWorldStore";
 import { setWorldInfo } from "@/shared/stores/worldStore";
 import { applyServerFrame } from "../functions/liveReducer";
 
-export function useWorldConnection(accountId: string | null) {
+export function useWorldConnection(accountId: string | null, onRelay?: (event: Event) => void): (frame: ClientFrame) => void {
   const socket = useRef<WsHandle | null>(null);
+  const relay = useRef({ accountId, onRelay });
+  useLayoutEffect(() => { relay.current = { accountId, onRelay }; }, [accountId, onRelay]);
   useEffect(() => {
     if (accountId === null) return;
     let active = true;
@@ -18,6 +20,7 @@ export function useWorldConnection(accountId: string | null) {
           if (!active) return;
           if (frame.kind === "Welcome") setWorldInfo(frame.info);
           setLiveWorld((world) => applyServerFrame(world, frame));
+          if (frame.kind === "Relay" && relay.current.accountId === accountId) relay.current.onRelay?.(frame.event);
         },
         (connection) => {
           if (active) setLiveWorld((world) => ({ ...world, connection }));

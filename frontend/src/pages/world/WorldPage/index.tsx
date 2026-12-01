@@ -1,5 +1,5 @@
 // 世界页总装图（README §11.1）。
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AgentGateSchema, DelegationRequestSchema, type AgentGate, type AvatarView, type Pos } from "@/infrastructure/contract";
 import { sendJson } from "@/infrastructure/httpClient";
 import type { CommandState } from "@/shared/commandState";
@@ -24,6 +24,7 @@ import { agentAwayFromWorld, delegationView, nextDelegation } from "./functions/
 import { nearbyPlayers } from "./functions/social";
 import { useConversation } from "./hooks/useConversation";
 import { useNearbyCircles } from "./hooks/useNearbyCircles";
+import { useRelaySync } from "./hooks/useRelaySync";
 import { useSocialSync } from "./hooks/useSocialSync";
 import { useBigMapHotkey } from "./hooks/useBigMapHotkey";
 import { useLoadSession } from "./hooks/useLoadSession";
@@ -38,18 +39,25 @@ export default function WorldPage() {
   const worldInfo = useWorldInfo();
   const session = useSession();
   const accountId = session.kind === "signedIn" ? session.actor.account.id : null;
-  const send = useWorldConnection(accountId);
   const { localPos, connection, others, gate, self } = useLiveWorld();
   const delegation = delegationView(gate);
   const mode = delegation?.delegation ?? "Human";
   const away = agentAwayFromWorld(delegation, self !== null);
   const refreshSocial = useSocialSync(accountId);
-  const refreshNearby = useNearbyCircles(accountId, connection.kind === "live");
+  const refreshNearby = useNearbyCircles(accountId, connection.kind === "live", self?.avatar.pos ?? null);
+  const onRelay = useRelaySync(accountId, { social: refreshSocial, nearby: refreshNearby });
+  const send = useWorldConnection(accountId, onRelay);
   const refresh = useCallback(() => {
     refreshSocial();
     refreshNearby();
   }, [refreshSocial, refreshNearby]);
-  const conversation = useConversation(accountId, refresh);
+  const conversation = useConversation(accountId, refreshSocial);
+  const { refreshHistory } = conversation;
+  useEffect(() => {
+    if (accountId === null || connection.kind !== "live") return;
+    refreshSocial();
+    refreshHistory();
+  }, [accountId, connection.kind, refreshSocial, refreshHistory]);
   const { relations } = useSocial();
   const role = session.kind === "signedIn" && connection.kind === "live" ? connection.role : null;
   const occupied = role === "Occupied";
