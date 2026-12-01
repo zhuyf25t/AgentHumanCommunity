@@ -1,0 +1,57 @@
+T=4dcf183ddbbb8ba1ce6f062f594130dc9c265577
+git --no-optional-locks status --porcelain before/after: [empty] / [empty]
+PostgreSQL 55432, new template0 DB, 0 user tables.
+scripts/verify.ps1 exit=0. Tracked generated file changes: [].
+
+backend> sbt test                                     79.05        0
+backend> sbt loadTest                                 25.10        0
+backend> sbt runMain ahc.ContractExport ../contract   13.13        0
+frontend> npm.cmd run gen:api                          7.68        0
+frontend> npm.cmd run typecheck                       13.77        0
+frontend> npm.cmd test                                 5.48        0
+frontend> npm.cmd run build                            3.86        0
+.> node --test agent-skill/test/                       9.67        0
+
+[info] Passed: Total 360, Failed 0, Errors 0, Passed 360
+[info] Passed: Total 5, Failed 0, Errors 0, Passed 5
+Test Files  20 passed (20)
+Tests  233 passed (233)
+�?tests 21
+�?pass 21
+�?fail 0
+�?skipped 0
+
+ahc.services.agent.TriageSpec:
+  + DM and exact mentions wake immediately; ordinary circle and group traffic batches 0.029s
+  + self messages under either credential, non-audience events and system messages do not wake 0.002s
+  + invitations wake only their recipient; visible and member circle changes wake 0.029s
+  + approach and departure are debounced per handle for ten seconds; BodyDone is immediately readable 0.014s
+  + each conversation flushes independently on its eighth line or three minutes from its first line 0.013s
+  + 25 queued lines retain the latest 20 with skipped=5; per-account cursor detects actual gaps 0.008s
+  + ShortRef resolves only accessible objects and reports distinct prefix collisions 0.006s
+ahc.services.world.BodyPlannerSpec:
+  + Wander reaches at least six distinct destinations in sixty seconds and rests between segments 0.471s
+  + SeekCrowd reaches an empty tile two to three tiles from a visible player and pauses 0.037s
+  + Follow stays near a moving player and emits lost once after ten continuous seconds without sight 0.105s
+  + Stay reaches a distant circle interior and reports dissolved when the circle disappears 0.039s
+  + GoTo walks visible segments around a building and distinguishes arrival from an unreachable goal 0.05s
+ahc.services.agent.AgentSpec:
+  + A4/A5 real wait and look with five peers, two circles and three unread chats 1.953s
+  + wait and history reject malformed input, human credentials and closed gates 0.194s
+  + one outstanding wait per account; cancellation and gate closure release the slot 0.366s
+  + agent actions resolve only visible targets, send and read messages, draw and leave a circle 0.694s
+  + A6 entering view wakes a real HTTP wait at 10 Hz, fifty independent crossings 20.206s
+
+A4/A5: 1973 UTF-8 bytes; 5 nearby, 2 circles, 3 unread threads; UUID and 64-hex absent in wait/look; initial gap=false, 205 completions => gap=true, last 200 contiguous.
+
+049 A6 entry-to-digest ms=15,26,18,23,20,17,21,18,19,18,19,14,17,13,18,16,15,11,13,28,19,17,13,28,15,11,14,15,14,17,19,16,44,13,20,15,16,14,14,15,20,13,13,11,17,14,17,12,14,15 p95=28 input-to-digest=359,354,333,341,328,333,349,342,344,344,344,341,347,338,350,346,346,346,349,368,334,348,327,364,334,342,345,331,342,349,342,347,377,314,356,340,348,347,351,349,364,328,342,345,356,348,353,330,357,348
+min, median, p90, p95, max (ms): entry=[11, 16.0, 21, 28, 44], walk input=[314, 346.0, 357, 364, 377]
+
+agent.act POST /api/v1/agent/act
+agent.gate GET /api/v1/agent/gate
+agent.history GET /api/v1/agent/history
+agent.look GET /api/v1/agent/look
+agent.wait GET /api/v1/agent/wait
+identity.me GET /api/v1/identity/me
+profile.card PUT /api/v1/profile/card
+world.info GET /api/v1/world/info

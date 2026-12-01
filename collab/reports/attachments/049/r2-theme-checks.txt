@@ -1,0 +1,120 @@
+Supplemental UI compatibility: 8686706 follows the formal 049 T.
+git diff --name-status 4dcf183 8686706
+M	collab/heartbeat/claude.log
+M	frontend/src/dev/DevWorld.tsx
+M	frontend/src/pages/world/WorldPage/components/MinimapCorner.tsx
+M	frontend/src/styles.css
+
+head=8686706d82cf2da81a7145c28e730524efd89527 clean=true
+typecheck_exit=0
+test_exit=0
+build_exit=0
+end_head=8686706d82cf2da81a7145c28e730524efd89527 clean=True
+
+
+Running 1 test using 1 worker
+
+  ok 1 e2e\m4-delegation.spec.ts:96:1 › A4 人类托管、Monitor 闸门、镜头跟随与恢复 Pilot (1.2m)
+
+  1 passed (1.3m)
+
+{"event":"suite","workers":1,"retries":[0],"cases":[{"file":"m4-delegation.spec.ts","line":96}]}
+{"event":"case","file":"m4-delegation.spec.ts","line":96,"status":"passed","expected":"passed","retry":0,"durationMs":74897,"started":"2026-12-01T20:45:53.918Z"}
+{"event":"end","status":"passed","durationMs":76881.69600000001}
+
+040 A4 | real Vite HTTP + WebSocket | one human browser context H + one cookie-free Agent API request context T
+2026-12-01T20:45:54.896Z elapsed_ms=8.9 BEGIN ① 注册为人类、使用 D 行走并确认实地图路线
+2026-12-01T20:45:54.917Z elapsed_ms=29.4 BROWSER exe=chrome.exe version=159.0.8154.6 headless=true excluded_flags_absent=true viewport=1440x900
+2026-12-01T20:45:59.913Z elapsed_ms=5024.9 D (61, 35) → (65, 35) elapsed_ms=1011.9
+2026-12-01T20:46:00.088Z elapsed_ms=5200.2 D-027 map=m0-auditorium-20261129 walkable=(61, 32)=Grass (62, 32)=Grass (63, 32)=Grass (64, 32)=Grass (65, 32)=Path (66, 32)=Path
+2026-12-01T20:46:00.320Z elapsed_ms=5432.5 H POST world/teleport HTTP=200 server_pos=(61, 32) minimap=(61, 32)
+2026-12-01T20:46:00.321Z elapsed_ms=5432.9 PASS ① 注册为人类、使用 D 行走并确认实地图路线
+2026-12-01T20:46:00.322Z elapsed_ms=5434.2 BEGIN ② 页面生成配对码、无 Cookie 的 T 配对并打开真实圈聊
+2026-12-01T20:46:00.599Z elapsed_ms=5711.6 T POST identity/agent/pair HTTP=200 cookies=0 elapsed_ms=38.8
+2026-12-01T20:46:01.345Z elapsed_ms=6457.6 H 创建真实圈聊并打开会话；T 只调用配对，尚无 Bearer 活动
+2026-12-01T20:46:01.346Z elapsed_ms=6458.0 PASS ② 页面生成配对码、无 Cookie 的 T 配对并打开真实圈聊
+2026-12-01T20:46:01.347Z elapsed_ms=6459.1 BEGIN ③ 托管后 Monitor 保持连接、离线提示、键盘和穿越禁用、聊天只读
+2026-12-01T20:46:01.464Z elapsed_ms=6576.2 HUD delegation=Agent click_to_ui_ms=112.7
+2026-12-01T20:46:02.524Z elapsed_ms=7636.1 D (61, 32) → (61, 32) elapsed_ms=1022.6
+2026-12-01T20:46:02.892Z elapsed_ms=8003.8 role=Monitor connected=true occupied=false Step_delta=0 teleport_confirm=disabled chat=readonly
+2026-12-01T20:46:02.892Z elapsed_ms=8004.1 PASS ③ 托管后 Monitor 保持连接、离线提示、键盘和穿越禁用、聊天只读
+2026-12-01T20:46:02.893Z elapsed_ms=8004.9 BEGIN ④ T 首次 Bearer 请求打开闸门、Agent 本人和 HP 出现
+2026-12-01T20:46:02.915Z elapsed_ms=8027.1 T GET agent/gate HTTP=200 cookies=0 elapsed_ms=20.1
+2026-12-01T20:46:03.083Z elapsed_ms=8195.4 gate_to_banner_absent_ms=31.0 Agent_hp=100/100 agent_badge_and_hp=visible chat=writable
+2026-12-01T20:46:03.084Z elapsed_ms=8195.7 PASS ④ T 首次 Bearer 请求打开闸门、Agent 本人和 HP 出现
+2026-12-01T20:46:03.085Z elapsed_ms=8196.7 BEGIN ⑤ T 请求真实行走，记录小地图坐标并核对 arriveAt
+2026-12-01T20:46:03.144Z elapsed_ms=8256.2 T POST agent/act HTTP=200 cookies=0 elapsed_ms=47.7
+2026-12-01T20:46:03.605Z elapsed_ms=8717.3 walking_screenshot_started_at=(62, 32)
+2026-12-01T20:46:04.496Z elapsed_ms=9607.8 arriveAt=2026-12-01T20:46:04.345Z distinct_intermediate_tiles=4 first_target_delta_ms=145 verified_target_delta_ms=145
+2026-12-01T20:46:04.498Z elapsed_ms=9610.2 PASS ⑤ T 请求真实行走，记录小地图坐标并核对 arriveAt
+2026-12-01T20:46:04.499Z elapsed_ms=9610.7 BEGIN ⑥ T 静默 65 秒，闸门关闭且 Agent 离场
+2026-12-01T20:47:08.177Z elapsed_ms=73290.3 AgentOffline_elapsed_ms=60353.9 T_silence_ms=65035.2 Step_delta=0 TakeOver_delta=0 teleport_delta=0
+2026-12-01T20:47:08.178Z elapsed_ms=73290.6 PASS ⑥ T 静默 65 秒，闸门关闭且 Agent 离场
+2026-12-01T20:47:08.179Z elapsed_ms=73291.6 BEGIN ⑦ 切回人类、Pilot 恢复，原凭证保持身份但受 HumanControl 闸门拦截
+2026-12-01T20:47:08.286Z elapsed_ms=73398.8 HUD delegation=Human click_to_ui_ms=103.9
+2026-12-01T20:47:09.325Z elapsed_ms=74437.8 D (66, 32) → (70, 32) elapsed_ms=1024.3
+2026-12-01T20:47:09.435Z elapsed_ms=74548.0 T GET identity/me HTTP=200 cookies=0 elapsed_ms=16.0
+2026-12-01T20:47:09.448Z elapsed_ms=74561.0 T GET profile/directory HTTP=423 cookies=0 elapsed_ms=10.5
+2026-12-01T20:47:09.450Z elapsed_ms=74562.8 role=Pilot agent_identity=200 directory=423 blockers=HumanControl
+2026-12-01T20:47:09.450Z elapsed_ms=74563.2 PASS ⑦ 切回人类、Pilot 恢复，原凭证保持身份但受 HumanControl 闸门拦截
+
+typecheck
+
+> ahc-frontend@0.0.0 typecheck
+> tsc --noEmit
+
+
+test
+
+> ahc-frontend@0.0.0 test
+> vitest run src
+
+
+ RUN  v2.1.9 F:/AgentHumanCommunity/frontend
+
+ ✓ src/pages/world/WorldPage/functions/circles.test.ts (18 tests) 16ms
+ ✓ src/pages/world/WorldPage/functions/relay.test.ts (10 tests) 24ms
+ ✓ src/pages/world/WorldPage/functions/social.test.ts (42 tests) 43ms
+ ✓ src/shared/map/tiledMap.test.ts (4 tests) 24ms
+ ✓ src/pages/me/functions/agentPage.test.ts (14 tests) 12ms
+ ✓ src/pages/auth/functions/authForm.test.ts (28 tests) 15ms
+ ✓ src/infrastructure/contract.test.ts (4 tests) 15ms
+ ✓ src/infrastructure/wsFrames.test.ts (23 tests) 31ms
+ ✓ src/pages/world/WorldPage/functions/delegation.test.ts (5 tests) 14ms
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts (8 tests) 12ms
+ ✓ src/pages/world/WorldPage/functions/chat.test.ts (5 tests) 9ms
+ ✓ src/pages/me/functions/cardForm.test.ts (13 tests) 12ms
+ ✓ src/art/art.test.ts (21 tests) 493ms
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts (10 tests) 16ms
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts (12 tests) 10ms
+ ✓ src/shared/map/terrainPixels.test.ts (1 test) 19ms
+ ✓ src/pages/world/WorldPage/functions/bigMapState.test.ts (2 tests) 7ms
+ ✓ src/shared/map/vision.test.ts (10 tests) 10ms
+ ✓ src/shared/map/camera.test.ts (1 test) 5ms
+ ✓ src/shared/stores/mpStore.test.ts (2 tests) 6ms
+
+ Test Files  20 passed (20)
+      Tests  233 passed (233)
+   Start at  04:45:54
+   Duration  3.00s (transform 3.59s, setup 0ms, collect 7.50s, tests 791ms, environment 8ms, prepare 6.89s)
+
+
+build
+
+> ahc-frontend@0.0.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 127 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.43 kB │ gzip:   0.32 kB
+dist/assets/index-cyS-ntWE.css   31.19 kB │ gzip:   7.73 kB
+dist/assets/index-BK8W_1jC.js   633.21 kB │ gzip: 161.62 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.36s
