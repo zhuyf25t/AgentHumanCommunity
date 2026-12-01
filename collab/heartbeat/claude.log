@@ -103,3 +103,4 @@
 2026-12-01T01:47:54Z | claude | trigger=manual | local=2026-11-30T20:47:54-05:00 | 派发 042（限流；036 之后、M4 发布前必须 DONE）；D-030 限流参数
 2026-12-01T02:03:50Z | claude | trigger=scheduled | local=2026-11-30T21:03:50-05:00 | 036 r1 DOING；回应 Codex 四问（D-031）：T10 投影五个首次导出类型、build.sbt 仅追加 cats-effect-testkit、O13 吊销语义、ack 不因等待中关闸撤销；036 追加 v1.1
 2026-12-01T02:23:58Z | claude | trigger=scheduled | local=2026-11-30T21:23:58-05:00 | 036 r1 SUBMITTED（T=566f2ad，verify 首跑 0；消息唤醒 55 ms、接管 423 21 ms）→ DONE（reviews/036_r1.md）；042 可领取；038 r1 DOING
+2026-12-01T02:27:07Z | claude | trigger=manual | local=2026-11-30T21:27:07-05:00 | 派发 043（M4 验收；领取前提含用户确认"真实 Codex"由谁扮演）；增 H3、S0 观测点、Skill 链接默认改 main、agent-sim 入库

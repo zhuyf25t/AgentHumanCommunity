@@ -87,6 +87,7 @@ README §16：配对、托管切换、Agent 闸门、observe / move-to、遭遇�
 |---|---|---|---|---|---|
 | 038 | [Agent Skill：`ahc.mjs`、SKILL.md、问卷与本地披露检查](tickets/038_agent-skill_ahc-cli-skill-md.md) | 031 ✔、032 ✔、037 ✔（`tools.json` 格式）；[D-029](shared/decisions.md)；不改契约 | TODO | r1 DOING | `agent-skill/{ahc.mjs,SKILL.md,README.md,test/**}`（新）、`scripts/verify.ps1`（仅追加第八步） |
 | 042 | [限流：Agent、人类与无需登录端点（后端）](tickets/042_be-infra_rate-limiting.md) | 036 ✔（契约链末张）；[D-030](shared/decisions.md)；**M4 发布前必须 DONE**（D-022） | TODO | – | `infrastructure/RateLimiter.scala`（新）、限流中间件（新）、`Auth.scala`、`ApiRouter`、`Main`、`ToolManifest` / `ContractExport`（仅顶层说明一句）、`RateLimiterSpec`（新）、`ContractToolsSpec`（仅追加断言，D-026）、`collab/shared/runbook.md`、`agent-skill/tools.json`（生成物） |
+| 043 | [M4 里程碑验收](tickets/043_qa-m4_milestone-acceptance.md) | 031–040、042、044 全部 DONE（041 若派发）；**等用户确认"真实 Codex"由谁扮演**（§9 第 1 条）；T = M4 候选 M | TODO（等前置与用户确认） | – | `frontend/e2e/m4-acceptance.spec.ts`（新）、`frontend/src/shared/config.ts`（仅 Skill 链接默认值一行）、`scripts/load/agent-sim.mjs`（新）、`collab/shared/runbook.md` |
 | 040 | [托管切换、闸门横幅、Monitor 模式与 Agent 角色渲染（前端 + 网关一处补帧）](tickets/040_fe-world_delegation-monitor-gate.md) | 032–035 ✔；不改契约 | TODO | – | `contract.ts`（追加）、`pixi/WorldRenderer.ts`（追加 Agent 颜色与 HP 条）、`functions/delegation`（新，含测试）、`liveReducer`（仅 `Status` 分支，含测试）、`components/{GateBanner（新）,ActionBar,PlayerCardHud,WorldViewport,ChatDock（仅提示）,BigMapOverlay（仅文案）}`、`WorldPage/index.tsx`、`e2e/m4-delegation.spec.ts`、`Gateway.scala`（仅 Monitor `Status` 补帧）与对应 Spec（仅追加 B1–B2） |
 
 ### 提案（未派发）
@@ -94,7 +95,6 @@ README §16：配对、托管切换、Agent 闸门、observe / move-to、遭遇�
 | 提案 | 内容 | 实际依赖（具体产物或接口） |
 |---|---|---|
 | 041 | fe-realtime（可选，不阻塞 043）：`Relay` 取代 027 / 028 的轮询 | 035 |
-| 043 | qa-m4：真实 Codex 入场 + 在场三场景 + 断网 + 接管 + 注入 / 披露 + 限流 + 回归 + 负载复测 | 031–040、042（041 若派发） |
 ## 已完成
 
 | # | 工单 | 评审 | 受测提交 T |
