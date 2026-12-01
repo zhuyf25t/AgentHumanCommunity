@@ -229,3 +229,12 @@ private[social] object SocialTables:
   def extend(c: ConversationId, author: AccountId, expiresAt: Timestamp): ConnectionIO[Unit] =
     sql"""UPDATE friendships SET expires_at = GREATEST(expires_at, ${utc(expiresAt)})
           WHERE conversation_id = ${c.value} AND tier = 'temporary' AND (a = ${author.value} OR b = ${author.value})""".update.run.void
+
+  def audience(c: ConversationId): ConnectionIO[List[AccountId]] =
+    sql"""SELECT a AS account_id FROM friendships WHERE conversation_id = ${c.value}
+          UNION
+          SELECT b FROM friendships WHERE conversation_id = ${c.value}
+          UNION
+          SELECT m.account_id FROM circles c JOIN circle_members m ON m.circle_id = c.id
+            WHERE c.conversation_id = ${c.value}
+          ORDER BY account_id""".query[AccountId].to[List]

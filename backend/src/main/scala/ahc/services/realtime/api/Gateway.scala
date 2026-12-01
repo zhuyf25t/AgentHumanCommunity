@@ -36,6 +36,7 @@ trait Gateway: // [FROZEN]
 
 object Gateway:
   private val printer = Printer.noSpaces.copy(dropNullValues = true)
+  private def textFrame(frame: ServerFrame): WebSocketFrame.Text = WebSocketFrame.Text(printer.print(frame.asJson))
   private def closeFrame(code: Int): WebSocketFrame.Close = WebSocketFrame.Close(code).fold(throw _, identity)
 
   // A close signal bypasses queued traffic. A stalled writer cannot block other players or grow memory indefinitely.
@@ -44,10 +45,10 @@ object Gateway:
     private def enqueue(frame: WebSocketFrame): IO[Unit] =
       queue.tryOffer(frame).flatMap(ok => if ok then IO.unit else closed.complete(closeFrame(1013)).void)
     def offer(frame: WebSocketFrame): IO[Unit] = writer.lock.surround(enqueue(frame))
-    def send(frame: ServerFrame): IO[Unit] = offer(WebSocketFrame.Text(printer.print(frame.asJson)))
+    def send(frame: ServerFrame): IO[Unit] = offer(textFrame(frame))
     // Publish related frames contiguously to this socket. The writer never waits on a reader or the database.
     def sendBatch(frames: List[ServerFrame]): IO[Unit] =
-      writer.lock.surround(frames.traverse_(frame => enqueue(WebSocketFrame.Text(printer.print(frame.asJson)))))
+      writer.lock.surround(frames.traverse_(frame => enqueue(textFrame(frame))))
     def stream: Stream[IO, WebSocketFrame] =
       Stream.fromQueueUnterminated(queue).interruptWhen(closed.get.as(Right(()))) ++ Stream.eval(closed.get)
 
@@ -57,23 +58,28 @@ object Gateway:
   private final class GatePublication(val blockers: List[Blocker])
 
   private case class State(accounts: Map[AccountId, AccountTabs], peers: Map[ConnectionId, Peer],
-                           published: Map[AccountId, GatePublication], reconciling: Set[AccountId]):
+                           published: Map[AccountId, GatePublication], reconciling: Set[AccountId],
+                           busBlockers: Map[AccountId, List[Blocker]], activeAgents: Set[AccountId]):
     def tabs(account: AccountId): AccountTabs = accounts.getOrElse(account, AccountTabs.empty)
+    def outboxes(account: AccountId): Vector[Outbox] = tabs(account).tabs.map(tab => peers(tab.id).out)
     def hasCurrentBlockers(account: AccountId, gate: AgentGate): Boolean =
       published.get(account).fold(!accounts.contains(account))(_.blockers == gate.blockers)
+    def hasPublishedGate(account: AccountId, gate: AgentGate): Boolean =
+      busBlockers.get(account).contains(gate.blockers)
 
-  def live(world: WorldApi, timing: GatewayTiming, clock: IO[Timestamp] = Timestamp.now): Resource[IO, Gateway] = // [FROZEN]
+  def live(world: WorldApi, timing: GatewayTiming, clock: IO[Timestamp] = Timestamp.now,
+           bus: EventBus = EventBus.noop): Resource[IO, Gateway] = // [FROZEN]
     for
       info <- Resource.eval(world.info)
-      state <- Resource.eval(Ref.of[IO, State](State(Map.empty, Map.empty, Map.empty, Set.empty)))
+      state <- Resource.eval(Ref.of[IO, State](State(Map.empty, Map.empty, Map.empty, Set.empty, Map.empty, Set.empty)))
       locks <- Resource.eval(KeyedLocks.create[AccountId])
-      gateway = new Live(world, info, timing, clock, state, locks)
+      gateway = new Live(world, info, timing, clock, state, locks, bus)
       _ <- gateway.tasks
     yield gateway
 
   // Gateway account lock -> world lock for the same account. No world operation calls back into the gateway.
   private class Live(world: WorldApi, info: WorldInfo, timing: GatewayTiming, clock: IO[Timestamp],
-                     state: Ref[IO, State], locks: KeyedLocks[AccountId]) extends Gateway:
+                     state: Ref[IO, State], locks: KeyedLocks[AccountId], bus: EventBus) extends Gateway:
     private val rules = info.rules
     private def deadline(at: Timestamp, after: FiniteDuration): Timestamp =
       Timestamp.fromInstant(at.instant.plusNanos(after.toNanos))
@@ -85,20 +91,23 @@ object Gateway:
       }
 
     def gate(account: AccountId): IO[AgentGate] =
-      locks.withKey(account)(state.get.flatMap(s => currentGate(account, s.tabs(account))))
+      locks.withKey(account) {
+        state.get.flatMap(s => currentGate(account, s.tabs(account)).flatTap(publishGate(account, _, s)))
+      }
 
     def agentSeen(account: AccountId): IO[AgentGate] =
       for
         _ <- world.agentSeen(account)
         before <- state.get
         gate <- currentGate(account, before.tabs(account))
-        matchesPublication = !before.reconciling.contains(account) && before.hasCurrentBlockers(account, gate)
+        matchesPublication = !before.reconciling.contains(account) &&
+          before.hasCurrentBlockers(account, gate) && before.hasPublishedGate(account, gate)
         online <- if matchesPublication && gate.blockers.isEmpty then world.selfStatus(account).map(_.isDefined)
                   else IO.pure(true)
         after <- state.get
         latestTabs = after.tabs(account)
         stable = !after.reconciling.contains(account) &&
-          before.published.get(account) == after.published.get(account) &&
+          before.published.get(account) == after.published.get(account) && after.hasPublishedGate(account, gate) &&
           gate.presence.worldPages == latestTabs.tabs.size &&
           gate.presence.browserGraceUntil == latestTabs.graceUntil
         result <- if matchesPublication && online && stable then IO.pure(gate)
@@ -108,7 +117,11 @@ object Gateway:
     def setDelegation(account: AccountId, delegation: ActorKind): IO[AgentGate] =
       locks.withKey(account) {
         whileReconciling(account) {
-          IO.uncancelable(_ => world.setDelegation(account, delegation) *> reconcileLatest(account))
+          IO.uncancelable { _ =>
+            world.delegation(account).flatMap { previous =>
+              world.setDelegation(account, delegation) *> reconcileLatest(account, Some(previous))
+            }
+          }
         }
       }
 
@@ -119,8 +132,24 @@ object Gateway:
         state.update(s => s.copy(reconciling = s.reconciling - account))
       }.use(_ => action)
 
-    private def reconcileLatest(account: AccountId): IO[AgentGate] =
-      (state.get, clock).tupled.flatMap((s, now) => reconcile(account, now, s.tabs(account)))
+    private def reconcileLatest(account: AccountId, previousDelegation: Option[ActorKind] = None): IO[AgentGate] =
+      (state.get, clock).tupled.flatMap { (s, now) =>
+        reconcile(account, now, s.tabs(account), previousDelegation = previousDelegation)
+      }
+
+    private def publishWorld(account: AccountId, event: WorldEvent): IO[Unit] =
+      IO.defer(bus.publish(Set(account), Event.World(event))).handleErrorWith(logEventError("发布"))
+
+    // The account lock orders publications. Keep the last blockers after the final page has gone.
+    private def publishGate(account: AccountId, gate: AgentGate, previous: State): IO[Unit] =
+      if previous.hasPublishedGate(account, gate) then IO.unit
+      else IO.uncancelable { _ =>
+        state.update { s =>
+          val activeAgents =
+            if gate.blockers.contains(Blocker.AgentOffline) then s.activeAgents - account else s.activeAgents + account
+          s.copy(busBlockers = s.busBlockers.updated(account, gate.blockers), activeAgents = activeAgents)
+        } *> publishWorld(account, WorldEvent.GateChanged(account, gate))
+      }
 
     private def roles(s: State, changes: List[(ConnectionId, TabRole)]): IO[Unit] =
       changes.traverse_((id, role) => s.peers.get(id).traverse_(_.out.send(ServerFrame.RoleChanged(role))))
@@ -140,7 +169,8 @@ object Gateway:
     // The caller holds the Gateway account lock and marks the account as reconciling.
     private def reconcile(account: AccountId, now: Timestamp, tabs: AccountTabs,
                           changes: List[(ConnectionId, TabRole)] = Nil, presenceChanged: Boolean = false,
-                          joining: Option[(ConnectionId, Peer)] = None): IO[AgentGate] =
+                          joining: Option[(ConnectionId, Peer)] = None,
+                          previousDelegation: Option[ActorKind] = None): IO[AgentGate] =
       for
         previous <- state.get
         gate <- currentGate(account, tabs, IO.pure(now))
@@ -155,6 +185,8 @@ object Gateway:
         needsRoles = tabs.tabs.exists(tab => (tab.role == TabRole.Monitor) != (delegation == ActorKind.Agent))
         (assigned, reassigned) = if needsRoles then TabSessions.assignRoles(tabs, delegation) else (tabs, Nil)
         gateChanged = presenceChanged || !previous.hasCurrentBlockers(account, gate)
+        controlChanged = entered.nonEmpty || current.exists(_ => !shouldBeOnline || previousDelegation.exists(_ != delegation))
+        controller = entered.orElse(current).filter(_ => shouldBeOnline).map(_.avatar.controller)
         _ <- IO.uncancelable { _ =>
           val peers = joining.fold(previous.peers) { (id, peer) => previous.peers.updated(id, peer) }
           joining.traverse_ { (_, peer) =>
@@ -169,7 +201,8 @@ object Gateway:
               else
                 s.copy(accounts = s.accounts.updated(account, assigned), peers = nextPeers,
                   published = s.published.updated(account, new GatePublication(gate.blockers)))
-            }
+            } *> publishWorld(account, WorldEvent.ControlChanged(account, controller)).whenA(controlChanged) *>
+            publishGate(account, gate, previous)
         }
       yield gate
 
@@ -289,9 +322,9 @@ object Gateway:
         current <- state.get
         tabs = current.tabs(account)
         _ <- if TabSessions.graceExpired(tabs, now) then whileReconciling(account)(expireIfDue(account, now))
-             else if tabs == AccountTabs.empty then IO.unit
              else currentGate(account, tabs, IO.pure(now)).flatMap { gate =>
-               whileReconciling(account)(reconcileLatest(account).void).whenA(!current.hasCurrentBlockers(account, gate))
+               if current.hasCurrentBlockers(account, gate) then publishGate(account, gate, current)
+               else whileReconciling(account)(reconcileLatest(account).void)
              }
       yield ()
     }
@@ -299,8 +332,8 @@ object Gateway:
     private def sweep(supervisor: Supervisor[IO], pending: Ref[IO, Set[AccountId]]): IO[Unit] =
       for
         s <- state.get
-        // Agent liveness also applies while the last WorldPage is in browser grace.
-        candidates = s.accounts.keySet
+        // An Agent can time out even after the last WorldPage's grace has ended.
+        candidates = s.accounts.keySet ++ s.activeAgents
         // At most one supervised scan per account. An outstanding leave cannot stall later ticks for peers.
         start <- pending.modify { active =>
           val fresh = candidates -- active
@@ -314,6 +347,28 @@ object Gateway:
 
     private def pings = state.get.flatMap(_.peers.values.toList.traverse_(_.out.offer(WebSocketFrame.Ping())))
 
+    private def deliver(item: BusItem): IO[Unit] = item match
+      case BusItem.Domain(_, Event.World(WorldEvent.GateChanged(_, _))) => IO.unit
+      case BusItem.Domain(audience, event) =>
+        state.get.flatMap { s =>
+          val frame = textFrame(ServerFrame.Relay(event))
+          audience.toList.traverse_(account => s.outboxes(account).traverse_(_.offer(frame)))
+        }
+      case BusItem.SelfChanged(account) =>
+        // A Step uses the same lock, so a status read here cannot overtake its newer Status frame.
+        locks.withKey(account) {
+          state.get.map(_.outboxes(account)).flatMap { outboxes =>
+            if outboxes.isEmpty then IO.unit
+            else world.selfStatus(account).flatMap(_.traverse_ { self =>
+              val frame = textFrame(ServerFrame.Status(self))
+              outboxes.traverse_(_.offer(frame))
+            })
+          }
+        }
+
+    private def logEventError(action: String)(error: Throwable): IO[Unit] =
+      IO.println(s"网关${action}事件出错（${error.getClass.getSimpleName}）")
+
     private def logTaskError(error: Throwable): IO[Unit] =
       IO.println(s"网关周期任务出错，将在下轮重试（${error.getClass.getSimpleName}）")
 
@@ -322,6 +377,9 @@ object Gateway:
         val ticks = Stream.awakeEvery[IO](interval).evalMap(_ => task.handleErrorWith(logTaskError))
         Resource.make(ticks.compile.drain.start)(_.cancel).void
       for
+        events <- bus.subscribeAll()
+        relay = events.evalMap(item => deliver(item).handleErrorWith(logEventError("投递"))).compile.drain
+        _ <- Resource.make(relay.start)(_.cancel)
         supervisor <- Supervisor[IO]
         pending <- Resource.eval(Ref.of[IO, Set[AccountId]](Set.empty))
         _ <- runEvery(timing.roster, rosters)

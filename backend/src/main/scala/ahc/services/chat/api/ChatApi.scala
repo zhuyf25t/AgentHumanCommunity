@@ -4,9 +4,9 @@ import ahc.services.chat.objects.*
 import ahc.services.chat.objects.ChatTypes.*
 import ahc.services.chat.tables.ChatTables
 import ahc.services.identity.objects.Actor
-import ahc.shared.CommandError
+import ahc.shared.{CommandError, KeyedLocks}
 import ahc.shared.SharedTypes.{IdempotencyKey, Timestamp}
-import cats.effect.{IO, Ref}
+import cats.effect.{Deferred, IO, Ref}
 import cats.syntax.all.*
 import doobie.{ConnectionIO, Transactor}
 import doobie.implicits.*
@@ -32,7 +32,27 @@ trait ChatApi: // [FROZEN]
 object ChatApi:
   private final case class ChargeRejected(error: CommandError) extends RuntimeException with NoStackTrace
 
-  def live(xa: Transactor[IO], access: ConversationAccess, clock: IO[Timestamp] = Timestamp.now): ChatApi = new ChatApi: // [FROZEN]
+  def live(xa: Transactor[IO], access: ConversationAccess, clock: IO[Timestamp] = Timestamp.now,
+           events: ChatEvents = ChatEvents.noop): ChatApi = new ChatApi: // [FROZEN]
+    private val appendLocks = Deferred.unsafe[IO, KeyedLocks[ConversationId]]
+
+    // 数据库行锁确定 seq；会话锁把提交后发布也纳入同一顺序。
+    private def orderedAppend[A](conversation: ConversationId)(action: IO[A]): IO[A] =
+      if events eq ChatEvents.noop then action
+      else
+        val locks = appendLocks.tryGet.flatMap {
+          case Some(ready) => IO.pure(ready)
+          case None => KeyedLocks.create[ConversationId].flatMap(fresh => appendLocks.complete(fresh) *> appendLocks.get)
+        }
+        locks.flatMap(_.withKey(conversation)(IO.uncancelable(_ => action)))
+
+    private def logPublishFailure(error: Throwable): IO[Unit] =
+      IO.println(s"聊天事件发布失败（${error.getClass.getSimpleName}）").attempt.void
+
+    private def publishPosted(message: Message): IO[Unit] =
+      if events eq ChatEvents.noop then IO.unit
+      else IO.defer(access.audience(message.conversation)).flatMap(events.posted(message, _)).handleErrorWith(logPublishFailure)
+
     def createConversation(category: ConversationCategory): IO[ConversationId] =
       for
         id  <- IO(ConversationId(UUID.randomUUID()))
@@ -63,32 +83,41 @@ object ChatApi:
       xa.liftF(lift => lockKey *> ChatTables.append(conversation, author, body, key, lift(timeOfInsert)))
 
     def postSystem(conversation: ConversationId, body: MessageBody): IO[Message] =
-      append(conversation, Author.System, body, None, clock).flatMap {
-        case Right(message) => IO.pure(message)
-        case Left(error)    => IO.raiseError(IllegalStateException(s"系统消息写入失败：$error"))
+      orderedAppend(conversation) {
+        append(conversation, Author.System, body, None, clock).flatMap {
+          case Right(message) => publishPosted(message).as(message)
+          case Left(error)    => IO.raiseError(IllegalStateException(s"系统消息写入失败：$error"))
+        }
       }
 
     def send(actor: Actor, request: SendRequest): IO[Either[CommandError, Message]] =
       authorized(actor, request.conversation, AccessMode.Write) {
         // append 仅在持有会话行锁、准备插入时才取时钟；同键重试直接返回已存消息。
-        IO.uncancelable { _ =>
-          for
-            inserting <- Ref.of[IO, Boolean](false)
-            timeOfInsert = access.charge(actor, request.conversation).flatMap {
-              case Left(error) => IO.raiseError[Timestamp](ChargeRejected(error))
-              case Right(())   => inserting.set(true) *> clock
-            }
-            result <- append(request.conversation, Author.Player(actor.account.id, actor.via),
-              request.body, Some(request.key), timeOfInsert).recover {
-              // doobie 已回滚事务；其他数据库或运行错误继续上抛。
-              case ChargeRejected(error) => Left(error)
-            }
-            _ <- result match
-              case Right(message) => inserting.get.flatMap { fresh =>
-                if fresh then access.posted(request.conversation, actor.account.id, message.sentAt) else IO.unit
+        orderedAppend(request.conversation) {
+          IO.uncancelable { _ =>
+            for
+              chargeNotification <- Ref.of[IO, Option[IO[Unit]]](None)
+              timeOfInsert = access.chargeWithNotification(actor, request.conversation).flatMap {
+                case Left(error) => IO.raiseError[Timestamp](ChargeRejected(error))
+                case Right(notifyCharge) => chargeNotification.set(Some(notifyCharge)) *> clock
               }
-              case Left(_) => IO.unit
-          yield result
+              // 即使消息事务回滚，已经扣除的 MP 也要在事务结束后通知。
+              notifyCharge = chargeNotification.get.flatMap(_.traverse_(_.handleErrorWith(logPublishFailure)))
+              result <- append(request.conversation, Author.Player(actor.account.id, actor.via),
+                request.body, Some(request.key), timeOfInsert)
+                .guarantee(notifyCharge)
+                .recover {
+                  // doobie 已回滚事务；其他数据库或运行错误继续上抛。
+                  case ChargeRejected(error) => Left(error)
+                }
+              _ <- result match
+                case Right(message) => chargeNotification.get.flatMap(_.traverse_ { _ =>
+                  IO.defer(access.posted(request.conversation, actor.account.id, message.sentAt))
+                    .guarantee(publishPosted(message))
+                })
+                case Left(_) => IO.unit
+            yield result
+          }
         }
       }
 

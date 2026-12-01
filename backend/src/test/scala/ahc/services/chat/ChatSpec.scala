@@ -40,6 +40,7 @@ class ChatSpec extends CatsEffectSuite:
     def charge(actor: Actor, c: ConversationId): IO[Either[CommandError, Unit]] = IO.pure(Right(()))
     def posted(c: ConversationId, author: AccountId, at: Timestamp): IO[Unit] = IO.unit
     def readable(actor: Actor): IO[List[(ConversationId, ConversationKind)]] = IO.pure(Nil)
+    def audience(c: ConversationId): IO[List[AccountId]] = IO.pure(Nil)
   private val allow = new TestAccess
 
   private case class Database(xa: Transactor[IO], cookie: Header.Raw, bearer: Header.Raw)
