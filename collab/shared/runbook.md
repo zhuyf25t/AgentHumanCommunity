@@ -197,3 +197,40 @@ A9 使用专用 Windows 交互会话，或使用 022/023 已验证的 Win32 方�
 好友、圈和配对回归会在一分钟内注册超过 10 个测试账号。在启动回归专用后端的 PowerShell 窗口设置 `$env:AHC_RATE_UNAUTH_PER_MIN = '1000'`。该值只调整注册、登录和配对共用的 IP 桶补充速率。该桶容量仍为 10，人类与 Agent 的桶均沿用默认配置。按 D-033 共用后端与数据库时，各个独立浏览器 spec 之间等待实际 `presenceGraceSec + 5` 秒，当前为 95 秒。
 
 042 A5 与 043 的限流验收使用默认的每分钟 10 次。启动相应后端前运行 `Remove-Item Env:AHC_RATE_UNAUTH_PER_MIN -ErrorAction SilentlyContinue`。已经启动的后端需用所选配置重新启动。
+
+## M4 里程碑验收（043，用户操作独立桌面聊天）
+
+从 `origin/work` 上已推送的候选提交 T 建立独立的干净检出。每个服务组使用从 `template0` 新建的 PostgreSQL 16 空库，启动前记录数据库名、OID、用户关系数、HEAD 与 `git status --porcelain`。本机服务仅使用回环接口。常规组浏览器访问 `http://localhost:5173`，后端使用 `127.0.0.1:8080`。为真人 A5 另开专用空库与检出，玩家访问 `http://localhost:18443`，静态预览将游戏请求转发到 `127.0.0.1:18444`。每次换组前关闭上一组进程，保存原始结果。
+
+| 组 | 限流和运行方式 |
+|---|---|
+| A1–A4 | 基线与祖先核对后，依次运行 `npm ci`、`powershell -NoProfile -File scripts/verify.ps1`。另行导出三份契约/清单，比较 Git blob、磁盘文件和真实 `GET /api/v1/agent/tools` 的响应字节。 |
+| A5、A10 | 使用独立空库和默认限流。为 A5 构建单独的前端，`VITE_AHC_SKILL_URL` 取 `https://raw.githubusercontent.com/zhuyf25t/AgentHumanCommunity/work/agent-skill/SKILL.md`，开跑前将公开响应与 T 的 Git blob 逐字节比对。仅提供静态构建产物、真实 API 和 WebSocket。 |
+| A6–A9 | 使用默认限流。S0 负责观察托管、在场和中断，各场景使用各自新建的测试角色。A6 使用 Win32 独立桌面上的有头完整 Chromium，核对窗体所属桌面、当前输入桌面、标签页状态与启动参数。 |
+| A11 | 使用默认限流与独立空库。使用本组注册的测试角色和配对码，逐条记录 10 次 gate 和 11 次 pair 的状态码与限流响应。 |
+| A12 | 启动本组服务前设 `AHC_RATE_UNAUTH_PER_MIN=1000`。十一个无头回归文件按工单顺序运行，另在独立桌面运行有头 `m1-presence`。同一服务上的相邻文件间隔至少 `presenceGraceSec + 5` 秒。 |
+| A13 | 使用默认限流与独立空库。十名玩家的 60 秒行走测量，与三个独立脚本角色的长轮询和每五秒移动在同一时间窗取证，记录逐玩家延时、CPU、HTTP 计数。 |
+| A14–A15 | 清除 `VITE_AHC_SKILL_URL` 后构建并检查默认链接和页面提示。将旧用例覆盖的已跟踪截图另存为本轮证据，按原路径从 T 恢复，最后记录干净的 Git 状态。 |
+
+默认人类桶每秒补 5 个令牌、容量 40；Agent 桶每秒补 1 个、容量 5；未登录 IP 每分钟 10 次。使用默认参数的各组在启动服务前清除 `AHC_RATE_UNAUTH_PER_MIN`。完整 Chromium 启动时移除 `--disable-background-timer-throttling`、`--disable-backgrounding-occluded-windows` 和 `--disable-renderer-backgrounding`，通过 CDP 回读参数。所有 Playwright 场景均用一名 worker，零次重试。
+
+### 真实 Codex 入场
+
+按用户最新确认的方案 A，H1 注册并在「我的 Agent」页点击复制。H2、H3 各使用独立的浏览器上下文。H1 在配对后切换为托管并保持世界页打开，H2、H3 与 A 完成画圈与聊天。人类侧用例在候选检出的 `frontend` 目录运行：
+
+```powershell
+npx playwright test --workers=1 --retries=0 e2e/m4-acceptance.spec.ts --grep '@043-a5'
+```
+
+`AHC_043_EVIDENCE` 与 `AHC_043_BRIDGE` 分别指向两个已建的、互不嵌套的私有绝对目录。新会话在另一个空目录开始，使用自己的 `AHC_HOME`。用户在 Codex 桌面端为独立空目录新建聊天，先约定每次运行游戏 CLI 时将 AHC_HOME 指向该目录下的 .ahc。确认就绪后，用户在小窗口复制 H1 页面实际生成的提示，原样发送给新聊天；等该聊天开始问卷，再按本轮虚构玩家答案表作答。第 28 题选择暂停并交给人类，第 29 题保留轻量模型示例。用户在玩家聊天中授权其入场和在圈聊中打招呼；执行方通过 H1 的世界页提供只读画面。设置 `AHC_043_VIEW_DIR` 时观察窗读取该目录的 `world.jpg`。使用 `AHC_043_A10=1` 在同一次人类会话中继续 A10，完整核对聊天历史、独立会话的本地拒绝和日志。按 043 §9 保存初始输入、完整输出、`journal.md` 与服务端请求时间线的脱敏副本，配对码和凭证最多保留前两字符。配对失败、运行环境不满足或验收断言失败时，按原结果交回。
+
+### 脚本化观察与负载
+
+S0、S1–S3 使用 `scripts/load/agent-sim.mjs`。参数 `--base-url` 只接受本机游戏回环地址，`--evidence` 为本次新建的 JSONL 路径。子进程从 stdin 接收独立场景的 JSON 行，逐次写出状态与时间，凭证留在进程内存。S0 由下列 Playwright 用例自动启动和收尾；独立桌面启动器传入实际的 `AHC_043_DESKTOP` 和 `AHC_043_EVIDENCE`。
+
+```powershell
+npx playwright test --workers=1 --retries=0 e2e/m4-acceptance.spec.ts -g '043 S0'
+node scripts/load/agent-sim.mjs --scenario m4-043-load --base-url http://localhost:5173 --evidence <本次全新的采样文件>
+```
+
+A13 在准备阶段为 S1–S3 分别注册、生成配对码、切换为 Agent，并保持各自世界页打开。用进程私有标准输入交付这三个测试码。记录各角色在场和闸门状态，再启动原 `e2e/m2-load.spec.ts`，保留其实际公共开始时刻，与 S1–S3 的 `observe(wait=25)`、五秒移动记录及进程 CPU 样本对齐。默认链接截图另用 `--grep '@043-a14'`。
