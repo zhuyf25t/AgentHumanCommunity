@@ -1,0 +1,4 @@
+{"kind":"suite","workers":1,"retries":[0],"defined":[{"file":"m3-acceptance.spec.ts","line":342}]}
+{"kind":"begin","file":"m3-acceptance.spec.ts","line":342,"start":"2026-12-01T05:57:25.080Z","retry":0}
+{"kind":"end","file":"m3-acceptance.spec.ts","line":342,"start":"2026-12-01T05:57:25.080Z","durationMs":129928,"retry":0,"status":"failed","expected":"passed","outcome":"unexpected","diagnosticLocations":[{"file":"m3-acceptance.spec.ts","line":322}]}
+{"kind":"terminal","status":"failed","start":"2026-12-01T05:57:23.915Z","durationMs":132178.357}
