@@ -1,0 +1,16 @@
+git rev-parse HEAD
+55ce2bc03de175f08e0f676eab6566649e4623bc
+git --no-optional-locks status --porcelain
+
+node node_modules/@playwright/test/cli.js test e2e/m2-load.spec.ts e2e/m45-grid.spec.ts --workers=1
+  ok 1 e2e\m2-load.spec.ts:17:1 › A9 ten independent human Pilots send held random directions for 60 seconds (1.1m)
+  ok 2 e2e\m45-grid.spec.ts:60:1 › A4 clear six-tile sightline and Gone behind a building (7.0s)
+  ok 3 e2e\m45-grid.spec.ts:98:1 › A5 two seconds of held D advance eight tiles without correction (5.5s)
+  ok 4 e2e\m45-grid.spec.ts:151:1 › A6 visible twelve-step click starts in 200 ms, arrives, and W interrupts the return (9.2s)
+  ok 5 e2e\m45-grid.spec.ts:194:1 › A7 fog click flashes locally and leaves the authoritative tile unchanged (2.8s)
+  ok 6 e2e\m45-grid.spec.ts:209:3 › A8 1366x768 viewport and wheel isolation (2.2s)
+  ok 7 e2e\m45-grid.spec.ts:209:3 › A8 2560x1440 viewport and wheel isolation (1.8s)
+  7 passed (1.6m)
+exit 0
+A4 peer/hidden tile RGB before and after: [[(242, 140, 40), (64, 93, 48)], [(143, 207, 107), (64, 93, 48)]]
+A7 exact #e94439 pixels on the rejected tile: 1097

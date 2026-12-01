@@ -1,0 +1,44 @@
+git rev-parse HEAD
+55ce2bc03de175f08e0f676eab6566649e4623bc
+git --no-optional-locks status --porcelain
+
+node node_modules/@playwright/test/cli.js test e2e/m3-acceptance.spec.ts --workers=1
+  ok 1 e2e\m3-acceptance.spec.ts:366:1 › 三个账号完成绿圈到黄圈、圈聊、私聊与消息链验收 (2.2m)
+  1 passed (2.3m)
+exit 0
++6242ms | M3-1 三人进入世界 PASS 5683ms
++7236ms | M3-2 A 画圈 PASS 991ms
++8117ms | M3-3 B、C 接受邀请 PASS 875ms
++128640ms | M3-4 原地凝固为黄圈 PASS 120521ms
++130285ms | M3-5 圈聊 PASS 1641ms
++131631ms | M3-6 搭话与私聊 PASS 1343ms
++131827ms | M3-7 消息链 PASS 194ms
++134590ms | M3-8 C 出圈再回圈 PASS 2761ms
++134676ms | M3-9 收尾 PASS 85ms
+
+node node_modules/@playwright/test/cli.js test e2e/m4-delegation.spec.ts --workers=1
+  ok 1 e2e\m4-delegation.spec.ts:102:1 › A4 人类托管、Monitor 闸门、镜头跟随与恢复 Pilot (1.2m)
+  1 passed (1.2m)
+exit 0
+2026-12-01T19:11:21.838Z elapsed_ms=3168.4 PASS ① 注册为人类、使用 D 行走并确认实地图路线
+2026-12-01T19:11:22.637Z elapsed_ms=3967.2 PASS ② 页面生成配对码、无 Cookie 的 T 配对并打开真实圈聊
+2026-12-01T19:11:24.128Z elapsed_ms=5458.8 PASS ③ 托管后 Monitor 保持连接、离线提示、键盘和穿越禁用、聊天只读
+2026-12-01T19:11:24.328Z elapsed_ms=5659.0 PASS ④ T 首次 Bearer 请求打开闸门、Agent 本人和 HP 出现
+2026-12-01T19:11:24.349Z elapsed_ms=5679.4 T POST world/move-to HTTP=200 cookies=0 elapsed_ms=8.1
+2026-12-01T19:11:25.778Z elapsed_ms=7108.0 arriveAt=2026-12-01T19:11:25.596Z distinct_intermediate_tiles=4 first_target_delta_ms=175 verified_target_delta_ms=176
+2026-12-01T19:11:25.780Z elapsed_ms=7110.9 PASS ⑤ T 请求真实行走，记录小地图坐标并核对 arriveAt
+2026-12-01T19:12:29.385Z elapsed_ms=70715.3 PASS ⑥ T 静默 65 秒，闸门关闭且 Agent 离场
+2026-12-01T19:12:30.587Z elapsed_ms=71917.0 PASS ⑦ 切回人类、Pilot 恢复，原凭证保持身份但受 HumanControl 闸门拦截
+
+M1 isolated native desktop and headless observer, one worker, real local backend
+  ok 1 e2e\m1-presence.spec.ts:270:1 › P1 隐藏世界标签页至少六分钟，观察者每十秒仍见 A，并且无需重连 (6.0m)
+  ok 2 e2e\m1-presence.spec.ts:295:1 › P2 关闭最后一个世界页，宽限期内仍在场，100 秒内离开并保持 (1.8m)
+  ok 3 e2e\m1-presence.spec.ts:327:1 › P3 关闭后 30 秒重新入场，原位置保留且观察者持续 120 秒看到 A (2.0m)
+  3 passed (10.0m)
+exit 0
+P1 +360.005s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"connection":"已连接"}  A={"visibility":"hidden","welcomes":1,"sockets":1,"connection":"已连接","tile":"(61, 35)"}
+P1 hidden samples: 37
+P2 server Roster membership transitions (ms after close request): [{"t":90880,"hasA":false}]
+P3 preflight: authenticated teleport HTTP 200; reload Status and HUD confirmed (62, 35)
+P3 +120.010s  B={"hud":"附近 1 人","count":1,"hasA":true,"peers":1,"connection":"已连接"}  A={"visibility":"visible","welcomes":1,"sockets":1,"connection":"已连接","tile":"(62, 35)"}
+P3 server Roster absent during observation=false

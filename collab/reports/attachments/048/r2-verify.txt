@@ -1,0 +1,25 @@
+git rev-parse HEAD
+55ce2bc03de175f08e0f676eab6566649e4623bc
+git --no-optional-locks status --porcelain
+
+pwsh -File scripts/verify.ps1
+[info] Passed: Total 370, Failed 0, Errors 0, Passed 370
+C5 timed=3442 warmup=979
+[info] Passed: Total 5, Failed 0, Errors 0, Passed 5
+      Tests  212 passed (212)
+backend> sbt test                                    116.53        0
+backend> sbt loadTest                                 22.31        0
+backend> sbt runMain ahc.ContractExport ../contract   10.19        0
+frontend> npm.cmd run gen:api                          7.26        0
+frontend> npm.cmd run typecheck                       12.06        0
+frontend> npm.cmd test                                 4.72        0
+frontend> npm.cmd run build                            7.55        0
+.> node --test agent-skill/test/                       8.82        0
+exit 0
+Git status before and after: empty
+SHA-256 equality after generation: 230/230 tracked contract and generated paths
+
+Supplemental integration at 0b8a098 (Claude F0 only)
+npm run typecheck: exit 0
+npm test: 20 files, 233 tests passed; exit 0
+npm run build: exit 0

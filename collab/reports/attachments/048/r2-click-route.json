@@ -1,0 +1,47 @@
+{
+  "start": {
+    "x": 60,
+    "y": 28
+  },
+  "target": {
+    "x": 68,
+    "y": 32
+  },
+  "first_motion_ms": 152.90000000596046,
+  "ticket": {
+    "steps": 12,
+    "arriveAt": "2026-12-01T19:07:22.471Z"
+  },
+  "return_status": [
+    {
+      "at_utc_ms": 1796152043207,
+      "tile": {
+        "x": 68,
+        "y": 32
+      },
+      "route": {
+        "target": {
+          "x": 60,
+          "y": 28
+        },
+        "remaining": 12
+      }
+    },
+    {
+      "at_utc_ms": 1796152043355,
+      "tile": {
+        "x": 68,
+        "y": 32
+      },
+      "route": null
+    },
+    {
+      "at_utc_ms": 1796152043539,
+      "tile": {
+        "x": 68,
+        "y": 31
+      },
+      "route": null
+    }
+  ]
+}

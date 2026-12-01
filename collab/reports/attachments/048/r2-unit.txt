@@ -1,0 +1,52 @@
+sbt "testOnly *VisionSpec"
+ahc.services.world.objects.VisionSpec:
+  + zero radius 0.024s
+  + open disc 0.001s
+  + building face 0.001s
+  + trees from east 0.001s
+  + water transmits light 0.0s
+  + clipped disc at map edge 0.001s
+  + wall corner 0.0s
+  + tie clear only in one direction 0.001s
+  + same tie in reverse 0.001s
+  + both tie paths blocked 0.0s
+[info] Passed: Total 10, Failed 0, Errors 0, Passed 10
+exit 0
+
+vitest run src/shared/map/vision.test.ts
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+exit 0
+
+sbt "testOnly *MovementSpec *PathFinderSpec"
+ahc.services.world.objects.PathFinderSpec:
+  + returns a deterministic shortest four-direction path around a wall 0.078s
+  + search rejects hidden targets and cannot take shortcuts through hidden intermediate tiles 0.001s
+  + rejects a surrounded walkable goal and cannot pass diagonally between walls 0.001s
+  + moveMaxSteps permits exactly 40 orthogonal steps and rejects 41 0.002s
+ahc.services.world.objects.MovementSpec:
+  + one keyboard step charges MP and changes the tile only on arrival 0.005s
+  + only the last queued direction survives and its start is the previous scheduled arrival 0.001s
+  + wall, occupied keyboard destination and map edge correct without charging 0.003s
+  + a queued step rechecks occupancy when the first step arrives 0.0s
+  + routes pass through other avatars and complete on an empty target 0.003s
+  + an occupied destination ends the route at the last free tile 0.001s
+  + manual input cancels a path while allowing its active step to finish 0.001s
+  + a late tick catches up four route steps per second 0.001s
+[info] Passed: Total 12, Failed 0, Errors 0, Passed 12
+exit 0
+
+MoveToSpec (from sbt test)
+  + M4 accepts Agent move-to through HTTP with the exact ticket and no immediate movement
+  + M5 validates view, terrain, reachability and presence without disturbing a previous route
+  + M6 checks delegation and permits a Human route after takeover
+  + M7 ten 100 ms ticks move four tiles, settle MP before charging, and retain the remaining waypoints
+  + M8 arrives exactly at the target center and later advance only allows MP recovery
+  + M9 advances eight completed tiles on a two-second clock jump
+  + M10 walks at full speed for one second with zero MP throughout
+  + M11 follows a four-direction bend and completes only on walkable visible tiles
+  + M12.1 replacement finishes the active step before following the new route
+  + M12.1 an empty route on the current tile returns a zero-step ticket
+  + M12.2 Agent teleport stops the path at the teleport target
+  + M12.3 taking Human control discards the route through a subsequent Agent redelegation
+  + M12.4 gateway timeout persists the current tile, and Agent reentry has no path

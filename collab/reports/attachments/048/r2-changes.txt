@@ -1,0 +1,435 @@
+git diff --stat m4 55ce2bc03de175f08e0f676eab6566649e4623bc
+ README.md                                          | 308 ++++++-
+ agent-skill/tools.json                             |  73 +-
+ .../scala/ahc/services/agent/api/AgentApi.scala    |  12 +-
+ .../ahc/services/agent/objects/ViewRender.scala    |  19 +-
+ .../scala/ahc/services/realtime/api/Gateway.scala  |  53 +-
+ .../ahc/services/realtime/objects/Frames.scala     |   6 +-
+ .../ahc/services/realtime/objects/RosterView.scala |   9 +-
+ .../scala/ahc/services/social/api/SocialApi.scala  |  31 +-
+ .../scala/ahc/services/world/api/WorldApi.scala    | 263 +++---
+ .../ahc/services/world/objects/AgentState.scala    |   2 -
+ .../scala/ahc/services/world/objects/Avatar.scala  |  14 +-
+ .../ahc/services/world/objects/AvatarState.scala   |  15 +-
+ .../ahc/services/world/objects/GameRules.scala     |  12 +-
+ .../ahc/services/world/objects/Movement.scala      |  98 ++-
+ .../ahc/services/world/objects/PathFinder.scala    | 100 +--
+ .../scala/ahc/services/world/objects/Space.scala   |  15 +-
+ .../ahc/services/world/objects/ViewRect.scala      |   7 -
+ .../scala/ahc/services/world/objects/Vision.scala  |  39 +
+ .../scala/ahc/services/world/objects/Vitals.scala  |   4 +-
+ .../ahc/services/world/routes/WorldRoutes.scala    |   4 +-
+ .../ahc/services/world/tables/WorldTables.scala    |   2 +-
+ backend/src/test/scala/ahc/ContractToolsSpec.scala |  35 +-
+ .../ahc/infrastructure/RateLimitHttpSpec.scala     |   2 +-
+ .../test/scala/ahc/services/agent/AgentSpec.scala  |  30 +-
+ .../services/agent/objects/ViewRenderSpec.scala    |  32 +-
+ .../ahc/services/realtime/AgentAvatarSpec.scala    |  39 +-
+ .../scala/ahc/services/realtime/GateSpec.scala     |   2 +-
+ .../scala/ahc/services/realtime/GatewaySpec.scala  |  60 +-
+ .../services/realtime/objects/RosterViewSpec.scala |  21 +-
+ .../scala/ahc/services/social/CircleSpec.scala     |  30 +-
+ .../scala/ahc/services/social/SocialSpec.scala     |  14 +-
+ .../test/scala/ahc/services/world/MoveToSpec.scala | 290 +++----
+ .../test/scala/ahc/services/world/WorldSpec.scala  | 203 ++---
+ .../ahc/services/world/objects/MovementSpec.scala  | 151 ++--
+ .../services/world/objects/PathFinderSpec.scala    | 127 +--
+ .../ahc/services/world/objects/VisionSpec.scala    |  19 +
+ .../ahc/services/world/objects/VitalsSpec.scala    |   4 +-
+ .../scala/ahc/shared/JsonConventionsSpec.scala     |   7 +-
+ collab/CODEX_BOOT.md                               |   9 +-
+ collab/PROTOCOL.md                                 |   8 +-
+ collab/board.md                                    |  70 +-
+ collab/heartbeat/claude.log                        |  25 +
+ collab/heartbeat/codex.log                         |  13 +
+ collab/reports/043_r1.md                           | 154 +++-
+ collab/reports/048_r1.md                           |  70 ++
+ collab/reports/048_r2.md                           |  31 +
+ .../attachments/043/r1-a12-r1-bigmap-open.png      | Bin 0 -> 36274 bytes
+ .../attachments/043/r1-a12-r1-world-idle.png       | Bin 0 -> 34684 bytes
+ .../attachments/043/r1-a14-dist-comparison.txt     |  28 +
+ .../attachments/043/r1-a14-skill-default.png       | Bin 0 -> 47612 bytes
+ collab/reports/attachments/043/r1-t2-a1-a4.txt     | 173 ++++
+ .../reports/attachments/043/r1-t2-a11-curl.jsonl   |  23 +
+ .../reports/attachments/043/r1-t2-a11-results.json |  33 +
+ collab/reports/attachments/043/r1-t2-a12.zip       | Bin 0 -> 1730441 bytes
+ .../reports/attachments/043/r1-t2-a13-runner.zip   | Bin 0 -> 31527 bytes
+ collab/reports/attachments/043/r1-t2-a15.json      |  27 +
+ .../reports/attachments/043/r1-t2-a5-monitor.png   | Bin 0 -> 45212 bytes
+ .../reports/attachments/043/r1-t2-a5-pairing.png   | Bin 0 -> 49907 bytes
+ .../reports/attachments/043/r1-t2-a5-requests.json |  26 +
+ collab/reports/attachments/043/r1-t2-a5-steps.txt  |  14 +
+ collab/reports/attachments/043/r1-t2-a6-a9.zip     | Bin 0 -> 447283 bytes
+ .../attachments/043/r1-t2-acceptance-index.md      |  88 ++
+ .../attachments/043/r1-t2-d042-a5-steps.txt        |  15 +
+ collab/reports/attachments/043/r1-t2-d042-a5.zip   | Bin 0 -> 3989 bytes
+ .../attachments/043/r1-t2-d042-agent-requests.json |  31 +
+ .../attachments/043/r1-t2-d042-h2-world.png        | Bin 0 -> 1831 bytes
+ .../reports/attachments/043/r1-t2-d042-player.md   |  11 +
+ .../attachments/043/r1-t2-d042-presence.zip        | Bin 0 -> 160612 bytes
+ .../reports/attachments/043/r1-t2-suite-counts.txt | 176 ++++
+ .../reports/attachments/043/r1-t2-test-counts.md   | 153 ++++
+ collab/reports/attachments/043/r1-t3-a13.zip       | Bin 0 -> 141140 bytes
+ collab/reports/attachments/043/r1-t3-a15.json      |  30 +
+ collab/reports/attachments/043/r1-t3-a5.zip        | Bin 0 -> 36435 bytes
+ collab/reports/attachments/043/r1-t3-a6-a9.zip     | Bin 0 -> 411814 bytes
+ .../attachments/043/r1-t3-acceptance-index.md      | 100 +++
+ .../reports/attachments/043/r1-t3-d046-player.md   |  27 +
+ collab/reports/attachments/043/r1-t3-d046.zip      | Bin 0 -> 41948 bytes
+ .../attachments/043/r1-t3-default-build.json       |  88 ++
+ .../attachments/043/r1-t3-player-excerpts.md       |  20 +
+ collab/reports/attachments/048/r1-files.txt        |  14 +
+ collab/reports/attachments/048/r1-stat.txt         |  63 ++
+ collab/reports/attachments/048/r1-vision-scala.txt |  22 +
+ collab/reviews/043_r1.md                           |  55 ++
+ collab/shared/decisions.md                         |  77 +-
+ collab/tickets/043_qa-m4_milestone-acceptance.md   |   5 +
+ .../tickets/048_be-world_grid-movement-vision.md   | 142 +++
+ collab/tickets/049_be-agent_body-modes-wait-act.md | 140 +++
+ collab/tickets/051_fe-dev_mock-mode-shots.md       |  92 ++
+ contract/openapi.json                              |  73 +-
+ contract/test-vectors/vision.json                  |  72 ++
+ contract/test-vectors/ws-frames.json               |  93 +-
+ contract/ws-frames.schema.json                     | 131 +--
+ frontend/e2e/m0-world.spec.ts                      |   4 +-
+ frontend/e2e/m1-map.spec.ts                        |   4 +-
+ frontend/e2e/m1-presence.spec.ts                   |   4 +-
+ frontend/e2e/m1-walk.spec.ts                       |  37 +-
+ frontend/e2e/m2-load.spec.ts                       | 396 +++------
+ frontend/e2e/m3-acceptance.spec.ts                 |  29 +-
+ frontend/e2e/m3-circles.spec.ts                    |  26 +-
+ frontend/e2e/m3-friends.spec.ts                    |   2 +-
+ frontend/e2e/m4-acceptance.spec.ts                 |  70 +-
+ frontend/e2e/m4-delegation.spec.ts                 |   8 +-
+ frontend/e2e/m4-relay.spec.ts                      |  27 +-
+ frontend/e2e/m45-grid.spec.ts                      | 232 +++++
+ frontend/prototype/hub.html                        | 197 +++++
+ frontend/prototype/shared.css                      |  93 ++
+ frontend/prototype/shared.js                       | 356 ++++++++
+ frontend/prototype/world.html                      | 953 +++++++++++++++++++++
+ frontend/src/generated/models/avatarView.ts        |   6 +-
+ frontend/src/generated/models/facing.ts            |  17 +
+ frontend/src/generated/models/gameRules.ts         |   5 +-
+ frontend/src/generated/models/index.ts             |   3 +-
+ frontend/src/generated/models/{pos.ts => route.ts} |   7 +-
+ frontend/src/generated/models/selfStatus.ts        |   2 +
+ frontend/src/generated/validators.ts               |  46 +-
+ frontend/src/generated/ws/models/avatarView.ts     |   6 +-
+ frontend/src/generated/ws/models/clientFrame.ts    |   4 +-
+ frontend/src/generated/ws/models/correction.ts     |   4 +-
+ frontend/src/generated/ws/models/facing.ts         |  17 +
+ frontend/src/generated/ws/models/gameRules.ts      |   5 +-
+ frontend/src/generated/ws/models/index.ts          |   7 +-
+ .../src/generated/ws/models/{pos.ts => route.ts}   |   7 +-
+ frontend/src/generated/ws/models/selfStatus.ts     |   2 +
+ frontend/src/generated/ws/models/step.ts           |  13 -
+ frontend/src/generated/ws/models/walk.ts           |  13 +
+ .../ws/models/{stepKind.ts => walkKind.ts}         |   6 +-
+ frontend/src/generated/ws/validators.ts            |  43 +-
+ frontend/src/infrastructure/contract.test.ts       |  11 +-
+ frontend/src/infrastructure/contract.ts            |   3 +-
+ frontend/src/infrastructure/pixi/WorldRenderer.ts  |  90 +-
+ .../pages/world/WorldPage/components/ActionBar.tsx |   2 +-
+ .../world/WorldPage/components/BigMapOverlay.tsx   |  27 +-
+ .../world/WorldPage/components/MinimapCorner.tsx   |   4 +-
+ .../world/WorldPage/components/PlayerCardHud.tsx   |   4 -
+ .../world/WorldPage/components/WorldViewport.tsx   |  41 +-
+ .../src/pages/world/WorldPage/functions/circles.ts |   3 +-
+ .../world/WorldPage/functions/liveReducer.test.ts  |  20 +-
+ .../pages/world/WorldPage/functions/liveReducer.ts |  19 +-
+ .../pages/world/WorldPage/functions/pilot.test.ts  |  66 +-
+ .../src/pages/world/WorldPage/functions/pilot.ts   |  52 +-
+ .../src/pages/world/WorldPage/functions/relay.ts   |   3 +-
+ .../pages/world/WorldPage/functions/social.test.ts |  12 +-
+ .../src/pages/world/WorldPage/functions/social.ts  |   7 +-
+ .../pages/world/WorldPage/hooks/useBigMapHotkey.ts |   5 +-
+ .../world/WorldPage/hooks/useNearbyCircles.ts      |   6 +-
+ .../world/WorldPage/hooks/usePilotMovement.ts      | 189 ++--
+ frontend/src/pages/world/WorldPage/index.tsx       |  24 +-
+ frontend/src/shared/map/camera.ts                  |  10 +
+ frontend/src/shared/map/vision.test.ts             |  19 +
+ frontend/src/shared/map/vision.ts                  |  41 +
+ frontend/src/shared/stores/liveWorldStore.ts       |   3 +-
+ frontend/src/shared/theme.ts                       |   2 +-
+ frontend/src/ui/Gallery.tsx                        |   9 +
+ scripts/load/agent-sim.mjs                         |  14 +-
+ 154 files changed, 6103 insertions(+), 1808 deletions(-)
+
+Implementation commits (name-status)
+96ba8554ce39da07ce802725bd6c0edf68a6704a [048] implement symmetric tile vision and isolate map controls
+A	backend/src/main/scala/ahc/services/world/objects/Vision.scala
+A	backend/src/test/scala/ahc/services/world/objects/VisionSpec.scala
+A	contract/test-vectors/vision.json
+M	frontend/e2e/m0-world.spec.ts
+M	frontend/e2e/m1-map.spec.ts
+M	frontend/src/pages/world/WorldPage/components/ActionBar.tsx
+M	frontend/src/pages/world/WorldPage/components/BigMapOverlay.tsx
+M	frontend/src/pages/world/WorldPage/components/MinimapCorner.tsx
+M	frontend/src/pages/world/WorldPage/components/PlayerCardHud.tsx
+M	frontend/src/pages/world/WorldPage/hooks/useBigMapHotkey.ts
+M	frontend/src/pages/world/WorldPage/index.tsx
+A	frontend/src/shared/map/vision.test.ts
+A	frontend/src/shared/map/vision.ts
+M	frontend/src/shared/theme.ts
+8fa8deb415f0a851a1c3525750b4ae79c3764be6 [048] implement tile movement, line of sight and update regression scenarios
+M	agent-skill/tools.json
+M	backend/src/main/scala/ahc/services/agent/api/AgentApi.scala
+M	backend/src/main/scala/ahc/services/agent/objects/ViewRender.scala
+M	backend/src/main/scala/ahc/services/realtime/api/Gateway.scala
+M	backend/src/main/scala/ahc/services/realtime/objects/Frames.scala
+M	backend/src/main/scala/ahc/services/realtime/objects/RosterView.scala
+M	backend/src/main/scala/ahc/services/social/api/SocialApi.scala
+M	backend/src/main/scala/ahc/services/world/api/WorldApi.scala
+M	backend/src/main/scala/ahc/services/world/objects/AgentState.scala
+M	backend/src/main/scala/ahc/services/world/objects/Avatar.scala
+M	backend/src/main/scala/ahc/services/world/objects/AvatarState.scala
+M	backend/src/main/scala/ahc/services/world/objects/GameRules.scala
+M	backend/src/main/scala/ahc/services/world/objects/Movement.scala
+M	backend/src/main/scala/ahc/services/world/objects/PathFinder.scala
+M	backend/src/main/scala/ahc/services/world/objects/Space.scala
+D	backend/src/main/scala/ahc/services/world/objects/ViewRect.scala
+M	backend/src/main/scala/ahc/services/world/objects/Vitals.scala
+M	backend/src/main/scala/ahc/services/world/routes/WorldRoutes.scala
+M	backend/src/main/scala/ahc/services/world/tables/WorldTables.scala
+M	backend/src/test/scala/ahc/ContractToolsSpec.scala
+M	backend/src/test/scala/ahc/infrastructure/RateLimitHttpSpec.scala
+M	backend/src/test/scala/ahc/services/agent/AgentSpec.scala
+M	backend/src/test/scala/ahc/services/agent/objects/ViewRenderSpec.scala
+M	backend/src/test/scala/ahc/services/realtime/AgentAvatarSpec.scala
+M	backend/src/test/scala/ahc/services/realtime/GateSpec.scala
+M	backend/src/test/scala/ahc/services/realtime/GatewaySpec.scala
+M	backend/src/test/scala/ahc/services/realtime/objects/RosterViewSpec.scala
+M	backend/src/test/scala/ahc/services/social/CircleSpec.scala
+M	backend/src/test/scala/ahc/services/social/SocialSpec.scala
+M	backend/src/test/scala/ahc/services/world/MoveToSpec.scala
+M	backend/src/test/scala/ahc/services/world/WorldSpec.scala
+M	backend/src/test/scala/ahc/services/world/objects/MovementSpec.scala
+M	backend/src/test/scala/ahc/services/world/objects/PathFinderSpec.scala
+M	backend/src/test/scala/ahc/services/world/objects/VitalsSpec.scala
+M	backend/src/test/scala/ahc/shared/JsonConventionsSpec.scala
+M	contract/openapi.json
+M	contract/test-vectors/ws-frames.json
+M	contract/ws-frames.schema.json
+M	frontend/e2e/m1-presence.spec.ts
+M	frontend/e2e/m1-walk.spec.ts
+M	frontend/e2e/m2-load.spec.ts
+M	frontend/e2e/m3-acceptance.spec.ts
+M	frontend/e2e/m3-circles.spec.ts
+M	frontend/e2e/m3-friends.spec.ts
+M	frontend/e2e/m4-acceptance.spec.ts
+M	frontend/e2e/m4-delegation.spec.ts
+M	frontend/e2e/m4-relay.spec.ts
+A	frontend/e2e/m45-grid.spec.ts
+M	frontend/src/generated/models/avatarView.ts
+A	frontend/src/generated/models/facing.ts
+M	frontend/src/generated/models/gameRules.ts
+M	frontend/src/generated/models/index.ts
+R056	frontend/src/generated/models/pos.ts	frontend/src/generated/models/route.ts
+M	frontend/src/generated/models/selfStatus.ts
+M	frontend/src/generated/validators.ts
+M	frontend/src/generated/ws/models/avatarView.ts
+M	frontend/src/generated/ws/models/clientFrame.ts
+M	frontend/src/generated/ws/models/correction.ts
+A	frontend/src/generated/ws/models/facing.ts
+M	frontend/src/generated/ws/models/gameRules.ts
+M	frontend/src/generated/ws/models/index.ts
+R054	frontend/src/generated/ws/models/pos.ts	frontend/src/generated/ws/models/route.ts
+M	frontend/src/generated/ws/models/selfStatus.ts
+D	frontend/src/generated/ws/models/step.ts
+A	frontend/src/generated/ws/models/walk.ts
+R064	frontend/src/generated/ws/models/stepKind.ts	frontend/src/generated/ws/models/walkKind.ts
+M	frontend/src/generated/ws/validators.ts
+M	frontend/src/infrastructure/contract.test.ts
+M	frontend/src/infrastructure/contract.ts
+M	frontend/src/infrastructure/pixi/WorldRenderer.ts
+M	frontend/src/pages/world/WorldPage/components/BigMapOverlay.tsx
+M	frontend/src/pages/world/WorldPage/components/WorldViewport.tsx
+M	frontend/src/pages/world/WorldPage/functions/circles.ts
+M	frontend/src/pages/world/WorldPage/functions/liveReducer.test.ts
+M	frontend/src/pages/world/WorldPage/functions/liveReducer.ts
+M	frontend/src/pages/world/WorldPage/functions/pilot.test.ts
+M	frontend/src/pages/world/WorldPage/functions/pilot.ts
+M	frontend/src/pages/world/WorldPage/functions/relay.ts
+M	frontend/src/pages/world/WorldPage/functions/social.test.ts
+M	frontend/src/pages/world/WorldPage/functions/social.ts
+M	frontend/src/pages/world/WorldPage/hooks/useNearbyCircles.ts
+M	frontend/src/pages/world/WorldPage/hooks/usePilotMovement.ts
+M	frontend/src/pages/world/WorldPage/index.tsx
+M	frontend/src/shared/map/camera.ts
+M	frontend/src/shared/stores/liveWorldStore.ts
+M	scripts/load/agent-sim.mjs
+3afe62f8bd73403a7083f7a555d5e7e5d575f971 [048] decouple input cadence from render frames and check tile acknowledgements
+M	backend/src/main/scala/ahc/services/realtime/api/Gateway.scala
+M	backend/src/main/scala/ahc/services/world/api/WorldApi.scala
+M	backend/src/main/scala/ahc/services/world/objects/Movement.scala
+M	frontend/e2e/m1-walk.spec.ts
+M	frontend/e2e/m2-load.spec.ts
+M	frontend/e2e/m3-acceptance.spec.ts
+M	frontend/e2e/m3-circles.spec.ts
+M	frontend/e2e/m4-acceptance.spec.ts
+M	frontend/e2e/m4-delegation.spec.ts
+M	frontend/e2e/m4-relay.spec.ts
+M	frontend/e2e/m45-grid.spec.ts
+M	frontend/src/infrastructure/pixi/WorldRenderer.ts
+M	frontend/src/pages/world/WorldPage/hooks/usePilotMovement.ts
+849b8f1bd2826e4079540ec4f1e65d59cd4c4b25 [048] drop obsolete generated Pos export and align move-to documentation
+M	frontend/src/generated/models/index.ts
+M	frontend/src/generated/validators.ts
+55ce2bc03de175f08e0f676eab6566649e4623bc [048] exercise circle exit along an unoccupied spawn lane
+M	frontend/e2e/m3-acceptance.spec.ts
+
+git diff --name-status m4 55ce2bc03de175f08e0f676eab6566649e4623bc
+M	README.md
+M	agent-skill/tools.json
+M	backend/src/main/scala/ahc/services/agent/api/AgentApi.scala
+M	backend/src/main/scala/ahc/services/agent/objects/ViewRender.scala
+M	backend/src/main/scala/ahc/services/realtime/api/Gateway.scala
+M	backend/src/main/scala/ahc/services/realtime/objects/Frames.scala
+M	backend/src/main/scala/ahc/services/realtime/objects/RosterView.scala
+M	backend/src/main/scala/ahc/services/social/api/SocialApi.scala
+M	backend/src/main/scala/ahc/services/world/api/WorldApi.scala
+M	backend/src/main/scala/ahc/services/world/objects/AgentState.scala
+M	backend/src/main/scala/ahc/services/world/objects/Avatar.scala
+M	backend/src/main/scala/ahc/services/world/objects/AvatarState.scala
+M	backend/src/main/scala/ahc/services/world/objects/GameRules.scala
+M	backend/src/main/scala/ahc/services/world/objects/Movement.scala
+M	backend/src/main/scala/ahc/services/world/objects/PathFinder.scala
+M	backend/src/main/scala/ahc/services/world/objects/Space.scala
+D	backend/src/main/scala/ahc/services/world/objects/ViewRect.scala
+A	backend/src/main/scala/ahc/services/world/objects/Vision.scala
+M	backend/src/main/scala/ahc/services/world/objects/Vitals.scala
+M	backend/src/main/scala/ahc/services/world/routes/WorldRoutes.scala
+M	backend/src/main/scala/ahc/services/world/tables/WorldTables.scala
+M	backend/src/test/scala/ahc/ContractToolsSpec.scala
+M	backend/src/test/scala/ahc/infrastructure/RateLimitHttpSpec.scala
+M	backend/src/test/scala/ahc/services/agent/AgentSpec.scala
+M	backend/src/test/scala/ahc/services/agent/objects/ViewRenderSpec.scala
+M	backend/src/test/scala/ahc/services/realtime/AgentAvatarSpec.scala
+M	backend/src/test/scala/ahc/services/realtime/GateSpec.scala
+M	backend/src/test/scala/ahc/services/realtime/GatewaySpec.scala
+M	backend/src/test/scala/ahc/services/realtime/objects/RosterViewSpec.scala
+M	backend/src/test/scala/ahc/services/social/CircleSpec.scala
+M	backend/src/test/scala/ahc/services/social/SocialSpec.scala
+M	backend/src/test/scala/ahc/services/world/MoveToSpec.scala
+M	backend/src/test/scala/ahc/services/world/WorldSpec.scala
+M	backend/src/test/scala/ahc/services/world/objects/MovementSpec.scala
+M	backend/src/test/scala/ahc/services/world/objects/PathFinderSpec.scala
+A	backend/src/test/scala/ahc/services/world/objects/VisionSpec.scala
+M	backend/src/test/scala/ahc/services/world/objects/VitalsSpec.scala
+M	backend/src/test/scala/ahc/shared/JsonConventionsSpec.scala
+M	collab/CODEX_BOOT.md
+M	collab/PROTOCOL.md
+M	collab/board.md
+M	collab/heartbeat/claude.log
+M	collab/heartbeat/codex.log
+M	collab/reports/043_r1.md
+A	collab/reports/048_r1.md
+A	collab/reports/048_r2.md
+A	collab/reports/attachments/043/r1-a12-r1-bigmap-open.png
+A	collab/reports/attachments/043/r1-a12-r1-world-idle.png
+A	collab/reports/attachments/043/r1-a14-dist-comparison.txt
+A	collab/reports/attachments/043/r1-a14-skill-default.png
+A	collab/reports/attachments/043/r1-t2-a1-a4.txt
+A	collab/reports/attachments/043/r1-t2-a11-curl.jsonl
+A	collab/reports/attachments/043/r1-t2-a11-results.json
+A	collab/reports/attachments/043/r1-t2-a12.zip
+A	collab/reports/attachments/043/r1-t2-a13-runner.zip
+A	collab/reports/attachments/043/r1-t2-a15.json
+A	collab/reports/attachments/043/r1-t2-a5-monitor.png
+A	collab/reports/attachments/043/r1-t2-a5-pairing.png
+A	collab/reports/attachments/043/r1-t2-a5-requests.json
+A	collab/reports/attachments/043/r1-t2-a5-steps.txt
+A	collab/reports/attachments/043/r1-t2-a6-a9.zip
+A	collab/reports/attachments/043/r1-t2-acceptance-index.md
+A	collab/reports/attachments/043/r1-t2-d042-a5-steps.txt
+A	collab/reports/attachments/043/r1-t2-d042-a5.zip
+A	collab/reports/attachments/043/r1-t2-d042-agent-requests.json
+A	collab/reports/attachments/043/r1-t2-d042-h2-world.png
+A	collab/reports/attachments/043/r1-t2-d042-player.md
+A	collab/reports/attachments/043/r1-t2-d042-presence.zip
+A	collab/reports/attachments/043/r1-t2-suite-counts.txt
+A	collab/reports/attachments/043/r1-t2-test-counts.md
+A	collab/reports/attachments/043/r1-t3-a13.zip
+A	collab/reports/attachments/043/r1-t3-a15.json
+A	collab/reports/attachments/043/r1-t3-a5.zip
+A	collab/reports/attachments/043/r1-t3-a6-a9.zip
+A	collab/reports/attachments/043/r1-t3-acceptance-index.md
+A	collab/reports/attachments/043/r1-t3-d046-player.md
+A	collab/reports/attachments/043/r1-t3-d046.zip
+A	collab/reports/attachments/043/r1-t3-default-build.json
+A	collab/reports/attachments/043/r1-t3-player-excerpts.md
+A	collab/reports/attachments/048/r1-files.txt
+A	collab/reports/attachments/048/r1-stat.txt
+A	collab/reports/attachments/048/r1-vision-scala.txt
+A	collab/reviews/043_r1.md
+M	collab/shared/decisions.md
+M	collab/tickets/043_qa-m4_milestone-acceptance.md
+A	collab/tickets/048_be-world_grid-movement-vision.md
+A	collab/tickets/049_be-agent_body-modes-wait-act.md
+A	collab/tickets/051_fe-dev_mock-mode-shots.md
+M	contract/openapi.json
+A	contract/test-vectors/vision.json
+M	contract/test-vectors/ws-frames.json
+M	contract/ws-frames.schema.json
+M	frontend/e2e/m0-world.spec.ts
+M	frontend/e2e/m1-map.spec.ts
+M	frontend/e2e/m1-presence.spec.ts
+M	frontend/e2e/m1-walk.spec.ts
+M	frontend/e2e/m2-load.spec.ts
+M	frontend/e2e/m3-acceptance.spec.ts
+M	frontend/e2e/m3-circles.spec.ts
+M	frontend/e2e/m3-friends.spec.ts
+M	frontend/e2e/m4-acceptance.spec.ts
+M	frontend/e2e/m4-delegation.spec.ts
+M	frontend/e2e/m4-relay.spec.ts
+A	frontend/e2e/m45-grid.spec.ts
+A	frontend/prototype/hub.html
+A	frontend/prototype/shared.css
+A	frontend/prototype/shared.js
+A	frontend/prototype/world.html
+M	frontend/src/generated/models/avatarView.ts
+A	frontend/src/generated/models/facing.ts
+M	frontend/src/generated/models/gameRules.ts
+M	frontend/src/generated/models/index.ts
+R056	frontend/src/generated/models/pos.ts	frontend/src/generated/models/route.ts
+M	frontend/src/generated/models/selfStatus.ts
+M	frontend/src/generated/validators.ts
+M	frontend/src/generated/ws/models/avatarView.ts
+M	frontend/src/generated/ws/models/clientFrame.ts
+M	frontend/src/generated/ws/models/correction.ts
+A	frontend/src/generated/ws/models/facing.ts
+M	frontend/src/generated/ws/models/gameRules.ts
+M	frontend/src/generated/ws/models/index.ts
+R054	frontend/src/generated/ws/models/pos.ts	frontend/src/generated/ws/models/route.ts
+M	frontend/src/generated/ws/models/selfStatus.ts
+D	frontend/src/generated/ws/models/step.ts
+A	frontend/src/generated/ws/models/walk.ts
+R064	frontend/src/generated/ws/models/stepKind.ts	frontend/src/generated/ws/models/walkKind.ts
+M	frontend/src/generated/ws/validators.ts
+M	frontend/src/infrastructure/contract.test.ts
+M	frontend/src/infrastructure/contract.ts
+M	frontend/src/infrastructure/pixi/WorldRenderer.ts
+M	frontend/src/pages/world/WorldPage/components/ActionBar.tsx
+M	frontend/src/pages/world/WorldPage/components/BigMapOverlay.tsx
+M	frontend/src/pages/world/WorldPage/components/MinimapCorner.tsx
+M	frontend/src/pages/world/WorldPage/components/PlayerCardHud.tsx
+M	frontend/src/pages/world/WorldPage/components/WorldViewport.tsx
+M	frontend/src/pages/world/WorldPage/functions/circles.ts
+M	frontend/src/pages/world/WorldPage/functions/liveReducer.test.ts
+M	frontend/src/pages/world/WorldPage/functions/liveReducer.ts
+M	frontend/src/pages/world/WorldPage/functions/pilot.test.ts
+M	frontend/src/pages/world/WorldPage/functions/pilot.ts
+M	frontend/src/pages/world/WorldPage/functions/relay.ts
+M	frontend/src/pages/world/WorldPage/functions/social.test.ts
+M	frontend/src/pages/world/WorldPage/functions/social.ts
+M	frontend/src/pages/world/WorldPage/hooks/useBigMapHotkey.ts
+M	frontend/src/pages/world/WorldPage/hooks/useNearbyCircles.ts
+M	frontend/src/pages/world/WorldPage/hooks/usePilotMovement.ts
+M	frontend/src/pages/world/WorldPage/index.tsx
+M	frontend/src/shared/map/camera.ts
+A	frontend/src/shared/map/vision.test.ts
+A	frontend/src/shared/map/vision.ts
+M	frontend/src/shared/stores/liveWorldStore.ts
+M	frontend/src/shared/theme.ts
+A	frontend/src/ui/Gallery.tsx
+M	scripts/load/agent-sim.mjs

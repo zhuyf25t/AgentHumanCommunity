@@ -1,0 +1,102 @@
+[
+  {
+    "player": 1,
+    "sent": 240,
+    "accepted": 240,
+    "wall": 0,
+    "occupied": 0,
+    "unexplained": 0,
+    "p95": 7.5,
+    "errors": []
+  },
+  {
+    "player": 2,
+    "sent": 240,
+    "accepted": 240,
+    "wall": 0,
+    "occupied": 0,
+    "unexplained": 0,
+    "p95": 8,
+    "errors": []
+  },
+  {
+    "player": 3,
+    "sent": 240,
+    "accepted": 240,
+    "wall": 0,
+    "occupied": 0,
+    "unexplained": 0,
+    "p95": 7.5999999940395355,
+    "errors": []
+  },
+  {
+    "player": 4,
+    "sent": 240,
+    "accepted": 240,
+    "wall": 0,
+    "occupied": 0,
+    "unexplained": 0,
+    "p95": 7.700000002980232,
+    "errors": []
+  },
+  {
+    "player": 5,
+    "sent": 240,
+    "accepted": 240,
+    "wall": 0,
+    "occupied": 0,
+    "unexplained": 0,
+    "p95": 8.400000005960464,
+    "errors": []
+  },
+  {
+    "player": 6,
+    "sent": 240,
+    "accepted": 240,
+    "wall": 0,
+    "occupied": 0,
+    "unexplained": 0,
+    "p95": 8.599999994039536,
+    "errors": []
+  },
+  {
+    "player": 7,
+    "sent": 240,
+    "accepted": 189,
+    "wall": 51,
+    "occupied": 0,
+    "unexplained": 0,
+    "p95": 8.299999997019768,
+    "errors": []
+  },
+  {
+    "player": 8,
+    "sent": 240,
+    "accepted": 203,
+    "wall": 37,
+    "occupied": 0,
+    "unexplained": 0,
+    "p95": 9.199999988079071,
+    "errors": []
+  },
+  {
+    "player": 9,
+    "sent": 240,
+    "accepted": 206,
+    "wall": 34,
+    "occupied": 0,
+    "unexplained": 0,
+    "p95": 7.799999997019768,
+    "errors": []
+  },
+  {
+    "player": 10,
+    "sent": 240,
+    "accepted": 229,
+    "wall": 11,
+    "occupied": 0,
+    "unexplained": 0,
+    "p95": 7.800000011920929,
+    "errors": []
+  }
+]
