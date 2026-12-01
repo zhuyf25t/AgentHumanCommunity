@@ -2,12 +2,13 @@ import { useLayoutEffect, useRef } from "react";
 import type { Message } from "@/infrastructure/contract";
 import { useCards } from "@/shared/stores/cardStore";
 import { setChat, useChat } from "@/shared/stores/chatStore";
-import { useLiveWorld } from "@/shared/stores/liveWorldStore";
+import { getLiveWorldSnap, useLiveWorld } from "@/shared/stores/liveWorldStore";
 import { useWorldInfo } from "@/shared/stores/worldStore";
 import { useSocial } from "@/shared/stores/socialStore";
 import { palette } from "@/shared/theme";
 import { authorLabel, codePoints, riskNotes } from "../functions/chat";
 import { chatWritability, type Writability } from "../functions/circles";
+import { agentAwayFromWorld, delegationView } from "../functions/delegation";
 import { socialErrorText } from "../functions/social";
 import type { ConversationController } from "../hooks/useConversation";
 import { usePlayerNames } from "../hooks/usePlayerNames";
@@ -20,7 +21,8 @@ const labels = [
 
 const emptyMessages: readonly Message[] = [];
 
-const readOnlyText: Record<Extract<Writability, { writable: false }>["reason"], string> = {
+const readOnlyText: Record<Extract<Writability, { writable: false }>["reason"] | "agentAway", string> = {
+  agentAway: "角色由 Agent 托管且不在世界中；切回人类即可发言",
   outOfCircle: "回到圈内才能发言",
   dissolved: "圈已消散，只能查看记录",
   notMember: "你已不在这个圈",
@@ -94,7 +96,8 @@ export function ChatDock({ accountId, conversation }: Props) {
   const chat = useChat();
   const { inbox, relations } = useSocial();
   const cards = useCards();
-  const { localPos } = useLiveWorld();
+  const { localPos, gate, self } = useLiveWorld();
+  const delegation = delegationView(gate);
   const rules = useWorldInfo()?.rules;
   const expanded = accountId !== null && chat.expanded;
   const messages = (chat.open && chat.messages.get(chat.open)) || emptyMessages;
@@ -141,7 +144,7 @@ export function ChatDock({ accountId, conversation }: Props) {
   const access = chat.open && rules
     ? chatWritability(chat.open, inbox, relations, localPos, rules.circleRadius, Date.now())
     : { writable: false, reason: "unknown" } as const;
-  let reason = access.writable ? undefined : access.reason;
+  let reason: keyof typeof readOnlyText | undefined = access.writable ? undefined : access.reason;
   if (direct && reason === "notMember") reason = "expiredFriend";
   const error = conversation.error;
   const command = error?.kind === "command" ? error.error : null;
@@ -149,12 +152,21 @@ export function ChatDock({ accountId, conversation }: Props) {
   const dissolved = command?.kind === "Conflict" && command.reason === "circleDissolved";
   if (denied) reason = direct ? "expiredFriend" : "notMember";
   if (dissolved) reason = "dissolved";
+  const agentAway = agentAwayFromWorld(delegation, self !== null);
+  if (agentAway) reason = "agentAway";
   const writable = reason === undefined;
-  const serverText = command?.kind === "OutOfRange" && !direct ? readOnlyText.outOfCircle
+  const serverAgentAway = delegation?.delegation === "Agent" && command?.kind === "Conflict" && command.reason === "notInWorld";
+  const serverText = serverAgentAway ? readOnlyText.agentAway
+    : command?.kind === "OutOfRange" && !direct ? readOnlyText.outOfCircle
     : error ? socialErrorText(error) : null;
   const count = codePoints(conversation.draft);
   const canSend = writable && !conversation.sending && count > 0 && count <= 500;
   const unread = inbox.reduce((sum, entry) => sum + entry.unread, 0);
+
+  function send() {
+    const current = getLiveWorldSnap();
+    if (canSend && !agentAwayFromWorld(delegationView(current.gate), current.self !== null)) conversation.send();
+  }
 
   return (
     <section data-testid="chat-dock" aria-label="聊天" className={`pixel-panel absolute right-3 bottom-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-col ${
@@ -217,9 +229,9 @@ export function ChatDock({ accountId, conversation }: Props) {
                     onKeyDown={(event) => {
                       if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
                       event.preventDefault();
-                      if (canSend && !event.repeat) conversation.send();
+                      if (!event.repeat) send();
                     }} />
-                  <button type="button" data-testid="chat-send" className="pixel-button" disabled={!canSend} onClick={conversation.send}>
+                  <button type="button" data-testid="chat-send" className="pixel-button" disabled={!canSend} onClick={send}>
                     {conversation.sending ? "发送中…" : "发送"}
                   </button>
                 </div>

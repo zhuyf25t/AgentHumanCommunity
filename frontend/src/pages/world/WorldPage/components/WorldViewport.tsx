@@ -5,15 +5,21 @@ import type { CommandState } from "@/shared/commandState";
 import type { TerrainGrid } from "@/shared/map/tiledMap";
 import type { ConnectionState } from "@/shared/stores/liveWorldStore";
 import { useCircles } from "@/shared/stores/circleStore";
+import { palette } from "@/shared/theme";
 import { circleCenter, circleStyle, phaseLabel } from "../functions/circles";
+import { avatarLook } from "../functions/delegation";
 
 type Props = {
   load: CommandState<WorldInfo>;
   grid: TerrainGrid | null;
   error: string | null;
   you: Pos | null;
+  self: AvatarView | null;
+  previewSelf: boolean;
   others: ReadonlyMap<string, AvatarView>;
+  hpMax: number;
   connection: ConnectionState;
+  monitorAway: boolean;
 };
 
 function statusText(load: CommandState<WorldInfo>): string {
@@ -36,11 +42,19 @@ function MapError({ reason }: { reason: string }) {
   );
 }
 
-type TerrainProps = { grid: TerrainGrid; you: Pos; others: ReadonlyMap<string, AvatarView>; circleRadius: number | null };
+type TerrainProps = Pick<Props, "self" | "previewSelf" | "others" | "hpMax"> & {
+  grid: TerrainGrid;
+  you: Pos;
+  circleRadius: number | null;
+};
 type VisibleCircle = CircleShape & Pick<Circle, "phase" | "name">;
 
-function TerrainView({ grid, you, others, circleRadius }: TerrainProps) {
+function TerrainView({ grid, you, self, previewSelf, others, hpMax, circleRadius }: TerrainProps) {
   const { nearby } = useCircles();
+  const avatars = useMemo(() => Array.from(others.values()), [others]);
+  const look = self && avatarLook(self.controller, hpMax);
+  const playerColor = look?.color ?? (previewSelf ? palette.human : null);
+  const playerHpRatio = look?.hpRatio ?? null;
   const circles = useMemo((): VisibleCircle[] => {
     if (circleRadius === null) return [];
     return nearby.flatMap((circle) => {
@@ -85,12 +99,12 @@ function TerrainView({ grid, you, others, circleRadius }: TerrainProps) {
   }, [renderer, grid]);
 
   useEffect(() => {
-    renderer?.setCamera(you);
-  }, [renderer, you]);
+    renderer?.setCamera(you, playerColor, playerHpRatio);
+  }, [renderer, you, playerColor, playerHpRatio]);
 
   useEffect(() => {
-    renderer?.setAvatars(Array.from(others.values()));
-  }, [renderer, others]);
+    renderer?.setAvatars(avatars, hpMax);
+  }, [renderer, avatars, hpMax]);
 
   useEffect(() => {
     renderer?.setCircles(circles);
@@ -107,20 +121,33 @@ function TerrainView({ grid, you, others, circleRadius }: TerrainProps) {
           </li>
         ))}
       </ul>
+      <ul data-testid="visible-avatars" className="sr-only" aria-label="视野内的角色">
+        {renderer && !renderError && (self ? [self, ...avatars] : avatars).map(({ accountId, controller }) => {
+          const own = accountId === self?.accountId;
+          return (
+            <li key={accountId} data-testid="visible-avatar" data-account={accountId}
+              data-controller={controller.kind} data-hp={controller.kind === "Agent" ? controller.hp : ""}
+              data-self={own}>
+              {own ? "你" : accountId} · {controller.kind === "Agent" ? `Agent · HP ${controller.hp}` : "人类"}
+            </li>
+          );
+        })}
+      </ul>
       {renderError !== null && <MapError reason={renderError} />}
     </>
   );
 }
 
-export function WorldViewport({ load, grid, error, you, others, connection }: Props) {
+export function WorldViewport({ load, grid, error, you, self, previewSelf, others, hpMax, connection, monitorAway }: Props) {
   return (
     <main data-testid="world-viewport" className="absolute inset-0 bg-paper-deep">
       {error !== null
         ? <MapError reason={error} />
-        : grid && you && <TerrainView grid={grid} you={you} others={others}
+        : grid && you && <TerrainView grid={grid} you={you} self={self} previewSelf={previewSelf} others={others} hpMax={hpMax}
             circleRadius={load.kind === "succeeded" ? load.result.rules.circleRadius : null} />}
       <p data-testid="world-status" className="pixel-panel absolute bottom-24 left-1/2 -translate-x-1/2 px-2 py-1 text-xs">
         {statusText(load)}
+        {monitorAway && <>{" · "}<span data-testid="monitor-away">角色不在世界中</span></>}
         {connection.kind !== "idle" && (
           <>
             {" · "}<span data-testid="connection-state">{connection.kind === "live" ? "已连接" : connection.kind === "lost" ? "重连中" : "连接中"}</span>

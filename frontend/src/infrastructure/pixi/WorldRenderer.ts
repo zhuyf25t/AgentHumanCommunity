@@ -5,9 +5,16 @@ import type { TerrainGrid } from "@/shared/map/tiledMap";
 import type { AvatarView, Pos } from "@/infrastructure/contract";
 import { palette } from "@/shared/theme";
 import type { CircleStyle } from "@/pages/world/WorldPage/functions/circles";
+import { avatarLook } from "@/pages/world/WorldPage/functions/delegation";
 
 export type CircleShape = { id: string; cx: number; cy: number; radius: number; style: CircleStyle };
 type Controller = AvatarView["controller"];
+
+function drawHpBar(layer: Graphics, x: number, avatarTop: number, ratio: number): void {
+  const y = avatarTop - 0.2;
+  layer.rect(x, y, 1, 0.15).fill(palette.paperDeep);
+  if (ratio > 0) layer.rect(x, y, ratio, 0.15).fill(palette.hp);
+}
 
 export class WorldRenderer {
   private readonly terrain = new Sprite();
@@ -15,6 +22,7 @@ export class WorldRenderer {
   private circles: ReadonlyArray<CircleShape> = [];
   private readonly others = new Graphics();
   private readonly player = new Sprite(Texture.WHITE);
+  private readonly playerHp = new Graphics();
   private readonly resizeObserver: ResizeObserver;
   private center = { x: 0, y: 0 };
   private tilePx = 0;
@@ -22,7 +30,7 @@ export class WorldRenderer {
   private constructor(private readonly app: Application, host: HTMLElement) {
     this.player.tint = palette.human;
     this.player.anchor.set(0.5);
-    app.stage.addChild(this.terrain, this.circleLayer, this.others, this.player);
+    app.stage.addChild(this.terrain, this.circleLayer, this.others, this.player, this.playerHp);
     this.resizeObserver = new ResizeObserver(() => {
       app.renderer.resize(host.clientWidth, host.clientHeight);
       this.draw();
@@ -72,6 +80,7 @@ export class WorldRenderer {
     this.others.scale.set(this.tilePx);
     this.drawCircleLayer();
     this.player.setSize(this.tilePx, this.tilePx);
+    this.playerHp.scale.set(this.tilePx);
     this.draw();
   }
 
@@ -104,17 +113,28 @@ export class WorldRenderer {
     }
   }
 
-  setAvatars(avatars: ReadonlyArray<{ pos: Pos; controller: Controller }>): void {
+  setAvatars(avatars: ReadonlyArray<{ pos: Pos; controller: Controller }>, hpMax?: number): void {
     this.others.clear();
     for (const { pos, controller } of avatars) {
-      const color = controller.kind === "Agent" ? palette.agent : palette.human;
-      this.others.rect(pos.x - 0.5, pos.y - 0.5, 1, 1).fill(color);
+      const { color, hpRatio } = avatarLook(controller, hpMax ?? 0);
+      const x = pos.x - 0.5;
+      const y = pos.y - 0.5;
+      this.others.rect(x, y, 1, 1).fill(color);
+      if (hpMax !== undefined && hpRatio !== null) drawHpBar(this.others, x, y, hpRatio);
     }
     this.draw();
   }
 
-  setCamera(center: Pos): void {
+  setCamera(center: Pos, playerColor: string | null = palette.human, hpRatio: number | null = null): void {
     this.center = center;
+    const playerVisible = playerColor !== null;
+    if (this.player.visible !== playerVisible) {
+      this.app.canvas.setAttribute("aria-label", playerVisible ? "世界地图，你位于画布中央" : "世界地图");
+    }
+    this.player.visible = playerVisible;
+    if (playerColor !== null) this.player.tint = playerColor;
+    this.playerHp.clear();
+    if (playerVisible && hpRatio !== null) drawHpBar(this.playerHp, -0.5, -0.5, hpRatio);
     this.draw();
   }
 
@@ -126,6 +146,7 @@ export class WorldRenderer {
     this.circleLayer.position.set(origin.x, origin.y);
     this.others.position.set(origin.x, origin.y);
     this.player.position.set(screen.width / 2, screen.height / 2);
+    this.playerHp.position.copyFrom(this.player.position);
     this.app.render();
   }
 

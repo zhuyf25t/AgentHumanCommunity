@@ -57,3 +57,9 @@ export {
   postApiV1IdentityPairingCode200Response as PairingCodeIssuedSchema,
   getApiV1IdentityAgent200Response as AgentLinkSchema,
 } from "../generated/validators";
+
+export type { Presence, DelegationRequest, ActorKind, Controller } from "../generated/models";
+export {
+  postApiV1WorldDelegationBody as DelegationRequestSchema,
+  postApiV1WorldDelegation200Response as AgentGateSchema,
+} from "../generated/validators";

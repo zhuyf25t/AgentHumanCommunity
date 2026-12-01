@@ -148,7 +148,9 @@ export function BigMapOverlay({ map, rules, grid, you, zoom, selected, onSelect,
           </span>
           <div className="ml-auto flex items-center gap-2">
             {cost !== null && <span data-testid="teleport-cost">消耗 {Math.ceil(cost)} MP</span>}
-            <button type="button" data-testid="teleport-confirm" className="pixel-button" disabled={!canTeleport || pending} onClick={confirmTeleport}>
+            <button type="button" data-testid="teleport-confirm" className="pixel-button" disabled={!canTeleport || pending}
+              title={connection.kind === "live" && connection.role === "Monitor" ? "角色由 Agent 托管" : undefined}
+              onClick={confirmTeleport}>
               {pending ? "穿越中…" : "确认穿越"}
             </button>
           </div>

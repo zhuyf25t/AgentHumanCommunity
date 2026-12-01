@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import type { TabRole } from "@/infrastructure/contract";
+import type { AgentGate, TabRole } from "@/infrastructure/contract";
+import type { CommandState } from "@/shared/commandState";
 import { setChat, useChat } from "@/shared/stores/chatStore";
+import { delegationErrorText, toggleLabel, type DelegationView } from "../functions/delegation";
 import type { Nearby } from "../functions/social";
 import { AcquaintPicker } from "./AcquaintPicker";
 import { CircleDrawDialog } from "./CircleDrawDialog";
@@ -12,18 +14,27 @@ type Props = {
   role: TabRole | null;
   nearby: readonly Nearby[];
   refresh: () => void;
+  delegation: DelegationView | null;
+  delegationCommand: CommandState<AgentGate>;
+  onToggleDelegation: () => void;
 };
 
 const later = "将在后续里程碑接入";
 
-export function ActionBar({ onOpenBigMap, signedIn, inWorld, role, nearby, refresh }: Props) {
+export function ActionBar({
+  onOpenBigMap, signedIn, inWorld, role, nearby, refresh, delegation, delegationCommand, onToggleDelegation,
+}: Props) {
   const { expanded } = useChat();
   const [open, setOpen] = useState(false);
   const [drawKey, setDrawKey] = useState<string | null>(null);
   const pickerAnchor = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const canInteract = signedIn && role === "Pilot";
-  const connectionReason = role === "Occupied" || role === "Monitor" ? "已在另一个窗口游玩" : !canInteract ? "未连接" : undefined;
+  const monitor = role === "Monitor";
+  const monitorReason = monitor ? "角色由 Agent 托管" : undefined;
+  const connectionReason = monitorReason ?? (role === "Occupied" ? "已在另一个窗口游玩" : !canInteract ? "未连接" : undefined);
+  const label = toggleLabel(delegation);
+  const switching = delegationCommand.kind === "submitting";
   const disabledReason = connectionReason ?? (nearby.length === 0 ? "附近 4 格内没有人" : undefined);
   const drawDisabled = connectionReason ?? (!inWorld ? "未连接" : undefined);
   useEffect(() => {
@@ -82,11 +93,19 @@ export function ActionBar({ onOpenBigMap, signedIn, inWorld, role, nearby, refre
           </button>
           {canInteract && <AcquaintPicker open={open} nearby={nearby} onClose={closePicker} refresh={refresh} />}
         </div>
-        <button type="button" className="pixel-button" onClick={onOpenBigMap}>穿越 ␣</button>
+        <button type="button" className="pixel-button" disabled={monitor} title={monitorReason} onClick={onOpenBigMap}>穿越 ␣</button>
         <button type="button" className="pixel-button" disabled title={later}>驱赶</button>
-        <button type="button" className="pixel-button" disabled title={later}>托管</button>
+        <button type="button" data-testid="delegation-toggle" className="pixel-button"
+          disabled={!signedIn || role === null || label === null || switching} onClick={onToggleDelegation}>
+          {label ?? "托管"}
+        </button>
+        {delegationCommand.kind === "failed" && (
+          <span data-testid="delegation-error" role="alert" className="self-center text-xs">
+            {delegationErrorText(delegationCommand.failure)}
+          </span>
+        )}
       </div>
-      <p className="mt-1 text-[11px] opacity-70">WASD 移动 · 空格 大地图 · Esc 关闭</p>
+      <p className="mt-1 text-[11px] opacity-70">{!monitor && "WASD 移动 · "}空格 大地图 · Esc 关闭</p>
     </nav>
   );
 }

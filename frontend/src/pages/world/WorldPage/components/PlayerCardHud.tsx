@@ -2,14 +2,19 @@
 // 未登录时预览满 MP；在线角色从最近一次状态估算回复与消耗。
 import { useState } from "react";
 import { Link } from "react-router";
-import type { GameRules } from "@/infrastructure/contract";
+import type { ActorKind, Controller, GameRules } from "@/infrastructure/contract";
 import { postEmpty } from "@/infrastructure/httpClient";
 import type { CommandState } from "@/shared/commandState";
-import { useLiveWorld } from "@/shared/stores/liveWorldStore";
 import { setSession, type SessionState } from "@/shared/stores/sessionStore";
+import { avatarLook } from "../functions/delegation";
 import { useMpEstimate } from "../hooks/useMpEstimate";
 
-type Props = { session: SessionState; rules: GameRules | null };
+type Props = {
+  session: SessionState;
+  rules: GameRules | null;
+  delegation: ActorKind;
+  controller: Controller | null;
+};
 
 function sessionLabel(session: SessionState): string {
   switch (session.kind) {
@@ -22,11 +27,13 @@ function sessionLabel(session: SessionState): string {
   }
 }
 
-export function PlayerCardHud({ session, rules }: Props) {
-  const { self } = useLiveWorld();
+export function PlayerCardHud({ session, rules, delegation, controller }: Props) {
+  const hpMax = rules?.hpMax ?? 0;
+  const hp = controller?.kind === "Agent" ? controller.hp : null;
+  const hpRatio = controller && avatarLook(controller, hpMax).hpRatio;
   const mpMax = rules?.mpMax ?? 0;
   const estimate = useMpEstimate(rules);
-  const mp = session.kind === "signedIn" ? (self ? estimate : null) : mpMax;
+  const mp = session.kind === "signedIn" ? (controller ? estimate : null) : mpMax;
   const mpPercent = mp !== null && mpMax > 0 ? 100 * Math.min(1, Math.max(0, mp / mpMax)) : 0;
   const [logout, setLogout] = useState<CommandState<null>>({ kind: "idle" });
 
@@ -42,7 +49,10 @@ export function PlayerCardHud({ session, rules }: Props) {
       <div className="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-2">
         <div className="row-span-2 h-10 w-10 border-2 border-ink bg-paper-deep" aria-label="像素头像" />
         <div data-testid="session-label" className="col-span-2 break-all text-sm leading-4">{sessionLabel(session)}</div>
-        <div className="text-xs text-human">● 人类模式</div>
+        <div data-testid="mode-label" data-delegation={delegation}
+          className={delegation === "Agent" ? "text-xs text-agent" : "text-xs text-human"}>
+          {delegation === "Agent" ? "● Agent 托管" : "● 人类模式"}
+        </div>
         {session.kind === "anonymous" && (
           <div className="flex shrink-0 gap-2 text-xs underline underline-offset-2">
             <Link to="/login" data-testid="hud-login-link">登录</Link>
@@ -69,7 +79,7 @@ export function PlayerCardHud({ session, rules }: Props) {
       </div>
       <div className="mt-1 space-y-0.5 text-xs">
         <div className="flex justify-between gap-1">
-          <p data-testid="hp-immune">HP 不可攻击</p>
+          {hp === null && <p data-testid="hp-immune">HP 不可攻击</p>}
           {session.kind === "signedIn" && (
             <nav aria-label="玩家名片" className="flex gap-2 underline underline-offset-2">
               <Link to="/me/card" data-testid="hud-my-card">我的名片</Link>
@@ -78,6 +88,16 @@ export function PlayerCardHud({ session, rules }: Props) {
             </nav>
           )}
         </div>
+        {hp !== null && hpRatio !== null && (
+          <div className="flex items-center gap-1">
+            <span className="w-6">HP</span>
+            <div data-testid="hp-bar" role="progressbar" aria-label="HP" aria-valuemin={0}
+              aria-valuemax={hpMax} aria-valuenow={Math.min(hpMax, Math.max(0, hp))} className="pixel-bar flex-1">
+              <div className="h-full bg-hp" style={{ width: `${hpRatio * 100}%` }} />
+            </div>
+            <span data-testid="hp-value" className="w-16 text-right">{hp}/{hpMax}</span>
+          </div>
+        )}
         <div className="flex items-center gap-1">
           <span className="w-6">MP</span>
           <div className="pixel-bar flex-1">

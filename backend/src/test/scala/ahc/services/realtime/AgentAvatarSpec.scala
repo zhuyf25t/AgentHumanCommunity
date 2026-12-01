@@ -417,6 +417,13 @@ class AgentAvatarSpec extends CatsEffectSuite:
           afterFrames <- s.avatar
           denied <- s.teleport(west, ActorKind.Human)
           afterDenied <- s.avatar
+          // A third page marks completion of the forbidden commands on both sockets before the valid teleport.
+          commandFrames <- page(s.server, s.id).use { _ =>
+            List(first, second).parTraverse(_.through {
+              case Received(ServerFrame.GateChanged(gate), _) => gate.presence.worldPages == 3
+              case _ => false
+            }).map(_.flatten)
+          }
           moved <- s.teleport(east, ActorKind.Agent).map(_.expect[SelfStatus])
           human <- s.delegate(ActorKind.Human)
           firstFrames <- first.roleThenGate(TabRole.Pilot, human)
@@ -428,9 +435,9 @@ class AgentAvatarSpec extends CatsEffectSuite:
           assertEquals(afterDenied, initial)
           assertEquals(moved.avatar.pos, east.center)
           assertEquals(moved.avatar.controller, Controller.Agent(rules.hpMax))
-          assert(!(firstFrames ++ secondFrames).exists {
-            case Received(_: ServerFrame.Status, _) | Received(_: ServerFrame.Correction, _) |
-                Received(_: ServerFrame.RoleChanged, _) => true
+          assertNoStatus(commandFrames)
+          assert(!(commandFrames ++ firstFrames ++ secondFrames).exists {
+            case Received(_: ServerFrame.Correction, _) | Received(_: ServerFrame.RoleChanged, _) => true
             case _ => false
           }, "Monitor commands emitted a movement or role frame")
       }
@@ -696,6 +703,98 @@ class AgentAvatarSpec extends CatsEffectSuite:
           assertEquals(before.avatar, initial.avatar)
           assertEquals(after.avatar, before.avatar)
           assertEquals(after.mp, before.mp - Mp(1))
+      }
+    }
+  }
+
+
+  private def rosterCycles(page: Page): IO[List[Received]] =
+    page.through(_.frame.isInstanceOf[ServerFrame.Roster]).replicateA(3).map(_.flatten)
+
+  private def statuses(frames: List[Received]): List[SelfStatus] =
+    frames.collect { case Received(ServerFrame.Status(self), _) => self }
+
+  avatarTest("B1 each Monitor gets one Status per movement or controller change, with no quiet duplicates") { s =>
+    for
+      _ <- s.delegate(ActorKind.Agent)
+      _ <- s.seedHp(40, start)
+      _ <- onlineMonitor(s).use { (first, initial) =>
+        page(s.server, s.id).use { second =>
+          val monitors = List(first, second)
+          val quiet = monitors.parTraverse_(p => rosterCycles(p).map(assertNoStatus))
+          def expectUpdate(expected: SelfStatus): IO[Unit] =
+            monitors.parTraverse_ { p =>
+              for
+                changed <- p.through {
+                  case Received(ServerFrame.Status(self), _) => self == expected
+                  case _ => false
+                }
+                unchanged <- rosterCycles(p)
+              yield assertEquals(statuses(changed ++ unchanged), List(expected))
+            }
+          val tick = s.server.clock.update(at => Timestamp.fromInstant(at.instant.plusMillis(200))) *>
+            s.world.advance *> s.avatar
+
+          for
+            welcome <- second.welcome(TabRole.Monitor)
+            joined <- second.nextStatus
+            _ <- quiet
+            move <- request(s.server.app, "world/move-to", Method.POST, Some(MoveToRequest(east).asJson), Some(s.bearer))
+            _ = assertEquals(move.expect[MoveTicket].steps, 1)
+            halfway <- tick
+            _ <- expectUpdate(halfway)
+            arrived <- tick
+            _ <- expectUpdate(arrived)
+            _ <- advance(s.server, 10, first, second)
+            regenerated <- s.avatar
+            _ <- expectUpdate(regenerated)
+            spent <- s.world.spend(s.id, Mp(7))
+            _ = assert(spent.exists(_.mp.value < regenerated.mp.value))
+            _ <- quiet
+            _ <- advance(s.server, 60, first, second)
+            _ <- monitors.parTraverse_(_.gate(List(AgentOffline)))
+            _ <- quiet
+            reply <- s.agent()
+            entrances <- monitors.parTraverse(_.opening.map(_.status))
+            _ <- quiet
+          yield
+            assertEquals(welcome.blockers, List.empty[Blocker])
+            assertEquals(joined, initial)
+            assertEquals(halfway.avatar.pos, initial.avatar.pos.copy(x = initial.avatar.pos.x + 0.5))
+            assertEquals(arrived.avatar.pos, east.center)
+            assertEquals(arrived.avatar.controller, Controller.Agent(Hp(40)))
+            assertEquals(regenerated.avatar.pos, arrived.avatar.pos)
+            assertEquals(regenerated.avatar.controller, Controller.Agent(Hp(41)))
+            assertEquals(reply.status, 200)
+            assertEquals(entrances.map(_.avatar.pos), List.fill(2)(east.center))
+        }
+      }
+    yield ()
+  }
+
+  avatarTest("B2 after Human delegation restores Pilot and Occupied, only the Pilot Step gets Status") { s =>
+    openMonitor(s).use { (first, initial) =>
+      page(s.server, s.id).use { second =>
+        def quiet(page: Page): IO[Unit] = rosterCycles(page).map(assertNoStatus)
+        for
+          _ <- second.welcome(TabRole.Monitor) *> second.nextStatus
+          human <- s.delegate(ActorKind.Human)
+          _ <- (first.roleThenGate(TabRole.Pilot, human), second.roleThenGate(TabRole.Occupied, human)).parTupled
+          moved <- s.world.step(s.id, east.center)
+          _ <- (quiet(first), quiet(second)).parTupled
+          _ <- first.send(ClientFrame.Step(initial.avatar.pos))
+          preceding <- first.through(_.frame.isInstanceOf[ServerFrame.Status])
+          after <- s.avatar
+          following <- rosterCycles(first)
+          _ <- quiet(second)
+        yield
+          assertEquals(human.blockers, List[Blocker](HumanControl))
+          moved match
+            case Right(StepResult.Moved(self)) => assertEquals(self.avatar.pos, east.center)
+            case other => fail(s"expected a world-side move, got $other")
+          assertEquals(statuses(preceding ++ following), List(after))
+          assertEquals(after.avatar.pos, initial.avatar.pos)
+          assertEquals(after.avatar.controller, Controller.Human)
       }
     }
   }

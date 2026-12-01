@@ -41,14 +41,20 @@ object Gateway:
 
   // A close signal bypasses queued traffic. A stalled writer cannot block other players or grow memory indefinitely.
   private case class Outbox(queue: Queue[IO, WebSocketFrame], closed: Deferred[IO, WebSocketFrame.Close],
-                            writer: Mutex[IO]):
-    private def enqueue(frame: WebSocketFrame): IO[Unit] =
-      queue.tryOffer(frame).flatMap(ok => if ok then IO.unit else closed.complete(closeFrame(1013)).void)
+                            writer: Mutex[IO], lastStatus: Ref[IO, Option[AvatarView]]):
+    private def enqueue(frame: WebSocketFrame, avatar: Option[AvatarView] = None): IO[Unit] =
+      queue.tryOffer(frame).flatMap { ok =>
+        if ok then avatar.traverse_(view => lastStatus.set(Some(view)))
+        else closed.complete(closeFrame(1013)).void
+      }
+    private def enqueueServer(frame: ServerFrame): IO[Unit] = frame match
+      case ServerFrame.Status(self) => IO.uncancelable(_ => enqueue(textFrame(frame), Some(self.avatar)))
+      case _ => enqueue(textFrame(frame))
     def offer(frame: WebSocketFrame): IO[Unit] = writer.lock.surround(enqueue(frame))
-    def send(frame: ServerFrame): IO[Unit] = offer(textFrame(frame))
+    def send(frame: ServerFrame): IO[Unit] = writer.lock.surround(enqueueServer(frame))
     // Publish related frames contiguously to this socket. The writer never waits on a reader or the database.
     def sendBatch(frames: List[ServerFrame]): IO[Unit] =
-      writer.lock.surround(frames.traverse_(frame => enqueue(textFrame(frame))))
+      writer.lock.surround(frames.traverse_(enqueueServer))
     def stream: Stream[IO, WebSocketFrame] =
       Stream.fromQueueUnterminated(queue).interruptWhen(closed.get.as(Right(()))) ++ Stream.eval(closed.get)
 
@@ -62,6 +68,8 @@ object Gateway:
                            busBlockers: Map[AccountId, List[Blocker]], activeAgents: Set[AccountId]):
     def tabs(account: AccountId): AccountTabs = accounts.getOrElse(account, AccountTabs.empty)
     def outboxes(account: AccountId): Vector[Outbox] = tabs(account).tabs.map(tab => peers(tab.id).out)
+    def monitorOutboxes(account: AccountId): Vector[Outbox] =
+      tabs(account).tabs.collect { case Tab(id, TabRole.Monitor) => peers(id).out }
     def hasCurrentBlockers(account: AccountId, gate: AgentGate): Boolean =
       published.get(account).fold(!accounts.contains(account))(_.blockers == gate.blockers)
     def hasPublishedGate(account: AccountId, gate: AgentGate): Boolean =
@@ -285,25 +293,53 @@ object Gateway:
         queue <- Resource.eval(Queue.bounded[IO, WebSocketFrame](128))
         closed <- Resource.eval(Deferred[IO, WebSocketFrame.Close])
         writer <- Resource.eval(Mutex[IO])
-        out = Outbox(queue, closed, writer)
+        lastStatus <- Resource.eval(Ref.of[IO, Option[AvatarView]](None))
+        out = Outbox(queue, closed, writer, lastStatus)
         _ <- Resource.make(connect(id, account, out))(_ => locks.withKey(account)(clock.flatMap(disconnect(id, _))))
       yield (out.stream, _.evalMap(receive(account, id, _)))
 
-    private def rosters: IO[Unit] = state.get.flatMap { s =>
-      if s.peers.isEmpty then IO.unit
-      else world.avatars.flatMap { avatars =>
-        val positions = avatars.map(a => a.accountId -> a.pos).toMap
-        val visible = s.peers.valuesIterator.map(_.account).toSet.iterator.map { viewer =>
-          viewer -> positions.get(viewer).toList.flatMap(pos =>
-            RosterView.visible(pos, avatars.filterNot(_.accountId == viewer), rules))
-        }.toMap
-        s.peers.values.toList.traverse_ { peer =>
-          val nearby = visible(peer.account)
-          peer.previous.getAndSet(nearby.iterator.map(_.accountId).toSet).flatMap { previous =>
-            val gone = RosterView.gone(previous, nearby).map(ServerFrame.Gone.apply)
-            peer.out.sendBatch(gone :+ ServerFrame.Roster(nearby))
+    private def rosters(supervisor: Supervisor[IO], pendingStatuses: Ref[IO, Set[AccountId]]): IO[Unit] =
+      state.get.flatMap { s =>
+        if s.peers.isEmpty then IO.unit
+        else world.avatars.flatMap { avatars =>
+          val byAccount = avatars.map(a => a.accountId -> a).toMap
+          val viewers = s.peers.valuesIterator.map(_.account).toSet
+          val visible = viewers.iterator.map { viewer =>
+            viewer -> byAccount.get(viewer).toList.flatMap(avatar =>
+              RosterView.visible(avatar.pos, avatars.filterNot(_.accountId == viewer), rules))
+          }.toMap
+          s.peers.values.toList.traverse_ { peer =>
+            val nearby = visible(peer.account)
+            peer.previous.getAndSet(nearby.iterator.map(_.accountId).toSet).flatMap { previous =>
+              val gone = RosterView.gone(previous, nearby).map(ServerFrame.Gone.apply)
+              peer.out.sendBatch(gone :+ ServerFrame.Roster(nearby))
+            }
+          } *> viewers.toList.traverse_ { account =>
+            val avatar = byAccount.get(account)
+            s.monitorOutboxes(account).existsM(_.lastStatus.get.map(_ != avatar)).flatMap { changed =>
+              // A slow selfStatus read must not delay roster ticks or pile up work for this account.
+              pendingStatuses.modify { pending =>
+                (pending + account, !pending.contains(account))
+              }.flatMap { start =>
+                supervisor.supervise(refreshMonitorStatus(account).handleErrorWith(logTaskError)
+                  .guarantee(pendingStatuses.update(_ - account))).void.whenA(start)
+              }.whenA(changed)
+            }
           }
         }
+      }
+
+    private def refreshMonitorStatus(account: AccountId): IO[Unit] = locks.withKey(account) {
+      state.get.map(_.monitorOutboxes(account)).flatMap { outboxes =>
+        // Recheck under the same lock as role changes and the other Status senders.
+        world.selfStatus(account).flatMap {
+          case Some(self) =>
+            outboxes.traverse_ { out =>
+              out.lastStatus.get.flatMap(previous =>
+                out.send(ServerFrame.Status(self)).whenA(!previous.contains(self.avatar)))
+            }
+          case None => outboxes.traverse_(_.lastStatus.set(None))
+        }.whenA(outboxes.nonEmpty)
       }
     }
 
@@ -360,8 +396,7 @@ object Gateway:
           state.get.map(_.outboxes(account)).flatMap { outboxes =>
             if outboxes.isEmpty then IO.unit
             else world.selfStatus(account).flatMap(_.traverse_ { self =>
-              val frame = textFrame(ServerFrame.Status(self))
-              outboxes.traverse_(_.offer(frame))
+              outboxes.traverse_(_.send(ServerFrame.Status(self)))
             })
           }
         }
@@ -382,7 +417,8 @@ object Gateway:
         _ <- Resource.make(relay.start)(_.cancel)
         supervisor <- Supervisor[IO]
         pending <- Resource.eval(Ref.of[IO, Set[AccountId]](Set.empty))
-        _ <- runEvery(timing.roster, rosters)
+        pendingStatuses <- Resource.eval(Ref.of[IO, Set[AccountId]](Set.empty))
+        _ <- runEvery(timing.roster, rosters(supervisor, pendingStatuses))
         _ <- runEvery(timing.ping, pings)
         _ <- runEvery(timing.sweep, sweep(supervisor, pending))
       yield ()

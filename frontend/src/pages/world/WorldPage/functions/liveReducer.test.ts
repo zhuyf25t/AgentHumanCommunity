@@ -31,7 +31,7 @@ describe("applyServerFrame", () => {
     });
   });
 
-  it("initializes position from the first Status and preserves local movement on later Status", () => {
+  it("U5 initializes Pilot position from the first Status and preserves local movement on later Status", () => {
     const first = applyServerFrame(applyServerFrame(idle, welcome), status);
     expect(first.self).toEqual(status.self);
     expect(first.localPos).toEqual(avatar.pos);
@@ -41,6 +41,33 @@ describe("applyServerFrame", () => {
     const next = applyServerFrame(moving, { kind: "Status", self: updated });
     expect(next.self).toEqual(updated);
     expect(next.localPos).toEqual(moving.localPos);
+  });
+
+  it("U5 follows consecutive server positions in Monitor and resumes Pilot from the last Status", () => {
+    const start = applyServerFrame(applyServerFrame(idle, welcome), status);
+    const monitor = applyServerFrame(start, { kind: "RoleChanged", role: "Monitor" });
+    const firstPos = { x: avatar.pos.x + 1, y: avatar.pos.y };
+    const secondPos = { x: firstPos.x + 1, y: firstPos.y };
+    const first = applyServerFrame(monitor, { kind: "Status", self: { ...status.self, avatar: { ...avatar, pos: firstPos } } });
+    expect(first.localPos).toEqual(firstPos);
+    const second = applyServerFrame(first, { kind: "Status", self: { ...first.self!, avatar: { ...avatar, pos: secondPos } } });
+    expect(second.localPos).toEqual(secondPos);
+    const pilot = applyServerFrame({ ...second, localPos: firstPos }, { kind: "RoleChanged", role: "Pilot" });
+    expect(pilot.connection).toEqual({ kind: "live", role: "Pilot" });
+    expect(pilot.localPos).toEqual(secondPos);
+  });
+
+  it("initializes Pilot from the re-entering Status when the Monitor's avatar was away", () => {
+    const monitor: LiveWorld = {
+      ...idle,
+      connection: { kind: "live", role: "Monitor" },
+      gate: { presence: { delegation: "Agent", worldPages: 1 }, blockers: ["AgentOffline"] },
+      localPos: { x: 5, y: 6 },
+      self: status.self,
+    };
+    const pilot = applyServerFrame(monitor, { kind: "RoleChanged", role: "Pilot" });
+    expect(pilot.localPos).toBeNull();
+    expect(applyServerFrame(pilot, status).localPos).toEqual(avatar.pos);
   });
 
   it("replaces the entire roster and removes Gone accounts immediately", () => {

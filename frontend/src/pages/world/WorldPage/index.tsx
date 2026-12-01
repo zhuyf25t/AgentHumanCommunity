@@ -1,13 +1,17 @@
 // 世界页总装图（README §11.1）。
-import { useCallback, useMemo, useState } from "react";
-import { useLiveWorld } from "@/shared/stores/liveWorldStore";
-import { useSession } from "@/shared/stores/sessionStore";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { AgentGateSchema, DelegationRequestSchema, type AgentGate, type AvatarView, type Pos } from "@/infrastructure/contract";
+import { sendJson } from "@/infrastructure/httpClient";
+import type { CommandState } from "@/shared/commandState";
+import { getLiveWorldSnap, setLiveWorld, useLiveWorld } from "@/shared/stores/liveWorldStore";
+import { getSessionSnap, useSession } from "@/shared/stores/sessionStore";
 import { useSocial } from "@/shared/stores/socialStore";
 import { useWorldInfo } from "@/shared/stores/worldStore";
 import { ActionBar } from "./components/ActionBar";
 import { BigMapOverlay } from "./components/BigMapOverlay";
 import { CircleBanner } from "./components/CircleBanner";
 import { ChatDock } from "./components/ChatDock";
+import { GateBanner } from "./components/GateBanner";
 import { InvitationPrompts } from "./components/InvitationPrompts";
 import { MinimapCorner } from "./components/MinimapCorner";
 import { OccupiedNotice } from "./components/OccupiedNotice";
@@ -16,6 +20,7 @@ import { ChannelColumn, FriendColumn } from "./components/SideColumns";
 import { WorldViewport } from "./components/WorldViewport";
 import { minimapHeightPx } from "./functions/mapProjection";
 import { closedBigMap, selectTile, toggleBigMap, zoomBigMap, type BigMapState } from "./functions/bigMapState";
+import { agentAwayFromWorld, delegationView, nextDelegation } from "./functions/delegation";
 import { nearbyPlayers } from "./functions/social";
 import { useConversation } from "./hooks/useConversation";
 import { useNearbyCircles } from "./hooks/useNearbyCircles";
@@ -34,7 +39,10 @@ export default function WorldPage() {
   const session = useSession();
   const accountId = session.kind === "signedIn" ? session.actor.account.id : null;
   const send = useWorldConnection(accountId);
-  const { localPos, connection, others } = useLiveWorld();
+  const { localPos, connection, others, gate, self } = useLiveWorld();
+  const delegation = delegationView(gate);
+  const mode = delegation?.delegation ?? "Human";
+  const away = agentAwayFromWorld(delegation, self !== null);
   const refreshSocial = useSocialSync(accountId);
   const refreshNearby = useNearbyCircles(accountId, connection.kind === "live");
   const refresh = useCallback(() => {
@@ -45,6 +53,15 @@ export default function WorldPage() {
   const { relations } = useSocial();
   const role = session.kind === "signedIn" && connection.kind === "live" ? connection.role : null;
   const occupied = role === "Occupied";
+  let avatar: AvatarView | null = away ? null : self?.avatar ?? null;
+  if (mode === "Agent" && avatar?.controller.kind !== "Agent") avatar = null;
+  // 回到 Pilot 或 Occupied 已确认人类操控。在线切回时不一定会立即再发 Status。
+  if (mode === "Human" && (role === "Pilot" || occupied) && avatar?.controller.kind === "Agent") {
+    avatar = { ...avatar, controller: { kind: "Human" } };
+  }
+  const switching = useRef(false);
+  const [delegationCommand, setDelegationCommand] = useState<CommandState<AgentGate>>({ kind: "idle" });
+
   const blocked = useMemo(() => new Set(relations?.blocked ?? []), [relations?.blocked]);
   const radius = worldInfo?.rules.interactRadius;
   const nearby = useMemo(
@@ -59,23 +76,56 @@ export default function WorldPage() {
 
   const map = worldInfo?.map ?? null;
   const terrain = useTerrainGrid(map);
+  const currentPos = role === "Monitor" || mode === "Agent" ? self?.avatar.pos ?? localPos : localPos;
+  const lastPosition = useRef<{ accountId: string; pos: Pos } | null>(null);
+  useLayoutEffect(() => {
+    if (accountId === null) lastPosition.current = null;
+    else if (currentPos) lastPosition.current = { accountId, pos: currentPos };
+  }, [accountId, currentPos]);
+  const lastPos = lastPosition.current?.accountId === accountId ? lastPosition.current.pos : null;
   const spawn = map?.spawn;
-  const pos = localPos ?? (spawn ? { x: spawn.x + 0.5, y: spawn.y + 0.5 } : null);
+  const pos = currentPos ?? lastPos ?? (spawn ? { x: spawn.x + 0.5, y: spawn.y + 0.5 } : null);
   const tile = pos && { x: Math.floor(pos.x), y: Math.floor(pos.y) };
   const minimapHeight = minimapHeightPx(map);
-  usePilotMovement(terrain.grid, worldInfo?.rules ?? null, role === "Pilot", bigMap.kind === "open", send);
+  usePilotMovement(terrain.grid, worldInfo?.rules ?? null, role === "Pilot" && mode === "Human", bigMap.kind === "open", send);
+
+  async function toggleDelegation() {
+    const owner = getSessionSnap();
+    const before = getLiveWorldSnap();
+    const view = delegationView(before.gate);
+    if (owner.kind !== "signedIn" || owner.actor.account.id !== accountId || before.connection.kind !== "live" || !view || switching.current) return;
+
+    const body = DelegationRequestSchema.parse({ delegation: nextDelegation(view) });
+    switching.current = true;
+    setDelegationCommand({ kind: "submitting" });
+    const result = await sendJson("POST", "/api/v1/world/delegation", body, AgentGateSchema);
+    switching.current = false;
+    const current = getSessionSnap();
+    if (current.kind !== "signedIn" || current.actor.account.id !== accountId) {
+      setDelegationCommand({ kind: "idle" });
+      return;
+    }
+    if (result.kind === "succeeded") {
+      // 若连接已收到新的闸门快照，保留它，避免较晚返回的 HTTP 响应盖住其他标签页的切换。
+      setLiveWorld(state => state.gate === before.gate ? { ...state, gate: result.result } : state);
+    }
+    setDelegationCommand(result);
+  }
 
   return (
     <div data-testid="world-page" className="relative h-full w-full overflow-hidden">
       <div inert={occupied}>
-        <WorldViewport load={load} grid={terrain.grid} error={terrain.error} you={pos} others={others} connection={connection} />
-        <PlayerCardHud session={session} rules={worldInfo?.rules ?? null} />
+        <WorldViewport load={load} grid={terrain.grid} error={terrain.error} you={pos} self={avatar} previewSelf={mode === "Human"}
+          others={others} hpMax={worldInfo?.rules.hpMax ?? 0} connection={connection} monitorAway={role === "Monitor" && away} />
+        <PlayerCardHud session={session} rules={worldInfo?.rules ?? null} delegation={mode} controller={avatar?.controller ?? null} />
         <FriendColumn refresh={refresh} />
         <MinimapCorner grid={terrain.grid} map={map} you={tile} onOpen={toggle} />
         <ChannelColumn top={minimapHeight + 60} refresh={refresh} />
         <ActionBar onOpenBigMap={toggle} signedIn={accountId !== null} role={role}
-          inWorld={connection.kind === "live" && localPos !== null} nearby={nearby} refresh={refresh} />
+          inWorld={connection.kind === "live" && localPos !== null} nearby={nearby} refresh={refresh}
+          delegation={delegation} delegationCommand={delegationCommand} onToggleDelegation={toggleDelegation} />
         <div className="pointer-events-none absolute left-1/2 top-12 z-10 grid w-72 max-w-[90%] -translate-x-1/2 gap-2">
+          <GateBanner view={delegation} />
           <InvitationPrompts refresh={refresh} />
           <CircleBanner refresh={refresh} />
         </div>
