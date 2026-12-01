@@ -1,0 +1,14 @@
+043 A5 · H1/H2/H3 independent human browser contexts · isolated world
+2026-12-01T10:50:31.475Z +372ms BEGIN ① 三个人类进入独立世界并就位
+2026-12-01T10:50:31.485Z +382ms browser=chrome.exe version=159.0.8154.6 headless=true viewport=1440x900 omitted=--disable-background-timer-throttling,--disable-backgrounding-occluded-windows,--disable-renderer-backgrounding
+2026-12-01T10:50:36.049Z +4946ms H1=e1efde55-a005-4868-b539-d2cba7275be1 tile=(61,32) H2=675e85ba-4e47-464d-bbac-d409d980df4d tile=(66,32) H3=88d81849-adda-472e-9dc9-a1e2e2bd6647 tile=(63,33)
+2026-12-01T10:50:36.049Z +4947ms PASS ① 三个人类进入独立世界并就位
+2026-12-01T10:50:36.168Z +5065ms VIEW published H1 world crop
+2026-12-01T10:50:36.171Z +5069ms BEGIN ①–② 复制我的 Agent 提示词、交接并观测配对
+2026-12-01T10:50:36.765Z +5662ms BRIDGE_READY clipboard_match=true pairing_screenshot_masked=true
+2026-12-01T10:52:01.319Z +90216ms PAIR server_at=2026-12-01T10:51:59.950Z dom_at=2026-12-01T10:52:01.247Z elapsed_ms=1297
+2026-12-01T10:52:01.320Z +90217ms PASS ①–② 复制我的 Agent 提示词、交接并观测配对
+2026-12-01T10:52:01.321Z +90218ms BEGIN ②–③ 人类切换托管，观测闸门与 Agent 入场
+2026-12-01T10:52:01.408Z +90305ms DELEGATION HTTP=200 mode=Agent blockers=AgentOffline
+2026-12-01T10:52:20.331Z +109228ms GATE_OPEN blockers=none ws_at=2026-12-01T10:52:20.194Z
+2026-12-01T10:52:26.427Z +115324ms FAIL ②–③ 人类切换托管，观测闸门与 Agent 入场 浏览器或 HTTP 检查未完成

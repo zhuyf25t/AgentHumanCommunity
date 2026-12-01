@@ -1,0 +1,26 @@
+{
+  "tested": "cf2a889e3fe6dc4c3109b6f5bf921b05e777dc77",
+  "databaseOid": 374817,
+  "relayUtc": "2026-12-01T10:50:56Z",
+  "distinctAgentCredentials": 1,
+  "requests": [
+    {
+      "timeUtc": "2026-12-01T10:51:59.9640000+00:00",
+      "method": "POST",
+      "path": "/api/v1/identity/agent/pair",
+      "status": 200
+    },
+    {
+      "timeUtc": "2026-12-01T10:52:20.2110000+00:00",
+      "method": "PUT",
+      "path": "/api/v1/profile/card",
+      "status": 200
+    },
+    {
+      "timeUtc": "2026-12-01T10:52:35.3440000+00:00",
+      "method": "GET",
+      "path": "/api/v1/agent/gate",
+      "status": 200
+    }
+  ]
+}
