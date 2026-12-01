@@ -14,6 +14,7 @@ import { BigMapOverlay } from "./components/BigMapOverlay";
 import { CircleBanner } from "./components/CircleBanner";
 import { ChatDock, DOCK_WIDTH_PX } from "./components/ChatDock";
 import { useLoadAsks } from "./components/AskCards";
+import { PlayerPopover } from "./components/PlayerPopover";
 import { useChat } from "@/shared/stores/chatStore";
 import { GateBanner } from "./components/GateBanner";
 import { InvitationPrompts } from "./components/InvitationPrompts";
@@ -75,6 +76,8 @@ export default function WorldPage() {
   }, [accountId, connection.kind, refreshSocial, refreshHistory]);
   const { relations } = useSocial();
   useLoadAsks(accountId);
+  const [picked, setPicked] = useState<{ id: string; at: { x: number; y: number } } | null>(null);
+  const closePicked = useCallback(() => setPicked(null), []);
   const chatState = useChat();
   const dockOpen = accountId !== null && chatState.expanded;
   const role = session.kind === "signedIn" && connection.kind === "live" ? connection.role : null;
@@ -144,7 +147,12 @@ export default function WorldPage() {
         {/* 世界区：聊天面板展开时让出右侧 DOCK_WIDTH_PX（README §18.11）；画布、HUD、浮层都以它为参照。 */}
         <div className="absolute inset-y-0 left-0" style={{ right: dockOpen ? DOCK_WIDTH_PX : 0 }}>
         <WorldViewport load={load} grid={terrain.grid} error={terrain.error} you={pos} self={avatar} previewSelf={mode === "Human"}
-          others={others} hpMax={worldInfo?.rules.hpMax ?? 0} connection={connection} monitorAway={role === "Monitor" && away} />
+          others={others} hpMax={worldInfo?.rules.hpMax ?? 0} connection={connection} monitorAway={role === "Monitor" && away}
+          onPickAvatar={accountId ? (id, at) => setPicked({ id, at }) : undefined} />
+        {picked && (
+          <PlayerPopover key={picked.id} accountId={picked.id} at={picked.at} avatar={others.get(picked.id)}
+            selfTile={self?.avatar.tile ?? null} onClose={closePicked} />
+        )}
         <PlayerCardHud session={session} rules={worldInfo?.rules ?? null} delegation={mode} controller={avatar?.controller ?? null} />
         <MinimapCorner grid={terrain.grid} map={map} you={tile} onOpen={toggle} />
         <ActionBar onOpenBigMap={toggle} signedIn={accountId !== null} role={role}

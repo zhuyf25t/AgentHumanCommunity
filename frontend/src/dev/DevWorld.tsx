@@ -12,6 +12,7 @@ import { setWorldInfo } from "@/shared/stores/worldStore";
 import { setAsks } from "@/shared/stores/askStore";
 import { MinimapCorner } from "@/pages/world/WorldPage/components/MinimapCorner";
 import { PlayerCardHud } from "@/pages/world/WorldPage/components/PlayerCardHud";
+import { PlayerPopover } from "@/pages/world/WorldPage/components/PlayerPopover";
 import { WorldViewport } from "@/pages/world/WorldPage/components/WorldViewport";
 import type { Pos } from "@/shared/map/camera";
 import { parseTerrainGrid, terrainAt, walkableTerrain, type TerrainGrid } from "@/shared/map/tiledMap";
@@ -131,6 +132,7 @@ export default function DevWorld() {
   // 模拟的会话控制器：发出的消息直接追加到本地聊天记录。
   const chatState = useChat();
   const [draft, setDraft] = useState("");
+  const [picked, setPicked] = useState<{ id: string; at: { x: number; y: number } } | null>(null);
   const conversation: ConversationController = {
     draft, setDraft, sending: false, loadingEarlier: false, error: null, loadEarlier: () => undefined, refreshHistory: () => undefined,
     send: () => {
@@ -151,7 +153,10 @@ export default function DevWorld() {
     <div data-testid="dev-world" style={{ position: "fixed", inset: 0, background: "#0e151c" }}>
       <div style={{ position: "absolute", top: 0, bottom: 0, left: 0, right: chatState.expanded ? DOCK_WIDTH_PX : 0 }}>
       <WorldViewport load={{ kind: "succeeded", result: info }} grid={grid} error={null} you={you} self={self} previewSelf
-        others={others} hpMax={devRules.hpMax} connection={{ kind: "live", role: "Pilot" }} monitorAway={false} />
+        others={others} hpMax={devRules.hpMax} connection={{ kind: "live", role: "Pilot" }} monitorAway={false}
+        onPickAvatar={(id, at) => setPicked({ id, at })} />
+      {picked && <PlayerPopover key={picked.id} accountId={picked.id} at={picked.at} avatar={others.get(picked.id)}
+        selfTile={self?.tile ?? null} onClose={() => setPicked(null)} />}
       <PlayerCardHud session={{ kind: "signedIn", actor: { account: { id: devSelf.id, email: "dev@example.org", handle: devSelf.handle }, via: "Human" } }}
         rules={devRules} delegation="Human" controller={{ kind: "Human" }} />
       <MinimapCorner map={info.map} grid={grid} you={self?.tile ?? null} onOpen={() => undefined} />

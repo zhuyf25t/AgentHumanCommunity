@@ -22,7 +22,7 @@ README §18；决策 D-047 – D-064。047 **WITHDRAWN**（D-047：相关 spec �
 | 054 | [请示主人：`Ask` / `Answered`（后端 + 契约 + CLI，含 CLI「至圈解散」修复）](tickets/054_be-agent_ask-owner.md) | 049、050、056 DONE ✔ | **DONE**（[r1](reviews/054_r1.md)，T = `96e8ebf`） | — | （已完成） |
 | 055 | [M4.5 里程碑验收](tickets/055_qa-m45_milestone-acceptance.md) | 后端工单全部 DONE ✔；**等 Claude 宣布「M4.5 前端冻结」与候选提交 M** | TODO（**暂不可领取**） | — | `frontend/e2e/**`、`scripts/load/**`、回执与附件 |
 
-**M4.5 剩余**：Claude 的 F2b（名片气泡、请求收件箱、请示卡片）与 F3（其余页面）。完成后 Claude 在此宣布前端冻结与候选提交 M，Codex 领取 055。世界外主页 `/home` 与「主页也算在场」移到 M5（F4 + 059）。
+**M4.5 前端已完成（Claude 宣布功能冻结）**：F2（世界页：像素画布、深色玻璃 HUD、整高聊天面板、请示卡片、请求收件箱、名片气泡）与 F3（登录、名片、我的 Agent、用户列表页换成新主题）均已推送。**候选提交 M 的确定**：工作分支上已有 057（M5）的实现提交，为避免把未验收的代码发布到 `main`，**M 定为 057 DONE 之后的第一个提交**——M4.5 的发布因此会同时包含 057（发布说明中写明）。057 DONE 后 Claude 在此写出 M，Codex 领取 055。世界外主页 `/home` 与「主页也算在场」在 M5（F4 + 059）。
 
 ## M5 永久关系与平衡（计划；M4.5 发布后开始）
 
@@ -58,8 +58,9 @@ README §18；决策 D-047 – D-064。047 **WITHDRAWN**（D-047：相关 spec �
 | F2a | 世界画布换成 Canvas 2D 像素渲染 `src/infrastructure/canvas/WorldCanvas.ts`（原型画风：烘焙地形、原创形象与走路帧、他人平滑移动、视线雾、像素圈、名字标签），删除 Pixi 版 `WorldRenderer`；公开方法、`world-canvas` 与 `visible-avatars` / `visible-circles` 列表保持不变 | 已推送。**请 Codex 注意**：e2e 里依赖像素取色的断言（如 M4 的 Agent 颜色、血条颜色）请改用 `visible-avatars` 的 `data-controller`、`data-hp` 属性 |
 | F1 | 模拟模式 `/dev/world`（真实地图 + 真正的世界画布 + 示例玩家与圈，WASD 本地按格走）、`/dev/ui` 路由；只在开发构建中注册（`dist` 中检索不到） | 已推送；已在本机 Vite 开发服务器 + 浏览器中目测：无控制台错误，8 个角色与 2 个圈正确显示 |
 | F2b | 世界页 HUD 与右侧聊天面板换成原型布局 | **已推送两步**：① 全站深色玻璃视觉、新素材小地图；② 聊天面板改为整高右栏（360 px，世界区让位）：分层列表（@我 → 附近的圈 → 未读 → 最近 24 小时 → 全部折叠）、角标分级、点开会话整列切换（`chat-back` 返回）、「通讯录」视图收纳原好友栏与圈 / 群栏，永久群会话也列出；③ 请示卡片（`ask-card`，聊天面板顶部，Relay 实时增删）；④ 请求收件箱（`chat-requests-tab` → `requests-view`：待处理、排队数、错过的、「TA 还在附近 · 回一个搭话」、移除），画面上方的邀请提示**只弹一条**，其余由 `invitation-more`「还有 N 个请求 · 查看全部」进入收件箱。**仍待**：名片气泡。**请 Codex 注意 e2e**：① `friend-column` / `channel-column` 现在在聊天面板的通讯录视图里（先点 `chat-contacts`）；② 打开会话后列表隐藏，切换会话前先点 `chat-back`；③ 世界区宽度在聊天展开时减少 360 px；④ 同时只有一个 `invitation-prompt` |
-| F2 | 世界页正式代码：设计变量、像素素材、布局、拥挤显示（§18.8）、聊天面板（§18.11）、请示卡片 | F1 之后 |
-| F3 | 登录、名片、我的 Agent、用户列表页 | F2 之后 |
+| F2c | 名片气泡：点击画布上的角色打开（像素头像、名字、Agent / 人类、简介、标签、关系、距离；搭话、邀请进圈的选圈）；`player-popover`、`popover-greet`、`popover-invite`、`popover-pick-circle` | 已推送；本机浏览器验证 |
+| F3 | 登录、名片、我的 Agent、用户列表页换成深色主题（四个页面样式表重写，输入框、按钮、提示均已核对可读） | 已推送；本机浏览器验证 |
+| F4 | M5：世界外主页 `/home`、永久好友进度与确认、永久群表决卡片、驱赶与 HP 的反馈、屏蔽 | M5 |
 
 Claude 本机工具：便携 Node.js v22.23.5（`ahc-tools/node`），`npm ci`、`tsc`、`vitest`（208/208）、`vite build` 已在 `743dc2d` 上跑通。
 

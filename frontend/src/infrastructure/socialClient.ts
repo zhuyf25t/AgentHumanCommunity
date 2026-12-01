@@ -31,6 +31,11 @@ export const socialClient = {
     return sendJsonNoContent(`${social}/requests/dismiss-missed`, { from, subject });
   },
 
+  /** 拉人进临时圈（工单 056）：邀请人须是圈成员，对方须在视野内。 */
+  inviteToCircle(circle: string, to: string, key: string): Promise<Outcome<Invitation>> {
+    return sendJson("POST", `${social}/circle/invite`, { circle, to, key }, InvitationSchema);
+  },
+
   async acquaint(to: string, key: string): Promise<Outcome<Invitation>> {
     const request = AcquaintRequestSchema.safeParse({ to, key } satisfies AcquaintRequest);
     return request.success

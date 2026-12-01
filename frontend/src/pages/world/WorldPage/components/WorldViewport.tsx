@@ -26,6 +26,8 @@ type Props = {
   hpMax: number;
   connection: ConnectionState;
   monitorAway: boolean;
+  /** 点击视野内的其他角色：打开名片气泡（坐标相对于视口左上角，CSS 像素）。 */
+  onPickAvatar?: (accountId: string, at: { x: number; y: number }) => void;
 };
 
 function statusText(load: CommandState<WorldInfo>): string {
@@ -48,7 +50,7 @@ function MapError({ reason }: { reason: string }) {
   );
 }
 
-type TerrainProps = Pick<Props, "self" | "previewSelf" | "others" | "hpMax"> & {
+type TerrainProps = Pick<Props, "self" | "previewSelf" | "others" | "hpMax" | "onPickAvatar"> & {
   grid: TerrainGrid;
   you: Pos;
   circleRadius: number | null;
@@ -57,7 +59,7 @@ type TerrainProps = Pick<Props, "self" | "previewSelf" | "others" | "hpMax"> & {
 };
 type VisibleCircle = CircleShape & Pick<Circle, "phase" | "name">;
 
-function TerrainView({ grid, you, self, previewSelf, others, hpMax, circleRadius, visionRadius, canWalk }: TerrainProps) {
+function TerrainView({ grid, you, self, previewSelf, others, hpMax, circleRadius, visionRadius, canWalk, onPickAvatar }: TerrainProps) {
   const { nearby } = useCircles();
   const x = self?.tile.x ?? Math.floor(you.x);
   const y = self?.tile.y ?? Math.floor(you.y);
@@ -151,7 +153,15 @@ function TerrainView({ grid, you, self, previewSelf, others, hpMax, circleRadius
     <>
       <div ref={host} className="absolute inset-0" onClick={event => {
         const tile = renderer?.tileAt(event.clientX, event.clientY);
-        if (tile) void moveTo(tile);
+        if (!tile) return;
+        // 点到视野内的人：打开名片（同格多人时按 README §18.8 的顺序取第一个）；否则走过去。
+        const picked = avatars.find(avatar => avatar.tile.x === tile.x && avatar.tile.y === tile.y);
+        if (picked && onPickAvatar) {
+          const box = event.currentTarget.getBoundingClientRect();
+          onPickAvatar(picked.accountId, { x: event.clientX - box.left, y: event.clientY - box.top });
+          return;
+        }
+        void moveTo(tile);
       }} />
       <ul data-testid="visible-circles" className="sr-only" aria-label="视野内的圈">
         {renderer && !renderError && circles.map(({ id, name, phase }) => (
@@ -178,12 +188,12 @@ function TerrainView({ grid, you, self, previewSelf, others, hpMax, circleRadius
   );
 }
 
-export function WorldViewport({ load, grid, error, you, self, previewSelf, others, hpMax, connection, monitorAway }: Props) {
+export function WorldViewport({ load, grid, error, you, self, previewSelf, others, hpMax, connection, monitorAway, onPickAvatar }: Props) {
   return (
     <main data-testid="world-viewport" className="absolute inset-0 bg-ground">
       {error !== null
         ? <MapError reason={error} />
-        : grid && you && <TerrainView grid={grid} you={you} self={self} previewSelf={previewSelf} others={others} hpMax={hpMax}
+        : grid && you && <TerrainView grid={grid} you={you} self={self} previewSelf={previewSelf} others={others} hpMax={hpMax} onPickAvatar={onPickAvatar}
             canWalk={connection.kind === "live" && connection.role === "Pilot" && self?.controller.kind === "Human"}
             visionRadius={load.kind === "succeeded" ? load.result.rules.visionRadius : 0}
             circleRadius={load.kind === "succeeded" ? load.result.rules.circleRadius : null} />}

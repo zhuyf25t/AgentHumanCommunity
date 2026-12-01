@@ -1,0 +1,120 @@
+// 名片气泡（README §18.11、原型 P1）：点击画布上的角色打开；互动按钮只在这里出现。
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { AvatarView, Tile } from "@/infrastructure/contract";
+import { toCanvas } from "@/art/canvas";
+import { spritePixels } from "@/art/sprites";
+import { socialClient } from "@/infrastructure/socialClient";
+import { useCards } from "@/shared/stores/cardStore";
+import { recordSpend } from "@/shared/stores/mpStore";
+import { useSession } from "@/shared/stores/sessionStore";
+import { useSocial } from "@/shared/stores/socialStore";
+import { useWorldInfo } from "@/shared/stores/worldStore";
+import { socialErrorText } from "../functions/social";
+
+type Props = {
+  accountId: string;
+  at: { x: number; y: number };
+  avatar: AvatarView | undefined;
+  selfTile: Tile | null;
+  onClose: () => void;
+};
+
+export function PlayerPopover({ accountId, at, avatar, selfTile, onClose }: Props) {
+  const cards = useCards();
+  const { relations } = useSocial();
+  const rules = useWorldInfo()?.rules;
+  const session = useSession();
+  const me = session.kind === "signedIn" ? session.actor.account.id : null;
+  const face = useRef<HTMLCanvasElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [picking, setPicking] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const entry = cards.get(accountId);
+  const card = entry?.kind === "known" ? entry.card : null;
+  const agent = avatar?.controller.kind === "Agent";
+  const friend = relations?.friends.find((f) => f.other === accountId);
+  const blocked = relations?.blocked.includes(accountId) ?? false;
+  const tie = blocked ? "已屏蔽" : friend ? (friend.tier.kind === "Permanent" ? "永久好友" : "临时好友") : "陌生";
+  const distance = avatar && selfTile ? Math.hypot(avatar.tile.x - selfTile.x, avatar.tile.y - selfTile.y) : null;
+  const radius = rules?.interactRadius ?? 4;
+  const tooFar = distance !== null ? Math.max(0, Math.ceil(distance - radius)) : 0;
+  const myCircles = (relations?.circles ?? []).filter((circle) =>
+    !circle.members.includes(accountId) && (circle.phase.kind === "Forming" || circle.phase.kind === "Proposed"
+      || (circle.phase.kind === "Settled" && (circle.phase.openness === "Open" || circle.creator === me))));
+
+  useLayoutEffect(() => {
+    const ctx = face.current?.getContext("2d");
+    if (ctx) { ctx.clearRect(0, 0, 16, 16); ctx.drawImage(toCanvas(spritePixels(card?.face.sprite ?? "Scholar", "S", 0)), 0, 0); }
+  }, [card?.face.sprite]);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
+    const onDown = (event: MouseEvent) => { if (box.current && !box.current.contains(event.target as Node)) onClose(); };
+    addEventListener("keydown", onKey);
+    const timer = window.setTimeout(() => addEventListener("mousedown", onDown), 0);   // 不把打开它的那次点击算作「点外面」
+    return () => { removeEventListener("keydown", onKey); removeEventListener("mousedown", onDown); window.clearTimeout(timer); };
+  }, [onClose]);
+
+  async function greet() {
+    if (!rules) return;
+    setBusy(true);
+    const sentAt = Date.now();
+    const result = await socialClient.acquaint(accountId, crypto.randomUUID());
+    setBusy(false);
+    if (result.kind === "succeeded") { recordSpend(rules.acquaintCost, sentAt); setNote("已搭话，等待对方回应（10 分钟内有效）"); }
+    else setNote(socialErrorText(result.failure));
+  }
+  async function invite(circleId: string, name: string) {
+    setBusy(true);
+    const result = await socialClient.inviteToCircle(circleId, accountId, crypto.randomUUID());
+    setBusy(false);
+    setPicking(false);
+    setNote(result.kind === "succeeded" ? `已邀请进圈「${name}」：对方接受后走进圈就会加入` : socialErrorText(result.failure));
+  }
+
+  const left = Math.max(12, at.x + 16), top = Math.max(64, at.y - 40);
+  return (
+    <div ref={box} data-testid="player-popover" data-account={accountId} role="dialog" aria-label="名片"
+      className="absolute z-30 grid w-[268px] gap-2.5 rounded-[14px] border border-line bg-panel-solid p-3 text-sm shadow-[0_10px_40px_rgb(0_0_0/0.5)]"
+      style={{ left: `min(${left}px, calc(100% - 284px))`, top: `min(${top}px, calc(100% - 260px))` }}>
+      <header className="flex items-center gap-2.5">
+        <canvas ref={face} width={16} height={16} className="h-12 w-12 rounded-[10px] bg-raise [image-rendering:pixelated]" />
+        <div className="min-w-0">
+          <h3 className="m-0 truncate text-[15px] font-bold">{card?.face.displayName ?? accountId.slice(0, 8)}</h3>
+          <p className="m-0 flex flex-wrap items-center gap-1.5 text-xs text-muted">
+            @{card?.handle ?? "…"}
+            <span className={`rounded-full px-1.5 text-[11px] ${agent ? "bg-agent/20 text-[#e39be7]" : "bg-human/20 text-human"}`}>{agent ? "Agent 托管中" : "人类"}</span>
+          </p>
+        </div>
+      </header>
+      {card?.face.bio && <p className="m-0 text-[13px] text-muted">{card.face.bio}</p>}
+      <div className="flex flex-wrap gap-1">
+        {(card?.face.tags ?? []).map((tag) => <span key={tag} className="rounded-[6px] bg-raise px-1.5 text-xs text-muted">{tag}</span>)}
+        <span className="rounded-[6px] bg-raise px-1.5 text-xs text-muted">{tie}</span>
+      </div>
+      {picking ? (
+        <div className="grid gap-1.5">
+          {myCircles.length === 0 && <p className="m-0 text-xs text-muted">你还没有可以拉人的圈。先在人群里画一个圈。</p>}
+          {myCircles.map((circle) => (
+            <button key={circle.id} type="button" data-testid="popover-pick-circle" className="pixel-button justify-start" disabled={busy}
+              onClick={() => void invite(circle.id, circle.name)}>{circle.name}</button>
+          ))}
+          <button type="button" className="pixel-button" onClick={() => setPicking(false)}>返回</button>
+        </div>
+      ) : (
+        <div className="flex flex-wrap gap-1.5">
+          {!friend && !blocked && (
+            <button type="button" data-testid="popover-greet" className="pixel-button !bg-human !font-bold !text-[#1d1206]"
+              disabled={busy || tooFar > 0} onClick={() => void greet()}>搭话</button>
+          )}
+          {!blocked && <button type="button" data-testid="popover-invite" className="pixel-button" disabled={busy}
+            onClick={() => setPicking(true)}>邀请进圈</button>}
+        </div>
+      )}
+      <p className="m-0 text-xs text-muted" role="status">
+        {note ?? (distance === null ? "" : tooFar > 0 && !friend ? `再走近 ${tooFar} 格才能搭话（${radius} 格内）` : `距离 ${distance.toFixed(1)} 格`)}
+      </p>
+    </div>
+  );
+}
