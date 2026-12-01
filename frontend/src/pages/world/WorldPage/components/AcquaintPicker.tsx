@@ -39,12 +39,13 @@ export function AcquaintPicker({ open, nearby, onClose, refresh }: Props) {
     inFlight.current.add(id);
     record(id, action, { kind: "submitting" });
     try {
+      const sentAtMs = Date.now();
       const result = action.kind === "invite" ? await socialClient.acquaint(id, action.key) : await socialClient.block(id);
       if (getSessionSnap() !== session) return;
       record(id, action, result);
       if (result.kind === "succeeded") {
         const rules = getWorldInfoSnap()?.rules;
-        if (action.kind === "invite" && rules) recordSpend(rules.acquaintCost);
+        if (action.kind === "invite" && rules) recordSpend(rules.acquaintCost, sentAtMs);
         refresh();
       } else if (result.failure.kind === "command") {
         if (result.failure.error.kind === "NotEnoughMp") resetMp(result.failure.error.current);

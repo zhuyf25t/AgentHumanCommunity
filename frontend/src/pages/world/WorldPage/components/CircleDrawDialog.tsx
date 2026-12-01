@@ -73,8 +73,10 @@ export function CircleDrawDialog({ requestKey, onClose, refresh }: Props) {
       }}>
       <form onSubmit={event => {
         event.preventDefault();
-        if (!error && !busy) void run(() => socialClient.createCircle(name.trim(), requestKey), () => {
-          recordSpend(cost);
+        if (error || busy) return;
+        const sentAtMs = Date.now();
+        void run(() => socialClient.createCircle(name.trim(), requestKey), () => {
+          recordSpend(cost, sentAtMs);
           onClose();
         });
       }}>

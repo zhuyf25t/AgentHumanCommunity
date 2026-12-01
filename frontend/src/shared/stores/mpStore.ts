@@ -15,9 +15,9 @@ export function resetMp(current: number, nowMs = Date.now()): void {
   rebaseMp(current, nowMs);
 }
 
-export function recordSpend(cost: number): void {
+export function recordSpend(cost: number, sentAtMs: number): void {
   const ledger = getMpLedgerSnap();
-  if (!ledger) return;
+  if (!ledger || ledger.baseAt >= sentAtMs) return;
   let baseAt = ledger.baseAt;
   const rules = getWorldInfoSnap()?.rules;
   if (rules && rules.mpRegenPerSec > 0) {

@@ -151,6 +151,7 @@ export function useConversation(accountId: string | null, refresh: () => void): 
     if (editor.attempted?.text !== draft) editor.attempted = { text: draft, key: crypto.randomUUID() };
     editor.sending = true;
     setSending({ kind: "submitting" });
+    const sentAtMs = Date.now();
     const result = await socialClient.send(open, draft, editor.attempted.key);
     editor.sending = false;
     if (!owner.mounted || !isAccount(accountId)) return;
@@ -160,7 +161,7 @@ export function useConversation(accountId: string | null, refresh: () => void): 
     }
     if (editor.active) setSending(result);
     if (result.kind === "succeeded") {
-      recordSpend(rules.messageCost);
+      recordSpend(rules.messageCost, sentAtMs);
       if (editor.active) {
         editor.attempted = null;
         updateDraft("");
