@@ -1,5 +1,6 @@
 package ahc.services.realtime
 
+import ahc.Load
 import ahc.services.agent.api.AgentApi
 import ahc.infrastructure.{ApiRouter, AppConfig, Auth}
 import ahc.services.chat.api.{ChatApi, ChatEvents, ConversationAccess, ConversationCategory}
@@ -390,7 +391,7 @@ class RelaySpec extends CatsEffectSuite:
       assert(extra.forall(statuses(_).isEmpty), "one Status per page and debit")
       result
 
-  test("E12 acquaintance, circle creation and chat each send one current Status to every payer page within one second") {
+  test("E12 acquaintance, circle creation and chat each send one current Status to every payer page within one second".tag(Load)) {
     runtime().use { r =>
       for
         a <- r.user(1)

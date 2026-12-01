@@ -1,5 +1,6 @@
 package ahc.services.realtime
 
+import ahc.Load
 import ahc.services.identity.objects.IdentityTypes.AccountId
 import ahc.services.realtime.api.{BusItem, EventBus}
 import ahc.services.realtime.objects.Event
@@ -48,7 +49,7 @@ class EventBusSpec extends CatsEffectSuite:
     }
   }
 
-  test("E2 300 publishes finish within the limits and a slow subscriber keeps the newest 256") {
+  test("E2 300 publishes finish within the limits and a slow subscriber keeps the newest 256".tag(Load)) {
     EventBus.live.use { bus =>
       bus.subscribe(alice, capacity = 256).use { received =>
         val events = (1 to 300).toVector.map(event)
