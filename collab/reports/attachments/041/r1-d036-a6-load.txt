@@ -1,0 +1,6 @@
+T=d0a914f403a8e50c415d7ff1108d24483b0eb9e3 | tests=5 failures=0 errors=0 skipped=0
+ahc.services.realtime.EventBusSpec | E2 300 publishes finish within the limits and a slow subscriber keeps the newest 256
+ahc.services.realtime.GatewaySpec | C5/C6 fifty concurrent pilots complete twenty steps each in five seconds with snapshots, then leave
+ahc.services.realtime.RelaySpec | E12 acquaintance, circle creation and chat each send one current Status to every payer page within one second
+ahc.services.world.WorldSpec | C1 a blocked leave writes once; B takes ten steps in 500ms during both leave and snapshot writes
+ahc.services.world.WorldSpec | C5 fifty real accounts enter and take 1000 accepted steps while PostgreSQL snapshots run in five seconds

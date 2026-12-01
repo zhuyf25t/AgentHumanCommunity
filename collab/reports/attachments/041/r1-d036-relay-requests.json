@@ -1,0 +1,693 @@
+{
+  "quiet": {
+    "startUtc": "2026-12-01T06:33:21.885Z",
+    "endUtc": "2026-12-01T06:33:51.885Z",
+    "durationMs": 30000
+  },
+  "A": {
+    "counts": {
+      "relations": 1,
+      "inbox": 1,
+      "circle/nearby": 1,
+      "history": 0
+    },
+    "timeline": [
+      {
+        "endpoint": "relations",
+        "requestUtc": "2026-12-01T06:33:20.662Z",
+        "responseUtc": "2026-12-01T06:33:20.724Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": -1222.2
+      },
+      {
+        "endpoint": "inbox",
+        "requestUtc": "2026-12-01T06:33:20.663Z",
+        "responseUtc": "2026-12-01T06:33:20.724Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": -1221.86
+      },
+      {
+        "endpoint": "relations",
+        "requestUtc": "2026-12-01T06:33:20.933Z",
+        "responseUtc": "2026-12-01T06:33:21.006Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": -951.94
+      },
+      {
+        "endpoint": "inbox",
+        "requestUtc": "2026-12-01T06:33:20.934Z",
+        "responseUtc": "2026-12-01T06:33:21.001Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": -950.56
+      },
+      {
+        "endpoint": "circle/nearby",
+        "requestUtc": "2026-12-01T06:33:20.935Z",
+        "responseUtc": "2026-12-01T06:33:21.006Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": -949.26
+      },
+      {
+        "endpoint": "relations",
+        "requestUtc": "2026-12-01T06:33:21.294Z",
+        "responseUtc": "2026-12-01T06:33:21.327Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": -590.47
+      },
+      {
+        "endpoint": "inbox",
+        "requestUtc": "2026-12-01T06:33:21.294Z",
+        "responseUtc": "2026-12-01T06:33:21.322Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": -590.18
+      },
+      {
+        "endpoint": "circle/nearby",
+        "requestUtc": "2026-12-01T06:33:21.295Z",
+        "responseUtc": "2026-12-01T06:33:21.323Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": -589.78
+      },
+      {
+        "endpoint": "relations",
+        "requestUtc": "2026-12-01T06:33:21.658Z",
+        "responseUtc": "2026-12-01T06:33:21.682Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": -226.89
+      },
+      {
+        "endpoint": "inbox",
+        "requestUtc": "2026-12-01T06:33:21.658Z",
+        "responseUtc": "2026-12-01T06:33:21.683Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": -226.69
+      },
+      {
+        "endpoint": "history",
+        "requestUtc": "2026-12-01T06:33:21.795Z",
+        "responseUtc": "2026-12-01T06:33:21.852Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": -89.67
+      },
+      {
+        "endpoint": "relations",
+        "requestUtc": "2026-12-01T06:33:21.922Z",
+        "responseUtc": "2026-12-01T06:33:21.948Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": true,
+        "msFromQuietStart": 37.11
+      },
+      {
+        "endpoint": "inbox",
+        "requestUtc": "2026-12-01T06:33:21.922Z",
+        "responseUtc": "2026-12-01T06:33:21.948Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": true,
+        "msFromQuietStart": 37.55
+      },
+      {
+        "endpoint": "circle/nearby",
+        "requestUtc": "2026-12-01T06:33:51.338Z",
+        "responseUtc": "2026-12-01T06:33:51.380Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": true,
+        "msFromQuietStart": 29453.28
+      },
+      {
+        "endpoint": "history",
+        "requestUtc": "2026-12-01T06:33:51.937Z",
+        "responseUtc": "2026-12-01T06:33:52.003Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 30052.61
+      },
+      {
+        "endpoint": "relations",
+        "requestUtc": "2026-12-01T06:33:51.972Z",
+        "responseUtc": "2026-12-01T06:33:52.033Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 30087.75
+      },
+      {
+        "endpoint": "inbox",
+        "requestUtc": "2026-12-01T06:33:51.974Z",
+        "responseUtc": "2026-12-01T06:33:52.033Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 30089.23
+      },
+      {
+        "endpoint": "relations",
+        "requestUtc": "2026-12-01T06:33:52.431Z",
+        "responseUtc": "2026-12-01T06:33:52.468Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 30546.34
+      },
+      {
+        "endpoint": "inbox",
+        "requestUtc": "2026-12-01T06:33:52.432Z",
+        "responseUtc": "2026-12-01T06:33:52.477Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 30547.35
+      },
+      {
+        "endpoint": "relations",
+        "requestUtc": "2026-12-01T06:33:52.481Z",
+        "responseUtc": "2026-12-01T06:33:52.502Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 30596.29
+      },
+      {
+        "endpoint": "inbox",
+        "requestUtc": "2026-12-01T06:33:52.481Z",
+        "responseUtc": "2026-12-01T06:33:52.504Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 30596.75
+      },
+      {
+        "endpoint": "relations",
+        "requestUtc": "2026-12-01T06:33:53.165Z",
+        "responseUtc": "2026-12-01T06:33:53.189Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 31280.4
+      },
+      {
+        "endpoint": "inbox",
+        "requestUtc": "2026-12-01T06:33:53.165Z",
+        "responseUtc": "2026-12-01T06:33:53.190Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 31280.67
+      },
+      {
+        "endpoint": "circle/nearby",
+        "requestUtc": "2026-12-01T06:33:53.166Z",
+        "responseUtc": "2026-12-01T06:33:53.184Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 31281.01
+      },
+      {
+        "endpoint": "relations",
+        "requestUtc": "2026-12-01T06:33:53.215Z",
+        "responseUtc": "2026-12-01T06:33:53.244Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 31330.59
+      },
+      {
+        "endpoint": "inbox",
+        "requestUtc": "2026-12-01T06:33:53.215Z",
+        "responseUtc": "2026-12-01T06:33:53.244Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 31330.86
+      },
+      {
+        "endpoint": "relations",
+        "requestUtc": "2026-12-01T06:33:53.802Z",
+        "responseUtc": "2026-12-01T06:33:53.828Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 31917.96
+      },
+      {
+        "endpoint": "inbox",
+        "requestUtc": "2026-12-01T06:33:53.803Z",
+        "responseUtc": "2026-12-01T06:33:53.829Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 31918.47
+      },
+      {
+        "endpoint": "relations",
+        "requestUtc": "2026-12-01T06:33:54.658Z",
+        "responseUtc": "2026-12-01T06:33:54.678Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 32773.86
+      },
+      {
+        "endpoint": "inbox",
+        "requestUtc": "2026-12-01T06:33:54.659Z",
+        "responseUtc": "2026-12-01T06:33:54.681Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 32774.29
+      },
+      {
+        "endpoint": "relations",
+        "requestUtc": "2026-12-01T06:33:54.682Z",
+        "responseUtc": "2026-12-01T06:33:54.699Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 32797.23
+      },
+      {
+        "endpoint": "inbox",
+        "requestUtc": "2026-12-01T06:33:54.682Z",
+        "responseUtc": "2026-12-01T06:33:54.700Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 32797.58
+      },
+      {
+        "endpoint": "history",
+        "requestUtc": "2026-12-01T06:34:22.036Z",
+        "responseUtc": "2026-12-01T06:34:22.096Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 60151.79
+      },
+      {
+        "endpoint": "circle/nearby",
+        "requestUtc": "2026-12-01T06:34:23.197Z",
+        "responseUtc": "2026-12-01T06:34:23.209Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 61312.27
+      },
+      {
+        "endpoint": "relations",
+        "requestUtc": "2026-12-01T06:34:24.715Z",
+        "responseUtc": "2026-12-01T06:34:24.752Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 62830.66
+      },
+      {
+        "endpoint": "inbox",
+        "requestUtc": "2026-12-01T06:34:24.716Z",
+        "responseUtc": "2026-12-01T06:34:24.753Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 62831.04
+      }
+    ]
+  },
+  "B": {
+    "counts": {
+      "relations": 1,
+      "inbox": 1,
+      "circle/nearby": 1,
+      "history": 0
+    },
+    "timeline": [
+      {
+        "endpoint": "relations",
+        "requestUtc": "2026-12-01T06:33:20.662Z",
+        "responseUtc": "2026-12-01T06:33:20.721Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": -1222
+      },
+      {
+        "endpoint": "inbox",
+        "requestUtc": "2026-12-01T06:33:20.663Z",
+        "responseUtc": "2026-12-01T06:33:20.720Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": -1221.7
+      },
+      {
+        "endpoint": "relations",
+        "requestUtc": "2026-12-01T06:33:20.933Z",
+        "responseUtc": "2026-12-01T06:33:21.015Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": -951.94
+      },
+      {
+        "endpoint": "inbox",
+        "requestUtc": "2026-12-01T06:33:20.934Z",
+        "responseUtc": "2026-12-01T06:33:21.014Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": -950.57
+      },
+      {
+        "endpoint": "circle/nearby",
+        "requestUtc": "2026-12-01T06:33:20.935Z",
+        "responseUtc": "2026-12-01T06:33:21.015Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": -949.25
+      },
+      {
+        "endpoint": "relations",
+        "requestUtc": "2026-12-01T06:33:21.571Z",
+        "responseUtc": "2026-12-01T06:33:21.608Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": -313.58
+      },
+      {
+        "endpoint": "inbox",
+        "requestUtc": "2026-12-01T06:33:21.571Z",
+        "responseUtc": "2026-12-01T06:33:21.619Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": -313.28
+      },
+      {
+        "endpoint": "circle/nearby",
+        "requestUtc": "2026-12-01T06:33:21.571Z",
+        "responseUtc": "2026-12-01T06:33:21.608Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": -313
+      },
+      {
+        "endpoint": "relations",
+        "requestUtc": "2026-12-01T06:33:21.670Z",
+        "responseUtc": "2026-12-01T06:33:21.697Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": -214.62
+      },
+      {
+        "endpoint": "inbox",
+        "requestUtc": "2026-12-01T06:33:21.670Z",
+        "responseUtc": "2026-12-01T06:33:21.701Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": -214.24
+      },
+      {
+        "endpoint": "circle/nearby",
+        "requestUtc": "2026-12-01T06:33:51.620Z",
+        "responseUtc": "2026-12-01T06:33:51.653Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": true,
+        "msFromQuietStart": 29735.12
+      },
+      {
+        "endpoint": "relations",
+        "requestUtc": "2026-12-01T06:33:51.720Z",
+        "responseUtc": "2026-12-01T06:33:51.768Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": true,
+        "msFromQuietStart": 29835.9
+      },
+      {
+        "endpoint": "inbox",
+        "requestUtc": "2026-12-01T06:33:51.721Z",
+        "responseUtc": "2026-12-01T06:33:51.774Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": true,
+        "msFromQuietStart": 29836.63
+      },
+      {
+        "endpoint": "history",
+        "requestUtc": "2026-12-01T06:33:52.603Z",
+        "responseUtc": "2026-12-01T06:33:52.633Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 30718.97
+      },
+      {
+        "endpoint": "relations",
+        "requestUtc": "2026-12-01T06:33:52.701Z",
+        "responseUtc": "2026-12-01T06:33:52.764Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 30816.35
+      },
+      {
+        "endpoint": "inbox",
+        "requestUtc": "2026-12-01T06:33:52.702Z",
+        "responseUtc": "2026-12-01T06:33:52.765Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 30817.33
+      },
+      {
+        "endpoint": "relations",
+        "requestUtc": "2026-12-01T06:33:53.775Z",
+        "responseUtc": "2026-12-01T06:33:53.819Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 31890.42
+      },
+      {
+        "endpoint": "inbox",
+        "requestUtc": "2026-12-01T06:33:53.775Z",
+        "responseUtc": "2026-12-01T06:33:53.824Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 31890.64
+      },
+      {
+        "endpoint": "circle/nearby",
+        "requestUtc": "2026-12-01T06:33:53.775Z",
+        "responseUtc": "2026-12-01T06:33:53.818Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 31890.92
+      },
+      {
+        "endpoint": "relations",
+        "requestUtc": "2026-12-01T06:33:53.830Z",
+        "responseUtc": "2026-12-01T06:33:53.854Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 31945.06
+      },
+      {
+        "endpoint": "inbox",
+        "requestUtc": "2026-12-01T06:33:53.830Z",
+        "responseUtc": "2026-12-01T06:33:53.857Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 31945.44
+      },
+      {
+        "endpoint": "relations",
+        "requestUtc": "2026-12-01T06:34:09.583Z",
+        "responseUtc": "2026-12-01T06:34:09.618Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 47698.11
+      },
+      {
+        "endpoint": "inbox",
+        "requestUtc": "2026-12-01T06:34:09.583Z",
+        "responseUtc": "2026-12-01T06:34:09.619Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 47698.94
+      },
+      {
+        "endpoint": "history",
+        "requestUtc": "2026-12-01T06:34:09.584Z",
+        "responseUtc": "2026-12-01T06:34:09.619Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 47699.8
+      },
+      {
+        "endpoint": "circle/nearby",
+        "requestUtc": "2026-12-01T06:34:09.585Z",
+        "responseUtc": "2026-12-01T06:34:09.618Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 47700.9
+      },
+      {
+        "endpoint": "relations",
+        "requestUtc": "2026-12-01T06:34:09.659Z",
+        "responseUtc": "2026-12-01T06:34:09.678Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 47774.55
+      },
+      {
+        "endpoint": "inbox",
+        "requestUtc": "2026-12-01T06:34:09.659Z",
+        "responseUtc": "2026-12-01T06:34:09.678Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 47774.8
+      },
+      {
+        "endpoint": "circle/nearby",
+        "requestUtc": "2026-12-01T06:34:11.563Z",
+        "responseUtc": "2026-12-01T06:34:11.594Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 49678.53
+      },
+      {
+        "endpoint": "circle/nearby",
+        "requestUtc": "2026-12-01T06:34:13.222Z",
+        "responseUtc": "2026-12-01T06:34:13.243Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 51337.7
+      },
+      {
+        "endpoint": "circle/nearby",
+        "requestUtc": "2026-12-01T06:34:14.891Z",
+        "responseUtc": "2026-12-01T06:34:14.909Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 53006.83
+      },
+      {
+        "endpoint": "circle/nearby",
+        "requestUtc": "2026-12-01T06:34:16.511Z",
+        "responseUtc": "2026-12-01T06:34:16.524Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 54626.15
+      },
+      {
+        "endpoint": "circle/nearby",
+        "requestUtc": "2026-12-01T06:34:18.268Z",
+        "responseUtc": "2026-12-01T06:34:18.286Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 56383.88
+      },
+      {
+        "endpoint": "circle/nearby",
+        "requestUtc": "2026-12-01T06:34:19.927Z",
+        "responseUtc": "2026-12-01T06:34:19.972Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 58042.09
+      },
+      {
+        "endpoint": "circle/nearby",
+        "requestUtc": "2026-12-01T06:34:22.033Z",
+        "responseUtc": "2026-12-01T06:34:22.103Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 60148.33
+      },
+      {
+        "endpoint": "circle/nearby",
+        "requestUtc": "2026-12-01T06:34:23.696Z",
+        "responseUtc": "2026-12-01T06:34:23.728Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 61811.69
+      },
+      {
+        "endpoint": "circle/nearby",
+        "requestUtc": "2026-12-01T06:34:25.424Z",
+        "responseUtc": "2026-12-01T06:34:25.469Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 63539.97
+      },
+      {
+        "endpoint": "circle/nearby",
+        "requestUtc": "2026-12-01T06:34:27.078Z",
+        "responseUtc": "2026-12-01T06:34:27.090Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 65193.16
+      },
+      {
+        "endpoint": "circle/nearby",
+        "requestUtc": "2026-12-01T06:34:28.727Z",
+        "responseUtc": "2026-12-01T06:34:28.764Z",
+        "status": 200,
+        "failed": false,
+        "inQuietWindow": false,
+        "msFromQuietStart": 66842.41
+      }
+    ]
+  }
+}
