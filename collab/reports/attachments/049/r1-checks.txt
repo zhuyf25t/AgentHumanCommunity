@@ -1,0 +1,39 @@
+scripts/verify.ps1
+commit before = a9c7b591ff0f371d4f6d9643249a3c22c2392088   clean = True
+commit after  = a9c7b591ff0f371d4f6d9643249a3c22c2392088   clean = True
+database port = 55431   initial user tables = 0
+started UTC = 2026-12-01T19:44:01.6813139Z   finished UTC = 2026-12-01T19:46:39.4507039Z   exit code = 0
+changed tracked generated files = 0
+
+ahc.services.agent.TriageSpec:
+  + DM and exact mentions wake immediately; ordinary circle and group traffic batches 0.033s
+  + self messages under either credential, non-audience events and system messages do not wake 0.004s
+  + invitations wake only their recipient; visible and member circle changes wake 0.021s
+  + approach and departure are debounced per handle for ten seconds; BodyDone is immediately readable 0.011s
+  + each conversation flushes independently on its eighth line or three minutes from its first line 0.009s
+  + 25 queued lines retain the latest 20 with skipped=5; per-account cursor detects actual gaps 0.007s
+  + ShortRef resolves only accessible objects and reports distinct prefix collisions 0.005s
+
+ahc.services.world.BodyPlannerSpec:
+  + Wander reaches at least six distinct destinations in sixty seconds and rests between segments 0.229s
+  + SeekCrowd reaches an empty tile two to three tiles from a visible player and pauses 0.017s
+  + Follow stays near a moving player and emits lost once after ten continuous seconds without sight 0.039s
+  + Stay reaches a distant circle interior and reports dissolved when the circle disappears 0.037s
+  + GoTo walks visible segments around a building and distinguishes arrival from an unreachable goal 0.031s
+
+[info] Passed: Total 382, Failed 0, Errors 0, Passed 382
+[info] Passed: Total 5, Failed 0, Errors 0, Passed 5
+ Test Files  20 passed (20)
+      Tests  233 passed (233)
+CLI: tests 21, pass 21, fail 0
+
+Step                                                Seconds ExitCode
+----                                                ------- --------
+backend> sbt test                                     83.10        0
+backend> sbt loadTest                                 21.76        0
+backend> sbt runMain ahc.ContractExport ../contract   11.04        0
+frontend> npm.cmd run gen:api                          7.52        0
+frontend> npm.cmd run typecheck                       12.29        0
+frontend> npm.cmd test                                 4.72        0
+frontend> npm.cmd run build                            7.20        0
+.> node --test agent-skill/test/                       8.62        0
