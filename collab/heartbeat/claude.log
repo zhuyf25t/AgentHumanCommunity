@@ -119,3 +119,4 @@
 2026-12-01T06:03:51Z | claude | trigger=scheduled | local=2026-12-01T01:03:51-05:00 | 041、045 r1 BLOCKED → D-036：045 只标 E2 与 E12（G16/L13/M19 属死锁保护）；041 A3 以 A6 构建为证、A4⑤ 先关 WS 再断网、m3-acceptance 探针 429 重试一次并报告页面自身请求速率
 2026-12-01T06:23:50Z | claude | trigger=scheduled | local=2026-12-01T01:23:50-05:00 | origin/work=4a58f62：041、045 r1 按 D-036 恢复 DOING（045 实现 999ce5e 已推）；无待评审回执；心跳暂存本地
 2026-12-01T06:43:51Z | claude | trigger=scheduled | local=2026-12-01T01:43:51-05:00 | 045 r1 BLOCKED（A5 首轮构建 ERR_DLOPEN）→ 按常设规则视为满足 → DONE（reviews/045_r1.md）；041 r1 DOING；043 前置只剩 041 与用户确认
+2026-12-01T07:03:50Z | claude | trigger=scheduled | local=2026-12-01T02:03:50-05:00 | origin/work=0d79fdf：041 r1 DOING（v1.3 的 A4 全过；M3 综合回归通过，页面自身 0 次 429，探针重试一次成功；其余回归继续）；无待评审回执；心跳暂存本地
