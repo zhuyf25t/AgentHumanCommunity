@@ -7,7 +7,7 @@
 | 里程碑 | M4.5 |
 | 层-模块 | be-world（含 realtime、agent、social 的适配）+ ct + fe-world（逻辑层） |
 | 依赖 | 无（基于 `main` = `m4` = `b7203d6`） |
-| 版本 | v1（2026-12-01） |
+| 版本 | v1.1（2026-12-01：回应 r1 BLOCKED，§3 增加三处既有测试与一条适配条款；§7 A6 的解释） |
 
 ## 1. 目标
 
@@ -34,6 +34,11 @@
 - `frontend/e2e/**`（改写受影响的行走、在场、负载用例）
 - `scripts/load/**`（负载脚本若发送 `Step`）
 - `collab/reports/048_*`、`collab/reports/attachments/048/**`
+- **v1.1 新增**（r1 回执 §6）：
+  - `backend/src/test/scala/ahc/shared/JsonConventionsSpec.scala`：样例改用 `Tile`、`Facing`、新的 `AvatarView` / `SelfStatus`；逐字比对的约定本身不变。
+  - `backend/src/test/scala/ahc/infrastructure/RateLimitHttpSpec.scala`：WorldApi 测试代理从 `step` 改为 `Walk` 接口，保留真实的轮询计数。
+  - `backend/src/test/scala/ahc/ContractToolsSpec.scala`：T10 改为在新的 OpenAPI 上重新取基线哈希；另加对 048 变化的**精确结构断言**（`WorldInfo.rules` 的增删字段、`AvatarView`、`SelfStatus`、`Route`、`Facing`），确保无关契约不漂移。
+  - 适配条款：`backend/src/test/**` 中其他**仅因 §4 删除或改形的类型**而无法编译的测试，可以做最小适配（不改被测行为）；回执逐个列出文件与原因。
 
 **不得修改**：`frontend/src/ui/**`、`frontend/src/art/**`、`frontend/src/styles.css`、`frontend/prototype/**`（Claude 的视觉层）；数据库迁移（不新增迁移，见 §5.7）。
 
@@ -124,7 +129,7 @@ export function visibleTiles(grid: TerrainGrid, from: { x: number; y: number }, 
 | A3 | 新的世界规则单测（键盘一步、排队、撞墙、撞人、路径穿人、终点被占、路径取消、可见格外点击、不可达、`moveMaxSteps`） | 全部通过 | 测试名列表 |
 | A4 | 浏览器：两个人类账号相距 6 格、中间无遮挡 → 互相可见；一人走到建筑背后 → 对方 `Gone`，画面上该区域在雾里 | 符合 | `r1-vision-open.png`、`r1-vision-wall.png` |
 | A5 | 浏览器：按住 D 2 秒 | 角色连续走约 8 格，动画连续无回弹；服务器 `Status` 与画面一致 | `r1-hold-walk.png` + 时间戳日志 |
-| A6 | 浏览器：点击 12 格外视野内的可达格 | ≤ 200 ms 开始移动，沿路径走到；途中按 W 立刻取消 | 日志 + 截图 |
+| A6 | 浏览器：点击 12 格外视野内的可达格（v1.1：按 r1 的解释——四向路径 ≥ 12 步、目标欧氏距离 ≤ 10） | ≤ 200 ms 开始移动，沿路径走到；途中按 W 立刻取消 | 日志 + 截图 |
 | A7 | 浏览器：点击雾中的格子 | 不移动，该格红框闪烁，无弹窗 | 截图 |
 | A8 | 浏览器窗口 1366×768 与 2560×1440 | 都显示 25×15 格；页面没有滚动条；大地图中滚轮只缩放不滚页面 | 两张截图 |
 | A9 | 负载：10 名人类玩家各自按住方向键随机走 60 秒（改写 `m2-load`） | `Walk` → `Status` p95 ≤ 150 ms；无误判的 `Correction`（撞墙撞人除外，需分类计数） | 输出 |
