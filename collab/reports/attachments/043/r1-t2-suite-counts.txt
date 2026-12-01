@@ -1,0 +1,176 @@
+==== A3-cli-counts.txt ====
+✔ T1 pair normalizes the code and caches the manifest byte for byte (463.1217ms)
+✔ T2 an invalid pairing code exits 12 without writing a token (235.8812ms)
+✔ T3 profile.card substitutes the path parameter and sends only Bearer [redacted] (254.9634ms)
+✔ T4 chat.history uses query parameters and has no request body (245.3484ms)
+✔ T5 chat.send attaches Bearer, CSRF, and JSON and prints an empty 204 as {} (256.787ms)
+✔ T6 world.info does not send Authorization even with a local credential (325.6885ms)
+✔ T7 four usage errors exit 2 before sending any request (651.8353ms)
+✔ T8 423 reports both gate blockers and suggests wait-gate (236.1757ms)
+✔ T9 429 shows retryAfterMs for RateLimited and handles Cooldown (440.352ms)
+✔ T10 other HTTP errors exit 12 and bound non-JSON output to 200 bytes (764.1982ms)
+✔ T11 a closed server exits 13 with or without a cached manifest (552.3392ms)
+✔ T12 wait-gate reports AgentOffline twice and returns on its third poll (309.3401ms)
+✔ T13 wait-gate --timeout 1 exits 10 if the gate remains closed (1163.9415ms)
+✔ T14 normalized local-only text and keywords block all tested write tools (1261.9885ms)
+✔ T15 missing or malformed profile warns once and still sends (398.158ms)
+✔ T16 pairing into two AHC_HOME directories keeps credentials isolated (1200.9799ms)
+✔ T17 journal records exactly three metadata lines without request or response bodies (608.8482ms)
+✔ T18 audit every stdout, stderr, and journal snapshot from T1 through T17 (1.3259ms)
+✔ T19 buildRequest assembles minimum valid inputs for every manifest tool (5.0163ms)
+✔ T20 agent.observe sends wait and ack and uses a wait + 10s timeout (203.9452ms)
+✔ T21 CLI imports only node: modules and has no agent-skill/package.json (1.4674ms)
+Case lines=21
+ℹ tests 21
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+
+==== A3-frontend-counts.txt ====
+file | cases
+src/infrastructure/contract.test.ts | 4
+src/infrastructure/wsFrames.test.ts | 22
+src/pages/auth/functions/authForm.test.ts | 28
+src/pages/me/functions/agentPage.test.ts | 14
+src/pages/me/functions/cardForm.test.ts | 13
+src/pages/world/WorldPage/functions/bigMapState.test.ts | 2
+src/pages/world/WorldPage/functions/chat.test.ts | 5
+src/pages/world/WorldPage/functions/circles.test.ts | 18
+src/pages/world/WorldPage/functions/delegation.test.ts | 5
+src/pages/world/WorldPage/functions/liveReducer.test.ts | 8
+src/pages/world/WorldPage/functions/mapProjection.test.ts | 10
+src/pages/world/WorldPage/functions/pilot.test.ts | 19
+src/pages/world/WorldPage/functions/relay.test.ts | 10
+src/pages/world/WorldPage/functions/social.test.ts | 42
+src/shared/map/camera.test.ts | 1
+src/shared/map/terrainPixels.test.ts | 1
+src/shared/map/tiledMap.test.ts | 4
+src/shared/stores/mpStore.test.ts | 2
+Files=18 cases=208
+ Test Files  18 passed (18)
+      Tests  208 passed (208)
+
+==== A3-ordinary-counts.txt ====
+spec | tests | failures | errors | skipped | seconds
+ahc.ContractSchemaSpec | 7 | 0 | 0 | 0 | 5.656
+ahc.ContractToolsSpec | 10 | 0 | 0 | 0 | 10.481
+ahc.infrastructure.MapLoaderSpec | 12 | 0 | 0 | 0 | 1.526
+ahc.infrastructure.MigrationSpec | 2 | 0 | 0 | 0 | 12.396
+ahc.infrastructure.RateLimiterSpec | 8 | 0 | 0 | 0 | 0.773
+ahc.infrastructure.RateLimitHttpSpec | 9 | 0 | 0 | 0 | 76.562
+ahc.services.agent.AgentSpec | 22 | 0 | 0 | 0 | 95.138
+ahc.services.agent.objects.ViewRenderSpec | 2 | 0 | 0 | 0 | 0.093
+ahc.services.chat.ChatSpec | 17 | 0 | 0 | 0 | 55.792
+ahc.services.chat.objects.MessageChainSpec | 5 | 0 | 0 | 0 | 0.039
+ahc.services.chat.objects.RiskFlagsSpec | 8 | 0 | 0 | 0 | 0.063
+ahc.services.identity.IdentitySpec | 12 | 0 | 0 | 0 | 49.675
+ahc.services.identity.objects.PasswordHashSpec | 3 | 0 | 0 | 0 | 11.139
+ahc.services.identity.PairingSpec | 13 | 0 | 0 | 0 | 62.579
+ahc.services.profile.objects.CardRulesSpec | 3 | 0 | 0 | 0 | 0.062
+ahc.services.profile.ProfileSpec | 10 | 0 | 0 | 0 | 13.24
+ahc.services.realtime.AgentAvatarSpec | 13 | 0 | 0 | 0 | 88.135
+ahc.services.realtime.EventBusSpec | 5 | 0 | 0 | 0 | 0.281
+ahc.services.realtime.GateSpec | 16 | 0 | 0 | 0 | 77.692
+ahc.services.realtime.GatewaySpec | 13 | 0 | 0 | 0 | 3.906
+ahc.services.realtime.objects.FramesSpec | 20 | 0 | 0 | 0 | 0.595
+ahc.services.realtime.objects.RosterViewSpec | 2 | 0 | 0 | 0 | 0.039
+ahc.services.realtime.objects.TabSessionsSpec | 11 | 0 | 0 | 0 | 0.052
+ahc.services.realtime.RelaySpec | 10 | 0 | 0 | 0 | 50.174
+ahc.services.social.CircleSpec | 16 | 0 | 0 | 0 | 75.983
+ahc.services.social.SocialSpec | 15 | 0 | 0 | 0 | 71.772
+ahc.services.world.MoveToSpec | 24 | 0 | 0 | 0 | 81.092
+ahc.services.world.objects.AgentStateSpec | 6 | 0 | 0 | 0 | 0.011
+ahc.services.world.objects.MovementSpec | 10 | 0 | 0 | 0 | 0.034
+ahc.services.world.objects.PathFinderSpec | 10 | 0 | 0 | 0 | 0.279
+ahc.services.world.objects.PresenceSpec | 9 | 0 | 0 | 0 | 0.003
+ahc.services.world.objects.VitalsSpec | 8 | 0 | 0 | 0 | 0.011
+ahc.services.world.objects.WalkGridSpec | 3 | 0 | 0 | 0 | 0.008
+ahc.services.world.WorldSpec | 19 | 0 | 0 | 0 | 18.567
+ahc.shared.JsonConventionsSpec | 11 | 0 | 0 | 0 | 0.018
+ahc.shared.KeyedLocksSpec | 3 | 0 | 0 | 0 | 0.777
+Specs=36 tests=367
+[info] Passed: Total 367, Failed 0, Errors 0, Passed 367
+
+==== A3-load-counts.txt ====
+spec | tests | failures | errors | skipped | seconds
+ahc.ContractSchemaSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.ContractToolsSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.infrastructure.MapLoaderSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.infrastructure.MigrationSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.infrastructure.RateLimiterSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.infrastructure.RateLimitHttpSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.agent.AgentSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.agent.objects.ViewRenderSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.chat.ChatSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.chat.objects.MessageChainSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.chat.objects.RiskFlagsSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.identity.IdentitySpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.identity.objects.PasswordHashSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.identity.PairingSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.profile.objects.CardRulesSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.profile.ProfileSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.realtime.AgentAvatarSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.realtime.EventBusSpec | 1 | 0 | 0 | 0 | 0.09
+ahc.services.realtime.GateSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.realtime.GatewaySpec | 1 | 0 | 0 | 0 | 2.772
+ahc.services.realtime.objects.FramesSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.realtime.objects.RosterViewSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.realtime.objects.TabSessionsSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.realtime.RelaySpec | 1 | 0 | 0 | 0 | 2.358
+ahc.services.social.CircleSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.social.SocialSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.world.MoveToSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.world.objects.AgentStateSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.world.objects.MovementSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.world.objects.PathFinderSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.world.objects.PresenceSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.world.objects.VitalsSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.world.objects.WalkGridSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.world.WorldSpec | 2 | 0 | 0 | 0 | 7.834
+ahc.shared.JsonConventionsSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.shared.KeyedLocksSpec | 0 | 0 | 0 | 0 | 0.0
+Specs=36 tests=5
+[info] Passed: Total 5, Failed 0, Errors 0, Passed 5
+
+==== A3-load-first-counts.txt ====
+spec | tests | failures | errors | skipped | seconds
+ahc.ContractSchemaSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.ContractToolsSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.infrastructure.MapLoaderSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.infrastructure.MigrationSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.infrastructure.RateLimiterSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.infrastructure.RateLimitHttpSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.agent.AgentSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.agent.objects.ViewRenderSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.chat.ChatSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.chat.objects.MessageChainSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.chat.objects.RiskFlagsSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.identity.IdentitySpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.identity.objects.PasswordHashSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.identity.PairingSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.profile.objects.CardRulesSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.profile.ProfileSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.realtime.AgentAvatarSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.realtime.EventBusSpec | 1 | 0 | 0 | 0 | 0.079
+ahc.services.realtime.GateSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.realtime.GatewaySpec | 1 | 0 | 0 | 0 | 2.396
+ahc.services.realtime.objects.FramesSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.realtime.objects.RosterViewSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.realtime.objects.TabSessionsSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.realtime.RelaySpec | 1 | 0 | 0 | 0 | 3.017
+ahc.services.social.CircleSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.social.SocialSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.world.MoveToSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.world.objects.AgentStateSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.world.objects.MovementSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.world.objects.PathFinderSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.world.objects.PresenceSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.world.objects.VitalsSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.world.objects.WalkGridSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.services.world.WorldSpec | 2 | 0 | 0 | 0 | 9.251
+ahc.shared.JsonConventionsSpec | 0 | 0 | 0 | 0 | 0.0
+ahc.shared.KeyedLocksSpec | 0 | 0 | 0 | 0 | 0.0
+Specs=36 tests=5
+[info] Passed: Total 5, Failed 0, Errors 0, Passed 5
