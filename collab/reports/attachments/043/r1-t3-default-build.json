@@ -1,0 +1,88 @@
+{
+  "candidate": "b7203d6e6237550e75a25cb54f7e26ac7c8e0ef1",
+  "baseline": "cf2a889e3fe6dc4c3109b6f5bf921b05e777dc77",
+  "command": "npm.cmd --prefix <T3>/frontend run build",
+  "skillOverrideSet": false,
+  "exit": 0,
+  "sha256MatchedFiles": [
+    {
+      "file": "assets/browserAll-CikkFFks.js",
+      "sha256": "e238725b815977c29ff7f8620c773edfb040720d1d2390e650916129d4a59838"
+    },
+    {
+      "file": "assets/CanvasPool-Cbhmeszy.js",
+      "sha256": "0072b44e3abc2df8da6119beac4b57d11fac5d6ffb0f11c52ad307ff3bc4f345"
+    },
+    {
+      "file": "assets/CanvasRenderer-CuQhW1WN.js",
+      "sha256": "b8d7d01c956e6d4fc31d4fe0ee5377f29244077af52d9bd136f84372ff1d5095"
+    },
+    {
+      "file": "assets/canvasUtils-DAvcs6jb.js",
+      "sha256": "015cfdb32c36a9a7d2416a0d74fdc305284ad8865dde3fe3e9327f9111e12a3d"
+    },
+    {
+      "file": "assets/getTexelRangeRects-DkBOoKCh.js",
+      "sha256": "fcd62598c8d6dc55e1f23f5109761f519bdb650f6048391b5735027ddb82e871"
+    },
+    {
+      "file": "assets/index-aDpFRSh9.js",
+      "sha256": "03aa54c6d35520f94f43cc1b70b7cddb9e9c685717ebdf7bd7f11fc93d58037b"
+    },
+    {
+      "file": "assets/index-DhNNosvn.css",
+      "sha256": "3457ceb39a050d6f561f83b13a29e066894b5e1694a1d8838ff960b8d48c486f"
+    },
+    {
+      "file": "assets/RenderTargetSystem-B-0_Iuze.js",
+      "sha256": "2335841d62ba54dcf21c2c91a4de3faee738381e60fc0afc529ab6e2528e67e7"
+    },
+    {
+      "file": "assets/WebGLRenderer-B_FVqtf8.js",
+      "sha256": "81dd93ff8111baa3cbe3a3253fb8ddeb435bf91ddb701d4b59519c85ca6ba5e3"
+    },
+    {
+      "file": "assets/WebGPURenderer-DT37dd4b.js",
+      "sha256": "f8344ac1655841cc9813bc805d4ee68fd5ad62757ea050de46602a2c0736a959"
+    },
+    {
+      "file": "assets/webworkerAll-qJ9M82ym.js",
+      "sha256": "e0e4e3085f3eada0466e5b1c86a292eb140eb9df8c6330ad6a0eeaf76dc14857"
+    },
+    {
+      "file": "index.html",
+      "sha256": "96d968dea85c1f43c54afc27bf99f34625b865a4b8e7787491d043c16d56e2ba"
+    }
+  ],
+  "identicalGitObjects": [
+    {
+      "path": "frontend/src",
+      "object": "f062e1a4b702ba5918c135e3cdd3306246d3bac6"
+    },
+    {
+      "path": "frontend/src/generated",
+      "object": "32a0d0e4fd88ae15ff8dd2f5034a219943a07379"
+    },
+    {
+      "path": "backend",
+      "object": "01c6ef51bb5140ea7e4216c7eb12d65a9adb32b0"
+    },
+    {
+      "path": "contract/openapi.json",
+      "object": "10fc05747f8d5becdb6c1381afd3b3f5f331b955"
+    },
+    {
+      "path": "contract/ws-frames.schema.json",
+      "object": "7eeb86f89e73de86b24c90540a9b720eb957c726"
+    },
+    {
+      "path": "agent-skill/tools.json",
+      "object": "c44a478eda8a262a491ff923dd7064ad96ab8a5d"
+    },
+    {
+      "path": "agent-skill/SKILL.md",
+      "object": "017648d2b25992123c49866e30dbe49264369225"
+    }
+  ],
+  "gitDiffStat": "frontend/e2e/m4-acceptance.spec.ts | 21 ++++++++++++---------\r\n 1 file changed, 12 insertions(+), 9 deletions(-)"
+}
