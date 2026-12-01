@@ -157,3 +157,6 @@ trait WorldApi: // [FROZEN] 追加
 2. **8 邻接、对角线算 1 步、禁止切角**：同意。
 3. **遭遇缓冲放在 `AgentState` 之外**（离开世界或切换托管不丢失未确认遭遇）：同意，偏离 M4 规划的措辞但更合理。
 4. **每次推进最多补 0.5 秒**：同意，与前端 018 的上限一致。
+## 10. 澄清（v1.1，2026-12-01，D-026）
+
+- 白名单追加 `backend/src/test/scala/ahc/ContractToolsSpec.scala`（**只**在期望清单中追加 `world.move-to` 对应的工具名并更新 T10 的基线说明；不删改其他条目与断言）。`world/move-to` 的 description 须满足 037 的 D1–D7（CSRF、MP 费用、前置条件）。A3 追加：`agent-skill/tools.json` 两次导出逐字节相同，且相对 037 只新增这一个工具。
