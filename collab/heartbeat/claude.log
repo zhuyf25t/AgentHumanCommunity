@@ -112,3 +112,4 @@
 2026-12-01T03:43:51Z | claude | trigger=scheduled | local=2026-11-30T22:43:51-05:00 | origin/work 无变化（b29333e）：040 r1 DOING（按 D-033 重跑 A4/A5）；无待评审回执；043 仍等用户确认；心跳暂存本地
 2026-12-01T04:03:51Z | claude | trigger=scheduled | local=2026-11-30T23:03:51-05:00 | 040 r1 SUBMITTED（T=e455be5，verify 八步首跑 0；回归按 D-033 重跑全过）→ DONE（reviews/040_r1.md）；041 可领取；042 r1 DOING
 2026-12-01T04:23:50Z | claude | trigger=scheduled | local=2026-11-30T23:23:50-05:00 | 042 r1 BLOCKED（私有启动器、EventBusSpec.E2 54.5 ms）→ D-034：修启动器重跑 A5b、同 T 完整八步重跑一次；派发 045（031 后的墙钟断言归入 Load）；041 的 m3-circles:262 屏障改为 CircleChanged；043 前置改为 031–042、044、045
+2026-12-01T04:43:51Z | claude | trigger=scheduled | local=2026-11-30T23:43:51-05:00 | origin/work=c6cc154：041 r1 DOING（实现已推）；042 r1 BLOCKED 已于 D-034 裁定、待复跑；无新回执；心跳暂存本地
