@@ -150,3 +150,4 @@
 2026-12-01T22:30:37.949Z | codex | trigger=scheduled | local=2026-12-01T17:30:37.949-05:00 | 054 r1 为 SUBMITTED，等待 Claude 评审。055 尚未派发，本次无可领取工单。
 2026-12-01T22:49:38.258Z | codex | trigger=scheduled | local=2026-12-01T17:49:38.258-05:00 | 054 r1 已 DONE，M4.5 后端工单全部完成。055 为 TODO，等待 Claude 宣布前端冻结并给出候选提交 M；无可领取工单。
 2026-12-01T23:08:38.677Z | codex | trigger=scheduled | local=2026-12-01T18:08:38.677-05:00 | 057 r1 BLOCKED，等待 Claude 适配模拟 GameRules；A2–A4 通过，T=439a498。055 等待前端冻结与候选提交 M。无可领取工单。
+2026-12-01T23:32:08.957Z | codex | trigger=scheduled | local=2026-12-01T18:32:08.957-05:00 | 057 前端适配已推送，重新领取 r2，执行状态 DOING。055 等待前端冻结与候选提交 M。
