@@ -1,0 +1,31 @@
+041 D-036 · 027、028、040 的旧回归等待点
+T=d0a914f403a8e50c415d7ff1108d24483b0eb9e3
+
+A4 1/1，A5 十一份文件 21/21，单 worker、零重试。相邻原生命令间隔 98.200–102.723 秒，均达到 D-033 的 95 秒。
+同一真实环境由 JVM 23688、Vite 24856 和运行前为空的 PostgreSQL 16 库构成，数据库 OID 303523。按 D-030 设 AHC_RATE_UNAUTH_PER_MIN=1000。
+以下行号对应 T 的测试源码。等待点归因结合 T 的处理逻辑、本轮旧用例原生观测以及 A4 的逐帧与 DOM 证据。仅给出已独立计时的实测值。
+
+027 · frontend/e2e/m3-friends.spec.ts · 1/1，命令耗时 63.885 秒
+
+- 293–300　B 走至 (67, 35)，A 的搭话按钮在原 1 秒断言窗内禁用并显示距离说明。B 返回 (64, 35)，A 可再次搭话。附近玩家位置随世界 WebSocket 更新。
+- 303–330　发起端已发送状态由 HTTP 成功显示，接收端提示由 InvitationSent 更新。B 看到 60 秒倒计时并接受，双方临时栏各有对方一行，期限均为 23h。接受触发 InvitationClosed(accepted) 与 FriendshipChanged，合并补取 relations/inbox，原 7 秒等待通过。
+- 333–370　打开会话时立即请求 history。发送端合并成功响应，折叠端未读和已加载会话的新消息由 Posted 更新，打开后发送已读。B 的 ✉2 和清零满足 7 秒门槛，回信进入 A 已打开的会话满足 5 秒门槛。A4 同一路径实测 Posted 至未读 16.83 ms，打开至显示 57.80 ms，打开至清零 193.70 ms。
+- 373–388　升永久的发起状态由命令成功显示，接收提示由 InvitationSent 更新。B 同意后双方由临时栏进入永久栏，关系由合并补取更新，升级系统消息由 Posted 合并进已打开的会话。原 7 秒断言通过。
+- 392　同一 Chromium 页面实际隐藏 12,230.6 ms，relations、inbox、history 均未发请求。恢复可见后的首请求分别在 0.600、1.174、2.885 ms 发起，每个端点一次，来源为 visibilitychange 即时刷新。
+- 399–430　删除后两个好友栏在原 7 秒门槛内清空，重开聊天窗无可写输入框。接收端经 FriendshipChanged 合并补取，发起端另有命令成功刷新。屏蔽栏、被屏蔽端的明确拒绝和解除后的屏蔽栏更新由原命令响应与刷新路径满足。
+
+028 · frontend/e2e/m3-circles.spec.ts · 1/1，命令耗时 142.761 秒
+
+- 242–273　确认画圈到 HUD 显示 85 用 176 ms。扣费 HTTP 成功和服务器 Status 校准的先后关系另由 A4③ 逐帧确认。B/C 的 InvitationSent 断言在原 7 秒窗内通过。D 在 8 秒窗内收到同一圈的 CircleChanged，独立真实 relations GET 返回 200 并确认无该邀请。D 的原有无提示、可见 Proposed 圈及小地图无标记断言均通过。
+- 279–321　B 接受到 A 显示 Forming 用 332 ms，保留 7 秒门槛。成员数及地图状态随 CircleChanged 更新。C 接受 HTTP 到 A 首见 Settled 为 120,556 ms，三人全程无 Step，接着三端地图的 Settled 检查通过。这里包含服务器约 120 秒的凝固时间。
+- 324–345　A 开放黄圈于 343 ms 的原生阶段内通过，后续成员与阶段由 CircleChanged 和命令成功刷新同步。D 返回圈内后，joinable 提示在原 4 秒门槛内出现，其计算使用世界位置与 nearby 圈状态。随后确认加入时本地命令刷新与 CircleChanged 更新成员关系及 Settled 地图标记。旧测试在这里观测 UI；A4⑥ 单独实证出视野再返回时，位置变化触发的真实 nearby 请求令圈在 1,361.21 ms 内重新显示。
+- 348–387　打开圈聊即请求 history，B 发言后 A/C/D 于 109 ms 内全部看到消息和人类标签，由 Posted 更新。走出几何圈后 C 保持成员资格和历史读取，D 后续发言仍由 Posted 到达 C，原 5 秒门槛通过。圈外只读由世界位置与圈成员模型决定，离开成员关系后的会话移除与成员数通过 CircleChanged 及命令成功补取更新。
+
+040 · frontend/e2e/m4-delegation.spec.ts · 1/1，命令耗时 79.888 秒
+
+- 289–307　真实画圈 HTTP 成功后刷新圈及收件箱，相关 Relay 同步圈状态。圈会话出现，打开后立即请求 history，输入框可写。
+- 311–344　托管点击到 HUD 显示 Agent 为 119.6 ms，收到 RoleChanged(Monitor)。页面仍连接，AgentOffline 横幅与聊天只读均出现，键盘 Step 增量为 0，穿越按钮禁用。角色与闸门状态由原有世界帧驱动。
+- 347–430　从 Agent 发出 agent/gate 到横幅消失为 24.4 ms，Agent HP=100/100、聊天恢复可写。服务端世界状态使小地图呈现四个中间格，到达时刻 arriveAt 后 46 ms 核实目标格，满足 1 秒门槛。
+- 438–475　Agent 静默 65,087.0 ms 后原断言通过，AgentOffline 实测在 60,580.2 ms 出现。切回 Human 的 HUD 更新耗时 251.3 ms，并收到 RoleChanged(Pilot)。走路恢复，真实 Agent 身份查询 200，受 HumanControl 闸门拦截的目录查询 423。该段使用 GateChanged、RoleChanged、Status 与 Roster 的世界状态路径。
+
+A7 将两张本轮重拍的 M0 截图按 SHA-256 归档后恢复原始字节。266 张跟踪 PNG 全部与 T 的 Git blob 一致。最终 Git porcelain 输出为空，8080 和 5173 的本轮监听均已停止。

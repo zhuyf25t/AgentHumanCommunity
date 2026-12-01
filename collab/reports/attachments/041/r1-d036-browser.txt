@@ -1,0 +1,54 @@
+T=d0a914f403a8e50c415d7ff1108d24483b0eb9e3 | same backend PID=23688 same Vite PID=24856 same database=ahc_m4_041_r1_browser_v3 OID=303523
+A4 | native launches/full headless Chromium=1 | OS readbacks=1 | version=159.0.8154.6 | matching DB sockets=10
+A4 | D-036 physical browser API requests/actual 429=97/0 | page-owned API requests=96 | capture issues=0
+  A all API | total=49 | natural UTC second=11 | sliding 1s=14 | sliding 5s=25 | in flight=4 | actual 429=0
+  A human bucket | total=47 | natural UTC second=11 | sliding 1s=14 | sliding 5s=25 | in flight=3 | actual 429=0
+  A D-036 human replay | modeled 429=0 | minimum remaining tokens=9.475 | conservative max possible demand minus refill=10.99 | possible rows included=0
+  B all API | total=47 | natural UTC second=9 | sliding 1s=11 | sliding 5s=16 | in flight=4 | actual 429=0
+  B human bucket | total=45 | natural UTC second=7 | sliding 1s=10 | sliding 5s=14 | in flight=4 | actual 429=0
+  B D-036 human replay | modeled 429=0 | minimum remaining tokens=12.37 | conservative max possible demand minus refill=8.105 | possible rows included=0
+A5friends | elapsed from prior program end to next program start=98381 ms
+A5friends | native launches/full headless Chromium=1 | OS readbacks=1 | version=159.0.8154.6 | matching DB sockets=10
+A5circles | elapsed from prior program end to next program start=99312 ms
+A5circles | native launches/full headless Chromium=1 | OS readbacks=1 | version=159.0.8154.6 | matching DB sockets=10
+A5m3 | elapsed from prior program end to next program start=99797 ms
+A5m3 | native launches/full headless Chromium=1 | OS readbacks=1 | version=159.0.8154.6 | matching DB sockets=10
+A5m3 | D-036 physical browser API requests/actual 429=191/0 | page-owned API requests=191 | capture issues=0
+  A all API | total=73 | natural UTC second=10 | sliding 1s=15 | sliding 5s=39 | in flight=4 | actual 429=0
+  A human bucket | total=71 | natural UTC second=10 | sliding 1s=15 | sliding 5s=39 | in flight=3 | actual 429=0
+  A D-036 human replay | modeled 429=0 | minimum remaining tokens=1.835 | conservative max possible demand minus refill=18.69 | possible rows included=0
+  B all API | total=65 | natural UTC second=13 | sliding 1s=16 | sliding 5s=37 | in flight=4 | actual 429=0
+  B human bucket | total=63 | natural UTC second=13 | sliding 1s=16 | sliding 5s=37 | in flight=3 | actual 429=0
+  B D-036 human replay | modeled 429=0 | minimum remaining tokens=0.68 | conservative max possible demand minus refill=19.445 | possible rows included=0
+  C all API | total=53 | natural UTC second=11 | sliding 1s=14 | sliding 5s=21 | in flight=4 | actual 429=0
+  C human bucket | total=51 | natural UTC second=11 | sliding 1s=14 | sliding 5s=21 | in flight=3 | actual 429=0
+  C D-036 human replay | modeled 429=0 | minimum remaining tokens=8.045 | conservative max possible demand minus refill=12.205 | possible rows included=0
+A5pair | elapsed from prior program end to next program start=102723 ms
+A5pair | native launches/full headless Chromium=1 | OS readbacks=1 | version=159.0.8154.6 | matching DB sockets=10
+A5delegation | elapsed from prior program end to next program start=100808 ms
+A5delegation | native launches/full headless Chromium=1 | OS readbacks=1 | version=159.0.8154.6 | matching DB sockets=10
+A5world | elapsed from prior program end to next program start=98836 ms
+A5world | native launches/full headless Chromium=1 | OS readbacks=1 | version=159.0.8154.6 | matching DB sockets=10
+A5map | elapsed from prior program end to next program start=98435 ms
+A5map | native launches/full headless Chromium=1 | OS readbacks=1 | version=159.0.8154.6 | matching DB sockets=10
+A5auth | elapsed from prior program end to next program start=98200 ms
+A5auth | native launches/full headless Chromium=1 | OS readbacks=1 | version=159.0.8154.6 | matching DB sockets=10
+A5profile | elapsed from prior program end to next program start=98377 ms
+A5profile | native launches/full headless Chromium=1 | OS readbacks=1 | version=159.0.8154.6 | matching DB sockets=10
+A5ws | elapsed from prior program end to next program start=98594 ms
+A5ws | native launches/full headless Chromium=1 | OS readbacks=1 | version=159.0.8154.6 | matching DB sockets=10
+A5walk | elapsed from prior program end to next program start=98801 ms
+A5walk | native launches/full headless Chromium=2 | OS readbacks=2 | version=159.0.8154.6 | matching DB sockets=10
+2026-12-01T06:36:04.2311526+00:00 | Grace A4 -> A5friends | server presenceGraceSec=90 | minimum seconds=95 | actual ms=95005 | UTC 2026-12-01T06:34:29.2234876+00:00 to 2026-12-01T06:36:04.2290594+00:00
+2026-12-01T06:38:46.6125961+00:00 | Grace A5friends -> A5circles | server presenceGraceSec=90 | minimum seconds=95 | actual ms=95137 | UTC 2026-12-01T06:37:11.4739066+00:00 to 2026-12-01T06:38:46.6119097+00:00
+2026-12-01T06:42:48.9796917+00:00 | Grace A5circles -> A5m3 | server presenceGraceSec=90 | minimum seconds=95 | actual ms=95432 | UTC 2026-12-01T06:41:13.5461664+00:00 to 2026-12-01T06:42:48.9790428+00:00
+2026-12-01T06:46:49.1590077+00:00 | Grace A5m3 -> A5pair | server presenceGraceSec=90 | minimum seconds=95 | actual ms=95467 | UTC 2026-12-01T06:45:13.6914519+00:00 to 2026-12-01T06:46:49.1586660+00:00
+2026-12-01T06:49:00.6336671+00:00 | Grace A5pair -> A5delegation | server presenceGraceSec=90 | minimum seconds=95 | actual ms=95483 | UTC 2026-12-01T06:47:25.1502254+00:00 to 2026-12-01T06:49:00.6333619+00:00
+2026-12-01T06:52:01.3282792+00:00 | Grace A5delegation -> A5world | server presenceGraceSec=90 | minimum seconds=95 | actual ms=95491 | UTC 2026-12-01T06:50:25.8357394+00:00 to 2026-12-01T06:52:01.3273545+00:00
+2026-12-01T06:53:46.5815934+00:00 | Grace A5world -> A5map | server presenceGraceSec=90 | minimum seconds=95 | actual ms=95289 | UTC 2026-12-01T06:52:11.2919141+00:00 to 2026-12-01T06:53:46.5810816+00:00
+2026-12-01T06:55:31.9090552+00:00 | Grace A5map -> A5auth | server presenceGraceSec=90 | minimum seconds=95 | actual ms=95072 | UTC 2026-12-01T06:53:56.8356441+00:00 to 2026-12-01T06:55:31.9085309+00:00
+2026-12-01T06:57:25.7285485+00:00 | Grace A5auth -> A5profile | server presenceGraceSec=90 | minimum seconds=95 | actual ms=95035 | UTC 2026-12-01T06:55:50.6923921+00:00 to 2026-12-01T06:57:25.7280417+00:00
+2026-12-01T06:59:29.8385938+00:00 | Grace A5profile -> A5ws | server presenceGraceSec=90 | minimum seconds=95 | actual ms=95136 | UTC 2026-12-01T06:57:54.7013831+00:00 to 2026-12-01T06:59:29.8379733+00:00
+2026-12-01T07:04:30.0934199+00:00 | Grace A5ws -> A5walk | server presenceGraceSec=90 | minimum seconds=95 | actual ms=95139 | UTC 2026-12-01T07:02:54.9533155+00:00 to 2026-12-01T07:04:30.0931806+00:00
+Viewport=1440x900 | ignored Playwright defaults --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding
+Historical screenshot archive checked separately. Owned jobs closed=true remaining listeners=0

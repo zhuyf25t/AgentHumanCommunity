@@ -1,0 +1,25 @@
+git --no-optional-locks diff --name-status 4d50c84d6fa076f3e04f53ad1e7c90978a06e2b2 d0a914f403a8e50c415d7ff1108d24483b0eb9e3 -- frontend/src frontend/e2e
+M	frontend/e2e/m3-acceptance.spec.ts
+M	frontend/e2e/m3-circles.spec.ts
+A	frontend/e2e/m4-relay.spec.ts
+M	frontend/src/infrastructure/contract.ts
+M	frontend/src/pages/world/WorldPage/components/AcquaintPicker.tsx
+M	frontend/src/pages/world/WorldPage/components/CircleDrawDialog.tsx
+A	frontend/src/pages/world/WorldPage/functions/relay.test.ts
+A	frontend/src/pages/world/WorldPage/functions/relay.ts
+M	frontend/src/pages/world/WorldPage/hooks/useConversation.ts
+M	frontend/src/pages/world/WorldPage/hooks/useNearbyCircles.ts
+A	frontend/src/pages/world/WorldPage/hooks/useRelaySync.ts
+M	frontend/src/pages/world/WorldPage/hooks/useSocialSync.ts
+M	frontend/src/pages/world/WorldPage/hooks/useWorldConnection.ts
+M	frontend/src/pages/world/WorldPage/index.tsx
+A	frontend/src/shared/stores/mpStore.test.ts
+M	frontend/src/shared/stores/mpStore.ts
+
+git --no-optional-locks diff --name-status T^ T
+M	frontend/e2e/m3-acceptance.spec.ts
+M	frontend/e2e/m4-relay.spec.ts
+
+Final browser checkout: git --no-optional-locks rev-parse HEAD
+d0a914f403a8e50c415d7ff1108d24483b0eb9e3
+git --no-optional-locks status --porcelain: exit=0, stdout=0 bytes

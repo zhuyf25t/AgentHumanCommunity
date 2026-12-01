@@ -1,0 +1,14 @@
+A4 initial | HEAD=d0a914f403a8e50c415d7ff1108d24483b0eb9e3 | git --no-optional-locks status --porcelain=<empty>
+A4 before Playwright | HEAD=d0a914f403a8e50c415d7ff1108d24483b0eb9e3 | git --no-optional-locks status --porcelain=<empty>
+A5friends before Playwright | HEAD=d0a914f403a8e50c415d7ff1108d24483b0eb9e3 | git --no-optional-locks status --porcelain=<empty>
+A5circles before Playwright | HEAD=d0a914f403a8e50c415d7ff1108d24483b0eb9e3 | git --no-optional-locks status --porcelain=<empty>
+A5m3 before Playwright | HEAD=d0a914f403a8e50c415d7ff1108d24483b0eb9e3 | git --no-optional-locks status --porcelain=<empty>
+A5pair before Playwright | HEAD=d0a914f403a8e50c415d7ff1108d24483b0eb9e3 | git --no-optional-locks status --porcelain=<empty>
+A5delegation before Playwright | HEAD=d0a914f403a8e50c415d7ff1108d24483b0eb9e3 | git --no-optional-locks status --porcelain=<empty>
+A5world before Playwright | HEAD=d0a914f403a8e50c415d7ff1108d24483b0eb9e3 | git --no-optional-locks status --porcelain=<empty>
+A5map before Playwright | HEAD=d0a914f403a8e50c415d7ff1108d24483b0eb9e3 | git --no-optional-locks status --porcelain= M collab/reports/attachments/000/r1-bigmap-open.png |  M collab/reports/attachments/000/r1-world-idle.png
+A5auth before Playwright | HEAD=d0a914f403a8e50c415d7ff1108d24483b0eb9e3 | git --no-optional-locks status --porcelain= M collab/reports/attachments/000/r1-bigmap-open.png |  M collab/reports/attachments/000/r1-world-idle.png
+A5profile before Playwright | HEAD=d0a914f403a8e50c415d7ff1108d24483b0eb9e3 | git --no-optional-locks status --porcelain= M collab/reports/attachments/000/r1-bigmap-open.png |  M collab/reports/attachments/000/r1-world-idle.png
+A5ws before Playwright | HEAD=d0a914f403a8e50c415d7ff1108d24483b0eb9e3 | git --no-optional-locks status --porcelain= M collab/reports/attachments/000/r1-bigmap-open.png |  M collab/reports/attachments/000/r1-world-idle.png
+A5walk before Playwright | HEAD=d0a914f403a8e50c415d7ff1108d24483b0eb9e3 | git --no-optional-locks status --porcelain= M collab/reports/attachments/000/r1-bigmap-open.png |  M collab/reports/attachments/000/r1-world-idle.png
+A7 after preserving fresh screenshots and restoring original bytes | HEAD=d0a914f403a8e50c415d7ff1108d24483b0eb9e3 | git --no-optional-locks status --porcelain=<empty>

@@ -1,0 +1,44 @@
+041 A5 | T=d0a914f403a8e50c415d7ff1108d24483b0eb9e3
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-041-d036-browsertools/playwright.cjs e2e/m3-friends.spec.ts
+startUTC=2026-12-01T06:36:07.574Z endUTC=2026-12-01T06:37:11.459Z seconds=63.885 native exit=0 | m3-friends passed=1/1 | workers=1 retries=0
+  m3-friends.spec.ts:246 | passed | ms=59320 | retry=0
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-041-d036-browsertools/playwright.cjs e2e/m3-circles.spec.ts
+startUTC=2026-12-01T06:38:50.771Z endUTC=2026-12-01T06:41:13.532Z seconds=142.761 native exit=0 | m3-circles passed=1/1 | workers=1 retries=0
+  m3-circles.spec.ts:192 | passed | ms=138050 | retry=0
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-041-d036-browsertools/playwright.cjs e2e/m3-acceptance.spec.ts
+startUTC=2026-12-01T06:42:53.329Z endUTC=2026-12-01T06:45:13.676Z seconds=140.347 native exit=0 | m3-acceptance passed=1/1 | workers=1 retries=0
+  m3-acceptance.spec.ts:366 | passed | ms=134707 | retry=0
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-041-d036-browsertools/playwright.cjs e2e/m4-pairing.spec.ts
+startUTC=2026-12-01T06:46:56.399Z endUTC=2026-12-01T06:47:25.125Z seconds=28.726 native exit=0 | m4-pairing passed=1/1 | workers=1 retries=0
+  m4-pairing.spec.ts:103 | passed | ms=21581 | retry=0
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-041-d036-browsertools/playwright.cjs e2e/m4-delegation.spec.ts
+startUTC=2026-12-01T06:49:05.933Z endUTC=2026-12-01T06:50:25.821Z seconds=79.888 native exit=0 | m4-delegation passed=1/1 | workers=1 retries=0
+  m4-delegation.spec.ts:102 | passed | ms=74449 | retry=0
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-041-d036-browsertools/playwright.cjs e2e/m0-world.spec.ts
+startUTC=2026-12-01T06:52:04.657Z endUTC=2026-12-01T06:52:11.277Z seconds=6.62 native exit=0 | m0-world passed=1/1 | workers=1 retries=0
+  m0-world.spec.ts:7 | passed | ms=2428 | retry=0
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-041-d036-browsertools/playwright.cjs e2e/m1-map.spec.ts
+startUTC=2026-12-01T06:53:49.712Z endUTC=2026-12-01T06:53:56.821Z seconds=7.109 native exit=0 | m1-map passed=2/2 | workers=1 retries=0
+  m1-map.spec.ts:65 | passed | ms=1870 | retry=0
+  m1-map.spec.ts:83 | passed | ms=1070 | retry=0
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-041-d036-browsertools/playwright.cjs e2e/m1-auth.spec.ts
+startUTC=2026-12-01T06:55:35.021Z endUTC=2026-12-01T06:55:50.678Z seconds=15.657 native exit=0 | m1-auth passed=4/4 | workers=1 retries=0
+  m1-auth.spec.ts:68 | passed | ms=4930 | retry=0
+  m1-auth.spec.ts:97 | passed | ms=2313 | retry=0
+  m1-auth.spec.ts:107 | passed | ms=2288 | retry=0
+  m1-auth.spec.ts:117 | passed | ms=1800 | retry=0
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-041-d036-browsertools/playwright.cjs e2e/m1-profile.spec.ts
+startUTC=2026-12-01T06:57:29.055Z endUTC=2026-12-01T06:57:54.687Z seconds=25.632 native exit=0 | m1-profile passed=3/3 | workers=1 retries=0
+  m1-profile.spec.ts:40 | passed | ms=1662 | retry=0
+  m1-profile.spec.ts:53 | passed | ms=2716 | retry=0
+  m1-profile.spec.ts:96 | passed | ms=16750 | retry=0
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-041-d036-browsertools/playwright.cjs e2e/m1-ws.spec.ts
+startUTC=2026-12-01T06:59:33.281Z endUTC=2026-12-01T07:02:54.939Z seconds=201.658 native exit=0 | m1-ws passed=5/5 | workers=1 retries=0
+  m1-ws.spec.ts:146 | passed | ms=918 | retry=0
+  m1-ws.spec.ts:155 | passed | ms=2313 | retry=0
+  m1-ws.spec.ts:167 | passed | ms=3470 | retry=0
+  m1-ws.spec.ts:188 | passed | ms=94370 | retry=0
+  m1-ws.spec.ts:203 | passed | ms=95423 | retry=0
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-041-d036-browsertools/playwright.cjs e2e/m1-walk.spec.ts
+startUTC=2026-12-01T07:04:33.740Z endUTC=2026-12-01T07:04:59.043Z seconds=25.303 native exit=0 | m1-walk passed=1/1 | workers=1 retries=0
+  m1-walk.spec.ts:187 | passed | ms=19802 | retry=0

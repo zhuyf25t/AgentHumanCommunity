@@ -1,0 +1,15 @@
+{
+  "tested": "d0a914f403a8e50c415d7ff1108d24483b0eb9e3",
+  "database": "ahc_m4_041_r1_browser_v3",
+  "oid": "303523",
+  "backendPid": 23688,
+  "vitePid": 24856,
+  "started": "2026-12-01T06:31:50.3827429+00:00",
+  "ended": "2026-12-01T07:05:04.1015460+00:00",
+  "A4": 0,
+  "A5": 0,
+  "closedJobs": true,
+  "remainingListeners": 0,
+  "issues": [],
+  "complete": true
+}
