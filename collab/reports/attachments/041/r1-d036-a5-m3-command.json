@@ -1,0 +1,26 @@
+{
+  "tested": "d0a914f403a8e50c415d7ff1108d24483b0eb9e3",
+  "group": "A5m3",
+  "database": "ahc_m4_041_r1_browser_v3",
+  "oid": "303523",
+  "workdir": "frontend",
+  "program": "npx.cmd",
+  "arguments": [
+    "playwright",
+    "test",
+    "--workers=1",
+    "--trace=off",
+    "--config",
+    "<scratch>/m4-041-d036-browsertools/playwright.cjs",
+    "e2e/m3-acceptance.spec.ts"
+  ],
+  "start": "2026-12-01T06:42:53.329Z",
+  "end": "2026-12-01T06:45:13.676Z",
+  "seconds": 140.347,
+  "exitCode": 0,
+  "signal": null,
+  "launches": 1,
+  "invalidLaunches": 0,
+  "osObserved": 1,
+  "osInvalid": 0
+}

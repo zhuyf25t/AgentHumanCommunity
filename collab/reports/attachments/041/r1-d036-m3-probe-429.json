@@ -1,0 +1,10 @@
+[
+  {
+    "role": "A",
+    "source": "api-probe",
+    "method": "GET",
+    "endpoint": "/api/v1/chat/verify",
+    "status": 429,
+    "retryAfterMs": 151
+  }
+]
