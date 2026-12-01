@@ -75,7 +75,7 @@ test("匹配的地图在世界、小地图和大地图显示真实地形及居�
   await expect(page.getByTestId("map-error")).toHaveCount(0);
   await page.screenshot({ path: screenshotPath(testInfo, "r1-map-world.png"), fullPage: true });
 
-  await page.keyboard.press("Space");
+  await page.keyboard.press("m");
   await expectTerrainCanvas(page.getByTestId("big-map-canvas"));
   await page.screenshot({ path: screenshotPath(testInfo, "r1-map-bigmap.png"), fullPage: true });
 });
@@ -92,7 +92,7 @@ test("地图版本不匹配时显示双方版本，坐标与大地图定位仍�
   await expect(page.getByTestId("mp-value")).toHaveText("100/100");
   await page.screenshot({ path: screenshotPath(testInfo, "r1-map-mismatch.png"), fullPage: true });
 
-  await page.keyboard.press("Space");
+  await page.keyboard.press("m");
   await expect(page.getByTestId("big-map")).toBeVisible();
   await expect(page.getByTestId("big-map-canvas")).toHaveCount(0);
   await page.getByTestId("coord-x").fill("10");

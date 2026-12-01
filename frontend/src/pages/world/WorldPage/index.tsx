@@ -34,6 +34,18 @@ import { useTerrainGrid } from "./hooks/useTerrainGrid";
 import { useWorldConnection } from "./hooks/useWorldConnection";
 
 export default function WorldPage() {
+  useLayoutEffect(() => {
+    const root = document.documentElement.style;
+    const body = document.body.style;
+    const rootOverflow = root.overflow;
+    const bodyOverflow = body.overflow;
+    root.overflow = "hidden";
+    body.overflow = "hidden";
+    return () => {
+      root.overflow = rootOverflow;
+      body.overflow = bodyOverflow;
+    };
+  }, []);
   const load = useLoadWorldInfo();
   useLoadSession();
   const worldInfo = useWorldInfo();

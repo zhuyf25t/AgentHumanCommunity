@@ -105,7 +105,7 @@ export function ActionBar({
           </span>
         )}
       </div>
-      <p className="mt-1 text-[11px] opacity-70">{!monitor && "WASD 移动 · "}空格 大地图 · Esc 关闭</p>
+      <p className="mt-1 text-[11px] opacity-70">{!monitor && "WASD 移动 · "}M 大地图 · Esc 关闭</p>
     </nav>
   );
 }

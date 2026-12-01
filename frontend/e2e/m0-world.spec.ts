@@ -22,6 +22,8 @@ test("world status, minimap and big map use the live contract", async ({ page, b
   await page.screenshot({ path: attachment("world-idle"), fullPage: true });
 
   await page.keyboard.press("Space");
+  await expect(byId("big-map")).toBeHidden();
+  await page.keyboard.press("m");
   const overlay = byId("big-map");
   await expect(overlay).toBeVisible();
   await byId("big-map-viewport").hover();
@@ -44,6 +46,6 @@ test("world status, minimap and big map use the live contract", async ({ page, b
   await expect(overlay).toBeHidden();
   await minimap.click();
   await expect(overlay).toBeVisible();
-  await byId("coord-x").press("Space");
+  await byId("coord-x").press("m");
   await expect(overlay).toBeVisible();
 });

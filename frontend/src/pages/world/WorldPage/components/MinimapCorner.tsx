@@ -50,7 +50,7 @@ export function MinimapCorner({ map, grid, you, onOpen }: Props) {
       <button
         type="button"
         onClick={onOpen}
-        title="点击或按空格打开大地图"
+        title="点击或按 M 打开大地图"
         className="map-surface relative block cursor-zoom-in border-2 border-ink"
         style={{ width: widthPx, height: heightPx }}
       >
@@ -73,7 +73,7 @@ export function MinimapCorner({ map, grid, you, onOpen }: Props) {
       </button>
       <div className="mt-1 flex justify-between text-[11px]">
         <span data-testid="minimap-coords">{you === null ? "—" : `(${you.x}, ${you.y})`}</span>
-        <span className="opacity-70">空格 · 大地图</span>
+        <span className="opacity-70">M · 大地图</span>
       </div>
     </section>
   );

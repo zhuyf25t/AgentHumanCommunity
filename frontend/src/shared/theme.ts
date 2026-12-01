@@ -27,7 +27,7 @@ export const terrainPalette: Readonly<Record<Terrain, string>> = {
 };
 
 export const keys = {
-  bigMap: " ", // 空格：打开/关闭大地图
+  bigMap: "m", // M：打开/关闭大地图
   close: "Escape",
   move: ["w", "a", "s", "d"],
 } as const;

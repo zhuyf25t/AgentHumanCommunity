@@ -1,0 +1,72 @@
+[
+  {
+    "name": "zero radius",
+    "grid": [["Grass","Grass","Grass"]],
+    "from": {"x":1,"y":0},
+    "radius": 0,
+    "visible": ["1,0"]
+  },
+  {
+    "name": "open disc",
+    "grid": [["Grass","Grass","Grass"],["Grass","Grass","Grass"],["Grass","Grass","Grass"]],
+    "from": {"x":1,"y":1},
+    "radius": 1,
+    "visible": ["1,0","0,1","1,1","2,1","1,2"]
+  },
+  {
+    "name": "building face",
+    "grid": [["Grass","Grass","Building","Grass","Grass"]],
+    "from": {"x":0,"y":0},
+    "radius": 8,
+    "visible": ["0,0","1,0","2,0"]
+  },
+  {
+    "name": "trees from east",
+    "grid": [["Grass","Grass","Trees","Grass","Grass"]],
+    "from": {"x":4,"y":0},
+    "radius": 5,
+    "visible": ["2,0","3,0","4,0"]
+  },
+  {
+    "name": "water transmits light",
+    "grid": [["Grass","Water","Water","Grass","Grass"]],
+    "from": {"x":0,"y":0},
+    "radius": 4,
+    "visible": ["0,0","1,0","2,0","3,0","4,0"]
+  },
+  {
+    "name": "clipped disc at map edge",
+    "grid": [["Grass","Grass","Grass"],["Grass","Grass","Grass"],["Grass","Grass","Grass"]],
+    "from": {"x":0,"y":0},
+    "radius": 2,
+    "visible": ["0,0","1,0","2,0","0,1","1,1","0,2"]
+  },
+  {
+    "name": "wall corner",
+    "grid": [["Grass","Building","Grass"],["Building","Grass","Grass"],["Grass","Grass","Grass"]],
+    "from": {"x":0,"y":0},
+    "radius": 3,
+    "visible": ["0,0","1,0","0,1","1,1","2,1","1,2","2,2"]
+  },
+  {
+    "name": "tie clear only in one direction",
+    "grid": [["Grass","Grass","Grass"],["Grass","Building","Grass"]],
+    "from": {"x":0,"y":0},
+    "radius": 3,
+    "visible": ["0,0","1,0","2,0","0,1","1,1","2,1"]
+  },
+  {
+    "name": "same tie in reverse",
+    "grid": [["Grass","Grass","Grass"],["Grass","Building","Grass"]],
+    "from": {"x":2,"y":1},
+    "radius": 3,
+    "visible": ["0,0","1,0","2,0","1,1","2,1"]
+  },
+  {
+    "name": "both tie paths blocked",
+    "grid": [["Grass","Building","Grass"],["Grass","Trees","Grass"]],
+    "from": {"x":0,"y":0},
+    "radius": 3,
+    "visible": ["0,0","1,0","0,1","1,1"]
+  }
+]

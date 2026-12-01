@@ -66,10 +66,6 @@ export function PlayerCardHud({ session, rules, delegation, controller }: Props)
             data-testid="hud-logout"
             disabled={logout.kind === "submitting"}
             onClick={signOut}
-            onKeyDown={(event) => {
-              // 让空格按原生按钮行为激活登出；世界页也监听空格以打开地图。
-              if (event.key === " ") event.stopPropagation();
-            }}
           >
             {logout.kind === "failed"
               ? <span role="alert" className="text-xs">登出失败，请重试</span>

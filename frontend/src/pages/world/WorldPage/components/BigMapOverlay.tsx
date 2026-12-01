@@ -1,5 +1,5 @@
 // 大地图浮层：滚轮缩放、点击选点、输入坐标、穿越确认（README §11.1）。
-import { useEffect, useRef, useState, type MouseEvent, type WheelEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { SelfStatusSchema, TeleportRequestSchema, type GameRules, type MapMeta, type SelfStatus, type Tile } from "@/infrastructure/contract";
 import { sendJson } from "@/infrastructure/httpClient";
 import type { CommandState, Failure } from "@/shared/commandState";
@@ -85,19 +85,25 @@ export function BigMapOverlay({ map, rules, grid, you, zoom, selected, onSelect,
     setYText(String(tile.y));
   };
 
-  const onSurfaceWheel = (event: WheelEvent<HTMLDivElement>) => onWheel(event.deltaY);
+  const viewport = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const element = viewport.current;
+    if (!element) return;
+    function zoomAtWheel(event: WheelEvent) {
+      event.preventDefault();
+      event.stopPropagation();
+      onWheel(event.deltaY);
+    }
+    element.addEventListener("wheel", zoomAtWheel, { passive: false });
+    return () => element.removeEventListener("wheel", zoomAtWheel);
+  }, [onWheel]);
 
   const youMark = you === null ? null : tileToFraction(you, map);
   const selectedMark = selected === null ? null : tileToFraction(selected, map);
 
   return (
     <div data-testid="big-map" className="absolute inset-0 z-20 flex items-center justify-center bg-ink/40">
-      <section
-        className="pixel-panel flex h-[82vh] w-[82vw] flex-col p-3"
-        onKeyDown={(event) => {
-          if (event.key === " " && event.target instanceof HTMLButtonElement) event.stopPropagation();
-        }}
-      >
+      <section className="pixel-panel flex h-[82vh] w-[82vw] flex-col p-3">
         <header className="mb-2 flex items-center justify-between">
           <h2 className="text-base">大地图</h2>
           <span className="text-xs opacity-70">滚轮缩放 · 点击选点 · Esc 关闭 · 缩放 {zoom.toFixed(2)}×</span>
@@ -106,7 +112,7 @@ export function BigMapOverlay({ map, rules, grid, you, zoom, selected, onSelect,
           </button>
         </header>
 
-        <div data-testid="big-map-viewport" className="relative flex-1 overflow-auto border-2 border-ink bg-paper-deep" onWheel={onSurfaceWheel}>
+        <div ref={viewport} data-testid="big-map-viewport" className="relative flex-1 overflow-auto border-2 border-ink bg-paper-deep">
           <div
             data-testid="big-map-surface"
             className="map-surface relative cursor-crosshair"

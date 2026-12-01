@@ -1,4 +1,4 @@
-// 副作用：键盘监听。空格切换大地图，Esc 关闭；焦点在输入框时不拦截（README §11.1 键位表）。
+// M 切换大地图，Esc 关闭；在输入框中保留文字输入。
 import { useEffect } from "react";
 import { keys } from "@/shared/theme";
 
@@ -18,7 +18,8 @@ export function useBigMapHotkey(onToggle: () => void, onClose: () => void, enabl
         onClose();
         return;
       }
-      if (event.key === keys.bigMap && !event.repeat && !isTyping(event.target)) {
+      if (event.key.toLowerCase() === keys.bigMap && !event.repeat && !event.ctrlKey && !event.altKey &&
+          !event.metaKey && !event.isComposing && !isTyping(event.target)) {
         event.preventDefault();
         onToggle();
       }
