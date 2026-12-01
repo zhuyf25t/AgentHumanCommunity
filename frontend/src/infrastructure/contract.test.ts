@@ -43,6 +43,8 @@ const worldInfo = {
     "scatterGraceSec": 30,
     "settledIdleExpireHours": 72,
     "tempFriendTtlHours": 24,
+    "missedKeepDays": 7,
+    "pendingRequestCap": 20,
     "wsPingSec": 20,
     "connectionTimeoutSec": 45,
     "presenceGraceSec": 90,

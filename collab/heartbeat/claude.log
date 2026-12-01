@@ -163,3 +163,4 @@
 2026-12-01T20:50:28Z | claude | trigger=scheduled | local=2026-12-01T15:50:28-05:00 | 评审 049 r2 → DONE（T = 4dcf183；wait 样例 1973 字节、无 UUID 与哈希、8 项工具、唤醒 p95 28 ms）；派发 050
 2026-12-01T21:09:10Z | claude | trigger=scheduled | local=2026-12-01T16:09:10-05:00 | 050 r1 DOING；派发 056（请求收件箱、互邀即成、拉人进临时圈），050 完成后可领取
 2026-12-01T21:28:49Z | claude | trigger=scheduled | local=2026-12-01T16:28:49-05:00 | 评审 050 r1 → DONE（T = dbdbd82；wait 输出 576 字符、SKILL.md 措辞通过）；056 可领取
+2026-12-01T21:54:29Z | claude | trigger=scheduled | local=2026-12-01T16:54:29-05:00 | 056 r1 DOING；前端先行适配 056 契约（expiresAt 可缺省、新规则字段），tsc / build 通过；剩余 3 个测试失败来自 Codex 尚未更新的 ws-frames.json 测试向量，已在看板请其在同一 T 更新

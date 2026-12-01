@@ -8,6 +8,7 @@ import { getWorldInfoSnap } from "@/shared/stores/worldStore";
 import { getSessionSnap, setSession } from "@/shared/stores/sessionStore";
 import { useSocial } from "@/shared/stores/socialStore";
 import { palette } from "@/shared/theme";
+import { inviteExpiryMs } from "../functions/circles";
 import { socialErrorText, type Nearby } from "../functions/social";
 import { usePlayerNames } from "../hooks/usePlayerNames";
 
@@ -76,9 +77,9 @@ export function AcquaintPicker({ open, nearby, onClose, refresh }: Props) {
           const retry = attempt?.action.kind === "invite" && attempt.state.kind === "failed"
             && attempt.state.failure.kind === "transport" ? attempt.action.key : undefined;
           const invited = !friend && attempt?.state.kind === "succeeded" && attempt.state.result !== null
-            && Date.parse(attempt.state.result.expiresAt) > Date.now();
+            && inviteExpiryMs(attempt.state.result) > Date.now();
           const feedback = attempt?.state.kind === "failed" ? socialErrorText(attempt.state.failure)
-            : invited ? "已发出邀请（60 秒内有效）" : undefined;
+            : invited ? "已发出邀请（10 分钟内有效）" : undefined;
           return (
             <li key={id} data-testid="acquaint-target" data-account={id} className="border-b border-ink/25 py-2.5 last:border-b-0">
               <div className="flex items-center gap-2">

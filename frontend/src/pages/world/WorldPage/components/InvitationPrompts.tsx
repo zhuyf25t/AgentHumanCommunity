@@ -4,14 +4,14 @@ import { socialClient } from "@/infrastructure/socialClient";
 import { useCards } from "@/shared/stores/cardStore";
 import { useCircles } from "@/shared/stores/circleStore";
 import { setSocial, useSocial } from "@/shared/stores/socialStore";
-import { circlePrompts } from "../functions/circles";
+import { circlePrompts, inviteExpiryMs } from "../functions/circles";
 import { pendingPrompts, socialErrorText } from "../functions/social";
 import { usePlayerNames } from "../hooks/usePlayerNames";
 import { useCircleClock } from "./CircleBanner";
 import { useCircleCommand } from "./CircleDrawDialog";
 
 function invitationKey(invite: Invitation) {
-  return [invite.from, invite.subject.kind, invite.subject.kind === "ToCircle" ? invite.subject.circle : "", invite.expiresAt].join("/");
+  return [invite.from, invite.subject.kind, invite.subject.kind === "ToCircle" ? invite.subject.circle : "", invite.expiresAt ?? "until-dissolved"].join("/");
 }
 
 export function InvitationPrompts({ refresh }: { refresh: () => void }) {
@@ -22,7 +22,7 @@ export function InvitationPrompts({ refresh }: { refresh: () => void }) {
   const [replyKey, setReplyKey] = useState<string | null>(null);
   const { command, run } = useCircleCommand(refresh);
   const prompts = relations ? [...pendingPrompts(relations, now), ...circlePrompts(relations, now)]
-    .sort((left, right) => Date.parse(left.expiresAt) - Date.parse(right.expiresAt)) : [];
+    .sort((left, right) => inviteExpiryMs(left) - inviteExpiryMs(right)) : [];
   const visible = prompts.slice(0, 3);
   usePlayerNames(visible.map(invite => invite.from));
   const busy = command.kind === "submitting";
@@ -55,13 +55,15 @@ export function InvitationPrompts({ refresh }: { refresh: () => void }) {
         const text = invite.subject.kind === "ToCircle"
           ? (circle ? `邀请你加入圈「${circle.name}」` : "邀请你加入一个圈")
           : invite.subject.kind === "Acquaint" ? "想和你成为临时好友" : "想和你升级为永久好友";
-        const remaining = Math.ceil((Date.parse(invite.expiresAt) - now) / 1000);
+        const expiry = inviteExpiryMs(invite);
+        const left = Math.ceil((expiry - now) / 1000);
+        const remaining = Number.isFinite(expiry) ? (left >= 60 ? `${Math.ceil(left / 60)} 分钟` : `${left} 秒`) : "直到圈解散";
         return (
           <article key={key} data-testid="invitation-prompt" data-from={invite.from} data-subject={invite.subject.kind} data-circle={circleId}
             className="pixel-panel pointer-events-auto p-2 text-xs">
             <p className="break-words"><strong>{name}</strong> {text}</p>
             <div className="mt-2 flex items-center gap-2">
-              <span data-testid="invitation-countdown" className="mr-auto tabular-nums">{remaining} 秒</span>
+              <span data-testid="invitation-countdown" className="mr-auto tabular-nums">{remaining}</span>
               <button type="button" data-testid="invitation-accept" className="pixel-button" disabled={busy}
                 onClick={() => respond(invite, true)}>接受</button>
               <button type="button" data-testid="invitation-decline" className="pixel-button" disabled={busy}

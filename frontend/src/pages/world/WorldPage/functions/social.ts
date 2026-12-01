@@ -20,6 +20,10 @@ export function remainingLabel(expiresAt: string, nowMs: number): string {
   return minutes >= 60 ? `${Math.floor(minutes / 60)}h` : `${Math.ceil(minutes)}m`;
 }
 
+/** 搭话与升级邀请总有 expiresAt；缺省（只有圈邀请会缺省）按「永不过期」处理。 */
+const expiryOf = (invite: Pick<Invitation, "expiresAt">): number =>
+  invite.expiresAt === undefined ? Infinity : Date.parse(invite.expiresAt);
+
 export type FriendRow = {
   accountId: string;
   conversation: string;
@@ -32,7 +36,7 @@ export type FriendRow = {
 export function friendRows(relations: Relations, inbox: readonly InboxEntry[], nowMs: number): FriendRow[] {
   const unread = new Map(inbox.map((entry) => [entry.conversation, entry.unread]));
   const pending = new Set(relations.outgoing
-    .filter((invite) => invite.subject.kind === "Promote" && Date.parse(invite.expiresAt) > nowMs)
+    .filter((invite) => invite.subject.kind === "Promote" && expiryOf(invite) > nowMs)
     .map((invite) => invite.to));
   const rows = relations.friends.map<FriendRow>(({ other, conversation, tier }) => ({
     accountId: other,
@@ -52,9 +56,9 @@ export function friendRows(relations: Relations, inbox: readonly InboxEntry[], n
 
 export function pendingPrompts(relations: Relations, nowMs: number): Invitation[] {
   return relations.incoming
-    .filter(({ subject, expiresAt }) =>
-      (subject.kind === "Acquaint" || subject.kind === "Promote") && Date.parse(expiresAt) > nowMs)
-    .sort((a, b) => Date.parse(a.expiresAt) - Date.parse(b.expiresAt));
+    .filter((invite) =>
+      (invite.subject.kind === "Acquaint" || invite.subject.kind === "Promote") && expiryOf(invite) > nowMs)
+    .sort((a, b) => expiryOf(a) - expiryOf(b));
 }
 
 const fallbackMessage = "网络或服务器异常，请稍后再试";

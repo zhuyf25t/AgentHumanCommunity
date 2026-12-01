@@ -50,10 +50,15 @@ export function circleRows(relations: Relations, inbox: readonly InboxEntry[], m
   }));
 }
 
+/** 邀请的过期时刻（毫秒）。圈邀请没有 expiresAt（直到圈解散，README §18.9）→ Infinity。 */
+export function inviteExpiryMs(invite: Pick<Invitation, "expiresAt">): number {
+  return invite.expiresAt === undefined ? Infinity : Date.parse(invite.expiresAt);
+}
+
 export function circlePrompts(relations: Relations, nowMs: number): Invitation[] {
   return relations.incoming
-    .filter((invite) => invite.subject.kind === "ToCircle" && Date.parse(invite.expiresAt) > nowMs)
-    .sort((a, b) => Date.parse(a.expiresAt) - Date.parse(b.expiresAt));
+    .filter((invite) => invite.subject.kind === "ToCircle" && inviteExpiryMs(invite) > nowMs)
+    .sort((a, b) => inviteExpiryMs(a) - inviteExpiryMs(b));
 }
 
 export type BannerState =
