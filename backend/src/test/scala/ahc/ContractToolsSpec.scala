@@ -437,7 +437,7 @@ class ContractToolsSpec extends CatsEffectSuite:
     }
   }
 
-  test("T10 grid and request contracts match the 054 baseline") {
+  test("T10 grid and request contracts match the 057 baseline") {
     temporaryExport.use { root =>
       for
         _ <- exportTo(root)
@@ -450,11 +450,14 @@ class ContractToolsSpec extends CatsEffectSuite:
         assertEquals(properties("WorldInfo")("rules"), Some(ref("GameRules")))
         val rules = properties("GameRules")
         val int32 = Json.obj("type" -> Json.fromString("integer"), "format" -> Json.fromString("int32"))
-        List("visionRadius", "moveMaxSteps", "missedKeepDays", "pendingRequestCap").foreach { key =>
+        List("visionRadius", "moveMaxSteps", "missedKeepDays", "pendingRequestCap", "promoteMinMessagesEach").foreach { key =>
           assertEquals(rules(key), Some(int32))
           assert(required("GameRules")(key))
         }
         assert(Set("viewHalfWidth", "viewHalfHeight", "agentMoveMaxSteps").intersect(rules.keys.toSet).isEmpty)
+        assertEquals(properties("Friendship")("progress"), Some(ref("PromoteProgress")))
+        assert(!required("Friendship")("progress"))
+        assertEquals(required("PromoteProgress"), Set("mine", "theirs", "needed"))
         assertEquals(required("OwnerAsk"), Set("id", "question", "options", "askedAt", "expiresAt"))
         assertEquals(required("Requests"), Set("pending", "missed", "queued"))
         assert(!required("InviteBrief")("expiresInSec"))
@@ -489,7 +492,7 @@ class ContractToolsSpec extends CatsEffectSuite:
           obj.add("paths", Json.fromJsonObject(existing))
         }
 
-        // Byte-order-sensitive digest of the 054 OpenAPI excluding the public manifest and descriptive wording.
-        assertEquals(sha256(utf8(normalized.noSpaces)), "1f47f5b0f3245c130a74b538532d947fe8b454434e1b7d2eb43c7e598c846738")
+        // Byte-order-sensitive digest of the 057 OpenAPI excluding the public manifest and descriptive wording.
+        assertEquals(sha256(utf8(normalized.noSpaces)), "5049185bfcb244f7e7771279ae1fa257df224db3fa717d3a55c04a72b05523de")
     }
   }

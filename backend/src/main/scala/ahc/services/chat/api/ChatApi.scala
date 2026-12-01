@@ -3,6 +3,7 @@ package ahc.services.chat.api
 import ahc.services.chat.objects.*
 import ahc.services.chat.objects.ChatTypes.*
 import ahc.services.chat.tables.ChatTables
+import ahc.services.identity.objects.IdentityTypes.AccountId
 import ahc.services.identity.objects.Actor
 import ahc.shared.{CommandError, KeyedLocks}
 import ahc.shared.SharedTypes.{IdempotencyKey, Timestamp}
@@ -10,6 +11,7 @@ import cats.effect.{Deferred, IO, Ref}
 import cats.syntax.all.*
 import doobie.{ConnectionIO, Transactor}
 import doobie.implicits.*
+import doobie.postgres.implicits.*
 
 import java.util.UUID
 import scala.util.control.NoStackTrace
@@ -30,6 +32,16 @@ trait ChatApi: // [FROZEN]
   def lastMessageAt(conversations: List[ConversationId]): IO[Map[ConversationId, Timestamp]] // [FROZEN]
 
 object ChatApi:
+  /** 一次读取这些私聊里各玩家的发言数；系统消息没有 author_id。 */
+  private[ahc] def playerMessageCounts(conversations: List[ConversationId]): ConnectionIO[Map[(ConversationId, AccountId), Int]] =
+    if conversations.isEmpty then Map.empty[(ConversationId, AccountId), Int].pure[ConnectionIO]
+    else
+      val ids = conversations.map(_.value).toArray
+      sql"""SELECT conversation_id, author_id, count(*)::integer FROM messages
+            WHERE conversation_id = ANY($ids) AND author_id IS NOT NULL
+            GROUP BY conversation_id, author_id""".query[(UUID, UUID, Int)].to[List]
+        .map(_.iterator.map((c, author, n) => (ConversationId(c), AccountId(author)) -> n).toMap)
+
   private final case class ChargeRejected(error: CommandError) extends RuntimeException with NoStackTrace
 
   def live(xa: Transactor[IO], access: ConversationAccess, clock: IO[Timestamp] = Timestamp.now,

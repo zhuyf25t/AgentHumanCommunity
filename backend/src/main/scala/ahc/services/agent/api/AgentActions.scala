@@ -53,8 +53,7 @@ private[agent] final class AgentActions(world: WorldApi, chat: ChatApi, social: 
         else ref(to).flatMap(conversation)
         target.flatMap(c => EitherT(chat.send(actor, SendRequest(c, text, key))) *> markLatest(c))
       case AgentAction.Greet(h, key) => near(h).flatMap(peer => EitherT(social.acquaint(actor, AcquaintRequest(peer, key)))).void
-      case AgentAction.Promote(h) => relations.flatMap(r => read.byHandle(r.friends.map(_.other), h))
-        .flatMap(peer => EitherT(social.promote(actor, PromoteRequest(peer)))).void
+      case AgentAction.Promote(_) => EitherT.leftT[IO, Unit](CommandError.Forbidden("humanOnly"): CommandError)
       case AgentAction.Answer(to, accept) if to.startsWith("@") =>
         for
           h <- handle(to)

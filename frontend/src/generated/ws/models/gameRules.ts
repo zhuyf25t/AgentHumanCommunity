@@ -39,4 +39,5 @@ export interface GameRules {
   presenceGraceSec: number;
   agentTimeoutSec: number;
   observeMaxWaitSec: number;
+  promoteMinMessagesEach: number;
 }

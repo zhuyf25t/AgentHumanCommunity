@@ -370,6 +370,15 @@ test("两名玩家搭话、好友、私聊、屏蔽与实际可见性轮询", as
     evidence.note("⑥ PASS B 折叠时 ✉2，打开后 7 秒内角标消失，回复 5 秒内出现在 A 的会话。");
 
     evidence.phase = "⑦";
+    for (const n of [2, 3]) {
+      for (const [sender, recipient] of [[a, b], [b, a]] as const) {
+        const text = (sender === a ? "A" : "B") + " 的第 " + n + " 条私聊";
+        const input = sender.getByTestId("chat-input");
+        await input.fill(text);
+        await input.press("Enter");
+        await expect(recipient.getByTestId("message-body").filter({ hasText: text })).toBeVisible();
+      }
+    }
     await aFriend.getByTestId("friend-menu").click();
     await aFriend.getByTestId("friend-promote").click();
     const promote = aFriend.getByTestId("friend-promote");

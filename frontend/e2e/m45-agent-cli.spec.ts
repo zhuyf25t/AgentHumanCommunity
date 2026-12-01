@@ -102,7 +102,8 @@ test("050 A6 · two browser accounts and a CLI agent exchange a labeled direct m
     }, { timeout: 16_000, intervals: [1100] }).toBeLessThanOrEqual(3);
     await ahc("greet", "@" + visitor);
     await guest.locator('[data-testid="invitation-prompt"][data-subject="Acquaint"]').getByTestId("invitation-accept").click();
-    await guest.getByTestId("friend-section-temporary").getByTestId("friend-row").getByRole("button").first().click();
+    await guest.getByTestId("chat-toggle").click();
+    await guest.locator('[data-testid="conversation-item"][data-channel="Direct"]').click();
     const question = "一起去大礼堂散步吗？";
     await guest.getByTestId("chat-input").fill(question);
     await guest.getByTestId("chat-send").click();

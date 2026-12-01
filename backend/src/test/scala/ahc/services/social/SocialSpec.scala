@@ -104,6 +104,8 @@ class SocialSpec extends CatsEffectSuite:
       invite(from, to).map(ok) *> respond(to, from).map(r => ok(r).friends.find(_.other == from.account.id).get.conversation)
     def send(from: Actor, room: ConversationId, text: String) =
       chat.send(from, SendRequest(room, body(text), key()))
+    def sendMany(from: Actor, room: ConversationId, n: Int): IO[Unit] =
+      (1 to n).toList.traverse_(i => send(from, room, s"message $i").map(ok))
     def history(who: Actor, room: ConversationId) = chat.history(who, room, None, 50)
 
   private def scene(label: String, events: SocialEvents = SocialEvents.noop): IO[Scene] =
@@ -139,8 +141,8 @@ class SocialSpec extends CatsEffectSuite:
       val tier = FriendTier.Temporary(start.plusSeconds(day))
       assertEquals(invite, Invitation(s.a.account.id, s.b.account.id, Acquaint, Some(start.plusSeconds(600))))
       assertEquals(before.incoming, List(invite))
-      assertEquals(accepted.friends, List(Friendship(s.a.account.id, room, tier)))
-      assertEquals(after.friends, List(Friendship(s.b.account.id, room, tier)))
+      assertEquals(accepted.friends, List(Friendship(s.a.account.id, room, tier, Some(PromoteProgress(0, 0, 3)))))
+      assertEquals(after.friends, List(Friendship(s.b.account.id, room, tier, Some(PromoteProgress(0, 0, 3)))))
       assert(accepted.incoming.isEmpty && after.outgoing.isEmpty)
       assert(after.circles.isEmpty && after.groups.isEmpty)
       assertEquals(history.map(m => (m.seq.value, m.author, m.body.value)),
@@ -244,6 +246,7 @@ class SocialSpec extends CatsEffectSuite:
       s <- scene("s07")
       noFriend <- s.social.promote(s.a, PromoteRequest(s.b.account.id))
       room <- s.befriend(s.a, s.b)
+      _ <- List(s.a, s.b).traverse_(s.sendMany(_, room, 3))
       _ <- s.social.promote(s.a, PromoteRequest(s.b.account.id)).map(ok)
       upgraded <- s.respond(s.b, s.a, Promote).map(ok)
       a <- s.social.relations(s.a)
@@ -252,16 +255,48 @@ class SocialSpec extends CatsEffectSuite:
     yield
       assertEquals(noFriend.swap.toOption, Some(CommandError.Conflict("notTemporaryFriend")))
       assertEquals(twice.swap.toOption, Some(CommandError.Conflict("notTemporaryFriend")))
-      assertEquals(a.friends, List(Friendship(s.b.account.id, room, FriendTier.Permanent)))
-      assertEquals(upgraded.friends, List(Friendship(s.a.account.id, room, FriendTier.Permanent)))
+      assertEquals(a.friends, List(Friendship(s.b.account.id, room, FriendTier.Permanent, None)))
+      assertEquals(upgraded.friends, List(Friendship(s.a.account.id, room, FriendTier.Permanent, None)))
       assertEquals(msgs.head.author, Author.System)
       assertEquals(msgs.head.body.value, s"${s.a.account.handle.value} 与 ${s.b.account.handle.value} 成为永久好友")
+  }
+
+  test("057 A2 counts player messages only in this DM, requires three each and reserves promotion for humans") {
+    for
+      s <- scene("progress057")
+      room <- s.befriend(s.a, s.b)
+      otherRoom <- s.befriend(s.a, s.c)
+      _ <- s.sendMany(s.a, otherRoom, 4)
+      _ <- s.sendMany(s.a, room, 2)
+      _ <- s.sendMany(s.b.copy(via = ActorKind.Agent), room, 3)
+      mine <- s.social.relations(s.a)
+      theirs <- s.social.relations(s.b)
+      premature <- s.social.promote(s.b, PromoteRequest(s.a.account.id))
+      _ <- s.sendMany(s.a.copy(via = ActorKind.Agent), room, 1)
+      denied <- s.social.promote(s.a.copy(via = ActorKind.Agent), PromoteRequest(s.b.account.id))
+      invite <- s.social.promote(s.a, PromoteRequest(s.b.account.id)).map(ok)
+      agentAnswers <- List(true, false).traverse(s.respond(s.b.copy(via = ActorKind.Agent), s.a, Promote, _))
+      inbox <- s.social.requests(s.b)
+      permanent <- s.respond(s.b, s.a, Promote).map(ok)
+      _ <- s.time.update(_.plusSeconds(day))
+      expired <- s.social.relations(s.c)
+    yield
+      assertEquals(mine.friends.find(_.other == s.b.account.id).flatMap(_.progress), Some(PromoteProgress(2, 3, 3)))
+      assertEquals(theirs.friends.head.progress, Some(PromoteProgress(3, 2, 3)))
+      assertEquals(premature, Left(CommandError.Conflict("notEligible")))
+      assertEquals(denied, Left(CommandError.Forbidden("humanOnly")))
+      assert(agentAnswers.forall(_ == Left(CommandError.Forbidden("humanOnly"))))
+      assertEquals(inbox.pending, List(invite))
+      assertEquals(invite.expiresAt, Some(start.plusSeconds(600)))
+      assertEquals(permanent.friends.head, Friendship(s.a.account.id, room, FriendTier.Permanent, None))
+      assert(expired.friends.isEmpty)
   }
 
   test("S7 either participant at the permanent friend limit precludes a promotion invitation") {
     for
       s <- scene("s07limit")
-      _ <- s.befriend(s.a, s.b)
+      room <- s.befriend(s.a, s.b)
+      _ <- List(s.a, s.b).traverse_(s.sendMany(_, room, 3))
       // Populate 200 separate valid friendships without issuing 200 unrelated invitations.
       peers = (1 to 200).toList.map(i => (UUID.randomUUID(), s"limit_user_$i", UUID.randomUUID()))
       _ <- (for
@@ -302,6 +337,7 @@ class SocialSpec extends CatsEffectSuite:
     for
       s <- scene("s09")
       room <- s.befriend(s.a, s.b)
+      _ <- List(s.a, s.b).traverse_(s.sendMany(_, room, 3))
       _ <- s.social.promote(s.a, PromoteRequest(s.b.account.id)).map(ok)
       _ <- s.social.block(s.b, OtherRequest(s.a.account.id)).map(ok)
       relationsA <- s.social.relations(s.a)

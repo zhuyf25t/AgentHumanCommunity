@@ -162,6 +162,7 @@ export * from './promote';
 export * from './promote1';
 export * from './promote1Kind';
 export * from './promoteKind';
+export * from './promoteProgress';
 export * from './promoteRequest';
 export * from './proposed';
 export * from './proposedKind';

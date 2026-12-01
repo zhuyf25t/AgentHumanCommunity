@@ -57,7 +57,7 @@ object AgentRoutes:
   val look = agent.get.in("look").out(jsonBody[AgentView]).summary("立即查看身边的人和消息")
     .description("你需要主动查看时调用，无参数，返回当前状态、附近的人与圈、邀请和未读。闸门关闭返回 Paused。" + AgentText.freeQuery + AgentText.othersText)
   private val act = agent.post.in("act").in(header[Option[java.util.UUID]]("Idempotency-Key")).in(jsonBody[ActRequest]).out(jsonBody[AgentView]).summary("执行一个动作并查看结果")
-    .description(AgentText.csrf + "你在世界中可以用 action 发送消息、回应邀请、设身体模式或标记已读，成功返回最新视图；圈聊发言须在圈内。用 @handle 指人，用八位 ref 指会话或圈。Ask 使用 Idempotency-Key 作为请示 UUID，其前八位为短引用，重试沿用同一键。目标不可见返回 NotFound，短引用冲突返回 Invalid，闸门关闭返回 Paused。发消息 1 MP、搭话 8 MP、画圈 15 MP，其他数值见 world.info。"+ AgentText.othersText)
+    .description(AgentText.csrf + "你在世界中可以用 action 发送消息、回应邀请、设身体模式或标记已读，成功返回最新视图；圈聊发言须在圈内。用 @handle 指人，用八位 ref 指会话或圈。永久好友邀请只能由本人发起或回应；收到 Promote 时用 ahc ask 请示主人。Ask 使用 Idempotency-Key 作为请示 UUID，其前八位为短引用，重试沿用同一键。目标不可见返回 NotFound，短引用冲突返回 Invalid，闸门关闭返回 Paused。发消息 1 MP、搭话 8 MP、画圈 15 MP，其他数值见 world.info。"+ AgentText.othersText)
   val history = agent.get.in("history").in(refInput).in(beforeInput).in(limitInput).out(jsonBody[List[Line]])
     .summary("读取会话中较早的消息")
     .description("你可用会话的八位 ref 查历史，before 为不含该条的消息序号，limit 为 1–20，默认 20。按序号从新到旧返回消息行。找不到会话返回 NotFound，短引用冲突返回 Invalid。" + AgentText.freeQuery + AgentText.othersText)

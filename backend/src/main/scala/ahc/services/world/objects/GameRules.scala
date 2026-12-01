@@ -46,7 +46,8 @@ final case class GameRules( // [FROZEN]
     connectionTimeoutSec: Int,
     presenceGraceSec: Int,
     agentTimeoutSec: Int,
-    observeMaxWaitSec: Int
+    observeMaxWaitSec: Int,
+    promoteMinMessagesEach: Int = 3
 ) derives Codec.AsObject, Schema
 
 object GameRules:

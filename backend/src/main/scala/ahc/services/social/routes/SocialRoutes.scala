@@ -30,7 +30,7 @@ object SocialRoutes:
   val relations = social.get.in("relations")
     .out(jsonBody[Relations])
     .summary("查看你的社交关系")
-    .description("你可以查看有效好友、待处理的收发邀请，以及你屏蔽的玩家。" + AgentText.freeQuery + AgentText.othersText)
+    .description("你可以查看有效好友、待处理的收发邀请，以及你屏蔽的玩家。临时好友的 progress 包含本人、对方的私聊消息数与升级门槛。" + AgentText.freeQuery + AgentText.othersText)
 
   val acquaint = social.post.in("friend" / "acquaint").in(jsonBody[AcquaintRequest])
     .out(jsonBody[Invitation])
@@ -40,12 +40,12 @@ object SocialRoutes:
   val promote = social.post.in("friend" / "promote").in(jsonBody[PromoteRequest])
     .out(jsonBody[Invitation])
     .summary("邀请临时好友升级为永久好友")
-    .description(AgentText.csrf + "你可以免费邀请有效的临时好友升级。双方的永久好友名额须允许这次升级，对方接受后才成为永久好友。" + AgentText.othersText)
+    .description(AgentText.csrf + "仅人类会话可发起升级。双方在该私聊中的玩家消息数均须达到 progress.needed，且各有永久好友名额。对方本人接受后成为永久好友。" + AgentText.othersText)
 
   val respond = social.post.in("friend" / "respond").in(jsonBody[RespondRequest])
     .out(jsonBody[Relations])
     .summary("回应好友邀请")
-    .description(AgentText.csrf + "用你收到的有效邀请中的发起者和主题回应。主题须为 Acquaint 或 Promote，accept 为 true 时接受，为 false 时拒绝。回应免费，返回更新后的社交关系。" + AgentText.othersText)
+    .description(AgentText.csrf + "用你收到的有效邀请中的发起者和主题回应。主题须为 Acquaint 或 Promote，accept 为 true 时接受，为 false 时拒绝。只有人类会话可回应 Promote。回应免费，返回更新后的社交关系。" + AgentText.othersText)
 
   val remove = social.post.in("friend" / "remove").in(jsonBody[OtherRequest])
     .out(statusCode(StatusCode.NoContent))
@@ -108,7 +108,7 @@ object SocialRoutes:
     inviteCircle.serverSecurityLogic(auth.authenticate).serverLogic(actor => req => api.inviteCircle(actor, req)),
     relations.serverSecurityLogic(auth.authenticate).serverLogicSuccess(actor => _ => api.relations(actor)),
     acquaint.serverSecurityLogic(auth.authenticate).serverLogic(actor => request => api.acquaint(actor, request)),
-    promote.serverSecurityLogic(auth.authenticate).serverLogic(actor => request => api.promote(actor, request)),
+    promote.serverSecurityLogic(Auth.humanOnly(auth)).serverLogic(actor => request => api.promote(actor, request)),
     respond.serverSecurityLogic(auth.authenticate).serverLogic(actor => request => api.respond(actor, request)),
     remove.serverSecurityLogic(auth.authenticate).serverLogic(actor => request => api.remove(actor, request)),
     block.serverSecurityLogic(auth.authenticate).serverLogic(actor => request => api.block(actor, request)),

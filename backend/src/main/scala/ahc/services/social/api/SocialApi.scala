@@ -129,6 +129,8 @@ object SocialApi:
         _ <- guard(friend.exists(_.tier match
           case FriendTier.Temporary(until) => now.isBefore(until)
           case _ => false), CommandError.Conflict("notTemporaryFriend"))
+        _ <- guard(friend.flatMap(_.progress).exists(p => p.mine >= p.needed && p.theirs >= p.needed),
+          CommandError.Conflict("notEligible"))
         room <- EitherT.liftF(SocialTables.hasRoom(x, y).transact(xa))
         _ <- guard(room, CommandError.Conflict("friendLimit"))
       yield ()
@@ -215,7 +217,8 @@ object SocialApi:
     def promote(actor: Actor, request: PromoteRequest): IO[Either[CommandError, Invitation]] =
       val from = actor.account.id
       val to = request.to
-      withPair(from, to) {
+      if actor.via != ActorKind.Human then IO.pure(Left(CommandError.Forbidden("humanOnly")))
+      else withPair(from, to) {
         (for
           now <- EitherT.liftF(clock)
           friend <- EitherT.liftF(SocialTables.friendship(from, to).transact(xa))
@@ -249,6 +252,7 @@ object SocialApi:
     def respond(actor: Actor, request: RespondRequest): IO[Either[CommandError, Relations]] =
       val to = actor.account.id
       request.subject match
+        case InvitationSubject.Promote if actor.via != ActorKind.Human => IO.pure(Left(CommandError.Forbidden("humanOnly")))
         case InvitationSubject.Acquaint | InvitationSubject.Promote =>
           withPair(request.from, to) {
             (for

@@ -5,9 +5,11 @@
  * OpenAPI spec version: v1
  */
 import type { FriendTier } from './friendTier';
+import type { PromoteProgress } from './promoteProgress';
 
 export interface Friendship {
   other: string;
   conversation: string;
   tier: FriendTier;
+  progress?: PromoteProgress;
 }

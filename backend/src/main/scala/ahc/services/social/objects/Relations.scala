@@ -13,8 +13,10 @@ enum FriendTier derives ConfiguredCodec, Schema: // [FROZEN]
   case Temporary(expiresAt: Timestamp) // 最后一条消息后 tempFriendTtlHours 小时过期
   case Permanent
 
+final case class PromoteProgress(mine: Int, theirs: Int, needed: Int) derives Codec.AsObject, Schema
+
 /** 好友关系，以查看者为视角。 */
-final case class Friendship(other: AccountId, conversation: ConversationId, tier: FriendTier) // [FROZEN]
+final case class Friendship(other: AccountId, conversation: ConversationId, tier: FriendTier, progress: Option[PromoteProgress]) // [FROZEN]
     derives Codec.AsObject,
       Schema
 

@@ -1,5 +1,6 @@
 package ahc.services.social.tables
 
+import ahc.services.chat.api.ChatApi
 import ahc.services.chat.objects.{AccessMode, ConversationKind}
 import ahc.services.chat.objects.ChatTypes.ConversationId
 import ahc.services.identity.objects.IdentityTypes.AccountId
@@ -31,12 +32,23 @@ private[social] object SocialTables:
     fr"""((from_id = ${x.value} AND to_id = ${y.value})
           OR (from_id = ${y.value} AND to_id = ${x.value}))"""
 
-  private def tier(expiry: Option[Timestamp]): FriendTier =
-    expiry.fold[FriendTier](FriendTier.Permanent)(FriendTier.Temporary.apply)
+  private def friendships(me: AccountId, rows: List[(AccountId, ConversationId, Option[Timestamp])]): ConnectionIO[List[Friendship]] =
+    val temporary = rows.collect { case (_, conversation, Some(_)) => conversation }
+    ChatApi.playerMessageCounts(temporary).map { counts =>
+      rows.map {
+        case (other, c, Some(expiry)) =>
+          val progress = PromoteProgress(counts.getOrElse((c, me), 0), counts.getOrElse((c, other), 0),
+            GameRules.default.promoteMinMessagesEach)
+          Friendship(other, c, FriendTier.Temporary(expiry), Some(progress))
+        case (other, c, None) => Friendship(other, c, FriendTier.Permanent, None)
+      }
+    }
 
   def friendship(x: AccountId, y: AccountId): ConnectionIO[Option[Friendship]] =
     (fr"SELECT conversation_id, expires_at FROM friendships WHERE" ++ pair(x, y))
-      .query[(ConversationId, Option[Timestamp])].option.map(_.map { (c, expiry) => Friendship(y, c, tier(expiry)) })
+      .query[(ConversationId, Option[Timestamp])].option.flatMap { row =>
+        friendships(x, row.toList.map((c, expiry) => (y, c, expiry))).map(_.headOption)
+      }
 
   def blocked(x: AccountId, y: AccountId): ConnectionIO[Boolean] =
     sql"""SELECT EXISTS (SELECT 1 FROM blocks
@@ -278,16 +290,17 @@ private[social] object SocialTables:
 
   def relations(me: AccountId, now: Timestamp): ConnectionIO[Relations] =
     for
-      friends <- sql"""SELECT CASE WHEN a = ${me.value} THEN b ELSE a END, conversation_id, expires_at
+      rows <- sql"""SELECT CASE WHEN a = ${me.value} THEN b ELSE a END, conversation_id, expires_at
                        FROM friendships WHERE (a = ${me.value} OR b = ${me.value}) AND (expires_at IS NULL OR expires_at > ${utc(now)})
                        ORDER BY 1""".query[(AccountId, ConversationId, Option[Timestamp])].to[List]
+      friends <- friendships(me, rows)
       circles <- (circleRows ++ fr"""WHERE c.phase <> 'dissolved' AND EXISTS
                                      (SELECT 1 FROM circle_members m WHERE m.circle_id = c.id AND m.account_id = ${me.value})
                                      ORDER BY c.created_at, c.id""").query[(Circle, Timestamp)].to[List]
       invites <- (invitations ++ fr"""AND (to_id = ${me.value} OR from_id = ${me.value}) AND NOT queued AND (expires_at IS NULL OR expires_at > ${utc(now)})
                                       ORDER BY arrival_seq""").query[Invitation].to[List]
       blocks <- sql"SELECT blocked_id FROM blocks WHERE blocker_id = ${me.value} ORDER BY blocked_id".query[AccountId].to[List]
-    yield Relations(friends.map((other, c, exp) => Friendship(other, c, tier(exp))), circles.map(_._1), Nil,
+    yield Relations(friends, circles.map(_._1), Nil,
       invites.filter(_.to == me), invites.filter(_.from == me), blocks)
 
   def allowed(me: AccountId, c: ConversationId, mode: AccessMode, now: Timestamp): ConnectionIO[Boolean] =

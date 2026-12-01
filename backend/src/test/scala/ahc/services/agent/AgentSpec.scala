@@ -400,6 +400,24 @@ class AgentSpec extends CatsEffectSuite:
     }
   }
 
+  scenario("057 A2 agent credentials cannot initiate or answer a permanent friendship invitation") { r =>
+    r.active().use { agent =>
+      for
+        peer <- r.player(near)
+        room <- r.befriend(peer, agent)
+        _ <- List(peer.actor, agent.actor).traverse_(who => (1 to 3).toList.traverse_(n => r.send(who, room, s"DM $n")))
+        target = PromoteRequest(peer.id)
+        direct <- r.request("social/friend/promote", agent.bearer, Method.POST, Some(target.asJson))
+        action <- r.act(agent, AgentAction.Promote(peer.actor.account.handle))
+        invitation <- r.social.promote(peer.actor, PromoteRequest(agent.id)).map(ok)
+        denied <- r.act(agent, AgentAction.Answer("@" + peer.actor.account.handle.value, true))
+        stillPending <- r.social.requests(agent.human.actor)
+      yield
+        List(direct, action, denied).foreach(_.error(403, CommandError.Forbidden("humanOnly")))
+        assertEquals(stillPending.pending, List(invitation))
+    }
+  }
+
   scenario("056 A4 agent answers with GoTo, enters the circle and stays; InviteTo replays the first result") { r =>
     r.active(Tile(27, 20)).use { agent =>
       for

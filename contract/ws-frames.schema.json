@@ -1342,7 +1342,8 @@
         "connectionTimeoutSec",
         "presenceGraceSec",
         "agentTimeoutSec",
-        "observeMaxWaitSec"
+        "observeMaxWaitSec",
+        "promoteMinMessagesEach"
       ],
       "properties" : {
         "mpMax" : {
@@ -1474,6 +1475,10 @@
           "format" : "int32"
         },
         "observeMaxWaitSec" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "promoteMinMessagesEach" : {
           "type" : "integer",
           "format" : "int32"
         }

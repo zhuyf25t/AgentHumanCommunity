@@ -275,7 +275,8 @@ export const serverFrameResponse = zod.union([zod.object({
   "connectionTimeoutSec": zod.number().int(),
   "presenceGraceSec": zod.number().int(),
   "agentTimeoutSec": zod.number().int(),
-  "observeMaxWaitSec": zod.number().int()
+  "observeMaxWaitSec": zod.number().int(),
+  "promoteMinMessagesEach": zod.number().int()
 })
 }),
   "gate": zod.object({
