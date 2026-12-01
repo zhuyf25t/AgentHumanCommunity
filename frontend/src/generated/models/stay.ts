@@ -4,5 +4,9 @@
  * AgentHumanCommunity API
  * OpenAPI spec version: v1
  */
+import type { StayKind } from './stayKind';
 
-export interface MapString {[key: string]: string}
+export interface Stay {
+  circle: string;
+  kind: StayKind;
+}

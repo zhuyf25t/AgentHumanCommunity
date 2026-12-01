@@ -20,7 +20,7 @@ const ERROR_KINDS = new Set([
 ]);
 const BLOCKERS = new Set(['NoWorldPage', 'AgentOffline', 'HumanControl']);
 const SAFE_REASONS = new Set([
-  'observePending', 'notInWorld', 'humanOnly', 'agentOnly', 'csrf',
+  'wait already pending', 'notInWorld', 'humanOnly', 'agentOnly', 'csrf',
   'blocked', 'outOfView', 'noPath', 'tooFar', 'invalidPairingCode',
 ]);
 const TRANSIENT_CODES = new Set(['ECONNREFUSED', 'ECONNRESET', 'EPIPE', 'ETIMEDOUT']);
@@ -58,14 +58,14 @@ function createActorFactory(url, evidence) {
     let token;
     let pairAttempted = false;
 
-    async function send(action, { method = 'GET', path, body, wait = 0, target, ack, slot } = {}) {
+    async function send(action, { method = 'GET', path, body, wait = 0, target, after, slot } = {}) {
       const sequenceId = ++sequence;
       const startedAtMs = Date.now();
       const start = performance.now();
       const row = {
         role, action, sequence: sequenceId, request: { method, path },
         ...(target ? { target } : {}), ...(slot !== undefined ? { slot } : {}),
-        ...(action === 'observe' ? { wait, ack } : {}),
+        ...(action === 'wait' ? { wait, after } : {}),
         startedAt: new Date(startedAtMs).toISOString(), startedAtMs,
       };
       evidence({ type: 'request-start', ...row });
@@ -140,27 +140,27 @@ function createActorFactory(url, evidence) {
         check(token, 'pair_required');
         return send('gate', { path: '/api/v1/agent/gate' });
       },
-      observe(wait = 0, ack) {
+      wait(wait = 0, after) {
         check(token, 'pair_required');
-        check(wait === 0 || wait === WAIT_SEC, 'invalid_observe_wait');
-        check(ack === undefined || (Number.isSafeInteger(ack) && ack >= 0), 'invalid_observe_ack');
-        const path = '/api/v1/agent/observe?wait=' + wait + (ack === undefined ? '' : '&ack=' + ack);
-        return send('observe', { path, wait, ack });
+        check(wait === 0 || wait === WAIT_SEC, 'invalid_wait_timeout');
+        check(after === undefined || (Number.isSafeInteger(after) && after >= 0), 'invalid_wait_cursor');
+        const path = '/api/v1/agent/wait?timeout=' + wait + (after === undefined ? '' : '&after=' + after);
+        return send('wait', { path, wait, after });
       },
       moveTo(target, slot) {
         check(token, 'pair_required');
         check(Number.isSafeInteger(target?.x) && Number.isSafeInteger(target?.y) &&
           target.x >= 0 && target.x < 100 && target.y >= 0 && target.y < 75, 'invalid_move_target');
         const tile = { x: target.x, y: target.y };
-        return send('moveTo', { method: 'POST', path: '/api/v1/world/move-to', body: { target: tile }, target: tile, slot });
+        return send('moveTo', { method: 'POST', path: '/api/v1/agent/act', body: { action: { kind: 'Body', mode: { kind: 'GoTo', target: tile } } }, target: tile, slot });
       },
       chatSend(conversation = randomUUID()) {
         check(role === 'S0' && token, 'pair_required');
         check(typeof conversation === 'string' &&
           /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(conversation), 'invalid_conversation');
         return send('chatSend', {
-          method: 'POST', path: '/api/v1/chat/send',
-          body: { conversation, body: 'M4 S0 presence check.', key: randomUUID() },
+          method: 'POST', path: '/api/v1/agent/act',
+          body: { action: { kind: 'Say', to: conversation.slice(0,8), text: 'M4 S0 presence check.', key: randomUUID() } },
         });
       },
     };
@@ -206,31 +206,18 @@ function projectSuccess(action, json) {
       },
     };
   }
-  if (action === 'observe') {
-    const avatar = json?.self?.avatar;
-    const { x, y } = avatar?.tile ?? {};
-    const controller = avatar?.controller;
-    check(Number.isInteger(x) && Number.isInteger(y) &&
-      (controller?.kind === 'Human' || (controller?.kind === 'Agent' && Number.isFinite(controller.hp))),
-    'invalid_observe_avatar');
-    const events = {};
-    for (const name of ['players', 'circles', 'invitations', 'inbox', 'encounters']) {
-      check(Array.isArray(json[name]), 'invalid_observe_events');
-      events[name] = json[name].length;
-    }
-    let lastEncounter;
-    for (const encounter of json.encounters) {
-      check(Number.isSafeInteger(encounter?.seq) && encounter.seq >= 0, 'invalid_encounter_sequence');
-      lastEncounter = Math.max(lastEncounter ?? 0, encounter.seq);
-    }
-    return {
-      self: { avatar: { tile: { x, y }, controller: { kind: controller.kind, hp: controller.hp } } },
-      events, lastEncounter,
-    };
+  if (action === 'wait') {
+    const me = json?.view?.me;
+    check(Number.isSafeInteger(me?.tile?.x) && Number.isSafeInteger(me?.tile?.y) && Number.isInteger(me.hp),
+      'invalid_agent_view');
+    check(typeof json.gap === 'boolean' && Number.isSafeInteger(json.cursor) && Array.isArray(json.events),
+      'invalid_wait_digest');
+    return { me: { tile: me.tile, hp: me.hp }, cursor: json.cursor, gap: json.gap, eventCount: json.events.length };
   }
   if (action === 'moveTo') {
-    check(Number.isSafeInteger(json?.steps) && json.steps >= 0 && timeField(json?.arriveAt), 'invalid_move_ticket');
-    return { steps: json.steps, arriveAt: json.arriveAt };
+    const mode = json?.me?.body;
+    check(mode?.kind === 'GoTo' && Number.isInteger(mode.target?.x) && Number.isInteger(mode.target?.y), 'invalid_body_mode');
+    return { mode: mode.kind, target: mode.target };
   }
   return {};
 }
@@ -246,7 +233,7 @@ function presence(actor) {
     switch (command.action) {
       case 'pair': return s0.pair(command.code);
       case 'gate': return s0.gate();
-      case 'observe': return s0.observe(command.wait, command.ack);
+      case 'wait': return s0.wait(command.wait, command.after);
       case 'moveTo': return s0.moveTo(command.target);
       case 'chatSend': return s0.chatSend(command.conversation);
       default: throw new Failure('invalid_presence_action');
@@ -295,21 +282,21 @@ function load(actor, evidence) {
       const gate = requireHttp200(track(agent, await client.gate()));
       check(gate.blockers.length === 0 && gate.presence.delegation === 'Agent' &&
         gate.presence.worldPages > 0, role + '_gate_not_open');
-      const observation = requireHttp200(track(agent, await client.observe()));
-      const { tile, controller } = observation.self.avatar;
-      check(tile.x === 61 && tile.y === ROWS[role] && controller.kind === 'Agent', role + '_invalid_load_start_position');
-      agent.ack = observation.lastEncounter;
+      const observation = requireHttp200(track(agent, await client.wait()));
+      const { tile, hp } = observation.me;
+      check(tile.x === 61 && tile.y === ROWS[role] && Number.isInteger(hp), role + '_invalid_load_start_position');
+      agent.after = observation.cursor;
       evidence({ type: 'load-ready', role, at: nowIso(), gate, tile });
       return { role, gate, tile };
     }));
     return collect(results, 'load_preparation_failure');
   }
 
-  async function observe(agent, clock) {
+  async function waitForEvents(agent, clock) {
     while (Date.now() < clock.until()) {
-      const result = track(agent, await agent.client.observe(WAIT_SEC, agent.ack));
+      const result = track(agent, await agent.client.wait(WAIT_SEC, agent.after));
       if (!result.ok || result.status !== 200) return;
-      agent.ack = result.data.lastEncounter ?? agent.ack;
+      agent.after = result.data.cursor ?? agent.after;
     }
   }
 
@@ -331,7 +318,7 @@ function load(actor, evidence) {
       const target = { x: slot % 2 === 0 ? 67 : 61, y: ROWS[agent.role] };
       const result = track(agent, await agent.client.moveTo(target, slot));
       if (!result.ok || result.status !== 200) return;
-      if (result.data.steps < 1) agent.faults.push('move_did_not_advance');
+      if (result.data.target.x !== target.x || result.data.target.y !== target.y) agent.faults.push('incorrect_body_destination');
     }
   }
 
@@ -343,17 +330,17 @@ function load(actor, evidence) {
     const done = (async () => {
       await delay(Math.max(0, startAtMs - Date.now()));
       evidence({ type: 'load-window-start', startAtMs, plannedEndMs, observedAt: nowIso(), coverM2 });
-      const workers = await Promise.allSettled(actors.flatMap(agent => [observe(agent, clock), move(agent, clock)]));
+      const workers = await Promise.allSettled(actors.flatMap(agent => [waitForEvents(agent, clock), move(agent, clock)]));
       const expectedMoves = Math.max(0, Math.ceil((endedAtMs - startAtMs) / MOVE_EVERY_MS));
       const roles = actors.map(({ role, rows, faults }) => {
         const moves = rows.filter(row => row.action === 'moveTo');
-        const polls = rows.filter(row => row.action === 'observe' && row.wait === WAIT_SEC);
+        const polls = rows.filter(row => row.action === 'wait' && row.wait === WAIT_SEC);
         const counts = {};
         for (const row of rows) {
           const status = row.status ?? 'noResponse';
           counts[status] = (counts[status] ?? 0) + 1;
         }
-        const validMoves = moves.filter(row => row.ok && row.status === 200 && row.data.steps > 0).length;
+        const validMoves = moves.filter(row => row.ok && row.status === 200 && row.data.mode === 'GoTo').length;
         const slotSequence = moves.every((row, index) => row.slot === index);
         const pollingCovered = polls[0]?.startedAtMs < startAtMs + MOVE_EVERY_MS &&
           Date.parse(polls.at(-1).finishedAt) >= endedAtMs;
@@ -450,7 +437,7 @@ async function main() {
   const inflight = new Set();
   evidence({
     type: 'settings', at: nowIso(), scenario: values.scenario, origin: url.origin,
-    roles: isLoad ? Object.keys(ROWS) : ['S0'], observeWaitSec: WAIT_SEC,
+    roles: isLoad ? Object.keys(ROWS) : ['S0'], waitTimeoutSec: WAIT_SEC,
     ...(isLoad ? { durationMs: DURATION_MS, coverLimitMs: COVER_LIMIT_MS, moveEveryMs: MOVE_EVERY_MS, rows: ROWS } : {}),
     expectedServerLimits: 'default; simulator does not configure service limits',
   });

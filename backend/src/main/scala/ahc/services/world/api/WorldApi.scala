@@ -3,7 +3,8 @@ package ahc.services.world.api
 import ahc.services.identity.objects.{Actor, ActorKind}
 import ahc.services.identity.objects.IdentityTypes.AccountId
 import ahc.services.world.objects.*
-import ahc.services.world.objects.WorldTypes.EncounterSeq
+import cats.effect.std.Queue
+import java.util.UUID
 import ahc.services.world.tables.WorldTables
 import ahc.shared.{Blocker, CommandError, KeyedLocks}
 import ahc.shared.SharedTypes.{Mp, Timestamp}
@@ -16,7 +17,15 @@ import doobie.implicits.*
 import doobie.postgres.implicits.*
 
 
+private[ahc] enum BodyNotice:
+  case Sight(account: AccountId, visible: Set[AccountId], at: Timestamp)
+  case Done(account: AccountId, reason: String, at: Timestamp)
+
 trait WorldApi: // [FROZEN]
+  private[ahc] def bodyMode(id: AccountId): IO[BodyMode]
+  private[ahc] def setBody(id: AccountId, mode: BodyMode, follow: Option[AccountId], circle: Option[UUID]): IO[Either[CommandError, Unit]]
+  private[ahc] def bodyCircle(id: UUID, center: Option[(Tile, Boolean)]): IO[Unit]
+  private[ahc] def bodyNotices: fs2.Stream[IO, BodyNotice]
   def visible(from: Tile): Set[Tile]
   def takeCorrection(account: AccountId): IO[Option[Tile]]
   def info: IO[WorldInfo] // [FROZEN]
@@ -34,7 +43,6 @@ trait WorldApi: // [FROZEN]
   def agentLastSeen(account: AccountId): IO[Option[Timestamp]] // [FROZEN]
   def moveTo(actor: Actor, target: Tile): IO[Either[CommandError, MoveTicket]] // [FROZEN]
   def advance: IO[Unit] // [FROZEN]
-  def encounters(account: AccountId, ack: Option[EncounterSeq]): IO[List[Encounter]] // [FROZEN]
 
 object WorldApi:
   private final case class OnlineAvatar(
@@ -45,18 +53,16 @@ object WorldApi:
   ):
     def delegation: ActorKind = if agent.isDefined then ActorKind.Agent else ActorKind.Human
 
-  private final case class EncounterBuffer(
-      nextSeq: EncounterSeq = EncounterSeq(1L),
-      pending: Vector[Encounter] = Vector.empty
-  )
-
-  private val maxEncounters = 200
   private val rules = GameRules.default
   private val notInWorld = CommandError.Conflict("notInWorld")
 
   val m0Placeholder: WorldApi = new WorldApi:
     def visible(from: Tile): Set[Tile] = Set(from)
     def takeCorrection(account: AccountId): IO[Option[Tile]] = IO.pure(None)
+    def bodyMode(id: AccountId) = IO.pure(BodyMode.Idle)
+    def setBody(id: AccountId, mode: BodyMode, follow: Option[AccountId], circle: Option[UUID]) = IO.pure(Left(notInWorld))
+    def bodyCircle(id: UUID, center: Option[(Tile, Boolean)]) = IO.unit
+    def bodyNotices = fs2.Stream.empty
     private val spawn = Tile(50, 37)
     val info: IO[WorldInfo] = IO.pure(
       WorldInfo(MapMeta("m0-placeholder", 100, 75, 16, spawn, "© OpenStreetMap contributors (ODbL)"), rules)
@@ -73,7 +79,6 @@ object WorldApi:
     def agentLastSeen(account: AccountId): IO[Option[Timestamp]] = IO.pure(None)
     def moveTo(actor: Actor, target: Tile): IO[Either[CommandError, MoveTicket]] = IO.pure(Left(notInWorld))
     def advance: IO[Unit] = IO.unit
-    def encounters(account: AccountId, ack: Option[EncounterSeq]): IO[List[Encounter]] = IO.pure(Nil)
     def snapshotAll: IO[Unit] = IO.unit
     def avatars: IO[List[AvatarView]] = IO.pure(Nil)
     def spend(account: AccountId, cost: Mp): IO[Either[CommandError, SelfStatus]] = IO.pure(Left(notInWorld))
@@ -83,12 +88,40 @@ object WorldApi:
       online <- Ref.of[IO, Map[AccountId, OnlineAvatar]](Map.empty)
       delegations <- Ref.of[IO, Map[AccountId, ActorKind]](Map.empty)
       lastSeen <- Ref.of[IO, Map[AccountId, Timestamp]](Map.empty)
-      encounterBuffers <- Ref.of[IO, Map[AccountId, EncounterBuffer]](Map.empty)
+      changes <- Queue.unbounded[IO, BodyNotice]
+      landmarks <- Ref.of[IO, Map[UUID, (Tile, Boolean)]](Map.empty)
       locks <- KeyedLocks.create[AccountId]
     yield new WorldApi:
       val info: IO[WorldInfo] = IO.pure(WorldInfo(map.meta, rules))
 
       def visible(from: Tile): Set[Tile] = Vision.visible(map.grid, from, rules.visionRadius)
+
+      def bodyMode(id: AccountId) = online.get.map(_.get(id).flatMap(_.agent).fold(BodyMode.Idle)(_.body.mode))
+      def bodyNotices = fs2.Stream.fromQueueUnterminated(changes)
+      def bodyCircle(id: UUID, center: Option[(Tile, Boolean)]) = landmarks.update(_.updatedWith(id)(_ => center))
+
+      def setBody(id: AccountId, mode: BodyMode, follow: Option[AccountId], circle: Option[UUID]) = locks.withKey(id) {
+        landmarks.get.flatMap { known =>
+          online.modify { current =>
+            current.get(id) match
+              case None => (current, Left(notInWorld))
+              case Some(a) if a.agent.isEmpty => (current, Left(CommandError.Paused(List(Blocker.HumanControl))))
+              case Some(a) =>
+                val invalid = mode match
+                  case BodyMode.GoTo(t) if !map.grid.isWalkable(t) => Some(CommandError.Invalid("target", "blocked"))
+                  case BodyMode.Follow(_) if !follow.flatMap(current.get).exists(p => visible(a.state.tile)(p.state.tile)) =>
+                    Some(CommandError.NotFound("handle"))
+                  case BodyMode.Stay(_) if !circle.exists(known.contains) => Some(CommandError.NotFound("circle"))
+                  case _ => None
+                invalid match
+                  case Some(error) => (current, Left(error))
+                  case None =>
+                    val agent = a.agent.map(_.copy(body = BodyState(mode), follow = follow, circle = circle))
+                    val stopped = Movement.stop(a.state, occupied(id, current), map.grid)
+                    (current.updated(id, a.copy(state = stopped, agent = agent)), Right(()))
+          }
+        }
+      }
 
       def avatars: IO[List[AvatarView]] = (clock, online.get).mapN { (now, current) =>
         current.iterator.map { (account, avatar) =>
@@ -305,6 +338,7 @@ object WorldApi:
             }
           }
         }
+        centers <- landmarks.get
         _ <- snapshot.iterator.collect { case (id, a) if a.agent.isDefined => id }.toList.traverse_ { id =>
           locks.withKey(id) {
             IO.uncancelable { _ =>
@@ -315,39 +349,22 @@ object WorldApi:
                     val seen = visible(avatar.state.tile)
                     val nearby = current.iterator.collect {
                       case (other, a) if other != id && seen(a.state.tile) => other -> a.state.tile
-                    }.toList
-                    val entered = nearby.filterNot((other, _) => agent.inView(other)).sortBy(_._1.value.toString)
-                    val next = avatar.copy(agent = Some(agent.copy(inView = nearby.iterator.map(_._1).toSet)))
-                    (current.updated(id, next), entered)
-              }.flatMap(recordEncounters(id, now, _))
+                    }.toMap
+                    val visibleIds = nearby.keySet
+                    val sight = Option.when(agent.inView != visibleIds)(BodyNotice.Sight(id, visibleIds, now))
+                    val planned = if agent.body.mode == BodyMode.Idle then BodyStep(agent.body, avatar.state)
+                      else
+                        val scene = BodyScene(nearby.values.toSet, agent.follow.flatMap(nearby.get),
+                          agent.circle.flatMap(centers.get).map(_._1),
+                          centers.valuesIterator.collect { case (t, true) if seen(t) => t }.toSet, occupied(id, current))
+                        BodyPlanner.advance(agent.body, avatar.state, map.grid, seen, scene, now, rules, id.value.hashCode)
+                    val next = avatar.copy(state = planned.avatar, agent = Some(agent.copy(inView = visibleIds, body = planned.body)))
+                    (current.updated(id, next), sight.toList ++ planned.done.map(BodyNotice.Done(id, _, now)))
+              }.flatMap(_.traverse_(changes.offer))
             }
           }
         }
       yield ()
-
-      private def recordEncounters(account: AccountId, now: Timestamp, entered: List[(AccountId, Tile)]): IO[Unit] =
-        if entered.isEmpty then IO.unit
-        else encounterBuffers.update { current =>
-          val buffer = current.getOrElse(account, EncounterBuffer())
-          val added = entered.zipWithIndex.map { case ((id, pos), index) =>
-            Encounter(EncounterSeq(buffer.nextSeq.value + index), id, pos, now)
-          }
-          val next = EncounterBuffer(
-            EncounterSeq(buffer.nextSeq.value + added.size),
-            (buffer.pending ++ added).takeRight(maxEncounters)
-          )
-          current.updated(account, next)
-        }
-
-      def encounters(account: AccountId, ack: Option[EncounterSeq]): IO[List[Encounter]] = locks.withKey(account) {
-        encounterBuffers.modify { current =>
-          current.get(account) match
-            case None => (current, Nil)
-            case Some(buffer) =>
-              val pending = ack.fold(buffer.pending)(seq => buffer.pending.dropWhile(_.seq.value <= seq.value))
-              (current.updated(account, buffer.copy(pending = pending)), pending.toList)
-        }
-      }
 
       def spend(account: AccountId, cost: Mp): IO[Either[CommandError, SelfStatus]] = locks.withKey(account) {
         clock.flatMap { now =>

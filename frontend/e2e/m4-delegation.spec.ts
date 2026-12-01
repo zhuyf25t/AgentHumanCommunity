@@ -6,7 +6,7 @@ import {
   ActorSchema, CircleSchema, CommandErrorSchema, SelfStatusSchema, WorldInfoSchema, type TabRole,
 } from "../src/infrastructure/contract";
 import {
-  getApiV1AgentGate200Response, postApiV1IdentityAgentPair200Response, postApiV1WorldMoveTo200Response,
+  getApiV1AgentGate200Response, postApiV1IdentityAgentPair200Response, postApiV1AgentAct200Response,
 } from "../src/generated/validators";
 import { parseTerrainGrid, terrainAt, walkableTerrain } from "../src/shared/map/tiledMap";
 import { palette } from "../src/shared/theme";
@@ -382,18 +382,18 @@ test("A4 人类托管、Monitor 闸门、镜头跟随与恢复 Pilot", async ({ 
         const before = await display.evaluate(view => view.read());
         check(before.tile === tileText(startTile), "move-to 前镜头不在穿越起始格");
         const sentUtc = Date.now();
-        const move = await agentRequest("POST", "world/move-to", { target: targetTile });
+        const move = await agentRequest("POST", "agent/act", { action: { kind: "Body", mode: { kind: "GoTo", target: targetTile } } });
         const receivedUtc = Date.now();
-        const ticket = postApiV1WorldMoveTo200Response.safeParse(await move.json());
-        check(move.status() === 200 && ticket.success && ticket.data.steps === targetTile.x - startTile.x,
-          "move-to 未返回实地图路线的五步票据");
-        const arriveAt = Date.parse(ticket.data.arriveAt);
-        check(Number.isFinite(arriveAt) && arriveAt > sentUtc, "move-to 响应未给出有效未来 arriveAt");
+        const result = postApiV1AgentAct200Response.safeParse(await move.json());
+        check(move.status() === 200 && result.success && result.data.me.body.kind === "GoTo" &&
+          result.data.me.body.target.x === targetTile.x && result.data.me.body.target.y === targetTile.y, "Agent 没有接受身体移动目标");
+        const steps = targetTile.x - startTile.x;
+        const arriveAt = sentUtc + steps * 250;
         writeFileSync(positionFile, [
           "040 A4 ⑤ | Browser minimap-coords text mutations, UTC wall clock in browser and test host",
-          "start=" + tileText(startTile) + " target=" + tileText(targetTile) + " steps=" + ticket.data.steps,
+          "start=" + tileText(startTile) + " target=" + tileText(targetTile) + " steps=" + steps,
           "request_utc=" + new Date(sentUtc).toISOString() + " response_utc=" + new Date(receivedUtc).toISOString(),
-          "server_arriveAt=" + ticket.data.arriveAt,
+          "expected_arrival_utc=" + new Date(arriveAt).toISOString(),
           "observed_utc\tdelta_from_arriveAt_ms\tminimap_coords\tobservation",
         ].join("\n") + "\n");
         const end = performance.now() + arriveAt + 1000 - Date.now();
@@ -410,7 +410,7 @@ test("A4 人类托管、Monitor 闸门、镜头跟随与恢复 Pilot", async ({ 
           return atOrAfter.time >= arriveAt && atOrAfter.time <= arriveAt + 1000 && atOrAfter.tile === tileText(targetTile);
         }, end);
         const samples = await display.evaluate(view => view.changes);
-        const route = Array.from({ length: ticket.data.steps + 1 }, (_, offset) => tileText({ x: startTile.x + offset, y: startTile.y }));
+        const route = Array.from({ length: steps + 1 }, (_, offset) => tileText({ x: startTile.x + offset, y: startTile.y }));
         const indices = samples.map(sample => route.indexOf(sample.tile));
         const intermediate = new Set(indices.filter(index => index > 0 && index < route.length - 1));
         const firstTarget = samples.find(sample => sample.tile === tileText(targetTile));
@@ -427,7 +427,7 @@ test("A4 人类托管、Monitor 闸门、镜头跟随与恢复 Pilot", async ({ 
         check(firstTarget && firstTarget.time <= arriveAt + 1000, "小地图首次显示目标格晚于 arriveAt + 1000ms");
         appendFileSync(positionFile, "distinct_intermediate_tiles=" + intermediate.size +
           " first_target_delta_ms=" + (firstTarget.time - arriveAt) + " deadline_ms=1000\n");
-        note("arriveAt=" + ticket.data.arriveAt + " distinct_intermediate_tiles=" + intermediate.size +
+        note("arriveAt=" + new Date(arriveAt).toISOString() + " distinct_intermediate_tiles=" + intermediate.size +
           " first_target_delta_ms=" + (firstTarget.time - arriveAt) + " verified_target_delta_ms=" + (atOrAfter.time - arriveAt));
       } finally {
         await display.evaluate(view => view.stop());

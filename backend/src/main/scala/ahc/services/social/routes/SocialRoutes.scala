@@ -4,7 +4,7 @@ import ahc.infrastructure.Auth
 import ahc.services.social.api.SocialApi
 import ahc.services.social.objects.*
 import ahc.shared.ApiJson.*
-import ahc.shared.{AgentText, ApiTags, CommandError}
+import ahc.shared.{AgentText, CommandError}
 import cats.effect.IO
 import sttp.model.StatusCode
 import sttp.tapir.*
@@ -19,7 +19,6 @@ object SocialRoutes:
       oneOfVariantValueMatcher(StatusCode.BadRequest, jsonBody[CommandError]) { case _: CommandError.Invalid => true }
     )
     .tag("social")
-    .tag(ApiTags.agentTool)
 
   val relations = social.get.in("relations")
     .out(jsonBody[Relations])

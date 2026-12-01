@@ -2,7 +2,7 @@ package ahc.infrastructure
 
 import ahc.Main
 import ahc.services.agent.api.AgentApi
-import ahc.services.agent.objects.Observation
+import ahc.services.agent.objects.{AgentDigest, AgentEvent}
 import ahc.services.chat.objects.ChatTypes.ConversationId
 import ahc.services.identity.api.IdentityApi
 import ahc.services.identity.objects.{Actor, ActorKind, PairRequest, RegisterRequest}
@@ -12,11 +12,11 @@ import ahc.services.realtime.api.{EventBus, Gateway, GatewayTiming}
 import ahc.services.social.api.SocialApi
 import ahc.services.social.objects.{AcquaintRequest, InvitationSubject, RespondRequest}
 import ahc.services.world.api.WorldApi
-import ahc.services.world.objects.{AvatarView, GameRules, LoadedMap, MapMeta, Terrain, Tile, WalkGrid}
+import ahc.services.world.objects.{GameRules, LoadedMap, MapMeta, Terrain, Tile, WalkGrid}
 import ahc.shared.{Blocker, CommandError}
 import ahc.shared.SharedTypes.{IdempotencyKey, Timestamp}
 import cats.effect.{Deferred, IO, Ref, Resource}
-import cats.effect.std.{CyclicBarrier, Queue}
+import cats.effect.std.CyclicBarrier
 import cats.syntax.all.*
 import com.comcast.ip4s.{IpAddress, SocketAddress}
 import doobie.Transactor
@@ -160,12 +160,7 @@ class RateLimitHttpSpec extends CatsEffectSuite:
     def malformed(path: String, csrf: Boolean = true, remote: Option[SocketAddress[IpAddress]] = None): IO[Reply] =
       request(path, Method.POST, body = Some("{"), remote = remote, csrf = csrf)
 
-  private def observed(world: WorldApi, clock: IO[Timestamp], polls: Queue[IO, Timestamp]): WorldApi = new WorldApi:
-    export world.{info, enter, leave, walk, visible, takeCorrection, teleport, selfStatus, snapshotAll, spend, delegation, setDelegation,
-      agentSeen, agentLastSeen, moveTo, advance, encounters}
-    def avatars: IO[List[AvatarView]] = world.avatars.flatTap(_ => clock.flatMap(polls.offer))
-
-  private def runtime(polls: Option[Queue[IO, Timestamp]] = None): Resource[IO, Runtime] =
+  private def runtime(): Resource[IO, Runtime] =
     for
       rateClock <- Resource.eval(Ref.of[IO, Timestamp](atMillis(0)))
       domainClock <- Resource.eval(Ref.of[IO, Timestamp](atMillis(0)))
@@ -177,8 +172,8 @@ class RateLimitHttpSpec extends CatsEffectSuite:
       (chat, social) = services
       identityApi = IdentityApi.live(database())
       profile = ProfileApi.live(database())
-      agentWorld = polls.fold(world)(queue => observed(world, rateClock.get, queue))
-      agent <- Resource.eval(AgentApi.live(map, agentWorld, social, chat, profile, gateway, bus))
+      agent <- Resource.eval(AgentApi.withClock(world, social, chat, profile, gateway, bus, domainClock.get))
+      _ <- agent.listen
       // Calling build returns the builder's fallback response in the in-process HTTP app.
       upgradeResponse = Response[IO](Status.Ok).putHeaders(upgradeMarker)
       builder <- Resource.eval(WebSocketBuilder2[IO].map(_.withOnNonWebSocketRequest(IO.pure(upgradeResponse))))
@@ -311,24 +306,23 @@ class RateLimitHttpSpec extends CatsEffectSuite:
   private def invitation(r: Runtime, from: Human, to: AccountId) =
     r.social.acquaint(from.actor, AcquaintRequest(to, IdempotencyKey(UUID.randomUUID()))).map(command)
 
-  test("R17 a real observe waiting across polling ticks consumes one Agent token and wakes on an invitation") {
-    Queue.unbounded[IO, Timestamp].flatMap { polls =>
-      (for
-        r <- runtime(Some(polls))
+  test("R17 a real pending wait consumes one Agent token and wakes on an invitation") {
+    (for
+        r <- runtime()
         agent <- r.active("rate_observer")
         sender <- Resource.eval(r.user("rate_observe_sender"))
         _ <- r.gateway.session(sender.id)
       yield (r, agent, sender)).use { (r, agent, sender) =>
         for
           finished <- Deferred[IO, Either[Throwable, Reply]]
-          observe = r.agentRequest(agent, "/api/v1/agent/observe?wait=25")
+          observe = r.agentRequest(agent, "/api/v1/agent/wait?timeout=25")
           _ <- Resource.make(observe.attempt.flatMap(finished.complete).void.start)(_.cancel).use { _ =>
             val later = atMillis(400)
             for
-              _ <- polls.take.timeout(10.seconds)
+              _ <- IO.sleep(120.millis)
               _ <- r.domainClock.set(later)
               _ <- r.rateClock.set(later)
-              _ <- Stream.fromQueueUnterminated(polls).filter(_ == later).take(2).compile.drain.timeout(10.seconds)
+              _ <- IO.sleep(100.millis)
               pending <- finished.tryGet
               other <- List.fill(5)(r.agentRequest(agent, me)).sequence
               stillPending <- finished.tryGet
@@ -341,12 +335,11 @@ class RateLimitHttpSpec extends CatsEffectSuite:
               assertEquals(other.take(4).map(_.status), List.fill(4)(200))
               other.last.limited(600)
               assertEquals(result.status, 200)
-              assert(result.decoded[Observation].invitations.contains(sent))
+              assert(result.decoded[AgentDigest].events.exists(_.event.isInstanceOf[AgentEvent.Invited]))
               after.limited(600)
           }
         yield ()
       }
-    }
   }
 
   private def cardAccounts: IO[List[AccountId]] =

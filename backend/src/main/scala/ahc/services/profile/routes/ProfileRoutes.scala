@@ -20,7 +20,6 @@ object ProfileRoutes:
       oneOfVariantValueMatcher(StatusCode.BadRequest, jsonBody[CommandError]) { case _: CommandError.Invalid => true }
     )
     .tag("profile")
-    .tag(ApiTags.agentTool)
 
   val accountIdInput = path[AccountId]("accountId")
   val afterInput = query[Option[Handle]]("after")
@@ -32,6 +31,7 @@ object ProfileRoutes:
 
   val putCard = profile.put.in("card").in(jsonBody[CardFace])
     .out(jsonBody[PlayerCard])
+    .tag(ApiTags.agentTool)
     .summary("更新自己的名片")
     .description(AgentText.csrf + "提交完整内容来替换你的名片，标签最多 8 个且不得重复。更新免费。" + AgentText.othersText)
 

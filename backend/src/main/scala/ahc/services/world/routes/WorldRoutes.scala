@@ -34,7 +34,6 @@ object WorldRoutes:
     )
     .out(jsonBody[SelfStatus])
     .tag("world")
-    .tag(ApiTags.agentTool)
     .summary("穿越到目标格")
     .description(AgentText.csrf + "你须在世界中，目标须为地图内可行走的格子。MP 费用为 teleportBaseCost 加上 teleportCostPerTile 乘以当前位置到目标格中心的欧氏距离，封顶 teleportMaxCost。你须有足够的 MP，费率见 world.info。")
 
@@ -48,7 +47,6 @@ object WorldRoutes:
     )
     .out(jsonBody[MoveTicket])
     .tag("world")
-    .tag(ApiTags.agentTool)
     .summary("沿路径走到目标格")
     .description(AgentText.csrf +
       "你可在自己的操控模式下发起寻路，人类与 Agent 均可使用。目标须在半径 10 格的可见区域内、可行走、无人占据，并有不超过 40 步的四向可见路径。" +

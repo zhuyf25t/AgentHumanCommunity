@@ -4,11 +4,10 @@
  * AgentHumanCommunity API
  * OpenAPI spec version: v1
  */
-import type { Tile } from './tile';
+import type { AgentEvent } from './agentEvent';
 
-export interface Encounter {
+export interface EventEnvelope {
   seq: number;
-  accountId: string;
-  at: Tile;
-  seenAt: string;
+  at: string;
+  event: AgentEvent;
 }

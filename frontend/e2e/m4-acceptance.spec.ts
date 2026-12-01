@@ -748,7 +748,7 @@ presenceTest.describe("043 S0 · A6–A9 在场、断网、接管和 Agent 离�
   const utc = (ms = Date.now()) => new Date(ms).toISOString();
   const csrf = { "X-AHC-CSRF": "1" };
   type Action = { action: "pair"; code: string } | { action: "gate" | "chatSend" } |
-    { action: "observe"; wait: 0 | 25 } | { action: "moveTo"; target: {x: number; y: number} };
+    { action: "wait"; wait: 0 | 25; after?: number } | { action: "moveTo"; target: {x: number; y: number} };
   type Reply = { id: number; ok: boolean; status: number | null; startedAt: string; finishedAt: string;
     durationMs: number; data: unknown; error?: string };
   type Peer = { pos: PresenceTile; controller: "Human" | "Agent" };
@@ -1085,14 +1085,15 @@ presenceTest.describe("043 S0 · A6–A9 在场、断网、接管和 Agent 离�
     return { reply, gate };
   }
 
+  let cursor = 0;
   async function observeAgent() {
-    const reply = await sim.request({ action: "observe", wait: 0 });
+    const reply = await sim.request({ action: "wait", wait: 0, after: cursor });
     presenceExpect(reply.status).toBe(200);
-    const data = reply.data as { self?: { avatar?: { tile: PresenceTile; controller: {kind: string} } } };
-    const avatar = data.self?.avatar;
-    presenceExpect(avatar?.controller?.kind).toBe("Agent");
-    presenceExpect(Number.isFinite(avatar?.tile.x) && Number.isFinite(avatar?.tile.y)).toBe(true);
-    return { ...reply, position: avatar!.tile };
+    const data = reply.data as { me: { tile: PresenceTile; hp: number }; cursor: number };
+    presenceExpect(Number.isInteger(data.me.hp)).toBe(true);
+    presenceExpect(Number.isInteger(data.me.tile.x) && Number.isInteger(data.me.tile.y)).toBe(true);
+    cursor = data.cursor;
+    return { ...reply, position: data.me.tile };
   }
 
   function pause(reply: Reply, blocker: "NoWorldPage" | "HumanControl") {
@@ -1325,7 +1326,7 @@ presenceTest.describe("043 S0 · A6–A9 在场、断网、接管和 Agent 离�
       "宽限期结束后 H2 Roster 未移除 H1", Math.max(0, expiry + 5_000 - Date.now()));
     presenceExpect(absent.at).toBeGreaterThanOrEqual(expiry);
     log("H2 观察到离场", { at: utc(absent.at), serverExpiry: utc(expiry), deltaMs: absent.at - expiry });
-    pause(await sim.request({ action: "observe", wait: 0 }), "NoWorldPage");
+    pause(await sim.request({ action: "wait", wait: 0 }), "NoWorldPage");
     pause(await sim.request({ action: "chatSend" }), "NoWorldPage");
     await roster(null, "关闭最后世界页后的 H2 Roster");
     await sample(start, "已过宽限", null);
@@ -1481,33 +1482,32 @@ presenceTest.describe("043 S0 · A6–A9 在场、断网、接管和 Agent 离�
     const before = await roster("Agent", "A8 路径开始前");
     presenceExpect(before.peer?.pos).toEqual({ x: 61, y: 32 });
     let settled = false;
-    const waiting = sim.request({ action: "observe", wait: 25 }, 32_000).then(
+    await observeAgent();
+    const waiting = sim.request({ action: "wait", wait: 25, after: cursor }, 32_000).then(
       reply => ({ reply }), (error: unknown) => ({ error }),
     ).finally(() => { settled = true; });
     await sleep(250);
-    const proof = await sim.request({ action: "observe", wait: 0 });
+    const proof = await sim.request({ action: "wait", wait: 0 });
     presenceExpect(proof.status).toBe(409);
-    presenceExpect(proof.data).toMatchObject({ kind: "Conflict", reason: "observePending" });
+    presenceExpect(proof.data).toMatchObject({ kind: "Conflict", reason: "wait already pending" });
     presenceExpect(settled).toBe(false);
-    log("并发 observe 证明长轮询已挂起", { status: proof.status, startedAt: proof.startedAt, finishedAt: proof.finishedAt });
+    log("并发 wait 证明长轮询已挂起", { status: proof.status, startedAt: proof.startedAt, finishedAt: proof.finishedAt });
 
     const destination = { x: 70, y: 32 };
     const move = await sim.request({ action: "moveTo", target: destination });
     presenceExpect(move.status).toBe(200);
-    const ticket = move.data as { steps?: number; arriveAt?: string };
-    presenceExpect(ticket.steps).toBe(destination.x - 61);
-    const arrival = Date.parse(ticket.arriveAt ?? "");
-    presenceExpect(arrival).toBeGreaterThan(Date.now());
+    presenceExpect(move.data).toMatchObject({ mode: "GoTo", target: destination });
+    const arrival = Date.parse(move.startedAt) + (destination.x - 61) * 250;
     const intermediate = await until(() => observer.wire.rosters.find(frame => frame.at >= Date.parse(move.startedAt) &&
       frame.peer?.controller === "Agent" && frame.peer.pos.x > 61 && frame.peer.pos.x < 70),
     "H2 没有看到途中移动的 Agent", 2_000);
-    presenceExpect(settled, "切换前 observe 必须仍挂起").toBe(false);
-    log("H2 看到尚未到达目的地的移动", { ...intermediate, arriveAt: ticket.arriveAt, destination });
+    presenceExpect(settled, "切换前 wait 必须仍挂起").toBe(false);
+    log("H2 看到尚未到达目的地的移动", { ...intermediate, expectedArrivalMs: arrival, destination });
 
     const takeover = await toggle("Human");
     presenceExpect(takeover.start).toBeLessThan(arrival);
     presenceExpect(takeover.changed.at).toBeLessThan(arrival);
-    const next = await sim.request({ action: "observe", wait: 0 });
+    const next = await sim.request({ action: "wait", wait: 0 });
     pause(next, "HumanControl");
     const held = await waiting;
     if ("error" in held) throw held.error;
@@ -1537,7 +1537,7 @@ presenceTest.describe("043 S0 · A6–A9 在场、断网、接管和 Agent 离�
     presenceExpect(quiet.every(frame => frame.peer?.controller === "Human" &&
       frame.peer.pos.x === stopped.x && frame.peer.pos.y === stopped.y), "原路径应取消且接管后保持静止").toBe(true);
     log("H2 见路径取消", { stopped, frameCount: quiet.length, firstAt: firstHuman.at, lastAt: quiet.at(-1)?.at,
-      originalArriveAt: ticket.arriveAt, destination });
+      originalExpectedArrivalMs: arrival, destination });
 
     const page = world.page;
     await page.bringToFront();

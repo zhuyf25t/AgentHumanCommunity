@@ -56,8 +56,11 @@ object ApiRouter:
         case ChatRoutes.limitInput => invalid("limit", "页大小须为 1 至 50 的整数。")
         case ChatRoutes.fromSeqInput => invalid("fromSeq", "起始序号须为整数。")
         case ChatRoutes.fromHashInput => invalid("fromHash", "起始哈希须为 64 位小写十六进制。")
-        case AgentRoutes.waitInput => invalid("wait", "等待秒数须为整数。")
-        case AgentRoutes.ackInput => invalid("ack", "遭遇序号须为非负整数。")
+        case AgentRoutes.afterInput => invalid("after", "事件游标须为非负整数。")
+        case AgentRoutes.timeoutInput => invalid("timeout", "等待须为 0–25 秒。")
+        case AgentRoutes.refInput => invalid("ref", "须提供八位小写十六进制引用。")
+        case AgentRoutes.beforeInput => invalid("before", "消息序号须为整数。")
+        case AgentRoutes.limitInput => invalid("limit", "每页须为 1–20 条。")
         case _ => fallback(ctx)
 
   def httpApp(auth: Auth, identity: IdentityApi, profile: ProfileApi, world: WorldApi, gateway: Gateway, chat: ChatApi,

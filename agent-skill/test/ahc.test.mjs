@@ -8,9 +8,9 @@ import { fakeCli, json, makeToken, manifest, manifestBytes, pairingPath, toolsPa
 const accountId = "2a820eee-7500-4a50-b852-232fd2e2291f";
 const conversation = "6fe3ff9d-e13a-4788-a33b-67d25bbe4f5f";
 const key = "2ddfec44-ae5b-419d-a667-dca1cf97cb03";
-const cardPath = "/api/v1/profile/card/" + accountId;
+const lookPath = "/api/v1/agent/look";
 const cardPutPath = "/api/v1/profile/card";
-const sendPath = "/api/v1/chat/send";
+const sendPath = "/api/v1/agent/act";
 const gatePath = "/api/v1/agent/gate";
 const worldPath = "/api/v1/world/info";
 const identityPath = "/api/v1/identity/me";
@@ -19,7 +19,7 @@ const card = {
   handle: "响应中的名片",
   face: { displayName: "星星", sprite: "Musician", bio: "名片正文不应写进日志", tags: [] },
 };
-const message = { conversation, body: "你好", key };
+const message = { action: { kind: "Say", to: conversation.slice(0, 8), text: "你好", key } };
 const paused = { kind: "Paused", blockers: ["NoWorldPage", "HumanControl"] };
 const secretValues = new Set();
 const captured = new Map();
@@ -102,36 +102,36 @@ test("T2 an invalid pairing code exits 12 without writing a token", async (t) =>
   assert.deepEqual(cli.requests.map(({ url }) => url.pathname), [pairingPath]);
 });
 
-test("T3 profile.card substitutes the path parameter and sends only Bearer authentication", async (t) => {
-  const cli = await scenario(t, { routes: { [cardPath]: json(card) } });
-  const result = await doTool(cli, "profile.card", { accountId });
+test("T3 agent.look uses the published path and sends only Bearer authentication", async (t) => {
+  const cli = await scenario(t, { routes: { [lookPath]: json(card) } });
+  const result = await doTool(cli, "agent.look");
   assert.equal(result.code, 0);
   assert.equal(result.stdout.trim(), JSON.stringify(card, null, 2));
   assert.equal(cli.requests.length, 1);
   const [request] = cli.requests;
   assert.equal(request.method, "GET");
-  assert.equal(request.url.pathname, cardPath);
+  assert.equal(request.url.pathname, lookPath);
   assertBearer(request, cli.token);
   assert.equal(request.headers["x-ahc-csrf"], undefined);
 });
 
-test("T4 chat.history uses query parameters and has no request body", async (t) => {
-  const path = "/api/v1/chat/history";
+test("T4 agent.history uses query parameters and has no request body", async (t) => {
+  const path = "/api/v1/agent/history";
   const cli = await scenario(t, { routes: { [path]: json([]) } });
-  const result = await doTool(cli, "chat.history", { conversation, limit: 5 });
+  const result = await doTool(cli, "agent.history", { ref: conversation.slice(0, 8), limit: 5 });
   assert.equal(result.code, 0);
   assert.equal(cli.requests.length, 1);
   const [request] = cli.requests;
   assert.equal(request.method, "GET");
   assert.equal(request.url.pathname, path);
-  assert.deepEqual(Object.fromEntries(request.url.searchParams), { conversation, limit: "5" });
+  assert.deepEqual(Object.fromEntries(request.url.searchParams), { ref: conversation.slice(0, 8), limit: "5" });
   assert.equal(request.body, "");
   assert.equal(request.headers["content-type"], undefined);
 });
 
-test("T5 chat.send attaches Bearer, CSRF, and JSON and prints an empty 204 as {}", async (t) => {
+test("T5 agent.act attaches Bearer, CSRF, and JSON and prints an empty 204 as {}", async (t) => {
   const cli = await scenario(t, { routes: { [sendPath]: { status: 204 } } });
-  const result = await doTool(cli, "chat.send", message);
+  const result = await doTool(cli, "agent.act", message);
   assert.equal(result.code, 0);
   assert.equal(result.stdout.trim(), "{}");
   assert.equal(cli.requests.length, 1);
@@ -160,9 +160,9 @@ test("T6 world.info does not send Authorization even with a local credential", a
 
 test("T7 four usage errors exit 2 before sending any request", async (t) => {
   const cli = await scenario(t, { token: null });
-  const unknown = await doTool(cli, "chat.sned");
+  const unknown = await doTool(cli, "agent.atc");
   assert.equal(unknown.code, 2);
-  assert.match(unknown.stderr, /chat\.send/);
+  assert.match(unknown.stderr, /agent\.act/);
   for (const [tool, args] of [
     ["profile.card", {}],
     ["world.info", { unexpected: 1 }],
@@ -175,7 +175,7 @@ test("T7 four usage errors exit 2 before sending any request", async (t) => {
 
 test("T8 423 reports both gate blockers and suggests wait-gate", async (t) => {
   const cli = await scenario(t, { routes: { [sendPath]: json(paused, 423) } });
-  const result = await doTool(cli, "chat.send", message);
+  const result = await doTool(cli, "agent.act", message);
   assert.equal(result.code, 10);
   assert.deepEqual(JSON.parse(result.stdout), paused);
   assert.match(result.stderr, /人类没有打开世界页面且宽限期已过/);
@@ -188,11 +188,11 @@ test("T9 429 shows retryAfterMs for RateLimited and handles Cooldown", async (t)
   const cooldown = { kind: "Cooldown", until: "2099-12-01T00:00:00Z" };
   const replies = [rateLimited, cooldown];
   const cli = await scenario(t, { routes: { [sendPath]: () => json(replies.shift(), 429) } });
-  const rate = await doTool(cli, "chat.send", message);
+  const rate = await doTool(cli, "agent.act", message);
   assert.equal(rate.code, 11);
   assert.deepEqual(JSON.parse(rate.stdout), rateLimited);
   assert.match(rate.stderr, /请求过快.*1500.*毫秒/);
-  const cooling = await doTool(cli, "chat.send", message);
+  const cooling = await doTool(cli, "agent.act", message);
   assert.equal(cooling.code, 11);
   assert.deepEqual(JSON.parse(cooling.stdout), cooldown);
   assert.match(cooling.stderr, /2099-12-01|毫秒/);
@@ -209,22 +209,22 @@ test("T10 other HTTP errors exit 12 and bound non-JSON output to 200 bytes", asy
     { status: 500, contentType: "text/plain", body: "服务器误回显凭证 " + token },
   ];
   const cli = await scenario(t, { token, routes: { [sendPath]: () => replies.shift() } });
-  const unauthorized = await doTool(cli, "chat.send", message);
+  const unauthorized = await doTool(cli, "agent.act", message);
   assert.equal(unauthorized.code, 12);
   assert.deepEqual(JSON.parse(unauthorized.stdout), { kind: "Unauthenticated" });
   assert.match(unauthorized.stderr, /重新配对/);
 
-  const insufficient = await doTool(cli, "chat.send", message);
+  const insufficient = await doTool(cli, "agent.act", message);
   assert.equal(insufficient.code, 12);
   assert.deepEqual(JSON.parse(insufficient.stdout), noMp);
   assert.match(insufficient.stderr, /NotEnoughMp/);
 
-  const plain = await doTool(cli, "chat.send", message);
+  const plain = await doTool(cli, "agent.act", message);
   assert.equal(plain.code, 12);
   assert.match(plain.stdout, /500/);
   assert.ok(plain.stdout.includes("甲".repeat(66)));
   assert.ok(!plain.stdout.includes("甲".repeat(67)));
-  assert.equal((await doTool(cli, "chat.send", message)).code, 12);
+  assert.equal((await doTool(cli, "agent.act", message)).code, 12);
 });
 
 test("T11 a closed server exits 13 with or without a cached manifest", async (t) => {
@@ -274,23 +274,19 @@ test("T14 normalized local-only text and keywords block all tested write tools",
   };
   const text = "在 ＷＥＥＫｅｎｄ　Ｃｅｌｌｏ 排练";
   const keyword = "加入 ＵｎＩｖｅｒｓｉｔｙ　 ＯｒＣＨｅｓｔｒａ";
-  const createPath = "/api/v1/social/circle/create";
-  const renamePath = "/api/v1/social/circle/rename";
   const cli = await scenario(t, {
     profile: { version: 1, card: {}, items: [entry] },
     routes: {
       [sendPath]: json({}),
       [cardPutPath]: json({}),
-      [createPath]: json({}),
-      [renamePath]: json({}),
     },
   });
   const writes = [
-    ["chat.send", { ...message, body: text }],
-    ["profile.card.put", { ...card.face, bio: keyword }],
-    ["social.circle.create", { name: text, key }],
-    ["social.circle.rename", { circle: conversation, name: keyword }],
-    ["profile.card.put", { ...card.face, tags: ["Weekend", "Cello"] }],
+    ["agent.act", { action: { ...message.action, text } }],
+    ["profile.card", { ...card.face, bio: keyword }],
+    ["agent.act", { action: { kind: "DrawCircle", name: text, key } }],
+    ["agent.act", { action: { kind: "Ask", question: keyword, options: [] } }],
+    ["profile.card", { ...card.face, tags: ["Weekend", "Cello"] }],
   ];
   for (const [tool, args] of writes) {
     const result = await doTool(cli, tool, args);
@@ -302,7 +298,7 @@ test("T14 normalized local-only text and keywords block all tested write tools",
 
   for (const scope of ["public", "group", "direct"]) {
     await cli.writeState("profile.json", JSON.stringify({ version: 1, card: {}, items: [{ ...entry, scope }] }));
-    assert.equal((await doTool(cli, "chat.send", { ...message, body: text })).code, 0, scope);
+    assert.equal((await doTool(cli, "agent.act", { action: { ...message.action, text } })).code, 0, scope);
   }
   assert.equal(cli.requests.length, 3);
 });
@@ -310,7 +306,7 @@ test("T14 normalized local-only text and keywords block all tested write tools",
 test("T15 missing or malformed profile warns once and still sends", async (t) => {
   const cli = await scenario(t, { profile: null, routes: { [sendPath]: json({}) } });
   const assertWarning = async () => {
-    const result = await doTool(cli, "chat.send", message);
+    const result = await doTool(cli, "agent.act", message);
     assert.equal(result.code, 0);
     assert.equal(result.stderr.trim().split(/\r?\n/).length, 1);
     assert.match(result.stderr, /profile\.json/);
@@ -347,10 +343,10 @@ test("T16 pairing into two AHC_HOME directories keeps credentials isolated", asy
 test("T17 journal records exactly three metadata lines without request or response bodies", async (t) => {
   const sendReply = { body: "消息响应正文也不应写进日志" };
   const replies = [json(sendReply), json(paused, 423)];
-  const cli = await scenario(t, { routes: { [cardPath]: json(card), [sendPath]: () => replies.shift() } });
-  assert.equal((await doTool(cli, "profile.card", { accountId })).code, 0);
-  assert.equal((await doTool(cli, "chat.send", message)).code, 0);
-  assert.equal((await doTool(cli, "chat.send", message)).code, 10);
+  const cli = await scenario(t, { routes: { [lookPath]: json(card), [sendPath]: () => replies.shift() } });
+  assert.equal((await doTool(cli, "agent.look")).code, 0);
+  assert.equal((await doTool(cli, "agent.act", message)).code, 0);
+  assert.equal((await doTool(cli, "agent.act", message)).code, 10);
 
   const journal = await cli.readState("journal.md");
   const entries = journal.trim().split(/\r?\n/);
@@ -359,10 +355,10 @@ test("T17 journal records exactly three metadata lines without request or respon
     const [time] = entry.split(" | ");
     assert.equal(new Date(time).toISOString(), time);
   }
-  assert.match(entries[0], / \| do profile\.card \| 200 \| 0$/);
-  assert.match(entries[1], new RegExp(" \\| do chat\\.send \\| 200 \\| 0.*" + conversation + ".*2$"));
-  assert.match(entries[2], new RegExp(" \\| do chat\\.send \\| 423 \\| 10.*" + conversation + ".*2$"));
-  for (const value of [message.body, card.face.bio, sendReply.body, "NoWorldPage", cli.token]) {
+  assert.match(entries[0], / \| do agent\.look \| 200 \| 0$/);
+  assert.match(entries[1], / \| do agent\.act \| 200 \| 0$/);
+  assert.match(entries[2], / \| do agent\.act \| 423 \| 10$/);
+  for (const value of [message.action.text, card.face.bio, sendReply.body, "NoWorldPage", cli.token]) {
     assert.ok(!journal.includes(value), "journal contains request or response content");
   }
 });
@@ -431,53 +427,21 @@ test("T19 buildRequest assembles minimum valid inputs for every manifest tool", 
       assert.equal(built.body, undefined, tool.name);
     }
   }
-  const cardTool = tools.find(({ name }) => name === "profile.card");
-  const encoded = buildRequest(cardTool, { accountId: "玩家/?# +" }, { server, token });
-  assert.equal(encoded.url.pathname, "/api/v1/profile/card/%E7%8E%A9%E5%AE%B6%2F%3F%23%20%2B");
+  const pathTool = { ...tools.find(t => t.name === "agent.look"), path: "/api/v1/example/{accountId}",
+    input: { path: { properties: { accountId: {type:"string"} }, required: ["accountId"] } } };
+  const encoded = buildRequest(pathTool, { accountId: "玩家/?# +" }, { server, token });
+  assert.equal(encoded.url.pathname, "/api/v1/example/%E7%8E%A9%E5%AE%B6%2F%3F%23%20%2B");
   t.diagnostic("T19 tools checked=" + tools.length);
 });
 
-test("T20 agent.observe sends wait and ack and uses a wait + 10s timeout", async (t) => {
-  const observe = {
-    name: "agent.observe",
-    method: "GET",
-    path: "/api/v1/agent/observe",
-    summary: "观察附近活动",
-    description: "wait 为等待秒数，ack 确认收到的遭遇。",
-    auth: "bearer",
-    csrf: false,
-    gated: true,
-    input: {
-      path: null,
-      query: {
-        type: "object",
-        properties: { wait: { type: "integer", format: "int32" }, ack: { type: "integer", format: "int64" } },
-        required: [],
-      },
-      body: null,
-    },
-    output: { $ref: "#/$defs/Observation" },
-    errors: [],
-  };
-  const tools = [...manifest.tools.filter(({ name }) => name !== observe.name), observe];
-  const observation = { players: [], circles: [], invitations: [], inbox: [], encounters: [] };
-  const cli = await fakeCli(t, {
-    cache: Buffer.from(JSON.stringify({ ...manifest, tools })),
-    routes: { [observe.path]: json(observation) },
-  });
-  const args = { wait: 20, ack: 7 };
-  const result = await doTool(cli, observe.name, args);
+test("T20 agent.wait sends the cursor and timeout and leaves time for the response", async (t) => {
+  const tool = manifest.tools.find(({ name }) => name === "agent.wait");
+  const args = { after: 7, timeout: 25 };
+  const cli = await scenario(t, { routes: { [tool.path]: json({ events: [], cursor: 7 }) } });
+  const result = await doTool(cli, tool.name, args);
   assert.equal(result.code, 0);
-  assert.deepEqual(JSON.parse(result.stdout), observation);
-  assert.equal(cli.requests.length, 1);
-  const [request] = cli.requests;
-  assert.equal(request.method, "GET");
-  assert.equal(request.url.pathname, observe.path);
-  assert.deepEqual(Object.fromEntries(request.url.searchParams), { wait: "20", ack: "7" });
-  assertBearer(request, cli.token);
-  const options = { server: cli.baseUrl, token: cli.token };
-  assert.equal(buildRequest(observe, args, options).timeoutMs, 30_000);
-  assert.equal(buildRequest(observe, { wait: 7, ack: 7 }, options).timeoutMs, 17_000);
+  assert.deepEqual(Object.fromEntries(cli.requests[0].url.searchParams), { after: "7", timeout: "25" });
+  assert.ok(buildRequest(tool, args, { server: cli.baseUrl, token: cli.token }).timeoutMs > 25_000);
 });
 
 test("T21 CLI imports only node: modules and has no agent-skill/package.json", async () => {

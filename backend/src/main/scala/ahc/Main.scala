@@ -69,6 +69,7 @@ object Main extends IOApp.Simple:
       _ <- Resource.make(sweeps.start)(_.cancel)
       profile = ProfileApi.live(xa)
       agent <- Resource.eval(AgentApi.live(map, world, social, chat, profile, gateway, bus))
+      _ <- agent.listen
       limits = RateLimits.default
       monitoredLimiter <- Resource.eval(RateLimiter.monitored(
         limits.copy(unauthenticated = limits.unauthenticated.copy(rate = config.rateUnauthPerMin.toDouble / 60.0))))

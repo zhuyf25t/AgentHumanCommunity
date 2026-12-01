@@ -26,6 +26,8 @@ import scala.concurrent.duration.*
 
 trait SocialApi: // [FROZEN]
   def relations(actor: Actor): IO[Relations]
+  private[ahc] def agentRelations(id: AccountId): IO[Relations]
+  private[ahc] def activeCircles: IO[List[Circle]]
   def acquaint(actor: Actor, request: AcquaintRequest): IO[Either[CommandError, Invitation]]
   def promote(actor: Actor, request: PromoteRequest): IO[Either[CommandError, Invitation]]
   def respond(actor: Actor, request: RespondRequest): IO[Either[CommandError, Relations]]
@@ -209,8 +211,9 @@ object SocialApi:
           }
         case _ => IO.pure(Left(CommandError.Invalid("subject", "只支持搭话和好友升级")))
 
-    def relations(actor: Actor): IO[Relations] =
-      clock.flatMap(now => SocialTables.relations(actor.account.id, now).transact(xa))
+    def relations(actor: Actor): IO[Relations] = agentRelations(actor.account.id)
+    def agentRelations(id: AccountId): IO[Relations] = clock.flatMap(now => SocialTables.relations(id, now).transact(xa))
+    def activeCircles: IO[List[Circle]] = SocialTables.liveCircles.transact(xa).map(_.map(_._1))
 
     def remove(actor: Actor, request: OtherRequest): IO[Either[CommandError, Unit]] =
       val me = actor.account.id

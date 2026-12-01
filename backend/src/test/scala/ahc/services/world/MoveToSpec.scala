@@ -11,7 +11,7 @@ import ahc.services.realtime.api.{Gateway, GatewayTiming}
 import ahc.services.realtime.objects.ServerFrame
 import ahc.services.world.api.WorldApi
 import ahc.services.world.objects.*
-import ahc.services.world.objects.WorldTypes.EncounterSeq
+import ahc.services.world.api.BodyNotice
 import ahc.shared.{Blocker, CommandError}
 import ahc.shared.SharedTypes.{Mp, Timestamp}
 import cats.effect.{Deferred, IO, Ref, Resource}
@@ -136,11 +136,6 @@ class MoveToSpec extends CatsEffectSuite:
       newActor().map(_.copy(via = kind)).flatTap(join(_, tile))
     def watcher: IO[Actor] =
       player(justOutside)
-    def sightings(viewer: Actor, ack: Option[EncounterSeq] = None): IO[List[Encounter]] =
-      world.encounters(viewer.account.id, ack)
-    def crossing(watcher: Actor, millis: Long): IO[Timestamp] =
-      clock.update(_.plusSeconds(10)) *> moveHuman(watcher, justOutside) *> tick(millis) *>
-        clock.update(_.plusSeconds(10)) *> moveHuman(watcher, justInside) *> tick(millis)
 
   private def simulation(terrain: LoadedMap = map): IO[Simulation] =
     for
@@ -526,120 +521,37 @@ class MoveToSpec extends CatsEffectSuite:
     }
   }
 
-  test("M13 emits sightings on entry and reentry, while stationary, without duplicating continuously visible accounts") {
+  test("M13 world tick reports authoritative visibility changes for a stationary Agent") {
     for
       s <- simulation()
       a <- s.player(kind = ActorKind.Agent)
-      c <- s.watcher
-      d <- s.player(Tile(21, 34))
-      finalTickWatcher <- s.player(justOutside.next(Facing.E))
-      preexisting <- s.sightings(a)
-      _ <- s.moveHuman(c, justInside)
-      first <- s.tick()
-      _ <- s.moveHuman(c, justOutside)
+      peer <- s.watcher
+      _ <- s.moveHuman(peer, justInside)
+      entered <- s.tick()
       _ <- s.tick()
-      anotherTile = justInside.copy(y = justInside.y - 1)
-      _ <- s.moveHuman(c, anotherTile)
-      second <- s.tick()
-      _ <- s.moveHuman(c, justOutside)
-      _ <- s.tick()
-      _ <- s.moveHuman(finalTickWatcher, justInside)
-      finalTick <- s.tick()
-      arrived <- s.self(a.account.id)
-      result <- s.sightings(a)
-    yield
-      assertEquals(preexisting, Nil)
-      assertEquals(arrived.avatar.tile, origin)
-      assertEquals(result, List(
-        Encounter(EncounterSeq(1), c.account.id, justInside, first),
-        Encounter(EncounterSeq(2), c.account.id, anotherTile, second),
-        Encounter(EncounterSeq(3), finalTickWatcher.account.id, justInside, finalTick)
-      ))
+      _ <- s.moveHuman(peer, justOutside)
+      left <- s.tick()
+      seen <- s.world.bodyNotices.take(2).compile.toList.timeout(3.seconds)
+    yield assertEquals(seen, List(BodyNotice.Sight(a.account.id, Set(peer.account.id), entered),
+      BodyNotice.Sight(a.account.id, Set.empty, left)))
   }
 
-  test("M14 assigns same-tick encounters by ascending account ID for both controllers") {
-    for
-      s <- simulation()
-      a <- s.player(kind = ActorKind.Agent)
-      lower <- newActor(new UUID(0L, 1L))
-      upper <- newActor(new UUID(0L, 2L))
-      _ <- s.join(lower, justOutside)
-      _ <- s.join(upper, justOutside.next(Facing.E))
-      _ <- s.moveHuman(lower, justInside)
-      _ <- s.moveHuman(upper, justInside.next(Facing.N))
-      _ <- s.world.setDelegation(upper.account.id, ActorKind.Agent)
-      at <- s.tick()
-      result <- s.sightings(a)
-    yield
-      assertEquals(result, List(
-        Encounter(EncounterSeq(1), lower.account.id, justInside, at),
-        Encounter(EncounterSeq(2), upper.account.id, justInside.next(Facing.N), at)
-      ))
-  }
-
-  test("M15 acknowledgement is inclusive and idempotent, and a high acknowledgement empties the buffer") {
-    for
-      s <- simulation()
-      a <- s.player(kind = ActorKind.Agent)
-      other <- s.watcher
-      _ <- List.fill(5)(s.crossing(other, 5)).sequence_
-      all <- s.sightings(a)
-      ack <- s.sightings(a, Some(EncounterSeq(3)))
-      duplicate <- s.sightings(a, Some(EncounterSeq(3)))
-      cleared <- s.sightings(a, Some(EncounterSeq(99)))
-    yield
-      assertEquals(all.map(_.seq.value), (1L to 5L).toList)
-      assertEquals(ack, all.drop(3))
-      assertEquals(duplicate, ack)
-      assertEquals(cleared, Nil)
-  }
-
-  test("M16 encounters survive offline delegation changes and continue the sequence after reentry") {
+  test("M14 the actual world tick runs a body and emits its single completion") {
     for
       s <- simulation()
       a <- s.player(kind = ActorKind.Agent)
       id = a.account.id
-      other <- s.watcher
-      first <- s.crossing(other, 5)
-      before <- s.sightings(a)
-      _ <- s.world.leave(id)
-      _ <- s.world.setDelegation(id, ActorKind.Human)
-      human <- s.world.delegation(id)
-      humanBuffer <- s.sightings(a)
-      _ <- s.world.setDelegation(id, ActorKind.Agent)
-      agent <- s.world.delegation(id)
-      agentBuffer <- s.sightings(a)
-      absent <- s.views(id)
-      _ <- s.moveHuman(other, justOutside)
-      reentered <- s.world.enter(id)
-      _ <- s.tick()
-      stopped <- s.self(id)
-      second <- s.crossing(other, 5)
-      after <- s.sightings(a)
+      target = origin.next(Facing.E)
+      set <- s.world.setBody(id, BodyMode.GoTo(target), None, None)
+      _ <- s.ticks(5)
+      end <- s.self(id)
+      body <- s.world.bodyMode(id)
+      done <- s.world.bodyNotices.take(1).compile.lastOrError.timeout(3.seconds)
     yield
-      val old = Encounter(EncounterSeq(1), other.account.id, justInside, first)
-      assertEquals(before, List(old))
-      assertEquals(human, ActorKind.Human)
-      assertEquals(agent, ActorKind.Agent)
-      assertEquals(humanBuffer, before)
-      assertEquals(agentBuffer, before)
-      assertEquals(absent, Nil)
-      assertEquals(stopped.avatar, reentered.avatar)
-      assertEquals(after, List(old, Encounter(EncounterSeq(2), other.account.id, justInside, second)))
-  }
-
-  test("M17 keeps only encounter sequence numbers 6 through 205 after 205 entries") {
-    for
-      s <- simulation()
-      a <- s.player(kind = ActorKind.Agent)
-      other <- s.watcher
-      seen <- List.fill(205)(s.crossing(other, 5)).sequence
-      buffer <- s.sightings(a)
-    yield
-      val expected = seen.zipWithIndex.drop(5).map { (at, index) =>
-        Encounter(EncounterSeq(index + 1L), other.account.id, justInside, at)
-      }
-      assertEquals(buffer, expected)
+      assert(set.isRight)
+      assertEquals(end.avatar.tile, target)
+      assertEquals(body, BodyMode.Idle)
+      assertEquals(done.asInstanceOf[BodyNotice.Done].reason, "arrived")
   }
 
   test("M18 snapshotAll and leave persist their respective intermediate tiles and vitals") {
@@ -723,45 +635,29 @@ class MoveToSpec extends CatsEffectSuite:
     }
   }
 
-  test("M20 twenty real gateway timeouts and reopenings clear paths and preserve the encounter sequence") {
+  test("M20 twenty real gateway timeouts and reopenings clear the path and reset the body") {
     withAgentPage { (h, tab) =>
-      for
-        a <- h.agentActor
-        observer <- h.s.watcher
-        encounters <- (1 to 20).toList.foldLeftM(List.empty[Encounter]) { (previous, i) =>
-          val target = if i % 2 == 1 then Tile(25, 20) else Tile(15, 20)
-          for
-            _ <- h.s.moveHuman(observer, justOutside)
-            _ <- h.move(target).map(_.expect[MoveTicket])
-            inside = Tile(20, 28)
-            _ <- h.s.moveHuman(observer, inside)
-            seenAt <- h.s.tick()
-            _ <- h.s.ticks(2)
-            before <- h.self
-            active <- h.s.sightings(a)
-            offline <- expireAgent(h, tab)
-            absent <- h.s.views(h.id)
-            sleeping <- h.s.sightings(a)
-            _ <- h.s.moveHuman(observer, justOutside.next(Facing.S))
-            gate <- h.gate
-            _ <- tab.online
-            returned <- h.self
-            _ <- h.s.tick()
-            after <- h.self
-            retained <- h.s.sightings(a)
-          yield
-            val expected = previous :+ Encounter(EncounterSeq(i.toLong), observer.account.id, inside, seenAt)
-            assertEquals(active, expected, s"round $i before timeout")
-            assertEquals(sleeping, expected, s"round $i during timeout")
-            assertEquals(retained, expected, s"round $i after reentry")
-            assertEquals(offline.presence.worldPages, 1)
-            assertEquals(absent, Nil)
-            assertEquals(gate.blockers, List.empty[Blocker])
-            assertEquals(returned.avatar.tile, before.avatar.tile)
-            assertEquals(after.avatar, returned.avatar, s"round $i must resume without a path")
-            retained
-        }
-      yield assertEquals(encounters.map(_.seq.value), (1L to 20L).toList)
+      (1 to 20).toList.traverse_ { round =>
+        for
+          ordered <- h.s.world.setBody(h.id, BodyMode.Wander, None, None)
+          _ <- h.s.ticks(3)
+          before <- h.self
+          closed <- expireAgent(h, tab)
+          absent <- h.s.views(h.id)
+          reopened <- h.gate
+          _ <- tab.online
+          _ <- h.s.tick()
+          after <- h.self
+          mode <- h.s.world.bodyMode(h.id)
+        yield
+          assert(ordered.isRight, round.toString)
+          assertEquals(closed.presence.worldPages, 1)
+          assertEquals(absent, Nil)
+          assertEquals(reopened.blockers, List.empty[Blocker])
+          assertEquals(after.avatar.tile, before.avatar.tile)
+          assertEquals(after.route, None)
+          assertEquals(mode, BodyMode.Idle)
+      }
     }
   }
 
@@ -813,42 +709,20 @@ class MoveToSpec extends CatsEffectSuite:
       agentAfter <- s.self(agent.account.id)
       walk <- s.world.walk(human.account.id, Facing.E).map(success)
       _ <- s.moveHuman(human, Tile(23, 20))
-      sightings <- s.sightings(agent)
+      sightings <- s.world.bodyNotices.take(1).compile.lastOrError.timeout(3.seconds)
     yield
       assertEquals(viewsAfter.toSet, viewsBefore.toSet)
       assertEquals(humanAfter.avatar.controller, Controller.Human)
       assertEquals(humanAfter.mp, Vitals.regenMp(humanBefore.mp, start, at, rules))
       assertEquals(agentAfter, agentBefore)
       assert(walk.isInstanceOf[WalkResult.Accepted])
-      assertEquals(sightings.map(_.accountId), List(human.account.id))
+      assertEquals(sightings.asInstanceOf[BodyNotice.Sight].visible, Set(human.account.id))
   }
 
-  test("M23 exported world.move-to declares the schemas, errors and Agent operating constraints") {
-    val manifest = ahc.ContractExport.toolsDocument
-    def read[A: Decoder](json: Json, keys: String*): A =
-      keys.foldLeft(manifest.hcursor.withFocus(_ => json): io.circe.ACursor)((cursor, key) => cursor.downField(key))
-        .as[A].fold(error => fail(error.getMessage), identity)
-    val move = read[Vector[Json]](manifest, "tools").find(read[String](_, "name") == "world.move-to")
-      .getOrElse(fail("missing world.move-to"))
-    assertEquals(read[String](move, "method"), "POST")
-    assertEquals(read[String](move, "path"), "/api/v1/world/move-to")
-    assertEquals(read[String](move, "auth"), "bearer")
-    assert(read[Boolean](move, "gated"))
-    assert(read[Boolean](move, "csrf"))
-    assertEquals(read[String](move, "input", "body", "$ref"), "#/$defs/MoveToRequest")
-    assertEquals(read[String](manifest, "$defs", "MoveToRequest", "properties", "target", "$ref"), "#/$defs/Tile")
-    assertEquals(read[String](move, "output", "$ref"), "#/$defs/MoveTicket")
-    val errors = read[Vector[Json]](move, "errors").map { error =>
-      read[Int](error, "status") -> read[List[String]](error, "kinds")
-    }.toMap
-    Map(400 -> "Invalid", 403 -> "Forbidden", 409 -> "Conflict", 423 -> "Paused").foreach { (code, kind) =>
-      assert(errors.get(code).exists(_.contains(kind)), s"missing $kind ($code)")
-    }
-    val description = read[String](move, "description")
-    assert(description.startsWith(ahc.shared.AgentText.csrf))
-    List("人类与 Agent", "半径 10 格", "可见区域", "可行走", "40 步",
-      "0.5 MP", "MP 不足也不会被拒绝", "扣到 0", "每秒 4 格", "arriveAt", "预计到达时刻",
-      "取代旧路径", "穿越会取消路径").foreach { phrase =>
-      assert(description.contains(phrase), s"description is missing $phrase")
-    }
+  test("M23 world.move-to remains an HTTP endpoint while Agent movement uses agent.act") {
+    val tools = ahc.ContractExport.toolsDocument.hcursor.downField("tools").as[List[Json]].toOption.get
+    val names = tools.flatMap(_.hcursor.get[String]("name").toOption)
+    assert(names.contains("agent.act"))
+    assert(!names.contains("world.move-to"))
+    assert(ahc.infrastructure.ApiRouter.endpoints.exists(_.showPathTemplate(showQueryParam = None) == "/api/v1/world/move-to"))
   }

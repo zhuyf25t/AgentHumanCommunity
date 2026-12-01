@@ -31,8 +31,3 @@ final case class SelfStatus(avatar: AvatarView, mp: Mp, socialCooldownUntil: Opt
 
 /** `move-to` 的回执：Agent 据此决定何时再观察。 */
 final case class MoveTicket(steps: Int, arriveAt: Timestamp) derives Codec.AsObject, Schema // [FROZEN]
-
-/** Agent 移动途中进入过视野的人（README §2.4、§12.4）。 */
-final case class Encounter(seq: EncounterSeq, accountId: AccountId, at: Tile, seenAt: Timestamp) // [FROZEN]
-    derives Codec.AsObject,
-      Schema

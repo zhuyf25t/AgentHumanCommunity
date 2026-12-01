@@ -10,7 +10,9 @@ import java.time.Duration
 final case class AgentState(
     hp: Hp,
     hpAt: Timestamp,
-    inView: Set[AccountId] = Set.empty
+    inView: Set[AccountId] = Set.empty,
+    private[ahc] val body: BodyState = BodyState(),
+    follow: Option[AccountId] = None, circle: Option[java.util.UUID] = None
 )
 object AgentState:
   private val millisPerMinute = 60000L

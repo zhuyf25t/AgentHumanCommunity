@@ -1,140 +1,160 @@
 package ahc.services.agent.api
 
-import ahc.services.agent.objects.{NearbyPlayer, Observation, ViewRender}
+import ahc.services.agent.objects.*
 import ahc.services.chat.api.ChatApi
 import ahc.services.chat.objects.{Author, ChatEvent}
+import ahc.services.chat.objects.ChatTypes.MessageSeq
 import ahc.services.identity.objects.Actor
-import ahc.services.identity.objects.IdentityTypes.AccountId
+import ahc.services.identity.objects.IdentityTypes.{AccountId, Handle}
 import ahc.services.profile.api.ProfileApi
-import ahc.services.realtime.api.{EventBus, Gateway}
+import ahc.services.realtime.api.{BusItem, EventBus, Gateway}
 import ahc.services.realtime.objects.Event
 import ahc.services.social.api.SocialApi
-import ahc.services.social.objects.SocialEvent
-import ahc.services.world.api.WorldApi
-import ahc.services.world.objects.{GameRules, LoadedMap, WorldEvent}
-import ahc.services.world.objects.WorldTypes.EncounterSeq
+import ahc.services.social.objects.{Circle, CirclePhase, Openness, SocialEvent}
+import ahc.services.social.objects.SocialTypes.CircleId
+import ahc.services.world.api.{BodyNotice, WorldApi}
+import ahc.services.world.objects.*
 import ahc.shared.CommandError
-import cats.data.EitherT
+import ahc.shared.SharedTypes.Timestamp
 import cats.effect.{IO, Ref, Resource}
 import cats.syntax.all.*
 import fs2.Stream
-
+import fs2.concurrent.SignallingRef
 import scala.concurrent.duration.*
 
-trait AgentApi: // [FROZEN]
-  /** 调用方已保证：actor.via == Agent 且闸门开放。wait 与 ack 已校验。 */
-  def observe(actor: Actor, waitSec: Int, ack: Option[EncounterSeq]): IO[Either[CommandError, Observation]]
+trait AgentApi:
+  def look(actor: Actor): IO[Either[CommandError, AgentView]]
+  def act(actor: Actor, action: AgentAction): IO[Either[CommandError, AgentView]]
+  def waitFor(actor: Actor, after: Long, timeout: Int): IO[Either[CommandError, AgentDigest]]
+  def history(actor: Actor, ref: ShortRef, before: Option[MessageSeq], limit: Int): IO[Either[CommandError, List[Line]]]
+  def listen: Resource[IO, Unit]
 
 object AgentApi:
-  val observeTick: FiniteDuration = 200.millis // [FROZEN]
-
-  private val notInWorld: CommandError = CommandError.Conflict("notInWorld")
-
-  def live(map: LoadedMap, world: WorldApi, social: SocialApi, chat: ChatApi, profile: ProfileApi,
-           gateway: Gateway, bus: EventBus): IO[AgentApi] = // [FROZEN]
-    for
-      info <- world.info
-      pending <- Ref.of[IO, Set[AccountId]](Set.empty)
-    yield new Live(map, info.rules, world, social, chat, profile, gateway, bus, pending)
-
+  private val offline = CommandError.Conflict("notInWorld")
   val unavailable: AgentApi = new AgentApi:
-    def observe(actor: Actor, waitSec: Int, ack: Option[EncounterSeq]): IO[Either[CommandError, Observation]] =
-      IO.pure(Left(notInWorld))
+    def look(actor: Actor) = IO.pure(Left(offline))
+    def act(actor: Actor, action: AgentAction) = IO.pure(Left(offline))
+    def waitFor(actor: Actor, after: Long, timeout: Int) = IO.pure(Left(offline))
+    def history(actor: Actor, ref: ShortRef, before: Option[MessageSeq], limit: Int) = IO.pure(Left(offline))
+    def listen = Resource.unit
 
-  private final class Live(map: LoadedMap, rules: GameRules, world: WorldApi, social: SocialApi, chat: ChatApi,
-                           profile: ProfileApi, gateway: Gateway, bus: EventBus, pending: Ref[IO, Set[AccountId]])
-      extends AgentApi:
+  private final case class Mail(buffer: EventBuffer = EventBuffer(), gateEpoch: Long = 0)
+  private type Box = SignallingRef[IO, Mail]
+  def live(map: LoadedMap, world: WorldApi, social: SocialApi, chat: ChatApi, profile: ProfileApi,
+           gateway: Gateway, bus: EventBus): IO[AgentApi] = withClock(world, social, chat, profile, gateway, bus, Timestamp.now)
 
-    def observe(actor: Actor, waitSec: Int, ack: Option[EncounterSeq]): IO[Either[CommandError, Observation]] =
-      val me = actor.account.id
-      val acquire = pending.modify { current =>
-        if current.contains(me) then (current, false)
-        else (current + me, true)
-      }
-      Resource.make(acquire)(acquired => pending.update(_ - me).whenA(acquired)).use {
-        case false => IO.pure(Left(CommandError.Conflict("observePending")))
-        case true =>
-          ack.traverse_(seq => world.encounters(me, Some(seq))) *>
-            waitForChange(me, waitSec).whenA(waitSec > 0) *>
-            gateway.gate(me).flatMap { gate =>
+  private[ahc] def withClock(world: WorldApi, social: SocialApi, chat: ChatApi, profile: ProfileApi,
+      gateway: Gateway, bus: EventBus, clock: IO[Timestamp]): IO[AgentApi] = for
+    names <- Ref.of[IO, Map[AccountId, Handle]](Map.empty)
+    boxes <- Ref.of[IO, Map[AccountId, Box]](Map.empty)
+    waiting <- Ref.of[IO, Set[AccountId]](Set.empty)
+    phases <- Ref.of[IO, Map[CircleId, Circle]](Map.empty)
+    model = new AgentReadModel(world, social, chat, profile, names, clock)
+  yield new Live(world, social, gateway, bus, model, new AgentActions(world, chat, social, model), boxes, waiting, phases, clock)
+
+  private final class Live(world: WorldApi, social: SocialApi, gateway: Gateway, bus: EventBus,
+      model: AgentReadModel, actions: AgentActions, boxes: Ref[IO, Map[AccountId, Box]],
+      waiting: Ref[IO, Set[AccountId]], phases: Ref[IO, Map[CircleId, Circle]], clock: IO[Timestamp]) extends AgentApi:
+    private def mailbox(id: AccountId): IO[Box] = boxes.get.flatMap(_.get(id) match
+      case Some(b) => IO.pure(b)
+      case None => SignallingRef[IO, Mail](Mail()).flatMap(b => boxes.modify { current =>
+        val selected = current.getOrElse(id, b)
+        (current.updated(id, selected), selected)
+      }))
+
+    def look(actor: Actor) = model.view(actor).value
+    def act(actor: Actor, action: AgentAction) = (actions.run(actor, action) *> model.view(actor)).value
+    def history(actor: Actor, ref: ShortRef, before: Option[MessageSeq], limit: Int) =
+      model.history(actor, ref, before, limit).value
+
+    def waitFor(actor: Actor, after: Long, timeout: Int): IO[Either[CommandError, AgentDigest]] =
+      val id = actor.account.id
+      def digest(box: Box): IO[Either[CommandError, AgentDigest]] =
+        gateway.gate(id).flatMap(g => if g.blockers.nonEmpty then IO.pure(Left(CommandError.Paused(g.blockers)))
+          else box.get.flatMap { mail =>
+            val (gap, events) = mail.buffer.after(after)
+            look(actor).map(_.map(AgentDigest(mail.buffer.cursor, gap, events, _)))
+          })
+      val conflict = Left(CommandError.Conflict("wait already pending"))
+      mailbox(id).flatMap { box => box.get.flatMap { start =>
+        if timeout == 0 || start.buffer.cursor > after then
+          waiting.get.flatMap(s => if s(id) then IO.pure(conflict) else digest(box))
+        else
+          val acquire = waiting.modify(s => if s(id) then (s, false) else (s + id, true))
+          Resource.make(acquire)(ok => waiting.update(_ - id).whenA(ok)).use {
+            case false => IO.pure(conflict)
+            case true => gateway.gate(id).flatMap { gate =>
               if gate.blockers.nonEmpty then IO.pure(Left(CommandError.Paused(gate.blockers)))
-              else snapshot(actor)
+              else box.discrete.filter(m => m.gateEpoch != start.gateEpoch || m.buffer.cursor > after)
+                .take(1).compile.drain.timeoutTo(timeout.seconds, IO.unit) *> digest(box)
             }
-      }
-
-    private def waitForChange(me: AccountId, waitSec: Int): IO[Unit] =
-      // 获取订阅时即开始缓冲事件，覆盖读取基线到启动等待之间的窗口。
-      bus.subscribe(me).use { events =>
-        val relevant = events.filter(isRelevant(me, _)).take(1).compile.last.flatMap {
-          case Some(_) => IO.unit
-          case None    => IO.never[Unit]
-        }
-        for
-          seen0 <- visibleAccounts(me)
-          enc0 <- maxEncounter(me)
-          tick = Stream.awakeEvery[IO](observeTick).evalMap(_ => hasChange(me, seen0, enc0))
-            .filter(identity).take(1).compile.drain
-          _ <- IO.race(relevant, tick).void.timeoutTo(waitSec.seconds, IO.unit)
-        yield ()
-      }
-
-    private def isRelevant(me: AccountId, event: Event): Boolean = event match
-      case Event.Social(SocialEvent.InvitationSent(invitation)) => invitation.to == me
-      case Event.Chat(ChatEvent.Posted(message, audience)) =>
-        audience.contains(me) && (message.author match
-          case Author.Player(author, _) => author != me
-          case Author.System            => true)
-      case Event.World(WorldEvent.GateChanged(account, gate)) => account == me && gate.blockers.nonEmpty
-      case _ => false
-
-    private def hasChange(me: AccountId, seen0: Set[AccountId], enc0: Long): IO[Boolean] =
-      gateway.gate(me).flatMap { gate =>
-        if gate.blockers.nonEmpty then IO.pure(true)
-        else visibleAccounts(me).flatMap { seen =>
-          if seen.exists(account => !seen0.contains(account)) then IO.pure(true)
-          else maxEncounter(me).map(_ > enc0)
-        }
-      }
-
-    private def visibleAccounts(me: AccountId): IO[Set[AccountId]] =
-      world.avatars.map { avatars =>
-        avatars.find(_.accountId == me).fold(Set.empty[AccountId]) { self =>
-          val visible = world.visible(self.tile)
-          avatars.iterator
-            .filter(avatar => avatar.accountId != me && visible(avatar.tile))
-            .map(_.accountId)
-            .toSet
-        }
-      }
-
-    private def maxEncounter(me: AccountId): IO[Long] =
-      world.encounters(me, None).map(_.iterator.map(_.seq.value).maxOption.getOrElse(0L))
-
-    private def snapshot(actor: Actor): IO[Either[CommandError, Observation]] =
-      val me = actor.account.id
-      (for
-        self <- EitherT.fromOptionF(world.selfStatus(me), notInWorld)
-        others <- EitherT.liftF(world.avatars.map(_.filterNot(_.accountId == me)))
-        pos = self.avatar.tile
-        visible = world.visible(pos)
-        players <- EitherT.liftF(others.filter(avatar => visible(avatar.tile)).traverse { avatar =>
-          profile.cardOf(avatar.accountId).map { result =>
-            result.toOption.map(card => NearbyPlayer(card, avatar, pos.distanceTo(avatar.tile)))
           }
-        })
-        circles <- EitherT(social.nearbyCircles(actor).map {
-          case Left(`notInWorld`) => Right(Nil)
-          case result           => result
-        })
-        relations <- EitherT.liftF(social.relations(actor))
-        inbox <- EitherT.liftF(chat.inbox(actor))
-        encounters <- EitherT.liftF(world.encounters(me, None))
-      yield Observation(
-        self,
-        ViewRender.render(map.grid, pos, others, circles, rules),
-        players.flatten.sortBy(player => (player.distance, player.avatar.accountId.value.toString)),
-        circles,
-        relations.incoming,
-        inbox,
-        encounters.sortBy(_.seq)
-      )).value
+      }}
+
+    private def update(id: AccountId)(f: EventBuffer => EventBuffer): IO[Unit] =
+      mailbox(id).flatMap(_.update(m => m.copy(buffer = f(m.buffer))))
+
+    private def landmark(c: Circle): IO[Option[Circle]] =
+      val stage = Option.unless(c.phase == CirclePhase.Dissolved)(c.center -> (c.phase == CirclePhase.Settled(Openness.Open)))
+      world.bodyCircle(c.id.value, stage) *> phases.modify { prior =>
+        (prior.updatedWith(c.id)(_ => stage.map(_ => c)), prior.get(c.id))
+      }
+    private def body(n: BodyNotice): IO[Unit] = n match
+      case BodyNotice.Done(id, reason, at) => update(id)(_.append(AgentEvent.BodyDone(reason), at))
+      case BodyNotice.Sight(id, ids, at) =>
+        ids.toList.parTraverse(model.handle).flatMap(hs => update(id)(_.sight(hs.flatten.toSet, at)))
+
+    private def route(item: BusItem): IO[Unit] = item match
+      case BusItem.SelfChanged(_) => IO.unit
+      case BusItem.Domain(_, Event.World(WorldEvent.GateChanged(id, gate))) if gate.blockers.nonEmpty =>
+        boxes.get.flatMap(_.get(id).traverse_(_.update(m => m.copy(gateEpoch = m.gateEpoch + 1,
+          buffer = m.buffer.copy(visible = Set.empty)))))
+      case BusItem.Domain(_, Event.World(WorldEvent.Repelled(id, _, _))) => world.setBody(id, BodyMode.Idle, None, None).void
+      case BusItem.Domain(_, Event.World(_)) => IO.unit
+      case BusItem.Domain(audience, e) =>
+        e match
+          case Event.Chat(ChatEvent.Posted(msg, _)) => msg.author match
+            case Author.System => IO.unit
+            case Author.Player(author, _) =>
+              (clock, model.handle(author)).tupled.flatMap { (at, sender) =>
+                (audience - author).toList.parTraverse_ { id =>
+                  social.agentRelations(id).flatMap(model.place(msg.conversation, _)).flatMap { p =>
+                    classify(id, e, TriageContext(p, sender), at)
+                  }
+                }
+              }
+          case Event.Social(SocialEvent.InvitationSent(i)) if audience(i.to) =>
+            clock.flatMap(at => model.invite(i, at).flatMap(b => classify(i.to, e, TriageContext(invite = b), at)))
+          case Event.Social(SocialEvent.CircleChanged(c)) =>
+            for
+              prior <- landmark(c)
+              online <- world.avatars
+              at <- clock
+              members = c.members.toSet ++ prior.toList.flatMap(_.members)
+              viewers = online.collect { case a if audience(a.accountId) && world.visible(a.tile)(c.center) => a.accountId }.toSet
+              _ <- audience.intersect(members ++ viewers).toList.parTraverse_ { id =>
+                classify(id, e, TriageContext(visibleCircle = viewers(id) || members(id), previousCirclePhase = prior.map(_.phase)), at)
+              }
+            yield ()
+          case _ => IO.unit
+
+    private def classify(id: AccountId, e: Event, ctx: TriageContext, at: Timestamp): IO[Unit] =
+      model.handle(id).flatMap(_.traverse_ { h =>
+        Triage.classify(id, h, e, ctx) match
+          case Wake.Now(event) => update(id)(_.append(event, at))
+          case Wake.Batch(ref, place, line) => e match
+            case Event.Chat(ChatEvent.Posted(msg, _)) => update(id)(_.batch(msg.conversation, ref, place, List(line), at))
+            case _ => IO.unit
+          case Wake.Ignore => IO.unit
+      })
+
+    def listen: Resource[IO, Unit] = for
+      items <- bus.subscribeAll()
+      _ <- Resource.eval(social.activeCircles.flatMap(_.traverse_(landmark)))
+      notify = (work: IO[Unit]) => work.handleErrorWith(e => IO.println(s"Agent 事件读取失败（${e.getClass.getSimpleName}）"))
+      _ <- items.evalMap(i => notify(route(i))).compile.drain.background
+      _ <- world.bodyNotices.evalMap(n => notify(body(n))).compile.drain.background
+      _ <- Stream.awakeEvery[IO](1.second).evalMap(_ => (clock, boxes.get).tupled.flatMap { (now, all) =>
+        all.values.toList.traverse_(b => b.get.flatMap(m => b.update(x => x.copy(buffer = x.buffer.flush(now))).whenA(m.buffer.batches.nonEmpty)))
+      }).compile.drain.background
+    yield ()

@@ -5,10 +5,9 @@
  * OpenAPI spec version: v1
  */
 import type { Tile } from './tile';
-import type { MapString } from './mapString';
+import type { GoToKind } from './goToKind';
 
-export interface ViewGrid {
-  origin: Tile;
-  rows: string[];
-  legend: MapString;
+export interface GoTo {
+  target: Tile;
+  kind: GoToKind;
 }

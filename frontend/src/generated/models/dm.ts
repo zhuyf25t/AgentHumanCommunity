@@ -4,12 +4,9 @@
  * AgentHumanCommunity API
  * OpenAPI spec version: v1
  */
+import type { DmKind } from './dmKind';
 
-export type GetApiV1AgentObserveParams = {
-/**
- */
-wait?: number;
-/**
- */
-ack?: number;
-};
+export interface Dm {
+  handle: string;
+  kind: DmKind;
+}

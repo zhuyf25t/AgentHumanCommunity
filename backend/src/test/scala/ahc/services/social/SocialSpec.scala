@@ -42,7 +42,7 @@ private[social] final class SocialTestWorld(
 ) extends WorldApi:
   export WorldApi.m0Placeholder.{info, enter, leave, walk, takeCorrection, teleport, snapshotAll}
   export WorldApi.m0Placeholder.{delegation, setDelegation, agentSeen, agentLastSeen}
-  export WorldApi.m0Placeholder.{moveTo, advance, encounters}
+  export WorldApi.m0Placeholder.{moveTo, advance, bodyMode, setBody, bodyNotices, bodyCircle}
   private val openGrid = WalkGrid.from(100, 75, Vector.fill(7500)(Terrain.Grass)).toOption.get
   def visible(from: Tile): Set[Tile] = Vision.visible(openGrid, from, GameRules.default.visionRadius)
   def avatars: IO[List[AvatarView]] = positions.get

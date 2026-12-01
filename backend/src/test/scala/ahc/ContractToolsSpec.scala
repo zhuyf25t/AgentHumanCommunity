@@ -110,10 +110,9 @@ class ContractToolsSpec extends CatsEffectSuite:
     val names = published.map(_._1)
     assertEquals(names.size, taggedEndpoints.size)
     assertEquals(names.distinct.size, names.size)
-    val required = Set("identity.me", "world.info", "world.teleport", "profile.card", "profile.card.put",
-      "profile.directory", "social.relations", "social.circle.create", "social.circle.nearby",
-      "chat.send", "chat.history", "chat.inbox", "chat.verify", "agent.gate", "world.move-to", "agent.observe")
-    assertEquals(required -- names, Set.empty[String])
+    val required = Set("identity.me", "world.info", "profile.card", "agent.gate",
+      "agent.wait", "agent.look", "agent.act", "agent.history")
+    assertEquals(names.toSet, required)
   }
 
   test("T3 session lifecycle, human-only operations and agent/tools are excluded and untagged") {
@@ -205,7 +204,7 @@ class ContractToolsSpec extends CatsEffectSuite:
       assertEquals(read[Boolean](toolNamed(name), "gated"), false, name)
     }
     assert(tools.exists(field(_, "input").isNull), "Expected at least one explicit null input")
-    assert(tools.exists(field(_, "output").isNull), "Expected at least one explicit null output")
+    assert(tools.forall(t => !field(t, "output").isNull), "Each of the eight tools returns a value")
   }
 
   private def references(json: Json): Set[String] =
@@ -240,10 +239,10 @@ class ContractToolsSpec extends CatsEffectSuite:
       assertEquals(schema, rewriteRefs(field(source, name)), name)
     }
 
-    val input = field(toolNamed("chat.send"), "input")
+    val input = field(toolNamed("agent.act"), "input")
     val body = definition(read[String](field(input, "body"), "$ref"))
     val properties = asObject(field(body, "properties")).keys.toSet
-    assertEquals(Set("conversation", "body", "key") -- properties, Set.empty[String])
+    assertEquals(properties, Set("action"))
   }
 
   test("T6 error statuses and kinds follow OpenAPI, credentials and the gate") {
@@ -270,31 +269,22 @@ class ContractToolsSpec extends CatsEffectSuite:
   }
 
   test("T7 tool names omit path parameters and append the method to non-GET collisions") {
-    Vector(
-      ("GET", "/api/v1/profile/card/{accountId}", "profile.card"),
-      ("PUT", "/api/v1/profile/card", "profile.card.put"),
-      ("POST", "/api/v1/social/circle/create", "social.circle.create")
-    ).foreach { (method, path, expected) =>
-      val endpoint = taggedEndpoints.find(e => pathOf(e) == path && methodOf(e) == method)
-        .getOrElse(fail(s"Missing $method $path"))
-      assertEquals(ToolManifest.toolName(endpoint, ApiRouter.endpoints), expected)
-    }
-    val getCard = taggedEndpoints.find(pathOf(_) == "/api/v1/profile/card/{accountId}")
-      .getOrElse(fail("Missing GET profile/card"))
+    val putCard = taggedEndpoints.find(e => pathOf(e) == "/api/v1/profile/card").get
+    val getCard = ApiRouter.endpoints.find(e => pathOf(e) == "/api/v1/profile/card/{accountId}").get
+    assertEquals(ToolManifest.toolName(putCard, ApiRouter.endpoints), "profile.card")
+    val taggedGet = getCard.tag(ApiTags.agentTool)
+    assertEquals(ToolManifest.toolName(putCard, taggedGet :: ApiRouter.endpoints), "profile.card.put")
     intercept[IllegalStateException] {
-      ToolManifest.build(getCard :: ApiRouter.endpoints, openApi)
+      ToolManifest.build(putCard :: ApiRouter.endpoints, openApi)
     }
   }
 
   test("T8 review every tool description against D1–D7") {
-    val playerText = Set("Message", "InboxEntry", "PlayerCard", "CardFace", "DirectoryPage", "Circle",
-      "Relations", "Invitation")
-    val costs = Map("chat.send" -> "1 MP", "social.friend.acquaint" -> "8 MP", "social.circle.create" -> "15 MP",
-      "world.teleport" -> "teleportBaseCost")
-    val inWorld = Set("world.teleport", "social.friend.acquaint", "social.circle.create", "social.circle.join",
-      "social.circle.nearby", "chat.send")
-    val inCircle = Set("social.circle.join", "chat.send")
-    val creatorOnly = Set("social.circle.rename", "social.circle.openness")
+    val playerText = Set("AgentView", "AgentDigest", "Line", "PlayerCard")
+    val costs = Map("agent.act" -> "1 MP")
+    val inWorld = Set("agent.act")
+    val inCircle = Set("agent.act")
+    val creatorOnly = Set.empty[String]
     val han = """\p{IsHan}""".r
     val html = """(?i)<\s*/?\s*[a-z][a-z0-9:._-]*(?:\s[^<>]*)?/?>|<!--|<!doctype""".r
     val markdown = """(?m)\[[^\]\r\n]+\]\s*[\(\[]|^\s*\[[^\]\r\n]+\]:\s*\S|<https?://[^>]+>""".r
@@ -447,7 +437,7 @@ class ContractToolsSpec extends CatsEffectSuite:
     }
   }
 
-  test("T10 grid contracts and unchanged operations match the 048 baseline") {
+  test("T10 grid contracts and unrelated operations match the 049 baseline") {
     temporaryExport.use { root =>
       for
         _ <- exportTo(root)
@@ -478,15 +468,11 @@ class ContractToolsSpec extends CatsEffectSuite:
         assertEquals(properties("SelfStatus")("route"), Some(ref("Route")))
         assertEquals(required("Route"), Set("target", "remaining"))
         assertEquals(properties("Route").toMap, Map("target" -> ref("Tile"), "remaining" -> int32))
-        val document = parseBytes(bytes).mapObject { current =>
-          val paths = asObject(field(Json.fromJsonObject(current), "paths"))
-          val components = asObject(field(Json.fromJsonObject(current), "components"))
-          val schemas = asObject(field(Json.fromJsonObject(components), "schemas"))
-          val addedSchemas = List("MoveToRequest", "MoveTicket", "Encounter", "Map_String", "NearbyPlayer", "Observation", "ViewGrid")
-          val previousSchemas = addedSchemas.foldLeft(schemas)((currentSchemas, name) => currentSchemas.remove(name))
-          current.add("paths", Json.fromJsonObject(paths.remove("/api/v1/world/move-to").remove("/api/v1/agent/observe")))
-            .add("components", Json.fromJsonObject(components.add("schemas", Json.fromJsonObject(previousSchemas))))
-        }
+        val document = parseBytes(bytes)
+        val pathNames = asObject(field(document, "paths")).keys.toSet
+        assert(!pathNames.contains("/api/v1/agent/observe"))
+        assert(Set("wait", "look", "act", "history").forall(n => pathNames.contains("/api/v1/agent/" + n)))
+        assert(Set("Encounter", "Observation", "ViewGrid", "NearbyPlayer").intersect(asObject(schemas).keys.toSet).isEmpty)
         val paths = asObject(field(document, "paths"))
         val newPath = "/api/v1/agent/tools"
         val newItem = asObject(field(Json.fromJsonObject(paths), newPath))
@@ -499,7 +485,7 @@ class ContractToolsSpec extends CatsEffectSuite:
           obj.add("paths", Json.fromJsonObject(existing))
         }
 
-        // Byte-order-sensitive digest of the 048 OpenAPI after the historical normalizations above.
-        assertEquals(sha256(utf8(normalized.noSpaces)), "61bdd9ee02b5a2e36ce2d4d0644e98c31b909477b1a1712e2717c8b66bddabf3")
+        // Byte-order-sensitive digest of the 049 OpenAPI excluding the public manifest and descriptive wording.
+        assertEquals(sha256(utf8(normalized.noSpaces)), "4b90561904898a9d4dc1cf603da1e38439fe36adda8f7e552904bb512408da2f")
     }
   }

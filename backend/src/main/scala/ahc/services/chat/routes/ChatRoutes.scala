@@ -5,7 +5,7 @@ import ahc.services.chat.api.ChatApi
 import ahc.services.chat.objects.{ChainVerdict, InboxEntry, Message, ReadRequest, SendRequest}
 import ahc.services.chat.objects.ChatTypes.*
 import ahc.shared.ApiJson.*
-import ahc.shared.{AgentText, ApiTags, CommandError}
+import ahc.shared.{AgentText, CommandError}
 import cats.effect.IO
 import sttp.model.StatusCode
 import sttp.tapir.*
@@ -22,7 +22,6 @@ object ChatRoutes:
       oneOfVariantValueMatcher(StatusCode.BadRequest, jsonBody[CommandError]) { case _: CommandError.Invalid => true }
     )
     .tag("chat")
-    .tag(ApiTags.agentTool)
 
   private given Codec[String, ChainHash, CodecFormat.TextPlain] =
     Codec.string.mapDecode(raw => DecodeResult.fromEitherString(raw, ChainHash.parse(raw)))(_.value)
