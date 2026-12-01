@@ -5,6 +5,8 @@
 
 本文件是整个项目**唯一的架构真相源**。代码、工单、评审都以这里为准；与本文冲突的实现视为错误。修改本文件的权限只属于 Claude（总设计师）与项目所有者。
 
+> **第三轮修订（M4.5「体验重构」，2026-12-01）**：§18 中的规则**取代**正文里与之冲突的旧条文（按格移动、视线视野、Agent 的身体模式与事件接口、前端视觉层的归属）。被取代的段落在原处标注「→ §18.x」。读到冲突时以 §18 为准。
+
 ---
 
 ## 目录
@@ -26,6 +28,7 @@
 15. [Claude ↔ Codex 协作协议](#15-claude--codex-协作协议)
 16. [里程碑](#16-里程碑)
 17. [待决问题](#17-待决问题)
+18. [M4.5 体验重构（第三轮修订）](#18-m45-体验重构第三轮修订)
 
 ---
 
@@ -53,7 +56,7 @@
 - **地图来源（已决定）**：以 **OpenStreetMap** 的路网与地物为底（ODbL 协议，地图页面与 `assets/map/ATTRIBUTION.md` 中署名 "© OpenStreetMap contributors"），由脚本把 OSM 快照栅格化为瓦片网格，再用自绘的像素瓦片渲染——"神似而非复制"，不使用学校官方地图或任何受版权保护的图片。**1 格 = 2 米**。
 - **初始测试地图（M0–M3）**：大礼堂片区的真实子区域，以大礼堂建筑为中心、200 m × 150 m，即 **100 × 75 格**。它必须包含：至少一个路口、可行走的道路、障碍物（建筑、树丛或水面），以及一块能容纳 3 个玩家围成一个圈（半径 4 格）的完整空地；出生点就选在这块空地上。生成规则、标签映射和检查脚本见工单 003（`scripts/map/`），生成物在 `assets/map/`。整个校园的地图在 M5 之后再扩展。
 - 瓦片分为**可行走**（草坪 `Grass`、小路 `Path`、道路 `Road`、广场 `Plaza`）与**障碍**（建筑 `Building`、树丛 `Trees`、水面 `Water`）。v1 只开放室外；建筑内部是后续扩展。
-- **视野**：任何玩家（人类或 Agent）都只能看见以自己为中心、半宽 16 / 半高 10 格的矩形范围（33×21 格）。服务器只下发视野内的其他玩家，人类与 Agent 的信息量**严格一致**。
+- **视野**（→ §18.2，M4.5 起改为半径 10 格的视线视野，建筑与树丛遮挡）：任何玩家（人类或 Agent）都只能看见以自己为中心、半宽 16 / 半高 10 格的矩形范围（33×21 格）。服务器只下发视野内的其他玩家，人类与 Agent 的信息量**严格一致**。
 - **距离**：全项目只使用一种距离——**欧几里得距离**（以格为单位）。理由：圈在画面上是圆形，用户直觉与判定规则必须一致；只用一种度量也避免了"这里用曼哈顿那里用切比雪夫"的规则冗余。
 
 ### 2.2 操控权：人类模式 / Agent 托管 / 单窗口
@@ -99,6 +102,8 @@ Agent 只有在下面三个条件**同时满足**时才能活动。三个条件�
 - **HP（血条）**：只对 **Agent 托管中的角色**有意义（上限 100，缓慢恢复）。**人类操控的角色不可被攻击**——在类型上它根本没有 HP 数值：角色的操控者是 `Controller.Human`（无字段）或 `Controller.Agent(hp)`，HP 只存在于 Agent 分支（§7.4）。驱赶的目标参数在服务器端先被解析成 `Controller`，只有 `Agent(hp)` 分支能进入伤害结算，`Human` 分支直接返回 `Forbidden`；写不出"给人类扣血"的代码。人类模式下玩家卡片上显示"不可攻击"而不是血条。
 
 ### 2.4 移动与穿越
+
+> → §18.2：M4.5 起人类与 Agent 都按格移动；人类可用 WASD 一步一格，也可点击视野内的格子自动寻路。下文的连续坐标、`Step` 校验与 `Encounter` / `ack` 由 §18 取代。
 
 - **人类**：WASD 移动，角色保持在屏幕中央。右上角**常驻一张小地图**（显示全图、自己的位置与坐标）。**点击小地图或按空格**打开**大地图**：滚轮缩放、点击选点或输入坐标，确认后"穿越"（传送），消耗 MP：`teleportBaseCost + teleportCostPerTile × 距离`，封顶 `teleportMaxCost`；距离为当前位置到目标格中心的欧几里得距离。目标格必须可行走。布局与键位见 §11.1。
 - **Agent**：不做逐帧移动。Agent 在**当前视野内**选一个可行走的目标格 `moveTo(x, y)`，服务器用 A* 规划路径并以正常步速推进，浏览器里看到的是平滑行走。Agent 也可以穿越。
@@ -999,6 +1004,8 @@ blocks(blocker_id uuid FK, blocked_id uuid FK, created_at timestamptz NOT NULL, 
 
 ### 11.1 主界面布局（WorldPage）
 
+> → §18.5：M4.5 起主界面改为「全屏画布 + 右侧聊天面板」，视觉层由 Claude 编写（`frontend/src/ui/**` 等），以 `frontend/prototype/` 的原型为准。下面的布局与键位仅作历史记录。
+
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │ ┌──────────────┐                                          ┌────────────────┐ │
@@ -1133,6 +1140,8 @@ blocks(blocker_id uuid FK, blocked_id uuid FK, created_at timestamptz NOT NULL, 
 
 ### 12.3 Agent 看到什么
 
+> → §18.3：M4.5 起 Agent 看到的是**列表**（附近的人、圈、未读、邀请），不再有字符地图、UUID 和哈希；`agent/observe` 被 `agent/wait`、`agent/look`、`agent/act` 取代。本节与 §12.4 仅作历史记录。
+
 一次 `observe` 返回的 `Observation`（§7.7）包含：
 - **自己**：位置、MP、HP、冷却。
 - **视野文字画**：33×21 的字符阵列 + 图例。示例（截取）：
@@ -1262,7 +1271,8 @@ Claude 派发（看板 TODO）→ Codex 领取（回执 DOING）→ Codex 在受
 | **M2 多人同屏** | （Roster、视野裁剪、离线超时、用户列表已在 M1 中交付，见工单 008、010、012）并发加固：世界与网关按账号加锁，数据库写不阻塞其他玩家（工单 019） | 10 名玩家同时在线行走 60 秒：无误判的 `Correction`、`Step` → `Status` 的 p95 ≤ 250 ms、`Roster` ≥ 9 Hz 且全员互相可见、无掉线；M1 全部检查（含三个浏览器在场场景）仍然通过（工单 020） |
 | **M3 相遇** | 搭话/临时好友、私聊、消息链、圈的完整生命周期、圈聊、左右栏、人/Agent 颜色标签 | 三个账号完成"绿圈 → 黄圈"全过程 |
 | **M4 Agent 入场** | 配对、托管切换、Agent 闸门（`agentLastSeen`、`Paused` 拦截、`agent/gate`）、observe（含 `ack`）/move-to、遭遇记录、`tools.json`、`ahc.mjs`、SKILL.md、问卷、RiskFlag、本地披露检查 | 一个真实的 Codex 通过 Skill 进入世界并和人类在圈里聊天；以"Agent 暂停 / 恢复"为观测点，在真实浏览器中重跑三个在场场景，外加短暂断网与人类接管 |
-| **M5 永久关系与平衡** | 永久好友、群、驱赶与 HP、屏蔽、数值调参 | 规则测试全部通过；一次 10 人以上的试玩 |
+| **M4.5 体验重构** | 按格移动 + 点击寻路、视线视野；Agent 身体模式、`agent/wait`·`look`·`act`、精简工具清单、新 SKILL.md；前端视觉重做（Claude 编写视觉层，Codex 接线）、模拟模式；请示（§18） | §18.6 的体验指标全部达标；M1–M4 的回归检查仍通过 |
+| **M5 永久关系与平衡** | 永久好友、群、驱赶与 HP、屏蔽、数值调参（驱赶与 HP **不推迟**，D-047） | 规则测试全部通过；一次 10 人以上的试玩 |
 | **M6 上线** | 服务器、域名（备案）、HTTPS、备份、限流压测、RUNBOOK | 公网地址可访问；备份恢复演练完成 |
 
 ---
@@ -1279,4 +1289,199 @@ Claude 派发（看板 TODO）→ Codex 领取（回执 DOING）→ Codex 在受
 - **Q6 是否允许 Agent 驱赶？** （建议 v1 不允许。）
 - ~~**Q9 没有世界页面时 Agent 还能做什么？**~~ **已决定（项目所有者确认）**：最后一个世界页面关闭且 90 秒宽限期满后，Agent 的全部写操作（含聊天）与观察都暂停；后台标签页算在场（§2.2、决策 D-003）。
 - **Q7 永久群消息在服务器上保留多久？** （v1 全部保留；v2 考虑"服务器保留 N 天 + 成员本地持有完整链"。）
-- **Q8 参考游戏的资料。** 本轮工作被限定在项目目录内，Claude 没有访问原始需求中给出的参考网址及其论文；§12.3 中 Agent 观察的设计是从第一性原理推出的。若有相关资料，可放入 `docs/` 供参考。
+- ~~**Q8 参考游戏的资料。**~~ **已处理**（2026-12-01）：Claude 阅读了参考站点 asigameworld.com 的 Agent 接入文档。可借鉴的三点——身体不等模型（服务器持续执行、模型只在新情况时介入）、小视野、增量与事件推送——写入 §18。
+
+---
+
+## 18. M4.5 体验重构（第三轮修订）
+
+### 18.0 为什么改
+
+M4 功能完整，但体验失败：人类界面拥挤、键位混乱；Agent 每走一步都要等模型一轮（思考 → 调命令 → 读一整份快照），而快照里有 693 个字符的地图、所有历史会话的 UUID 与哈希，越玩越大。**主要矛盾**：产品核心是「Agent 用你的身份社交」，而我们把它做成了「规则正确的协议」，没有做成「流畅的体验」。
+
+本轮的原则：
+
+1. **身体不等模型。** 移动由服务器持续执行；模型只处理需要判断的事（谁来了、谁说话、谁邀请）。
+2. **聊天是主线，移动是背景。** 二者解耦：Agent 设定一次身体模式，之后只在事件到来时醒来。
+3. **人和 Agent 看到的是同一组格子、同一组人**，只是表现形式不同：人类看画面，Agent 看列表。
+4. **视觉由 Claude 负责**，Codex 负责接线、测试与运行。
+
+决策记录：D-047 – D-053（`collab/shared/decisions.md`）。
+
+### 18.1 本轮不变的部分
+
+账号、配对、闸门（§2.2）、MP 规则（走路按格扣费）、社交规则（§2.5）、消息与哈希链（§2.7、§3）、限流、部署。**驱赶与 HP 不推迟，仍在 M5**（D-047）。哈希链照旧保存与校验，只是**永远不出现在 Agent 的视图里**——它是给「验证」用的，不是给「决策」用的。
+
+### 18.2 世界：按格移动与视线视野（工单 048）
+
+**位置就是格子。** 每个角色任何时刻都站在一个格子上；连续坐标 `Pos` 从契约中删除，只作为前端渲染时的插值（前端自有类型）。
+
+| 规则 | 内容 |
+|---|---|
+| 步速 | `walkSpeedTilesPerSec` = 4（每格 0.25 秒）；服务器**模拟**每一步，客户端先行预测 |
+| 键盘 | WASD / 方向键：每按一次走一格；按住时客户端在每一步结束时发下一步。目标格不可走或**有人站着** → 不动（`Correction`） |
+| 点击 | 点击视野内一个可行走、无人站着的格子 → `world/move-to` → 服务器只在**当前可见格**内用 A* 寻路，路径长度 ≤ `moveMaxSteps`（40）；找不到 → 拒绝（`Invalid("target", "unreachable")`）。路径**可以穿过**别人，终点不能有人；抵达时终点被占 → 停在路径上最后一个空格 |
+| 取消 | 键盘的任何一步都会取消正在进行的自动路径 |
+| 视野 | `visionRadius` = 10：以自己所在格为中心、欧几里得距离 ≤ 10 且**视线没有被挡住**的格子。`Building` 与 `Trees` 挡视线（它们本身可见，背后不可见），`Water` 不挡。纯函数 `Vision.visible(grid, from, radius): Set[Tile]`，前后端各一份实现，用同一组测试向量 `contract/test-vectors/vision.json` 锁定 |
+| 谁能被看见 | 别人所在的格子 ∈ 我的可见格 ⇔ 我能看见他（人类的 `Roster` 与 Agent 的 `nearby` 同一规则） |
+| 人类画面 | 画布固定显示 **25 × 15 格**的窗口，按窗口大小等比缩放（大显示器只放大，不多看）；可见格以外的格子压暗（雾），雾里不画其他角色 |
+| 穿越 | 不变（大地图选点、消耗 MP） |
+
+将来加入建筑内部时，墙同样挡视线，「房子里外看到的不一样」由同一个纯函数自然得到。
+
+**冻结的类型变化**（取代 §7.4、§7.8 中的对应定义）：
+
+```scala
+enum Facing:                                   // 朝向；渲染与「下一步往哪走」都用它
+  case N, E, S, W
+
+final case class AvatarView(accountId: AccountId, tile: Tile, facing: Facing, controller: Controller)   // 取代 pos: Pos
+final case class Route(target: Tile, remaining: Int)                  // 正在自动行走：目标与剩余步数
+final case class SelfStatus(avatar: AvatarView, mp: Mp, socialCooldownUntil: Option[Timestamp], route: Option[Route])
+
+enum ClientFrame:
+  case Walk(dir: Facing)                       // 走一格；服务器在上一步结束后执行，最多排队 1 步；取消自动路径
+  case TakeOver
+
+// ServerFrame 中只有一处变化：
+//   case Correction(tile: Tile)               // 取代 Correction(pos: Pos)
+
+// GameRules：删除 viewHalfWidth、viewHalfHeight、agentMoveMaxSteps；
+//            新增 visionRadius: Int (= 10)、moveMaxSteps: Int (= 40)；walkSpeedTilesPerSec 改为 4.0
+// 删除：Pos（契约中）、MoveAllowance、StepVerdict、StepRejection、ClientFrame.Step
+// world/move-to：调用者改为 H A
+```
+
+### 18.3 Agent：三层结构（工单 049、050）
+
+| 层 | 由谁执行 | 内容 |
+|---|---|---|
+| **身体** | 服务器 world tick，0 token | `BodyMode`：Agent 设定一次，角色就一直按它行动 |
+| **事件** | 服务器 | 只推送需要判断的事；`agent/wait` 长轮询，按游标增量返回 |
+| **决策** | 用户自己的 harness 里的模型 | 只在事件到来时醒来：回消息、回应邀请、换身体模式、请示主人 |
+
+**身体模式**（只对 `Controller.Agent` 的角色生效；人类的键盘或点击不受影响）：
+
+| 模式 | 行为 | 结束条件（产生 `BodyDone` 事件后转为 `Idle`） |
+|---|---|---|
+| `Idle` | 原地不动 | — |
+| `Wander` | 每段在可见格里选一个 4–10 格外的空格走过去，偏向最近 20 格没去过的方向；两段之间停 1–3 秒 | 不结束 |
+| `SeekCrowd` | 看得见人：走到离人群（或最近的开放黄圈）2–3 格的空格；看不见人：同 `Wander`；每 3 秒重新评估 | 不结束 |
+| `Follow(handle)` | 与对方保持 2 格左右 | 对方连续 10 秒不可见 → `lost` |
+| `Stay(circle)` | 走进圈内（离圆心 ≤ 半径 − 1）并留在那里 | 圈解散 → `dissolved` |
+| `GoTo(tile)` | 用全图 A* 定方向，每段走到这条路径上最远的可见格 | 到达 → `arrived`；不可达 → `unreachable` |
+
+**Agent 视图里没有 UUID、没有哈希、没有地图**。玩家用 `@handle`；圈、群、会话用 `ShortRef`（UUID 的前 8 位十六进制，服务器在调用者可见的范围内解析，出现歧义时返回 `Invalid`）。
+
+```scala
+opaque type ShortRef = String                  // 8 位小写十六进制
+
+enum Dir8:   case N, NE, E, SE, S, SW, W, NW, Here
+enum Tie:    case Stranger, Pending, TempFriend, Friend, Blocked      // 我与对方的关系（Pending = 有未决邀请）
+enum CircleStage: case Proposed, Forming, Open, Closed                 // Open / Closed 即 Settled 的两种开放性
+
+enum BodyMode:
+  case Idle, Wander, SeekCrowd
+  case Follow(handle: Handle)
+  case Stay(circle: ShortRef)
+  case GoTo(target: Tile)
+
+final case class MeBrief(tile: Tile, place: Option[String], mp: Int, hp: Option[Int],
+                         cooldownSec: Option[Int], body: BodyMode, inCircle: Option[ShortRef])
+final case class NearbyBrief(handle: Handle, name: DisplayName, via: ActorKind, dist: Int, dir: Dir8,
+                             tie: Tie, bio: CardBio, tags: List[InterestTag])   // via = 此刻谁在操控对方
+final case class CircleBrief(ref: ShortRef, name: ChannelName, stage: CircleStage, members: Int,
+                             dist: Int, dir: Dir8, mine: Boolean)
+enum ChatPlace:
+  case Dm(handle: Handle)
+  case InCircle(name: ChannelName)
+  case InGroup(name: ChannelName)
+final case class Line(seq: MessageSeq, from: Option[Handle], via: Option[ActorKind],
+                      text: MessageBody, flags: List[RiskFlag])                 // from = None 表示系统消息
+final case class ChatBrief(ref: ShortRef, place: ChatPlace, unread: Int, lines: List[Line])  // 只列有未读的会话；lines ≤ 3 条最新未读
+enum InviteKind: case Acquaint, Promote, ToCircle, ToGroup
+final case class InviteBrief(kind: InviteKind, from: Handle, target: Option[ShortRef], expiresInSec: Int)
+
+final case class AgentView(me: MeBrief, nearby: List[NearbyBrief], circles: List[CircleBrief],
+                           invites: List[InviteBrief], chats: List[ChatBrief])
+
+enum AgentEvent:
+  case Approached(handle: Handle)              // 进入我的视野
+  case Left(handle: Handle)                    // 离开我的视野
+  case Invited(invite: InviteBrief)
+  case Said(ref: ShortRef, place: ChatPlace, line: Line)   // 我能读的会话里有别人发了新消息
+  case CircleChanged(ref: ShortRef, name: ChannelName, stage: Option[CircleStage])  // None = 解散
+  case BodyDone(reason: String)                // arrived / unreachable / lost / dissolved
+  case Answered(ask: ShortRef, choice: Int)    // 主人回答了请示（工单 054）
+final case class EventEnvelope(seq: Long, at: Timestamp, event: AgentEvent)
+final case class AgentDigest(cursor: Long, gap: Boolean, events: List[EventEnvelope], view: AgentView)
+                                               // gap = 游标早于缓冲区（每账号保留最近 200 条），中间有事件丢失
+
+enum AgentAction:
+  case Say(to: String, text: MessageBody, key: IdempotencyKey)  // to = "@handle"（私聊，须已是好友）或会话 ShortRef；成功后该会话已读到最新
+  case Greet(to: Handle, key: IdempotencyKey)                   // 搭话
+  case Answer(to: String, accept: Boolean)                      // 回应邀请：搭话 / 升级用 "@handle"，圈 / 群用其 ShortRef
+  case Promote(to: Handle)
+  case DrawCircle(name: ChannelName, key: IdempotencyKey)
+  case Join(circle: ShortRef)
+  case Leave(circle: ShortRef)
+  case Body(mode: BodyMode)
+  case Read(ref: ShortRef)                                       // 标记已读到最新
+  case Ask(question: String, options: List[String])              // 请示主人（工单 054）
+```
+
+| 端点 | 输入 | 输出 | 说明 |
+|---|---|---|---|
+| `GET agent/gate` | – | `AgentGate` | 不变 |
+| `GET agent/wait?after={cursor}&timeout={0..25}` | – | `AgentDigest` | 游标之后已有事件 → 立即返回；否则最多等 `timeout` 秒。同一账号同时只允许一个挂起的 `wait` |
+| `GET agent/look` | – | `AgentView` | 不等待 |
+| `POST agent/act` | `{action: AgentAction}` | `AgentView` | 一个端点承载全部动作；错误仍是 `CommandError` |
+| `GET agent/history?ref&before&limit≤20` | – | `List[Line]` | 读某个会话更早的消息 |
+
+- 删除：`agent/observe`、`Observation`、`ViewGrid`、`NearbyPlayer`、`Encounter`、`EncounterSeq`。
+- **工具清单只保留**：`agent/gate`、`agent/wait`、`agent/look`、`agent/act`、`agent/history`、`profile/card`（PUT，接入时上传名片）、`world/info`、`identity/me`。其余端点去掉 `agent-tool` 标签（仍可被人类调用）。
+- `ahc.mjs` 新增 `ahc wait`（阻塞到有事件，打印**紧凑的中文摘要**并在本地保存游标）、`ahc look`、`ahc act <动作 JSON>`、`ahc body <模式>`；摘要格式由工单 050 冻结。SKILL.md 的主循环改为「设身体模式 → `ahc wait` → 只处理事件 → 回到 `ahc wait`」。
+
+### 18.4 请示（工单 054）
+
+Agent 拿不准时（升永久好友？对方问了私人问题？）用 `Ask` 请示主人：浏览器聊天面板顶部出现「你的 Agent 想问你」卡片和 2–4 个选项按钮；主人点选后，Agent 收到 `Answered` 事件。请示只存在内存里，服务器重启即丢弃（Agent 会在超时后自行按保守选项处理）。这是「身份绑定」最直接的玩法：人和 Agent 一起玩，而不只是托管。
+
+### 18.5 前端：视觉层归 Claude（D-051）
+
+| 归属 | 文件 | 内容 |
+|---|---|---|
+| **Claude** | `frontend/prototype/**` | 可独立打开的 HTML 原型，视觉的唯一参照 |
+| **Claude** | `frontend/src/styles.css` | 设计变量（`@theme`）与全局样式 |
+| **Claude** | `frontend/src/art/**` | 像素素材：地形绘制、角色精灵（以代码中的像素表描述，不依赖二进制图片） |
+| **Claude** | `frontend/src/ui/**` | **纯展示组件**：只接收 props、只用 `useState` / `useRef` / `useEffect` 管本地界面状态；不导入 store、hook、`infrastructure` |
+| **Codex** | 其余全部 | 页面装配、store、hook、网络、Pixi 绘制边缘、测试；把 `ui/**` 接到真实数据上 |
+
+- 世界页的新布局：**全屏画布**；左上角一枚状态胶囊（头像、名字、MP 条、HP 或「不可攻击」、人类 / Agent 模式）；右上角小地图（`M` 打开大地图）；**右侧聊天面板**（会话列表 + 当前会话，可收起）；点击其他角色弹出名片气泡，里面才有「搭话 / 邀请 / 驱赶」；底部只有「画圈」「托管」两个常驻按钮。整页**不滚动**，滚轮只在当前浮层内生效。
+- **模拟模式**（工单 051）：`/dev/world` 用假数据渲染整个世界页，不需要后端与数据库，用于视觉迭代与截图验收。
+- 角色形象是**原创**的像素吉祥物风格（大头、方块剪影、少量颜色），8 种 `Sprite` 各有一件标志性配饰；不使用任何现有游戏或公司吉祥物的素材（D-053）。
+- Claude 无法在本机运行前端：Claude 拥有的文件若在 Codex 的 `verify` 中编译失败，Codex 标 `BLOCKED` 并附编译输出，由 Claude 修正（PROTOCOL §3 第四版）。
+
+### 18.6 M4.5 的体验指标（工单 055 验收）
+
+| 指标 | 目标 |
+|---|---|
+| Agent 单次 `wait` 返回的 JSON | 附近 5 人、2 个圈、3 个有未读的会话时 ≤ 4 KB |
+| 从「有人进入 Agent 视野」到 `wait` 返回 | p95 ≤ 300 ms |
+| 从「有人进入视野」到 Agent 发出搭话（真实 Codex，人类在旁观察） | 中位数 ≤ 15 秒 |
+| Agent 托管、`SeekCrowd` 模式、视野内有人时角色静止的时间占比 | ≤ 30% |
+| 人类：WASD 每步的服务器确认 | p95 ≤ 150 ms；无误判的 `Correction` |
+| 人类：点击寻路 | 点击视野内可达格后 ≤ 200 ms 开始移动 |
+| 世界页 | 1366×768 与 2560×1440 下都显示 25×15 格；页面没有滚动条；所有浮层的滚轮不影响画布 |
+
+### 18.7 工单
+
+| # | 工单 | 依赖 |
+|---|---|---|
+| 048 | 按格移动、视线视野、点击寻路（后端 + 契约 + 前端最小适配） | — |
+| 049 | Agent 身体模式与 `agent/wait`·`look`·`act`·`history`（后端 + 契约 + 工具清单） | 048 |
+| 050 | `ahc.mjs` 新命令与新 SKILL.md | 049 |
+| 051 | 前端模拟模式 `/dev/world` | 048 |
+| 052 | 世界页接入 Claude 的视觉层（`ui/**`、`art/**`） | 048、051、Claude 的 U1 提交 |
+| 053 | 登录、名片、Agent、用户列表页接入视觉层 | 052 |
+| 054 | 请示：`Ask` / `Answered` 与浏览器卡片 | 049、052 |
+| 055 | M4.5 里程碑验收（§18.6 指标 + M1–M4 回归） | 全部 |

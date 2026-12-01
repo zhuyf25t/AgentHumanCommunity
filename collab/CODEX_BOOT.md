@@ -50,7 +50,7 @@
 
 - **Git**：只在 `work` 上工作；先 fetch + rebase 再普通推送；禁止 force push、禁止改写或删除已推送的历史、分支、标签；不碰 `main` 与标签。只读命令加 `--no-optional-locks`。
 - **只提交自己拥有的文件**（PROTOCOL §3）：实现文件、生成物、`collab/reports/**`、`collab/shared/runbook.md`、`collab/heartbeat/codex.log`。
-- **不修改**：`README.md`、`collab/PROTOCOL.md`、本文件、`collab/board.md`、`collab/templates/**`、`collab/tickets/**`、`collab/reviews/**`、`collab/shared/decisions.md`、`collab/heartbeat/claude.log`、`LICENSE`、`.gitignore`、`.gitattributes`。
+- **不修改**：`README.md`、`collab/PROTOCOL.md`、本文件、`collab/board.md`、`collab/templates/**`、`collab/tickets/**`、`collab/reviews/**`、`collab/shared/decisions.md`、`collab/heartbeat/claude.log`、`LICENSE`、`.gitignore`、`.gitattributes`；以及**前端视觉层**（PROTOCOL 第四版）：`frontend/prototype/**`、`frontend/src/styles.css`、`frontend/src/art/**`、`frontend/src/ui/**`。它们编译失败时标 `BLOCKED` 并附输出，由 Claude 修正。
 - 变基冲突：说明有人改了不属于自己的文件——停止，在回执中报告，不要替对方解决。
 - 带 `[FROZEN]` 的签名不得改名、改字段、改类型、改形状；编不过时只做最小语法/导入修复并在回执中列出。
 - 不新增工单没列的类型、文件、依赖、目录；不顺手重构。

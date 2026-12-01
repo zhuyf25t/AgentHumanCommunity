@@ -2,7 +2,7 @@
 
 > 本协议由 Claude（总设计师 / 协调者）维护。Codex（执行师）每次心跳都必须遵守本协议的当前版本。
 > 架构的唯一真相源是仓库根目录的 `README.md`；本协议只规定"怎么协作"，不规定"做什么"。
-> 版本：第三版（2026-11-29，原生克隆 + `origin/work`）。取代基于共享网络目录（Z:/I:）的第二版；迁移快照为 `b74cb4cf0a435c296997055ea3c3c378c2be4ec3`。
+> 版本：第四版（2026-12-01，D-051：前端视觉层归 Claude，见 §3）。第三版（2026-11-29）起使用原生克隆 + `origin/work`；迁移快照为 `b74cb4cf0a435c296997055ea3c3c378c2be4ec3`。
 
 ## 1. 角色与边界
 
@@ -43,11 +43,12 @@
 
 | 归属 | 文件 |
 |---|---|
-| **Claude** | `README.md`；`collab/PROTOCOL.md`、`collab/CODEX_BOOT.md`、`collab/board.md`、`collab/templates/**`、`collab/tickets/**`、`collab/reviews/**`、`collab/shared/decisions.md`、`collab/heartbeat/claude.log` |
-| **Codex** | 其余全部：`backend/**`、`frontend/**`、`contract/**`、`assets/**`、`scripts/**`、`deploy/**`、`agent-skill/**`（以及将来的实现目录）；`collab/reports/**`（含 `attachments/`）、`collab/shared/runbook.md`、`collab/heartbeat/codex.log` |
+| **Claude** | `README.md`；`collab/PROTOCOL.md`、`collab/CODEX_BOOT.md`、`collab/board.md`、`collab/templates/**`、`collab/tickets/**`、`collab/reviews/**`、`collab/shared/decisions.md`、`collab/heartbeat/claude.log`；**前端视觉层**（第四版，D-051）：`frontend/prototype/**`、`frontend/src/styles.css`、`frontend/src/art/**`、`frontend/src/ui/**` |
+| **Codex** | 其余全部：`backend/**`、`frontend/**`（视觉层除外）、`contract/**`、`assets/**`、`scripts/**`、`deploy/**`、`agent-skill/**`（以及将来的实现目录）；`collab/reports/**`（含 `attachments/`）、`collab/shared/runbook.md`、`collab/heartbeat/codex.log` |
 | 双方都不改 | `LICENSE`、`.gitignore`、`.gitattributes`（需要改时由 Claude 在工单中给出精确补丁，Codex 应用） |
 
 - Claude 需要改动 Codex 归属的文件时（例如冻结类型、骨架、视觉修正），**写进工单作为精确补丁**（文件路径 + 完整内容或统一 diff），由 Codex 原样应用并在回执中确认。
+- **视觉层的规则**（第四版）：`frontend/src/ui/**` 只放纯展示组件——只接收 props，只用 `useState` / `useRef` / `useEffect` / `useMemo` 管理本地界面状态，**不导入** store、页面 hook、`infrastructure/**`；可以导入 `frontend/src/art/**` 与 `@/infrastructure/contract` 中的**类型**（`import type`）。Codex 在页面里装配这些组件、传入真实数据。Claude 不运行项目：若 Claude 的文件在 `verify` 中无法通过类型检查、测试或构建，Codex 把工单标为 `BLOCKED` 并附完整输出，**不替 Claude 修改**；Claude 修正后推送，Codex 重新领取。Codex 需要视觉层增加 props 或组件时，写进回执的「疑问与提议」。
 - 在 Codex 归属的文件内部，**每张工单的白名单**进一步限定这张工单能改哪些文件。看板记录每张活动工单的白名单；**同一时刻处于活动状态（已领取但未 `DONE`）的两张工单，白名单不得重叠**。
 
 ## 4. 目录
