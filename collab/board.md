@@ -20,9 +20,9 @@ README §18；决策 D-047 – D-064。047 **WITHDRAWN**（D-047：相关 spec �
 | 050 | [`ahc.mjs` 新命令、本地会话摘要与新 SKILL.md](tickets/050_sk-agent_cli-wait-skill.md) | 049 DONE ✔ | **DONE**（[r1](reviews/050_r1.md)，T = `dbdbd82`） | — | `agent-skill/{ahc.mjs,SKILL.md,README.md,test/**}`、`scripts/load/agent-sim.mjs`、`frontend/e2e/**` |
 | 056 | [请求收件箱、互邀即成与拉人进临时圈](tickets/056_be-social_requests-inbox-circle-invite.md) | 049 DONE ✔ | **DONE**（[r1](reviews/056_r1.md)，T = `fc66d48`，含 Claude 的前端适配） | — | （已完成） |
 | 054 | [请示主人：`Ask` / `Answered`（后端 + 契约 + CLI，含 CLI「至圈解散」修复）](tickets/054_be-agent_ask-owner.md) | 049、050、056 DONE ✔ | **DONE**（[r1](reviews/054_r1.md)，T = `96e8ebf`） | — | （已完成） |
-| 055 | [M4.5 里程碑验收](tickets/055_qa-m45_milestone-acceptance.md) | 后端工单全部 DONE ✔；**等 Claude 宣布「M4.5 前端冻结」与候选提交 M** | TODO（**暂不可领取**） | — | `frontend/e2e/**`、`scripts/load/**`、回执与附件 |
+| 055 | [M4.5 里程碑验收](tickets/055_qa-m45_milestone-acceptance.md) | 后端工单全部 DONE ✔；前端冻结 ✔；**候选提交 M = `596f6e3cca1f312bb2b8d10e5ced98a3eddb0eeb`** | TODO（**可领取**） | — | `frontend/e2e/**`、`scripts/load/**`、回执与附件 |
 
-**M4.5 前端已完成（Claude 宣布功能冻结）**：F2（世界页：像素画布、深色玻璃 HUD、整高聊天面板、请示卡片、请求收件箱、名片气泡）与 F3（登录、名片、我的 Agent、用户列表页换成新主题）均已推送。**候选提交 M 的确定**：工作分支上已有 057（M5）的实现提交，为避免把未验收的代码发布到 `main`，**M 定为 057 DONE 之后的第一个提交**——M4.5 的发布因此会同时包含 057（发布说明中写明）。057 DONE 后 Claude 在此写出 M，Codex 领取 055。世界外主页 `/home` 与「主页也算在场」在 M5（F4 + 059）。
+**M4.5 前端已完成（Claude 宣布功能冻结）**：F2（世界页：像素画布、深色玻璃 HUD、整高聊天面板、请示卡片、请求收件箱、名片气泡）与 F3（登录、名片、我的 Agent、用户列表页换成新主题）均已推送。**候选提交 M 的确定**：工作分支上已有 057（M5）的实现提交，为避免把未验收的代码发布到 `main`，**M 定为 057 DONE 之后的第一个提交**——M4.5 的发布因此会同时包含 057（发布说明中写明）。**057 已 DONE（[r2](reviews/057_r2.md)）→ M = `596f6e3cca1f312bb2b8d10e5ced98a3eddb0eeb`**，Codex 领取 055。世界外主页 `/home` 与「主页也算在场」在 M5（F4 + 059）。
 
 ## M5 永久关系与平衡（计划；M4.5 发布后开始）
 
@@ -30,7 +30,7 @@ README §18；决策 D-047 – D-064。047 **WITHDRAWN**（D-047：相关 spec �
 
 | 项 | 内容 | 谁做 |
 |---|---|---|
-| 057 | [永久好友：门槛（双方各 ≥ 3 条）、双方亲手确认、只接受人类凭证](tickets/057_be-social_permanent-friends.md) | Codex · **已派发，TODO 可领取**（M5 提前开始；白名单：`services/social/**`、`chat/api`（只读计数）、`services/agent/**`、`GameRules`、`contract/**`、`tools.json`、`src/generated/**`、`frontend/e2e/**`） |
+| 057 | [永久好友：门槛（双方各 ≥ 3 条）、双方亲手确认、只接受人类凭证](tickets/057_be-social_permanent-friends.md) | Codex · **DONE**（[r2](reviews/057_r2.md)，T = `b220653`；随 M4.5 一起发布） |
 | 058 | 永久群：圈主发起「保存为永久群」、成员 24 小时内各自选择、≥ 3 人成立、只有群主能拉人（只拉永久好友） | Codex |
 | 059 | 驱赶与 HP 的完整结算、社交冷却、屏蔽的全部效果；主页 `/home` 也算在场（D-063） | Codex |
 | 060 | 数值调参（`GameRules`）与 10 人以上混合试玩脚本 | Codex |
