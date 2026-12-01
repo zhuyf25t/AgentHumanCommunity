@@ -1,0 +1,31 @@
+✔ T1 pair normalizes the code and caches the manifest byte for byte (308.9885ms)
+✔ T2 an invalid pairing code exits 12 without writing a token (155.3274ms)
+[omitted sensitive field]
+✔ T4 chat.history uses query parameters and has no request body (148.3477ms)
+✔ T5 chat.send attaches Bearer, CSRF, and JSON and prints an empty 204 as {} (151.7201ms)
+✔ T6 world.info does not send Authorization even with a local credential (215.3604ms)
+✔ T7 four usage errors exit 2 before sending any request (457.5865ms)
+✔ T8 423 reports both gate blockers and suggests wait-gate (147.864ms)
+✔ T9 429 shows retryAfterMs for RateLimited and handles Cooldown (302.7422ms)
+✔ T10 other HTTP errors exit 12 and bound non-JSON output to 200 bytes (616.731ms)
+✔ T11 a closed server exits 13 with or without a cached manifest (421.7865ms)
+✔ T12 wait-gate reports AgentOffline twice and returns on its third poll (279.7433ms)
+✔ T13 wait-gate --timeout 1 exits 10 if the gate remains closed (1157.175ms)
+✔ T14 normalized local-only text and keywords block all tested write tools (971.0902ms)
+✔ T15 missing or malformed profile warns once and still sends (300.8675ms)
+✔ T16 pairing into two AHC_HOME directories keeps credentials isolated (832.9922ms)
+✔ T17 journal records exactly three metadata lines without request or response bodies (459.8031ms)
+✔ T18 audit every stdout, stderr, and journal snapshot from T1 through T17 (0.9422ms)
+✔ T19 buildRequest assembles minimum valid inputs for every manifest tool (3.8294ms)
+ℹ T19 tools checked=28
+✔ T20 agent.observe sends wait and ack and uses a wait + 10s timeout (154.0197ms)
+✔ T21 CLI imports only node: modules and has no agent-skill/package.json (0.9468ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7379.9437
+[native lines withheld: 0]

@@ -1,0 +1,54 @@
+{
+  "tested": "28dcabaee931d3b05a07015c1eebc5f29be164f2",
+  "phase": "BuildRetryAndStep8",
+  "complete": true,
+  "startedUtc": "2026-12-01T02:42:43.5338413+00:00",
+  "endedUtc": "2026-12-01T02:42:58.7398935+00:00",
+  "originalGateReceiptSHA256": "5b7989e787ebaf4c9956df93f09fe90564aee2bdb543d6c8d76ea6f683e21c43",
+  "originalGateExitCode": 1,
+  "database": "ahc_m4_038_r1_a6",
+  "databaseOid": 228946,
+  "runnerSHA256": "34f150b6989417f88dbd1e56f137cfd257400fa1bb61176eb444443175f8ab5f",
+  "originalRunnerSHA256": "1330d6eeb6b833932031b051baa362348362d78a3e62602b6a234929b11f22c3",
+  "commands": {
+    "A4-build-retry": {
+      "tested": "28dcabaee931d3b05a07015c1eebc5f29be164f2",
+      "step": "A4-build-retry",
+      "directory": "frontend",
+      "program": "powershell.exe",
+      "arguments": [
+        "-NoProfile",
+        "-Command",
+        "$ErrorActionPreference = 'Stop'; & npm.cmd run build | Out-Host; exit $LASTEXITCODE"
+      ],
+      "startUtc": "2026-12-01T02:42:43.9013202+00:00",
+      "endUtc": "2026-12-01T02:42:50.1818087+00:00",
+      "seconds": 6.28,
+      "exitCode": 0,
+      "invocationError": null,
+      "rawConsoleSHA256": "80216fed399e688cd5b1fed82ceb4c0fe1089e1f0ad944ef44de33688d1f9bb2",
+      "publicOutputSHA256": "c38d5e474201fed82ad2c5b77ebfd78d3aac780893dfa672e0e892814cbcdcbc",
+      "withheldLines": 19
+    },
+    "A4-step8-continuation": {
+      "tested": "28dcabaee931d3b05a07015c1eebc5f29be164f2",
+      "step": "A4-step8-continuation",
+      "directory": ".",
+      "program": "powershell.exe",
+      "arguments": [
+        "-NoProfile",
+        "-Command",
+        "[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); $ErrorActionPreference = 'Stop'; & node --test agent-skill/test/ | Out-Host; exit $LASTEXITCODE"
+      ],
+      "startUtc": "2026-12-01T02:42:50.4791228+00:00",
+      "endUtc": "2026-12-01T02:42:58.1205516+00:00",
+      "seconds": 7.641,
+      "exitCode": 0,
+      "invocationError": null,
+      "rawConsoleSHA256": "a116e1497255920ef40d5c70495e35fd24812c5d235b5fd3cc63c63cc0cc18b8",
+      "publicOutputSHA256": "b0db569a6644ed75b7dde6b7686cda37e022c359f4b596f58773b0f1fce31678",
+      "withheldLines": 0
+    }
+  },
+  "issues": []
+}

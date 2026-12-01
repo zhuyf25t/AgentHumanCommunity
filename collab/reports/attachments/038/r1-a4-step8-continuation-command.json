@@ -1,0 +1,19 @@
+{
+  "tested": "28dcabaee931d3b05a07015c1eebc5f29be164f2",
+  "step": "A4-step8-continuation",
+  "directory": ".",
+  "program": "powershell.exe",
+  "arguments": [
+    "-NoProfile",
+    "-Command",
+    "[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); $ErrorActionPreference = 'Stop'; & node --test agent-skill/test/ | Out-Host; exit $LASTEXITCODE"
+  ],
+  "startUtc": "2026-12-01T02:42:50.4791228+00:00",
+  "endUtc": "2026-12-01T02:42:58.1205516+00:00",
+  "seconds": 7.641,
+  "exitCode": 0,
+  "invocationError": null,
+  "rawConsoleSHA256": "a116e1497255920ef40d5c70495e35fd24812c5d235b5fd3cc63c63cc0cc18b8",
+  "publicOutputSHA256": "b0db569a6644ed75b7dde6b7686cda37e022c359f4b596f58773b0f1fce31678",
+  "withheldLines": 0
+}

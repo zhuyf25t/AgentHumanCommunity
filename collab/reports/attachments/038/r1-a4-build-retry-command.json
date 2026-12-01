@@ -1,0 +1,19 @@
+{
+  "tested": "28dcabaee931d3b05a07015c1eebc5f29be164f2",
+  "step": "A4-build-retry",
+  "directory": "frontend",
+  "program": "powershell.exe",
+  "arguments": [
+    "-NoProfile",
+    "-Command",
+    "$ErrorActionPreference = 'Stop'; & npm.cmd run build | Out-Host; exit $LASTEXITCODE"
+  ],
+  "startUtc": "2026-12-01T02:42:43.9013202+00:00",
+  "endUtc": "2026-12-01T02:42:50.1818087+00:00",
+  "seconds": 6.28,
+  "exitCode": 0,
+  "invocationError": null,
+  "rawConsoleSHA256": "80216fed399e688cd5b1fed82ceb4c0fe1089e1f0ad944ef44de33688d1f9bb2",
+  "publicOutputSHA256": "c38d5e474201fed82ad2c5b77ebfd78d3aac780893dfa672e0e892814cbcdcbc",
+  "withheldLines": 19
+}

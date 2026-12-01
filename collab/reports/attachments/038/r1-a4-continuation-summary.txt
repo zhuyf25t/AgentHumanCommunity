@@ -1,0 +1,12 @@
+tested=28dcabaee931d3b05a07015c1eebc5f29be164f2
+original powershell -NoProfile -File scripts/verify.ps1 | exit=1 | seconds=201.805
+A4 | step=1 | backend> sbt test | seconds=145.43 | exit=0
+A4 | step=2 | backend> sbt loadTest | seconds=20.26 | exit=0
+A4 | step=3 | backend> sbt runMain ahc.ContractExport ../contract | seconds=10.52 | exit=0
+A4 | step=4 | frontend> npm.cmd run gen:api | seconds=7.53 | exit=0
+A4 | step=5 | frontend> npm.cmd run typecheck | seconds=12.28 | exit=0
+A4 | step=6 | frontend> npm.cmd test | seconds=4.25 | exit=0
+A4 | step=7 | frontend> npm.cmd run build | seconds=1.13 | exit=1
+A4 | step=8 | .> node --test agent-skill/test/ | native row not observed
+A4 | step 7 allowed single retry | frontend> npm.cmd run build | exit=0 | seconds=6.28
+A4 | step 8 continuation | .> node --test agent-skill/test/ | exit=0 | seconds=7.641

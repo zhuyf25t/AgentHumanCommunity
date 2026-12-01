@@ -1,0 +1,9 @@
+
+> ahc-frontend@0.0.0 build
+> vite build
+
+vite v6.4.6 building for production...
+✓ 872 modules transformed.
+
+✓ built in 4.91s
+[native lines withheld: 19]

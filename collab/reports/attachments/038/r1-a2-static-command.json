@@ -1,0 +1,18 @@
+{
+  "tested": "28dcabaee931d3b05a07015c1eebc5f29be164f2",
+  "step": "A2-static",
+  "directory": ".",
+  "program": "node.exe",
+  "arguments": [
+    "--experimental-vm-modules",
+    "../m4-038-validation/Audit-038.cjs"
+  ],
+  "startUtc": "2026-12-01T02:33:11.2377015+00:00",
+  "endUtc": "2026-12-01T02:33:11.3279231+00:00",
+  "seconds": 0.09,
+  "exitCode": 0,
+  "invocationError": null,
+  "rawConsoleSHA256": "99a015f7a5dd125ec6d7bec18ac4020111a021f5d325e69dd33bdf0888031473",
+  "publicOutputSHA256": "47e7be55bc2b2318dc7061b9459b123fe235c7c73b5c3f244bd5ef8a16ff12ee",
+  "withheldLines": 2
+}

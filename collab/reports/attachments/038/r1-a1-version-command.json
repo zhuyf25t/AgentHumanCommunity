@@ -1,0 +1,17 @@
+{
+  "tested": "28dcabaee931d3b05a07015c1eebc5f29be164f2",
+  "step": "A1-version",
+  "directory": ".",
+  "program": "node.exe",
+  "arguments": [
+    "--version"
+  ],
+  "startUtc": "2026-12-01T02:33:02.4433736+00:00",
+  "endUtc": "2026-12-01T02:33:02.5055730+00:00",
+  "seconds": 0.062,
+  "exitCode": 0,
+  "invocationError": null,
+  "rawConsoleSHA256": "748eb133647756c1f6659600e99aef70247f4e62e6e86390400e67967fb69e52",
+  "publicOutputSHA256": "c94ec8b149eae5e9a7b59508c7db7d034127e6910cae331e81bb0f5590150b33",
+  "withheldLines": 0
+}

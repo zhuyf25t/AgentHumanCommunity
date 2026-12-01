@@ -1,0 +1,18 @@
+{
+  "tested": "28dcabaee931d3b05a07015c1eebc5f29be164f2",
+  "step": "A1-tests",
+  "directory": ".",
+  "program": "node.exe",
+  "arguments": [
+    "--test",
+    "agent-skill/test/"
+  ],
+  "startUtc": "2026-12-01T02:33:02.7789452+00:00",
+  "endUtc": "2026-12-01T02:33:10.2449002+00:00",
+  "seconds": 7.466,
+  "exitCode": 0,
+  "invocationError": null,
+  "rawConsoleSHA256": "bf6870998b7f6c66f7f8957654183f2810e08db4c4d09df9d129ef3e66dba906",
+  "publicOutputSHA256": "20c5091fb8d153e3e7b129a6cd7018f64b6aa2b3bfb4bc6b777905799c8e3fb8",
+  "withheldLines": 0
+}

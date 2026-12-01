@@ -1,0 +1,145 @@
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/[local-path]
+[info] compiling 35 Scala sources to backend\target\scala-3.3.4\test-classes ...
+[info] done compiling
+[info] Passed: Total 350, Failed 0, Errors 0, Passed 350
+[success] Total time: 138 s (02:18), completed 2026��12��1�� 10:37:59
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/[local-path]
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.realtime.GatewaySpec utc=2026-12-01T02:38:06.617370800Z monotonicNs=14771535669500
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.realtime.GatewaySpec utc=2026-12-01T02:38:09.138445100Z monotonicNs=14774056555700
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.agent.AgentSpec utc=2026-12-01T02:38:09.179489300Z monotonicNs=14774097736200
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.agent.AgentSpec utc=2026-12-01T02:38:09.223447300Z monotonicNs=14774141589800
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.chat.objects.MessageChainSpec utc=2026-12-01T02:38:09.224448200Z monotonicNs=14774142360700
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.chat.objects.MessageChainSpec utc=2026-12-01T02:38:09.258483Z monotonicNs=14774176995600
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.realtime.objects.FramesSpec utc=2026-12-01T02:38:09.259448400Z monotonicNs=14774177901500
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.realtime.objects.FramesSpec utc=2026-12-01T02:38:09.275452700Z monotonicNs=14774193609300
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.identity.IdentitySpec utc=2026-12-01T02:38:09.276447600Z monotonicNs=14774194626900
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.identity.IdentitySpec utc=2026-12-01T02:38:09.291447800Z monotonicNs=14774209876300
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.agent.objects.ViewRenderSpec utc=2026-12-01T02:38:09.292447900Z monotonicNs=14774211063400
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.agent.objects.ViewRenderSpec utc=2026-12-01T02:38:09.311494200Z monotonicNs=14774229658900
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.realtime.objects.TabSessionsSpec utc=2026-12-01T02:38:09.312584800Z monotonicNs=14774230671700
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.realtime.objects.TabSessionsSpec utc=2026-12-01T02:38:09.326524700Z monotonicNs=14774245120300
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.realtime.GateSpec utc=2026-12-01T02:38:09.327494600Z monotonicNs=14774245937500
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.realtime.GateSpec utc=2026-12-01T02:38:09.347526900Z monotonicNs=14774266095100
+[info] AHC_LOAD_SUITE phase=start suite=ahc.shared.JsonConventionsSpec utc=2026-12-01T02:38:09.348495100Z monotonicNs=14774266784600
+[info] AHC_LOAD_SUITE phase=end suite=ahc.shared.JsonConventionsSpec utc=2026-12-01T02:38:09.571988800Z monotonicNs=14774489900400
+[info] AHC_LOAD_SUITE phase=start suite=ahc.shared.KeyedLocksSpec utc=2026-12-01T02:38:09.571988800Z monotonicNs=14774490508700
+[info] AHC_LOAD_SUITE phase=end suite=ahc.shared.KeyedLocksSpec utc=2026-12-01T02:38:09.578989600Z monotonicNs=14774497353400
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.chat.objects.RiskFlagsSpec utc=2026-12-01T02:38:09.579987Z monotonicNs=14774498012200
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.chat.objects.RiskFlagsSpec utc=2026-12-01T02:38:09.586988300Z monotonicNs=14774505207600
+[info] AHC_LOAD_SUITE phase=start suite=ahc.infrastructure.MigrationSpec utc=2026-12-01T02:38:09.587990500Z monotonicNs=14774505744400
+[info] AHC_LOAD_SUITE phase=end suite=ahc.infrastructure.MigrationSpec utc=2026-12-01T02:38:09.593994Z monotonicNs=14774511959700
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.realtime.objects.RosterViewSpec utc=2026-12-01T02:38:09.593994Z monotonicNs=14774512601600
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.realtime.objects.RosterViewSpec utc=2026-12-01T02:38:09.600987400Z monotonicNs=14774519061600
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.world.objects.PresenceSpec utc=2026-12-01T02:38:09.600987400Z monotonicNs=14774519594500
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.world.objects.PresenceSpec utc=2026-12-01T02:38:09.607988800Z monotonicNs=14774526505900
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.chat.ChatSpec utc=2026-12-01T02:38:09.608990Z monotonicNs=14774527143300
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.chat.ChatSpec utc=2026-12-01T02:38:09.628988400Z monotonicNs=14774546970000
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.world.objects.MovementSpec utc=2026-12-01T02:38:09.628988400Z monotonicNs=14774547632700
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.world.objects.MovementSpec utc=2026-12-01T02:38:09.637985700Z monotonicNs=14774555676400
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.realtime.AgentAvatarSpec utc=2026-12-01T02:38:09.637985700Z monotonicNs=14774556280200
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.realtime.AgentAvatarSpec utc=2026-12-01T02:38:09.653025600Z monotonicNs=14774570947900
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.identity.PairingSpec utc=2026-12-01T02:38:09.653025600Z monotonicNs=14774571517000
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.identity.PairingSpec utc=2026-12-01T02:38:09.706155400Z monotonicNs=14774624053500
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.world.objects.PathFinderSpec utc=2026-12-01T02:38:09.706155400Z monotonicNs=14774624689400
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.world.objects.PathFinderSpec utc=2026-12-01T02:38:09.716193100Z monotonicNs=14774634169600
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.world.MoveToSpec utc=2026-12-01T02:38:09.717160400Z monotonicNs=14774634910500
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.world.MoveToSpec utc=2026-12-01T02:38:09.739154400Z monotonicNs=14774656898800
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.realtime.EventBusSpec utc=2026-12-01T02:38:09.739154400Z monotonicNs=14774657787600
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.realtime.EventBusSpec utc=2026-12-01T02:38:09.748161900Z monotonicNs=14774666413000
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.profile.ProfileSpec utc=2026-12-01T02:38:09.749156Z monotonicNs=14774667146900
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.profile.ProfileSpec utc=2026-12-01T02:38:09.761162700Z monotonicNs=14774679049500
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.world.WorldSpec utc=2026-12-01T02:38:09.761162700Z monotonicNs=14774679634700
+C5 timed=3261 warmup=840
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.world.WorldSpec utc=2026-12-01T02:38:19.232647500Z monotonicNs=14784151114600
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.realtime.RelaySpec utc=2026-12-01T02:38:19.233611800Z monotonicNs=14784151806200
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.realtime.RelaySpec utc=2026-12-01T02:38:19.253273Z monotonicNs=14784171415600
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.social.SocialSpec utc=2026-12-01T02:38:19.253273Z monotonicNs=14784171899100
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.social.SocialSpec utc=2026-12-01T02:38:19.263239400Z monotonicNs=14784181336700
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.world.objects.VitalsSpec utc=2026-12-01T02:38:19.263239400Z monotonicNs=14784181763400
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.world.objects.VitalsSpec utc=2026-12-01T02:38:19.270829900Z monotonicNs=14784188959000
+[info] AHC_LOAD_SUITE phase=start suite=ahc.ContractToolsSpec utc=2026-12-01T02:38:19.270829900Z monotonicNs=14784189483300
+[info] AHC_LOAD_SUITE phase=end suite=ahc.ContractToolsSpec utc=2026-12-01T02:38:19.279831300Z monotonicNs=14784198016200
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.identity.objects.PasswordHashSpec utc=2026-12-01T02:38:19.280829500Z monotonicNs=14784198509500
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.identity.objects.PasswordHashSpec utc=2026-12-01T02:38:19.286859Z monotonicNs=14784204720000
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.world.objects.WalkGridSpec utc=2026-12-01T02:38:19.286859Z monotonicNs=14784205173800
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.world.objects.WalkGridSpec utc=2026-12-01T02:38:19.291831200Z monotonicNs=14784209896400
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.profile.objects.CardRulesSpec utc=2026-12-01T02:38:19.291831200Z monotonicNs=14784210347200
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.profile.objects.CardRulesSpec utc=2026-12-01T02:38:19.296831Z monotonicNs=14784215233200
+[info] AHC_LOAD_SUITE phase=start suite=ahc.infrastructure.MapLoaderSpec utc=2026-12-01T02:38:19.297831200Z monotonicNs=14784215863700
+[info] AHC_LOAD_SUITE phase=end suite=ahc.infrastructure.MapLoaderSpec utc=2026-12-01T02:38:19.305830100Z monotonicNs=14784223639200
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.social.CircleSpec utc=2026-12-01T02:38:19.305830100Z monotonicNs=14784224119500
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.social.CircleSpec utc=2026-12-01T02:38:19.318831800Z monotonicNs=14784236512700
+[info] AHC_LOAD_SUITE phase=start suite=ahc.services.world.objects.AgentStateSpec utc=2026-12-01T02:38:19.318831800Z monotonicNs=14784237147900
+[info] AHC_LOAD_SUITE phase=end suite=ahc.services.world.objects.AgentStateSpec utc=2026-12-01T02:38:19.324828700Z monotonicNs=14784242914000
+[info] AHC_LOAD_SUITE phase=start suite=ahc.ContractSchemaSpec utc=2026-12-01T02:38:19.324828700Z monotonicNs=14784243466800
+[info] AHC_LOAD_SUITE phase=end suite=ahc.ContractSchemaSpec utc=2026-12-01T02:38:19.333830200Z monotonicNs=14784251730500
+[info] Passed: Total 3, Failed 0, Errors 0, Passed 3
+[success] Total time: 15 s, completed 2026��12��1�� 10:38:19
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/[local-path]
+[success] Total time: 5 s, completed 2026��12��1�� 10:38:29
+
+> ahc-frontend@0.0.0 gen:api
+
+
+> ahc-frontend@0.0.0 typecheck
+> tsc --noEmit
+
+
+> ahc-frontend@0.0.0 test
+> vitest run src
+
+
+
+Vitest src/pages/auth/functions/authForm.test.ts (28 tests) 21ms
+Vitest src/pages/world/WorldPage/functions/social.test.ts (42 tests) 47ms
+Vitest src/pages/me/functions/agentPage.test.ts (14 tests) 13ms
+Vitest src/pages/me/functions/cardForm.test.ts (13 tests) 15ms
+Vitest src/pages/world/WorldPage/functions/chat.test.ts (5 tests) 10ms
+Vitest src/pages/world/WorldPage/functions/circles.test.ts (18 tests) 19ms
+Vitest src/shared/map/tiledMap.test.ts (4 tests) 26ms
+Vitest src/infrastructure/contract.test.ts (4 tests) 21ms
+Vitest src/pages/world/WorldPage/functions/liveReducer.test.ts (6 tests) 13ms
+Vitest src/infrastructure/wsFrames.test.ts (22 tests) 42ms
+Vitest src/pages/world/WorldPage/functions/pilot.test.ts (19 tests) 18ms
+Vitest src/pages/world/WorldPage/functions/mapProjection.test.ts (10 tests) 10ms
+Vitest src/pages/world/WorldPage/functions/bigMapState.test.ts (2 tests) 7ms
+Vitest src/shared/map/terrainPixels.test.ts (1 test) 14ms
+Vitest src/shared/map/camera.test.ts (1 test) 6ms
+
+ Test Files  15 passed (15)
+      Tests  189 passed (189)
+   Duration  2.64s (transform 1.64s, setup 0ms, collect 4.77s, tests 281ms, environment 7ms, prepare 6.79s)
+
+
+> ahc-frontend@0.0.0 build
+> vite build
+
+
+
+ERR_DLOPEN_FAILED
+
+
+Step                                                Seconds ExitCode
+----                                                ------- --------
+backend> sbt test                                    145.43        0
+backend> sbt loadTest                                 20.26        0
+backend> sbt runMain ahc.ContractExport ../contract   10.52        0
+frontend> npm.cmd run gen:api                          7.53        0
+frontend> npm.cmd run typecheck                       12.28        0
+frontend> npm.cmd test                                 4.25        0
+frontend> npm.cmd run build                            1.13        1
+
+
+[native lines withheld: 3683]

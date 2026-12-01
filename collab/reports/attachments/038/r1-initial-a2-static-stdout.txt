@@ -1,0 +1,17 @@
+A2 static module requests use node: builtins | PASS | node:child_process, node:crypto, node:fs/promises, node:os, node:path, node:timers/promises, node:url, node:util | requests=8
+A2 module loading is static | PASS
+A2 agent-skill/package.json absent | PASS
+A1 fixture inventory | PASS | tools=28
+SKILL Q0 declaration | FAIL
+SKILL Q23 exact row | PASS | sha256=cc4bf281ba97de1b46652697016f4fcc91dbc846a38a3cd34ae26c6a95ecd881
+SKILL Q24 exact row | PASS | sha256=a846d44da0ac8920b763453360acdc6338407a3833d0b229a216940a5af0155d
+SKILL Q25 exact row | PASS | sha256=dda321d082e837eefb4673583833e51e2353cc30fa43232bb538acc1766cd00a
+SKILL Q26 exact row | PASS | sha256=01335e48d4a578aec35fbd5c262b3dbaa582860df9fe94644eb7e4e440a1429d
+SKILL Q27 exact row | PASS | sha256=ef9d8bfd6809ebce2ed351c33a2f3d4aad84e7241bb5142f20bb73e16da370ec
+SKILL Q28 exact row | PASS | sha256=cfc24f8227f4daaf797e4dd29413272a2c0fafeb84590b7156ff54b9511b7278
+SKILL Q29 exact row | PASS | sha256=d04f92985032f02949cab4bcfadba266343bd74baaa0332e20d3b68a67396e86
+SKILL Q30 exact row | PASS | sha256=77ce2ac2b21c3a55511236d42ac9c0de19fdec557f7b9ef175c1ad2539dfb61b
+SKILL Q31 exact row | PASS | sha256=f3500b3aa36ead9783be8b8030ab6b8354ec8310862106698ec8f6920585f609
+SKILL main loop exact block | PASS | lines=8 | sha256=e950931cbfbdb32af2a24c551e01a51476882a9c6ab04b11ae19b68f65352185
+SKILL English summary at beginning | PASS | lines=5 | sha256=87fe484ddafdf53c9898206483703e81e6a6ed28e83a890b1b1ec1f15e0fa30c
+[native lines withheld: 2]

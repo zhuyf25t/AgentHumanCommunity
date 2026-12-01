@@ -1,0 +1,40 @@
+2026-12-01T02:35:03.103Z 038 r1 A3 | 真实后端 + 原生 curl / Chromium / Node CLI | T=28dcabaee931d3b05a07015c1eebc5f29be164f2
+2026-12-01T02:35:03.485Z HEAD=28dcabaee931d3b05a07015c1eebc5f29be164f2 | git --no-optional-locks status --porcelain exit=0 stdout=0 bytes | Node v24.11.1
+2026-12-01T02:35:03.583Z psql ahc_m4_038_r1_a5 | 注册前 accounts=0 messages=0
+2026-12-01T02:35:03.693Z native Windows curl 8.13.0 | direct HTTP/1.1 | Cookie 与注册请求经 stdin 传入
+2026-12-01T02:35:04.586Z curl POST /api/v1/identity/register | exit=0 | HTTP 200
+2026-12-01T02:35:04.587Z H identity/register 响应 via=Human | 账号与 Cookie [redacted]
+2026-12-01T02:35:04.679Z psql 确认 8080 后端注册的 [H] 在独立验收库中恰有一条账号记录
+2026-12-01T02:35:04.750Z curl POST /api/v1/identity/pairing-code | exit=0 | HTTP 200 | Human Cookie [redacted]
+2026-12-01T02:35:04.750Z H identity/pairing-code | code=GA[redacted] | expiresAt 格式已验证
+2026-12-01T02:35:05.555Z CLI pair [two-character prefix above] --server http://127.0.0.1:8080 | exit=0 | stdout=113 bytes stderr=0 bytes
+2026-12-01T02:35:05.558Z CLI pair stdout=已配对（凭证已保存到 [private AHC_HOME]）| Agent token=Yl[redacted] | settings.server 已核对 | tools.json 与 T 的清单字节相同
+2026-12-01T02:35:05.883Z Windows token ACL File.GetAccessControl | protected=1 ownerIsCurrent=1 | owner entries=1 allowReadData=1 denyReadData=0 inherited=0 | system entries=0 allowReadData=0 denyReadData=0 inherited=0 | other entries=0 allowReadData=0 denyReadData=0 inherited=0
+2026-12-01T02:35:06.122Z CLI do identity.me | exit=0 | stdout=169 bytes stderr=0 bytes
+2026-12-01T02:35:06.123Z CLI stdout={"via":"Agent","account":"[H]"}
+2026-12-01T02:35:06.324Z CLI do profile.directory | exit=10 | stdout=82 bytes stderr=108 bytes
+2026-12-01T02:35:06.325Z CLI stdout={"kind":"Paused","blockers":["NoWorldPage","HumanControl"]} | stderr（已核对）=闸门关闭，包含人类没有打开世界页面且宽限期已过、人类接管与 wait-gate
+2026-12-01T02:35:07.330Z 原生完整 Chromium 159.0.8154.6 | headless | 原生 WebSocket 与正常后台调度
+2026-12-01T02:35:07.819Z H Chromium GET /api/v1/world/info HTTP 200 | 同源 GET /ws HTTP 101 | Welcome Pilot | Human Status
+2026-12-01T02:35:08.631Z curl POST /api/v1/identity/register | exit=0 | HTTP 200
+2026-12-01T02:35:08.631Z F identity/register 响应 via=Human | 账号与 Cookie [redacted]
+2026-12-01T02:35:08.861Z F Chromium GET /api/v1/world/info HTTP 200 | 同源 GET /ws HTTP 101 | Welcome Pilot | Human Status
+2026-12-01T02:35:08.970Z curl POST /api/v1/social/friend/acquaint | exit=0 | HTTP 200 | Human Cookie [redacted]
+2026-12-01T02:35:09.162Z curl POST /api/v1/social/friend/respond | exit=0 | HTTP 200 | Human Cookie [redacted]
+2026-12-01T02:35:09.163Z H/F 临时好友和已存在私聊已验证 | conversation=[redacted]
+2026-12-01T02:35:09.244Z curl POST /api/v1/world/delegation | exit=0 | HTTP 200 | Human Cookie [redacted]
+2026-12-01T02:35:09.245Z curl delegation response delegation=Agent worldPages=1
+2026-12-01T02:35:09.487Z CLI wait-gate --timeout 12 | exit=0 | stdout=138 bytes stderr=0 bytes
+2026-12-01T02:35:09.489Z CLI wait-gate stdout={"presence":{"delegation":"Agent","worldPages":1,"browserGraceUntil":null,"agentLastSeen":"2026-12-01T02:35:09.460Z"},"blockers":[]}
+2026-12-01T02:35:09.720Z CLI do world.move-to {"target":{"x":62,"y":35}} | exit=0 | stdout=59 bytes stderr=86 bytes
+2026-12-01T02:35:09.722Z 实际起点={"x":61.5,"y":35.5} | 目标地形=Grass | CLI MoveTicket stdout={"steps":1,"arriveAt":"2026-12-01T02:35:10.094Z"}
+2026-12-01T02:35:09.825Z psql SELECT messages before | total/direct/attempt-key=1|1|0
+2026-12-01T02:35:09.976Z CLI do chat.send {conversation:[redacted], body:[local fixture withheld], key:[redacted]} | exit=14 | stdout=0 bytes stderr=77 bytes
+2026-12-01T02:35:10.071Z psql SELECT messages after  | total/direct/attempt-key=1|1|0
+2026-12-01T02:35:10.071Z CLI stdout=(empty) | stderr（已核对）=拒绝发送，指出仅本地条目 smoke-local | 两次 SQL 计数相同
+2026-12-01T02:35:10.122Z curl POST /api/v1/identity/agent/revoke | exit=0 | HTTP 204 | Human Cookie [redacted]
+2026-12-01T02:35:10.320Z CLI do identity.me [after revoke] | exit=12 | stdout=32 bytes stderr=58 bytes
+2026-12-01T02:35:10.322Z CLI revoked stdout={"kind":"Unauthenticated"} | stderr 含重新配对 | journal HTTP 401 / exit 12
+2026-12-01T02:35:10.322Z journal 已验证 HTTP 200 / 423 / 200 / local / 401 与对应退出码 | stdout/stderr/journal 均无完整配对码、凭证、Cookie 或测试正文
+2026-12-01T02:35:10.464Z 收尾 git --no-optional-locks status --porcelain exit=0 stdout=0 bytes
+2026-12-01T02:35:10.629Z A3=PASS

@@ -1,0 +1,12 @@
+tested=28dcabaee931d3b05a07015c1eebc5f29be164f2
+phase=Pre
+initial | HEAD=28dcabaee931d3b05a07015c1eebc5f29be164f2 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A1-version before | HEAD=28dcabaee931d3b05a07015c1eebc5f29be164f2 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A1-version after | HEAD=28dcabaee931d3b05a07015c1eebc5f29be164f2 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A1-tests before | HEAD=28dcabaee931d3b05a07015c1eebc5f29be164f2 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A1-tests after | HEAD=28dcabaee931d3b05a07015c1eebc5f29be164f2 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A2-static before | HEAD=28dcabaee931d3b05a07015c1eebc5f29be164f2 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A2-static after | HEAD=28dcabaee931d3b05a07015c1eebc5f29be164f2 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A3-npm-ci before | HEAD=28dcabaee931d3b05a07015c1eebc5f29be164f2 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A3-npm-ci after | HEAD=28dcabaee931d3b05a07015c1eebc5f29be164f2 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+final | HEAD=28dcabaee931d3b05a07015c1eebc5f29be164f2 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0

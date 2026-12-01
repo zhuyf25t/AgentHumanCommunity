@@ -1,0 +1,90 @@
+{
+  "tested": "28dcabaee931d3b05a07015c1eebc5f29be164f2",
+  "claim": "0ae8baf08b72afe6e3dc2475e3cc7e8bfb1d7310",
+  "phase": "Pre",
+  "complete": true,
+  "startedUtc": "2026-12-01T02:33:01.9454218+00:00",
+  "endedUtc": "2026-12-01T02:33:29.3357571+00:00",
+  "database": "",
+  "databaseOid": null,
+  "prepareA3": true,
+  "preReceiptSHA256": null,
+  "runnerSHA256": "1330d6eeb6b833932031b051baa362348362d78a3e62602b6a234929b11f22c3",
+  "auditSHA256": "faa8c667a5b591b36254266b802de348f103ccf624cbef827a2d8f78e2783b28",
+  "sharedRunnerSHA256": "7362ba0afcb62ad3ecc853e31a2a087b413fc5bfc5e4547a4a8be957a685532e",
+  "priorRunnerSHA256": "9ac6a5dfe4f7261ba712f6463748bc13106b4ca7215ccc6b9f170db1e1d4b8ce",
+  "commands": {
+    "A1-version": {
+      "tested": "28dcabaee931d3b05a07015c1eebc5f29be164f2",
+      "step": "A1-version",
+      "directory": ".",
+      "program": "node.exe",
+      "arguments": [
+        "--version"
+      ],
+      "startUtc": "2026-12-01T02:33:02.4433736+00:00",
+      "endUtc": "2026-12-01T02:33:02.5055730+00:00",
+      "seconds": 0.062,
+      "exitCode": 0,
+      "invocationError": null,
+      "rawConsoleSHA256": "748eb133647756c1f6659600e99aef70247f4e62e6e86390400e67967fb69e52",
+      "publicOutputSHA256": "c94ec8b149eae5e9a7b59508c7db7d034127e6910cae331e81bb0f5590150b33",
+      "withheldLines": 0
+    },
+    "A1-tests": {
+      "tested": "28dcabaee931d3b05a07015c1eebc5f29be164f2",
+      "step": "A1-tests",
+      "directory": ".",
+      "program": "node.exe",
+      "arguments": [
+        "--test",
+        "agent-skill/test/"
+      ],
+      "startUtc": "2026-12-01T02:33:02.7789452+00:00",
+      "endUtc": "2026-12-01T02:33:10.2449002+00:00",
+      "seconds": 7.466,
+      "exitCode": 0,
+      "invocationError": null,
+      "rawConsoleSHA256": "bf6870998b7f6c66f7f8957654183f2810e08db4c4d09df9d129ef3e66dba906",
+      "publicOutputSHA256": "20c5091fb8d153e3e7b129a6cd7018f64b6aa2b3bfb4bc6b777905799c8e3fb8",
+      "withheldLines": 0
+    },
+    "A2-static": {
+      "tested": "28dcabaee931d3b05a07015c1eebc5f29be164f2",
+      "step": "A2-static",
+      "directory": ".",
+      "program": "node.exe",
+      "arguments": [
+        "--experimental-vm-modules",
+        "../m4-038-validation/Audit-038.cjs"
+      ],
+      "startUtc": "2026-12-01T02:33:11.2377015+00:00",
+      "endUtc": "2026-12-01T02:33:11.3279231+00:00",
+      "seconds": 0.09,
+      "exitCode": 0,
+      "invocationError": null,
+      "rawConsoleSHA256": "99a015f7a5dd125ec6d7bec18ac4020111a021f5d325e69dd33bdf0888031473",
+      "publicOutputSHA256": "47e7be55bc2b2318dc7061b9459b123fe235c7c73b5c3f244bd5ef8a16ff12ee",
+      "withheldLines": 2
+    },
+    "A3-npm-ci": {
+      "tested": "28dcabaee931d3b05a07015c1eebc5f29be164f2",
+      "step": "A3-npm-ci",
+      "directory": "frontend",
+      "program": "npm.cmd",
+      "arguments": [
+        "ci"
+      ],
+      "startUtc": "2026-12-01T02:33:11.9627419+00:00",
+      "endUtc": "2026-12-01T02:33:29.0533805+00:00",
+      "seconds": 17.091,
+      "exitCode": 0,
+      "invocationError": null,
+      "rawConsoleSHA256": "75b2524cb3496354c32049e880a443f5c04ccfbc8b3a184cf2ad5ba80baa6af9",
+      "publicOutputSHA256": "8b2ac1cd7d96c3396617b49b9c8aade41d778e9ecb34f0449d09711ec542317b",
+      "withheldLines": 8
+    }
+  },
+  "issues": [],
+  "evidenceNotes": []
+}

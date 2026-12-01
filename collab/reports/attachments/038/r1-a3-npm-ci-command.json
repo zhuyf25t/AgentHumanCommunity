@@ -1,0 +1,17 @@
+{
+  "tested": "28dcabaee931d3b05a07015c1eebc5f29be164f2",
+  "step": "A3-npm-ci",
+  "directory": "frontend",
+  "program": "npm.cmd",
+  "arguments": [
+    "ci"
+  ],
+  "startUtc": "2026-12-01T02:33:11.9627419+00:00",
+  "endUtc": "2026-12-01T02:33:29.0533805+00:00",
+  "seconds": 17.091,
+  "exitCode": 0,
+  "invocationError": null,
+  "rawConsoleSHA256": "75b2524cb3496354c32049e880a443f5c04ccfbc8b3a184cf2ad5ba80baa6af9",
+  "publicOutputSHA256": "8b2ac1cd7d96c3396617b49b9c8aade41d778e9ecb34f0449d09711ec542317b",
+  "withheldLines": 8
+}

@@ -1,0 +1,6 @@
+tested=28dcabaee931d3b05a07015c1eebc5f29be164f2
+retry initial | HEAD=28dcabaee931d3b05a07015c1eebc5f29be164f2 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A4-build-retry before | HEAD=28dcabaee931d3b05a07015c1eebc5f29be164f2 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A4-build-retry after | HEAD=28dcabaee931d3b05a07015c1eebc5f29be164f2 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A4-step8-continuation before | HEAD=28dcabaee931d3b05a07015c1eebc5f29be164f2 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+retry final | HEAD=28dcabaee931d3b05a07015c1eebc5f29be164f2 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0

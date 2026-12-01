@@ -1,0 +1,5 @@
+tested=28dcabaee931d3b05a07015c1eebc5f29be164f2
+phase=Gate
+initial | HEAD=28dcabaee931d3b05a07015c1eebc5f29be164f2 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+A4 before | HEAD=28dcabaee931d3b05a07015c1eebc5f29be164f2 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0
+final | HEAD=28dcabaee931d3b05a07015c1eebc5f29be164f2 | HEAD exit=0 | git --no-optional-locks status --porcelain --untracked-files=all=<empty> | status exit=0

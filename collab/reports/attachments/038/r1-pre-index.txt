@@ -1,0 +1,14 @@
+038 r1 | Pre | tested=28dcabaee931d3b05a07015c1eebc5f29be164f2 | bytes | SHA-256
+r1-a1-tests-command.json | 554 | d16a1b70ffd89a943062bda148aa1ec3ed81da96fcb375da7d3e77cc610daabd
+r1-a1-tests-stdout.txt | 1869 | 20c5091fb8d153e3e7b129a6cd7018f64b6aa2b3bfb4bc6b777905799c8e3fb8
+r1-a1-version-command.json | 534 | f34038156da647a908e20026fbc54849e7f72694223707425bcb7feeed41bec6
+r1-a1-version-stdout.txt | 36 | c94ec8b149eae5e9a7b59508c7db7d034127e6910cae331e81bb0f5590150b33
+r1-a2-static-command.json | 590 | 6dea9db0d24e8a42575a88f9a7c561c27a8474cb4138171364f7937aa7316c5a
+r1-a2-static-stdout.txt | 1579 | 47e7be55bc2b2318dc7061b9459b123fe235c7c73b5c3f244bd5ef8a16ff12ee
+r1-a3-npm-ci-command.json | 533 | fe06f1a872e6424c341e9f9cd1c6defc578ad6567148f394f9ec35bf208b7df2
+r1-a3-npm-ci-stdout.txt | 122 | 8b2ac1cd7d96c3396617b49b9c8aade41d778e9ecb34f0449d09711ec542317b
+r1-pre-checks.txt | 12847 | 1988b2bf28df1ad66614958c90e87cba3f5f9ad2bc0015f8bfa35fc3ea243fe5
+r1-pre-finished.json | 3306 | a17710196ff445099bafe5e0445e33bd978801b3bca17fed84fd9b8bad9d2cc3
+r1-pre-named-cases.txt | 1963 | f7e6a22dba6f4a2f8eef7ce4077ab899415132dd187d543d0fb7a7cd3aabca3a
+r1-pre-state.txt | 1734 | bef443b0934032ecd5377e456d0addd02a7af9439853e79b2dab5668acd23d44
+r1-pre-test-counts.txt | 245 | 53858fb895c1a31624e6e6ad6101f09fb0863ea2c4cb6d4f07cae8d05ba03b6c

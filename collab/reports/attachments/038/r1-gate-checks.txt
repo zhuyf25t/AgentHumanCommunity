@@ -1,0 +1,31 @@
+tested=28dcabaee931d3b05a07015c1eebc5f29be164f2
+phase=Gate
+candidate detached | .> git --no-optional-locks branch --show-current | start=2026-12-01T02:35:31.1014874+00:00 | end=2026-12-01T02:35:31.1404572+00:00 | seconds=0.035 | native exit=0 | output=<empty>
+candidate ancestry | .> git --no-optional-locks merge-base --is-ancestor 0ae8baf08b72afe6e3dc2475e3cc7e8bfb1d7310 28dcabaee931d3b05a07015c1eebc5f29be164f2 | start=2026-12-01T02:35:31.1496283+00:00 | end=2026-12-01T02:35:31.1914276+00:00 | seconds=0.042 | native exit=0 | output=<empty>
+initial | .> git --no-optional-locks rev-parse HEAD | start=2026-12-01T02:35:31.1970468+00:00 | end=2026-12-01T02:35:31.2453964+00:00 | seconds=0.035 | native exit=0 | output=28dcabaee931d3b05a07015c1eebc5f29be164f2
+initial | .> git --no-optional-locks status --porcelain --untracked-files=all | start=2026-12-01T02:35:31.2456422+00:00 | end=2026-12-01T02:35:31.3301040+00:00 | seconds=0.084 | native exit=0 | output=<empty>
+verify.ps1 | T blob=b0de85f5197f59b47eeaafa760a1aa9f6cf421df | checked out blob=b0de85f5197f59b47eeaafa760a1aa9f6cf421df | working SHA256=8742aed9596ead0b0656ec150b90d811d19338bc0ad7c912ff6bddaf7341172b
+A5 inventory baseline | git ls-files count=1969 private names=0 | filesystem files scanned=1969 private names=0 | exclusions=.git,.scratch,node_modules,target,build,dist,.vite,.bsp,.bloop,.metals,test-results,playwright-report,backend/project/project | inventory only=agent-skill/tools.json
+A4 | psql -X -w -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 55431 -U ahc -d ahc_m4_038_r1_a6 -Atc <catalog query> | native exit=0 | startUTC=2026-12-01T02:35:33.2891902+00:00 | endUTC=2026-12-01T02:35:33.3680763+00:00 | seconds=0.0745967 | rawSHA256=87be3a1ed7e078fbe9ec68ede6cd36edd007d7591234bd2bd66eef882a8a0b6a
+A4 | database=ahc_m4_038_r1_a6 | PostgreSQL version=160013 | oid=228946 | extra schemas=0 | user relations=0 | user routines=0 | extra extensions=0
+A4 before | .> git --no-optional-locks rev-parse HEAD | start=2026-12-01T02:35:33.3909651+00:00 | end=2026-12-01T02:35:33.4393680+00:00 | seconds=0.046 | native exit=0 | output=28dcabaee931d3b05a07015c1eebc5f29be164f2
+A4 before | .> git --no-optional-locks status --porcelain --untracked-files=all | start=2026-12-01T02:35:33.4395818+00:00 | end=2026-12-01T02:35:33.5440708+00:00 | seconds=0.104 | native exit=0 | output=<empty>
+A5 immediately after original A4 | .> git --no-optional-locks status --porcelain | start=2026-12-01T02:38:55.3870446+00:00 | end=2026-12-01T02:38:55.4911167+00:00 | seconds=0.104 | native exit=0 | output=<empty>
+A4 | step=1 | backend> sbt test | seconds=145.43 | exit=0
+A4 | step=2 | backend> sbt loadTest | seconds=20.26 | exit=0
+A4 | step=3 | backend> sbt runMain ahc.ContractExport ../contract | seconds=10.52 | exit=0
+A4 | step=4 | frontend> npm.cmd run gen:api | seconds=7.53 | exit=0
+A4 | step=5 | frontend> npm.cmd run typecheck | seconds=12.28 | exit=0
+A4 | step=6 | frontend> npm.cmd test | seconds=4.25 | exit=0
+A4 | step=7 | frontend> npm.cmd run build | seconds=1.13 | exit=1
+A4 | step=8 | .> node --test agent-skill/test/ | native row not observed
+A4 | retry screening=step 7 shows ERR_DLOPEN_FAILED during npm build | retries run=0
+A5 post-A4 | git ls-files count=1969 private names=0 | filesystem files scanned=1969 private names=0 | exclusions=.git,.scratch,node_modules,target,build,dist,.vite,.bsp,.bloop,.metals,test-results,playwright-report,backend/project/project | inventory only=agent-skill/tools.json
+A4 | test-reports | fresh suites=34/34 | native JUnit tests=350 passed=350 failed=0 errors=0 skipped=0
+A4 normal tests | native MUnit tests=350 passed=350 failed=0 errors=0
+A4 | load-test-reports | fresh suites=34/34 | native JUnit tests=3 passed=3 failed=0 errors=0 skipped=0
+A4 Load tests | native MUnit tests=3 passed=3 failed=0 errors=0
+final | .> git --no-optional-locks rev-parse HEAD | start=2026-12-01T02:38:56.3339338+00:00 | end=2026-12-01T02:38:56.3782972+00:00 | seconds=0.044 | native exit=0 | output=28dcabaee931d3b05a07015c1eebc5f29be164f2
+final | .> git --no-optional-locks status --porcelain --untracked-files=all | start=2026-12-01T02:38:56.3784007+00:00 | end=2026-12-01T02:38:56.4845361+00:00 | seconds=0.106 | native exit=0 | output=<empty>
+A4 native exit=1
+A4 original verify did not complete all eight passing steps
