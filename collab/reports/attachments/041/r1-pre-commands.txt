@@ -1,0 +1,57 @@
+[
+  {
+    "T": "c6cc154c25865a6a1d3f9704c3206f607a06460d",
+    "command": "frontend> npm.cmd ci",
+    "database": "ahc_m4_041_r1_a1",
+    "oid": 275448,
+    "startUtc": "2026-12-01T04:30:46.8767866+00:00",
+    "endUtc": "2026-12-01T04:31:16.3571895+00:00",
+    "seconds": 29.48,
+    "exitCode": 0,
+    "rawSHA256": "5db3fc2252e8358bed48b3aa09a1af6742b8fa2eec8ba6753c70aae3e39d3c68"
+  },
+  {
+    "T": "c6cc154c25865a6a1d3f9704c3206f607a06460d",
+    "command": "frontend> npm.cmd run typecheck",
+    "database": "ahc_m4_041_r1_a1",
+    "oid": 275448,
+    "startUtc": "2026-12-01T04:31:16.9517406+00:00",
+    "endUtc": "2026-12-01T04:31:31.3999559+00:00",
+    "seconds": 14.448,
+    "exitCode": 0,
+    "rawSHA256": "95265172443ceea8bd34509c52928150a6720a306be1ab443242ec0ada58a494"
+  },
+  {
+    "T": "c6cc154c25865a6a1d3f9704c3206f607a06460d",
+    "command": "frontend> npm.cmd test",
+    "database": "ahc_m4_041_r1_a1",
+    "oid": 275448,
+    "startUtc": "2026-12-01T04:31:31.9178685+00:00",
+    "endUtc": "2026-12-01T04:31:36.6935766+00:00",
+    "seconds": 4.776,
+    "exitCode": 0,
+    "rawSHA256": "1bb20e902abca10afcae92195a5903da668edb87646f1cd807f97214d75921d0"
+  },
+  {
+    "T": "c6cc154c25865a6a1d3f9704c3206f607a06460d",
+    "command": "frontend> node node_modules/vitest/vitest.mjs run src/pages/world/WorldPage/functions/relay.test.ts --reporter=verbose",
+    "database": "ahc_m4_041_r1_a1",
+    "oid": 275448,
+    "startUtc": "2026-12-01T04:31:37.2520014+00:00",
+    "endUtc": "2026-12-01T04:31:39.3084629+00:00",
+    "seconds": 2.056,
+    "exitCode": 0,
+    "rawSHA256": "e8684530eceb720c1bcf63d3e42956284f7eb0a2d2905f297b2637118b201ea3"
+  },
+  {
+    "T": "c6cc154c25865a6a1d3f9704c3206f607a06460d",
+    "command": "frontend> npm.cmd run build",
+    "database": "ahc_m4_041_r1_a1",
+    "oid": 275448,
+    "startUtc": "2026-12-01T04:31:39.8507618+00:00",
+    "endUtc": "2026-12-01T04:31:41.1316303+00:00",
+    "seconds": 1.281,
+    "exitCode": 1,
+    "rawSHA256": "d7f74d073c24c4135d7404cdfdc4e27b04731cdc59f9d990ac715bf1a21f0c83"
+  }
+]

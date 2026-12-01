@@ -1,0 +1,49 @@
+diff --git a/frontend/e2e/m3-circles.spec.ts b/frontend/e2e/m3-circles.spec.ts
+index f700ee4..8e69784 100644
+--- a/frontend/e2e/m3-circles.spec.ts
++++ b/frontend/e2e/m3-circles.spec.ts
+@@ -12,7 +12,7 @@ test.use({ browserName: "chromium", viewport, launchOptions: {
+
+ type Role = "A" | "B" | "C" | "D";
+ type Status = { at: number; pos: Pos; mp: number; account: string };
+-type Wire = { statuses: Status[]; steps: Pos[]; rules?: GameRules };
++type Wire = { statuses: Status[]; steps: Pos[]; changedCircles: Set<string>; rules?: GameRules };
+ type Player = { role: Role; page: Page; context: BrowserContext; wire: Wire; handle: string };
+ type Stage = { name: string; start: number; end?: number; result: string; hud?: number; details: string[] };
+ const delay = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
+@@ -80,13 +80,16 @@ async function player(browser: Browser, role: Role, origin: string, evidence: Ev
+   const context = await browser.newContext({ baseURL: origin, viewport });
+   await context.addInitScript(() => performance.setResourceTimingBufferSize(4096));
+   const page = await context.newPage();
+-  const wire: Wire = { statuses: [], steps: [] };
++  const wire: Wire = { statuses: [], steps: [], changedCircles: new Set() };
+   page.on("websocket", socket => {
+     const url = new URL(socket.url());
+     if (url.host !== new URL(origin).host || url.pathname !== "/ws") return;
+     socket.on("framereceived", ({ payload }) => {
+       const frame = ServerFrameSchema.parse(JSON.parse(payload.toString()));
+       if (frame.kind === "Welcome") wire.rules = frame.info.rules;
++      if (frame.kind === "Relay" && frame.event.kind === "Social" && frame.event.event.kind === "CircleChanged") {
++        wire.changedCircles.add(frame.event.event.circle.id);
++      }
+       if (frame.kind !== "Status") return;
+       const status = { at: Date.now(), pos: frame.self.avatar.pos, mp: frame.self.mp, account: frame.self.avatar.accountId };
+       wire.statuses.push(status);
+@@ -258,12 +261,11 @@ test("四人画圈、凝固、开放加入、圈聊与离圈只读", async ({ br
+         expect(row(a)).toHaveAttribute("data-phase", "Proposed"),
+         ...[b, c].map(p => expect(invite(p)).toBeVisible(within(start + 7000))),
+         (async () => {
+-          // An entire poll initiated after creation rules out a stale empty UI on D.
+-          const req = await d.page.waitForRequest(r => new URL(r.url()).pathname === "/api/v1/social/relations" && r.method() === "GET",
+-            { timeout: 8000 });
+-          const response = await req.response();
+-          expect(response?.status()).toBe(200);
+-          const relations = RelationsSchema.parse(await response!.json());
++          // The same circle's committed event proves D has fresh world data before checking its invitations.
++          await expect.poll(() => d.wire.changedCircles.has(circle.id), { timeout: 8000 }).toBe(true);
++          const response = await d.context.request.get("/api/v1/social/relations");
++          expect(response.status()).toBe(200);
++          const relations = RelationsSchema.parse(await response.json());
+           expect(relations.incoming.some(i => i.subject.kind === "ToCircle" && i.subject.circle === circle.id)).toBe(false);
+           await expect(invite(d)).toHaveCount(0);
+           await expect(visible(d)).toHaveAttribute("data-phase", "Proposed");

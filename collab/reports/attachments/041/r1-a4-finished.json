@@ -1,0 +1,17 @@
+{
+  "tested": "c6cc154c25865a6a1d3f9704c3206f607a06460d",
+  "database": "ahc_m4_041_r1_browser",
+  "oid": "275450",
+  "backendPid": 9548,
+  "vitePid": 7864,
+  "started": "2026-12-01T04:46:34.2776357+00:00",
+  "ended": "2026-12-01T04:48:47.2793087+00:00",
+  "A4": 1,
+  "A5": 1,
+  "closedJobs": true,
+  "remainingListeners": 0,
+  "issues": [
+    "A4 | Playwright native exit 1"
+  ],
+  "complete": false
+}

@@ -1,0 +1,4 @@
+{"T":"c6cc154c25865a6a1d3f9704c3206f607a06460d","command":"frontend> npm.cmd run build","database":"ahc_m4_041_r1_a1","oid":275448,"startUtc":"2026-12-01T04:32:37.4191403+00:00","endUtc":"2026-12-01T04:32:47.6754130+00:00","seconds":10.256,"exitCode":0,"rawSHA256":"0f8a6a92ff31f66f1799a7f9f2bbbc4b16be27cc6a886d578840c372e2fe6e94"}
+vite v6.4.6 building for production...
+✓ 876 modules transformed.
+✓ built in 8.12s

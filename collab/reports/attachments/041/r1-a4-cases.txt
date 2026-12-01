@@ -1,0 +1,4 @@
+{"kind":"suite","workers":1,"retries":[0],"defined":[{"file":"m4-relay.spec.ts","line":358}]}
+{"kind":"begin","file":"m4-relay.spec.ts","line":358,"start":"2026-12-01T04:48:04.019Z","retry":0}
+{"kind":"end","file":"m4-relay.spec.ts","line":358,"start":"2026-12-01T04:48:04.019Z","durationMs":39870,"retry":0,"status":"failed","expected":"passed","outcome":"unexpected","diagnosticLocations":[{"file":"m4-relay.spec.ts","line":54}]}
+{"kind":"terminal","status":"failed","start":"2026-12-01T04:48:02.763Z","durationMs":41884.286}

@@ -1,0 +1,121 @@
+{
+  "outcome": "FAIL",
+  "lastPhase": "③ 邀请和 MP",
+  "browser": {
+    "executable": "chrome.exe",
+    "version": "159.0.8154.6",
+    "headless": true,
+    "excludedFlagsAbsent": true
+  },
+  "events": [
+    {
+      "name": "② 未读计数",
+      "before": 1,
+      "after": 2,
+      "seq": 2
+    },
+    {
+      "name": "② 私聊未读",
+      "from": "B WS Posted",
+      "startUtc": "2026-12-01T04:48:38.884Z",
+      "to": "B friend-unread +1",
+      "endUtc": "2026-12-01T04:48:38.888Z",
+      "elapsedMs": 4.09,
+      "limitMs": 1000
+    },
+    {
+      "name": "② 私聊 HTTP 到未读",
+      "from": "A HTTP send",
+      "startUtc": "2026-12-01T04:48:38.884Z",
+      "to": "B friend-unread +1",
+      "endUtc": "2026-12-01T04:48:38.888Z",
+      "elapsedMs": 3.62,
+      "limitMs": 1000
+    },
+    {
+      "name": "② 打开后显示",
+      "from": "B HTTP history",
+      "startUtc": "2026-12-01T04:48:39.094Z",
+      "to": "B message-body",
+      "endUtc": "2026-12-01T04:48:39.102Z",
+      "elapsedMs": 8.13,
+      "limitMs": 1000
+    },
+    {
+      "name": "② 打开会话到消息",
+      "from": "B 会话按钮真实点击",
+      "startUtc": "2026-12-01T04:48:39.070Z",
+      "to": "B message-body",
+      "endUtc": "2026-12-01T04:48:39.102Z",
+      "elapsedMs": 32.3,
+      "limitMs": 1000
+    },
+    {
+      "name": "② 已读后清零",
+      "from": "B HTTP read",
+      "startUtc": "2026-12-01T04:48:39.109Z",
+      "to": "B friend-unread 消失",
+      "endUtc": "2026-12-01T04:48:39.128Z",
+      "elapsedMs": 18.82,
+      "limitMs": 1000
+    },
+    {
+      "name": "② 打开会话到清零",
+      "from": "B 会话按钮真实点击",
+      "startUtc": "2026-12-01T04:48:39.070Z",
+      "to": "B friend-unread 消失",
+      "endUtc": "2026-12-01T04:48:39.128Z",
+      "elapsedMs": 57.5,
+      "limitMs": 1000
+    },
+    {
+      "name": "③ 画圈邀请",
+      "from": "B WS InvitationSent",
+      "startUtc": "2026-12-01T04:48:39.303Z",
+      "to": "B ToCircle prompt",
+      "endUtc": "2026-12-01T04:48:39.309Z",
+      "elapsedMs": 5.3,
+      "limitMs": 1000
+    },
+    {
+      "name": "③ 画圈 HTTP 到邀请",
+      "from": "A HTTP circle/create",
+      "startUtc": "2026-12-01T04:48:39.309Z",
+      "to": "B ToCircle prompt",
+      "endUtc": "2026-12-01T04:48:39.309Z",
+      "elapsedMs": -0.95,
+      "limitMs": 1000
+    },
+    {
+      "name": "③ MP 扣费观测",
+      "before": 99,
+      "statusMp": 85.12,
+      "statusUtc": "2026-12-01T04:48:39.303Z",
+      "httpResponseUtc": "2026-12-01T04:48:39.309Z",
+      "httpCompletedUtc": "2026-12-01T04:48:39.306Z",
+      "transitions": [
+        {
+          "utc": "2026-12-01T04:48:39.214Z",
+          "hud": 99,
+          "base": 99.02,
+          "spent": 1,
+          "dialogClosed": false
+        },
+        {
+          "utc": "2026-12-01T04:48:39.309Z",
+          "hud": 85,
+          "base": 85.12,
+          "spent": 0,
+          "dialogClosed": false
+        },
+        {
+          "utc": "2026-12-01T04:48:39.337Z",
+          "hud": 70,
+          "base": 85.12,
+          "spent": 15,
+          "dialogClosed": true
+        }
+      ]
+    }
+  ]
+}
