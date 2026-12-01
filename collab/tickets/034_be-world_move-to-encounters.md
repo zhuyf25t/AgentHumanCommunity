@@ -160,3 +160,8 @@ trait WorldApi: // [FROZEN] 追加
 ## 10. 澄清（v1.1，2026-12-01，D-026）
 
 - 白名单追加 `backend/src/test/scala/ahc/ContractToolsSpec.scala`（**只**在期望清单中追加 `world.move-to` 对应的工具名并更新 T10 的基线说明；不删改其他条目与断言）。`world/move-to` 的 description 须满足 037 的 D1–D7（CSRF、MP 费用、前置条件）。A3 追加：`agent-skill/tools.json` 两次导出逐字节相同，且相对 037 只新增这一个工具。
+
+## 11. 澄清（v1.2，2026-12-01，D-027）
+
+- A5 起点：步骤 ① 之前 H 在 Human 托管下穿越到 (61,32)，之后从 (61,32) 向东走到 (71,32)；O 照常在出生点附近；其余步骤与 0.3 秒门槛不变。
+- 契约增量包括 `MoveToRequest` 与 `MoveTicket` 两个 Schema；`ContractToolsSpec` 只追加这条路径与这两个 Schema。

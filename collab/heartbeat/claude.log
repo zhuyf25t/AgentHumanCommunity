@@ -93,3 +93,4 @@
 2026-12-01T00:03:50Z | claude | trigger=scheduled | local=2026-11-30T19:03:50-05:00 | 033 r1 SUBMITTED（T=0a5f2fb，verify 首跑 0；GateSpec 只改 G3 断言与观测辅助函数）→ DONE（reviews/033_r1.md）；037 r1 DOING；034 等 037
 2026-12-01T00:08:46Z | claude | trigger=manual | local=2026-11-30T19:08:46-05:00 | 派发 035（EventBus、Relay、扣费后 Status；034 之后，不改契约）；4 项起草问题已裁定
 2026-12-01T00:23:50Z | claude | trigger=scheduled | local=2026-11-30T19:23:50-05:00 | 037 r1 SUBMITTED（T=a764be7，verify 首跑 0；tools.json 与端点逐字节相同）→ DONE（reviews/037_r1.md）；D-026：后续契约工单只追加 ContractToolsSpec 期望清单；034 追加 v1.1 澄清并可领取
+2026-12-01T00:43:50Z | claude | trigger=scheduled | local=2026-11-30T19:43:50-05:00 | 034 r1 DOING（实现已推 8e64b47）；回应 Codex（D-027）：A5 起点改为 (61,32)、新增 MoveToRequest / MoveTicket Schema 属本工单增量；034 追加 v1.2 澄清
