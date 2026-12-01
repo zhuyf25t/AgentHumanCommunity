@@ -1,0 +1,20 @@
+tested=a764be7df5354a3bc30b4abf5213aa130c77b5dc
+A2 | test-reports | ahc.ContractSchemaSpec | S1 every array and map property is required | seconds=1.599 | passed
+A2 | test-reports | ahc.ContractSchemaSpec | S2 list all integer properties by document and schema | seconds=0.075 | passed
+A2 | test-reports | ahc.ContractSchemaSpec | 017 S1 no operation advertises anonymous access through an empty security requirement | seconds=0.088 | passed
+A2 | test-reports | ahc.ContractSchemaSpec | 017 S2 components declare exactly the session cookie and agent bearer schemes | seconds=0.002 | passed
+A2 | test-reports | ahc.ContractSchemaSpec | 017 S3 every operation using Auth.credentials requires either cookie or bearer in order | seconds=0.064 | passed
+A2 | test-reports | ahc.ContractSchemaSpec | 017 S4 public world info and session lifecycle operations omit security | seconds=0.003 | passed
+A2 | test-reports | ahc.ContractSchemaSpec | 017 S5 all other fields structurally match the original Tapir OpenAPI document | seconds=0.065 | passed
+A2 | test-reports | ahc.ContractSchemaSpec | tests=7 passed=7 failed=0 errors=0 skipped=0 | rawJUnitSHA256=df2654392018b6556de8f127293ef1b232264d03869e0f1b63056cda8395e76b
+A2 | test-reports | ahc.ContractToolsSpec | T1 export twice to an isolated directory and keep sorted tools and one final LF | seconds=1.56 | passed
+A2 | test-reports | ahc.ContractToolsSpec | T2 manifest members correspond one-to-one with agent-tool endpoints | seconds=0.011 | passed
+A2 | test-reports | ahc.ContractToolsSpec | T3 session lifecycle, human-only operations and agent/tools are excluded and untagged | seconds=0.004 | passed
+A2 | test-reports | ahc.ContractToolsSpec | T4 fields are ordered and each tool preserves endpoint metadata and explicit nulls | seconds=0.072 | passed
+A2 | test-reports | ahc.ContractToolsSpec | T5 input and output references resolve to exactly the reachable OpenAPI schemas | seconds=0.034 | passed
+A2 | test-reports | ahc.ContractToolsSpec | T6 error statuses and kinds follow OpenAPI, credentials and the gate | seconds=0.009 | passed
+A2 | test-reports | ahc.ContractToolsSpec | T7 tool names omit path parameters and append the method to non-GET collisions | seconds=0.008 | passed
+A2 | test-reports | ahc.ContractToolsSpec | T8 review every tool description against D1–D7 | seconds=0.026 | passed
+A2 | test-reports | ahc.ContractToolsSpec | T9 ApiRouter returns the exported bytes to anonymous, closed-gate Agent and invalid Bearer callers | seconds=3.746 | passed
+A2 | test-reports | ahc.ContractToolsSpec | T10 OpenAPI adds only the public GET agent/tools and changes only existing operation text since 032 | seconds=0.077 | passed
+A2 | test-reports | ahc.ContractToolsSpec | tests=10 passed=10 failed=0 errors=0 skipped=0 | rawJUnitSHA256=f08ffbb4cef3c24ccbe3890d8354127175c28ff0878b78f0f912163dbee70f83

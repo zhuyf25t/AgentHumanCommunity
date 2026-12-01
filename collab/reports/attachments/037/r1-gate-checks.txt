@@ -1,0 +1,24 @@
+tested=a764be7df5354a3bc30b4abf5213aa130c77b5dc
+phase=Gate
+candidate detached | .> git --no-optional-locks branch --show-current | start=2026-12-01T00:10:04.9350567+00:00 | end=2026-12-01T00:10:04.9716083+00:00 | seconds=0.033 | native exit=0 | output=<empty>
+initial | .> git --no-optional-locks rev-parse HEAD | start=2026-12-01T00:10:04.9829519+00:00 | end=2026-12-01T00:10:05.0254748+00:00 | seconds=0.034 | native exit=0 | output=a764be7df5354a3bc30b4abf5213aa130c77b5dc
+initial | .> git --no-optional-locks status --porcelain --untracked-files=all | start=2026-12-01T00:10:05.0256385+00:00 | end=2026-12-01T00:10:05.3561433+00:00 | seconds=0.330 | native exit=0 | output=<empty>
+candidate ancestry | .> git --no-optional-locks merge-base --is-ancestor 7ac51b053a2fcbdd1e75168238f3728a3d7f14e0 a764be7df5354a3bc30b4abf5213aa130c77b5dc | start=2026-12-01T00:10:05.3578197+00:00 | end=2026-12-01T00:10:05.3934129+00:00 | seconds=0.036 | native exit=0 | output=<empty>
+candidate ancestry | .> git --no-optional-locks merge-base --is-ancestor 013dea7b674b3210cdc430315ee1379136e6e779 a764be7df5354a3bc30b4abf5213aa130c77b5dc | start=2026-12-01T00:10:05.3936652+00:00 | end=2026-12-01T00:10:05.4280259+00:00 | seconds=0.034 | native exit=0 | output=<empty>
+A6 before | .> git --no-optional-locks rev-parse HEAD | start=2026-12-01T00:10:06.7661299+00:00 | end=2026-12-01T00:10:06.8000281+00:00 | seconds=0.032 | native exit=0 | output=a764be7df5354a3bc30b4abf5213aa130c77b5dc
+A6 before | .> git --no-optional-locks status --porcelain --untracked-files=all | start=2026-12-01T00:10:06.8001834+00:00 | end=2026-12-01T00:10:07.1781281+00:00 | seconds=0.378 | native exit=0 | output=<empty>
+A7 immediately after original A6 | .> git --no-optional-locks status --porcelain | start=2026-12-01T00:12:28.8355028+00:00 | end=2026-12-01T00:12:29.2725971+00:00 | seconds=0.437 | native exit=0 | output=<empty>
+A6 | step=1 | backend> sbt test | seconds=81.17 | exit=0
+A6 | step=2 | backend> sbt loadTest | seconds=19.65 | exit=0
+A6 | step=3 | backend> sbt runMain ahc.ContractExport ../contract | seconds=10.19 | exit=0
+A6 | step=4 | frontend> npm.cmd run gen:api | seconds=7.04 | exit=0
+A6 | step=5 | frontend> npm.cmd run typecheck | seconds=11.17 | exit=0
+A6 | step=6 | frontend> npm.cmd test | seconds=4.18 | exit=0
+A6 | step=7 | frontend> npm.cmd run build | seconds=7.67 | exit=0
+A6 | retry screening=none | retries run=0
+A6 | test-reports | fresh suites=28/28 | native JUnit tests=275 passed=275 failed=0 errors=0 skipped=0
+A6 normal tests | native MUnit tests=275 passed=275 failed=0 errors=0
+A6 | load-test-reports | fresh suites=28/28 | native JUnit tests=3 passed=3 failed=0 errors=0 skipped=0
+A6 Load tests | native MUnit tests=3 passed=3 failed=0 errors=0
+final | .> git --no-optional-locks rev-parse HEAD | start=2026-12-01T00:12:29.5296224+00:00 | end=2026-12-01T00:12:29.5704997+00:00 | seconds=0.041 | native exit=0 | output=a764be7df5354a3bc30b4abf5213aa130c77b5dc
+final | .> git --no-optional-locks status --porcelain --untracked-files=all | start=2026-12-01T00:12:29.5705855+00:00 | end=2026-12-01T00:12:29.9970064+00:00 | seconds=0.426 | native exit=0 | output=<empty>

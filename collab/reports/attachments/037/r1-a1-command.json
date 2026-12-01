@@ -1,0 +1,15 @@
+{
+  "tested": "a764be7df5354a3bc30b4abf5213aa130c77b5dc",
+  "step": "A1",
+  "directory": "backend",
+  "program": "sbt",
+  "arguments": [
+    "compile"
+  ],
+  "startUtc": "2026-12-01T00:07:53.4013020+00:00",
+  "endUtc": "2026-12-01T00:07:59.9203585+00:00",
+  "seconds": 6.518,
+  "exitCode": 0,
+  "invocationError": null,
+  "stdoutParts": 1
+}

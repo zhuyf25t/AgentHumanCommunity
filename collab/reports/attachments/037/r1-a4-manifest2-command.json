@@ -1,0 +1,17 @@
+{
+  "tested": "a764be7df5354a3bc30b4abf5213aa130c77b5dc",
+  "step": "A4-manifest2",
+  "directory": ".",
+  "program": "node",
+  "arguments": [
+    "../m4-037-validation/Contract-037.cjs",
+    "a764be7df5354a3bc30b4abf5213aa130c77b5dc",
+    "generated"
+  ],
+  "startUtc": "2026-12-01T00:09:37.1338341+00:00",
+  "endUtc": "2026-12-01T00:09:37.4837058+00:00",
+  "seconds": 0.349,
+  "exitCode": 0,
+  "invocationError": null,
+  "stdoutParts": 1
+}

@@ -1,0 +1,19 @@
+{
+  "tested": "a764be7df5354a3bc30b4abf5213aa130c77b5dc",
+  "step": "A6",
+  "directory": ".",
+  "program": "powershell.exe",
+  "arguments": [
+    "-NoProfile",
+    "-File",
+    "scripts/verify.ps1"
+  ],
+  "startUtc": "2026-12-01T00:10:07.1784238+00:00",
+  "endUtc": "2026-12-01T00:12:28.8103804+00:00",
+  "seconds": 141.63,
+  "exitCode": 0,
+  "invocationError": null,
+  "stdoutParts": 1,
+  "database": "ahc_m4_037_r1_a6",
+  "databaseOid": 175209
+}

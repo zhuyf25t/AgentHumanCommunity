@@ -1,0 +1,15 @@
+{
+  "tested": "a764be7df5354a3bc30b4abf5213aa130c77b5dc",
+  "step": "A3-export2",
+  "directory": "backend",
+  "program": "sbt",
+  "arguments": [
+    "runMain ahc.ContractExport ../contract"
+  ],
+  "startUtc": "2026-12-01T00:08:45.0875341+00:00",
+  "endUtc": "2026-12-01T00:08:53.1843328+00:00",
+  "seconds": 8.096,
+  "exitCode": 0,
+  "invocationError": null,
+  "stdoutParts": 1
+}

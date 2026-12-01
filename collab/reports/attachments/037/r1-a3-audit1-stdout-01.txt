@@ -1,0 +1,42 @@
+artifact contract/openapi.json | round=1 | bytes=104205 | baseline032SHA256=6c980324d584d52287d3de7bb0bdc70b209ed195e9ac0cecebac5eeb10b17053 | TSHA256=e51a42b20450969a6bce8bc68366505fe11e06a844d5cbc02ccf012792bd8baa | exportSHA256=e51a42b20450969a6bce8bc68366505fe11e06a844d5cbc02ccf012792bd8baa | equalsT=true | equals032=false
+artifact contract/ws-frames.schema.json | round=1 | bytes=28963 | baseline032SHA256=f8acf782d5097983d18be3d173cf3549bf38ca14bb5ad040abd88198e244c49b | TSHA256=f8acf782d5097983d18be3d173cf3549bf38ca14bb5ad040abd88198e244c49b | exportSHA256=f8acf782d5097983d18be3d173cf3549bf38ca14bb5ad040abd88198e244c49b | equalsT=true | equals032=true
+artifact agent-skill/tools.json | round=1 | bytes=71379 | baseline032SHA256=absent | TSHA256=af20e2c466550eb95adc992e3ffd1fca74773c38e076a2de177ffc336d6a2a05 | exportSHA256=af20e2c466550eb95adc992e3ffd1fca74773c38e076a2de177ffc336d6a2a05 | equalsT=true | equals032=n/a
+operations | baseline032=34 | tested=35 | added=1 | removed=0
+operation delta | added=GET /api/v1/agent/tools | removed=none
+agent/tools | only added operation=true | agent tag and no security=true
+existing GET /api/v1/identity/me | structureEqual=true | summaryChanged=true | descriptionChanged=true
+existing POST /api/v1/identity/register | structureEqual=true | summaryChanged=false | descriptionChanged=false
+existing POST /api/v1/identity/login | structureEqual=true | summaryChanged=false | descriptionChanged=false
+existing POST /api/v1/identity/logout | structureEqual=true | summaryChanged=false | descriptionChanged=false
+existing POST /api/v1/identity/pairing-code | structureEqual=true | summaryChanged=false | descriptionChanged=false
+existing POST /api/v1/identity/agent/pair | structureEqual=true | summaryChanged=false | descriptionChanged=false
+existing POST /api/v1/identity/agent/revoke | structureEqual=true | summaryChanged=false | descriptionChanged=false
+existing GET /api/v1/identity/agent | structureEqual=true | summaryChanged=false | descriptionChanged=false
+existing GET /api/v1/world/info | structureEqual=true | summaryChanged=true | descriptionChanged=true
+existing POST /api/v1/world/teleport | structureEqual=true | summaryChanged=false | descriptionChanged=true
+existing POST /api/v1/world/delegation | structureEqual=true | summaryChanged=false | descriptionChanged=false
+existing GET /api/v1/profile/card/{accountId} | structureEqual=true | summaryChanged=false | descriptionChanged=true
+existing PUT /api/v1/profile/card | structureEqual=true | summaryChanged=false | descriptionChanged=true
+existing GET /api/v1/profile/directory | structureEqual=true | summaryChanged=false | descriptionChanged=true
+existing POST /api/v1/chat/send | structureEqual=true | summaryChanged=false | descriptionChanged=true
+existing GET /api/v1/chat/history | structureEqual=true | summaryChanged=false | descriptionChanged=true
+existing POST /api/v1/chat/read | structureEqual=true | summaryChanged=false | descriptionChanged=true
+existing GET /api/v1/chat/verify | structureEqual=true | summaryChanged=false | descriptionChanged=true
+existing GET /api/v1/chat/inbox | structureEqual=true | summaryChanged=false | descriptionChanged=true
+existing GET /api/v1/social/relations | structureEqual=true | summaryChanged=true | descriptionChanged=true
+existing POST /api/v1/social/friend/acquaint | structureEqual=true | summaryChanged=false | descriptionChanged=true
+existing POST /api/v1/social/friend/promote | structureEqual=true | summaryChanged=false | descriptionChanged=true
+existing POST /api/v1/social/friend/respond | structureEqual=true | summaryChanged=false | descriptionChanged=true
+existing POST /api/v1/social/friend/remove | structureEqual=true | summaryChanged=false | descriptionChanged=true
+existing POST /api/v1/social/block | structureEqual=true | summaryChanged=false | descriptionChanged=true
+existing POST /api/v1/social/unblock | structureEqual=true | summaryChanged=false | descriptionChanged=true
+existing POST /api/v1/social/circle/create | structureEqual=true | summaryChanged=false | descriptionChanged=true
+existing POST /api/v1/social/circle/respond | structureEqual=true | summaryChanged=false | descriptionChanged=true
+existing POST /api/v1/social/circle/join | structureEqual=true | summaryChanged=false | descriptionChanged=true
+existing POST /api/v1/social/circle/leave | structureEqual=true | summaryChanged=false | descriptionChanged=true
+existing POST /api/v1/social/circle/rename | structureEqual=true | summaryChanged=false | descriptionChanged=true
+existing POST /api/v1/social/circle/openness | structureEqual=true | summaryChanged=false | descriptionChanged=true
+existing GET /api/v1/social/circle/nearby | structureEqual=true | summaryChanged=false | descriptionChanged=true
+existing GET /api/v1/agent/gate | structureEqual=true | summaryChanged=false | descriptionChanged=true
+structure | old operations equal=true | remaining document equal=true | operations with changed wording=26 | wording changes confined to agent-tool=true
+tools | manifest=26 | Tapir agent-tool operations=26 | exact one-to-one coverage and sorted unique names=true

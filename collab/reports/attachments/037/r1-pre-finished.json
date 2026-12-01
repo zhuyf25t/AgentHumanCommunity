@@ -1,0 +1,229 @@
+{
+  "tested": "a764be7df5354a3bc30b4abf5213aa130c77b5dc",
+  "baseline032": "7ac51b053a2fcbdd1e75168238f3728a3d7f14e0",
+  "claim": "013dea7b674b3210cdc430315ee1379136e6e779",
+  "phase": "Pre",
+  "startedUtc": "2026-12-01T00:07:52.4667508+00:00",
+  "endedUtc": "2026-12-01T00:09:55.4066548+00:00",
+  "database": "ahc_m4_037_r1_a2",
+  "databaseOid": 175207,
+  "phaseComplete": true,
+  "complete": true,
+  "commands": {
+    "A1": {
+      "tested": "a764be7df5354a3bc30b4abf5213aa130c77b5dc",
+      "step": "A1",
+      "directory": "backend",
+      "program": "sbt",
+      "arguments": [
+        "compile"
+      ],
+      "startUtc": "2026-12-01T00:07:53.4013020+00:00",
+      "endUtc": "2026-12-01T00:07:59.9203585+00:00",
+      "seconds": 6.518,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A2": {
+      "tested": "a764be7df5354a3bc30b4abf5213aa130c77b5dc",
+      "step": "A2",
+      "directory": "backend",
+      "program": "sbt",
+      "arguments": [
+        "testOnly ahc.ContractToolsSpec ahc.ContractSchemaSpec"
+      ],
+      "startUtc": "2026-12-01T00:08:00.9193985+00:00",
+      "endUtc": "2026-12-01T00:08:34.3205421+00:00",
+      "seconds": 33.4,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1,
+      "database": "ahc_m4_037_r1_a2",
+      "databaseOid": 175207
+    },
+    "A3-export1": {
+      "tested": "a764be7df5354a3bc30b4abf5213aa130c77b5dc",
+      "step": "A3-export1",
+      "directory": "backend",
+      "program": "sbt",
+      "arguments": [
+        "runMain ahc.ContractExport ../contract"
+      ],
+      "startUtc": "2026-12-01T00:08:35.2828231+00:00",
+      "endUtc": "2026-12-01T00:08:43.1044492+00:00",
+      "seconds": 7.821,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A3-audit1": {
+      "tested": "a764be7df5354a3bc30b4abf5213aa130c77b5dc",
+      "step": "A3-audit1",
+      "directory": ".",
+      "program": "node",
+      "arguments": [
+        "../m4-037-validation/Contract-037.cjs",
+        "a764be7df5354a3bc30b4abf5213aa130c77b5dc",
+        "contract",
+        "1"
+      ],
+      "startUtc": "2026-12-01T00:08:43.9421175+00:00",
+      "endUtc": "2026-12-01T00:08:44.2722745+00:00",
+      "seconds": 0.33,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A3-export2": {
+      "tested": "a764be7df5354a3bc30b4abf5213aa130c77b5dc",
+      "step": "A3-export2",
+      "directory": "backend",
+      "program": "sbt",
+      "arguments": [
+        "runMain ahc.ContractExport ../contract"
+      ],
+      "startUtc": "2026-12-01T00:08:45.0875341+00:00",
+      "endUtc": "2026-12-01T00:08:53.1843328+00:00",
+      "seconds": 8.096,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A3-audit2": {
+      "tested": "a764be7df5354a3bc30b4abf5213aa130c77b5dc",
+      "step": "A3-audit2",
+      "directory": ".",
+      "program": "node",
+      "arguments": [
+        "../m4-037-validation/Contract-037.cjs",
+        "a764be7df5354a3bc30b4abf5213aa130c77b5dc",
+        "contract",
+        "2",
+        "F:\\AgentHumanCommunity\\.scratch\\codex\\m4-037-r1-evidence\\pre\\stage"
+      ],
+      "startUtc": "2026-12-01T00:08:54.1210556+00:00",
+      "endUtc": "2026-12-01T00:08:54.4939010+00:00",
+      "seconds": 0.372,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A4-ci": {
+      "tested": "a764be7df5354a3bc30b4abf5213aa130c77b5dc",
+      "step": "A4-ci",
+      "directory": "frontend",
+      "program": "npm.cmd",
+      "arguments": [
+        "ci"
+      ],
+      "startUtc": "2026-12-01T00:08:55.3085103+00:00",
+      "endUtc": "2026-12-01T00:09:17.1255557+00:00",
+      "seconds": 21.816,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A4-gen1": {
+      "tested": "a764be7df5354a3bc30b4abf5213aa130c77b5dc",
+      "step": "A4-gen1",
+      "directory": "frontend",
+      "program": "npm.cmd",
+      "arguments": [
+        "run",
+        "gen:api"
+      ],
+      "startUtc": "2026-12-01T00:09:18.1041187+00:00",
+      "endUtc": "2026-12-01T00:09:25.9694520+00:00",
+      "seconds": 7.865,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A4-manifest1": {
+      "tested": "a764be7df5354a3bc30b4abf5213aa130c77b5dc",
+      "step": "A4-manifest1",
+      "directory": ".",
+      "program": "node",
+      "arguments": [
+        "../m4-037-validation/Contract-037.cjs",
+        "a764be7df5354a3bc30b4abf5213aa130c77b5dc",
+        "generated"
+      ],
+      "startUtc": "2026-12-01T00:09:27.5257375+00:00",
+      "endUtc": "2026-12-01T00:09:28.0424060+00:00",
+      "seconds": 0.516,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A4-gen2": {
+      "tested": "a764be7df5354a3bc30b4abf5213aa130c77b5dc",
+      "step": "A4-gen2",
+      "directory": "frontend",
+      "program": "npm.cmd",
+      "arguments": [
+        "run",
+        "gen:api"
+      ],
+      "startUtc": "2026-12-01T00:09:29.0974625+00:00",
+      "endUtc": "2026-12-01T00:09:36.2395725+00:00",
+      "seconds": 7.141,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A4-manifest2": {
+      "tested": "a764be7df5354a3bc30b4abf5213aa130c77b5dc",
+      "step": "A4-manifest2",
+      "directory": ".",
+      "program": "node",
+      "arguments": [
+        "../m4-037-validation/Contract-037.cjs",
+        "a764be7df5354a3bc30b4abf5213aa130c77b5dc",
+        "generated"
+      ],
+      "startUtc": "2026-12-01T00:09:37.1338341+00:00",
+      "endUtc": "2026-12-01T00:09:37.4837058+00:00",
+      "seconds": 0.349,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A4-typecheck": {
+      "tested": "a764be7df5354a3bc30b4abf5213aa130c77b5dc",
+      "step": "A4-typecheck",
+      "directory": "frontend",
+      "program": "npm.cmd",
+      "arguments": [
+        "run",
+        "typecheck"
+      ],
+      "startUtc": "2026-12-01T00:09:38.5611777+00:00",
+      "endUtc": "2026-12-01T00:09:49.5043941+00:00",
+      "seconds": 10.943,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    },
+    "A4-test": {
+      "tested": "a764be7df5354a3bc30b4abf5213aa130c77b5dc",
+      "step": "A4-test",
+      "directory": "frontend",
+      "program": "npm.cmd",
+      "arguments": [
+        "test"
+      ],
+      "startUtc": "2026-12-01T00:09:50.3853680+00:00",
+      "endUtc": "2026-12-01T00:09:54.4354005+00:00",
+      "seconds": 4.049,
+      "exitCode": 0,
+      "invocationError": null,
+      "stdoutParts": 1
+    }
+  },
+  "issues": [],
+  "runnerSHA256": "236577557409d0897a028c37321b8d8824f819bf07f30b28d519a9073f46b330",
+  "contractAuditSHA256": "0167a7fcd8ec87f5f7d990778520972e46aa93dc272eed474baa673b7aa46541",
+  "sharedRunnerSHA256": "7362ba0afcb62ad3ecc853e31a2a087b413fc5bfc5e4547a4a8be957a685532e"
+}

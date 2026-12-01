@@ -1,0 +1,43 @@
+[native line withheld]
+[native line withheld]
+[native line withheld]
+[native line withheld]
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/[local-path]
+[info] compiling 29 Scala sources to backend\target\scala-3.3.4\test-classes ...
+[info] done compiling
+[native line withheld]
+[native line withheld]
+[native line withheld]
+[native line withheld]
+[native line withheld]
+[native line withheld]
+[native line withheld]
+[native line withheld]
+[native line withheld]
+[native line withheld]
+[native line withheld]
+[native line withheld]
+[native line withheld]
+[native line withheld]
+[native line withheld]
+[native line withheld]
+[native line withheld]
+[native line withheld]
+[native line withheld]
+[native line withheld]
+[native line withheld]
+[native line withheld]
+[native line withheld]
+[native line withheld]
+[native line withheld]
+[native line withheld]
+[native line withheld]
+[native line withheld]
+[native line withheld]
+[native line withheld]
+[info] Passed: Total 17, Failed 0, Errors 0, Passed 17
+[success] Total time: 29 s, completed 2026��12��1�� 08:08:34
