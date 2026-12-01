@@ -1,0 +1,79 @@
+[
+  {
+    "T": "e455be5ff4f6857b53b0b1c111c2c747670d0c50",
+    "command": "backend> sbt compile",
+    "database": "ahc_m4_040_r1_a1",
+    "oid": 237905,
+    "startUtc": "2026-12-01T03:08:30.2730585+00:00",
+    "endUtc": "2026-12-01T03:09:35.8492262+00:00",
+    "seconds": 65.576,
+    "exitCode": 0,
+    "rawSHA256": "74737fb4c495e85d8d2d338660b3568718a81304669de4c176f166538c7089a7"
+  },
+  {
+    "T": "e455be5ff4f6857b53b0b1c111c2c747670d0c50",
+    "command": "backend> sbt testOnly ahc.services.realtime.*",
+    "database": "ahc_m4_040_r1_a1",
+    "oid": 237905,
+    "startUtc": "2026-12-01T03:09:37.2068432+00:00",
+    "endUtc": "2026-12-01T03:11:20.4836530+00:00",
+    "seconds": 103.277,
+    "exitCode": 0,
+    "rawSHA256": "887a09656559a4f2954b7398dd44e141ac4c7ec148786be072522045fc875022"
+  },
+  {
+    "T": "e455be5ff4f6857b53b0b1c111c2c747670d0c50",
+    "command": "frontend> npm.cmd ci",
+    "database": "ahc_m4_040_r1_a1",
+    "oid": 237905,
+    "startUtc": "2026-12-01T03:11:21.6671722+00:00",
+    "endUtc": "2026-12-01T03:11:47.2384846+00:00",
+    "seconds": 25.571,
+    "exitCode": 0,
+    "rawSHA256": "c43e35ebf00ff47001ef859e3ed969f8d2d1ad08b7b22970a6287311f41d1c72"
+  },
+  {
+    "T": "e455be5ff4f6857b53b0b1c111c2c747670d0c50",
+    "command": "frontend> npm.cmd run typecheck",
+    "database": "ahc_m4_040_r1_a1",
+    "oid": 237905,
+    "startUtc": "2026-12-01T03:11:48.1840677+00:00",
+    "endUtc": "2026-12-01T03:11:59.9598737+00:00",
+    "seconds": 11.776,
+    "exitCode": 0,
+    "rawSHA256": "95265172443ceea8bd34509c52928150a6720a306be1ab443242ec0ada58a494"
+  },
+  {
+    "T": "e455be5ff4f6857b53b0b1c111c2c747670d0c50",
+    "command": "frontend> npm.cmd test",
+    "database": "ahc_m4_040_r1_a1",
+    "oid": 237905,
+    "startUtc": "2026-12-01T03:12:00.9316085+00:00",
+    "endUtc": "2026-12-01T03:12:05.4863635+00:00",
+    "seconds": 4.555,
+    "exitCode": 0,
+    "rawSHA256": "e53755d904d7086ae5abf41aaba680cec6adf4226f6591f3fad29cbf013a7e46"
+  },
+  {
+    "T": "e455be5ff4f6857b53b0b1c111c2c747670d0c50",
+    "command": "frontend> node node_modules/vitest/vitest.mjs run src/pages/world/WorldPage/functions/delegation.test.ts src/pages/world/WorldPage/functions/liveReducer.test.ts --reporter=verbose",
+    "database": "ahc_m4_040_r1_a1",
+    "oid": 237905,
+    "startUtc": "2026-12-01T03:12:06.4578919+00:00",
+    "endUtc": "2026-12-01T03:12:08.5939013+00:00",
+    "seconds": 2.136,
+    "exitCode": 0,
+    "rawSHA256": "cb8f405f2c4eba1ce324a8c66b3f9a8d13fa879fdefa3a230cca2e99a9aaf4af"
+  },
+  {
+    "T": "e455be5ff4f6857b53b0b1c111c2c747670d0c50",
+    "command": "frontend> npm.cmd run build",
+    "database": "ahc_m4_040_r1_a1",
+    "oid": 237905,
+    "startUtc": "2026-12-01T03:12:09.5307944+00:00",
+    "endUtc": "2026-12-01T03:12:10.6205026+00:00",
+    "seconds": 1.09,
+    "exitCode": 1,
+    "rawSHA256": "c19f59f02cbd9ec081c61aa3be7185ae6b52f8a14290e863692c4047cca27a49"
+  }
+]

@@ -1,0 +1,28 @@
+040 r1 | D-032 | T=e455be5ff4f6857b53b0b1c111c2c747670d0c50 | complete L8 diff before B1/B2 addition
+diff --git a/backend/src/test/scala/ahc/services/realtime/AgentAvatarSpec.scala b/backend/src/test/scala/ahc/services/realtime/AgentAvatarSpec.scala
+index 1dd0421..50bf2aa 100644
+--- a/backend/src/test/scala/ahc/services/realtime/AgentAvatarSpec.scala
++++ b/backend/src/test/scala/ahc/services/realtime/AgentAvatarSpec.scala
+@@ -418,4 +418,11 @@ class AgentAvatarSpec extends CatsEffectSuite:
+           denied <- s.teleport(west, ActorKind.Human)
+           afterDenied <- s.avatar
++          // A third page marks completion of the forbidden commands on both sockets before the valid teleport.
++          commandFrames <- page(s.server, s.id).use { _ =>
++            List(first, second).parTraverse(_.through {
++              case Received(ServerFrame.GateChanged(gate), _) => gate.presence.worldPages == 3
++              case _ => false
++            }).map(_.flatten)
++          }
+           moved <- s.teleport(east, ActorKind.Agent).map(_.expect[SelfStatus])
+           human <- s.delegate(ActorKind.Human)
+@@ -429,7 +436,7 @@ class AgentAvatarSpec extends CatsEffectSuite:
+           assertEquals(moved.avatar.pos, east.center)
+           assertEquals(moved.avatar.controller, Controller.Agent(rules.hpMax))
+-          assert(!(firstFrames ++ secondFrames).exists {
+-            case Received(_: ServerFrame.Status, _) | Received(_: ServerFrame.Correction, _) |
+-                Received(_: ServerFrame.RoleChanged, _) => true
++          assertNoStatus(commandFrames)
++          assert(!(commandFrames ++ firstFrames ++ secondFrames).exists {
++            case Received(_: ServerFrame.Correction, _) | Received(_: ServerFrame.RoleChanged, _) => true
+             case _ => false
+           }, "Monitor commands emitted a movement or role frame")

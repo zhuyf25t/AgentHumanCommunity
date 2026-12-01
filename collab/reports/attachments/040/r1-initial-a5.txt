@@ -1,0 +1,27 @@
+040 r1 | T=e455be5ff4f6857b53b0b1c111c2c747670d0c50 | PostgreSQL16 ahc_m4_040_r1_browser OID=237906
+A5
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-040-browser/playwright.cjs e2e/m0-world.spec.ts e2e/m1-walk.spec.ts e2e/m1-ws.spec.ts e2e/m3-friends.spec.ts e2e/m3-circles.spec.ts e2e/m4-pairing.spec.ts
+UTC 2026-12-01T03:14:27.900Z .. 2026-12-01T03:21:29.008Z | seconds=421.108 | native exit=1
+Playwright registered=10 expected=10 native completed=10 passed=9 | suite duration_ms=419528.362
+m0-world.spec.ts | expected=1 native first-attempt passing=1 | duration_ms=1425
+  T source line=7 | world status, minimap and big map use the live contract | native status=passed | start=2026-12-01T03:14:30.697Z | duration_ms=1425 | retry=0
+m1-walk.spec.ts | expected=1 native first-attempt passing=1 | duration_ms=15622
+  T source line=187 | A4 注册、连续行走、撞墙、穿越、标签页接管及双人视野 | native status=passed | start=2026-12-01T03:14:33.371Z | duration_ms=15622 | retry=0
+m1-ws.spec.ts | expected=5 native first-attempt passing=5 | duration_ms=193206
+  T source line=146 | B1 匿名页的 WebSocket 握手失败且未收到任何帧 | native status=passed | start=2026-12-01T03:14:50.225Z | duration_ms=870 | retry=0
+  T source line=155 | B2 同账号的两个标签页接收初始角色并接管 | native status=passed | start=2026-12-01T03:14:51.600Z | duration_ms=1894 | retry=0
+  T source line=167 | B3 在出生地附近的两个账号能看到对方的人类角色 | native status=passed | start=2026-12-01T03:14:53.512Z | duration_ms=2535 | retry=0
+  T source line=188 | B4 宽限期内角色可见，真实 90 秒到期后收到 Gone 并从 Roster 消失 | native status=passed | start=2026-12-01T03:14:56.058Z | duration_ms=93008 | retry=0
+  T source line=203 | B5 宽限内重新连接，原截止时间过后观察者仍未收到 Gone | native status=passed | start=2026-12-01T03:16:29.085Z | duration_ms=94899 | retry=0
+m3-friends.spec.ts | expected=1 native first-attempt passing=0 | duration_ms=36558
+  T source line=246 | 两名玩家搭话、好友、私聊、屏蔽与实际可见性轮询 | native status=failed | start=2026-12-01T03:20:31.997Z | duration_ms=36558 | retry=0
+  failure location m3-friends.spec.ts:295
+m3-circles.spec.ts | expected=1 native first-attempt passing=1 | duration_ms=146212
+  T source line=189 | 四人画圈、凝固、开放加入、圈聊与离圈只读 | native status=passed | start=2026-12-01T03:18:04.629Z | duration_ms=146212 | retry=0
+m4-pairing.spec.ts | expected=1 native first-attempt passing=1 | duration_ms=18441
+  T source line=103 | 我的 Agent：配对提示、独立凭证、自动检测、吊销、刷新、过期与取消替换 | native status=passed | start=2026-12-01T03:21:09.828Z | duration_ms=18441 | retry=0
+raw A5/command.json | bytes=716 | sha256=efbcef4ae6d3695984827efb55515813945fbc52e4770dfac37d3b1469b155cf
+raw A5/output.log | bytes=659 | sha256=1539d5471d5e1a9364618ecf630a591416c2dc32de6a90bd1a7b1ac0af2a6e08
+raw A5/cases.jsonl | bytes=3534 | sha256=8fcd8252cd706c50b735e1a5a58bb1fbee3f53585a9c46f498b6b6daac7b3f55
+raw A5/browser-launches.jsonl | bytes=8697 | sha256=650d6bb8f4034999530ecbd6f3d216f99943b7c2a38ccf4c8face1cadc2f421f
+raw A5/os-browser.jsonl | bytes=9009 | sha256=5c9a1a7ed75d7e2a4cb362d42ff73350b55d01735051d28a27de400ea501d384

@@ -1,0 +1,13 @@
+040 A4 ⑤ | Browser minimap-coords text mutations, UTC wall clock in browser and test host
+start=(61, 32) target=(66, 32) steps=5
+request_utc=2026-12-01T03:29:17.386Z response_utc=2026-12-01T03:29:17.412Z
+server_arriveAt=2026-12-01T03:29:19.406Z
+observed_utc	delta_from_arriveAt_ms	minimap_coords	observation
+2026-12-01T03:29:17.383Z	-2023	(61, 32)	start
+2026-12-01T03:29:17.685Z	-1721	(62, 32)	coordinate_change
+2026-12-01T03:29:18.068Z	-1338	(63, 32)	coordinate_change
+2026-12-01T03:29:18.469Z	-937	(64, 32)	coordinate_change
+2026-12-01T03:29:18.872Z	-534	(65, 32)	coordinate_change
+2026-12-01T03:29:19.279Z	-127	(66, 32)	coordinate_change
+2026-12-01T03:29:19.413Z	7	(66, 32)	verified_at_or_after_arriveAt
+distinct_intermediate_tiles=4 first_target_delta_ms=-127 deadline_ms=1000

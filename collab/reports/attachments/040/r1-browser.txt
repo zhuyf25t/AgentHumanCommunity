@@ -1,0 +1,22 @@
+T=e455be5ff4f6857b53b0b1c111c2c747670d0c50 | same backend PID=13872 same Vite PID=13068 same database=ahc_m4_040_r1_browser_v2 OID=259263
+A4 | native launches/full headless Chromium=1 | OS readbacks=1 | version=159.0.8154.6 | matching DB sockets=10
+A5world | elapsed from prior program end to next program start=96896 ms
+A5world | native launches/full headless Chromium=1 | OS readbacks=1 | version=159.0.8154.6 | matching DB sockets=10
+A5walk | elapsed from prior program end to next program start=96933 ms
+A5walk | native launches/full headless Chromium=2 | OS readbacks=2 | version=159.0.8154.6 | matching DB sockets=10
+A5ws | elapsed from prior program end to next program start=97102 ms
+A5ws | native launches/full headless Chromium=1 | OS readbacks=1 | version=159.0.8154.6 | matching DB sockets=10
+A5friends | elapsed from prior program end to next program start=96724 ms
+A5friends | native launches/full headless Chromium=1 | OS readbacks=1 | version=159.0.8154.6 | matching DB sockets=10
+A5circles | elapsed from prior program end to next program start=97054 ms
+A5circles | native launches/full headless Chromium=1 | OS readbacks=1 | version=159.0.8154.6 | matching DB sockets=10
+A5pair | elapsed from prior program end to next program start=97560 ms
+A5pair | native launches/full headless Chromium=1 | OS readbacks=1 | version=159.0.8154.6 | matching DB sockets=10
+2026-12-01T03:31:59.0927889+00:00 | Grace A4 -> A5world | server presenceGraceSec=90 | minimum seconds=95 | actual ms=95225 | UTC 2026-12-01T03:30:23.8628637+00:00 to 2026-12-01T03:31:59.0886546+00:00
+2026-12-01T03:33:40.2523083+00:00 | Grace A5world -> A5walk | server presenceGraceSec=90 | minimum seconds=95 | actual ms=95479 | UTC 2026-12-01T03:32:04.7717810+00:00 to 2026-12-01T03:33:40.2515032+00:00
+2026-12-01T03:35:34.7816861+00:00 | Grace A5walk -> A5ws | server presenceGraceSec=90 | minimum seconds=95 | actual ms=95292 | UTC 2026-12-01T03:33:59.4888861+00:00 to 2026-12-01T03:35:34.7811670+00:00
+2026-12-01T03:40:26.1816908+00:00 | Grace A5ws -> A5friends | server presenceGraceSec=90 | minimum seconds=95 | actual ms=95271 | UTC 2026-12-01T03:38:50.9095536+00:00 to 2026-12-01T03:40:26.1807806+00:00
+2026-12-01T03:43:16.2445135+00:00 | Grace A5friends -> A5circles | server presenceGraceSec=90 | minimum seconds=95 | actual ms=95244 | UTC 2026-12-01T03:41:40.9994357+00:00 to 2026-12-01T03:43:16.2443532+00:00
+2026-12-01T03:47:22.1546458+00:00 | Grace A5circles -> A5pair | server presenceGraceSec=90 | minimum seconds=95 | actual ms=95184 | UTC 2026-12-01T03:45:46.9689967+00:00 to 2026-12-01T03:47:22.1538996+00:00
+Viewport=1440x900 | ignored Playwright defaults --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding
+Archive plan for historical photographs prepared separately; jobs closed=true remaining listeners=0

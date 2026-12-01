@@ -1,0 +1,7 @@
+Pre-T development run on the original 033 L8 assertion, before D-032.
+backend> sbt "testOnly ahc.services.realtime.*" native exit 1
+==> X ahc.services.realtime.AgentAvatarSpec.L8 Monitor tabs cannot step or take over, and only Agent credentials can teleport  2.291s munit.FailException: src\test\scala\ahc\services\realtime\AgentAvatarSpec.scala:435 Monitor commands emitted a movement or role frame
+435:          }, "Monitor commands emitted a movement or role frame")
++ B1 each Monitor gets one Status per movement or controller change, with no quiet duplicates 1.855s
++ B2 after Human delegation restores Pilot and Occupied, only the Pilot Step gets Status 1.48s
+[error] Failed: Total 92, Failed 1, Errors 0, Passed 91

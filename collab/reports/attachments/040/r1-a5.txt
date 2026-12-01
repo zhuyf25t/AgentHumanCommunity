@@ -1,0 +1,23 @@
+040 A5 | T=e455be5ff4f6857b53b0b1c111c2c747670d0c50
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-040-browser-spaced/playwright.cjs e2e/m0-world.spec.ts
+startUTC=2026-12-01T03:32:00.735Z endUTC=2026-12-01T03:32:04.761Z seconds=4.026 native exit=0 | m0-world passed=1/1 | workers=1 retries=0
+  m0-world.spec.ts:7 | passed | ms=1355 | retry=0
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-040-browser-spaced/playwright.cjs e2e/m1-walk.spec.ts
+startUTC=2026-12-01T03:33:41.694Z endUTC=2026-12-01T03:33:59.479Z seconds=17.785 native exit=0 | m1-walk passed=1/1 | workers=1 retries=0
+  m1-walk.spec.ts:187 | passed | ms=15017 | retry=0
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-040-browser-spaced/playwright.cjs e2e/m1-ws.spec.ts
+startUTC=2026-12-01T03:35:36.581Z endUTC=2026-12-01T03:38:50.898Z seconds=194.317 native exit=0 | m1-ws passed=5/5 | workers=1 retries=0
+  m1-ws.spec.ts:146 | passed | ms=658 | retry=0
+  m1-ws.spec.ts:155 | passed | ms=1586 | retry=0
+  m1-ws.spec.ts:167 | passed | ms=1943 | retry=0
+  m1-ws.spec.ts:188 | passed | ms=92605 | retry=0
+  m1-ws.spec.ts:203 | passed | ms=94757 | retry=0
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-040-browser-spaced/playwright.cjs e2e/m3-friends.spec.ts
+startUTC=2026-12-01T03:40:27.622Z endUTC=2026-12-01T03:41:40.989Z seconds=73.367 native exit=0 | m3-friends passed=1/1 | workers=1 retries=0
+  m3-friends.spec.ts:246 | passed | ms=70759 | retry=0
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-040-browser-spaced/playwright.cjs e2e/m3-circles.spec.ts
+startUTC=2026-12-01T03:43:18.043Z endUTC=2026-12-01T03:45:46.959Z seconds=148.916 native exit=0 | m3-circles passed=1/1 | workers=1 retries=0
+  m3-circles.spec.ts:189 | passed | ms=146223 | retry=0
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-040-browser-spaced/playwright.cjs e2e/m4-pairing.spec.ts
+startUTC=2026-12-01T03:47:24.519Z endUTC=2026-12-01T03:47:46.247Z seconds=21.728 native exit=0 | m4-pairing passed=1/1 | workers=1 retries=0
+  m4-pairing.spec.ts:103 | passed | ms=18406 | retry=0

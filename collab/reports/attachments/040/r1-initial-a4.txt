@@ -1,0 +1,19 @@
+040 r1 | T=e455be5ff4f6857b53b0b1c111c2c747670d0c50 | PostgreSQL16 ahc_m4_040_r1_browser OID=237906
+A4
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-040-browser/playwright.cjs e2e/m4-delegation.spec.ts
+UTC 2026-12-01T03:13:07.255Z .. 2026-12-01T03:14:25.169Z | seconds=77.914 | native exit=0
+Playwright registered=1 expected=1 native completed=1 passed=1 | suite duration_ms=75722.161
+m4-delegation.spec.ts | expected=1 native first-attempt passing=1 | duration_ms=73555
+  T source line=102 | A4 人类托管、Monitor 闸门、镜头跟随与恢复 Pilot | native status=passed | start=2026-12-01T03:13:10.858Z | duration_ms=73555 | retry=0
+raw A4/command.json | bytes=578 | sha256=ee7b0294cfc3ea5c484edc324c3a79124739df4c54e716e331bea549d7265a71
+raw A4/output.log | bytes=246 | sha256=661f153665f5e7b8a490f0f656a8004472b42917df5ab8c06485d5f901d0b5e6
+raw A4/cases.jsonl | bytes=504 | sha256=1bc7e2397f3f5d92121e6ab65a10aa0cb5fb026ada3d3468720e8bab9e384080
+raw A4/browser-launches.jsonl | bytes=1255 | sha256=9d7bc8c5bf7f22353a3ccc88b1df1dc33053027a10984bd975489b716a0df443
+raw A4/os-browser.jsonl | bytes=1299 | sha256=ce5ab0dbad04714ee8afcb7d81a06e2ecfa10ccff3c7663954385ecbbc293cee
+r1-human.png | 1440×900 | bytes=39201 | sha256=d440f8702ef86aef61f088fb4a4d21d6a23603f29c6b2d05709c4ac19d805791
+r1-monitor-offline.png | 1440×900 | bytes=60105 | sha256=2954efd4032ecf346b0134237bd7066c01cbc95f477d9838241bdc9f69292a14
+r1-agent-in-world.png | 1440×900 | bytes=50126 | sha256=e997b6d9c6865a896c6cebbb0a9e629855c453efac2d506c71def43c43f533b2
+r1-walking.png | 1440×900 | bytes=50128 | sha256=1b8598a8f5fb3a36508bd142c5daebbe385d867d2887de55d158477fbdb4071f
+r1-back-to-human.png | 1440×900 | bytes=50248 | sha256=6efdd4a5889797d4eb654af081805d8847cad7e1486648311a4b2cedb5481e01
+raw A4/shots/r1-delegation-steps.txt | bytes=4026 | sha256=f2a3a6885f60e1232b9a22931bee662cfe06072f254ce87b65d33aaf7e6d7388
+raw A4/shots/r1-position-time.txt | bytes=782 | sha256=897370080e3ee3acd0cc20ef0e8ee8b0075d063535cf25704bdaf6fe59471b84

@@ -1,0 +1,2 @@
+{"T":"e455be5ff4f6857b53b0b1c111c2c747670d0c50","command":"frontend> npm.cmd run build","database":"ahc_m4_040_r1_a1","oid":237905,"startUtc":"2026-12-01T03:12:09.5307944+00:00","endUtc":"2026-12-01T03:12:10.6205026+00:00","seconds":1.09,"exitCode":1,"rawSHA256":"c19f59f02cbd9ec081c61aa3be7185ae6b52f8a14290e863692c4047cca27a49"}
+ERR_DLOPEN_FAILED

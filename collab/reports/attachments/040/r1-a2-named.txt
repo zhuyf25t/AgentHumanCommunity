@@ -1,0 +1,17 @@
+{"T":"e455be5ff4f6857b53b0b1c111c2c747670d0c50","command":"frontend> node node_modules/vitest/vitest.mjs run src/pages/world/WorldPage/functions/delegation.test.ts src/pages/world/WorldPage/functions/liveReducer.test.ts --reporter=verbose","database":"ahc_m4_040_r1_a1","oid":237905,"startUtc":"2026-12-01T03:12:06.4578919+00:00","endUtc":"2026-12-01T03:12:08.5939013+00:00","seconds":2.136,"exitCode":0,"rawSHA256":"cb8f405f2c4eba1ce324a8c66b3f9a8d13fa879fdefa3a230cca2e99a9aaf4af"}
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts > applyServerFrame > accepts Welcome role and gate and drops stale positions on reconnect
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts > applyServerFrame > U5 initializes Pilot position from the first Status and preserves local movement on later Status
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts > applyServerFrame > U5 follows consecutive server positions in Monitor and resumes Pilot from the last Status
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts > applyServerFrame > initializes Pilot from the re-entering Status when the Monitor's avatar was away
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts > applyServerFrame > replaces the entire roster and removes Gone accounts immediately
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts > applyServerFrame > applies Correction to the local position immediately
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts > applyServerFrame > updates the role on RoleChanged and the gate on GateChanged
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts > applyServerFrame > ignores Relay without replacing the world snapshot
+ ✓ src/pages/world/WorldPage/functions/delegation.test.ts > delegation > U1 projects the gate and switches to the opposite delegation
+ ✓ src/pages/world/WorldPage/functions/delegation.test.ts > delegation > U2 lists Agent blockers in wire order and hides an open gate or Human delegation
+ ✓ src/pages/world/WorldPage/functions/delegation.test.ts > delegation > U3 treats a missing self or any blocker as away during Agent delegation
+ ✓ src/pages/world/WorldPage/functions/delegation.test.ts > delegation > U4 uses controller colors and clamps the Agent HP ratio
+ ✓ src/pages/world/WorldPage/functions/delegation.test.ts > delegation > U6 maps authentication and humanOnly failures and uses a fallback otherwise
+ Test Files  2 passed (2)
+      Tests  13 passed (13)
+   Duration  1.12s (transform 300ms, setup 0ms, collect 666ms, tests 17ms, environment 1ms, prepare 584ms)

@@ -1,0 +1,35 @@
+040 A4 | real Vite HTTP + WebSocket | one human browser context H + one cookie-free Agent API request context T
+2026-12-01T03:13:11.827Z elapsed_ms=15.4 BEGIN ① 注册为人类、使用 D 行走并确认实地图路线
+2026-12-01T03:13:11.842Z elapsed_ms=29.6 BROWSER exe=chrome.exe version=159.0.8154.6 headless=true excluded_flags_absent=true viewport=1440x900
+2026-12-01T03:13:15.528Z elapsed_ms=3715.2 D (61, 35) → (63, 35) elapsed_ms=1008.9
+2026-12-01T03:13:15.630Z elapsed_ms=3817.2 D-027 map=m0-auditorium-20261129 walkable=(61, 32)=Grass (62, 32)=Grass (63, 32)=Grass (64, 32)=Grass (65, 32)=Path (66, 32)=Path
+2026-12-01T03:13:15.861Z elapsed_ms=4049.0 H POST world/teleport HTTP=200 server_pos=(61.5, 32.5) minimap=(61, 32)
+2026-12-01T03:13:15.862Z elapsed_ms=4049.3 PASS ① 注册为人类、使用 D 行走并确认实地图路线
+2026-12-01T03:13:15.863Z elapsed_ms=4050.3 BEGIN ② 页面生成配对码、无 Cookie 的 T 配对并打开真实圈聊
+2026-12-01T03:13:16.202Z elapsed_ms=4390.0 T POST identity/agent/pair HTTP=200 cookies=0 elapsed_ms=76.2
+2026-12-01T03:13:16.931Z elapsed_ms=5118.3 H 创建真实圈聊并打开会话；T 只调用配对，尚无 Bearer 活动
+2026-12-01T03:13:16.931Z elapsed_ms=5118.8 PASS ② 页面生成配对码、无 Cookie 的 T 配对并打开真实圈聊
+2026-12-01T03:13:16.932Z elapsed_ms=5119.7 BEGIN ③ 托管后 Monitor 保持连接、离线提示、键盘和穿越禁用、聊天只读
+2026-12-01T03:13:17.072Z elapsed_ms=5259.3 HUD delegation=Agent click_to_ui_ms=134.3
+2026-12-01T03:13:18.144Z elapsed_ms=6331.6 D (61, 32) → (61, 32) elapsed_ms=1017.0
+2026-12-01T03:13:18.448Z elapsed_ms=6635.6 role=Monitor connected=true occupied=false Step_delta=0 teleport_confirm=disabled chat=readonly
+2026-12-01T03:13:18.448Z elapsed_ms=6635.8 PASS ③ 托管后 Monitor 保持连接、离线提示、键盘和穿越禁用、聊天只读
+2026-12-01T03:13:18.449Z elapsed_ms=6636.4 BEGIN ④ T 首次 Bearer 请求打开闸门、Agent 本人和 HP 出现
+2026-12-01T03:13:18.472Z elapsed_ms=6659.9 T GET agent/gate HTTP=200 cookies=0 elapsed_ms=21.7
+2026-12-01T03:13:18.682Z elapsed_ms=6869.5 gate_to_banner_absent_ms=25.9 Agent_hp=100/100 center_color=#C964CF chat=writable
+2026-12-01T03:13:18.682Z elapsed_ms=6869.7 PASS ④ T 首次 Bearer 请求打开闸门、Agent 本人和 HP 出现
+2026-12-01T03:13:18.683Z elapsed_ms=6870.3 BEGIN ⑤ T 请求真实行走，记录小地图坐标并核对 arriveAt
+2026-12-01T03:13:18.719Z elapsed_ms=6906.4 T POST world/move-to HTTP=200 cookies=0 elapsed_ms=25.9
+2026-12-01T03:13:19.159Z elapsed_ms=7346.4 walking_screenshot_started_at=(62, 32)
+2026-12-01T03:13:20.750Z elapsed_ms=8938.0 arriveAt=2026-12-01T03:13:20.713Z distinct_intermediate_tiles=4 first_target_delta_ms=-46 verified_target_delta_ms=32
+2026-12-01T03:13:20.761Z elapsed_ms=8948.3 PASS ⑤ T 请求真实行走，记录小地图坐标并核对 arriveAt
+2026-12-01T03:13:20.762Z elapsed_ms=8949.3 BEGIN ⑥ T 静默 65 秒，闸门关闭且 Agent 离场
+2026-12-01T03:14:23.738Z elapsed_ms=71926.0 AgentOffline_elapsed_ms=60769.0 T_silence_ms=65020.2 Step_delta=0 TakeOver_delta=0 teleport_delta=0
+2026-12-01T03:14:23.738Z elapsed_ms=71926.3 PASS ⑥ T 静默 65 秒，闸门关闭且 Agent 离场
+2026-12-01T03:14:23.740Z elapsed_ms=71927.6 BEGIN ⑦ 切回人类、Pilot 恢复，原凭证保持身份但受 HumanControl 闸门拦截
+2026-12-01T03:14:23.856Z elapsed_ms=72044.2 HUD delegation=Human click_to_ui_ms=113.8
+2026-12-01T03:14:24.894Z elapsed_ms=73081.7 D (66, 32) → (69, 32) elapsed_ms=1023.3
+2026-12-01T03:14:24.971Z elapsed_ms=73159.3 T GET identity/me HTTP=200 cookies=0 elapsed_ms=14.3
+2026-12-01T03:14:24.984Z elapsed_ms=73171.5 T GET profile/directory HTTP=423 cookies=0 elapsed_ms=9.9
+2026-12-01T03:14:24.985Z elapsed_ms=73173.4 role=Pilot agent_identity=200 directory=423 blockers=HumanControl
+2026-12-01T03:14:24.986Z elapsed_ms=73173.7 PASS ⑦ 切回人类、Pilot 恢复，原凭证保持身份但受 HumanControl 闸门拦截

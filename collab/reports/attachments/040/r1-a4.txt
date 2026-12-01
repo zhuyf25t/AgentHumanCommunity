@@ -1,0 +1,4 @@
+040 A4 | T=e455be5ff4f6857b53b0b1c111c2c747670d0c50
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-040-browser-spaced/playwright.cjs e2e/m4-delegation.spec.ts
+startUTC=2026-12-01T03:29:07.870Z endUTC=2026-12-01T03:30:23.839Z seconds=75.969 native exit=0 | m4-delegation passed=1/1 | workers=1 retries=0
+  m4-delegation.spec.ts:102 | passed | ms=72746 | retry=0

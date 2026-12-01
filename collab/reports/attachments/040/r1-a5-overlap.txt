@@ -1,0 +1,13 @@
+040 r1 A5 initial regression | same live backend, Vite, database and one Playwright worker
+T=e455be5ff4f6857b53b0b1c111c2c747670d0c50
+m3-circles.spec.ts started 2026-12-01T03:18:04.629Z, duration 146212 ms, passed.
+m3-friends.spec.ts started 2026-12-01T03:20:31.997Z, 1156 ms after the preceding spec's recorded end.
+Its two human players started at (61,35); after the 30s observation and 2.5s D input the fixture expected no other player within four tiles (m3-friends.spec.ts:295).
+First run: 9 passed, 1 failed. No automatic retries. A4 passed.
+Read-only native psql aggregation from the initial A4/A5 database, test fixtures only, after the run:
+source group | x | y | number of avatars persisted
+m3-circles | 61 | 35 | 2
+m3-circles | 67 | 35 | 2
+m3-friends | 61 | 35 | 1
+m3-friends | 67 | 35 | 1
+The query reports the positions persisted after the two suites finished. The source's 90-second post-disconnect grace, measured inter-spec interval and observed positions support the inference that circle participants kept the acquaintance button enabled.
