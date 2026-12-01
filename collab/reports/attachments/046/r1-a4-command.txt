@@ -1,0 +1,8 @@
+T=4864c545e9e013f1da6f08135917a9b23776865e
+.> powershell -NoProfile -File scripts/verify.ps1
+startUTC=2026-12-01T07:48:31.2886640+00:00
+endUTC=2026-12-01T07:51:14.6205618+00:00
+seconds=163.332
+exit=1
+database|oid|serverVersionNum|nonstandardSchemas|userRelations=ahc_m4_046_r1_a4|340726|160013|0|0
+raw-sha256=830cd337ef042697cae370737102f19b805c212cfb7d77d424580a913ef158c6

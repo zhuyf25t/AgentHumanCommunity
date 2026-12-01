@@ -1,0 +1,5 @@
+2026-12-01T07:40:30.4600436Z T=4864c545e9e013f1da6f08135917a9b23776865e | git --no-optional-locks status --porcelain exit=0 stdout=0 bytes
+2026-12-01T07:40:30.4781446Z db|oid|server_version_num|user_relations=ahc_m4_046_r1_a3|340725|160013|0 | DB 127.0.0.1:55431
+2026-12-01T07:40:30.4800515Z from tested backend workdir: sbt run (select ahc.Main from main-choice stdin) | host=127.0.0.1 port=18046 | rate limit override=unset
+2026-12-01T07:42:10.5506948Z GET /api/v1/world/info HTTP=200 | listener_pid=7864 owned=true loopback_only=true | matched_pg_connections=10 successful_migrations=2
+2026-12-01T07:42:12.3099303Z Stopped owned backend job | HTTP port listeners=0 | PostgreSQL left running

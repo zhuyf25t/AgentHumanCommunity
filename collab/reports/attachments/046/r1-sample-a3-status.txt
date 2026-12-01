@@ -1,0 +1,4 @@
+tested=4864c545e9e013f1da6f08135917a9b23776865e
+git --no-optional-locks rev-parse HEAD exit=0 verified=true
+git --no-optional-locks status --porcelain exit=0 stdout_bytes=0
+porcelain_clean=true

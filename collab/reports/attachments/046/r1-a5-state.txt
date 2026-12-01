@@ -1,0 +1,7 @@
+timeUTC=2026-12-01T07:52:26.8733173+00:00
+git --no-optional-locks rev-parse HEAD
+exit=0
+HEAD=4864c545e9e013f1da6f08135917a9b23776865e
+git --no-optional-locks status --porcelain
+exit=0
+stdout=0 bytes (LF-normalized capture)

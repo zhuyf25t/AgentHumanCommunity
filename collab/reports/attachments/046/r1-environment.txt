@@ -1,0 +1,12 @@
+OS=Microsoft Windows NT 10.0.19044.0 x64
+runner PowerShell=7.6.9
+verify Windows PowerShell=5.1.19041.6691
+Java=openjdk version "25.0.2" 2026-01-20 LTS
+Node=v24.11.1
+npm=11.6.2
+git version 2.53.0.windows.2
+sbt.version=1.10.7
+Scala=3.3.4
+PostgreSQL 16 via dedicated project instance. Exact server versions and database OIDs appear in each command record.
+Prepared with the project cache configuration and npm prefer-offline.
+Each examination command ran in the dedicated detached checkout at T. Working tree states and command output were captured in UTF-8.

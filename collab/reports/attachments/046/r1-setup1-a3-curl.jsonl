@@ -1,0 +1,4 @@
+{"tMs":0.478,"event":"begin","ticket":"046","check":"A3","tested":"4864c545e9e013f1da6f08135917a9b23776865e","loopbackOrigin":"http://127.0.0.1:18046"}
+{"tMs":110.669,"event":"method","curlVersion":"8.13.0","executable":"Windows System32 curl.exe","args":["--disable","--config","-"],"transport":"direct loopback HTTP/1.1","barrier":"buffer each complete stdin config; await all pipe writes; close stdin for all curl processes","clock":"real time; client monotonic timing plus curl duration and UTC release"}
+{"tMs":167.756,"event":"fixture-request","method":"POST","route":"/api/v1/identity/register","exit":26,"http":null,"elapsedMs":45.648,"json":false}
+{"tMs":168.674,"event":"failure","phase":"register and pair","reason":"Fixture request failed"}

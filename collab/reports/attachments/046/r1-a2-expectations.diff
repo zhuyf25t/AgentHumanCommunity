@@ -1,0 +1,58 @@
+diff --git a/backend/src/test/scala/ahc/infrastructure/RateLimiterSpec.scala b/backend/src/test/scala/ahc/infrastructure/RateLimiterSpec.scala
+index 2fa33b7..7029732 100644
+--- a/backend/src/test/scala/ahc/infrastructure/RateLimiterSpec.scala
++++ b/backend/src/test/scala/ahc/infrastructure/RateLimiterSpec.scala
+@@ -51,14 +51,14 @@ class RateLimiterSpec extends CatsEffectSuite:
+     }
+   }
+ 
+-  test("R3 Human burst is twenty and refills one token in 200 ms") {
++  test("R3 Human burst is forty and refills one token in 200 ms") {
+     scenario() { (clock, limiter) =>
+       for
+-        initial <- takes(limiter, human, 21)
++        initial <- takes(limiter, human, 41)
+         _ <- setMillis(clock, 200)
+         refilled <- takes(limiter, human, 2)
+       yield
+-        assertEquals(initial, List.fill(20)(allowed) :+ denied(200))
++        assertEquals(initial, List.fill(40)(allowed) :+ denied(200))
+         assertEquals(refilled, List(allowed, denied(200)))
+     }
+   }
+@@ -81,14 +81,14 @@ class RateLimiterSpec extends CatsEffectSuite:
+       val otherIp = RateKey.Ip("192.0.2.11")
+       for
+         firstAgent <- takes(limiter, agent, 6)
+-        sameHuman <- takes(limiter, human, 21)
++        sameHuman <- takes(limiter, human, 41)
+         nextAgent <- takes(limiter, otherAgent, 6)
+         firstIp <- takes(limiter, ip, 11)
+         nextIp <- takes(limiter, otherIp, 11)
+         stillEmpty <- limiter.take(agent)
+       yield
+         assertEquals(firstAgent, List.fill(5)(allowed) :+ denied(1000))
+-        assertEquals(sameHuman, List.fill(20)(allowed) :+ denied(200))
++        assertEquals(sameHuman, List.fill(40)(allowed) :+ denied(200))
+         assertEquals(nextAgent, firstAgent)
+         assertEquals(firstIp, List.fill(10)(allowed) :+ denied(6000))
+         assertEquals(nextIp, firstIp)
+@@ -135,15 +135,15 @@ class RateLimiterSpec extends CatsEffectSuite:
+         after <- limiter.size
+         partial <- takes(limiter, agent, 5)
+         controlPartial <- takes(control, agent, 5)
+-        full <- takes(limiter, human, 21)
+-        controlFull <- takes(control, human, 21)
++        full <- takes(limiter, human, 41)
++        controlFull <- takes(control, human, 41)
+       yield
+         assertEquals(before, 2)
+         assertEquals(removed, 1)
+         assertEquals(after, 1)
+         assertEquals(partial, List.fill(4)(allowed) :+ denied(1000))
+         assertEquals(partial, controlPartial)
+-        assertEquals(full, List.fill(20)(allowed) :+ denied(200))
++        assertEquals(full, List.fill(40)(allowed) :+ denied(200))
+         assertEquals(full, controlFull)
+     }
+   }

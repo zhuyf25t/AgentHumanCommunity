@@ -1,0 +1,43 @@
+T=4864c545e9e013f1da6f08135917a9b23776865e
+JUnit cases=41
+passed | ahc.ContractToolsSpec | T1 export twice to an isolated directory and keep sorted tools and one final LF | 5.746s
+passed | ahc.ContractToolsSpec | T2 manifest members correspond one-to-one with agent-tool endpoints | 0.029s
+passed | ahc.ContractToolsSpec | T3 session lifecycle, human-only operations and agent/tools are excluded and untagged | 0.012s
+passed | ahc.ContractToolsSpec | T4 fields are ordered and each tool preserves endpoint metadata and explicit nulls | 0.206s
+passed | ahc.ContractToolsSpec | T5 input and output references resolve to exactly the reachable OpenAPI schemas | 0.083s
+passed | ahc.ContractToolsSpec | T6 error statuses and kinds follow OpenAPI, credentials and the gate | 0.02s
+passed | ahc.ContractToolsSpec | T7 tool names omit path parameters and append the method to non-GET collisions | 0.021s
+passed | ahc.ContractToolsSpec | T8 review every tool description against D1–D7 | 0.057s
+passed | ahc.ContractToolsSpec | T9 ApiRouter returns the exported bytes to anonymous, closed-gate Agent and invalid Bearer callers | 4.865s
+passed | ahc.ContractToolsSpec | T10 OpenAPI adds only the public GET agent/tools and changes only existing operation text since 032 | 0.226s
+passed | ahc.infrastructure.MapLoaderSpec | A3 auditorium metadata, seven terrain counts, bounds and live WorldInfo | 1.569s
+passed | ahc.infrastructure.MapLoaderSpec | tileset metadata maps sparse local tile IDs relative to firstgid | 0.012s
+passed | ahc.infrastructure.MapLoaderSpec | A4 rejects orientation | 0.004s
+passed | ahc.infrastructure.MapLoaderSpec | A4 rejects square tile size | 0.002s
+passed | ahc.infrastructure.MapLoaderSpec | A4 rejects terrain layer | 0.002s
+passed | ahc.infrastructure.MapLoaderSpec | A4 rejects tileset walkability | 0.002s
+passed | ahc.infrastructure.MapLoaderSpec | A4 rejects unknown gid | 0.003s
+passed | ahc.infrastructure.MapLoaderSpec | A4 rejects required map property | 0.003s
+passed | ahc.infrastructure.MapLoaderSpec | A4 rejects unwalkable spawn | 0.003s
+passed | ahc.infrastructure.MapLoaderSpec | the seven validation failures are distinguishable and report the earliest stage | 0.012s
+passed | ahc.infrastructure.MapLoaderSpec | malformed JSON, infinite maps, external tilesets and reserved gids are rejected | 0.01s
+passed | ahc.infrastructure.MapLoaderSpec | load surfaces the parser reason as IllegalArgumentException | 0.021s
+passed | ahc.infrastructure.MigrationSpec | V1 creates all tables and enforces circle, message, friendship and invitation invariants | 3.542s
+passed | ahc.infrastructure.MigrationSpec | V2 upgrades existing circles and enforces per-creator idempotency with partial indexes | 2.354s
+passed | ahc.infrastructure.RateLimiterSpec | R1/R2 Agent burst is five and fractional refill admits a request exactly at 1000 ms | 0.49s
+passed | ahc.infrastructure.RateLimiterSpec | R3 Human burst is forty and refills one token in 200 ms | 0.013s
+passed | ahc.infrastructure.RateLimiterSpec | R4 IP burst is ten and refills one token in 6000 ms | 0.009s
+passed | ahc.infrastructure.RateLimiterSpec | R5 credential kinds, accounts and IP addresses use independent buckets | 0.04s
+passed | ahc.infrastructure.RateLimiterSpec | R6 twenty barrier-released takes admit exactly five requests for one Agent | 0.338s
+passed | ahc.infrastructure.RateLimiterSpec | R7 one hundred rejected takes preserve fractional refill | 0.026s
+passed | ahc.infrastructure.RateLimiterSpec | R8 prune removes full buckets and preserves the behavior of full and partial buckets | 0.062s
+passed | ahc.infrastructure.RateLimiterSpec | R9 capacity prunes synchronously, rejects a new key when still full and preserves existing keys | 0.028s
+passed | ahc.infrastructure.RateLimitHttpSpec | R10 ten barrier-released Agent me requests get five 200s and five RateLimited JSON responses | 5.597s
+passed | ahc.infrastructure.RateLimitHttpSpec | R11 a closed gate returns five 423s then five 429s and all ten requests refresh seen | 2.628s
+passed | ahc.infrastructure.RateLimitHttpSpec | R12 a Human-only endpoint returns five humanOnly errors before the Agent bucket rejects | 2.191s
+passed | ahc.infrastructure.RateLimitHttpSpec | R13 thirty missing, invalid or revoked credentials return 401 without a bucket or seen write | 2.776s
+passed | ahc.infrastructure.RateLimitHttpSpec | R14 pairing attempts share one socket-host bucket despite source ports and forwarded headers | 0.825s
+passed | ahc.infrastructure.RateLimitHttpSpec | R15 register, login and pair share the unknown peer bucket before CSRF and body decoding | 0.062s
+passed | ahc.infrastructure.RateLimitHttpSpec | R16 world info, tools and WebSocket upgrades remain available after the peer bucket is exhausted | 5.253s
+passed | ahc.infrastructure.RateLimitHttpSpec | R17 a real observe waiting across polling ticks consumes one Agent token and wakes on an invitation | 5.596s
+passed | ahc.infrastructure.RateLimitHttpSpec | R18 a Human first load and 60 seconds of browser polling all get 200 | 12.207s
