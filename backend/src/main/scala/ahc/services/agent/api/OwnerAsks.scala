@@ -48,7 +48,7 @@ private[agent] final class OwnerAsks(state: Ref[IO, Map[AccountId, OwnerAsks.Inb
       result <- run(inbox, now)
     yield result })
 
-  def pending(id: AccountId): IO[List[OwnerAsk]] = withInbox(id)((inbox, _) => IO.pure(inbox.pending.toList))
+  def pending(id: AccountId): IO[List[OwnerAsk]] = withInbox(id)((inbox, _) => IO.pure(inbox.pending.sortBy(_.askedAt).toList))
 
   def post(id: AccountId, action: AgentAction.Ask, key: Option[IdempotencyKey], view: IO[Reply]): IO[Reply] =
     withInbox(id) { (inbox, now) =>

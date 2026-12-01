@@ -111,7 +111,7 @@ test("054 A3/A4 · fifty real CLI questions, owner HTTP answers and private WebS
       expect(pending.status()).toBe(200);
       const asks = (await pending.json()) as Ask[];
       expect(asks).toHaveLength(1);
-      const ask = asks[0], ref = ask.id.slice(0, 8);
+      const ask = asks[0]!, ref = ask.id.slice(0, 8);
       expect(ask.question).toBe(question);
       expect(ask.options).toEqual(options);
       expect(sent.text.trimEnd()).toBe("已请示主人 [" + ref + "]：" + question + "（选项：周三 / 周四）");
@@ -142,6 +142,8 @@ test("054 A3/A4 · fifty real CLI questions, owner HTTP answers and private WebS
         frameLog.push({round: n, page: index + 1, askMs: postMs, closeMs, posted: posted!.event, closed: closed!.event});
       }
     }
+    expect(ownerFrames).toHaveLength(100);
+    expect(otherFrames).toHaveLength(100);
     const ordered = [...samples].sort((a,b) => a-b);
     const p95 = ordered[Math.ceil(samples.length * 0.95) - 1];
     const result = {chromium: browser.version(), samples, count: samples.length, min: ordered[0], p50: ordered[24], p95, max: ordered.at(-1)};
