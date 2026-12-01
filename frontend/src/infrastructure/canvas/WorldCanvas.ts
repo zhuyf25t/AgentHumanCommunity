@@ -1,0 +1,255 @@
+// 世界画布（Claude，README §18.5）：取代 Pixi 版 WorldRenderer，公开方法保持一致，便于页面与 e2e 无感切换。
+// 画法与 frontend/prototype/world.html 相同：先画进「每格 16 像素」的低分辨率缓冲，再最近邻放大；文字在放大后的画布上画。
+import type { AvatarView, Facing, Sprite, Tile } from "@/infrastructure/contract";
+import { toCanvas } from "@/art/canvas";
+import { spritePixels, type WalkFrame } from "@/art/sprites";
+import { labelBuildings, paintTerrain, TILE_PX } from "@/art/terrain";
+import type { Pos } from "@/shared/map/camera";
+import type { TerrainGrid } from "@/shared/map/tiledMap";
+import type { CircleStyle } from "@/pages/world/WorldPage/functions/circles";
+
+export const VIEW_TILES = { width: 25, height: 15 } as const;
+const STEP_MS = 250;
+const WATER_MS = 650;
+const COLORS = { ground: "#0e151c", fog: "rgba(12,18,30,0.58)", human: "#f28c28", agent: "#c964cf", text: "#eef3f6", hp: "#e8604c", reject: "#ff6b5e" } as const;
+
+export type CircleShape = { id: string; cx: number; cy: number; radius: number; style: CircleStyle; label?: string };
+/** 画布需要的角色外观；sprite / name 未知时用默认形象与空名字。 */
+export type AvatarLook = {
+  accountId: string; tile: Tile; facing: Facing; controller: AvatarView["controller"];
+  sprite: Sprite; name: string; hpRatio: number | null;
+};
+export type SelfLook = Omit<AvatarLook, "accountId" | "tile"> | null;
+
+type Tween = { from: Pos; to: Pos; start: number };
+
+export class WorldCanvas {
+  private readonly canvas: HTMLCanvasElement;
+  private readonly ctx: CanvasRenderingContext2D;
+  private readonly buf = document.createElement("canvas");
+  private readonly bctx: CanvasRenderingContext2D;
+  private readonly resizeObserver: ResizeObserver;
+  private maps: [HTMLCanvasElement, HTMLCanvasElement] | null = null;
+  private visible: ReadonlySet<string> = new Set();
+  private circles: ReadonlyArray<CircleShape> = [];
+  private avatars: ReadonlyArray<AvatarLook> = [];
+  private readonly tweens = new Map<string, Tween>();
+  private center: Pos = { x: 0, y: 0 };
+  private lastCenter: Pos = { x: 0, y: 0 };
+  private selfMovedAt = 0;
+  private self: SelfLook = null;
+  private flash: { tile: Tile; at: number } | null = null;
+  private view = { scale: 1, ox: 0, oy: 0, bw: 0, bh: 0, dpr: 1 };
+  private frame = 0;
+  private destroyed = false;
+
+  private constructor(private readonly host: HTMLElement) {
+    this.canvas = document.createElement("canvas");
+    this.canvas.tabIndex = -1;
+    this.canvas.dataset.testid = "world-canvas";
+    Object.assign(this.canvas.style, { position: "absolute", inset: "0", width: "100%", height: "100%", display: "block", imageRendering: "pixelated", cursor: "pointer" });
+    this.canvas.setAttribute("role", "img");
+    this.canvas.setAttribute("aria-label", "世界地图，你位于画布中央");
+    const ctx = this.canvas.getContext("2d"), bctx = this.buf.getContext("2d");
+    if (!ctx || !bctx) throw new Error("浏览器不支持 Canvas 2D");
+    this.ctx = ctx;
+    this.bctx = bctx;
+    this.resizeObserver = new ResizeObserver(() => this.resize());
+    this.resizeObserver.observe(host);
+    host.appendChild(this.canvas);
+    this.resize();
+    this.frame = requestAnimationFrame(this.loop);
+  }
+
+  /** 与旧渲染器相同的异步工厂（调用方不必改）。 */
+  static async create(host: HTMLElement, signal?: AbortSignal): Promise<WorldCanvas> {
+    if (signal?.aborted) throw new DOMException("世界视图已卸载", "AbortError");
+    return new WorldCanvas(host);
+  }
+
+  setTerrain(grid: TerrainGrid): void {
+    const ids = labelBuildings(grid);
+    this.maps = [toCanvas(paintTerrain(grid, 0, ids)), toCanvas(paintTerrain(grid, 1, ids))];
+  }
+
+  setVision(_grid: TerrainGrid, visible: ReadonlySet<string>): void { this.visible = visible; }
+
+  setCircles(circles: ReadonlyArray<CircleShape>): void { this.circles = circles; }
+
+  setAvatars(avatars: ReadonlyArray<AvatarLook>): void {
+    const now = performance.now(), seen = new Set<string>();
+    for (const a of avatars) {
+      seen.add(a.accountId);
+      const target = { x: a.tile.x, y: a.tile.y };
+      const old = this.tweens.get(a.accountId);
+      if (!old) { this.tweens.set(a.accountId, { from: target, to: target, start: now - STEP_MS }); continue; }
+      if (old.to.x === target.x && old.to.y === target.y) continue;
+      const from = this.tweenPos(old, now);
+      const far = Math.abs(from.x - target.x) + Math.abs(from.y - target.y) > 1.5;   // 穿越或重连：直接到位
+      this.tweens.set(a.accountId, far ? { from: target, to: target, start: now - STEP_MS } : { from, to: target, start: now });
+    }
+    for (const id of [...this.tweens.keys()]) if (!seen.has(id)) this.tweens.delete(id);
+    this.avatars = avatars;
+  }
+
+  setCamera(center: Pos, self: SelfLook): void {
+    if (center.x !== this.center.x || center.y !== this.center.y) this.selfMovedAt = performance.now();
+    this.lastCenter = this.center;
+    this.center = center;
+    this.self = self;
+    this.canvas.setAttribute("aria-label", self ? "世界地图，你位于画布中央" : "世界地图");
+  }
+
+  tileAt(clientX: number, clientY: number): Tile | null {
+    const r = this.canvas.getBoundingClientRect(), { scale, ox, oy, dpr } = this.view;
+    if (!scale) return null;
+    const ax = ((clientX - r.left) * dpr) / scale + ox, ay = ((clientY - r.top) * dpr) / scale + oy;
+    return { x: Math.floor(ax / TILE_PX), y: Math.floor(ay / TILE_PX) };
+  }
+
+  flashRejected(tile: Tile): void { this.flash = { tile, at: performance.now() }; }
+
+  destroy(): void {
+    this.destroyed = true;
+    cancelAnimationFrame(this.frame);
+    this.resizeObserver.disconnect();
+    this.canvas.remove();
+  }
+
+  private resize(): void {
+    const dpr = window.devicePixelRatio || 1, r = this.host.getBoundingClientRect();
+    this.canvas.width = Math.max(1, Math.round(r.width * dpr));
+    this.canvas.height = Math.max(1, Math.round(r.height * dpr));
+    const scale = Math.min(this.canvas.width / (VIEW_TILES.width * TILE_PX), this.canvas.height / (VIEW_TILES.height * TILE_PX));
+    const bw = Math.ceil(this.canvas.width / scale) + 1, bh = Math.ceil(this.canvas.height / scale) + 1;
+    this.buf.width = bw;
+    this.buf.height = bh;
+    this.view = { ...this.view, scale, bw, bh, dpr };
+  }
+
+  private tweenPos(t: Tween, now: number): Pos {
+    const k = Math.min(1, (now - t.start) / STEP_MS);
+    return { x: t.from.x + (t.to.x - t.from.x) * k, y: t.from.y + (t.to.y - t.from.y) * k };
+  }
+
+  private readonly loop = (now: number) => {
+    if (this.destroyed) return;
+    this.draw(now);
+    this.frame = requestAnimationFrame(this.loop);
+  };
+
+  private draw(now: number): void {
+    const { bctx, ctx } = this, { scale, bw, bh, dpr } = this.view;
+    // 相机中心是格心坐标（x.5）；换成格左上角的像素坐标。
+    const camX = Math.round((this.center.x - 0.5) * TILE_PX + 8), camY = Math.round((this.center.y - 0.5) * TILE_PX + 8);
+    const ox = camX - Math.floor(bw / 2), oy = camY - Math.floor(bh / 2);
+    this.view.ox = ox;
+    this.view.oy = oy;
+    bctx.imageSmoothingEnabled = false;
+    bctx.fillStyle = COLORS.ground;
+    bctx.fillRect(0, 0, bw, bh);
+    if (this.maps) {
+      const map = this.maps[Math.floor(now / WATER_MS) % 2] ?? this.maps[0];
+      bctx.drawImage(map, -ox, -oy);
+    }
+    for (const c of this.circles) this.ring(c, ox, oy);
+    if (this.flash && now - this.flash.at < 450 && Math.floor((now - this.flash.at) / 110) % 2 === 0) {
+      bctx.strokeStyle = COLORS.reject;
+      bctx.strokeRect(this.flash.tile.x * TILE_PX - ox + 0.5, this.flash.tile.y * TILE_PX - oy + 0.5, TILE_PX - 1, TILE_PX - 1);
+    }
+
+    type Drawn = { pos: Pos; facing: Facing; sprite: Sprite; agent: boolean; moving: number | null; name: string; hp: number | null; self: boolean };
+    const drawn: Drawn[] = [];
+    for (const a of this.avatars) {
+      const t = this.tweens.get(a.accountId);
+      const pos = t ? this.tweenPos(t, now) : { x: a.tile.x, y: a.tile.y };
+      const moving = t && now - t.start < STEP_MS ? t.start : null;
+      drawn.push({ pos, facing: a.facing, sprite: a.sprite, agent: a.controller.kind === "Agent", moving, name: a.name, hp: a.hpRatio, self: false });
+    }
+    if (this.self) {
+      const moving = now - this.selfMovedAt < 120 ? this.selfMovedAt : null;
+      drawn.push({ pos: { x: this.center.x - 0.5, y: this.center.y - 0.5 }, facing: this.self.facing, sprite: this.self.sprite,
+        agent: this.self.controller.kind === "Agent", moving, name: "我", hp: this.self.hpRatio, self: true });
+    }
+    drawn.sort((a, b) => a.pos.y - b.pos.y || (a.self ? 1 : 0) - (b.self ? 1 : 0));   // 同一行时自己画在最上面（§18.8）
+    for (const d of drawn) {
+      const x = Math.round(d.pos.x * TILE_PX) - ox, y = Math.round(d.pos.y * TILE_PX) - oy;
+      bctx.fillStyle = d.agent ? "rgba(201,100,207,0.55)" : "rgba(242,140,40,0.55)";
+      bctx.fillRect(x + 3, y + 14, 10, 2);
+      bctx.fillRect(x + 4, y + 13, 8, 1);
+      const frame: WalkFrame = d.moving === null ? 0 : ((1 + (Math.floor((now - d.moving) / (STEP_MS / 2)) % 2)) as WalkFrame);
+      bctx.drawImage(spriteCanvas(d.sprite, d.facing, frame), x, y - 2);
+      if (d.hp !== null) {
+        bctx.fillStyle = "rgba(14,21,28,0.8)";
+        bctx.fillRect(x + 2, y - 5, 12, 3);
+        bctx.fillStyle = COLORS.hp;
+        bctx.fillRect(x + 3, y - 4, Math.round(10 * Math.max(0, Math.min(1, d.hp))), 1);
+      }
+    }
+    // 雾：可见格之外压暗，雾里不画角色（角色列表已由页面按可见格过滤）。
+    const tx0 = Math.floor(ox / TILE_PX) - 1, ty0 = Math.floor(oy / TILE_PX) - 1;
+    const tx1 = tx0 + Math.ceil(bw / TILE_PX) + 2, ty1 = ty0 + Math.ceil(bh / TILE_PX) + 2;
+    bctx.fillStyle = COLORS.fog;
+    for (let y = ty0; y <= ty1; y++) for (let x = tx0; x <= tx1; x++) if (!this.visible.has(`${x},${y}`)) bctx.fillRect(x * TILE_PX - ox, y * TILE_PX - oy, TILE_PX, TILE_PX);
+
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(this.buf, 0, 0, bw, bh, 0, 0, bw * scale, bh * scale);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (const c of this.circles) {
+      if (!c.label || !this.visible.has(`${Math.floor(c.cx)},${Math.floor(c.cy)}`)) continue;
+      this.pill((c.cx * TILE_PX - ox) * scale, (c.cy * TILE_PX - oy - c.radius * TILE_PX - 6) * scale, c.label, c.style.color, dpr, true);
+    }
+    for (const d of drawn) {
+      if (!d.name) continue;
+      this.pill((d.pos.x * TILE_PX + 8 - ox) * scale, (d.pos.y * TILE_PX - oy - (d.hp !== null ? 10 : 6)) * scale, d.name, d.agent ? COLORS.agent : COLORS.human, dpr, false);
+    }
+  }
+
+  private ring(c: CircleShape, ox: number, oy: number): void {
+    const b = this.bctx, cx = Math.round(c.cx * TILE_PX) - ox, cy = Math.round(c.cy * TILE_PX) - oy, r = Math.round(c.radius * TILE_PX);
+    const fill = c.style.fillAlpha > 0 ? hexAlpha(c.style.color, c.style.fillAlpha) : null;
+    for (let y = -r - 1; y <= r + 1; y++) {
+      for (let x = -r - 1; x <= r + 1; x++) {
+        const d = Math.sqrt(x * x + y * y);
+        if (fill && d < r - 1) { b.fillStyle = fill; b.fillRect(cx + x, cy + y, 1, 1); }
+        if (d >= r - 1 && d < r + 1) {
+          if (c.style.dashed && Math.floor((Math.atan2(y, x) + Math.PI) / (Math.PI / 12)) % 2) continue;
+          b.fillStyle = c.style.color;
+          b.fillRect(cx + x, cy + y, 1, 1);
+        }
+      }
+    }
+  }
+
+  private pill(x: number, y: number, text: string, color: string, dpr: number, strong: boolean): void {
+    const ctx = this.ctx;
+    ctx.font = `${strong ? 700 : 500} ${12 * dpr}px "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif`;
+    const w = ctx.measureText(text).width + 18 * dpr, h = 20 * dpr;
+    ctx.fillStyle = "rgba(14,21,28,0.78)";
+    ctx.beginPath();
+    ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2);
+    ctx.fill();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x - w / 2 + 9 * dpr, y, 3 * dpr, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = strong ? color : COLORS.text;
+    ctx.fillText(text, x + 4 * dpr, y + 0.5 * dpr);
+  }
+}
+
+const spriteCache = new Map<string, HTMLCanvasElement>();
+function spriteCanvas(sprite: Sprite, facing: Facing, frame: WalkFrame): HTMLCanvasElement {
+  const key = `${sprite}|${facing}|${frame}`;
+  let c = spriteCache.get(key);
+  if (!c) { c = toCanvas(spritePixels(sprite, facing, frame)); spriteCache.set(key, c); }
+  return c;
+}
+
+function hexAlpha(color: string, alpha: number): string {
+  const m = /^#([0-9a-f]{6})$/i.exec(color);
+  if (!m) return color;
+  const n = parseInt(m[1] ?? "000000", 16);
+  return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${alpha})`;
+}

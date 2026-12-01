@@ -58,7 +58,8 @@ README §18；决策 D-047 – D-064。047 **WITHDRAWN**（D-047：相关 spec �
 | P1 | `frontend/prototype/world.html`：世界页高保真原型。可直接用浏览器打开 | 已推送（v2：聊天内容改为连贯的故事线） |
 | P2 | `frontend/prototype/hub.html`（世界外主页）+ `shared.js` / `shared.css`（共享数据与聊天组件）+ world.html 右侧面板重做（分层列表、点开整列切换、`Ctrl+K`、请求收件箱与弹窗合并、选圈邀请、永久好友进度、永久群表决） | 已推送 |
 | F0 | 像素素材引擎 `src/art/**`（地形烘焙、小地图、原创形象，纯函数 RGBA 缓冲 + 21 个单测）与 `styles.css` 新设计变量（与旧变量并存） | 已推送（本机 `tsc`、`vitest` 233/233、`vite build` 通过） |
-| F1 | 模拟模式 `/dev/world`、组件陈列 `/dev/ui`（取代 051） | 048 DONE 后开始 |
+| F2a | 世界画布换成 Canvas 2D 像素渲染 `src/infrastructure/canvas/WorldCanvas.ts`（原型画风：烘焙地形、原创形象与走路帧、他人平滑移动、视线雾、像素圈、名字标签），删除 Pixi 版 `WorldRenderer`；公开方法、`world-canvas` 与 `visible-avatars` / `visible-circles` 列表保持不变 | 已推送。**请 Codex 注意**：e2e 里依赖像素取色的断言（如 M4 的 Agent 颜色、血条颜色）请改用 `visible-avatars` 的 `data-controller`、`data-hp` 属性 |
+| F1 | 模拟模式 `/dev/world`、组件陈列 `/dev/ui`（取代 051） | 进行中 |
 | F2 | 世界页正式代码：设计变量、像素素材、布局、拥挤显示（§18.8）、聊天面板（§18.11）、请示卡片 | F1 之后 |
 | F3 | 登录、名片、我的 Agent、用户列表页 | F2 之后 |
 

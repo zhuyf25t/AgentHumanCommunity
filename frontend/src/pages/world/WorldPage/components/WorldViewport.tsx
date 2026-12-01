@@ -5,14 +5,15 @@ import { sendJson } from "@/infrastructure/httpClient";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { AvatarView, Circle, WorldInfo } from "@/infrastructure/contract";
 import type { Pos } from "@/shared/map/camera";
-import { WorldRenderer, type CircleShape } from "@/infrastructure/pixi/WorldRenderer";
+import { WorldCanvas as WorldRenderer, type AvatarLook, type CircleShape, type SelfLook } from "@/infrastructure/canvas/WorldCanvas";
 import type { CommandState } from "@/shared/commandState";
 import type { TerrainGrid } from "@/shared/map/tiledMap";
 import type { ConnectionState } from "@/shared/stores/liveWorldStore";
+import { useCards } from "@/shared/stores/cardStore";
 import { useCircles } from "@/shared/stores/circleStore";
-import { palette } from "@/shared/theme";
 import { circleCenter, circleStyle, phaseLabel } from "../functions/circles";
 import { avatarLook } from "../functions/delegation";
+import { usePlayerNames } from "../hooks/usePlayerNames";
 
 type Props = {
   load: CommandState<WorldInfo>;
@@ -62,16 +63,28 @@ function TerrainView({ grid, you, self, previewSelf, others, hpMax, circleRadius
   const y = self?.tile.y ?? Math.floor(you.y);
   const seen = useMemo(() => visibleTiles(grid, { x, y }, visionRadius), [grid, x, y, visionRadius]);
   const avatars = useMemo(() => Array.from(others.values()).filter(a => seen.has(`${a.tile.x},${a.tile.y}`)), [others, seen]);
-  const look = self && avatarLook(self.controller, hpMax);
-  const playerColor = look?.color ?? (previewSelf ? palette.human : null);
-  const playerHpRatio = look?.hpRatio ?? null;
+  // 名片（形象与显示名）：页面已有的名片缓存；未取到时用默认形象。
+  const cards = useCards();
+  usePlayerNames(useMemo(() => [...avatars.map(a => a.accountId), ...(self ? [self.accountId] : [])], [avatars, self]));
+  const looks = useMemo((): AvatarLook[] => avatars.map((a) => {
+    const entry = cards.get(a.accountId), card = entry?.kind === "known" ? entry.card : null;
+    return { accountId: a.accountId, tile: a.tile, facing: a.facing, controller: a.controller,
+      sprite: card?.face.sprite ?? "Scholar", name: card?.face.displayName ?? "", hpRatio: avatarLook(a.controller, hpMax).hpRatio };
+  }), [avatars, cards, hpMax]);
+  const selfLook = useMemo((): SelfLook => {
+    if (!self && !previewSelf) return null;
+    const entry = self ? cards.get(self.accountId) : undefined, card = entry?.kind === "known" ? entry.card : null;
+    const controller = self?.controller ?? { kind: "Human" as const };
+    return { facing: self?.facing ?? "S", controller, sprite: card?.face.sprite ?? "Scholar", name: "我", hpRatio: avatarLook(controller, hpMax).hpRatio };
+  }, [self, previewSelf, cards, hpMax]);
   const circles = useMemo((): VisibleCircle[] => {
     if (circleRadius === null) return [];
     return nearby.flatMap((circle) => {
       const style = circleStyle(circle.phase);
       if (!style || !seen.has(`${circle.center.x},${circle.center.y}`)) return [];
       const { x, y } = circleCenter(circle);
-      return [{ id: circle.id, cx: x, cy: y, radius: circleRadius, style, name: circle.name, phase: circle.phase }];
+      return [{ id: circle.id, cx: x, cy: y, radius: circleRadius, style, name: circle.name, phase: circle.phase,
+        label: `${circle.name} · ${phaseLabel(circle.phase, Date.now())}` }];
     });
   }, [nearby, circleRadius, seen]);
   const host = useRef<HTMLDivElement>(null);
@@ -109,8 +122,8 @@ function TerrainView({ grid, you, self, previewSelf, others, hpMax, circleRadius
   }, [renderer, grid]);
 
   useEffect(() => {
-    renderer?.setCamera(you, playerColor, playerHpRatio);
-  }, [renderer, you, playerColor, playerHpRatio]);
+    renderer?.setCamera(you, selfLook);
+  }, [renderer, you, selfLook]);
 
   useEffect(() => { renderer?.setVision(grid, seen); }, [renderer, grid, seen]);
 
@@ -127,8 +140,8 @@ function TerrainView({ grid, you, self, previewSelf, others, hpMax, circleRadius
   }
 
   useEffect(() => {
-    renderer?.setAvatars(avatars, hpMax);
-  }, [renderer, avatars, hpMax]);
+    renderer?.setAvatars(looks);
+  }, [renderer, looks]);
 
   useEffect(() => {
     renderer?.setCircles(circles);
@@ -167,7 +180,7 @@ function TerrainView({ grid, you, self, previewSelf, others, hpMax, circleRadius
 
 export function WorldViewport({ load, grid, error, you, self, previewSelf, others, hpMax, connection, monitorAway }: Props) {
   return (
-    <main data-testid="world-viewport" className="absolute inset-0 bg-paper-deep">
+    <main data-testid="world-viewport" className="absolute inset-0 bg-ground">
       {error !== null
         ? <MapError reason={error} />
         : grid && you && <TerrainView grid={grid} you={you} self={self} previewSelf={previewSelf} others={others} hpMax={hpMax}
