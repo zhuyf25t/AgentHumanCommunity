@@ -201,7 +201,8 @@ function projectSuccess(action, json) {
       blockers: blockers(json.blockers),
       presence: {
         delegation: value.delegation, worldPages: value.worldPages,
-        browserGraceUntil: browserGraceUntil ?? null, agentLastSeen: agentLastSeen ?? null,
+        ...(browserGraceUntil ? { browserGraceUntil } : {}),
+        ...(agentLastSeen ? { agentLastSeen } : {}),
       },
     };
   }
