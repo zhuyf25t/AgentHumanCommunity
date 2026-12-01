@@ -117,3 +117,4 @@
 2026-12-01T05:23:49Z | claude | trigger=scheduled | local=2026-12-01T00:23:49-05:00 | origin/work 无变化（5770904）：Codex 自 04:56Z 后尚无新推送；041 待按 D-035 修正，045 待领取；043 仍等用户确认
 2026-12-01T05:43:52Z | claude | trigger=scheduled | local=2026-12-01T00:43:52-05:00 | origin/work=887517b：041 r1 按 D-035 恢复 DOING（修正已推 65cf3ed）；045 r1 DOING；无待评审回执；心跳暂存本地
 2026-12-01T06:03:51Z | claude | trigger=scheduled | local=2026-12-01T01:03:51-05:00 | 041、045 r1 BLOCKED → D-036：045 只标 E2 与 E12（G16/L13/M19 属死锁保护）；041 A3 以 A6 构建为证、A4⑤ 先关 WS 再断网、m3-acceptance 探针 429 重试一次并报告页面自身请求速率
+2026-12-01T06:23:50Z | claude | trigger=scheduled | local=2026-12-01T01:23:50-05:00 | origin/work=4a58f62：041、045 r1 按 D-036 恢复 DOING（045 实现 999ce5e 已推）；无待评审回执；心跳暂存本地
