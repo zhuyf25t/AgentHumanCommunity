@@ -1,0 +1,30 @@
+{
+  "observedUtc": "2026-12-01T13:20:12.7103096+00:00",
+  "tested": "b7203d6e6237550e75a25cb54f7e26ac7c8e0ef1",
+  "commands": [
+    "git --no-optional-locks rev-parse HEAD",
+    "git --no-optional-locks status --porcelain"
+  ],
+  "checkouts": [
+    {
+      "checkout": ".scratch\\codex\\m4-043-t3-candidate",
+      "head": "b7203d6e6237550e75a25cb54f7e26ac7c8e0ef1",
+      "porcelain": [],
+      "exit": 0
+    },
+    {
+      "checkout": ".scratch\\codex\\m4-043-t2-browser",
+      "head": "b7203d6e6237550e75a25cb54f7e26ac7c8e0ef1",
+      "porcelain": [],
+      "exit": 0
+    },
+    {
+      "checkout": ".scratch\\codex\\m4-043-t2-a5",
+      "head": "b7203d6e6237550e75a25cb54f7e26ac7c8e0ef1",
+      "porcelain": [],
+      "exit": 0
+    }
+  ],
+  "acceptancePortListeners": 0,
+  "trackedScreenshotsChanged": 0
+}
