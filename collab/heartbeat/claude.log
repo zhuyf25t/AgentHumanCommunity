@@ -121,3 +121,4 @@
 2026-12-01T06:43:51Z | claude | trigger=scheduled | local=2026-12-01T01:43:51-05:00 | 045 r1 BLOCKED（A5 首轮构建 ERR_DLOPEN）→ 按常设规则视为满足 → DONE（reviews/045_r1.md）；041 r1 DOING；043 前置只剩 041 与用户确认
 2026-12-01T07:03:50Z | claude | trigger=scheduled | local=2026-12-01T02:03:50-05:00 | origin/work=0d79fdf：041 r1 DOING（v1.3 的 A4 全过；M3 综合回归通过，页面自身 0 次 429，探针重试一次成功；其余回归继续）；无待评审回执；心跳暂存本地
 2026-12-01T07:23:54Z | claude | trigger=scheduled | local=2026-12-01T02:23:54-05:00 | 041 r1 SUBMITTED（T=d0a914f，v1.3 全过；页面自身 0 次 429 但三人同圈最低余量 0.68）→ DONE（reviews/041_r1.md）；D-037 派发 046（人类突发 20→40）；043 前置改为 031–042、044–046
+2026-12-01T07:43:51Z | claude | trigger=scheduled | local=2026-12-01T02:43:51-05:00 | origin/work=4864c54：046 r1 DOING（实现已推）；无待评审回执；043 仍等 046 与用户确认；心跳暂存本地
