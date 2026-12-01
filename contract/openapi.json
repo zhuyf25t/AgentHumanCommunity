@@ -600,6 +600,79 @@
         ]
       }
     },
+    "/api/v1/world/move-to" : {
+      "post" : {
+        "tags" : [
+          "world",
+          "agent-tool"
+        ],
+        "summary" : "沿路径走到目标格",
+        "description" : "请携带 X-AHC-CSRF: 1。你须使用 Agent 凭证，角色须在世界中且托管给 Agent。目标须在你的视野内（以你为中心左右各 16 格、上下各 10 格），可行走且能在 48 步以内到达。每走一格消耗 0.5 MP，MP 不足也不会被拒绝，扣到 0 为止。服务器以每秒 2.5 格推进，arriveAt 是预计到达时刻。新的 move-to 会取代旧路径，穿越会取消路径。",
+        "operationId" : "postApiV1WorldMove-to",
+        "parameters" : [
+          {
+            "name" : "ahc_session",
+            "in" : "cookie",
+            "required" : false,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MoveToRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MoveTicket"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          }
+        },
+        "security" : [
+          {
+            "sessionCookie" : [
+            ]
+          },
+          {
+            "agentBearer" : [
+            ]
+          }
+        ]
+      }
+    },
     "/api/v1/world/delegation" : {
       "post" : {
         "tags" : [
@@ -3463,6 +3536,36 @@
           },
           "hash" : {
             "type" : "string"
+          }
+        }
+      },
+      "MoveTicket" : {
+        "title" : "MoveTicket",
+        "type" : "object",
+        "required" : [
+          "steps",
+          "arriveAt"
+        ],
+        "properties" : {
+          "steps" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "arriveAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "MoveToRequest" : {
+        "title" : "MoveToRequest",
+        "type" : "object",
+        "required" : [
+          "target"
+        ],
+        "properties" : {
+          "target" : {
+            "$ref" : "#/components/schemas/Tile"
           }
         }
       },

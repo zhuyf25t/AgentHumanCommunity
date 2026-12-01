@@ -59,6 +59,7 @@ class GatewaySpec extends CatsEffectSuite:
 
   private class TestWorld(val state: Ref[IO, WorldState]) extends WorldApi:
     export WorldApi.m0Placeholder.{delegation, setDelegation, agentSeen, agentLastSeen}
+    export WorldApi.m0Placeholder.{moveTo, advance, encounters}
     def info = WorldApi.m0Placeholder.info
     def selfStatus(id: AccountId) = state.get.map(_.online.get(id))
     def avatars = state.get.map(_.online.values.map(_.avatar).toList)

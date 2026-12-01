@@ -48,6 +48,10 @@ object Main extends IOApp.Simple:
         world.snapshotAll.handleErrorWith(error => IO.println(s"世界快照写入失败，将在下一轮重试（${error.getClass.getSimpleName}）"))
       }.compile.drain
       _ <- Resource.make(snapshots.start)(_.cancel)
+      movement = Stream.awakeEvery[IO](100.millis).evalMap { _ =>
+        world.advance.handleErrorWith(error => IO.println(s"世界路径推进失败，将在下一轮重试（${error.getClass.getSimpleName}）"))
+      }.compile.drain
+      _ <- Resource.make(movement.start)(_.cancel)
       info <- Resource.eval(world.info)
       gateway <- Gateway.live(world, GatewayTiming.from(info.rules))
       identity = IdentityApi.live(xa)

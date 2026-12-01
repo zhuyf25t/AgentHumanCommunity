@@ -71,6 +71,8 @@ export * from './invitationSubject';
 export * from './loginRequest';
 export * from './mapMeta';
 export * from './message';
+export * from './moveTicket';
+export * from './moveToRequest';
 export * from './notEnoughMp';
 export * from './notEnoughMpKind';
 export * from './notFound';

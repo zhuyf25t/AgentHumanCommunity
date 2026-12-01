@@ -41,6 +41,7 @@ private[social] final class SocialTestWorld(
 ) extends WorldApi:
   export WorldApi.m0Placeholder.{info, enter, leave, step, teleport, snapshotAll}
   export WorldApi.m0Placeholder.{delegation, setDelegation, agentSeen, agentLastSeen}
+  export WorldApi.m0Placeholder.{moveTo, advance, encounters}
   def avatars: IO[List[AvatarView]] = positions.get
   def balance(id: AccountId): IO[Mp] = balances.get.map(_.getOrElse(id, GameRules.default.mpMax))
   def selfStatus(id: AccountId): IO[Option[SelfStatus]] =

@@ -111,7 +111,7 @@ class ContractToolsSpec extends CatsEffectSuite:
     assertEquals(names.distinct.size, names.size)
     val required = Set("identity.me", "world.info", "world.teleport", "profile.card", "profile.card.put",
       "profile.directory", "social.relations", "social.circle.create", "social.circle.nearby",
-      "chat.send", "chat.history", "chat.inbox", "chat.verify", "agent.gate")
+      "chat.send", "chat.history", "chat.inbox", "chat.verify", "agent.gate", "world.move-to")
     assertEquals(required -- names, Set.empty[String])
   }
 
@@ -451,7 +451,16 @@ class ContractToolsSpec extends CatsEffectSuite:
         _ <- exportTo(root)
         bytes <- IO.blocking(Files.readAllBytes(root.resolve("contract").resolve("openapi.json")).toVector)
       yield
-        val document = parseBytes(bytes)
+        // D-026: project the explicitly issued 034 additions out before applying the 037 baseline.
+        // The output type MoveTicket and input type MoveToRequest both first enter OpenAPI with move-to.
+        val document = parseBytes(bytes).mapObject { current =>
+          val paths = asObject(field(Json.fromJsonObject(current), "paths"))
+          val components = asObject(field(Json.fromJsonObject(current), "components"))
+          val schemas = asObject(field(Json.fromJsonObject(components), "schemas"))
+          current.add("paths", Json.fromJsonObject(paths.remove("/api/v1/world/move-to")))
+            .add("components", Json.fromJsonObject(components.add("schemas",
+              Json.fromJsonObject(schemas.remove("MoveToRequest").remove("MoveTicket")))))
+        }
         val paths = asObject(field(document, "paths"))
         val newPath = "/api/v1/agent/tools"
         val newItem = asObject(field(Json.fromJsonObject(paths), newPath))

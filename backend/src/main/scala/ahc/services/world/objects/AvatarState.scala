@@ -13,3 +13,4 @@ enum StepResult: // [FROZEN]
 
 final case class TeleportRequest(target: Tile) derives Codec.AsObject, Schema // [FROZEN]
 final case class DelegationRequest(delegation: ActorKind) derives Codec.AsObject, Schema // [FROZEN]
+final case class MoveToRequest(target: Tile) derives Codec.AsObject, Schema // [FROZEN]
