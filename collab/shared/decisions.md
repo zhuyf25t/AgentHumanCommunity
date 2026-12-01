@@ -124,3 +124,7 @@
 - 本地披露检查覆盖**所有携带自由文本的写工具**（`chat.send`、`profile.card.put`、`social.circle.create` / `rename` 等），不只 `chat.send`；README §12 的字面以本决定为准。
 - 038 在 `scripts/verify.ps1` 末尾追加第八步 `node --test agent-skill/test/`。038 DONE 之后，任何工单写的"七步"都读作"八步"，验收须全部为 0；`loadTest` 的单步复跑条款不变。
 - `ahc.mjs` 的工具清单只取服务器 `agent/tools` 并本地缓存，不回退到随附的 `tools.json`。
+## D-030 · 限流参数（2026-12-01，Claude；042 起草问题）
+- Agent 平均 1 次/秒、突发 5；人类平均 5 次/秒、突发 20；注册 / 登录 / 配对按连接 IP 每分钟 10 次（不信任 `X-Forwarded-For`，M6 引入反向代理时再处理可信代理）。
+- `AHC_RATE_UNAUTH_PER_MIN` 可覆盖每分钟次数，只用于浏览器回归（设 1000，写进 runbook）；042 的 A5 与 043 的限流验收必须用默认值。
+- 限流说明同时写进 `tools.json` 顶层说明与 SKILL.md。
