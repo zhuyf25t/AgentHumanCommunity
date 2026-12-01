@@ -1,0 +1,18 @@
+diff --git a/backend/src/test/scala/ahc/services/realtime/EventBusSpec.scala b/backend/src/test/scala/ahc/services/realtime/EventBusSpec.scala
+index 6dbcd12..3fd4502 100644
+--- a/backend/src/test/scala/ahc/services/realtime/EventBusSpec.scala
++++ b/backend/src/test/scala/ahc/services/realtime/EventBusSpec.scala
+@@ -2,0 +3 @@ package ahc.services.realtime
++import ahc.Load
+@@ -51 +52 @@ class EventBusSpec extends CatsEffectSuite:
+-  test("E2 300 publishes finish within the limits and a slow subscriber keeps the newest 256") {
++  test("E2 300 publishes finish within the limits and a slow subscriber keeps the newest 256".tag(Load)) {
+diff --git a/backend/src/test/scala/ahc/services/realtime/RelaySpec.scala b/backend/src/test/scala/ahc/services/realtime/RelaySpec.scala
+index 076d599..628e765 100644
+--- a/backend/src/test/scala/ahc/services/realtime/RelaySpec.scala
++++ b/backend/src/test/scala/ahc/services/realtime/RelaySpec.scala
+@@ -2,0 +3 @@ package ahc.services.realtime
++import ahc.Load
+@@ -393 +394 @@ class RelaySpec extends CatsEffectSuite:
+-  test("E12 acquaintance, circle creation and chat each send one current Status to every payer page within one second") {
++  test("E12 acquaintance, circle creation and chat each send one current Status to every payer page within one second".tag(Load)) {
