@@ -17,8 +17,8 @@ README §18；决策 D-047 – D-064。047 **WITHDRAWN**（D-047：相关 spec �
 | 048 | [按格移动、视线视野与点击寻路](tickets/048_be-world_grid-movement-vision.md) | 无（基于 `m4`） | **DONE**（[r2](reviews/048_r2.md)，T = `55ce2bc`） | — | `services/{world,realtime,agent,social}/**`（main + test）、v1.1 新增 `JsonConventionsSpec`、`RateLimitHttpSpec`、`ContractToolsSpec` 及仅因删改类型而需适配的 `backend/src/test/**`、`ContractExport`、`Main`（仅装配）、`contract/**`、`agent-skill/tools.json`、`src/generated/**`、`src/infrastructure/**`、`src/shared/**`（不含 `styles.css`）、`src/pages/world/**`、`frontend/e2e/**`、`scripts/load/**` |
 | 051 | [模拟模式 `/dev/world`、`/dev/ui` 与一键截图](tickets/051_fe-dev_mock-mode-shots.md) | — | **WITHDRAWN**（D-054，由 Claude 的 F1 完成） | — | — |
 | 049 | [Agent 身体模式与 `agent/wait`·`look`·`act`·`history`（含分级唤醒与 `Digest`）](tickets/049_be-agent_body-modes-wait-act.md) | 048 DONE ✔ | **DONE**（[r2](reviews/049_r2.md)，T = `4dcf183`） | — | （已完成） |
-| 050 | [`ahc.mjs` 新命令、本地会话摘要与新 SKILL.md](tickets/050_sk-agent_cli-wait-skill.md) | 049 DONE ✔ | TODO | r1 DOING（`7d86645` 领取） | `agent-skill/{ahc.mjs,SKILL.md,README.md,test/**}`、`scripts/load/agent-sim.mjs`、`frontend/e2e/**` |
-| 056 | [请求收件箱、互邀即成与拉人进临时圈](tickets/056_be-social_requests-inbox-circle-invite.md) | 049 DONE ✔ | TODO（与 050 的白名单都含 `frontend/e2e/**`，050 完成后领取） | — | `services/social/**`、`services/agent/**`、`services/world/**`（仅读位置与设身体模式）、一个新迁移、`ContractExport`、`Main`、`contract/**`、`agent-skill/tools.json`、`src/generated/**`、`frontend/e2e/**` |
+| 050 | [`ahc.mjs` 新命令、本地会话摘要与新 SKILL.md](tickets/050_sk-agent_cli-wait-skill.md) | 049 DONE ✔ | **DONE**（[r1](reviews/050_r1.md)，T = `dbdbd82`） | — | `agent-skill/{ahc.mjs,SKILL.md,README.md,test/**}`、`scripts/load/agent-sim.mjs`、`frontend/e2e/**` |
+| 056 | [请求收件箱、互邀即成与拉人进临时圈](tickets/056_be-social_requests-inbox-circle-invite.md) | 049 DONE ✔ | TODO（**可领取**；`Ask` / `InviteTo` 以 `Idempotency-Key` 请求头去重，见 050 评审） | — | `services/social/**`、`services/agent/**`、`services/world/**`（仅读位置与设身体模式）、一个新迁移、`ContractExport`、`Main`、`contract/**`、`agent-skill/tools.json`、`src/generated/**`、`frontend/e2e/**` |
 
 ### 提案（未派发）
 
