@@ -471,7 +471,12 @@ test("三个账号完成绿圈到黄圈、圈聊、私聊与消息链验收", as
       const history = await c.page.getByTestId("message-body").allTextContents();
       expect(history.length).toBeGreaterThanOrEqual(4);
       const cursor = c.wire.statuses.length;
-      await moveUntil(c, "d", pos => distance(pos, center()) > 4.5);
+      // The north/south lanes through spawn are walkable. Choose the side clear of A and B.
+      const origin = latest(c).pos;
+      const southOccupied = [a, b].some(p => latest(p).pos.x === origin.x && latest(p).pos.y > origin.y);
+      const outward = southOccupied ? "w" : "s";
+      const inward = southOccupied ? "s" : "w";
+      await moveUntil(c, outward, pos => distance(pos, center()) > 4.5);
       const outside = c.wire.statuses.slice(cursor).find(s => distance(s.pos, center()) > 4.5)!;
       const outDeadline = outside.at + 3000;
       const input = c.page.getByTestId("chat-input");
@@ -484,7 +489,7 @@ test("三个账号完成绿圈到黄圈、圈聊、私聊与消息链验收", as
       expect(messages).toEqual(expect.arrayContaining(history));
       notes.push("C 在 " + JSON.stringify(outside.pos) + " 距圈心 " + distance(outside.pos, center()).toFixed(3) + "，圈外可读 " + messages.length + " 条历史");
       await shot(c, evidence, "out-of-circle");
-      await moveUntil(c, "a", pos => distance(pos, center()) <= 3.5);
+      await moveUntil(c, inward, pos => distance(pos, center()) <= 3.5);
       notes.push("C 返回 " + JSON.stringify(latest(c).pos) + " 距圈心 " + distance(latest(c).pos, center()).toFixed(3));
       await expect(input).toBeEnabled();
       const message = "我回到验收圈了";
