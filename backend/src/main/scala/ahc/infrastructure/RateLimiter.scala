@@ -21,7 +21,7 @@ final case class RateLimits(agent: Bucket, human: Bucket, unauthenticated: Bucke
 object RateLimits:
   val default: RateLimits = RateLimits(
     agent = Bucket(1.0, 5),
-    human = Bucket(5.0, 20),
+    human = Bucket(5.0, 40),
     unauthenticated = Bucket(10.0 / 60.0, 10)
   ) // [FROZEN]
 
