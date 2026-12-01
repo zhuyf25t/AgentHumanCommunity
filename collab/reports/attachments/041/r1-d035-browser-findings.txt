@@ -1,0 +1,19 @@
+041 A4/A5/A7 · D-035 浏览器复验
+T=65cf3edddfd62f680d19618b70137c5d0fd28f9d
+
+A4 原生 Playwright 退出 1，用时 44.436 秒，1 个 worker、0 次重试。
+无头完整 Chromium 159.0.8154.6，1440×900，系统命令行和 CDP 均确认三个反节流开关缺席。
+本轮实际 API JVM PID 21496（8080）；Vite PID 14360（5173），代理与直连对同一 world/info 返回一致结果。
+PostgreSQL 16 端口 55431，浏览器库 ahc_m4_041_r1_browser_v2，OID 294288。启动前用户关系为 0，服务启动后 Flyway 成功迁移 2 条，后端 JVM 10 条客户端连接匹配 PostgreSQL 端观测。
+后端按 D-030 设 AHC_RATE_UNAUTH_PER_MIN=1000。
+
+① 安静窗口 05:44:19.118Z–05:44:49.118Z（2026-12-01，30,000 ms）。端点按 relations/inbox/circle/nearby/history 排列，A/B 各 1/1/1/0。
+A 窗口内三条请求距开始 35.66、35.96、29,381.43 ms。B 分别为 29,773.12、29,773.33、29,673.37 ms。响应均为 200。
+② B 的未读 1→2，Posted 帧到角标 5.53 ms，A 发送 HTTP 响应到角标 4.04 ms。B 实际点击会话后 109.10 ms 显示消息、225.10 ms 清零。history 响应到正文 30.06 ms，read 响应到清零 58.93 ms。
+③ B 的 InvitationSent 帧到邀请提示 10.52 ms。A 的服务器 Status MP=85.172，于 05:44:50.443Z 接收。画圈前显示 100，HTTP 响应于 05:44:50.454Z，31.29 ms 后对话框关闭、HUD 仍为 85，基线 85.172，临时扣费为 0。Status 到成功回调后的校准为 42.26 ms。
+④ 到达 A 的 CircleChanged 帧到圈列表及地图同为 53.80 ms，到达 B 的帧到地图 61.95 ms。接受 HTTP 响应后 87.06 ms 双端地图均更新为 Forming。
+⑤ 依次通过 navigator.onLine=false 和真实 HTTP 失败的断言；辅助函数向唯一匹配的、处于 OPEN 的 Chromium WebSocket 调用 close()，随后旧连接的 CDP Network.webSocketClosed 没有在 2500 ms 内出现。失败消息为“旧世界 WebSocket 未真正关闭”。尚未发送离线消息或开始重连恢复测量。
+⑥ 未执行。保留两张实际 1440×900 截图，人工核对未读角标和画圈邀请。重连截图未产生。
+
+A5 的 11 个文件未启动，原生退出码不存在。顶层 A5 聚合标记 1 表示验收未完成。
+A7 对照了 T 的 264 个已跟踪 PNG；无覆盖，git --no-optional-locks status --porcelain 输出为空。API、Vite 均停止，自有监听已释放。受测代码保持原样，首跑未重试。

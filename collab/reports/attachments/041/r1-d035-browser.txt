@@ -1,0 +1,4 @@
+T=65cf3edddfd62f680d19618b70137c5d0fd28f9d | same backend PID=21496 same Vite PID=14360 same database=ahc_m4_041_r1_browser_v2 OID=294288
+A4 | native launches/full headless Chromium=1 | OS readbacks=1 | version=159.0.8154.6 | matching DB sockets=10
+Viewport=1440x900 | ignored Playwright defaults --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding
+Historical screenshot archive checked separately. Owned jobs closed=true remaining listeners=0

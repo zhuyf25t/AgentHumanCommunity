@@ -1,0 +1,3 @@
+A4 initial | HEAD=65cf3edddfd62f680d19618b70137c5d0fd28f9d | git --no-optional-locks status --porcelain=<empty>
+A4 before Playwright | HEAD=65cf3edddfd62f680d19618b70137c5d0fd28f9d | git --no-optional-locks status --porcelain=<empty>
+A7 after preserving fresh screenshots and restoring original bytes | HEAD=65cf3edddfd62f680d19618b70137c5d0fd28f9d | git --no-optional-locks status --porcelain=<empty>

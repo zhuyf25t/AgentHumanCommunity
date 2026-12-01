@@ -1,0 +1,23 @@
+{
+  "tested": "65cf3edddfd62f680d19618b70137c5d0fd28f9d",
+  "database": "ahc_m4_041_r1_browser_v2",
+  "oid": "294288",
+  "initialNonstandardSchemas": 0,
+  "initialUserRelations": 0,
+  "successfulMigrations": 2,
+  "backendListenerPid": 21496,
+  "backendMemberOfNewJob": true,
+  "postgresPort": 55431,
+  "matchingPgClientPorts": [
+    60472,
+    60474,
+    60475,
+    60477,
+    60478,
+    60479,
+    60481,
+    60482,
+    60483,
+    60484
+  ]
+}

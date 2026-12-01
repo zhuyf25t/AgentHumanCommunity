@@ -1,0 +1,5 @@
+041 A4 | T=65cf3edddfd62f680d19618b70137c5d0fd28f9d
+frontend > npx.cmd playwright test --workers=1 --trace=off --config <scratch>/m4-041-d035-browsertools/playwright.cjs e2e/m4-relay.spec.ts
+startUTC=2026-12-01T05:44:09.936Z endUTC=2026-12-01T05:44:54.372Z seconds=44.436 native exit=1 | m4-relay passed=0/1 | workers=1 retries=0
+  m4-relay.spec.ts:358 | failed | ms=39166 | retry=0
+  failure source=m4-relay.spec.ts:54

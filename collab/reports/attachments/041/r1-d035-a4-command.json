@@ -1,0 +1,26 @@
+{
+  "tested": "65cf3edddfd62f680d19618b70137c5d0fd28f9d",
+  "group": "A4",
+  "database": "ahc_m4_041_r1_browser_v2",
+  "oid": "294288",
+  "workdir": "frontend",
+  "program": "npx.cmd",
+  "arguments": [
+    "playwright",
+    "test",
+    "--workers=1",
+    "--trace=off",
+    "--config",
+    "<scratch>/m4-041-d035-browsertools/playwright.cjs",
+    "e2e/m4-relay.spec.ts"
+  ],
+  "start": "2026-12-01T05:44:09.936Z",
+  "end": "2026-12-01T05:44:54.372Z",
+  "seconds": 44.436,
+  "exitCode": 1,
+  "signal": null,
+  "launches": 1,
+  "invalidLaunches": 0,
+  "osObserved": 1,
+  "osInvalid": 0
+}

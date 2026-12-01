@@ -1,0 +1,184 @@
+{
+  "outcome": "FAIL",
+  "lastPhase": "⑤ 实际离线与重连",
+  "browser": {
+    "executable": "chrome.exe",
+    "version": "159.0.8154.6",
+    "headless": true,
+    "excludedFlagsAbsent": true
+  },
+  "events": [
+    {
+      "name": "② 未读计数",
+      "before": 1,
+      "after": 2,
+      "seq": 2
+    },
+    {
+      "name": "② 私聊未读",
+      "from": "B WS Posted",
+      "startUtc": "2026-12-01T05:44:49.545Z",
+      "to": "B friend-unread +1",
+      "endUtc": "2026-12-01T05:44:49.551Z",
+      "elapsedMs": 5.53,
+      "limitMs": 1000
+    },
+    {
+      "name": "② 私聊 HTTP 到未读",
+      "from": "A HTTP send",
+      "startUtc": "2026-12-01T05:44:49.547Z",
+      "to": "B friend-unread +1",
+      "endUtc": "2026-12-01T05:44:49.551Z",
+      "elapsedMs": 4.04,
+      "limitMs": 1000
+    },
+    {
+      "name": "② 打开后显示",
+      "from": "B HTTP history",
+      "startUtc": "2026-12-01T05:44:50.057Z",
+      "to": "B message-body",
+      "endUtc": "2026-12-01T05:44:50.087Z",
+      "elapsedMs": 30.06,
+      "limitMs": 1000
+    },
+    {
+      "name": "② 打开会话到消息",
+      "from": "B 会话按钮真实点击",
+      "startUtc": "2026-12-01T05:44:49.978Z",
+      "to": "B message-body",
+      "endUtc": "2026-12-01T05:44:50.087Z",
+      "elapsedMs": 109.1,
+      "limitMs": 1000
+    },
+    {
+      "name": "② 已读后清零",
+      "from": "B HTTP read",
+      "startUtc": "2026-12-01T05:44:50.144Z",
+      "to": "B friend-unread 消失",
+      "endUtc": "2026-12-01T05:44:50.203Z",
+      "elapsedMs": 58.93,
+      "limitMs": 1000
+    },
+    {
+      "name": "② 打开会话到清零",
+      "from": "B 会话按钮真实点击",
+      "startUtc": "2026-12-01T05:44:49.978Z",
+      "to": "B friend-unread 消失",
+      "endUtc": "2026-12-01T05:44:50.203Z",
+      "elapsedMs": 225.1,
+      "limitMs": 1000
+    },
+    {
+      "name": "③ 画圈邀请",
+      "from": "B WS InvitationSent",
+      "startUtc": "2026-12-01T05:44:50.444Z",
+      "to": "B ToCircle prompt",
+      "endUtc": "2026-12-01T05:44:50.454Z",
+      "elapsedMs": 10.52,
+      "limitMs": 1000
+    },
+    {
+      "name": "③ 画圈 HTTP 到邀请",
+      "from": "A HTTP circle/create",
+      "startUtc": "2026-12-01T05:44:50.454Z",
+      "to": "B ToCircle prompt",
+      "endUtc": "2026-12-01T05:44:50.454Z",
+      "elapsedMs": -0.01,
+      "limitMs": 1000
+    },
+    {
+      "name": "③ Status 校准 HUD",
+      "from": "A WS Status",
+      "startUtc": "2026-12-01T05:44:50.443Z",
+      "to": "A mp-value 校准",
+      "endUtc": "2026-12-01T05:44:50.485Z",
+      "elapsedMs": 42.26,
+      "limitMs": 1000
+    },
+    {
+      "name": "③ HTTP 成功后校准 HUD",
+      "from": "A HTTP circle/create",
+      "startUtc": "2026-12-01T05:44:50.454Z",
+      "to": "A mp-value 校准",
+      "endUtc": "2026-12-01T05:44:50.485Z",
+      "elapsedMs": 31.29,
+      "limitMs": 1000
+    },
+    {
+      "name": "③ MP 扣费观测",
+      "before": 100,
+      "statusMp": 85.172,
+      "statusUtc": "2026-12-01T05:44:50.443Z",
+      "httpResponseUtc": "2026-12-01T05:44:50.454Z",
+      "httpCompletedUtc": "2026-12-01T05:44:50.448Z",
+      "transitions": [
+        {
+          "utc": "2026-12-01T05:44:50.360Z",
+          "hud": 100,
+          "base": 99.176,
+          "spent": 0,
+          "dialogClosed": false
+        },
+        {
+          "utc": "2026-12-01T05:44:50.454Z",
+          "hud": 85,
+          "base": 85.172,
+          "spent": 0,
+          "dialogClosed": false
+        },
+        {
+          "utc": "2026-12-01T05:44:50.485Z",
+          "hud": 85,
+          "base": 85.172,
+          "spent": 0,
+          "dialogClosed": true
+        }
+      ]
+    },
+    {
+      "name": "④ A 圈列表 Forming",
+      "from": "A WS CircleChanged",
+      "startUtc": "2026-12-01T05:44:51.029Z",
+      "to": "A circle-row Forming",
+      "endUtc": "2026-12-01T05:44:51.082Z",
+      "elapsedMs": 53.8,
+      "limitMs": 1000
+    },
+    {
+      "name": "④ 接受 HTTP 到 A 圈列表",
+      "from": "B HTTP circle/respond",
+      "startUtc": "2026-12-01T05:44:50.995Z",
+      "to": "A circle-row Forming",
+      "endUtc": "2026-12-01T05:44:51.082Z",
+      "elapsedMs": 87.06,
+      "limitMs": 1000
+    },
+    {
+      "name": "④ A 可见圈同步",
+      "from": "A WS CircleChanged",
+      "startUtc": "2026-12-01T05:44:51.029Z",
+      "to": "A visible-circle Forming",
+      "endUtc": "2026-12-01T05:44:51.082Z",
+      "elapsedMs": 53.8,
+      "limitMs": 1000
+    },
+    {
+      "name": "④ B 可见圈同步",
+      "from": "B WS CircleChanged",
+      "startUtc": "2026-12-01T05:44:51.020Z",
+      "to": "B visible-circle Forming",
+      "endUtc": "2026-12-01T05:44:51.082Z",
+      "elapsedMs": 61.95,
+      "limitMs": 1000
+    },
+    {
+      "name": "④ 接受到双端地图同步",
+      "from": "B HTTP circle/respond",
+      "startUtc": "2026-12-01T05:44:50.995Z",
+      "to": "A、B visible-circle Forming",
+      "endUtc": "2026-12-01T05:44:51.082Z",
+      "elapsedMs": 87.06,
+      "limitMs": 1000
+    }
+  ]
+}
