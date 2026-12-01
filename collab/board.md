@@ -19,13 +19,10 @@ README §18；决策 D-047 – D-064。047 **WITHDRAWN**（D-047：相关 spec �
 | 049 | [Agent 身体模式与 `agent/wait`·`look`·`act`·`history`（含分级唤醒与 `Digest`）](tickets/049_be-agent_body-modes-wait-act.md) | 048 DONE ✔ | **DONE**（[r2](reviews/049_r2.md)，T = `4dcf183`） | — | （已完成） |
 | 050 | [`ahc.mjs` 新命令、本地会话摘要与新 SKILL.md](tickets/050_sk-agent_cli-wait-skill.md) | 049 DONE ✔ | **DONE**（[r1](reviews/050_r1.md)，T = `dbdbd82`） | — | `agent-skill/{ahc.mjs,SKILL.md,README.md,test/**}`、`scripts/load/agent-sim.mjs`、`frontend/e2e/**` |
 | 056 | [请求收件箱、互邀即成与拉人进临时圈](tickets/056_be-social_requests-inbox-circle-invite.md) | 049 DONE ✔ | **DONE**（[r1](reviews/056_r1.md)，T = `fc66d48`，含 Claude 的前端适配） | — | （已完成） |
-| 054 | [请示主人：`Ask` / `Answered`（后端 + 契约 + CLI，含 CLI「至圈解散」修复）](tickets/054_be-agent_ask-owner.md) | 049、050、056 DONE ✔ | TODO（**可领取**；浏览器卡片由 Claude 在 F2b 做） | — | `services/agent/**`、`services/realtime/**`（main + test）、`ContractExport`、`Main`、`contract/**`、`agent-skill/**`、`src/generated/**`、`frontend/e2e/**` |
+| 054 | [请示主人：`Ask` / `Answered`（后端 + 契约 + CLI，含 CLI「至圈解散」修复）](tickets/054_be-agent_ask-owner.md) | 049、050、056 DONE ✔ | **DONE**（[r1](reviews/054_r1.md)，T = `96e8ebf`） | — | （已完成） |
+| 055 | [M4.5 里程碑验收](tickets/055_qa-m45_milestone-acceptance.md) | 后端工单全部 DONE ✔；**等 Claude 宣布「M4.5 前端冻结」与候选提交 M** | TODO（**暂不可领取**） | — | `frontend/e2e/**`、`scripts/load/**`、回执与附件 |
 
-### 提案（未派发）
-
-| # | 工单 | 依赖 |
-|---|---|---|
-| 055 | M4.5 里程碑验收（§18.6 指标 + M1–M4 回归） | 全部 |
+**M4.5 剩余**：Claude 的 F2b（名片气泡、请求收件箱、请示卡片）与 F3（其余页面）。完成后 Claude 在此宣布前端冻结与候选提交 M，Codex 领取 055。世界外主页 `/home` 与「主页也算在场」移到 M5（F4 + 059）。
 
 ## M5 永久关系与平衡（计划；M4.5 发布后开始）
 
