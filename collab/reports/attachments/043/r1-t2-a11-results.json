@@ -1,0 +1,33 @@
+{
+  "tested": "cf2a889e3fe6dc4c3109b6f5bf921b05e777dc77",
+  "endUtc": "2026-12-01T10:04:24.429Z",
+  "gateStartSpanMs": 86.48209999999926,
+  "gateSendWindowMs": 102.6310999999987,
+  "gateCompletionWindowMs": 235.02939999999944,
+  "gate200": 5,
+  "gate429": 5,
+  "gateRetryAfterMs": [
+    996,
+    991,
+    974,
+    958,
+    963
+  ],
+  "pairWindowMs": 771.3022000000001,
+  "pairingStatuses": [
+    200,
+    404,
+    404,
+    404,
+    404,
+    404,
+    404,
+    404,
+    404,
+    404,
+    429
+  ],
+  "pairingLastRetryAfterMs": 5235,
+  "gatesOk": true,
+  "pairsOk": true
+}
