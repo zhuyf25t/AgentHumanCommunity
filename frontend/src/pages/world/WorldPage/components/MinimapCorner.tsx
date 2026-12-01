@@ -1,7 +1,7 @@
 // 右上角常驻小地图：显示整张地图与"你"的位置；点击打开大地图（README §11.1）。
 import { useLayoutEffect, useRef } from "react";
 import type { TerrainGrid } from "@/shared/map/tiledMap";
-import { terrainPixels } from "@/shared/map/terrainPixels";
+import { paintMinimap } from "@/art/terrain";
 import { useSocial } from "@/shared/stores/socialStore";
 import { circleStyle } from "../functions/circles";
 import type { MapMeta, Tile } from "@/infrastructure/contract";
@@ -15,7 +15,7 @@ export function TerrainPreview({ grid, testId }: { grid: TerrainGrid; testId: st
     const context = canvas.current?.getContext("2d");
     if (!context) return;
     const image = context.createImageData(grid.width, grid.height);
-    image.data.set(terrainPixels(grid));
+    image.data.set(paintMinimap(grid).data);   // 与世界画布同一套配色（src/art）
     context.putImageData(image, 0, 0);
   }, [grid]);
 

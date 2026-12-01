@@ -3,6 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { AvatarView, Facing, WorldInfo } from "@/infrastructure/contract";
 import { mapText } from "@/infrastructure/mapAsset";
+import { ActionBar } from "@/pages/world/WorldPage/components/ActionBar";
+import { MinimapCorner } from "@/pages/world/WorldPage/components/MinimapCorner";
+import { PlayerCardHud } from "@/pages/world/WorldPage/components/PlayerCardHud";
 import { WorldViewport } from "@/pages/world/WorldPage/components/WorldViewport";
 import type { Pos } from "@/shared/map/camera";
 import { parseTerrainGrid, terrainAt, walkableTerrain, type TerrainGrid } from "@/shared/map/tiledMap";
@@ -118,6 +121,11 @@ export default function DevWorld() {
     <div data-testid="dev-world" style={{ position: "fixed", inset: 0, background: "#0e151c" }}>
       <WorldViewport load={{ kind: "succeeded", result: info }} grid={grid} error={null} you={you} self={self} previewSelf
         others={others} hpMax={devRules.hpMax} connection={{ kind: "live", role: "Pilot" }} monitorAway={false} />
+      <PlayerCardHud session={{ kind: "signedIn", actor: { account: { id: devSelf.id, email: "dev@example.org", handle: devSelf.handle }, via: "Human" } }}
+        rules={devRules} delegation="Human" controller={{ kind: "Human" }} />
+      <MinimapCorner map={info.map} grid={grid} you={self?.tile ?? null} onOpen={() => undefined} />
+      <ActionBar onOpenBigMap={() => undefined} signedIn inWorld role="Pilot" nearby={[]} refresh={() => undefined}
+        delegation={null} delegationCommand={{ kind: "idle" }} onToggleDelegation={() => undefined} />
     </div>
   );
 }

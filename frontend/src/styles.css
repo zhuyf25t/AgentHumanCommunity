@@ -1,21 +1,21 @@
 @import "tailwindcss";
 
-/* 设计常量（与 src/shared/theme.ts 保持一致）。 */
+/* 设计常量（Claude，README §18.5；与 frontend/prototype/shared.css 一致）。
+   ink / paper 是旧页面使用的变量名：F2b 起它们指向新的深色玻璃视觉（ink = 文字色，paper = 面板色），
+   各组件改写完成后再统一改名。hp / mp / human / agent 的取值保持不变（e2e 会取色核对）。 */
 @theme {
-  --color-ink: #3b2f2f;
-  --color-paper: #f6efdc;
-  --color-paper-deep: #eadfc2;
+  --color-ink: #eef3f6;
+  --color-paper: #121d27;
+  --color-paper-deep: #1b2a37;
   --color-hp: #e05a47;
   --color-mp: #4a7bd1;
   --color-human: #f28c28;
   --color-agent: #c964cf;
-  --color-system: #8a8a8a;
+  --color-system: #8c99a6;
   --color-circle-forming: #5bbf6a;
   --color-circle-settled: #e8c547;
-  --font-pixel: "Fusion Pixel 12px Proportional zh_hans", "Ark Pixel 12px Proportional zh_cn", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+  --font-pixel: "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
 
-  /* M4.5 新视觉（Claude，README §18.5；与 frontend/prototype/shared.css 一致）。
-     旧的 paper / ink 变量在 F2、F3 替换完页面后删除；在此之前新旧并存，避免影响进行中的验收。 */
   --color-ground: #0e151c;          /* 画布外、雾的底色 */
   --color-panel: rgb(18 29 39 / 0.94);
   --color-panel-solid: #121d27;
@@ -43,59 +43,70 @@ body,
 }
 
 body {
-  font-family: var(--font-pixel);
-  color: var(--color-ink);
-  background: var(--color-paper);
-  -webkit-font-smoothing: none;
+  font-family: var(--font-text);
+  color: var(--color-text);
+  background: var(--color-ground);
+  color-scheme: dark;
 }
 
+:focus-visible { outline: 2px solid var(--color-mp-new); outline-offset: 2px; }
+
 @layer components {
-  /* 像素面板：两层硬边框 + 硬阴影，没有圆角模糊。 */
+  /* 深色玻璃面板（原型 P1 / P2）。 */
   .pixel-panel {
-    background: var(--color-paper);
-    border: 2px solid var(--color-ink);
-    box-shadow:
-      inset -2px -2px 0 0 var(--color-paper-deep),
-      inset 2px 2px 0 0 #fffaf0,
-      3px 3px 0 0 rgb(59 47 47 / 0.35);
-    image-rendering: pixelated;
+    background: var(--color-panel);
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
+    color: var(--color-text);
   }
 
   .pixel-button {
-    background: var(--color-paper);
-    border: 2px solid var(--color-ink);
-    box-shadow:
-      inset -2px -2px 0 0 var(--color-paper-deep),
-      2px 2px 0 0 var(--color-ink);
-    padding: 4px 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 4px 12px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-control);
+    background: var(--color-raise);
+    color: var(--color-text);
     font-size: 13px;
     line-height: 1.2;
+    white-space: nowrap;
     cursor: pointer;
   }
-  .pixel-button:hover {
-    background: #fffaf0;
-  }
-  .pixel-button:active {
-    transform: translate(2px, 2px);
-    box-shadow: inset -2px -2px 0 0 var(--color-paper-deep);
-  }
-  .pixel-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
+  .pixel-button:hover { border-color: rgb(214 232 245 / 0.28); background: var(--color-raise-2); }
+  .pixel-button:active { transform: translateY(1px); }
+  .pixel-button:disabled { opacity: 0.45; cursor: not-allowed; }
 
   .pixel-bar {
-    height: 10px;
-    border: 2px solid var(--color-ink);
-    background: var(--color-paper-deep);
+    height: 6px;
+    border: 0;
+    border-radius: 3px;
+    background: rgb(255 255 255 / 0.08);
+    overflow: hidden;
   }
 
   .world-placeholder,
   .map-surface {
-    background-color: var(--color-paper-deep);
+    background-color: var(--color-ground);
   }
 
   .terrain-preview {
     image-rendering: pixelated;
   }
+
+  input, textarea, select {
+    color: var(--color-text);
+    background: var(--color-ground);
+    border-color: var(--color-line);
+  }
+}
+
+/* 过渡期（F2b 改写组件之前）：旧组件里的实心「墨色边框」改为细分隔线，「墨色遮罩」改为深色遮罩。 */
+@layer utilities {
+  [class*="border-ink"] { border-color: var(--color-line); }
+  [class*="bg-ink/"] { background-color: rgb(8 12 16 / 0.62); }
 }
