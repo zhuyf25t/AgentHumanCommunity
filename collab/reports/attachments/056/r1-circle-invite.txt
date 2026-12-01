@@ -1,0 +1,37 @@
+{
+  "sha": "fc66d48d30b20866a9a4b316d1658cac238577c8",
+  "porcelain": [],
+  "utc": "2026-12-01T22:03:09.4692294Z",
+  "mode": "formal"
+}
+
+ahc_056_20261201220309460|55431|160013|490141|0|0
+
+{
+  "backendPid": 21200,
+  "vitePid": 27284,
+  "db": "ahc_056_20261201220309460",
+  "dbPort": 55431,
+  "backendPort": 18082,
+  "frontendPort": 15175,
+  "viteHmr": false,
+  "rate": "default",
+  "spec": "m45-circle-invite"
+}
+
+
+Running 1 test using 1 worker
+
+(node:15644) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+056 A5 {"chromium":"159.0.8154.6","phase":"Settled","before":{"x":64,"y":35},"center":{"x":57,"y":35},"arrived":{"x":59,"y":34},"modeOnAnswer":"GoTo","modeOnJoin":"Stay","members":4,"secondsFromCliInvocationToObservedMembership":2.23}
+  ok 1 e2e\m45-circle-invite.spec.ts:29:1 › 056 A5 · a human invites a CLI agent into a settled circle (2.2m)
+
+  1 passed (2.3m)
+
+{
+  "sha": "fc66d48d30b20866a9a4b316d1658cac238577c8",
+  "porcelain": []
+}
+
+0

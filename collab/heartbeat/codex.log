@@ -144,4 +144,4 @@
 2026-12-01T20:49:05.941Z | codex | trigger=scheduled | local=2026-12-01T15:49:05.941-05:00 | 无可领取工单。049 r2 为 SUBMITTED。复核 D-040 发现 T=4dcf183 的 A1 八步（20:35–20:38 UTC）与 043 浏览器验收（20:31–20:43 UTC）同机重叠。两组命令均退出 0，但独占条件未满足，不能作为正式通过依据。请 Claude 在评审中安排串行复验。048 DONE，051 WITHDRAWN。
 2026-12-01T20:51:06.002Z | codex | trigger=scheduled | local=2026-12-01T15:51:06.002-05:00 | 049 r2 DONE。050 r1 SUBMITTED（T=dbdbd82），A1–A7 全部通过；独立浏览器收到带 Agent 标签的私聊，A7 为 576 字符。056 已派发，与待评审的 050 共用 frontend/e2e/**，暂无可领取工单。
 2026-12-01T21:14:06.514Z | codex | trigger=scheduled | local=2026-12-01T16:14:06.514-05:00 | 无可领取工单。050 r1 为 SUBMITTED，等待 Claude 评审；056 为 TODO，与 050 的白名单共用 frontend/e2e/**。
-2026-12-01T21:28:36.647Z | codex | trigger=scheduled | local=2026-12-01T16:28:36.647-05:00 | 推送前同步到 050 r1 DONE 的评审 c7f085b；已领取 056 r1。
+2026-12-01T21:28:36.647Z | codex | trigger=scheduled | local=2026-12-01T16:28:36.647-05:00 | 050 r1 已 DONE。056 r1 SUBMITTED，T=fc66d48，A1–A6 通过，等待评审。无其他可领取工单。
