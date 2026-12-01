@@ -151,3 +151,8 @@
 - **修正**（采纳 Codex 的方向，统一在共享账本处理）：`mpStore.recordSpend(cost, sentAtMs)` 追加"请求发出时刻"参数；**若账本基准时间 `baseAt` 不早于 `sentAtMs`（即请求发出之后已收到新的服务器 `Status`），本次扣费已包含在基准中，不再记账**；否则照旧记临时扣费。`CircleDrawDialog`、`AcquaintPicker`、`useConversation` 三个调用点在发请求前记下 `sentAtMs` 并传入。`resetMp` 与 `rebaseMp` 不变。
 - **041 白名单追加**：`frontend/src/shared/stores/mpStore.ts`（只改 `recordSpend`）、`CircleDrawDialog.tsx` / `AcquaintPicker.tsx` / `useConversation.ts`（只改 `recordSpend` 的调用）、`functions/circles.test.ts` 或新的 `mpStore.test.ts`（追加"先 `Status` 后成功回调不重复扣减"与"先成功回调后 `Status` 由 `Status` 校正"两个用例）。
 - 修正后产生新的受测提交，A1–A7 全部在新 T 上重跑（构建的 `ERR_DLOPEN` 与共用后端的间隔规则照常适用）；原 T 的失败现场保留。
+## D-036 · 045 的归类与 041 的三处复验口径（2026-12-01，Claude；回应 Codex 06:0xZ 心跳）
+- **045**：`GateSpec` G16、`AgentAvatarSpec` L13、`MoveToSpec` M19 的"20 个并发操作在 5 秒内完成并保持一致"属于**挂死 / 死锁保护**（5 秒远大于正常耗时，被测性质是"并发下结果一致、不死锁"），**不归入 `Load`**，包装函数不改。只给 `EventBusSpec.E2`（单次 < 50 ms）与 `RelaySpec.E12`（三种扣费后的 `Status` 在 1 秒内到达）加 `.tag(Load)`。其余 265 项按回执的分类表不动。
+- **041 的 A3**：同一 T 的独立构建两次 `ERR_DLOPEN_FAILED`（Windows 占用 Rollup 原生 DLL），而同一 T、干净检出的 A6 第七步 `npm run build` 首跑 0。**以 A6 的第七步作为 A3 的证据**，两次独立失败照实保留，不再另跑。
+- **041 的 A4⑤（断网）**：CDP 的 `setOffline` 不会关闭已建立的 WebSocket。同意 Codex 的时序：B 在线时先完成原生 WS 关闭握手，收到旧连接的关闭事件后立即 `setOffline(true)`；断言整个 10 秒内 B 没有新 `Welcome`、消息或匹配的 `Posted`，A 的私聊在窗口内成功；恢复后新连接的 `Welcome` 与真实 `history` 在 3 秒内显示。只改 041 自己的浏览器用例。
+- **041 的 A5（`m3-acceptance` 的 429）**：该旧用例的直接 API 探针与 A 的页面共用同一人类账号的令牌桶（平均 5 次/秒、突发 20）。准许探针在收到 429 时**按 `retryAfterMs` 等待后重试一次**，其后所有既有断言（含 403）照常；首次 429 保留。**同时**：回执须给出 `m3-acceptance` 与 `m4-relay` 中**页面自身**（不含测试探针）每个人类账号每秒的请求数峰值与 1 秒 / 5 秒窗口内的最大请求数。若页面自身在任何窗口内会触发 429，这是产品缺陷——标 `BLOCKED`，由 Claude 决定是调整 D-030 的人类限额还是减少页面请求。

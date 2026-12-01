@@ -38,3 +38,6 @@
 | A4 | `sbt loadTest` 连续 3 次（每次新起 sbt） | 每次 0；记录每个负载用例的耗时 | 三次输出 |
 | A5 | `powershell -NoProfile -File scripts/verify.ps1` 连续 2 次（新空库） | 每次八步全 0 | 两份汇总表 |
 | A6 | `git --no-optional-locks status --porcelain` | 空 | 输出 |
+## 5. 澄清（v1.1，2026-12-01，D-036）
+
+- 只给 `EventBusSpec.E2` 与 `RelaySpec.E12` 加 `.tag(Load)`；G16 / L13 / M19 属于死锁保护，不归入，包装函数不改。

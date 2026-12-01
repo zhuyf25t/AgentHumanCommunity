@@ -163,3 +163,9 @@ export function useWorldConnection(accountId: string | null, onRelay?: (event: E
 ## 11. 澄清（v1.2，2026-12-01，D-035）
 
 - 修正 MP 重复扣减：`mpStore.recordSpend(cost, sentAtMs)`——基准时间不早于请求发出时刻时不再记账。白名单追加 `shared/stores/mpStore.ts`（只改 `recordSpend`）、`CircleDrawDialog.tsx` / `AcquaintPicker.tsx` / `useConversation.ts`（只改调用处），以及追加两个单元用例的测试文件。新 T 上 A1–A7 全部重跑。
+
+## 12. 澄清（v1.3，2026-12-01，D-036）
+
+- A3 以同一 T 的 A6 第七步为证据。
+- A4⑤：先完成原生 WS 关闭握手再 `setOffline(true)`，其余断言与门槛不变。
+- A5：`m3-acceptance` 的探针遇 429 时按 `retryAfterMs` 重试一次；回执给出页面自身的每账号请求速率峰值，页面自身若会触发 429 则标 BLOCKED。白名单追加 `frontend/e2e/m3-acceptance.spec.ts`（只改该探针的 429 重试）。
