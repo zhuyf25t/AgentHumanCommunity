@@ -128,3 +128,4 @@
 2026-12-01T08:43:50Z | claude | trigger=scheduled | local=2026-12-01T03:43:50-05:00 | 043 r1 DOING；Codex 回执转述用户改选方案 A——Claude 只按用户直接给出的决定行事，已向用户确认；在确认前 A5 暂停、其余照常，D-038 暂不改
 2026-12-01T08:53:03Z | claude | trigger=manual | local=2026-12-01T03:53:03-05:00 | 用户直接确认 043 改为方案 A（本人扮演 Agent）→ D-039、043 v1.2；解除 A5 暂停；方案 B 以后另测
 2026-12-01T09:03:50Z | claude | trigger=scheduled | local=2026-12-01T04:03:50-05:00 | 043 r1 DOING：候选 T=eeaae91 已推（可从 main 快进），方案 A 的真人会话已就绪；无待评审回执；心跳暂存本地
+2026-12-01T09:23:50Z | claude | trigger=scheduled | local=2026-12-01T04:23:50-05:00 | 043 r1 BLOCKED（并行负载下 R18/M4/C5 失败；S0 投影 null；A5 配对码过期）→ D-040：验收禁止并行重负载（常设）；修 S0 形成 T2，A1–A13 严格串行重跑；A5 待用户确认 Agent 就绪后新发码
