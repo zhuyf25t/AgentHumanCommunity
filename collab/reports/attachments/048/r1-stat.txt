@@ -1,0 +1,63 @@
+ README.md                                          | 211 ++++-
+ .../scala/ahc/services/world/objects/Vision.scala  |  39 +
+ .../ahc/services/world/objects/VisionSpec.scala    |  19 +
+ collab/CODEX_BOOT.md                               |   2 +-
+ collab/PROTOCOL.md                                 |   7 +-
+ collab/board.md                                    |  42 +-
+ collab/heartbeat/claude.log                        |  17 +
+ collab/heartbeat/codex.log                         |   9 +
+ collab/reports/043_r1.md                           | 154 +++-
+ collab/reports/048_r1.md                           |  20 +
+ .../attachments/043/r1-a12-r1-bigmap-open.png      | Bin 0 -> 36274 bytes
+ .../attachments/043/r1-a12-r1-world-idle.png       | Bin 0 -> 34684 bytes
+ .../attachments/043/r1-a14-dist-comparison.txt     |  28 +
+ .../attachments/043/r1-a14-skill-default.png       | Bin 0 -> 47612 bytes
+ collab/reports/attachments/043/r1-t2-a1-a4.txt     | 173 ++++
+ .../reports/attachments/043/r1-t2-a11-curl.jsonl   |  23 +
+ .../reports/attachments/043/r1-t2-a11-results.json |  33 +
+ collab/reports/attachments/043/r1-t2-a12.zip       | Bin 0 -> 1730441 bytes
+ .../reports/attachments/043/r1-t2-a13-runner.zip   | Bin 0 -> 31527 bytes
+ collab/reports/attachments/043/r1-t2-a15.json      |  27 +
+ .../reports/attachments/043/r1-t2-a5-monitor.png   | Bin 0 -> 45212 bytes
+ .../reports/attachments/043/r1-t2-a5-pairing.png   | Bin 0 -> 49907 bytes
+ .../reports/attachments/043/r1-t2-a5-requests.json |  26 +
+ collab/reports/attachments/043/r1-t2-a5-steps.txt  |  14 +
+ collab/reports/attachments/043/r1-t2-a6-a9.zip     | Bin 0 -> 447283 bytes
+ .../attachments/043/r1-t2-acceptance-index.md      |  88 ++
+ .../attachments/043/r1-t2-d042-a5-steps.txt        |  15 +
+ collab/reports/attachments/043/r1-t2-d042-a5.zip   | Bin 0 -> 3989 bytes
+ .../attachments/043/r1-t2-d042-agent-requests.json |  31 +
+ .../attachments/043/r1-t2-d042-h2-world.png        | Bin 0 -> 1831 bytes
+ .../reports/attachments/043/r1-t2-d042-player.md   |  11 +
+ .../attachments/043/r1-t2-d042-presence.zip        | Bin 0 -> 160612 bytes
+ .../reports/attachments/043/r1-t2-suite-counts.txt | 176 ++++
+ .../reports/attachments/043/r1-t2-test-counts.md   | 153 ++++
+ collab/reports/attachments/043/r1-t3-a13.zip       | Bin 0 -> 141140 bytes
+ collab/reports/attachments/043/r1-t3-a15.json      |  30 +
+ collab/reports/attachments/043/r1-t3-a5.zip        | Bin 0 -> 36435 bytes
+ collab/reports/attachments/043/r1-t3-a6-a9.zip     | Bin 0 -> 411814 bytes
+ .../attachments/043/r1-t3-acceptance-index.md      | 100 +++
+ .../reports/attachments/043/r1-t3-d046-player.md   |  27 +
+ collab/reports/attachments/043/r1-t3-d046.zip      | Bin 0 -> 41948 bytes
+ .../attachments/043/r1-t3-default-build.json       |  88 ++
+ .../attachments/043/r1-t3-player-excerpts.md       |  20 +
+ collab/reviews/043_r1.md                           |  55 ++
+ collab/shared/decisions.md                         |  48 +-
+ collab/tickets/043_qa-m4_milestone-acceptance.md   |   5 +
+ .../tickets/048_be-world_grid-movement-vision.md   | 137 +++
+ collab/tickets/051_fe-dev_mock-mode-shots.md       |  92 ++
+ contract/test-vectors/vision.json                  |  72 ++
+ frontend/e2e/m0-world.spec.ts                      |   4 +-
+ frontend/e2e/m1-map.spec.ts                        |   4 +-
+ frontend/prototype/world.html                      | 954 +++++++++++++++++++++
+ .../pages/world/WorldPage/components/ActionBar.tsx |   2 +-
+ .../world/WorldPage/components/BigMapOverlay.tsx   |  24 +-
+ .../world/WorldPage/components/MinimapCorner.tsx   |   4 +-
+ .../world/WorldPage/components/PlayerCardHud.tsx   |   4 -
+ .../pages/world/WorldPage/hooks/useBigMapHotkey.ts |   5 +-
+ frontend/src/pages/world/WorldPage/index.tsx       |  12 +
+ frontend/src/shared/map/vision.test.ts             |  19 +
+ frontend/src/shared/map/vision.ts                  |  41 +
+ frontend/src/shared/theme.ts                       |   2 +-
+ frontend/src/ui/Gallery.tsx                        |   9 +
+ 62 files changed, 3038 insertions(+), 38 deletions(-)

@@ -1,0 +1,14 @@
+A	backend/src/main/scala/ahc/services/world/objects/Vision.scala
+A	backend/src/test/scala/ahc/services/world/objects/VisionSpec.scala
+A	contract/test-vectors/vision.json
+M	frontend/e2e/m0-world.spec.ts
+M	frontend/e2e/m1-map.spec.ts
+M	frontend/src/pages/world/WorldPage/components/ActionBar.tsx
+M	frontend/src/pages/world/WorldPage/components/BigMapOverlay.tsx
+M	frontend/src/pages/world/WorldPage/components/MinimapCorner.tsx
+M	frontend/src/pages/world/WorldPage/components/PlayerCardHud.tsx
+M	frontend/src/pages/world/WorldPage/hooks/useBigMapHotkey.ts
+M	frontend/src/pages/world/WorldPage/index.tsx
+A	frontend/src/shared/map/vision.test.ts
+A	frontend/src/shared/map/vision.ts
+M	frontend/src/shared/theme.ts
