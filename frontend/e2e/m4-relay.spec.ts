@@ -272,16 +272,25 @@ async function hit(page: Page, name: string, timeout?: number) {
   return observed(() => page.evaluate(name => window.relayTestDom.hits[name], name), "未观察到 DOM 变化：" + name, timeout);
 }
 
-async function closeLiveWorldSocket(wire: Wire, host: string, original: Socket) {
-  // Offline emulation may leave existing upgraded connections running. Close the actual
-  // Chromium WebSocket without replacing it, intercepting frames, or refreshing the document.
-  const cdp = wire.cdp;
+async function closeWorldSocketAndGoOffline(cdp: CDPSession, context: BrowserContext, host: string, socketId: string) {
+  // Chromium needs the live network to finish the native WebSocket close handshake.
   const objectGroup = "relay-offline-test";
+  let onClosed: ((event: { requestId: string }) => void) | undefined;
+  let closeTimeout: ReturnType<typeof setTimeout> | undefined;
   try {
     const prototype = await cdp.send("Runtime.evaluate", { expression: "WebSocket.prototype", objectGroup });
     if (!prototype.result.objectId) throw new Error("无法定位 Chromium WebSocket");
     const instances = await cdp.send("Runtime.queryObjects", { prototypeObjectId: prototype.result.objectId, objectGroup });
-    const closed = await cdp.send("Runtime.callFunctionOn", {
+    const handshake = new Promise<void>((resolve, reject) => {
+      onClosed = ({ requestId }) => { if (requestId === socketId) resolve(); };
+      cdp.on("Network.webSocketClosed", onClosed);
+      closeTimeout = setTimeout(() => reject(new Error("旧世界 WebSocket 未真正关闭")), 2500);
+    });
+    const offline = handshake.then(async () => {
+      await context.setOffline(true);
+      return Date.now();
+    });
+    const close = cdp.send("Runtime.callFunctionOn", {
       objectId: instances.objects.objectId,
       functionDeclaration: `function (host) {
         let closed = 0;
@@ -294,12 +303,15 @@ async function closeLiveWorldSocket(wire: Wire, host: string, original: Socket) 
         return closed;
       }`,
       arguments: [{ value: host }], returnByValue: true,
+    }).then(closed => {
+      expect(closed.exceptionDetails === undefined, "无法关闭 Chromium WebSocket").toBe(true);
+      expect(closed.result.value, "须发起一次原生世界 WebSocket 关闭").toBe(1);
     });
-    expect(closed.exceptionDetails === undefined, "无法关闭 Chromium WebSocket").toBe(true);
-    if (closed.result.value === 1) return true;
-    await observed(() => original.closedAt, "没有原生连接可关闭，亦未收到原连接的关闭事件", 1500);
-    return false;
+    const [offlineStart] = await Promise.all([offline, close]);
+    return offlineStart;
   } finally {
+    clearTimeout(closeTimeout);
+    if (onClosed) cdp.off("Network.webSocketClosed", onClosed);
     await cdp.send("Runtime.releaseObjectGroup", { objectGroup });
   }
 }
@@ -541,54 +553,68 @@ test("两名玩家以 Relay 同步私聊、邀请和圈，并从实际断线和�
     evidence.phase = "⑤ 实际离线与重连";
     const session = b.wire.frames.filter(frame => frame.data.kind === "Welcome").at(-1);
     if (!session) throw new Error("无法定位 B 当前的世界 WebSocket");
-    const socket = [...b.wire.sockets.values()].find(socket => socket.number === session.socket);
-    if (!socket) throw new Error("缺少当前世界 WebSocket 的 CDP 记录");
+    const currentSocket = [...b.wire.sockets].find(([, socket]) => socket.number === session.socket);
+    if (!currentSocket) throw new Error("缺少当前世界 WebSocket 的 CDP 记录");
+    const [socketId, socket] = currentSocket;
+    expect(socket.closedAt, "断网前旧世界 WebSocket 须保持打开").toBeUndefined();
+    expect(await b.page.evaluate(() => navigator.onLine)).toBe(true);
     const missedText = "验收离线私聊";
     await arm(b.page, { name: "disconnected", selector: selector("connection-state"), text: "重连中" },
       { name: "missed message", selector: selector("message-body"), text: missedText });
-    let restored = 0;
+    const frameCursor = b.wire.frames.length;
+    let offlineStart: number;
+    let restored: number;
     let offlineSent: Awaited<ReturnType<typeof send>>;
-    await b.context.setOffline(true);
-    const offlineStart = Date.now();
-    let explicitClose = false;
     try {
+      offlineStart = await closeWorldSocketAndGoOffline(b.wire.cdp, b.context, new URL(origin).host, socketId);
+      const closedAt = socket.closedAt;
+      if (closedAt === undefined) throw new Error("缺少原生世界 WebSocket 的关闭时间");
       expect(await b.page.evaluate(() => navigator.onLine)).toBe(false);
       expect(await b.page.evaluate(async () => {
         try { await fetch("/api/v1/world/info", { cache: "no-store" }); return false; } catch { return true; }
       }), "B 离线时真实 HTTP 必须失败").toBe(true);
-      if (socket.closedAt === undefined) explicitClose = await closeLiveWorldSocket(b.wire, new URL(origin).host, socket);
-      const closedAt = await observed(() => socket.closedAt, "旧世界 WebSocket 未真正关闭", 2500);
       const disconnected = await hit(b.page, "disconnected");
       evidence.steps.push({ name: "⑤ 旧连接关闭", offlineStartUtc: utc(offlineStart), socketClosedUtc: utc(closedAt),
-        browserNativeClose: explicitClose, disconnectedDomUtc: utc(disconnected.at), offlineHttpFailed: true });
+        browserNativeClose: true, disconnectedDomUtc: utc(disconnected.at), offlineHttpFailed: true });
       await arm(b.page, { name: "reconnected", selector: selector("connection-state"), text: "已连接" });
       offlineSent = await send(a.page, a.wire, missedText);
+      expect(offlineSent.message.conversation === direct, "离线窗口的私聊须发送到 A–B 会话").toBe(true);
+      expect(offlineSent.request.at).toBeGreaterThanOrEqual(offlineStart);
+      const offlineEnd = offlineStart + 10_000;
+      expect(offlineSent.request.finishedAt).toBeLessThan(offlineEnd);
       expect(await b.page.evaluate(() => navigator.onLine)).toBe(false);
-      await delay(offlineStart + 10_000 - Date.now());
-      expect(await b.page.evaluate(() => window.relayTestDom.hits["missed message"] !== undefined)).toBe(false);
+      await delay(offlineEnd - Date.now());
+      expect(await b.page.evaluate(() => navigator.onLine)).toBe(false);
+      expect(await b.page.evaluate(() => window.relayTestDom.hits["missed message"] !== undefined),
+        "B 在离线窗口内不能显示该私聊").toBe(false);
     } finally {
       restored = Date.now();
       await b.context.setOffline(false);
     }
     expect(restored - offlineStart).toBeGreaterThanOrEqual(10_000);
-    expect(offlineSent.request.replyAt).toBeLessThan(restored);
     const reconnected = await observed(() => b.wire.frames.find(frame => frame.at >= restored - 2 &&
       frame.socket !== session.socket && frame.data.kind === "Welcome"), "B 恢复在线后未收到新的 Welcome", 20_000);
+    const offlineFrames = b.wire.frames.slice(frameCursor).filter(frame => frame.at < restored);
+    expect(offlineFrames.some(({ data }) => data.kind === "Welcome"), "B 在离线窗口内不能收到 Welcome").toBe(false);
     const connected = await hit(b.page, "reconnected");
     const recovered = await hit(b.page, "missed message");
+    expect(recovered.at, "B 须在恢复网络后才显示该私聊").toBeGreaterThanOrEqual(restored);
     const newHistory = await b.wire.successful("history", reconnected.at - 2, direct);
     const body = HistorySchema.safeParse(await b.wire.body(newHistory));
     const missedSeq = offlineSent.message.seq;
     expect(body.success && body.data.some(message => message.seq === missedSeq && message.body === missedText),
       "断线期间发送的消息须出现在 B 的重连 history 响应").toBe(true);
-    const postedWhileDown = b.wire.frames.some(({ data }) =>
+    const matchingPosted = ({ data }: Frame) =>
       data.kind === "Relay" && data.event.kind === "Chat" && data.event.event.kind === "Posted" &&
-      data.event.event.message.conversation === direct && data.event.event.message.seq === missedSeq);
-    expect(postedWhileDown, "B 不能通过该消息的 Posted Relay 恢复").toBe(false);
+      data.event.event.message.conversation === direct && data.event.event.message.seq === missedSeq;
+    expect(offlineFrames.some(matchingPosted), "B 在离线窗口内不能收到该私聊的 Posted Relay").toBe(false);
+    expect(b.wire.frames.some(matchingPosted), "B 不能通过该消息的 Posted Relay 恢复").toBe(false);
     evidence.steps.push({
       name: "⑤ 离线消息", offlineMs: restored - offlineStart, restoredUtc: utc(restored),
-      postHttpUtc: utc(offlineSent.request.replyAt), historyRequestUtc: utc(newHistory.at), seq: missedSeq,
+      postRequestUtc: utc(offlineSent.request.at), postHttpUtc: utc(offlineSent.request.replyAt),
+      historyRequestUtc: utc(newHistory.at), seq: missedSeq,
       oldSocket: session.socket, newSocket: reconnected.socket, recoveredViaHistory: true, postedRelayReceived: false,
+      offlineWelcomeReceived: false, offlineMessageDisplayed: false,
     });
     evidence.timing("⑤ WS 重连恢复", "B 新 WS Welcome", reconnected.at, "B message-body", recovered.at, 3000);
     evidence.timing("⑤ 连接标记到消息", "B 已连接 DOM", connected.at, "B message-body", recovered.at, 3000);

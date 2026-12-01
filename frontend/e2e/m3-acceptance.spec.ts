@@ -2,7 +2,11 @@ import { chromium, expect, test, type Browser, type BrowserContext, type Page } 
 import { randomBytes, randomUUID } from "node:crypto";
 import { appendFileSync, mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import { ActorSchema, CircleSchema, ClientFrameSchema, MessageSchema, HistorySchema, RelationsSchema, ServerFrameSchema, type Circle, type Pos } from "../src/infrastructure/contract";
+import { setTimeout as delay } from "node:timers/promises";
+import {
+  ActorSchema, CircleSchema, ClientFrameSchema, CommandErrorSchema, MessageSchema, HistorySchema, RelationsSchema,
+  ServerFrameSchema, type Circle, type Pos,
+} from "../src/infrastructure/contract";
 
 const viewport = { width: 1440, height: 900 };
 const excluded = ["--disable-background-timer-throttling", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding"];
@@ -306,10 +310,30 @@ async function runChatChecks(a: Player, b: Player, c: Player, circle: Circle, ev
 
   await evidence.stage("M3-7 消息链", async notes => {
     const records: { role: string; channel: string; mode: string; status: number; raw: string }[] = [];
+    const rateLimits: {
+      role: Role; source: "api-probe"; method: "GET"; endpoint: string; status: number; retryAfterMs: number | null;
+    }[] = [];
+    const rateLimitEvidence = join(evidence.dir, "r1-m3-probe-429.json");
+    writeFileSync(rateLimitEvidence, "[]\n", "utf8");
+
+    async function getProbe(p: Player, endpoint: "/api/v1/chat/verify" | "/api/v1/chat/history", params: URLSearchParams) {
+      const res = await p.context.request.get(endpoint, { params });
+      if (res.status() !== 429) return res;
+
+      const parsed = CommandErrorSchema.safeParse(await res.json().catch(() => undefined));
+      const retryAfterMs = parsed.success && parsed.data.kind === "RateLimited" ? parsed.data.retryAfterMs : null;
+      rateLimits.push({ role: p.role, source: "api-probe", method: "GET", endpoint, status: res.status(), retryAfterMs });
+      writeFileSync(rateLimitEvidence, JSON.stringify(rateLimits, null, 2) + "\n", "utf8");
+      if (retryAfterMs === null || retryAfterMs < 0) throw new Error("M3-7 的 429 缺少有效的 RateLimited.retryAfterMs");
+
+      await delay(retryAfterMs);
+      return p.context.request.get(endpoint, { params });
+    }
+
     async function verify(p: Player, channel: string, conversation: string, anchor?: { seq: number; hash: string }) {
       const params = new URLSearchParams({ conversation });
       if (anchor) { params.set("fromSeq", String(anchor.seq)); params.set("fromHash", anchor.hash); }
-      const res = await p.context.request.get("/api/v1/chat/verify?" + params);
+      const res = await getProbe(p, "/api/v1/chat/verify", params);
       const raw = await res.text();
       records.push({ role: p.role, channel, mode: anchor ? "fromSeq=1" : "genesis", status: res.status(), raw });
       writeFileSync(join(evidence.dir, "r1-chain.json"), JSON.stringify(records, null, 2) + "\n", "utf8");
@@ -318,7 +342,7 @@ async function runChatChecks(a: Player, b: Player, c: Player, circle: Circle, ev
     for (const [channel, conversation] of [["InCircle", circle.conversation], ["Direct", directConversation]] as const) {
       const full = await verify(a, channel, conversation);
       expect(full.status).toBe(200);
-      const res = await a.context.request.get("/api/v1/chat/history", { params: { conversation, limit: 50 } });
+      const res = await getProbe(a, "/api/v1/chat/history", new URLSearchParams({ conversation, limit: "50" }));
       expect(res.status()).toBe(200);
       const history = HistorySchema.parse(await res.json());
       expect(history.length).toBeGreaterThanOrEqual(3);
