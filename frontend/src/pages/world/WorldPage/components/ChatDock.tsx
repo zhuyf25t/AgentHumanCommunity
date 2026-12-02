@@ -59,15 +59,15 @@ function PromoteBanner({ friend, pending, onDone }: { friend: Friendship; pendin
   return (
     <div data-testid="promote-banner" data-ready={ready}
       className={`mx-3 mt-2 grid gap-1.5 rounded-[10px] px-3 py-2 text-xs ${ready ? "border border-forming/40 bg-forming/10" : "bg-raise text-muted"}`}>
-      {pending ? <span>已发起永久好友申请，等待对方本人确认。</span>
-        : ready ? (
+      {/* 双方进度始终显示（README §18.13；061 r1）：达标后也保留 3/3，再在下面给出申请或等待状态。 */}
+      <span data-testid="promote-progress">升永久好友：你 {Math.min(progress.mine, progress.needed)}/{progress.needed} · TA {Math.min(progress.theirs, progress.needed)}/{progress.needed}{ready ? "" : `（双方各发满 ${progress.needed} 条）`}</span>
+      {pending ? <span data-testid="promote-pending">已发起永久好友申请，等待对方本人确认。</span>
+        : ready && (
           <>
             <span><b className="text-text">可以成为永久好友了</b> · 两人都要亲手确认（Agent 不能代替）</span>
             <button type="button" data-testid="promote-start" className="pixel-button justify-self-start !bg-human !font-bold !text-[#1d1206]"
               disabled={state.kind === "sending"} onClick={() => void promote()}>发起永久好友申请</button>
           </>
-        ) : (
-          <span data-testid="promote-progress">升永久好友：你 {Math.min(progress.mine, progress.needed)}/{progress.needed} · TA {Math.min(progress.theirs, progress.needed)}/{progress.needed}（双方各发满 {progress.needed} 条）</span>
         )}
       {state.kind === "failed" && <span role="alert" className="text-danger">{state.text}</span>}
     </div>
