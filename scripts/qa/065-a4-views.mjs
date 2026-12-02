@@ -6,8 +6,11 @@ import { resolve } from "node:path";
 
 const require = createRequire(new URL("../../frontend/package.json", import.meta.url));
 const { chromium, expect } = require("@playwright/test");
-const [, , origin, evidenceDirectory] = process.argv;
-if (!origin || !evidenceDirectory) throw new Error("Usage: node scripts/qa/065-a4-views.mjs <LAN server URL> <evidence directory>");
+const [, , origin, evidenceDirectory, round = "r1"] = process.argv;
+if (!origin || !evidenceDirectory || !["r1", "r2"].includes(round)) {
+  throw new Error("Usage: node scripts/qa/065-a4-views.mjs <LAN server URL> <evidence directory> [r1|r2]");
+}
+const confirmFixes = round === "r2";
 
 // A closed game tab keeps its avatar in the world briefly. Give each width its own tiles.
 const cases = [
@@ -166,6 +169,77 @@ async function pointAtAvatar(page, dx, dy) {
 
 const selector = (id) => `[data-testid="${id}"]`;
 const write = (file, value) => writeFile(resolve(evidenceDirectory, file), JSON.stringify(value, null, 2) + "\n");
+const nav = 'nav[aria-label="主导航"]';
+
+function intersection([ax, ay, aw, ah], [bx, by, bw, bh]) {
+  return [
+    Math.max(0, Math.min(ax + aw, bx + bw) - Math.max(ax, bx)),
+    Math.max(0, Math.min(ay + ah, by + bh) - Math.max(ay, by)),
+  ].map(value => Math.round(value * 10) / 10);
+}
+
+async function tapCoordinate(page, control) {
+  const target = await control.evaluate(element => {
+    const { x, y, width, height } = element.getBoundingClientRect();
+    const point = [x + width / 2, y + height / 2];
+    const tapRecord = "ahc065-a4-tap";
+    sessionStorage.removeItem(tapRecord);
+    element.addEventListener("click", event => {
+      sessionStorage.setItem(tapRecord, JSON.stringify({
+        trusted: event.isTrusted, pointer: event.pointerType,
+      }));
+    }, { once: true });
+    const actual = document.elementFromPoint(...point);
+    return { bounds: [x, y, width, height], point, hit: element.contains(actual), viewport: [innerWidth, innerHeight] };
+  });
+  const [x, y, width, height] = target.bounds;
+  assert(x >= 0 && y >= 0 && x + width <= target.viewport[0] && y + height <= target.viewport[1], JSON.stringify(target));
+  assert(target.hit, JSON.stringify(target));
+  await page.touchscreen.tap(...target.point);
+  const event = await page.evaluate(() => JSON.parse(sessionStorage.getItem("ahc065-a4-tap")));
+  assert.deepEqual(event, { trusted: true, pointer: "touch" });
+  return { ...target, event };
+}
+
+async function seeMobileNavigation(page, checks) {
+  await page.goto("/home");
+  await expect(page.getByTestId("home-page")).toBeVisible();
+  const navigation = page.getByRole("navigation", { name: "主导航" });
+  const get = id => navigation.getByTestId(id);
+  const link = name => navigation.getByRole("link", { name, exact: true });
+  const invite = get("invite-friend");
+  await expect(invite).toHaveCount(1);
+
+  async function check(name, control, observe) {
+    await expect(invite).toHaveCount(1);
+    const [before] = (await layout(page, [nav])).screen;
+    assert.deepEqual(before.scroll.slice(0, 3), [390, 390, 0], name);
+    assert.equal(before.actions.length, 8, name);
+    assert(before.actions.every(action => action.hits.every(hit => hit === null)), name + " has hidden navigation actions");
+    const input = await tapCoordinate(page, control);
+    await observe();
+    const [after] = (await layout(page, [nav])).screen;
+    if (after) assert.deepEqual(after.scroll.slice(0, 3), [390, 390, 0], name);
+    checks.push({ name, input, before, after: after ?? null, path: new URL(page.url()).pathname });
+  }
+
+  await check("通讯录", get("home-nav-contacts"), () => expect(page.getByTestId("chat-contacts-view")).toBeVisible());
+  await check("请求", get("home-nav-requests"), () => expect(page.getByTestId("requests-view")).toBeVisible());
+  await check("消息", get("home-nav-list"), () => expect(page.getByRole("navigation", { name: "聊天会话" })).toBeVisible());
+  await check("我的 Agent", link("我的 Agent"), () => expect(page.getByTestId("agent-status")).toBeVisible());
+  await check("我的名片", link("我的名片"), () => expect(page.getByTestId("card-display-name")).toBeVisible());
+  await check("用户列表", link("用户列表"), () => expect(page.getByTestId("directory-card").first()).toBeVisible());
+  const panel = page.getByTestId("invite-panel");
+  await check("邀请朋友", invite, () => expect(panel).toBeVisible());
+  const copy = panel.getByTestId("invite-copy").first();
+  const input = await tapCoordinate(page, copy);
+  await expect(copy).toHaveText("已复制");
+  checks.push({ name: "复制邀请地址", input, text: await copy.innerText() });
+  await tapCoordinate(page, invite);
+  await expect(panel).toBeHidden();
+  await check("返回世界", get("home-enter-world"), () => expect(page.getByTestId("connection-state")).toHaveText("已连接"));
+  await expect(page).toHaveURL(origin + "/");
+}
 
 async function captureViewport(browser, { viewport, canvasCenter }) {
   const tag = viewport.width + "x" + viewport.height;
@@ -183,18 +257,18 @@ async function captureViewport(browser, { viewport, canvasCenter }) {
   };
   const capture = async (name, ...surfaces) => {
     await page.evaluate(() => document.fonts.ready);
-    const filename = `r1-a4-${tag}-${name}.png`;
+    const filename = `${round}-a4-${tag}-${name}.png`;
     states[name] = { filename, ...await layout(page, surfaces) };
     const bytes = await page.screenshot({ path: resolve(evidenceDirectory, filename), animations: "disabled" });
     states[name].bytes = bytes.length;
     assert.deepEqual([bytes.readUInt32BE(16), bytes.readUInt32BE(20)], [viewport.width, viewport.height], filename);
     assert(bytes.length < 1_000_000, filename + " exceeds 1 MB");
+    if (confirmFixes) assert.equal(states[name].root[0], states[name].root[1], filename + " has document overflow");
     console.log(tag + " " + name + " " + bytes.length + " bytes");
   };
   const dock = page.getByTestId("chat-dock");
   const chat = page.getByTestId("chat-toggle");
   const contacts = selector("chat-contacts-view");
-  const nav = 'nav[aria-label="主导航"]';
   const thread = '[aria-label="聊天记录"]';
   const listing = 'nav[aria-label="聊天会话"]';
   const getRoom = (room) => page.locator(`[data-testid="conversation-item"][data-conversation="${room}"]`);
@@ -292,9 +366,10 @@ async function captureViewport(browser, { viewport, canvasCenter }) {
       await expect(page.locator(contacts)).toContainText(friend.name);
       await capture("contacts", selector("chat-dock"), contacts);
       probes.worldContactClick = await probeContactClick();
-      if (await page.locator(contacts).count()) await tap(page.getByTestId("chat-contacts"));
+      if (confirmFixes) await expect(page.locator(contacts)).toHaveCount(0);
+      else if (await page.locator(contacts).count()) await tap(page.getByTestId("chat-contacts"));
       await seeMessages();
-      probes.worldContactClick.afterReturningToMessages = await page.getByTestId("message-body").count();
+      probes.worldContactClick.messageCount = await page.getByTestId("message-body").count();
       await closeDock();
     });
 
@@ -303,6 +378,14 @@ async function captureViewport(browser, { viewport, canvasCenter }) {
       const toast = page.locator(`[data-testid="invitation-prompt"][data-from="${requester.account}"]`);
       await expect(toast).toBeVisible();
       probes.requestToastOnWorld = await layout(page, [selector("player-card"), selector("invitation-prompt")]);
+      if (confirmFixes) {
+        const [hud, notice] = probes.requestToastOnWorld.screen;
+        const overlap = intersection(hud.bounds, notice.bounds);
+        probes.requestToastOnWorld.overlap = overlap;
+        assert(overlap[0] * overlap[1] === 0, "Invitation covers own HUD: " + overlap.join(" × "));
+        assert(hud.hits.every(hit => hit === null), "Own HUD points were covered");
+        assert(notice.hits.every(hit => hit === null), "Invitation points were covered");
+      }
       await openDock();
       await tap(page.getByTestId("chat-requests-tab"));
       const row = page.locator(`[data-testid="request-item"][data-from="${requester.account}"]`);
@@ -332,9 +415,10 @@ async function captureViewport(browser, { viewport, canvasCenter }) {
       await tap(page.getByTestId("home-nav-contacts"));
       await expect(page.locator(contacts)).toContainText(friend.name);
       probes.homeContactClick = await probeContactClick();
-      if (await page.locator(contacts).count()) await tap(page.getByTestId("home-nav-list"));
+      if (confirmFixes) await expect(page.locator(contacts)).toHaveCount(0);
+      else if (await page.locator(contacts).count()) await tap(page.getByTestId("home-nav-list"));
       await seeMessages();
-      probes.homeContactClick.afterReturningToMessages = await page.getByTestId("message-body").count();
+      probes.homeContactClick.messageCount = await page.getByTestId("message-body").count();
     });
 
     await run("invite friend", async () => {
@@ -374,10 +458,43 @@ async function captureViewport(browser, { viewport, canvasCenter }) {
       await expect(page.getByTestId("directory-card").first()).toBeVisible();
       await capture("people", nav, "main", '[aria-label="玩家名片"]', '[aria-label="用户列表分页"]');
     });
+
+    if (confirmFixes && mobile) {
+      probes.mobileNavigation = [];
+      await run("mobile navigation taps", () => seeMobileNavigation(page, probes.mobileNavigation));
+    }
+    if (confirmFixes && viewport.width === 1440) {
+      await run("card name refresh across world and chat", async () => {
+        const newName = "星灯守望者";
+        const documentStart = await page.evaluate(() => performance.timeOrigin);
+        await tap(page.getByRole("navigation", { name: "主导航" }).getByRole("link", { name: "我的名片", exact: true }));
+        const field = page.getByTestId("card-display-name");
+        await expect(field).toHaveValue(main.name);
+        await field.fill(newName);
+        const [saved] = await Promise.all([
+          page.waitForResponse(reply => new URL(reply.url()).pathname === "/api/v1/profile/card" && reply.request().method() === "PUT"),
+          tap(page.getByTestId("card-save")),
+        ]);
+        assert.equal(saved.status(), 200);
+        await expect(page.getByTestId("card-saved")).toBeVisible();
+        await tap(page.getByTestId("home-enter-world"));
+        const hudName = page.getByTestId("player-card").getByText(newName, { exact: true });
+        await expect(hudName).toBeVisible();
+        await openDock();
+        await tap(getRoom(room));
+        const oldMessage = page.getByTestId("message").filter({ hasText: sampleMessages[1] });
+        const author = oldMessage.getByTestId("message-author");
+        await expect(author).toHaveText(newName);
+        const documentAfter = await page.evaluate(() => performance.timeOrigin);
+        assert.equal(documentAfter, documentStart, "The browser reloaded during the rename probe");
+        probes.renamedCard = { previous: main.name, current: newName, saveStatus: saved.status(),
+          hud: await hudName.innerText(), author: await author.innerText(), body: sampleMessages[1], documentStart, documentAfter };
+      });
+    }
   } catch (failure) {
     faults.push({ name: "setup", error: String(failure) });
   } finally {
-    await write(`r1-a4-${tag}-layout.json`, { origin, browser: browser.version(), viewport, states, probes, faults });
+    await write(`${round}-a4-${tag}-layout.json`, { origin, browser: browser.version(), viewport, states, probes, faults });
     await Promise.all([main.context.close(), friend.context.close(), requester.context.close()]);
   }
   return { tag, screenshots: Object.keys(states).length, faults };
@@ -390,7 +507,7 @@ try {
   for (const scenario of cases) {
     summaries.push(await captureViewport(browser, scenario));
   }
-  await write("r1-a4-run.json", { origin, browser: browser.version(), summaries });
+  await write(`${round}-a4-run.json`, { origin, browser: browser.version(), summaries });
   for (const summary of summaries) console.log(JSON.stringify(summary));
   if (summaries.some(result => result.screenshots !== 12 || result.faults.length > 0)) process.exitCode = 1;
 } finally {
