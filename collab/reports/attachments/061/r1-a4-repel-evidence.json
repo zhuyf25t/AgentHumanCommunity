@@ -1,0 +1,211 @@
+[
+  {
+    "strike": 1,
+    "clickAt": 1796204580218,
+    "target": {
+      "accountId": "8fcd84a7-6a07-47eb-b937-14a4ec27965e",
+      "tile": {
+        "x": 67,
+        "y": 35
+      },
+      "facing": "S",
+      "controller": {
+        "hp": 75,
+        "kind": "Agent"
+      }
+    },
+    "wait": {
+      "timeout": 12,
+      "sentAt": 1796204579106,
+      "status": 200,
+      "raw": "{\"cursor\":2,\"gap\":false,\"events\":[{\"seq\":2,\"at\":\"2026-12-02T09:43:00.325Z\",\"event\":{\"by\":\"r61h_1aafc88c\",\"hp\":75,\"knockedOut\":false,\"kind\":\"Hit\"}}],\"view\":{\"me\":{\"tile\":{\"x\":67,\"y\":35},\"mp\":100,\"hp\":75,\"body\":{\"handle\":\"r61h_1aafc88c\",\"kind\":\"Follow\"}},\"nearby\":[{\"handle\":\"r61h_1aafc88c\",\"name\":\"r61h_1aafc88c\",\"via\":\"Human\",\"dist\":2,\"dir\":\"W\",\"tie\":\"Stranger\",\"bio\":\"\",\"tags\":[]}],\"circles\":[],\"invites\":[],\"chats\":[]}}",
+      "completedAt": 1796204580391
+    },
+    "code": 0,
+    "stdout": "【事件 #2】被 @r61h_1aafc88c 驱赶，HP 75\n【周围】我在 (67,35) · MP 100 · HP 75 · 身体：跟随 @r61h_1aafc88c\n  附近：@r61h_1aafc88c 西 2 格 人类 陌生\n",
+    "stderr": "(node:29464) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+  },
+  {
+    "strike": 1,
+    "visibleHp": "HP\n75/100"
+  },
+  {
+    "strike": 2,
+    "clickAt": 1796204582082,
+    "target": {
+      "accountId": "8fcd84a7-6a07-47eb-b937-14a4ec27965e",
+      "tile": {
+        "x": 67,
+        "y": 35
+      },
+      "facing": "S",
+      "controller": {
+        "hp": 50,
+        "kind": "Agent"
+      }
+    },
+    "wait": {
+      "timeout": 12,
+      "sentAt": 1796204581654,
+      "status": 200,
+      "raw": "{\"cursor\":3,\"gap\":false,\"events\":[{\"seq\":3,\"at\":\"2026-12-02T09:43:02.173Z\",\"event\":{\"by\":\"r61h_1aafc88c\",\"hp\":50,\"knockedOut\":false,\"kind\":\"Hit\"}}],\"view\":{\"me\":{\"tile\":{\"x\":67,\"y\":35},\"mp\":100,\"hp\":50,\"body\":{\"handle\":\"r61h_1aafc88c\",\"kind\":\"Follow\"}},\"nearby\":[{\"handle\":\"r61h_1aafc88c\",\"name\":\"r61h_1aafc88c\",\"via\":\"Human\",\"dist\":2,\"dir\":\"W\",\"tie\":\"Stranger\",\"bio\":\"\",\"tags\":[]}],\"circles\":[],\"invites\":[],\"chats\":[]}}",
+      "completedAt": 1796204582221
+    },
+    "code": 0,
+    "stdout": "【事件 #3】被 @r61h_1aafc88c 驱赶，HP 50\n【周围】我在 (67,35) · MP 100 · HP 50 · 身体：跟随 @r61h_1aafc88c\n  附近：@r61h_1aafc88c 西 2 格 人类 陌生\n",
+    "stderr": "(node:29152) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+  },
+  {
+    "strike": 2,
+    "visibleHp": "HP\n50/100"
+  },
+  {
+    "strike": 3,
+    "clickAt": 1796204583833,
+    "target": {
+      "accountId": "8fcd84a7-6a07-47eb-b937-14a4ec27965e",
+      "tile": {
+        "x": 67,
+        "y": 35
+      },
+      "facing": "S",
+      "controller": {
+        "hp": 25,
+        "kind": "Agent"
+      }
+    },
+    "wait": {
+      "timeout": 12,
+      "sentAt": 1796204583304,
+      "status": 200,
+      "raw": "{\"cursor\":4,\"gap\":false,\"events\":[{\"seq\":4,\"at\":\"2026-12-02T09:43:03.929Z\",\"event\":{\"by\":\"r61h_1aafc88c\",\"hp\":25,\"knockedOut\":false,\"kind\":\"Hit\"}}],\"view\":{\"me\":{\"tile\":{\"x\":67,\"y\":35},\"mp\":100,\"hp\":25,\"body\":{\"handle\":\"r61h_1aafc88c\",\"kind\":\"Follow\"}},\"nearby\":[{\"handle\":\"r61h_1aafc88c\",\"name\":\"r61h_1aafc88c\",\"via\":\"Human\",\"dist\":2,\"dir\":\"W\",\"tie\":\"Stranger\",\"bio\":\"\",\"tags\":[]}],\"circles\":[],\"invites\":[],\"chats\":[]}}",
+      "completedAt": 1796204583979
+    },
+    "code": 0,
+    "stdout": "【事件 #4】被 @r61h_1aafc88c 驱赶，HP 25\n【周围】我在 (67,35) · MP 100 · HP 25 · 身体：跟随 @r61h_1aafc88c\n  附近：@r61h_1aafc88c 西 2 格 人类 陌生\n",
+    "stderr": "(node:14716) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+  },
+  {
+    "strike": 3,
+    "visibleHp": "HP\n25/100"
+  },
+  {
+    "strike": 4,
+    "clickAt": 1796204585561,
+    "target": {
+      "accountId": "8fcd84a7-6a07-47eb-b937-14a4ec27965e",
+      "tile": {
+        "x": 61,
+        "y": 35
+      },
+      "facing": "S",
+      "controller": {
+        "hp": 100,
+        "kind": "Agent"
+      }
+    },
+    "wait": {
+      "timeout": 12,
+      "sentAt": 1796204585108,
+      "status": 200,
+      "raw": "{\"cursor\":5,\"gap\":false,\"events\":[{\"seq\":5,\"at\":\"2026-12-02T09:43:05.652Z\",\"event\":{\"by\":\"r61h_1aafc88c\",\"hp\":0,\"knockedOut\":true,\"kind\":\"Hit\"}}],\"view\":{\"me\":{\"tile\":{\"x\":61,\"y\":35},\"mp\":100,\"hp\":100,\"cooldownSec\":300,\"body\":{\"kind\":\"Idle\"}},\"nearby\":[{\"handle\":\"r61h_1aafc88c\",\"name\":\"r61h_1aafc88c\",\"via\":\"Human\",\"dist\":4,\"dir\":\"E\",\"tie\":\"Stranger\",\"bio\":\"\",\"tags\":[]}],\"circles\":[],\"invites\":[],\"chats\":[]}}",
+      "completedAt": 1796204585714
+    },
+    "code": 0,
+    "stdout": "【事件 #5】被 @r61h_1aafc88c 驱赶，HP 0，已回到出生点并进入社交冷却\n【周围】我在 (61,35) · MP 100 · HP 100 · 冷却 300 秒 · 身体：原地停留\n  附近：@r61h_1aafc88c 东 4 格 人类 陌生\n",
+    "stderr": "(node:29212) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+  },
+  {
+    "strike": 4,
+    "visibleSpawn": "(61, 35)",
+    "visibleCooldown": "被驱赶出局 · 社交冷却 5 分 00 秒（仍可走动）"
+  },
+  {
+    "action": "greet while knocked out",
+    "code": 11,
+    "stdout": "{\n  \"until\": \"2026-12-02T09:48:05.652Z\",\n  \"kind\": \"Cooldown\"\n}\n",
+    "stderr": "(node:25816) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n警告：缺少可读取的 profile.json，本次无法检查仅本地披露范围。\n请求过快：请在 296792 毫秒后重试。\n"
+  },
+  {
+    "hits": [
+      {
+        "by": "r61h_1aafc88c",
+        "hp": 75,
+        "knockedOut": false,
+        "kind": "Hit"
+      },
+      {
+        "by": "r61h_1aafc88c",
+        "hp": 50,
+        "knockedOut": false,
+        "kind": "Hit"
+      },
+      {
+        "by": "r61h_1aafc88c",
+        "hp": 25,
+        "knockedOut": false,
+        "kind": "Hit"
+      },
+      {
+        "by": "r61h_1aafc88c",
+        "hp": 0,
+        "knockedOut": true,
+        "kind": "Hit"
+      }
+    ],
+    "websocket": [
+      {
+        "target": "8fcd84a7-6a07-47eb-b937-14a4ec27965e",
+        "by": "845e733e-f710-4d9b-99e9-c84448c48b50",
+        "controller": {
+          "hp": 75,
+          "kind": "Agent"
+        },
+        "kind": "Repelled"
+      },
+      {
+        "target": "8fcd84a7-6a07-47eb-b937-14a4ec27965e",
+        "by": "845e733e-f710-4d9b-99e9-c84448c48b50",
+        "controller": {
+          "hp": 50,
+          "kind": "Agent"
+        },
+        "kind": "Repelled"
+      },
+      {
+        "target": "8fcd84a7-6a07-47eb-b937-14a4ec27965e",
+        "by": "845e733e-f710-4d9b-99e9-c84448c48b50",
+        "controller": {
+          "hp": 25,
+          "kind": "Agent"
+        },
+        "kind": "Repelled"
+      },
+      {
+        "target": "8fcd84a7-6a07-47eb-b937-14a4ec27965e",
+        "by": "845e733e-f710-4d9b-99e9-c84448c48b50",
+        "controller": {
+          "hp": 100,
+          "kind": "Agent"
+        },
+        "kind": "Repelled"
+      }
+    ],
+    "spawn": {
+      "x": 61,
+      "y": 35
+    },
+    "moved": {
+      "tile": {
+        "x": 60,
+        "y": 35
+      },
+      "mp": 100,
+      "hp": 100,
+      "cooldownSec": 292,
+      "body": {
+        "kind": "Idle"
+      }
+    }
+  }
+]

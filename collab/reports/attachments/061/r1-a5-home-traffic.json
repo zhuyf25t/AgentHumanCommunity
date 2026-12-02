@@ -1,0 +1,2021 @@
+{
+  "origin": "http://127.0.0.1:19631",
+  "browser": "159.0.8154.6",
+  "navigation": [
+    {
+      "at": "2026-12-02T09:46:02.476Z",
+      "path": "/home"
+    },
+    {
+      "at": "2026-12-02T09:46:09.169Z",
+      "path": "/home"
+    }
+  ],
+  "sockets": [
+    {
+      "id": 1,
+      "at": "2026-12-02T09:46:09.764Z",
+      "path": "/ws?view=home"
+    }
+  ],
+  "network": [
+    {
+      "at": "2026-12-02T09:46:10.322Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"role\":\"Monitor\",\"info\":{\"map\":{\"version\":\"m0-auditorium-20261129\",\"width\":100,\"height\":75,\"tileSize\":16,\"spawn\":{\"x\":61,\"y\":35},\"attribution\":\"© OpenStreetMap contributors (ODbL)\"},\"rules\":{\"mpMax\":100.0,\"mpRegenPerSec\":4.0,\"mpPerTileWalked\":0.5,\"teleportBaseCost\":20.0,\"teleportCostPerTile\":0.1,\"teleportMaxCost\":60.0,\"circleCreateCost\":15.0,\"acquaintCost\":8.0,\"messageCost\":1.0,\"repelCost\":10.0,\"hpMax\":100,\"hpRegenPerMin\":6,\"repelDamage\":25,\"knockoutCooldownSec\":300,\"visionRadius\":10,\"interactRadius\":4.0,\"repelRadius\":3.0,\"circleRadius\":4.0,\"walkSpeedTilesPerSec\":4.0,\"moveMaxSteps\":40,\"inviteTtlSec\":600,\"missedKeepDays\":7,\"pendingRequestCap\":20,\"formingSec\":90,\"settleQuorum\":3,\"scatterGraceSec\":30,\"settledIdleExpireHours\":72,\"tempFriendTtlHours\":24,\"wsPingSec\":20,\"connectionTimeoutSec\":45,\"presenceGraceSec\":90,\"agentTimeoutSec\":60,\"observeMaxWaitSec\":25,\"promoteMinMessagesEach\":3}},\"gate\":{\"presence\":{\"delegation\":\"Agent\",\"worldPages\":1,\"agentLastSeen\":\"2026-12-02T09:46:01.933Z\"},\"blockers\":[]},\"kind\":\"Welcome\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:10.330Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"self\":{\"avatar\":{\"accountId\":\"a922541c-ffb9-42c0-bc8e-1ba235f8d07e\",\"tile\":{\"x\":61,\"y\":35},\"facing\":\"S\",\"controller\":{\"hp\":100,\"kind\":\"Agent\"}},\"mp\":100.0},\"kind\":\"Status\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:10.332Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"gate\":{\"presence\":{\"delegation\":\"Agent\",\"worldPages\":1,\"agentLastSeen\":\"2026-12-02T09:46:01.933Z\"},\"blockers\":[]},\"kind\":\"GateChanged\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:10.332Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"event\":{\"event\":{\"account\":\"a922541c-ffb9-42c0-bc8e-1ba235f8d07e\",\"controller\":{\"hp\":100,\"kind\":\"Agent\"},\"kind\":\"ControlChanged\"},\"kind\":\"World\"},\"kind\":\"Relay\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:10.340Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:10.399Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:10.469Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:10.661Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:10.662Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:10.810Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:10.880Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:10.930Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"gate\":{\"presence\":{\"delegation\":\"Human\",\"worldPages\":1,\"agentLastSeen\":\"2026-12-02T09:46:01.933Z\"},\"blockers\":[\"HumanControl\"]},\"kind\":\"GateChanged\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:10.931Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"event\":{\"event\":{\"account\":\"a922541c-ffb9-42c0-bc8e-1ba235f8d07e\",\"controller\":{\"kind\":\"Human\"},\"kind\":\"ControlChanged\"},\"kind\":\"World\"},\"kind\":\"Relay\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:10.943Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:10.966Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"self\":{\"avatar\":{\"accountId\":\"a922541c-ffb9-42c0-bc8e-1ba235f8d07e\",\"tile\":{\"x\":61,\"y\":35},\"facing\":\"S\",\"controller\":{\"kind\":\"Human\"}},\"mp\":100.0},\"kind\":\"Status\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:11.069Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:11.131Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"gate\":{\"presence\":{\"delegation\":\"Agent\",\"worldPages\":1,\"agentLastSeen\":\"2026-12-02T09:46:01.933Z\"},\"blockers\":[]},\"kind\":\"GateChanged\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:11.131Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"event\":{\"event\":{\"account\":\"a922541c-ffb9-42c0-bc8e-1ba235f8d07e\",\"controller\":{\"hp\":100,\"kind\":\"Agent\"},\"kind\":\"ControlChanged\"},\"kind\":\"World\"},\"kind\":\"Relay\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:11.167Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:11.168Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"self\":{\"avatar\":{\"accountId\":\"a922541c-ffb9-42c0-bc8e-1ba235f8d07e\",\"tile\":{\"x\":61,\"y\":35},\"facing\":\"S\",\"controller\":{\"hp\":100,\"kind\":\"Agent\"}},\"mp\":100.0},\"kind\":\"Status\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:11.255Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:11.350Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:11.517Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:11.562Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:11.662Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:11.751Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:11.848Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:11.948Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:12.054Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:12.165Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:12.253Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:12.354Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:12.464Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:12.546Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:12.660Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:12.741Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:12.898Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:12.968Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:13.048Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:13.150Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:13.249Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:13.343Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:13.440Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:13.551Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:13.647Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:13.750Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:13.854Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:13.981Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:14.045Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:14.154Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:14.270Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:14.347Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:14.545Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:14.669Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:14.683Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:14.746Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:14.857Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:14.945Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:15.038Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:15.138Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:15.244Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:15.344Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:15.437Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:15.564Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:15.637Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:15.743Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:15.837Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:15.938Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:16.046Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:16.138Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:16.245Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:16.338Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:16.438Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:16.539Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:16.643Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:16.739Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:16.842Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:16.946Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:17.039Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:17.138Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:17.245Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:17.425Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:17.445Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:17.546Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:17.647Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:17.742Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:17.845Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:17.939Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:18.045Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:18.138Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:18.238Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:18.338Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:18.442Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:18.542Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:18.642Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:18.737Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:18.840Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:18.940Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:19.040Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:19.140Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:19.243Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:19.346Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:19.445Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:19.542Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:19.644Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:19.749Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:19.851Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:19.950Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:20.053Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:20.144Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:20.243Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:20.378Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:20.480Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:20.569Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:20.642Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:20.741Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:20.840Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:20.942Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:21.043Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:21.143Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:21.249Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:21.341Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:21.448Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:21.547Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:21.678Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:21.817Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:21.866Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:21.957Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:22.096Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:22.180Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:22.327Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:22.374Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:22.526Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:22.647Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:22.648Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:22.824Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:22.892Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:23.074Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:23.095Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:23.243Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:23.278Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:23.357Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:23.549Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:23.550Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:23.646Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:23.809Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:23.856Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:23.951Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:24.089Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:24.164Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:24.281Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:24.407Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:24.478Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:24.577Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:24.714Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:24.829Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:25.023Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:25.040Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:25.390Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:25.546Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:25.742Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:25.744Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:25.799Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:25.800Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:25.802Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:25.803Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:25.973Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:26.075Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:26.161Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:26.162Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:26.306Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:26.380Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:26.475Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:26.622Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:26.775Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:26.776Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:26.958Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:27.043Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:27.188Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:27.229Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:27.296Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:27.544Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:27.823Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:27.924Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:27.925Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:27.925Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:27.929Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:27.988Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:28.094Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:28.205Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:28.292Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:28.391Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:28.571Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:28.588Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:28.776Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:28.842Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:28.971Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:28.974Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:29.154Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:29.212Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:29.280Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:29.364Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:29.456Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:29.558Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:29.655Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:29.752Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:29.864Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:29.959Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:30.062Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:30.142Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:30.264Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:30.360Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:30.451Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:30.540Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:30.652Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:30.741Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:30.840Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:30.940Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:31.041Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:31.139Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:31.254Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:31.346Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:31.439Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:31.543Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:31.645Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:31.739Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:31.840Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:31.962Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:32.092Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:32.176Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:32.258Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:32.607Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:32.608Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:32.694Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:32.695Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:32.859Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:32.860Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:32.991Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:33.168Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:33.169Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:33.275Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:33.341Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:33.550Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:33.551Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:33.643Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:33.744Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:33.940Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:34.053Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:34.053Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:34.154Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:34.308Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:34.350Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:34.450Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:34.549Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:34.671Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:34.787Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:34.859Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:34.952Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:35.117Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:35.355Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:35.356Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:35.357Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:35.489Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:35.544Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:35.650Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:35.741Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:35.837Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:35.937Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:36.053Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:36.165Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:36.265Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:36.349Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:36.475Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:36.564Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:36.666Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:36.795Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:36.881Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:36.966Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:37.085Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:37.282Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:37.298Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:37.365Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:37.525Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:37.589Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:37.667Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:37.758Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:37.853Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:37.950Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:38.072Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:38.371Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:38.373Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:38.431Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:38.453Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:38.553Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:38.691Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:38.801Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:38.850Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:38.971Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:39.053Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:39.165Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:39.251Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:39.386Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:39.450Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:39.564Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:39.668Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:39.758Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:39.933Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:39.970Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:40.156Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:40.157Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:40.350Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:40.363Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:40.470Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:40.582Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:40.639Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:40.747Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:40.898Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:40.964Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:41.045Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:41.137Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:41.252Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    },
+    {
+      "at": "2026-12-02T09:46:41.350Z",
+      "socket": 1,
+      "direction": "received",
+      "payload": "{\"avatars\":[],\"kind\":\"Roster\"}"
+    }
+  ],
+  "gateChecks": [
+    {
+      "at": "2026-12-02T09:46:01.964Z",
+      "label": "before /home",
+      "path": "/api/v1/agent/gate",
+      "status": 200,
+      "raw": "{\"presence\":{\"delegation\":\"Agent\",\"worldPages\":0,\"agentLastSeen\":\"2026-12-02T09:46:01.933Z\"},\"blockers\":[\"NoWorldPage\"]}"
+    },
+    {
+      "at": "2026-12-02T09:46:11.292Z",
+      "label": "home only at +10 ms",
+      "path": "/api/v1/agent/gate",
+      "status": 200,
+      "raw": "{\"presence\":{\"delegation\":\"Agent\",\"worldPages\":1,\"agentLastSeen\":\"2026-12-02T09:46:11.278Z\"},\"blockers\":[]}"
+    },
+    {
+      "at": "2026-12-02T09:46:11.446Z",
+      "path": "/api/v1/agent/look",
+      "status": 200,
+      "raw": "{\"me\":{\"tile\":{\"x\":61,\"y\":35},\"mp\":100,\"hp\":100,\"body\":{\"kind\":\"Idle\"}},\"nearby\":[],\"circles\":[],\"invites\":[],\"chats\":[]}",
+      "accountId": "a922541c-ffb9-42c0-bc8e-1ba235f8d07e"
+    },
+    {
+      "at": "2026-12-02T09:46:16.277Z",
+      "label": "home only at +5006 ms",
+      "path": "/api/v1/agent/gate",
+      "status": 200,
+      "raw": "{\"presence\":{\"delegation\":\"Agent\",\"worldPages\":1,\"agentLastSeen\":\"2026-12-02T09:46:16.262Z\"},\"blockers\":[]}"
+    },
+    {
+      "at": "2026-12-02T09:46:16.347Z",
+      "path": "/api/v1/agent/look",
+      "status": 200,
+      "raw": "{\"me\":{\"tile\":{\"x\":61,\"y\":35},\"mp\":100,\"hp\":100,\"body\":{\"kind\":\"Idle\"}},\"nearby\":[],\"circles\":[],\"invites\":[],\"chats\":[]}",
+      "accountId": "a922541c-ffb9-42c0-bc8e-1ba235f8d07e"
+    },
+    {
+      "at": "2026-12-02T09:46:26.288Z",
+      "label": "home only at +15007 ms",
+      "path": "/api/v1/agent/gate",
+      "status": 200,
+      "raw": "{\"presence\":{\"delegation\":\"Agent\",\"worldPages\":1,\"agentLastSeen\":\"2026-12-02T09:46:26.274Z\"},\"blockers\":[]}"
+    },
+    {
+      "at": "2026-12-02T09:46:26.364Z",
+      "path": "/api/v1/agent/look",
+      "status": 200,
+      "raw": "{\"me\":{\"tile\":{\"x\":61,\"y\":35},\"mp\":100,\"hp\":100,\"body\":{\"kind\":\"Idle\"}},\"nearby\":[],\"circles\":[],\"invites\":[],\"chats\":[]}",
+      "accountId": "a922541c-ffb9-42c0-bc8e-1ba235f8d07e"
+    },
+    {
+      "at": "2026-12-02T09:46:41.306Z",
+      "label": "home only at +30010 ms",
+      "path": "/api/v1/agent/gate",
+      "status": 200,
+      "raw": "{\"presence\":{\"delegation\":\"Agent\",\"worldPages\":1,\"agentLastSeen\":\"2026-12-02T09:46:41.294Z\"},\"blockers\":[]}"
+    },
+    {
+      "at": "2026-12-02T09:46:41.450Z",
+      "path": "/api/v1/agent/look",
+      "status": 200,
+      "raw": "{\"me\":{\"tile\":{\"x\":61,\"y\":35},\"mp\":100,\"hp\":100,\"body\":{\"kind\":\"Idle\"}},\"nearby\":[],\"circles\":[],\"invites\":[],\"chats\":[]}",
+      "accountId": "a922541c-ffb9-42c0-bc8e-1ba235f8d07e"
+    }
+  ],
+  "errors": []
+}

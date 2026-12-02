@@ -1,0 +1,193 @@
+{
+  "config": {
+    "argv": [
+      "D:\\Nodejs\\node.exe",
+      "F:\\AgentHumanCommunity\\.scratch\\codex\\061-repel-home\\candidate\\frontend\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "e2e/061-a4-repel.spec.ts",
+      "--config",
+      "F:\\AgentHumanCommunity\\.scratch\\codex\\058-reg-playwright.cjs",
+      "--output",
+      "F:\\AgentHumanCommunity\\.scratch\\codex\\061-repel-home\\run-20261202094131505-13352\\A4\\playwright"
+    ],
+    "configFile": "F:\\AgentHumanCommunity\\.scratch\\codex\\058-reg-playwright.cjs",
+    "rootDir": "F:/AgentHumanCommunity/.scratch/codex/061-repel-home/candidate/frontend/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "F:/AgentHumanCommunity/.scratch/codex/061-repel-home/run-20261202094131505-13352/A4/playwright",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "F:/AgentHumanCommunity/.scratch/codex/061-repel-home/candidate/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "061-a4-repel.spec.ts"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "F:\\AgentHumanCommunity\\.scratch\\codex\\061-repel-home\\run-20261202094131505-13352\\A4\\playwright",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "F:\\AgentHumanCommunity\\.scratch\\codex\\061-repel-home\\candidate\\frontend\\e2e",
+        "snapshotDir": "F:\\AgentHumanCommunity\\.scratch\\codex\\061-repel-home\\candidate\\frontend\\e2e",
+        "testIgnore": [],
+        "testMatch": "061-a4-repel.spec.ts",
+        "timeout": 30000,
+        "use": {
+          "browserName": "chromium",
+          "channel": "chromium",
+          "headless": true,
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "baseURL": "http://127.0.0.1:19630",
+          "launchOptions": {
+            "ignoreDefaultArgs": [
+              "--disable-background-timer-throttling",
+              "--disable-backgrounding-occluded-windows",
+              "--disable-renderer-backgrounding"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "F:\\AgentHumanCommunity\\.scratch\\codex\\061-repel-home\\run-20261202094131505-13352\\A4\\playwright.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "061-a4-repel.spec.ts",
+      "file": "061-a4-repel.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "061 A4 · 浏览器四次驱赶、名片血条、出生点和真实 CLI",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 210000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 47816,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "061 A4 | 2026-12-02T09:42:45.282Z | both product accounts connected\n"
+                    },
+                    {
+                      "text": "061 A4 | 2026-12-02T09:42:57.292Z | Chromium 159.0.8154.6 headless | Agent delegated and CLI ready\n"
+                    },
+                    {
+                      "text": "061 A4 | 2026-12-02T09:42:57.511Z | name card open at HP 100/100\n"
+                    },
+                    {
+                      "text": "061 A4 | click 1 | HTTP 200 | ahc wait exit 0\n【事件 #2】被 @r61h_1aafc88c 驱赶，HP 75\n【周围】我在 (67,35) · MP 100 · HP 75 · 身体：跟随 @r61h_1aafc88c\n  附近：@r61h_1aafc88c 西 2 格 人类 陌生\n\n"
+                    },
+                    {
+                      "text": "061 A4 | click 2 | HTTP 200 | ahc wait exit 0\n【事件 #3】被 @r61h_1aafc88c 驱赶，HP 50\n【周围】我在 (67,35) · MP 100 · HP 50 · 身体：跟随 @r61h_1aafc88c\n  附近：@r61h_1aafc88c 西 2 格 人类 陌生\n\n"
+                    },
+                    {
+                      "text": "061 A4 | click 3 | HTTP 200 | ahc wait exit 0\n【事件 #4】被 @r61h_1aafc88c 驱赶，HP 25\n【周围】我在 (67,35) · MP 100 · HP 25 · 身体：跟随 @r61h_1aafc88c\n  附近：@r61h_1aafc88c 西 2 格 人类 陌生\n\n"
+                    },
+                    {
+                      "text": "061 A4 | click 4 | HTTP 200 | ahc wait exit 0\n【事件 #5】被 @r61h_1aafc88c 驱赶，HP 0，已回到出生点并进入社交冷却\n【周围】我在 (61,35) · MP 100 · HP 100 · 冷却 300 秒 · 身体：原地停留\n  附近：@r61h_1aafc88c 东 4 格 人类 陌生\n\n"
+                    },
+                    {
+                      "text": "061 A4 | four Hit, last knockedOut=true | spawn (61, 35) | HP 100 | cooldown {\n  \"until\": \"2026-12-02T09:48:05.652Z\",\n  \"kind\": \"Cooldown\"\n} | moved (60, 35) with 292s remaining\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T09:42:23.505Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "a4-repel-evidence",
+                      "contentType": "application/json",
+                      "path": "F:\\AgentHumanCommunity\\.scratch\\codex\\061-repel-home\\run-20261202094131505-13352\\A4\\playwright\\061-a4-repel-061-A4-·-浏览器四次驱赶、名片血条、出生点和真实-CLI\\attachments\\a4-repel-evidence-023bd3bcf7c33498faed9733a810c32d494ca40e.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d32d31133d32b39a664a-08ee8951e0f836d4cba7",
+          "file": "061-a4-repel.spec.ts",
+          "line": 122,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-02T09:42:18.368Z",
+    "duration": 57299.731,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

@@ -1,0 +1,35 @@
+
+Running 1 test using 1 worker
+
+(node:25612) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+061 A4 | 2026-12-02T09:42:45.282Z | both product accounts connected
+061 A4 | 2026-12-02T09:42:57.292Z | Chromium 159.0.8154.6 headless | Agent delegated and CLI ready
+061 A4 | 2026-12-02T09:42:57.511Z | name card open at HP 100/100
+061 A4 | click 1 | HTTP 200 | ahc wait exit 0
+【事件 #2】被 @r61h_1aafc88c 驱赶，HP 75
+【周围】我在 (67,35) · MP 100 · HP 75 · 身体：跟随 @r61h_1aafc88c
+  附近：@r61h_1aafc88c 西 2 格 人类 陌生
+
+061 A4 | click 2 | HTTP 200 | ahc wait exit 0
+【事件 #3】被 @r61h_1aafc88c 驱赶，HP 50
+【周围】我在 (67,35) · MP 100 · HP 50 · 身体：跟随 @r61h_1aafc88c
+  附近：@r61h_1aafc88c 西 2 格 人类 陌生
+
+061 A4 | click 3 | HTTP 200 | ahc wait exit 0
+【事件 #4】被 @r61h_1aafc88c 驱赶，HP 25
+【周围】我在 (67,35) · MP 100 · HP 25 · 身体：跟随 @r61h_1aafc88c
+  附近：@r61h_1aafc88c 西 2 格 人类 陌生
+
+061 A4 | click 4 | HTTP 200 | ahc wait exit 0
+【事件 #5】被 @r61h_1aafc88c 驱赶，HP 0，已回到出生点并进入社交冷却
+【周围】我在 (61,35) · MP 100 · HP 100 · 冷却 300 秒 · 身体：原地停留
+  附近：@r61h_1aafc88c 东 4 格 人类 陌生
+
+061 A4 | four Hit, last knockedOut=true | spawn (61, 35) | HP 100 | cooldown {
+  "until": "2026-12-02T09:48:05.652Z",
+  "kind": "Cooldown"
+} | moved (60, 35) with 292s remaining
+  ok 1 e2e\061-a4-repel.spec.ts:122:1 › 061 A4 · 浏览器四次驱赶、名片血条、出生点和真实 CLI (47.8s)
+
+  1 passed (57.3s)

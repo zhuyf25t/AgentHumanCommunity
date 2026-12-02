@@ -1,0 +1,172 @@
+{
+  "config": {
+    "argv": [
+      "D:\\Nodejs\\node.exe",
+      "F:\\AgentHumanCommunity\\.scratch\\codex\\061-repel-home\\candidate\\frontend\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "e2e/061-a5-home.spec.ts",
+      "--config",
+      "F:\\AgentHumanCommunity\\.scratch\\codex\\058-reg-playwright.cjs",
+      "--output",
+      "F:\\AgentHumanCommunity\\.scratch\\codex\\061-repel-home\\run-20261202094505332-21700\\A5\\playwright"
+    ],
+    "configFile": "F:\\AgentHumanCommunity\\.scratch\\codex\\058-reg-playwright.cjs",
+    "rootDir": "F:/AgentHumanCommunity/.scratch/codex/061-repel-home/candidate/frontend/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "F:/AgentHumanCommunity/.scratch/codex/061-repel-home/run-20261202094505332-21700/A5/playwright",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "F:/AgentHumanCommunity/.scratch/codex/061-repel-home/candidate/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "061-a5-home.spec.ts"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "F:\\AgentHumanCommunity\\.scratch\\codex\\061-repel-home\\run-20261202094505332-21700\\A5\\playwright",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "F:\\AgentHumanCommunity\\.scratch\\codex\\061-repel-home\\candidate\\frontend\\e2e",
+        "snapshotDir": "F:\\AgentHumanCommunity\\.scratch\\codex\\061-repel-home\\candidate\\frontend\\e2e",
+        "testIgnore": [],
+        "testMatch": "061-a5-home.spec.ts",
+        "timeout": 30000,
+        "use": {
+          "browserName": "chromium",
+          "channel": "chromium",
+          "headless": true,
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "baseURL": "http://127.0.0.1:19631",
+          "launchOptions": {
+            "ignoreDefaultArgs": [
+              "--disable-background-timer-throttling",
+              "--disable-backgrounding-occluded-windows",
+              "--disable-renderer-backgrounding"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "F:\\AgentHumanCommunity\\.scratch\\codex\\061-repel-home\\run-20261202094505332-21700\\A5\\playwright.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "061-a5-home.spec.ts",
+      "file": "061-a5-home.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "061 A5 · 唯一产品页 /home 维持 Agent 闸门，连接始终是 Monitor",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 75000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 46371,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "061 A5 | Chromium 159.0.8154.6 headless | one /ws?view=home Monitor | Agent gate and look open for 30231 ms\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T09:45:49.209Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "a5-home-traffic",
+                      "contentType": "application/json",
+                      "path": "F:\\AgentHumanCommunity\\.scratch\\codex\\061-repel-home\\run-20261202094505332-21700\\A5\\playwright\\061-a5-home-061-A5-·-唯一产品页-home-维持-Agent-闸门，连接始终是-Monitor\\attachments\\a5-home-traffic-92777b3a0058f9dae14dceb1f6ed974ecd2c74ef.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "02bc37e8beb58e4b4271-3044f6dbc95b10856064",
+          "file": "061-a5-home.spec.ts",
+          "line": 14,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-02T09:45:44.434Z",
+    "duration": 58482.731,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

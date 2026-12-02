@@ -1,0 +1,173 @@
+{
+  "item": "A4",
+  "productSha": "1033c10b5226202dfe3b6ae37adc2f2c16cb6b08",
+  "productGitStatusBefore": [],
+  "productGitStatusAfter": [],
+  "driver": {
+    "path": "frontend/e2e/061-a4-repel.spec.ts",
+    "sha256": "630E0759D5E18FF47BFC83AB99148D283085569280AD1B7E4E2374D74A2B580C"
+  },
+  "runtimeSourceSha": "1033c10b5226202dfe3b6ae37adc2f2c16cb6b08",
+  "runtimeGameRulesClassSha256": "683A9D6BFB790E158DB79FB1159B3D77913067123648C583E22A11E0316DCC8D",
+  "runtimeMapSha256": "289B8DF6F1BB1636D0910AEFEA62A5A5E534298ACCD3C6993D3F93D8B8BC7143",
+  "run": "run-20261202094131505-13352",
+  "exit": 0,
+  "stats": {
+    "startTime": "2026-12-02T09:42:18.368Z",
+    "duration": 57299.731,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "details": null,
+  "database": "ahc_061_a4_20261202094131505_13352",
+  "backendPort": 18630,
+  "frontendPort": 19630,
+  "attachments": [
+    {
+      "name": "r1-a4-database-before.txt",
+      "bytes": 60,
+      "sha256": "8b456e8b290eeaafee964b5886dfd5068177984d26c091c5dfd5b086b12a7d2d",
+      "redacted": false
+    },
+    {
+      "name": "r1-a4-backend.txt",
+      "bytes": 105848,
+      "sha256": "ceaa5ee2fec5060250660e172248b49c0eb4f23474fe991fc1a69a270aee1ced",
+      "redacted": false
+    },
+    {
+      "name": "r1-a4-backend.stderr.txt",
+      "bytes": 1009,
+      "sha256": "ee8420139174d702089cf6ff25d5ea8d6a53137de00eef752a55bff53dbf9eb2",
+      "redacted": false
+    },
+    {
+      "name": "r1-a4-vite-1.txt",
+      "bytes": 40,
+      "sha256": "14dab31f52628007548f7129a150ad53ad193766afebc095b3a4f22050baa883",
+      "redacted": false
+    },
+    {
+      "name": "r1-a4-vite-1.stderr.txt",
+      "bytes": 1234,
+      "sha256": "29862bca3bfc3dca9668954369fe3055a9609c0bd5b28eb7d24ca4aa9247baaf",
+      "redacted": false
+    },
+    {
+      "name": "r1-a4-playwright.txt",
+      "bytes": 1738,
+      "sha256": "dca59ffa1d2afb50d212ffa0f04657b6db305e1e84022a1e0004ee0238d9d3b3",
+      "redacted": false
+    },
+    {
+      "name": "r1-a4-playwright.json",
+      "bytes": 7182,
+      "sha256": "495b3e59ae525422675a2ecc167718cae447a0fa7ad00b579de6e3fd3badb27b",
+      "redacted": false
+    },
+    {
+      "name": "r1-a4-world-info.json",
+      "bytes": 873,
+      "sha256": "beef739ecf82b7303bce35d215de98f4aa4ab45749ad8c013fe40c5bd7dd20db",
+      "redacted": false
+    },
+    {
+      "name": "r1-a4-00-agent-before.png",
+      "bytes": 118898,
+      "sha256": "18fbe192c0a908f2770d82ad34e31b6989631bd1c8ef55f1857e357c925a9a4b",
+      "redacted": false
+    },
+    {
+      "name": "r1-a4-00-card-full-hp.png",
+      "bytes": 149778,
+      "sha256": "d46a5fbc8bda8adaa493d418fb81b159c75daad5bb1e45bed1aefecfa19ae1bd",
+      "redacted": false
+    },
+    {
+      "name": "r1-a4-01-card-hp-75.png",
+      "bytes": 154483,
+      "sha256": "46b02dd5d54383ecb1bb1f0857e43279719d45e337ea6c629f25e3a056ba8ddf",
+      "redacted": false
+    },
+    {
+      "name": "r1-a4-02-card-hp-50.png",
+      "bytes": 154310,
+      "sha256": "32351e31ac3154980867b0f2d4032b9a43f6c45980acff3b62aecf0b9a135a8d",
+      "redacted": false
+    },
+    {
+      "name": "r1-a4-03-card-hp-25.png",
+      "bytes": 154600,
+      "sha256": "c9422e4393c1578de81af53c60dc3ebcc7f48b95ae592f54242a1494d1a8f369",
+      "redacted": false
+    },
+    {
+      "name": "r1-a4-04-agent-at-spawn-cooldown.png",
+      "bytes": 119733,
+      "sha256": "0c9dbb12b612a7412814191d08f47b029a664f32f8a99fe298987e367ffdca8b",
+      "redacted": false
+    },
+    {
+      "name": "r1-a4-04-card-after-knockout.png",
+      "bytes": 154650,
+      "sha256": "932c925128e07f7d880fedda80720e546aec615e2b9406bd84b249fb5bbfb312",
+      "redacted": false
+    },
+    {
+      "name": "r1-a4-repel-evidence.json",
+      "bytes": 7901,
+      "sha256": "27b75c6b7e8dc47cb82115e14ae0d16a5ef888dd61b91f3f93e2d9835f793ff9",
+      "redacted": false
+    },
+    {
+      "name": "r1-a4-wait-1-http.json",
+      "bytes": 421,
+      "sha256": "8992579c6f6400c1b0f3acbfefbddd846899117714be0c913af34cb25d9a3eec",
+      "redacted": false
+    },
+    {
+      "name": "r1-a4-wait-1-stdout.txt",
+      "bytes": 179,
+      "sha256": "a4abafe23fe33c270a33aa6f7c43eac0d3a61a0777cc60d26973e81cdc766127",
+      "redacted": false
+    },
+    {
+      "name": "r1-a4-wait-2-http.json",
+      "bytes": 421,
+      "sha256": "217f114dd7b970e4c88508bb4ee364a04223f24611c7f4c97529be756cfbee9e",
+      "redacted": false
+    },
+    {
+      "name": "r1-a4-wait-2-stdout.txt",
+      "bytes": 179,
+      "sha256": "46b889f2bef2421abc473c3225930477ea9e0f2bd81e2ae3be63a08cbe89ffb6",
+      "redacted": false
+    },
+    {
+      "name": "r1-a4-wait-3-http.json",
+      "bytes": 421,
+      "sha256": "594edc181a003cfe4e5750aac14ca129033102c392924e864b72b920a703d6cd",
+      "redacted": false
+    },
+    {
+      "name": "r1-a4-wait-3-stdout.txt",
+      "bytes": 179,
+      "sha256": "fed38b5586897155eed1dd5a30e32b5218b40ca8453332c51f11b13e7431ec72",
+      "redacted": false
+    },
+    {
+      "name": "r1-a4-wait-4-http.json",
+      "bytes": 411,
+      "sha256": "737ed987a78629d0ebc8be415640a62e7abc9041b579ec5898761b4ba1b18802",
+      "redacted": false
+    },
+    {
+      "name": "r1-a4-wait-4-stdout.txt",
+      "bytes": 230,
+      "sha256": "ddad94326663e59ad514ad1b6069adc2f8cac8831d7dd3f6ea9a86dd77ba740c",
+      "redacted": false
+    }
+  ]
+}

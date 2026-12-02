@@ -1,0 +1,89 @@
+{
+  "item": "A5",
+  "productSha": "1033c10b5226202dfe3b6ae37adc2f2c16cb6b08",
+  "productGitStatusBefore": [],
+  "productGitStatusAfter": [],
+  "driver": {
+    "path": "frontend/e2e/061-a5-home.spec.ts",
+    "sha256": "2945E28AE7205CD02F7F8AC72985750EEB8DF65B484F73B242E214B717687D6C"
+  },
+  "runtimeSourceSha": "1033c10b5226202dfe3b6ae37adc2f2c16cb6b08",
+  "runtimeGameRulesClassSha256": "683A9D6BFB790E158DB79FB1159B3D77913067123648C583E22A11E0316DCC8D",
+  "runtimeMapSha256": "289B8DF6F1BB1636D0910AEFEA62A5A5E534298ACCD3C6993D3F93D8B8BC7143",
+  "run": "run-20261202094505332-21700",
+  "exit": 0,
+  "stats": {
+    "startTime": "2026-12-02T09:45:44.434Z",
+    "duration": 58482.731,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "details": null,
+  "database": "ahc_061_a5_20261202094505332_21700",
+  "backendPort": 18631,
+  "frontendPort": 19631,
+  "attachments": [
+    {
+      "name": "r1-a5-database-before.txt",
+      "bytes": 60,
+      "sha256": "ee802ca7b8c031e606263f931b64417e4f3cf4b91efd37b0b81b6647a46a8d1c",
+      "redacted": false
+    },
+    {
+      "name": "r1-a5-backend.txt",
+      "bytes": 91203,
+      "sha256": "fd3cd40f9bf01ea2eacef3466bd1a34a41331a80b27bbf035e7443319b0e8e3c",
+      "redacted": false
+    },
+    {
+      "name": "r1-a5-backend.stderr.txt",
+      "bytes": 1009,
+      "sha256": "ee8420139174d702089cf6ff25d5ea8d6a53137de00eef752a55bff53dbf9eb2",
+      "redacted": false
+    },
+    {
+      "name": "r1-a5-vite-1.txt",
+      "bytes": 40,
+      "sha256": "dc2fc79eacbdf60a8602ef72eedbc6582262c48f34b47a59b40dff7142ac7284",
+      "redacted": false
+    },
+    {
+      "name": "r1-a5-vite-1.stderr.txt",
+      "bytes": 617,
+      "sha256": "5b805251d22b1ebefb9f5552ba0612dd4eb7fb1f905526d2c7c6a90209499ce2",
+      "redacted": false
+    },
+    {
+      "name": "r1-a5-playwright.txt",
+      "bytes": 458,
+      "sha256": "c15541dbacbd5870c61ad12766165bc599233c0754766196021877d280c931f5",
+      "redacted": false
+    },
+    {
+      "name": "r1-a5-playwright.json",
+      "bytes": 5343,
+      "sha256": "8b2aa575ec60de95c413f2585d329a14d7f089a047468ec1b5ad7c312454436f",
+      "redacted": false
+    },
+    {
+      "name": "r1-a5-world-info.json",
+      "bytes": 873,
+      "sha256": "beef739ecf82b7303bce35d215de98f4aa4ab45749ad8c013fe40c5bd7dd20db",
+      "redacted": false
+    },
+    {
+      "name": "r1-a5-home-only.png",
+      "bytes": 45722,
+      "sha256": "fb399b1f6b256df172d3deab55d56555d33ce9f8588bf508d8525db87f0a0b89",
+      "redacted": false
+    },
+    {
+      "name": "r1-a5-home-traffic.json",
+      "bytes": 56826,
+      "sha256": "1f621f9ccd1b4d7b2e7fef99748213091611ac512e401963d484e41c0f487407",
+      "redacted": false
+    }
+  ]
+}
