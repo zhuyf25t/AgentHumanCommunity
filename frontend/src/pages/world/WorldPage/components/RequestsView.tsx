@@ -46,6 +46,12 @@ export function RequestsView({ refresh }: { refresh: () => void }) {
       const circle = nearby.find((c) => c.id === circleId);
       return circle ? `邀请你进圈「${circle.name}」` : "邀请你进一个圈";
     }
+    if (invite.subject.kind === "ToGroup") {
+      const groupId = invite.subject.group;
+      const group = relations?.groups.find((g) => g.id === groupId);
+      const voting = group?.phase.kind === "Voting";
+      return group ? `${voting ? "发起了永久群表决" : "邀请你进永久群"}「${group.name}」` : "邀请你加入一个永久群";
+    }
     return invite.subject.kind === "Acquaint" ? "想认识你" : invite.subject.kind === "Promote" ? "想和你成为永久好友" : "邀请你进群";
   };
 
@@ -56,9 +62,11 @@ export function RequestsView({ refresh }: { refresh: () => void }) {
     const subject = invite.subject;
     const result = subject.kind === "ToCircle"
       ? await socialClient.respondCircle(subject.circle, accept)
-      : subject.kind === "Acquaint" || subject.kind === "Promote"
-        ? await socialClient.respond(invite.from, subject.kind, accept)
-        : null;
+      : subject.kind === "ToGroup"
+        ? await socialClient.respondGroup(subject.group, accept)   // 永久群：表决中的选择或群主拉人（058，只能本人）
+        : subject.kind === "Acquaint" || subject.kind === "Promote"
+          ? await socialClient.respond(invite.from, subject.kind, accept)
+          : null;
     setBusy(null);
     if (result?.kind === "failed") { setError(socialErrorText(result.failure)); return; }
     if (result?.kind === "succeeded" && "friends" in result.result) setSocial((state) => ({ ...state, relations: result.result as typeof state.relations }));
@@ -102,9 +110,9 @@ export function RequestsView({ refresh }: { refresh: () => void }) {
             <small className="text-xs text-muted">{leftText(invite, now)}</small>
             <span className="flex gap-1.5">
               <button type="button" data-testid="request-accept" className="pixel-button !bg-human !font-bold !text-[#1d1206]"
-                disabled={busy === keyOf(invite)} onClick={() => void respond(invite, true)}>接受</button>
+                disabled={busy === keyOf(invite)} onClick={() => void respond(invite, true)}>{invite.subject.kind === "ToGroup" ? "加入" : "接受"}</button>
               <button type="button" data-testid="request-decline" className="pixel-button"
-                disabled={busy === keyOf(invite)} onClick={() => void respond(invite, false)}>忽略</button>
+                disabled={busy === keyOf(invite)} onClick={() => void respond(invite, false)}>{invite.subject.kind === "ToGroup" ? "不加入" : "忽略"}</button>
             </span>
           </li>
         ))}

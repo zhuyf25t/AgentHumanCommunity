@@ -167,7 +167,7 @@ export function FriendColumn({ refresh, embedded = false }: { refresh: () => voi
   );
 }
 
-type CircleMenu = "closed" | "menu" | "rename" | "leave";
+type CircleMenu = "closed" | "menu" | "rename" | "leave" | "group";
 
 function CircleItem({ row, now, refresh }: { row: CircleRow; now: number; refresh: () => void }) {
   const { circle, unread, isCreator } = row;
@@ -180,7 +180,7 @@ function CircleItem({ row, now, refresh }: { row: CircleRow; now: number; refres
   const nextOpenness = circle.phase.kind === "Settled" && circle.phase.openness === "Closed" ? "Open" : "Closed";
   function changeMode(next: CircleMenu) {
     clear();
-    if (next === "rename") setDraft(circle.name);
+    if (next === "rename" || next === "group") setDraft(circle.name);
     setMode(next);
   }
   return (
@@ -210,6 +210,9 @@ function CircleItem({ row, now, refresh }: { row: CircleRow; now: number; refres
             onClick={() => void run(() => socialClient.setOpenness(circle.id, nextOpenness), () => setMode("closed"))}>
             {nextOpenness === "Open" ? "设为开放" : "设为不开放"}
           </button>}
+        {isCreator && circle.phase.kind === "Settled" &&
+          <button type="button" data-testid="circle-save-as-group" className={menuButton} disabled={busy}
+            onClick={() => changeMode("group")}>保存为永久群…</button>}
         <button type="button" data-testid="circle-leave" className={menuButton} disabled={busy}
           onClick={() => changeMode("leave")}>离开圈</button>
       </div>}
@@ -219,12 +222,29 @@ function CircleItem({ row, now, refresh }: { row: CircleRow; now: number; refres
       }}>
         <label className="grid gap-1">新圈名
           <input autoFocus data-testid="circle-rename-input" value={draft} disabled={busy} aria-invalid={!!error}
-            className="w-full border border-ink bg-white px-1 py-1"
+            className="w-full rounded-[7px] border border-line bg-ground px-2 py-1"
             onChange={event => { setDraft(event.target.value); clear(); }} />
         </label>
         {error && <p role="alert">{error}</p>}
         <div className="flex gap-1">
           <button type="submit" data-testid="circle-rename-confirm" className="pixel-button" disabled={busy || !!error}>确认改名</button>
+          <button type="button" className="pixel-button" disabled={busy} onClick={() => changeMode("menu")}>取消</button>
+        </div>
+      </form>}
+      {mode === "group" && <form className="mt-2 grid gap-1.5" onSubmit={event => {
+        event.preventDefault();
+        if (!error && !busy) void run(() => socialClient.saveAsGroup(circle.id, draft.trim()), () => setMode("closed"));
+      }}>
+        {/* README §18.13：只有圈主能发起；每位成员在 24 小时内各自选择，≥ 3 人加入才成立。 */}
+        <p className="text-muted">圈里每个人会在「请求」里收到邀请，24 小时内各自决定是否加入；至少 3 人加入才成立。</p>
+        <label className="grid gap-1">永久群的名字
+          <input autoFocus data-testid="circle-group-name" value={draft} disabled={busy} aria-invalid={!!error}
+            className="w-full rounded-[7px] border border-line bg-ground px-2 py-1"
+            onChange={event => { setDraft(event.target.value); clear(); }} />
+        </label>
+        {error && <p role="alert">{error}</p>}
+        <div className="flex gap-1">
+          <button type="submit" data-testid="circle-group-confirm" className="pixel-button !bg-human !font-bold !text-[#1d1206]" disabled={busy || !!error}>发起表决</button>
           <button type="button" className="pixel-button" disabled={busy} onClick={() => changeMode("menu")}>取消</button>
         </div>
       </form>}

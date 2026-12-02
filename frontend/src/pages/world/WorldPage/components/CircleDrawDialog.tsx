@@ -84,7 +84,7 @@ export function CircleDrawDialog({ requestKey, onClose, refresh }: Props) {
         <label className="grid gap-1 text-sm">
           圈名
           <input data-testid="circle-name-input" autoFocus disabled={busy} value={name} aria-invalid={!!error}
-            className="w-full border-2 border-ink bg-white px-2 py-1.5"
+            className="w-full rounded-[9px] border border-line bg-ground px-2.5 py-1.5"
             onChange={event => { setDraft(event.target.value); clear(); }} />
         </label>
         {(error || command.kind === "failed") && <p role="alert" data-testid="circle-draw-error" className="mt-2 text-xs">

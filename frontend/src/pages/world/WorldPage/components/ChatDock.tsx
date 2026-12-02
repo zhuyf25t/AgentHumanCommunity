@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import type { Friendship, InboxEntry, Message } from "@/infrastructure/contract";
+import type { Friendship, Group, InboxEntry, Message } from "@/infrastructure/contract";
 import { socialClient } from "@/infrastructure/socialClient";
 import { useCircles } from "@/shared/stores/circleStore";
 import { useSession } from "@/shared/stores/sessionStore";
@@ -69,6 +69,46 @@ function PromoteBanner({ friend, pending, onDone }: { friend: Friendship; pendin
           <span data-testid="promote-progress">升永久好友：你 {Math.min(progress.mine, progress.needed)}/{progress.needed} · TA {Math.min(progress.theirs, progress.needed)}/{progress.needed}（双方各发满 {progress.needed} 条）</span>
         )}
       {state.kind === "failed" && <span role="alert" className="text-danger">{state.text}</span>}
+    </div>
+  );
+}
+
+/** 永久群会话顶部（README §18.13，工单 058）：表决中显示进度；成立后群主可以拉自己的永久好友。 */
+function GroupBanner({ group, me, permanentFriends, nameOf, onDone }: {
+  group: Group; me: string | null; permanentFriends: readonly string[]; nameOf: (id: string) => string; onDone: () => void;
+}) {
+  const [picking, setPicking] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  if (group.phase.kind === "Voting") {
+    const hours = Math.max(0, Math.ceil((Date.parse(group.phase.deadline) - Date.now()) / 3_600_000));
+    return (
+      <div data-testid="group-voting" className="mx-3 mt-2 rounded-[10px] border border-settled/40 bg-settled/10 px-3 py-2 text-xs">
+        <b className="text-text">永久群表决中</b> · 已有 {group.members.length} 人加入，需要 {group.phase.needed} 人 · {hours} 小时内截止。选择在「请求」里，只能本人决定。
+      </div>
+    );
+  }
+  if (group.owner !== me) return null;
+  const candidates = permanentFriends.filter((id) => !group.members.includes(id));
+  async function invite(to: string) {
+    const result = await socialClient.inviteToGroup(group.id, to);
+    setNote(result.kind === "succeeded" ? `已邀请 ${nameOf(to)}，等 TA 本人接受` : socialErrorText(result.failure));
+    setPicking(false);
+    onDone();
+  }
+  return (
+    <div data-testid="group-owner" className="mx-3 mt-2 grid gap-1.5 text-xs">
+      {picking ? (
+        <div className="grid gap-1 rounded-[10px] bg-raise p-2">
+          {candidates.length === 0 && <span className="text-muted">没有可以拉进来的永久好友。</span>}
+          {candidates.map((id) => (
+            <button key={id} type="button" data-testid="group-invite-pick" className="pixel-button justify-start" onClick={() => void invite(id)}>{nameOf(id)}</button>
+          ))}
+          <button type="button" className="pixel-button" onClick={() => setPicking(false)}>取消</button>
+        </div>
+      ) : (
+        <button type="button" data-testid="group-invite" className="pixel-button justify-self-start" onClick={() => setPicking(true)}>邀请永久好友进群</button>
+      )}
+      {note && <span role="status" className="text-muted">{note}</span>}
     </div>
   );
 }
@@ -362,6 +402,10 @@ export function ChatDock({ accountId, conversation, refresh, variant = "dock" }:
               </div>
               {friend && <PromoteBanner friend={friend} onDone={refresh}
                 pending={!!relations?.outgoing.some((invite) => invite.subject.kind === "Promote" && invite.to === friend.other)} />}
+              {chat.open && groups.get(chat.open) && (
+                <GroupBanner group={groups.get(chat.open)!} me={accountId} nameOf={nameOf} onDone={refresh}
+                  permanentFriends={(relations?.friends ?? []).filter((f) => f.tier.kind === "Permanent").map((f) => f.other)} />
+              )}
               <MessageHistory key={chat.open} messages={readable ? messages : emptyMessages}
                 accountId={accountId} nameOf={nameOf} conversation={conversation}
                 canLoadEarlier={readable && (messages[0]?.seq ?? 0) > 1 && !chat.reachedStart.has(chat.open)} />

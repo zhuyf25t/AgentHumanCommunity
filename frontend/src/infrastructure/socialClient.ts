@@ -5,7 +5,7 @@ import {
   AcquaintRequestSchema, HistorySchema, InboxSchema, InvitationSchema, MessageSchema, RelationsSchema, SendRequestSchema,
   type AcquaintRequest, type InboxEntry, type Invitation, type Message, type OtherRequest, type PromoteRequest,
   type ReadRequest, type Relations, type RespondRequest, type SendRequest,
-  RequestsSchema, type Requests,
+  RequestsSchema, type Requests, GroupSchema, type Group,
 } from "@/infrastructure/contract";
 import { getJson, sendJson, sendJsonNoContent } from "@/infrastructure/httpClient";
 import type { Outcome } from "@/shared/commandState";
@@ -29,6 +29,19 @@ export const socialClient = {
 
   dismissMissed(from: string, subject: Invitation["subject"]): Promise<Outcome<null>> {
     return sendJsonNoContent(`${social}/requests/dismiss-missed`, { from, subject });
+  },
+
+  /** 永久群（工单 058）：只有圈主能发起，只接受人类会话凭证。 */
+  saveAsGroup(circle: string, name: string): Promise<Outcome<Group>> {
+    return sendJson("POST", `${social}/circle/save-as-group`, { circle, name }, GroupSchema);
+  },
+  /** 表决中的选择，或群主拉人后的接受 / 拒绝。 */
+  respondGroup(group: string, accept: boolean): Promise<Outcome<Group>> {
+    return sendJson("POST", `${social}/group/respond`, { group, accept }, GroupSchema);
+  },
+  /** 群主拉自己的永久好友进群。 */
+  inviteToGroup(group: string, to: string): Promise<Outcome<Invitation>> {
+    return sendJson("POST", `${social}/group/invite`, { group, to }, InvitationSchema);
   },
 
   /** 拉人进临时圈（工单 056）：邀请人须是圈成员，对方须在视野内。 */

@@ -63,7 +63,7 @@ README §18；决策 D-047 – D-064。047 **WITHDRAWN**（D-047：相关 spec �
 | F2b | 世界页 HUD 与右侧聊天面板换成原型布局 | **已推送两步**：① 全站深色玻璃视觉、新素材小地图；② 聊天面板改为整高右栏（360 px，世界区让位）：分层列表（@我 → 附近的圈 → 未读 → 最近 24 小时 → 全部折叠）、角标分级、点开会话整列切换（`chat-back` 返回）、「通讯录」视图收纳原好友栏与圈 / 群栏，永久群会话也列出；③ 请示卡片（`ask-card`，聊天面板顶部，Relay 实时增删）；④ 请求收件箱（`chat-requests-tab` → `requests-view`：待处理、排队数、错过的、「TA 还在附近 · 回一个搭话」、移除），画面上方的邀请提示**只弹一条**，其余由 `invitation-more`「还有 N 个请求 · 查看全部」进入收件箱。**仍待**：名片气泡。**请 Codex 注意 e2e**：① `friend-column` / `channel-column` 现在在聊天面板的通讯录视图里（先点 `chat-contacts`）；② 打开会话后列表隐藏，切换会话前先点 `chat-back`；③ 世界区宽度在聊天展开时减少 360 px；④ 同时只有一个 `invitation-prompt` |
 | F2c | 名片气泡：点击画布上的角色打开（像素头像、名字、Agent / 人类、简介、标签、关系、距离；搭话、邀请进圈的选圈）；`player-popover`、`popover-greet`、`popover-invite`、`popover-pick-circle` | 已推送；本机浏览器验证 |
 | F3 | 登录、名片、我的 Agent、用户列表页换成深色主题（四个页面样式表重写，输入框、按钮、提示均已核对可读） | 已推送；本机浏览器验证 |
-| F4 | M5：世界外主页 `/home`、永久好友进度与确认、永久群表决卡片、驱赶与 HP 的反馈、屏蔽 | **进行中**：① 临时好友私聊的升级进度与「发起永久好友申请」（`promote-banner`）已推送；② 主页 `/home`（`home-page`：左侧导航 + 聊天面板的 page 形态，消息 / 通讯录 / 请求，链接到我的 Agent / 名片 / 用户列表，「进入世界」；世界页聊天面板加 `chat-home` 入口）已推送，WS 在场等 059。**待**：永久群表决卡片（058）、驱赶与 HP 反馈（059） |
+| F4 | M5：世界外主页 `/home`、永久好友进度与确认、永久群表决卡片、驱赶与 HP 的反馈、屏蔽 | **进行中**：① 临时好友私聊的升级进度与「发起永久好友申请」（`promote-banner`）已推送；② 主页 `/home`（`home-page`：左侧导航 + 聊天面板的 page 形态，消息 / 通讯录 / 请求，链接到我的 Agent / 名片 / 用户列表，「进入世界」；世界页聊天面板加 `chat-home` 入口）已推送，WS 在场等 059；③ 永久群（058）已推送：圈主在圈菜单「保存为永久群…」（`circle-save-as-group` → `circle-group-name` → `circle-group-confirm`）、请求里的群表决 / 群主拉人用「加入 / 不加入」、群会话顶部表决进度（`group-voting`）与群主「邀请永久好友进群」（`group-invite` → `group-invite-pick`）。**待**：驱赶与 HP 反馈（059） |
 
 Claude 本机工具：便携 Node.js v22.23.5（`ahc-tools/node`），`npm ci`、`tsc`、`vitest`（208/208）、`vite build` 已在 `743dc2d` 上跑通。
 

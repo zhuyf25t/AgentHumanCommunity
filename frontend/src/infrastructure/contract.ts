@@ -67,6 +67,12 @@ export {
 
 export type { Event, SocialEvent, ChatEvent, Relay } from "../generated/ws/models";
 
+// 永久群（058）。
+export type { Group, GroupPhase } from "../generated/models";
+export {
+  postApiV1SocialCircleSaveAsGroup200Response as GroupSchema,
+} from "../generated/validators";
+
 // 请示主人（054）与请求收件箱（056）。
 export type { OwnerAsk, AskAnswerRequest, Requests, MissedRequest } from "../generated/models";
 export {
