@@ -28,9 +28,18 @@ private[ahc] object BodyPlanner:
     def done(reason: String) = BodyStep(BodyState(), stop, Some(reason))
     lazy val free = seen.iterator.filter(t => t != here && grid.isWalkable(t) && !scene.occupied(t)).toVector
 
-    def segment(choices: Iterable[Tile], wander: Boolean = false, reevaluate: Option[Timestamp] = None): BodyStep =
+    // A step can leave the crowd's four-tile radius between two legal endpoints when
+    // the nearest person changes. One common neighbor covers the entire straight step.
+    def withinCrowdRadius(path: List[Tile]): Boolean =
+      val start = avatar.stride.fold(here)(_.to)
+      (start :: path).iterator.zip(path.iterator).forall { (from, to) =>
+        scene.people.exists(p => from.distanceTo(p) <= 4 && to.distanceTo(p) <= 4)
+      }
+
+    def segment(choices: Iterable[Tile], wander: Boolean = false, reevaluate: Option[Timestamp] = None,
+                acceptPath: List[Tile] => Boolean = _ => true): BodyStep =
       choices.iterator.flatMap { target =>
-        Movement.route(avatar, target, seen, scene.occupied, grid, rules).toOption.filter(_.nonEmpty).map { path =>
+        Movement.route(avatar, target, seen, scene.occupied, grid, rules).toOption.filter(path => path.nonEmpty && acceptPath(path)).map { path =>
           BodyStep(body.copy(due = reevaluate, missingSince = None, wanderingTo = Option.when(wander)(target), crowdCenter = None),
             Movement.follow(avatar, target, path, now, rules))
         }
@@ -63,7 +72,7 @@ private[ahc] object BodyPlanner:
       // with a one-tile margin on both the personal space and the outer distance limit.
       def routeWithin(area: Set[Tile]): Option[AvatarState] =
         targets.iterator.filter(area).flatMap { t =>
-          PathFinder.find(grid, here, t, area, 3).map(path => Movement.follow(avatar, t, path, now, rules))
+          PathFinder.find(grid, here, t, area, 3).filter(withinCrowdRadius).map(path => Movement.follow(avatar, t, path, now, rules))
         }.nextOption()
       val buffered = near.filter(t => nearest(t) > 1 && nearest(t) <= 3) + here
       val clear = buffered.filter(t => nearest(t) >= 2) + here
@@ -95,7 +104,8 @@ private[ahc] object BodyPlanner:
             else math.hypot(cx - t.x, cy - t.y)
           val targets = free.filter(t => nearest(t) >= 2 && nearest(t) <= 3)
             .sortBy(t => (attraction(t), here.distanceTo(t), t.y, t.x))
-          segment(targets, reevaluate = Some(now.plusSeconds(3)))
+          val alreadyWithinFour = nearest(here) <= 4
+          segment(targets, reevaluate = Some(now.plusSeconds(3)), acceptPath = path => !alreadyWithinFour || withinCrowdRadius(path))
       case BodyMode.Follow(_) => scene.followed match
         case None =>
           val since = body.missingSince.getOrElse(now)

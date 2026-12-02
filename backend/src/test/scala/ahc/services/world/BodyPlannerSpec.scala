@@ -93,6 +93,19 @@ class BodyPlannerSpec extends munit.FunSuite:
         for direction <- Facing.values do assert(t.distanceTo(player.next(direction)) <= 4)
   }
 
+  test("SeekCrowd keeps the interpolated step within four tiles when the nearest neighbor changes") {
+    val here = Tile(20, 20)
+    val people = Set(Tile(22, 16), Tile(24, 18), Tile(24, 20))
+    val step = tick(start(BodyMode.SeekCrowd, here), 0, empty.copy(people = people, occupied = people))
+    assert(step.avatar.target.nonEmpty)
+    val route = step.avatar.stride.map(_.to).toList ++ step.avatar.path
+    for (from, to) <- (here :: route).zip(route) do
+      for fraction <- 0 to 100 do
+        val x = from.x + (to.x - from.x) * fraction / 100.0
+        val y = from.y + (to.y - from.y) * fraction / 100.0
+        assert(people.exists(p => math.hypot(x - p.x, y - p.y) <= 4))
+  }
+
   test("SeekCrowd stays in place when no visible unoccupied short route exists") {
     val here = Tile(20, 20)
     val neighbors = Facing.values.iterator.map(here.next).toSet
