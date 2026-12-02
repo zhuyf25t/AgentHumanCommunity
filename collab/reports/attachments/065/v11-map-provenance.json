@@ -1,0 +1,19 @@
+{
+  "product": "88fa3031577c73002a1cbe15104307bbab615936",
+  "driverCommit": "2cb1d503e05fa9673d9cd9c5df63f0936bda4d20",
+  "driverSha256": "8efdd656c8646add7440fbe0e2a54fe341cfcfa4c6875bc5fa7c44e46ebaec7e",
+  "driverCheckout": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-v11-map-driver",
+  "playwrightVersion": "1.65.1",
+  "statusBefore": [],
+  "origin": "http://127.0.0.1:18765",
+  "jarSha256": "489331a237a30cf0a4e92570216ac80a348fb7f82faeae6850898db0d12e009e",
+  "frontendEntrypoint": "/assets/index-Dh5ZaZH_.js",
+  "frontendEntrypointSha256": "4893c6df47fd6888141d3119e6070be1159893ea10139f81f00f8f8f87d51386",
+  "servedEntrypointSha256": "4893c6df47fd6888141d3119e6070be1159893ea10139f81f00f8f8f87d51386",
+  "instanceName": "instance-20261202190006682",
+  "freshPgdata": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-a5\\instance-20261202190006682\\.ahc-lan\\pgdata",
+  "startedUtc": "2026-12-02T19:00:23.0828631Z",
+  "exitCode": 1,
+  "statusAfter": [],
+  "endedUtc": "2026-12-02T19:00:33.7389588Z"
+}

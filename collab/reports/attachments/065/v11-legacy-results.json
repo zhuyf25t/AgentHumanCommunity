@@ -1,0 +1,555 @@
+{
+  "productSha": "88fa3031577c73002a1cbe15104307bbab615936",
+  "additionalProductShas": [],
+  "authorizedDriverSpecs": [
+    "frontend/e2e/diag-hidden-movement.spec.ts",
+    "frontend/e2e/m4-relay.spec.ts"
+  ],
+  "assignedSpecCount": 2,
+  "caseCoverage": {
+    "m4-relay.spec.ts": {
+      "cases": [
+        "m4-relay"
+      ],
+      "carriedForward": false
+    },
+    "diag-hidden-movement.spec.ts": {
+      "cases": [
+        "diag-dev-control",
+        "diag-dev-hot",
+        "diag-dev-replay",
+        "diag-prod-control",
+        "diag-prod-replay"
+      ],
+      "carriedForward": false
+    }
+  },
+  "carriedForward": {},
+  "effectiveCaseOutcomes": {
+    "diag-dev-control": {
+      "evidence": [
+        "v11-legacy-diag-dev-control.zip"
+      ],
+      "attempt": "run-20261202191812328",
+      "productSha": "88fa3031577c73002a1cbe15104307bbab615936",
+      "testDriverSha": "38a030bd4472a0b945ba628bd28cbea5b11a2041",
+      "playwrightExitCode": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "diag-dev-hot": {
+      "evidence": [
+        "v11-legacy-diag-dev-hot.zip"
+      ],
+      "attempt": "run-20261202191812328",
+      "productSha": "88fa3031577c73002a1cbe15104307bbab615936",
+      "testDriverSha": "38a030bd4472a0b945ba628bd28cbea5b11a2041",
+      "playwrightExitCode": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "diag-dev-replay": {
+      "evidence": [
+        "v11-legacy-diag-dev-replay.zip"
+      ],
+      "attempt": "run-20261202190145906",
+      "productSha": "88fa3031577c73002a1cbe15104307bbab615936",
+      "testDriverSha": "703933d3f77ba079bf8a687bfae979d81d745e82",
+      "playwrightExitCode": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "diag-prod-control": {
+      "evidence": [
+        "v11-legacy-diag-prod-control.zip"
+      ],
+      "attempt": "run-20261202191812328",
+      "productSha": "88fa3031577c73002a1cbe15104307bbab615936",
+      "testDriverSha": "38a030bd4472a0b945ba628bd28cbea5b11a2041",
+      "playwrightExitCode": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "diag-prod-replay": {
+      "evidence": [
+        "v11-legacy-diag-prod-replay.zip"
+      ],
+      "attempt": "run-20261202190145906",
+      "productSha": "88fa3031577c73002a1cbe15104307bbab615936",
+      "testDriverSha": "703933d3f77ba079bf8a687bfae979d81d745e82",
+      "playwrightExitCode": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "m4-relay": {
+      "evidence": [
+        "v11-legacy-m4-relay-attempt01.zip",
+        "v11-legacy-m4-relay.zip"
+      ],
+      "attempt": "run-20261202191812328",
+      "productSha": "88fa3031577c73002a1cbe15104307bbab615936",
+      "testDriverSha": "38a030bd4472a0b945ba628bd28cbea5b11a2041",
+      "playwrightExitCode": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "testCounts": {
+    "passed": 6,
+    "failed": 0,
+    "skipped": 0
+  },
+  "environment": {
+    "nativeBrowserFixtures": "Headed mode is kept only where the original spec asserts genuine native window and tab visibility. The private Win32 desktop is never activated.",
+    "sourceModuleFixtures": "m4-relay uses the candidate Vite development entry to read its MP store from the browser resource log.",
+    "diagnosticFilter": "The HMR watcher test expressly requires dev mode. The 360-second replay and stop-condition controls are repeated in dev and production."
+  },
+  "cases": {
+    "diag-dev-control": {
+      "evidence": [
+        "v11-legacy-diag-dev-control.zip"
+      ],
+      "attempts": [
+        {
+          "name": "diag-dev-control",
+          "specPath": "frontend/e2e/diag-hidden-movement.spec.ts",
+          "expected": 1,
+          "filter": "Control ordinary",
+          "productSha": "88fa3031577c73002a1cbe15104307bbab615936",
+          "testDriverSha": "38a030bd4472a0b945ba628bd28cbea5b11a2041",
+          "specBlob": "3396946832443f8ee49321788bac568a84c50d38",
+          "specSha256": "949b44c0576f5f9df0ea45c71c82185793e3997b5a359237df09ce924f3be8cb",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-88fa3031\\unpacked\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "489331a237a30cf0a4e92570216ac80a348fb7f82faeae6850898db0d12e009e",
+          "backendJarBuildCommit": "88fa3031577c73002a1cbe15104307bbab615936",
+          "database": "ahc_065_legacy_20261202191812328_19",
+          "pgPort": 55617,
+          "apiPort": 19809,
+          "webPort": 19909,
+          "origin": "http://127.0.0.1:19909",
+          "mode": "dev",
+          "frontendMode": "Vite development",
+          "desktop": true,
+          "browserMode": "A native headed (non-active private Win32 desktop), B full Chromium headless",
+          "usesBrowserSourceModules": false,
+          "unauthRate": "default",
+          "supplementalBackendWalkTrace": false,
+          "startedUtc": "2026-12-02T19:18:21.189Z",
+          "playwrightExitCode": 0,
+          "prewarm": {
+            "exe": "D:\\Nodejs\\node.exe",
+            "args": [
+              "F:\\AgentHumanCommunity\\.scratch\\codex\\065-v11-legacy\\prewarm.mjs"
+            ],
+            "exitCode": 0
+          },
+          "desktopLauncherExitCode": 0,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T19:19:12.063Z",
+            "duration": 61321.128,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T19:20:13.739Z",
+          "exitCode": 0,
+          "attempt": "run-20261202191812328",
+          "tests": [
+            {
+              "title": "Control ordinary movement and stop conditions",
+              "line": 704,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "diag-dev-hot": {
+      "evidence": [
+        "v11-legacy-diag-dev-hot.zip"
+      ],
+      "attempts": [
+        {
+          "name": "diag-dev-hot",
+          "specPath": "frontend/e2e/diag-hidden-movement.spec.ts",
+          "expected": 1,
+          "filter": "A3 watcher",
+          "productSha": "88fa3031577c73002a1cbe15104307bbab615936",
+          "testDriverSha": "38a030bd4472a0b945ba628bd28cbea5b11a2041",
+          "specBlob": "3396946832443f8ee49321788bac568a84c50d38",
+          "specSha256": "949b44c0576f5f9df0ea45c71c82185793e3997b5a359237df09ce924f3be8cb",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-88fa3031\\unpacked\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "489331a237a30cf0a4e92570216ac80a348fb7f82faeae6850898db0d12e009e",
+          "backendJarBuildCommit": "88fa3031577c73002a1cbe15104307bbab615936",
+          "database": "ahc_065_legacy_20261202191812328_18",
+          "pgPort": 55617,
+          "apiPort": 19808,
+          "webPort": 19908,
+          "origin": "http://127.0.0.1:19908",
+          "mode": "dev",
+          "frontendMode": "Vite development",
+          "desktop": true,
+          "browserMode": "A native headed (non-active private Win32 desktop), B full Chromium headless",
+          "usesBrowserSourceModules": false,
+          "unauthRate": "default",
+          "supplementalBackendWalkTrace": false,
+          "startedUtc": "2026-12-02T19:20:13.849Z",
+          "playwrightExitCode": 0,
+          "prewarm": {
+            "exe": "D:\\Nodejs\\node.exe",
+            "args": [
+              "F:\\AgentHumanCommunity\\.scratch\\codex\\065-v11-legacy\\prewarm.mjs"
+            ],
+            "exitCode": 0
+          },
+          "desktopLauncherExitCode": 0,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T19:20:42.912Z",
+            "duration": 110373.999,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T19:22:33.446Z",
+          "exitCode": 0,
+          "attempt": "run-20261202191812328",
+          "tests": [
+            {
+              "title": "A3 watcher hot updates and full reload of a hidden world without keys",
+              "line": 703,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "diag-dev-replay": {
+      "evidence": [
+        "v11-legacy-diag-dev-replay.zip"
+      ],
+      "attempts": [
+        {
+          "name": "diag-dev-replay",
+          "specPath": "frontend/e2e/diag-hidden-movement.spec.ts",
+          "expected": 1,
+          "filter": "A1/A2 replay",
+          "productSha": "88fa3031577c73002a1cbe15104307bbab615936",
+          "testDriverSha": "703933d3f77ba079bf8a687bfae979d81d745e82",
+          "specBlob": "1d8f0192cabc4e0b5f7e4aa107e69ece0489990f",
+          "specSha256": "182b0af3fa21cec3e9bd86e52df057ba762a3359acbf04f7dff7d54363f191c0",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-88fa3031\\unpacked\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "489331a237a30cf0a4e92570216ac80a348fb7f82faeae6850898db0d12e009e",
+          "backendJarBuildCommit": "88fa3031577c73002a1cbe15104307bbab615936",
+          "database": "ahc_065_legacy_20261202190145906_17",
+          "pgPort": 55617,
+          "apiPort": 19807,
+          "webPort": 19907,
+          "origin": "http://127.0.0.1:19907",
+          "mode": "dev",
+          "frontendMode": "Vite development",
+          "desktop": true,
+          "browserMode": "A native headed (non-active private Win32 desktop), B full Chromium headless",
+          "usesBrowserSourceModules": false,
+          "unauthRate": "default",
+          "supplementalBackendWalkTrace": false,
+          "startedUtc": "2026-12-02T19:01:54.410Z",
+          "playwrightExitCode": 0,
+          "prewarm": {
+            "exe": "D:\\Nodejs\\node.exe",
+            "args": [
+              "F:\\AgentHumanCommunity\\.scratch\\codex\\065-v11-legacy\\prewarm.mjs"
+            ],
+            "exitCode": 0
+          },
+          "desktopLauncherExitCode": 0,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T19:02:26.720Z",
+            "duration": 379229.68299999996,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T19:08:46.342Z",
+          "exitCode": 0,
+          "attempt": "run-20261202190145906",
+          "tests": [
+            {
+              "title": "A1/A2 replay the original hidden P1 window",
+              "line": 699,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "diag-prod-control": {
+      "evidence": [
+        "v11-legacy-diag-prod-control.zip"
+      ],
+      "attempts": [
+        {
+          "name": "diag-prod-control",
+          "specPath": "frontend/e2e/diag-hidden-movement.spec.ts",
+          "expected": 1,
+          "filter": "Control ordinary",
+          "productSha": "88fa3031577c73002a1cbe15104307bbab615936",
+          "testDriverSha": "38a030bd4472a0b945ba628bd28cbea5b11a2041",
+          "specBlob": "3396946832443f8ee49321788bac568a84c50d38",
+          "specSha256": "949b44c0576f5f9df0ea45c71c82185793e3997b5a359237df09ce924f3be8cb",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-88fa3031\\unpacked\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "489331a237a30cf0a4e92570216ac80a348fb7f82faeae6850898db0d12e009e",
+          "backendJarBuildCommit": "88fa3031577c73002a1cbe15104307bbab615936",
+          "database": "ahc_065_legacy_20261202191812328_21",
+          "pgPort": 55617,
+          "apiPort": 19811,
+          "webPort": 19911,
+          "origin": "http://127.0.0.1:19911",
+          "mode": "prod",
+          "frontendMode": "Vite production preview",
+          "desktop": true,
+          "browserMode": "A native headed (non-active private Win32 desktop), B full Chromium headless",
+          "usesBrowserSourceModules": false,
+          "unauthRate": "default",
+          "supplementalBackendWalkTrace": false,
+          "startedUtc": "2026-12-02T19:20:12.998Z",
+          "playwrightExitCode": 0,
+          "desktopLauncherExitCode": 0,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T19:20:29.728Z",
+            "duration": 37708.15,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T19:21:07.919Z",
+          "exitCode": 0,
+          "attempt": "run-20261202191812328",
+          "tests": [
+            {
+              "title": "Control ordinary movement and stop conditions",
+              "line": 704,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "diag-prod-replay": {
+      "evidence": [
+        "v11-legacy-diag-prod-replay.zip"
+      ],
+      "attempts": [
+        {
+          "name": "diag-prod-replay",
+          "specPath": "frontend/e2e/diag-hidden-movement.spec.ts",
+          "expected": 1,
+          "filter": "A1/A2 replay",
+          "productSha": "88fa3031577c73002a1cbe15104307bbab615936",
+          "testDriverSha": "703933d3f77ba079bf8a687bfae979d81d745e82",
+          "specBlob": "1d8f0192cabc4e0b5f7e4aa107e69ece0489990f",
+          "specSha256": "182b0af3fa21cec3e9bd86e52df057ba762a3359acbf04f7dff7d54363f191c0",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-88fa3031\\unpacked\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "489331a237a30cf0a4e92570216ac80a348fb7f82faeae6850898db0d12e009e",
+          "backendJarBuildCommit": "88fa3031577c73002a1cbe15104307bbab615936",
+          "database": "ahc_065_legacy_20261202190145906_20",
+          "pgPort": 55617,
+          "apiPort": 19810,
+          "webPort": 19910,
+          "origin": "http://127.0.0.1:19910",
+          "mode": "prod",
+          "frontendMode": "Vite production preview",
+          "desktop": true,
+          "browserMode": "A native headed (non-active private Win32 desktop), B full Chromium headless",
+          "usesBrowserSourceModules": false,
+          "unauthRate": "default",
+          "supplementalBackendWalkTrace": false,
+          "startedUtc": "2026-12-02T19:01:54.417Z",
+          "playwrightExitCode": 0,
+          "desktopLauncherExitCode": 0,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T19:02:14.748Z",
+            "duration": 373390.405,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T19:08:28.323Z",
+          "exitCode": 0,
+          "attempt": "run-20261202190145906",
+          "tests": [
+            {
+              "title": "A1/A2 replay the original hidden P1 window",
+              "line": 699,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "m4-relay": {
+      "evidence": [
+        "v11-legacy-m4-relay-attempt01.zip",
+        "v11-legacy-m4-relay.zip"
+      ],
+      "attempts": [
+        {
+          "name": "m4-relay",
+          "specPath": "frontend/e2e/m4-relay.spec.ts",
+          "expected": 1,
+          "productSha": "88fa3031577c73002a1cbe15104307bbab615936",
+          "testDriverSha": "703933d3f77ba079bf8a687bfae979d81d745e82",
+          "specBlob": "2ea92e5fda05a25b75f0ce38a20e4d7799cc1c9e",
+          "specSha256": "0c7836206260cc9ab348ebb32335e307c93056491579ed162ef430fde01f7d8e",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-88fa3031\\unpacked\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "489331a237a30cf0a4e92570216ac80a348fb7f82faeae6850898db0d12e009e",
+          "backendJarBuildCommit": "88fa3031577c73002a1cbe15104307bbab615936",
+          "database": "ahc_065_legacy_20261202190145906_14",
+          "pgPort": 55617,
+          "apiPort": 19804,
+          "webPort": 19904,
+          "origin": "http://127.0.0.1:19904",
+          "frontendMode": "Vite development",
+          "desktop": false,
+          "browserMode": "Chromium headless",
+          "usesBrowserSourceModules": true,
+          "unauthRate": "default",
+          "supplementalBackendWalkTrace": false,
+          "startedUtc": "2026-12-02T19:08:46.470Z",
+          "playwrightExitCode": 1,
+          "prewarm": {
+            "exe": "D:\\Nodejs\\node.exe",
+            "args": [
+              "F:\\AgentHumanCommunity\\.scratch\\codex\\065-v11-legacy\\prewarm.mjs"
+            ],
+            "exitCode": 0
+          },
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T19:09:02.897Z",
+            "duration": 80143.696,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T19:10:23.192Z",
+          "exitCode": 1,
+          "attempt": "run-20261202190145906",
+          "tests": [
+            {
+              "title": "两名玩家以 Relay 同步私聊、邀请和圈，并从实际断线和视野切换恢复",
+              "line": 376,
+              "status": "unexpected",
+              "errors": [
+                "Error: 服务端未确认移动到 W 路段目标"
+              ],
+              "skipReason": []
+            }
+          ]
+        },
+        {
+          "name": "m4-relay",
+          "specPath": "frontend/e2e/m4-relay.spec.ts",
+          "expected": 1,
+          "productSha": "88fa3031577c73002a1cbe15104307bbab615936",
+          "testDriverSha": "38a030bd4472a0b945ba628bd28cbea5b11a2041",
+          "specBlob": "1faad8c3c02e6572b16d187b5c2ca42d0ea93569",
+          "specSha256": "4ca35d12ef68874fa7ec2dc3b18dc0048f77ee90ea0ba2f3605f18874808adde",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-88fa3031\\unpacked\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "489331a237a30cf0a4e92570216ac80a348fb7f82faeae6850898db0d12e009e",
+          "backendJarBuildCommit": "88fa3031577c73002a1cbe15104307bbab615936",
+          "database": "ahc_065_legacy_20261202191812328_14",
+          "pgPort": 55617,
+          "apiPort": 19804,
+          "webPort": 19904,
+          "origin": "http://127.0.0.1:19904",
+          "frontendMode": "Vite development",
+          "desktop": false,
+          "browserMode": "Chromium headless",
+          "usesBrowserSourceModules": true,
+          "unauthRate": "default",
+          "supplementalBackendWalkTrace": false,
+          "startedUtc": "2026-12-02T19:18:21.198Z",
+          "playwrightExitCode": 0,
+          "prewarm": {
+            "exe": "D:\\Nodejs\\node.exe",
+            "args": [
+              "F:\\AgentHumanCommunity\\.scratch\\codex\\065-v11-legacy\\prewarm.mjs"
+            ],
+            "exitCode": 0
+          },
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T19:18:45.495Z",
+            "duration": 87251.21800000001,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T19:20:12.891Z",
+          "exitCode": 0,
+          "attempt": "run-20261202191812328",
+          "tests": [
+            {
+              "title": "两名玩家以 Relay 同步私聊、邀请和圈，并从实际断线和视野切换恢复",
+              "line": 376,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "hostEvidence": "v11-legacy-host-provenance.zip",
+  "driverSources": "v11-legacy-driver-sources.zip",
+  "currentDriverFileSha256": {
+    "run.mjs": "f83d38ca0f558e16d17fd8dbd322a46da20d3bde9352fd2d55bc21569c36db11",
+    "vite.mjs": "4da1cdacc9e4cd9cf3dd8383f68eaae7d286344b56e6ea0ed353a5088f4f1d0c",
+    "playwright.cjs": "d2113e8ef8087248e369523585b7258f21aa1d39c33891e9afcbfd4e91211623",
+    "private-desktop.ps1": "8d71555d86ab2311577a0a6e80a064551032c88d94779183c43a8648d205e793",
+    "pack-evidence.py": "f793de1edcb822dfabbead03ea4205bf7f0988730778f328f3c3d09886d35c22",
+    "prewarm.mjs": "ed8dc0815c5875c21baac0938e4604bcae1edb2c674c79f81fc30fb4c1c4d3db",
+    "verify-release.ps1": "503ca5db3447c576d5a64446f59a3ae8beee8a380de5cd452511870883229d15",
+    "failed-steps.cjs": "2b2ad269ceca7689862432d756bee3a6eb93fc9fa9b806bb07d50c82b03713aa",
+    "prepare-bundled-web.py": "58b84042840f2c2cb6298ca3950fc10e7db4503ab57280394274a30e6f75452e",
+    "Desktop.cs": "98251df5a39df1e28704db56f4fa97cd5de7bc61b7d6d6ba710344f6ebfb3e1b",
+    "OwnedJob.cs": "82777e05519d89034f13575f7223117ebe1af4424787002358e532ba0ba29f4f"
+  },
+  "runsWithoutSummary": []
+}

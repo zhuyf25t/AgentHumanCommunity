@@ -1,0 +1,133 @@
+{
+  "passed": true,
+  "productCommit": "88fa3031577c73002a1cbe15104307bbab615936",
+  "testDriverCommit": "703933d3f77ba079bf8a687bfae979d81d745e82",
+  "backendJarSha256": "489331a237a30cf0a4e92570216ac80a348fb7f82faeae6850898db0d12e009e",
+  "cleanProductAndDriverBeforeAndAfter": true,
+  "databaseStop": {
+    "code": 0,
+    "port": 55587,
+    "utc": "2026-12-02T19:03:05.623Z"
+  },
+  "portRelease": {
+    "utc": "2026-12-02T19:03:05.7419118Z",
+    "checkedPorts": [
+      55587,
+      21903,
+      21906,
+      22003,
+      22006
+    ],
+    "remainingListeners": []
+  },
+  "cases": [
+    {
+      "case": "m1-map",
+      "result": {
+        "name": "m1-map",
+        "specPath": "frontend/e2e/m1-map.spec.ts",
+        "expected": 2,
+        "productSha": "88fa3031577c73002a1cbe15104307bbab615936",
+        "testDriverSha": "703933d3f77ba079bf8a687bfae979d81d745e82",
+        "specBlob": "bb6f716731817e5572b776f4f348bdd951640aaa",
+        "specSha256": "bd0526fa0b52238faa56c5883db0455dd814e90f512a8f85d7267c709f5b2612",
+        "backendJar": "<WORKSPACE>\\.scratch\\codex\\062-package-88fa3031\\unpacked\\ahc-lan\\ahc-lan.jar",
+        "jarHash": "489331a237a30cf0a4e92570216ac80a348fb7f82faeae6850898db0d12e009e",
+        "backendJarBuildCommit": "88fa3031577c73002a1cbe15104307bbab615936",
+        "database": "ahc_065_v11_m1_20261202190141586_3",
+        "pgPort": 55587,
+        "apiPort": 21903,
+        "webPort": 22003,
+        "origin": "http://127.0.0.1:22003",
+        "frontendMode": "Vite production preview",
+        "desktop": false,
+        "browserMode": "Chromium headless",
+        "usesBrowserSourceModules": false,
+        "unauthRate": "default",
+        "startedUtc": "2026-12-02T19:01:47.500Z",
+        "playwrightExitCode": 0,
+        "playwrightSignal": null,
+        "stats": {
+          "startTime": "2026-12-02T19:01:59.904Z",
+          "duration": 5727.018,
+          "expected": 2,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0
+        },
+        "reportErrors": [],
+        "finishedUtc": "2026-12-02T19:02:05.753Z",
+        "exitCode": 0
+      },
+      "databasePreflight": "ahc_065_v11_m1_20261202190141586_3|55587|16.13|0",
+      "archives": [
+        {
+          "file": "v11-m1-map.zip",
+          "bytes": 242932,
+          "sha256": "539a4986f0cf4aba468d225ffd54696f9fc866f22e516ea7c68af644b3ad0a8b"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "m1-walk",
+      "result": {
+        "name": "m1-walk",
+        "specPath": "frontend/e2e/m1-walk.spec.ts",
+        "expected": 1,
+        "productSha": "88fa3031577c73002a1cbe15104307bbab615936",
+        "testDriverSha": "703933d3f77ba079bf8a687bfae979d81d745e82",
+        "specBlob": "002d6844e4d335c7dd35c042405a2e870f39295b",
+        "specSha256": "bd1db4c41ce354005e97d36eb767ad55d60670219998959b5ee2e5ecfa04aa71",
+        "backendJar": "<WORKSPACE>\\.scratch\\codex\\062-package-88fa3031\\unpacked\\ahc-lan\\ahc-lan.jar",
+        "jarHash": "489331a237a30cf0a4e92570216ac80a348fb7f82faeae6850898db0d12e009e",
+        "backendJarBuildCommit": "88fa3031577c73002a1cbe15104307bbab615936",
+        "database": "ahc_065_v11_m1_20261202190141586_6",
+        "pgPort": 55587,
+        "apiPort": 21906,
+        "webPort": 22006,
+        "origin": "http://127.0.0.1:22006",
+        "frontendMode": "Vite development",
+        "desktop": false,
+        "browserMode": "Chromium headless",
+        "usesBrowserSourceModules": true,
+        "unauthRate": "default",
+        "startedUtc": "2026-12-02T19:02:05.888Z",
+        "playwrightExitCode": 0,
+        "prewarm": {
+          "exe": "D:\\Nodejs\\node.exe",
+          "args": [
+            "<WORKSPACE>\\.scratch\\codex\\065-v11-m1\\prewarm.mjs"
+          ],
+          "exitCode": 0
+        },
+        "playwrightSignal": null,
+        "stats": {
+          "startTime": "2026-12-02T19:02:25.976Z",
+          "duration": 38045.579,
+          "expected": 1,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0
+        },
+        "reportErrors": [],
+        "finishedUtc": "2026-12-02T19:03:04.157Z",
+        "exitCode": 0
+      },
+      "databasePreflight": "ahc_065_v11_m1_20261202190141586_6|55587|16.13|0",
+      "archives": [
+        {
+          "file": "v11-m1-walk.zip",
+          "bytes": 925536,
+          "sha256": "6a85495c1521ec20a61c586bd03d28825935862c15bc6736eeb2e748c1570ff8"
+        },
+        {
+          "file": "v11-m1-walk-2.zip",
+          "bytes": 434123,
+          "sha256": "4253bf00ee5ff43612cd55a9a9b15b8f5fb2542bfbb3a7060d1ce61671097927"
+        }
+      ],
+      "passed": true
+    }
+  ]
+}

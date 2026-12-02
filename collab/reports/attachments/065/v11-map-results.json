@@ -1,0 +1,731 @@
+{
+  "product": "88fa3031577c73002a1cbe15104307bbab615936",
+  "origin": "http://127.0.0.1:18765",
+  "startedUtc": "2026-12-02T19:00:23.820Z",
+  "chromium": "149.0.7827.55",
+  "phone": {
+    "player": {
+      "handle": "v11map_78601454d",
+      "spawn": {
+        "x": 61,
+        "y": 35
+      }
+    },
+    "initial": {
+      "state": {
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "pointerCoarse": true,
+        "zoom": 3,
+        "header": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+        "viewport": {
+          "x": 17,
+          "y": 118,
+          "width": 356,
+          "height": 558
+        },
+        "surface": {
+          "x": -462,
+          "y": 18,
+          "width": 1068,
+          "height": 801
+        },
+        "map": {
+          "width": 100,
+          "height": 75
+        },
+        "player": {
+          "x": 188.8125,
+          "y": 391.125,
+          "width": 12,
+          "height": 12
+        },
+        "selected": null,
+        "scroll": {
+          "x": 479,
+          "y": 100
+        },
+        "maxScroll": {
+          "x": 712,
+          "y": 243
+        }
+      },
+      "center": {
+        "tile": {
+          "x": 61,
+          "y": 35
+        },
+        "delta": {
+          "x": -0.1875,
+          "y": 0.125
+        },
+        "passed": true
+      }
+    },
+    "tap": {
+      "point": {
+        "x": 206,
+        "y": 397
+      },
+      "target": {
+        "x": 62,
+        "y": 35
+      },
+      "selected": "目的地：(62, 35)",
+      "events": [
+        {
+          "type": "pointerdown",
+          "trusted": true,
+          "pointerType": "touch",
+          "target": "big-map-surface"
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "pointerType": "touch",
+          "target": "big-map-surface"
+        },
+        {
+          "type": "click",
+          "trusted": true,
+          "pointerType": "touch",
+          "target": "big-map-surface"
+        }
+      ]
+    },
+    "beforeReopen": {
+      "beforeSwipe": {
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "pointerCoarse": true,
+        "zoom": 2.4,
+        "header": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 2.40×",
+        "viewport": {
+          "x": 17,
+          "y": 118,
+          "width": 356,
+          "height": 558
+        },
+        "surface": {
+          "x": -331,
+          "y": 94,
+          "width": 854.390625,
+          "height": 640.78125
+        },
+        "map": {
+          "width": 100,
+          "height": 75
+        },
+        "player": {
+          "x": 188.4375,
+          "y": 391.296875,
+          "width": 12,
+          "height": 12
+        },
+        "selected": {
+          "x": 192.984375,
+          "y": 387.296875,
+          "width": 20,
+          "height": 20
+        },
+        "scroll": {
+          "x": 348,
+          "y": 24
+        },
+        "maxScroll": {
+          "x": 498,
+          "y": 83
+        }
+      },
+      "afterSwipe": {
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "pointerCoarse": true,
+        "zoom": 2.4,
+        "header": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 2.40×",
+        "viewport": {
+          "x": 17,
+          "y": 118,
+          "width": 356,
+          "height": 558
+        },
+        "surface": {
+          "x": -429,
+          "y": 78,
+          "width": 854.390625,
+          "height": 640.78125
+        },
+        "map": {
+          "width": 100,
+          "height": 75
+        },
+        "player": {
+          "x": 90.4375,
+          "y": 375.296875,
+          "width": 12,
+          "height": 12
+        },
+        "selected": {
+          "x": 94.984375,
+          "y": 371.296875,
+          "width": 20,
+          "height": 20
+        },
+        "scroll": {
+          "x": 446,
+          "y": 40
+        },
+        "maxScroll": {
+          "x": 498,
+          "y": 83
+        }
+      }
+    },
+    "reopened": {
+      "state": {
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "pointerCoarse": true,
+        "zoom": 3,
+        "header": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+        "viewport": {
+          "x": 17,
+          "y": 118,
+          "width": 356,
+          "height": 558
+        },
+        "surface": {
+          "x": -462,
+          "y": 18,
+          "width": 1068,
+          "height": 801
+        },
+        "map": {
+          "width": 100,
+          "height": 75
+        },
+        "player": {
+          "x": 188.8125,
+          "y": 391.125,
+          "width": 12,
+          "height": 12
+        },
+        "selected": null,
+        "scroll": {
+          "x": 479,
+          "y": 100
+        },
+        "maxScroll": {
+          "x": 712,
+          "y": 243
+        }
+      },
+      "center": {
+        "tile": {
+          "x": 61,
+          "y": 35
+        },
+        "delta": {
+          "x": -0.1875,
+          "y": 0.125
+        },
+        "passed": true
+      }
+    },
+    "locate": {
+      "target": {
+        "x": 60,
+        "y": 35
+      },
+      "state": {
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "pointerCoarse": true,
+        "zoom": 3,
+        "header": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+        "viewport": {
+          "x": 17,
+          "y": 118,
+          "width": 356,
+          "height": 558
+        },
+        "surface": {
+          "x": -451,
+          "y": 18,
+          "width": 1068,
+          "height": 801
+        },
+        "map": {
+          "width": 100,
+          "height": 75
+        },
+        "player": {
+          "x": 199.8125,
+          "y": 391.125,
+          "width": 12,
+          "height": 12
+        },
+        "selected": {
+          "x": 185.125,
+          "y": 387.125,
+          "width": 20,
+          "height": 20
+        },
+        "scroll": {
+          "x": 468,
+          "y": 100
+        },
+        "maxScroll": {
+          "x": 712,
+          "y": 243
+        }
+      },
+      "center": {
+        "tile": {
+          "x": 60,
+          "y": 35
+        },
+        "delta": {
+          "x": 0.125,
+          "y": 0.125
+        },
+        "passed": true
+      }
+    },
+    "teleport": {
+      "status": 200,
+      "payload": {
+        "target": {
+          "x": 60,
+          "y": 35
+        }
+      },
+      "serverTile": {
+        "x": 60,
+        "y": 35
+      },
+      "hudAt390": {
+        "text": "(60, 35)",
+        "visible": false
+      },
+      "visibleHudInSameSession": {
+        "viewport": {
+          "width": 680,
+          "height": 844
+        },
+        "text": "(60, 35)"
+      }
+    },
+    "afterTeleportReopen": {
+      "state": {
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "pointerCoarse": true,
+        "zoom": 3,
+        "header": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+        "viewport": {
+          "x": 17,
+          "y": 118,
+          "width": 356,
+          "height": 558
+        },
+        "surface": {
+          "x": -451,
+          "y": 18,
+          "width": 1068,
+          "height": 801
+        },
+        "map": {
+          "width": 100,
+          "height": 75
+        },
+        "player": {
+          "x": 189.125,
+          "y": 391.125,
+          "width": 12,
+          "height": 12
+        },
+        "selected": null,
+        "scroll": {
+          "x": 468,
+          "y": 100
+        },
+        "maxScroll": {
+          "x": 712,
+          "y": 243
+        }
+      },
+      "center": {
+        "tile": {
+          "x": 60,
+          "y": 35
+        },
+        "delta": {
+          "x": 0.125,
+          "y": 0.125
+        },
+        "passed": true
+      }
+    },
+    "openingFrames": [
+      {
+        "timeMs": 2530.4000000059605,
+        "text": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 1.00×"
+      },
+      {
+        "timeMs": 2570,
+        "text": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×"
+      },
+      {
+        "timeMs": 3342.5,
+        "text": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 2.40×"
+      },
+      {
+        "timeMs": 4519.700000017881,
+        "text": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 1.00×"
+      },
+      {
+        "timeMs": 4537,
+        "text": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×"
+      },
+      {
+        "timeMs": 5253.200000017881,
+        "text": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 1.00×"
+      },
+      {
+        "timeMs": 5269.100000023842,
+        "text": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×"
+      }
+    ],
+    "passed": true
+  },
+  "desktop": {
+    "player": {
+      "handle": "v11map_15679da27",
+      "spawn": {
+        "x": 61,
+        "y": 35
+      }
+    },
+    "widths": [
+      {
+        "width": 639,
+        "state": {
+          "innerWidth": 639,
+          "innerHeight": 844,
+          "pointerCoarse": false,
+          "zoom": 3,
+          "header": "滚轮缩放 · 拖动平移 · 点击选目的地 · Esc 关闭 · 缩放 3.00×",
+          "viewport": {
+            "x": 17,
+            "y": 98,
+            "width": 605,
+            "height": 608
+          },
+          "surface": {
+            "x": -797,
+            "y": -242,
+            "width": 1815,
+            "height": 1361.25
+          },
+          "map": {
+            "width": 100,
+            "height": 75
+          },
+          "player": {
+            "x": 313.21875,
+            "y": 396.3125,
+            "width": 12,
+            "height": 12
+          },
+          "selected": null,
+          "scroll": {
+            "x": 814,
+            "y": 340
+          },
+          "maxScroll": {
+            "x": 1210,
+            "y": 753
+          }
+        },
+        "center": {
+          "tile": {
+            "x": 61,
+            "y": 35
+          },
+          "delta": {
+            "x": -0.28125,
+            "y": 0.3125
+          },
+          "passed": true
+        },
+        "expectedForBrowserWidth": 3,
+        "expectedForMapWidth": 3,
+        "matchesBrowserCutoff": true,
+        "matchesMapCutoff": true
+      },
+      {
+        "width": 640,
+        "state": {
+          "innerWidth": 640,
+          "innerHeight": 844,
+          "pointerCoarse": false,
+          "zoom": 3,
+          "header": "滚轮缩放 · 拖动平移 · 点击选目的地 · Esc 关闭 · 缩放 3.00×",
+          "viewport": {
+            "x": 17,
+            "y": 98,
+            "width": 606,
+            "height": 608
+          },
+          "surface": {
+            "x": -798,
+            "y": -243,
+            "width": 1818,
+            "height": 1363.5
+          },
+          "map": {
+            "width": 100,
+            "height": 75
+          },
+          "player": {
+            "x": 314.0625,
+            "y": 396.375,
+            "width": 12,
+            "height": 12
+          },
+          "selected": null,
+          "scroll": {
+            "x": 815,
+            "y": 341
+          },
+          "maxScroll": {
+            "x": 1212,
+            "y": 756
+          }
+        },
+        "center": {
+          "tile": {
+            "x": 61,
+            "y": 35
+          },
+          "delta": {
+            "x": 0.0625,
+            "y": 0.375
+          },
+          "passed": true
+        },
+        "expectedForBrowserWidth": 1,
+        "expectedForMapWidth": 3,
+        "matchesBrowserCutoff": false,
+        "matchesMapCutoff": true
+      },
+      {
+        "width": 641,
+        "state": {
+          "innerWidth": 641,
+          "innerHeight": 844,
+          "pointerCoarse": false,
+          "zoom": 3,
+          "header": "滚轮缩放 · 拖动平移 · 点击选目的地 · Esc 关闭 · 缩放 3.00×",
+          "viewport": {
+            "x": 17,
+            "y": 98,
+            "width": 607,
+            "height": 608
+          },
+          "surface": {
+            "x": -799,
+            "y": -244,
+            "width": 1821,
+            "height": 1365.75
+          },
+          "map": {
+            "width": 100,
+            "height": 75
+          },
+          "player": {
+            "x": 314.90625,
+            "y": 396.453125,
+            "width": 12,
+            "height": 12
+          },
+          "selected": null,
+          "scroll": {
+            "x": 816,
+            "y": 342
+          },
+          "maxScroll": {
+            "x": 1214,
+            "y": 758
+          }
+        },
+        "center": {
+          "tile": {
+            "x": 61,
+            "y": 35
+          },
+          "delta": {
+            "x": 0.40625,
+            "y": 0.453125
+          },
+          "passed": true
+        },
+        "expectedForBrowserWidth": 1,
+        "expectedForMapWidth": 3,
+        "matchesBrowserCutoff": false,
+        "matchesMapCutoff": true
+      },
+      {
+        "width": 673,
+        "state": {
+          "innerWidth": 673,
+          "innerHeight": 844,
+          "pointerCoarse": false,
+          "zoom": 3,
+          "header": "滚轮缩放 · 拖动平移 · 点击选目的地 · Esc 关闭 · 缩放 3.00×",
+          "viewport": {
+            "x": 17,
+            "y": 98,
+            "width": 639,
+            "height": 648
+          },
+          "surface": {
+            "x": -842,
+            "y": -259,
+            "width": 1917,
+            "height": 1437.75
+          },
+          "map": {
+            "width": 100,
+            "height": 75
+          },
+          "player": {
+            "x": 330.953125,
+            "y": 415.53125,
+            "width": 12,
+            "height": 12
+          },
+          "selected": null,
+          "scroll": {
+            "x": 859,
+            "y": 357
+          },
+          "maxScroll": {
+            "x": 1278,
+            "y": 790
+          }
+        },
+        "center": {
+          "tile": {
+            "x": 61,
+            "y": 35
+          },
+          "delta": {
+            "x": 0.453125,
+            "y": -0.46875
+          },
+          "passed": true
+        },
+        "expectedForBrowserWidth": 1,
+        "expectedForMapWidth": 3,
+        "matchesBrowserCutoff": false,
+        "matchesMapCutoff": true
+      },
+      {
+        "width": 674,
+        "state": {
+          "innerWidth": 674,
+          "innerHeight": 844,
+          "pointerCoarse": false,
+          "zoom": 1,
+          "header": "滚轮缩放 · 拖动平移 · 点击选目的地 · Esc 关闭 · 缩放 1.00×",
+          "viewport": {
+            "x": 17,
+            "y": 98,
+            "width": 640,
+            "height": 648
+          },
+          "surface": {
+            "x": 17,
+            "y": 182,
+            "width": 640,
+            "height": 480
+          },
+          "map": {
+            "width": 100,
+            "height": 75
+          },
+          "player": {
+            "x": 404.59375,
+            "y": 403.1875,
+            "width": 12,
+            "height": 12
+          },
+          "selected": null,
+          "scroll": {
+            "x": 0,
+            "y": 0
+          },
+          "maxScroll": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "center": null,
+        "expectedForBrowserWidth": 1,
+        "expectedForMapWidth": 1,
+        "matchesBrowserCutoff": true,
+        "matchesMapCutoff": true
+      },
+      {
+        "width": 1440,
+        "state": {
+          "innerWidth": 1440,
+          "innerHeight": 844,
+          "pointerCoarse": false,
+          "zoom": 1,
+          "header": "滚轮缩放 · 拖动平移 · 点击选目的地 · Esc 关闭 · 缩放 1.00×",
+          "viewport": {
+            "x": 81,
+            "y": 70,
+            "width": 1278,
+            "height": 676
+          },
+          "surface": {
+            "x": 269.328125,
+            "y": 70,
+            "width": 901.328125,
+            "height": 675.984375
+          },
+          "map": {
+            "width": 100,
+            "height": 75
+          },
+          "player": {
+            "x": 817.640625,
+            "y": 383.953125,
+            "width": 12,
+            "height": 12
+          },
+          "selected": null,
+          "scroll": {
+            "x": 0,
+            "y": 0
+          },
+          "maxScroll": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "center": null,
+        "expectedForBrowserWidth": 1,
+        "expectedForMapWidth": 1,
+        "matchesBrowserCutoff": true,
+        "matchesMapCutoff": true
+      }
+    ],
+    "passed": false
+  },
+  "endedUtc": "2026-12-02T19:00:33.619Z"
+}

@@ -1,0 +1,157 @@
+{
+  "A": {
+    "counts": {
+      "shortHolds": 1,
+      "untrustedOrUnfocusedKeys": 0,
+      "walks": 2364,
+      "geometricallyLegalWalks": 2364,
+      "finalPositionDisagreements": 0
+    },
+    "latencies": {
+      "timings": {
+        "count": 2364,
+        "p95": 110.48199999332428,
+        "min": 4.580000013113022,
+        "max": 289.52399998903275
+      },
+      "acknowledgementTimings": {
+        "count": 2364,
+        "p95": 118.48999997973442,
+        "min": 4.580000013113022,
+        "max": 482.7849999964237
+      },
+      "originalAcknowledgementTimings": {
+        "count": 2364,
+        "p95": 118.48999997973442,
+        "min": 4.580000013113022,
+        "max": 482.7849999964237
+      },
+      "rejectionTimings": {
+        "count": 0,
+        "p95": null,
+        "min": null,
+        "max": null
+      },
+      "allConfirmationTimings": {
+        "count": 2364,
+        "p95": 118.48999997973442,
+        "min": 4.580000013113022,
+        "max": 482.7849999964237
+      }
+    },
+    "minimumHoldMs": 59922.39990234375,
+    "maximumHoldMs": 60182.0,
+    "browser": "Playwright headless Chromium 159.0.8154.6",
+    "viewport": {
+      "width": 500,
+      "height": 300
+    },
+    "product": "edc87f037a7bfd7f768c9d2ad9531958f0a0ed45",
+    "playwrightExit": 1,
+    "reportedInfrastructureError": false
+  },
+  "B": {
+    "counts": {
+      "shortHolds": 0,
+      "untrustedOrUnfocusedKeys": 0,
+      "walks": 1784,
+      "geometricallyLegalWalks": 1773,
+      "finalPositionDisagreements": 7
+    },
+    "latencies": {
+      "timings": {
+        "count": 1624,
+        "p95": 260.7019999921322,
+        "min": 10.63799998164177,
+        "max": 598.2709999978542
+      },
+      "acknowledgementTimings": {
+        "count": 1624,
+        "p95": 348.13699996471405,
+        "min": 10.63799998164177,
+        "max": 791.1439999938011
+      },
+      "originalAcknowledgementTimings": {
+        "count": 1630,
+        "p95": 348.54199996590614,
+        "min": 10.63799998164177,
+        "max": 791.1439999938011
+      },
+      "rejectionTimings": {
+        "count": 5,
+        "p95": 238.45800000429153,
+        "min": 25.82600000500679,
+        "max": 238.45800000429153
+      },
+      "allConfirmationTimings": {
+        "count": 1629,
+        "p95": 348.13699996471405,
+        "min": 10.63799998164177,
+        "max": 791.1439999938011
+      }
+    },
+    "minimumHoldMs": 60148.60009765625,
+    "maximumHoldMs": 60167.2998046875,
+    "browser": "Playwright headless Chromium 159.0.8154.6",
+    "viewport": {
+      "width": 500,
+      "height": 300
+    },
+    "product": "88fa3031577c73002a1cbe15104307bbab615936",
+    "playwrightExit": 1,
+    "reportedInfrastructureError": true
+  },
+  "C": {
+    "counts": {
+      "shortHolds": 0,
+      "untrustedOrUnfocusedKeys": 0,
+      "walks": 2417,
+      "geometricallyLegalWalks": 2417,
+      "finalPositionDisagreements": 0
+    },
+    "latencies": {
+      "timings": {
+        "count": 2417,
+        "p95": 46.36199998855591,
+        "min": 1.3530000150203705,
+        "max": 171.97800001502037
+      },
+      "acknowledgementTimings": {
+        "count": 2417,
+        "p95": 46.36199998855591,
+        "min": 1.3530000150203705,
+        "max": 171.97800001502037
+      },
+      "originalAcknowledgementTimings": {
+        "count": 2417,
+        "p95": 46.36199998855591,
+        "min": 1.3530000150203705,
+        "max": 171.97800001502037
+      },
+      "rejectionTimings": {
+        "count": 0,
+        "p95": null,
+        "min": null,
+        "max": null
+      },
+      "allConfirmationTimings": {
+        "count": 2417,
+        "p95": 46.36199998855591,
+        "min": 1.3530000150203705,
+        "max": 171.97800001502037
+      }
+    },
+    "minimumHoldMs": 60110.199951171875,
+    "maximumHoldMs": 60156.0,
+    "browser": "Playwright headless Chromium 159.0.8154.6",
+    "viewport": {
+      "width": 500,
+      "height": 300
+    },
+    "product": "88fa3031577c73002a1cbe15104307bbab615936",
+    "playwrightExit": 0,
+    "reportedInfrastructureError": false
+  },
+  "BMinusAConfirmedP95Ms": 229.64699998497963,
+  "integrityErrors": []
+}

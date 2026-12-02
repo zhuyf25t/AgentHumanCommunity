@@ -1,0 +1,32 @@
+{
+  "entryScope": "ahc/**/*.class",
+  "baseline": {
+    "commit": "edc87f037a7bfd7f768c9d2ad9531958f0a0ed45",
+    "classCount": 1861,
+    "classSetSha256": "f223646a47ef73e56ecdb64dc6a79afd449bd4ee3aee525e943a73e9f69206c6"
+  },
+  "candidate": {
+    "commit": "88fa3031577c73002a1cbe15104307bbab615936",
+    "classCount": 1861,
+    "classSetSha256": "0b753000c9c99b1c5c3e346d8feffe414cee7ec257d9d93d91dd6302aca00d44"
+  },
+  "allApplicationClassesByteIdentical": false,
+  "differenceCount": 11,
+  "sourceCheckoutPathOnlyDifferences": [
+    "ahc/services/chat/api/ChatApi$$anon$2.class",
+    "ahc/services/chat/api/ChatApi$.class",
+    "ahc/services/chat/tables/ChatTables$.class",
+    "ahc/services/identity/tables/IdentityTables$.class",
+    "ahc/services/profile/tables/ProfileTables$.class",
+    "ahc/services/social/api/SocialApi$Live.class",
+    "ahc/services/social/tables/GroupTables$.class",
+    "ahc/services/social/tables/SocialTables$.class",
+    "ahc/services/world/api/WorldApi$$anon$2.class",
+    "ahc/services/world/tables/WorldTables$.class"
+  ],
+  "scalaTastyClassAttributeIdOnlyDifferences": [
+    "ahc/infrastructure/LanHttp.class"
+  ],
+  "unexplainedDifferences": [],
+  "allApplicationClassesMatchAfterPathAndTastyIdComparison": true
+}
