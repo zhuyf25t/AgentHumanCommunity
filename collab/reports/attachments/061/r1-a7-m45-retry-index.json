@@ -1,0 +1,260 @@
+{
+  "run": "retry-20261202095849427-29776",
+  "phase": "retry",
+  "candidate": "1033c10b5226202dfe3b6ae37adc2f2c16cb6b08",
+  "environment": [
+    {
+      "file": "r1-a7-m45-retry-environment.zip",
+      "bytes": 13213,
+      "sha256": "039c86955902003bcd4078b4673b81f79e12c6a69798e383763590f115b7e4ed",
+      "members": [
+        {
+          "path": "run.json",
+          "sha256": "4efa91555a10f94a7b2d7e628661536bec83dd887e894c7caf38e2ac22ae95a5"
+        },
+        {
+          "path": "summary.json",
+          "sha256": "6b10e4502dbe822db7eda4b105bea6f21bdf40c75121cdb7e5763d1e3139e6c4"
+        },
+        {
+          "path": "classpath.log",
+          "sha256": "13ea911d3a51cab3ef398b189b78fb9868d1ecbfa06c9dc30c33f68cb283e136"
+        },
+        {
+          "path": "server-args.txt",
+          "sha256": "77d3d72470eb1e98d2d5a9c2c0d737c8ec349620a54f208d793b3f431b077ef5"
+        },
+        {
+          "path": "git-before.json",
+          "sha256": "df4ccbadb81a749810b3155ffa403bf9ec28de7d6e0a5dadc1a5abcb2d1746d6"
+        },
+        {
+          "path": "git-after.json",
+          "sha256": "51efc347b88a646a7e51d6e54620011ad0266a57283de759d53eebf92aaadebd"
+        },
+        {
+          "path": "source-git-before.json",
+          "sha256": "689d05d7ba0c579327aaed59d10a80b982e4ab06c3075658fb6b527aa7aa7000"
+        },
+        {
+          "path": "source-git-after.json",
+          "sha256": "cc0b74abefc8fd65d562444d81cb45dc90135bd8c77d52bc7cc2c4d3982f58e7"
+        },
+        {
+          "path": "prepared.json",
+          "sha256": "14230260fd1353109ab70506a4ab7e67679bd38628fd5a2cc840aa2afee2da1c"
+        },
+        {
+          "path": "dependencies.log",
+          "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+        },
+        {
+          "path": "driver/061-a7-m45-retest.ps1",
+          "sha256": "fbb0bb4c309459bfcbbd8b4a4881d252661115679f4a758902b1328c21b153f9"
+        },
+        {
+          "path": "driver/055-vite.cjs",
+          "sha256": "e26e0b4c690e6b7ad1fa969f87161962c42c8b060e7d0e6c9fda4d852192ae5a"
+        },
+        {
+          "path": "driver/058-reg-playwright.cjs",
+          "sha256": "9899c08777b862c071edce32b3627b471f05d5c78833f22a23366dd7fd45b0f2"
+        },
+        {
+          "path": "driver/build-env.ps1",
+          "sha256": "2100acae5a829c9f43f3f996085c625e235bd16846cda59083c6d18155d4d221"
+        }
+      ]
+    }
+  ],
+  "suites": {
+    "m45-agent-cli": {
+      "result": {
+        "sha": "1033c10b5226202dfe3b6ae37adc2f2c16cb6b08",
+        "spec": "m45-agent-cli",
+        "exitCode": 0,
+        "playwrightExitCode": 0,
+        "expectedTests": 1,
+        "elapsedSeconds": 66.53,
+        "database": "ahc_061_a7_20261202095849427_29776_0",
+        "backendPort": 18651,
+        "frontendPort": 19651,
+        "stats": {
+          "startTime": "2026-12-02T09:59:40.374Z",
+          "duration": 40378.347,
+          "expected": 1,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0
+        },
+        "error": null
+      },
+      "attachments": [
+        {
+          "file": "r1-a7-m45-retry-agent-cli-r1-agent-dm.png",
+          "bytes": 160800,
+          "sha256": "65e21b2af91184b540c0c9c71ac9082c55493443c0569ccb351ff10643c6eb80",
+          "source": "evidence/r1-agent-dm.png"
+        },
+        {
+          "file": "r1-a7-m45-retry-agent-cli.zip",
+          "bytes": 10961,
+          "sha256": "b6f2c7e421ee14c5424e5ec78d29708b5eed14753966cc32f947951c12af16ce",
+          "members": [
+            {
+              "path": "backend.log",
+              "sha256": "219b7fa1e8565614408c91d50b8e0e7ae268fbda2a1d6aff35faa2741cc797ec"
+            },
+            {
+              "path": "backend.stderr.log",
+              "sha256": "ee8420139174d702089cf6ff25d5ea8d6a53137de00eef752a55bff53dbf9eb2"
+            },
+            {
+              "path": "createdb.log",
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "path": "database-before.txt",
+              "sha256": "06c678d0659278439d7b7f04a2ee74dce608a2ad946c61595a58a92b0114fa6e"
+            },
+            {
+              "path": "git-after.json",
+              "sha256": "e832e28cc9899900be8ad83bfb40f569ab1ff0aa1999259f5e0d4c5992ee99c3"
+            },
+            {
+              "path": "git-before.json",
+              "sha256": "09747066452d7bda8813b852c7529bcbc4367847de21992bd7596ca3cd0fa125"
+            },
+            {
+              "path": "playwright.json",
+              "sha256": "eee513d7856ecb82e29b59a9c53af5e4eea7345dee3a69a515636198813e2531"
+            },
+            {
+              "path": "playwright.log",
+              "sha256": "8eae93e44b1fec704647b5646f504a7cc2b6a53dcf42cc85380e6c474a422912"
+            },
+            {
+              "path": "result.json",
+              "sha256": "d4d3d0f9f15b8d84f5a10de8894ffb7d5ff5d849dbb300a7fd76809429cc1e51"
+            },
+            {
+              "path": "stop.log",
+              "sha256": "df73a169903d799b4e38f2cb94bf5d758aea630f8c865efe7df50da92de4f2dc"
+            },
+            {
+              "path": "vite.log",
+              "sha256": "ef72c69b6b2a67893951265cef54279ce0e678f3a28ab173bf3fb2ee6cf4ffa6"
+            },
+            {
+              "path": "vite.stderr.log",
+              "sha256": "e889f7950ab2471f8004b61e29c09059a245fdfffce52c8ead87bf6ffab52862"
+            },
+            {
+              "path": "evidence/r1-wait-1.txt",
+              "sha256": "1a180d955efe8ed4e1bc7d966c150b533055926660ffc1658600acfa76d34a7f"
+            },
+            {
+              "path": "evidence/r1-wait-2.txt",
+              "sha256": "c745306829b8ba2d70322a53ba13727e7af732e9e91ca2ce38f3d5923ac7a879"
+            },
+            {
+              "path": "evidence/r1-wait-3.txt",
+              "sha256": "c0887013c8ca6c2bd4b43552f1f0962feee9cd7e4756b423d1ace8a3d45f2e1f"
+            },
+            {
+              "path": "playwright/.last-run.json",
+              "sha256": "91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903"
+            }
+          ]
+        }
+      ]
+    },
+    "m45-owner-ask": {
+      "result": {
+        "sha": "1033c10b5226202dfe3b6ae37adc2f2c16cb6b08",
+        "spec": "m45-owner-ask",
+        "exitCode": 1,
+        "playwrightExitCode": 1,
+        "expectedTests": 1,
+        "elapsedSeconds": 115.05,
+        "database": "ahc_061_a7_20261202095849427_29776_1",
+        "backendPort": 18652,
+        "frontendPort": 19652,
+        "stats": {
+          "startTime": "2026-12-02T10:00:48.54Z",
+          "duration": 87549.307,
+          "expected": 0,
+          "skipped": 0,
+          "unexpected": 1,
+          "flaky": 0
+        },
+        "error": null
+      },
+      "attachments": [
+        {
+          "file": "r1-a7-m45-retry-owner-ask.zip",
+          "bytes": 17694,
+          "sha256": "149f880e65e4e70aff599aeb3b38452ca5c3ce34c54400b53e96c9896215a6e9",
+          "members": [
+            {
+              "path": "backend.log",
+              "sha256": "ca29392d009cdfc8dc89db40de97ed4f52ff9d6ce9761fa9363fb57ca176b4ec"
+            },
+            {
+              "path": "backend.stderr.log",
+              "sha256": "ee8420139174d702089cf6ff25d5ea8d6a53137de00eef752a55bff53dbf9eb2"
+            },
+            {
+              "path": "createdb.log",
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "path": "database-before.txt",
+              "sha256": "526eb8cf9ac48b230580e4cbc2774aaeca9694fc09f136bc8155fb2c6270a00f"
+            },
+            {
+              "path": "git-after.json",
+              "sha256": "16e209f465fe4775c7cea359fcc1aa1a8c0b50c292f3fcef55c86d77c49df56f"
+            },
+            {
+              "path": "git-before.json",
+              "sha256": "d2f5fe0ee4c66b85fc6a929c1670a45ba2829d2e5156bfbf6f5e38171c212d02"
+            },
+            {
+              "path": "playwright.json",
+              "sha256": "ddf6a310cfb54b70487fdb26e7976d994b44b8ba82873045bb31bc9b3576f8cc"
+            },
+            {
+              "path": "playwright.log",
+              "sha256": "bb86c15726a208f0b87daa403f4cd946c477b468902e47b934f587d3ad3d561c"
+            },
+            {
+              "path": "result.json",
+              "sha256": "764d0b5931a2dbaca4890f8d2ceb5a33c59b92cd9c6b6f6daa1b2956085e3a9d"
+            },
+            {
+              "path": "stop.log",
+              "sha256": "6729bf3c5f661aee30149c121e27de2d359b950d470d99d67587c8822cbb3dd3"
+            },
+            {
+              "path": "vite.log",
+              "sha256": "fdcc756bf4d0c5053414212bc23cf5c8fd715394d2061be6699eebd821e0ee9d"
+            },
+            {
+              "path": "vite.stderr.log",
+              "sha256": "d25871041de0357a5f2ad1e536494174e874078841cdf8ef709d0b0a3b2eba2c"
+            },
+            {
+              "path": "playwright/.last-run.json",
+              "sha256": "b4fceec6cb1312cb0d16c432ddd1d91350f6d056781beecac91593c12499a3a5"
+            },
+            {
+              "path": "playwright/m45-owner-ask-054-A3-A4-·--b82fa-nd-private-WebSocket-relays/error-context.md",
+              "sha256": "f36560272c3661e982e080b497eab81d64332b491f6db1e2c280790f8c53f4df"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

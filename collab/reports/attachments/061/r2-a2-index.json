@@ -1,0 +1,177 @@
+{
+  "check": "A2",
+  "result": {
+    "status": "PASS",
+    "conversation": "4ec6893d-574a-4865-8b7e-b6f8f868c557",
+    "progressViews": [
+      {
+        "role": "A",
+        "page": "http://127.0.0.1:19622/",
+        "banner": "升永久好友：你 3/3 · TA 3/3\n可以成为永久好友了 · 两人都要亲手确认（Agent 不能代替）\n发起永久好友申请",
+        "progress": "升永久好友：你 3/3 · TA 3/3",
+        "backendProgress": {
+          "mine": 3,
+          "theirs": 3,
+          "needed": 3
+        }
+      },
+      {
+        "role": "B",
+        "page": "http://127.0.0.1:19622/",
+        "banner": "升永久好友：你 3/3 · TA 3/3\n可以成为永久好友了 · 两人都要亲手确认（Agent 不能代替）\n发起永久好友申请",
+        "progress": "升永久好友：你 3/3 · TA 3/3",
+        "backendProgress": {
+          "mine": 3,
+          "theirs": 3,
+          "needed": 3
+        }
+      }
+    ],
+    "pendingViews": [
+      {
+        "role": "A",
+        "page": "http://127.0.0.1:19622/",
+        "progress": "升永久好友：你 3/3 · TA 3/3",
+        "senderPending": "已发起永久好友申请，等待对方本人确认。"
+      },
+      {
+        "role": "B",
+        "page": "http://127.0.0.1:19622/",
+        "progress": "升永久好友：你 3/3 · TA 3/3"
+      }
+    ],
+    "finding": "双方私聊各发三条。达标后与申请待确认期间，两边顶部均显示双方 3/3。B 在请求收件箱接受，双方通讯录均显示永久好友。",
+    "accounts": [
+      {
+        "role": "A",
+        "handle": "a2_a_ceadda",
+        "id": "b85df1ec-42ac-4365-ba91-f01de278d9d6"
+      },
+      {
+        "role": "B",
+        "handle": "a2_b_ceadda",
+        "id": "3222b13e-92dc-4794-9773-e607c99a99e4"
+      }
+    ]
+  },
+  "product": "1a23d94a0a2a9dfa670b2c1ff2d0c7f49923124a",
+  "drivers": [
+    {
+      "file": "relations-ui.spec.cjs",
+      "sha256": "E042A16638D19A79DCCDFAEF707D8791DB80F629073E986E347F874E3FD6C86A"
+    },
+    {
+      "file": "playwright.config.cjs",
+      "sha256": "0CEB82E4C08EA73A2F32F0BD6893785634FB4A71B1DBA08D257FC4F328A14D81"
+    },
+    {
+      "file": "vite.cjs",
+      "sha256": "3184D83B967AED6A79DC76DF4D561BC98CC869C5A785BA67FD091FB8402BD0F4"
+    },
+    {
+      "file": "run.ps1",
+      "sha256": "23649B3B9A101BB7C9DF4246F49CAAE30F8ED88E009BCF3D165870FDB96922C6"
+    }
+  ],
+  "run": "run-20261202100059047-20592",
+  "playwrightExitCode": 0,
+  "runtimeDiff": {
+    "file": "r2-a2-runtime-diff.json",
+    "bytes": 852,
+    "sha256": "4a6d8121cff9b1fdbb212d9637296c374935c92116e949f93958f5d9fb689f93"
+  },
+  "raw": {
+    "file": "r2-a2-raw.zip",
+    "bytes": 13900,
+    "sha256": "c55654acebd763a14d1cb84c49dfc31047ea6ca23c59246ff1c269ce264edcd0"
+  },
+  "files": [
+    "browser.json",
+    "browser-events.ndjson",
+    "result.json",
+    "playwright.log",
+    "launcher-result.json",
+    "runtime-diff.json",
+    "database-before.txt",
+    "world-info.json",
+    "verified-runtime.json",
+    "server-args.txt",
+    "vite.log",
+    "vite.stderr.log",
+    "backend.stderr.log"
+  ],
+  "images": [
+    {
+      "file": "r2-a2-before-A.png",
+      "bytes": 172816,
+      "sha256": "b59507055f5fb93cf59ffe46e76d3b7f796c081c6ace28710c644454c8165937",
+      "width": 1440,
+      "height": 900,
+      "original": "01-最后一条发出前的私聊进度-A.png"
+    },
+    {
+      "file": "r2-a2-before-B.png",
+      "bytes": 173213,
+      "sha256": "0ba7adcc1f1b9bb748a4ee54a2dffb65bbeaba7822ca5190fc85bf672f067685",
+      "width": 1440,
+      "height": 900,
+      "original": "01-最后一条发出前的私聊进度-B.png"
+    },
+    {
+      "file": "r2-a2-ready-A.png",
+      "bytes": 186585,
+      "sha256": "dfc84d02813c764fec8f710eba35ca3f4ff2c862931a7d42a853ea368ff1c9fc",
+      "width": 1440,
+      "height": 900,
+      "original": "02-双方发满三条后的私聊顶部-A.png"
+    },
+    {
+      "file": "r2-a2-ready-B.png",
+      "bytes": 186806,
+      "sha256": "a17c61f0090ae395de767b453c755914f39c6c45c905f69e95130042fea78bfb",
+      "width": 1440,
+      "height": 900,
+      "original": "02-双方发满三条后的私聊顶部-B.png"
+    },
+    {
+      "file": "r2-a2-inbox-B.png",
+      "bytes": 160098,
+      "sha256": "80990922ebc866c932d021de41f429e5822c69c02698d5c63c2a77d4e16d2f6d",
+      "width": 1440,
+      "height": 900,
+      "original": "04-请求收件箱中的永久好友申请-B.png"
+    },
+    {
+      "file": "r2-a2-contacts-A.png",
+      "bytes": 142509,
+      "sha256": "4c082f48976ef97e77b80a96d0048674ec18e4476c85a890b69136520e73e94b",
+      "width": 1440,
+      "height": 900,
+      "original": "05-通讯录的永久好友-A.png"
+    },
+    {
+      "file": "r2-a2-contacts-B.png",
+      "bytes": 143216,
+      "sha256": "43a1daa66d12e404a108bf4a31d801a53b5b44e21a388d6267c92df5c62fcc72",
+      "width": 1440,
+      "height": 900,
+      "original": "05-通讯录的永久好友-B.png"
+    },
+    {
+      "file": "r2-a2-pending-A.png",
+      "bytes": 180900,
+      "sha256": "a86f5e31479405732282cf1935ceb5c5c0806b5c8407242c0bbad81265eafecc",
+      "width": 1440,
+      "height": 900,
+      "original": "03-申请待确认时的私聊顶部-A.png"
+    },
+    {
+      "file": "r2-a2-pending-B.png",
+      "bytes": 202734,
+      "sha256": "165133a588727e59a26b96eb19db48fd92586deb63935581e4d33abcca933efd",
+      "width": 1440,
+      "height": 900,
+      "original": "03-申请待确认时的私聊顶部-B.png"
+    }
+  ]
+}

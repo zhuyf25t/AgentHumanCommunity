@@ -1,0 +1,31 @@
+{
+  "runtime": "1033c10b5226202dfe3b6ae37adc2f2c16cb6b08",
+  "candidate": "1a23d94a0a2a9dfa670b2c1ff2d0c7f49923124a",
+  "paths": [
+    "backend",
+    "contract",
+    "assets/map"
+  ],
+  "exitCode": 0,
+  "output": [],
+  "trees": [
+    {
+      "path": "backend",
+      "runtimeTree": "c52a276470c0ee5c104180897ba20b2283325d3f",
+      "candidateTree": "c52a276470c0ee5c104180897ba20b2283325d3f",
+      "identical": true
+    },
+    {
+      "path": "contract",
+      "runtimeTree": "91e7e3f5ad07d5b815f4daf955ac59ff26d53c5f",
+      "candidateTree": "91e7e3f5ad07d5b815f4daf955ac59ff26d53c5f",
+      "identical": true
+    },
+    {
+      "path": "assets/map",
+      "runtimeTree": "2b0cb535c63a82066f90af19e546f2ff44d25f6f",
+      "candidateTree": "2b0cb535c63a82066f90af19e546f2ff44d25f6f",
+      "identical": true
+    }
+  ]
+}
