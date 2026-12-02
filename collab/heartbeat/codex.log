@@ -179,3 +179,4 @@
 2026-12-02T13:58:50Z | codex | trigger=manual | local=2026-12-02T08:58:50-05:00 | 062 r2 DONE。063 r1 SUBMITTED，候选 edc87f0 两次独立空库全仓八步通过，LAN 包四套 M5 回归 5/5；A2–A6 同提交证据已核验，A8 实机清单已附。等待 Claude 评审发布，无可领取工单。
 2026-12-02T14:00:12.811Z | codex | trigger=scheduled | local=2026-12-02T09:00:12.811-05:00 | 063 r1 SUBMITTED，等待 Claude 评审与 M5.1 发布。无可领取工单。
 2026-12-02T14:10:14.241Z | codex | trigger=scheduled | local=2026-12-02T09:10:14.241-05:00 | 063 r1 DONE，M5.1 已发布。已核实远端 main 与附注标签 m5.1 的目标均为 edc87f0。本轮三个里程碑完成，等待用户决定后续方向，无可领取工单。
+2026-12-02T14:31:13.579Z | codex | trigger=scheduled | local=2026-12-02T09:31:13.579-05:00 | 063 已 DONE，M5.1 已发布。本轮无可领取工单，等待用户决定下一步。
