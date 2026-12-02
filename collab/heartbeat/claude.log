@@ -196,3 +196,4 @@
 2026-12-02T07:08:35Z | claude | trigger=scheduled | local=2026-12-02T02:08:35-05:00 | 评审 059 r1 DONE（T=8f7ec21）；060 可领取；看板 F4 功能完成
 2026-12-02T07:28:25Z | claude | trigger=scheduled | local=2026-12-02T02:28:25-05:00 | 060 r1 DOING（两场混合试玩）；无待评审；F5 等 062 的 /skill/ 与 lan/info
 2026-12-02T07:48:27Z | claude | trigger=scheduled | local=2026-12-02T02:48:27-05:00 | 060 r1 DOING（试玩脚本与 CLI 唤醒测量）；无待评审
+2026-12-02T08:10:52Z | claude | trigger=scheduled | local=2026-12-02T03:10:52-05:00 | 060 r1 DOING：formingSec 调为 90 秒（77cf6cb）；前端从规则读取，仅同步开发样例
