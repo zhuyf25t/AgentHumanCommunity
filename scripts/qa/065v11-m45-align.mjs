@@ -31,13 +31,16 @@ function align(name) {
   const jvmStreamErrors = jvm.filter(row => row.event === "probe-stream-error");
   const jvmStreamErrorsByDigest = group(jvmStreamErrors, row => row.acceptHash);
   const byVite = group(vite.filter(row => row.event === "status-write"), row => row.connKey);
+  const viteObserverErrors = vite.filter(row => row.event === "observer-error");
+  const viteObserverErrorsByKey = group(viteObserverErrors, row => row.connKey);
   const byPage = group(pages.filter(row => row.event === "status-handled"), row => accountOf(row) + "/" + row.connKey);
   const usedPages = new Set();
   const failures = [];
   const connections = [];
   const joined = [];
   if (jvm.filter(row => row.event === "probe-end" && row.incomplete === false).length !== 1) failures.push("Missing complete JVM probe trailer");
-  if (usesVite && vite.some(row => row.event === "observer-error")) failures.push("Vite observer reported a decode error");
+  if (jvmStreamErrors.some(row => !row.acceptHash)) failures.push("Unattributed JVM stream error");
+  if (viteObserverErrors.some(row => !row.connKey)) failures.push("Unattributed Vite observer error");
   if (!usesVite && existsSync(viteFile)) failures.push("Direct package stage generated a Vite trace");
   const accounts = new Set([...active.values()].flatMap(rows => rows.map(accountOf)));
   if (accounts.size !== (raw ? 10 : 1)) failures.push("Unexpected number of accounts with measured Walk");
@@ -57,6 +60,9 @@ function align(name) {
     if (usesVite && (!open?.connKey || !vite.some(row => row.event === "upgrade" &&
       row.connKey === open.connKey && row.acceptHash === open.acceptHash))) {
       failures.push(socket + ": Vite request/response digests do not join");
+    }
+    if (usesVite && open?.connKey && viteObserverErrorsByKey.has(open.connKey)) {
+      failures.push(socket + ": Vite probe reported an error on the measured stream");
     }
     const handlers = [...byPage.entries()].filter(([id, statuses]) => !usedPages.has(id) &&
       accountOf(statuses[0]) === account && seen.length > 0 && statuses.length > 0 &&
@@ -123,7 +129,8 @@ function align(name) {
     minHeldMs: Math.min(...s.players.map(player => player.heldRunMs)),
   } : null;
   writeFileSync(join(folder, "joint-status.jsonl"), joined.map(row => JSON.stringify(row)).join("\n") + "\n");
-  return { stage: name, usesVite, accounts: accounts.size, coverageErrors: failures, connections, jvmStreamErrors, measuredStatusCount: measured.length,
+  return { stage: name, usesVite, accounts: accounts.size, coverageErrors: failures, connections, jvmStreamErrors, viteObserverErrors,
+    measuredStatusCount: measured.length,
     result: read(join(folder, "result.json")), acceptance, timings };
 }
 
