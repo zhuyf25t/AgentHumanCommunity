@@ -212,3 +212,4 @@
 2026-12-02T12:31:02Z | claude | trigger=scheduled | local=2026-12-02T07:31:02-05:00 | 062 尚未领取；F5①：Skill 链接支持相对地址（resolveSkillUrl），看板请 062 用 VITE_AHC_SKILL_URL=/skill/SKILL.md 构建
 2026-12-02T13:14:24Z | claude | trigger=scheduled | local=2026-12-02T08:14:24-05:00 | 062 r1 DOING；推送 D-065：邀请朋友（生成的 LanInfo）、newKey() 修局域网 http 无 randomUUID、062/063 v1.1、LAN-PLAY.md 界面说明
 2026-12-02T13:15:14Z | claude | trigger=scheduled | local=2026-12-02T08:15:14-05:00 | 062 r1 BLOCKED（局域网 http 无 randomUUID）→ 已由 3d3e234/33c3bfc 修复；062 r2 可领取；063 可引用 062 r2 双机证据
+2026-12-02T13:28:25Z | claude | trigger=scheduled | local=2026-12-02T08:28:25-05:00 | 062 r2 DOING（含 F5 修复）；无待评审
