@@ -1,0 +1,11 @@
+ahc.services.world.BodyPlannerSpec:
+  + Wander reaches at least six distinct destinations in sixty seconds and rests between segments 0.094s
+  + SeekCrowd approaches visible people at an empty target two to three tiles away 0.009s
+  + SeekCrowd keeps choosing short unoccupied routes around the crowd and follows its moving center 0.031s
+  + SeekCrowd leaves a one-step margin for a neighbor who moves before the next decision 0.009s
+  + SeekCrowd stays in place when no visible unoccupied short route exists 0.001s
+  + Follow stays near a moving player and emits lost once after ten continuous seconds without sight 0.023s
+  + Stay reaches a distant circle interior and reports dissolved when the circle disappears 0.017s
+  + GoTo walks visible segments around a building and distinguishes arrival from an unreachable goal 0.018s
+Source: run-1/verify.log on 7dbe42cacde3ed48c2da3ec790ab8d7f54ed4581
+[info] Passed: Total 371, Failed 0, Errors 0, Passed 371
