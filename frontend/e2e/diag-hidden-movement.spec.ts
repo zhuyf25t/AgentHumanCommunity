@@ -371,7 +371,7 @@ function coordsMatch(a: Row, b: Row) {
   return typeof a.x === "number" && typeof a.y === "number" && a.x === b.x && a.y === b.y;
 }
 const sentWalk = (row: Row) => row.kind === "Walk" && row.direction === "sent";
-type Move = { from: Row; to: Row };
+type Move = { walk: Row; from: Row; to: Row };
 
 // Walk carries a direction, and an accepted or queued request can first return
 // an unchanged Status. Attribute motion only when the server's tile advances.
@@ -398,7 +398,7 @@ function confirmedWalks(frames: Row[]) {
         const index = stream.pending.findIndex(walk => walk.dir === direction);
         if (index >= 0) {
           const walk = stream.pending[index]!;
-          moves.set(walk.seq, { from, to: row });
+          moves.set(walk.seq, { walk, from, to: row });
           stream.pending.splice(0, index + 1);
         } else {
           stream.pending = [];
@@ -412,19 +412,18 @@ function confirmedWalks(frames: Row[]) {
 
 function corroboratedWalks(pageFrames: Row[], wireFrames: Row[]) {
   const pageMoves = confirmedWalks(pageFrames);
-  const wireMoves = confirmedWalks(wireFrames);
-  const wireWalks = wireFrames.filter(sentWalk);
+  const wireMoves = [...confirmedWalks(wireFrames).values()];
   const used = new Set<number>();
   const corroborated = new Map<number, Move>();
-  for (const walk of pageFrames.filter(sentWalk)) {
-    const peer = wireWalks.find(row => row.tab === walk.tab && row.socket === walk.socket && row.dir === walk.dir &&
-      Math.abs(row.utcMs - walk.utcMs) < 2000 && !used.has(row.seq));
+  for (const move of pageMoves.values()) {
+    const { walk } = move;
+    // Page socket IDs restart on reload. CDP socket IDs are scoped to the tab.
+    const peer = wireMoves.find(({ walk: wire, from, to }) =>
+      wire.tab === walk.tab && wire.dir === walk.dir && Math.abs(wire.utcMs - walk.utcMs) < 2000 &&
+      !used.has(wire.seq) && coordsMatch(move.from, from) && coordsMatch(move.to, to));
     if (!peer) continue;
-    used.add(peer.seq);
-    const move = pageMoves.get(walk.seq), wireMove = wireMoves.get(peer.seq);
-    if (move && wireMove && coordsMatch(move.from, wireMove.from) && coordsMatch(move.to, wireMove.to)) {
-      corroborated.set(walk.seq, move);
-    }
+    used.add(peer.walk.seq);
+    corroborated.set(walk.seq, move);
   }
   return corroborated;
 }
