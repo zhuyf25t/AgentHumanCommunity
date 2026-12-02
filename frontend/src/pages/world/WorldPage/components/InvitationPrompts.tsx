@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { promptMode } from "../functions/promptBurst";
 import type { Invitation } from "@/infrastructure/contract";
 import { socialClient } from "@/infrastructure/socialClient";
 import { useCards } from "@/shared/stores/cardStore";
@@ -25,7 +26,10 @@ export function InvitationPrompts({ refresh }: { refresh: () => void }) {
   const { command, run } = useCircleCommand(refresh);
   const prompts = relations ? [...pendingPrompts(relations, now), ...circlePrompts(relations, now)]
     .sort((left, right) => inviteExpiryMs(left) - inviteExpiryMs(right)) : [];
-  const visible = prompts.slice(0, 1);   // 同一时刻只弹一个，其余都在请求收件箱里（README §18.9）
+  // 同一时刻只弹一条提示（README §18.9）：5 秒内到达多个请求时合成「N 个新请求」，否则显示最紧急的那一个。
+  const firstSeen = useRef(new Map<string, number>());
+  const mode = promptMode(firstSeen.current, prompts.map(invitationKey), Date.now());
+  const visible = mode.kind === "single" ? prompts.slice(0, 1) : [];
   usePlayerNames(visible.map(invite => invite.from));
   const busy = command.kind === "submitting";
 
@@ -43,6 +47,11 @@ export function InvitationPrompts({ refresh }: { refresh: () => void }) {
       void run(() => socialClient.respond(invite.from, subject.kind, accept), next =>
         setSocial(state => ({ ...state, relations: next })));
     }
+  }
+
+  function openInbox() {
+    setChat((state) => ({ ...state, expanded: true }));
+    setDockView("requests");
   }
 
   if (!prompts.length) return null;
@@ -72,14 +81,18 @@ export function InvitationPrompts({ refresh }: { refresh: () => void }) {
                 onClick={() => respond(invite, false)}>拒绝</button>
             </div>
             {replyKey === key && command.kind === "failed" && <p role="alert" className="mt-1">{socialErrorText(command.failure)}</p>}
+            {prompts.length > 1 && (
+              <button type="button" data-testid="invitation-more" className="mt-2 text-[11px] text-muted underline underline-offset-2"
+                onClick={openInbox}>还有 {prompts.length - 1} 个请求 · 查看全部</button>
+            )}
           </article>
         );
       })}
-      {prompts.length > visible.length && (
-        <button type="button" data-testid="invitation-more" className="pixel-panel pointer-events-auto justify-self-center px-3 py-1.5 text-xs hover:bg-raise"
-          onClick={() => { setChat((state) => ({ ...state, expanded: true })); setDockView("requests"); }}>
-          还有 {prompts.length - visible.length} 个请求 · 查看全部
-        </button>
+      {mode.kind === "burst" && (
+        <article data-testid="invitation-burst" data-count={mode.count} className="pixel-panel pointer-events-auto flex items-center gap-2 p-2 text-xs">
+          <p className="mr-auto"><strong>{mode.count} 个新请求</strong> · 已放进「请求」</p>
+          <button type="button" data-testid="invitation-more" className="pixel-button" onClick={openInbox}>查看全部</button>
+        </article>
       )}
     </section>
   );
