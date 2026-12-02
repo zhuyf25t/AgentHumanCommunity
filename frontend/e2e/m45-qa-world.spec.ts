@@ -206,7 +206,7 @@ declare global {
     qaWheels: WheelEventTrace[];
   }
 }
-async function moveRandomly(walk: Awaited<ReturnType<typeof observeWire>>, center: Tile, seed: number, startOffset: number) {
+async function moveRandomly(walk: Awaited<ReturnType<typeof observeWire>>, page: Page, center: Tile, seed: number, startOffset: number) {
   const choose = rng(seed);
   const inside = (tile: Tile) => Math.abs(center.x - tile.x) <= 4 && Math.abs(center.y - tile.y) <= 4;
   const safeSegment = (from: Tile, direction: Direction, steps: number) =>
@@ -217,8 +217,21 @@ async function moveRandomly(walk: Awaited<ReturnType<typeof observeWire>>, cente
   const errors: string[] = [];
   const recoveries = [];
   await sleep(startOffset);
-  const deadline = nodePerformance.now() + 60_150;
-  while (nodePerformance.now() < deadline) {
+  let firstKeyRecorded = false;
+  let deadline = nodePerformance.now() + 5_000;
+  let lastDeadline = deadline;
+  for (;;) {
+    if (nodePerformance.now() >= deadline) {
+      if (!firstKeyRecorded) throw new Error("The first trusted WASD keydown did not reach the page.");
+      const held = await page.evaluate(() => {
+        const { firstTrustedKeyDown, lastTrustedKeyUp } = window.qaWorldPage;
+        return firstTrustedKeyDown === null || lastTrustedKeyUp === null ? 0 : lastTrustedKeyUp - firstTrustedKeyDown;
+      });
+      if (held >= 60_000) break;
+      if (nodePerformance.now() >= lastDeadline) break;
+      // Include a further genuine hold segment when CDP's final keyup arrived before 60 native seconds.
+      deadline = Math.min(lastDeadline, nodePerformance.now() + Math.max(250, 60_150 - held));
+    }
     let options = directions.flatMap(direction => [2, 3, 4].filter(steps =>
       direction !== previous && inside(tileAfter(predicted, direction, steps + 1)) && safeSegment(predicted, direction, steps))
       .map(steps => ({ direction, steps })));
@@ -241,6 +254,15 @@ async function moveRandomly(walk: Awaited<ReturnType<typeof observeWire>>, cente
     const pressed = walk.sendKey("keyDown", direction);
     let releaseAtMs: number;
     try {
+      if (!firstKeyRecorded) {
+        await pressed;
+        if (await page.evaluate(() => window.qaWorldPage.firstTrustedKeyDown) === null) {
+          throw new Error("The first trusted WASD keydown did not reach the page.");
+        }
+        firstKeyRecorded = true;
+        deadline = nodePerformance.now() + 60_150;
+        lastDeadline = deadline + 3_000;
+      }
       const timeout = Math.min(deadline - nodePerformance.now(), (steps + 2) * 350);
       await walk.waitForWalks(before + steps, timeout);
     } finally {
@@ -316,12 +338,12 @@ test("055 A6 · 10 independent human Pilots hold randomized WASD for 60 seconds"
       crew.push({ player, wire, center, seed: (550600 + index * 0x9e3779b1) >>> 0 });
     }
     const cursors = crew.map(({ wire }) => wire.wire.length);
-    const running = await Promise.allSettled(crew.map(({ wire, center, seed }, index) =>
-      moveRandomly(wire, center, seed, 73 * index)));
+    const running = await Promise.allSettled(crew.map(({ player, wire, center, seed }, index) =>
+      moveRandomly(wire, player.page, center, seed, 73 * index)));
     const results = await Promise.all(crew.map(async ({ player, wire, center, seed }, index) => {
       const client = await player.page.evaluate(() => {
-        const { keys, sockets, statuses, role, tile } = window.qaWorldPage;
-        return { keys, sockets, statuses, sample: { at: Date.now(), authoritative: tile,
+        const { keys, sockets, statuses, role, tile, firstTrustedKeyDown, lastTrustedKeyUp } = window.qaWorldPage;
+        return { keys, sockets, statuses, firstTrustedKeyDown, lastTrustedKeyUp, sample: { at: Date.now(), authoritative: tile,
           connection: { kind: sockets.at(-1)?.type === "open" ? "live" : "lost", role },
           hud: document.querySelector('[data-testid="minimap-coords"]')?.textContent ?? null,
           connectionText: document.querySelector('[data-testid="connection-state"]')?.textContent ?? null } };
@@ -330,8 +352,8 @@ test("055 A6 · 10 independent human Pilots hold randomized WASD for 60 seconds"
       const movement = summarizeWalk(frames, center);
       const result = running[index]!;
       const control = result.status === "fulfilled" ? result.value : { segments: [], errors: [String(result.reason)], recoveries: [] };
-      const { keys, sample: finalClientSnapshot, sockets, statuses } = client;
-      const heldRunMs = keys.length ? keys.at(-1)!.at - keys[0]!.at : 0;
+      const { keys, sample: finalClientSnapshot, sockets, statuses, firstTrustedKeyDown, lastTrustedKeyUp } = client;
+      const heldRunMs = firstTrustedKeyDown === null || lastTrustedKeyUp === null ? 0 : lastTrustedKeyUp - firstTrustedKeyDown;
       const maxKeyGapMs = Math.max(0, ...keys.flatMap((event, i) => event.type === "keydown" && i > 0 ? [event.at - keys[i - 1]!.at] : []));
       const transport = [...wire.transport];
       const firstWalk = frames.find(frame => frame.type === "sent");
@@ -341,7 +363,7 @@ test("055 A6 · 10 independent human Pilots hold randomized WASD for 60 seconds"
       const lastIncoming = roster && roster.lastAtMs > (lastNonRoster?.atMs ?? 0)
         ? { kind: "Roster", atMs: roster.lastAtMs, socket: lastWalk!.socket, opcode: 1 } : lastNonRoster;
       return { account: player.account, handle: player.handle, center, seed, frames, transport, ...movement, ...control, keys,
-        finalClientSnapshot, sockets, maxKeyGapMs, heldRunMs, firstWalk, lastWalk, lastIncoming, roster,
+        finalClientSnapshot, sockets, maxKeyGapMs, heldRunMs, firstTrustedKeyDown, lastTrustedKeyUp, firstWalk, lastWalk, lastIncoming, roster,
         chromiumTrace: wire.browserTrace, pageTrace: statuses };
     }));
     const samples = results.flatMap(result => result.samples);

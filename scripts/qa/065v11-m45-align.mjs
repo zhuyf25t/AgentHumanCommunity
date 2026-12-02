@@ -28,6 +28,8 @@ function align(name) {
   const active = group(browser.filter(row => row.event === "walk-send"), row => row.socket);
   const byBrowser = group(browser.filter(row => row.event === "status-recv"), row => row.socket);
   const byJvm = group(jvm.filter(row => row.event === "status"), row => row.acceptHash);
+  const jvmStreamErrors = jvm.filter(row => row.event === "probe-stream-error");
+  const jvmStreamErrorsByDigest = group(jvmStreamErrors, row => row.acceptHash);
   const byVite = group(vite.filter(row => row.event === "status-write"), row => row.connKey);
   const byPage = group(pages.filter(row => row.event === "status-handled"), row => accountOf(row) + "/" + row.connKey);
   const usedPages = new Set();
@@ -48,6 +50,9 @@ function align(name) {
     const forwarded = usesVite ? byVite.get(open?.connKey) ?? [] : null;
     if (!open?.acceptHash || !jvm.some(row => row.event === "ws-open" && row.acceptHash === open.acceptHash)) {
       failures.push(socket + ": JVM handshake digest does not join");
+    }
+    if (open?.acceptHash && jvmStreamErrorsByDigest.has(open.acceptHash)) {
+      failures.push(socket + ": JVM probe reported an error on the measured stream");
     }
     if (usesVite && (!open?.connKey || !vite.some(row => row.event === "upgrade" &&
       row.connKey === open.connKey && row.acceptHash === open.acceptHash))) {
@@ -118,7 +123,7 @@ function align(name) {
     minHeldMs: Math.min(...s.players.map(player => player.heldRunMs)),
   } : null;
   writeFileSync(join(folder, "joint-status.jsonl"), joined.map(row => JSON.stringify(row)).join("\n") + "\n");
-  return { stage: name, usesVite, accounts: accounts.size, coverageErrors: failures, connections, measuredStatusCount: measured.length,
+  return { stage: name, usesVite, accounts: accounts.size, coverageErrors: failures, connections, jvmStreamErrors, measuredStatusCount: measured.length,
     result: read(join(folder, "result.json")), acceptance, timings };
 }
 

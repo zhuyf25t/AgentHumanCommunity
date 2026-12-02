@@ -67,14 +67,14 @@ if ($Phase -eq 'prepare') {
 
 if (!$BaselineJar) { $BaselineJar = Join-Path $scratch '062-package-edc87f03/unpacked/ahc-lan/ahc-lan.jar' }
 if (!$CandidateJar) { $CandidateJar = Join-Path $scratch '062-package-88fa3031/unpacked/ahc-lan/ahc-lan.jar' }
-if (!$AgentJar) { $AgentJar = Join-Path $scratch '065-v11-probe-final/status-write-probe.jar' }
+if (!$AgentJar) { $AgentJar = Join-Path $scratch '065-v11-probe-round2/status-write-probe.jar' }
 $BaselineJar = (Resolve-Path -LiteralPath $BaselineJar).Path
 $CandidateJar = (Resolve-Path -LiteralPath $CandidateJar).Path
 $AgentJar = (Resolve-Path -LiteralPath $AgentJar).Path
 $expectedA = '9f369e46b667c93eabe4a201eafa83a5ca7cf7bfd3c226bcf968b6aeb1f39466'
 $expectedM = '489331a237a30cf0a4e92570216ac80a348fb7f82faeae6850898db0d12e009e'
 $agentSeal = (Get-FileHash -LiteralPath $AgentJar).Hash
-if ($agentSeal -cne 'DAFA6229F0A438D24EE154F181F7FEABC290D479F23871CCE95A7E4C483BB6DA') { throw 'JVM QA probe hash mismatch' }
+if ($agentSeal -cne '537EDFE09DAFFA386726D8BE142CD50FC5D159A32145EC2401B464EFE24E347E') { throw 'JVM QA probe hash mismatch' }
 $stateA = Git-State $productA $baseline
 $stateM = Git-State $productM $candidate
 foreach ($tree in 'backend','contract','assets/map/m0-auditorium.tmj','frontend/package-lock.json','frontend/vite.config.ts') {

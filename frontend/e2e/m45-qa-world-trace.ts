@@ -16,17 +16,26 @@ declare global {
       statuses: PageStatus[];
       role: TabRole | null;
       tile: Tile | null;
+      firstTrustedKeyDown: number | null;
+      lastTrustedKeyUp: number | null;
     };
   }
 }
 
 export async function installWalkPageProbe(context: BrowserContext) {
   await context.addInitScript(() => {
-    const probe: Window["qaWorldPage"] = { keys: [], sockets: [], statuses: [], role: null, tile: null };
+    const probe: Window["qaWorldPage"] = {
+      keys: [], sockets: [], statuses: [], role: null, tile: null, firstTrustedKeyDown: null, lastTrustedKeyUp: null,
+    };
     window.qaWorldPage = probe;
     function recordKey(event: KeyboardEvent) {
-      probe.keys.push({ type: event.type, key: event.key, at: performance.timeOrigin + event.timeStamp,
+      const at = performance.timeOrigin + event.timeStamp;
+      probe.keys.push({ type: event.type, key: event.key, at,
         trusted: event.isTrusted, repeat: event.repeat, focused: document.hasFocus(), visibility: document.visibilityState });
+      if (event.isTrusted && ["w", "a", "s", "d"].includes(event.key.toLowerCase())) {
+        if (event.type === "keydown") probe.firstTrustedKeyDown ??= at;
+        if (event.type === "keyup") probe.lastTrustedKeyUp = at;
+      }
     }
     addEventListener("keydown", recordKey, true);
     addEventListener("keyup", recordKey, true);

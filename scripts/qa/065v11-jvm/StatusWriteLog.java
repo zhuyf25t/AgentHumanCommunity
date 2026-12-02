@@ -3,6 +3,7 @@ package ahc.qa;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.BufferedWriter;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.AsynchronousSocketChannel;
@@ -26,8 +27,14 @@ final class StatusWriteLog {
         String acceptHash;
         int statusSeq;
         byte[] tail = new byte[0];
+        ByteArrayOutputStream fragments;
+        int fragmentOpcode;
+        boolean closed;
     }
 
+    private static final class FrameError extends IOException {
+        FrameError(String message) { super(message); }
+    }
     private record Write(Stream stream, long submitted, long completed, byte[] bytes) {}
     private static final byte[] UPGRADE = "HTTP/1.1 101".getBytes(StandardCharsets.US_ASCII);
     private final Map<AsynchronousSocketChannel, Stream> streams = new WeakHashMap<>();
@@ -92,7 +99,14 @@ final class StatusWriteLog {
             long lastStopCheck = lastFlush;
             while (running || !queue.isEmpty()) {
                 Write write = queue.poll(50, TimeUnit.MILLISECONDS);
-                if (write != null) ingest(write);
+                if (write != null && !write.stream.closed) {
+                    try {
+                        ingest(write);
+                    } catch (FrameError malformed) {
+                        write.stream.closed = true;
+                        append(event("probe-stream-error", write).put("reason", malformed.getMessage()));
+                    }
+                }
                 long now = System.nanoTime();
                 if (now - lastFlush >= 50_000_000L) {
                     sink.flush();
@@ -123,13 +137,13 @@ final class StatusWriteLog {
             String header = new String(data, 0, Math.min(data.length, 16384), StandardCharsets.ISO_8859_1);
             int end = header.indexOf("\r\n\r\n");
             if (end < 0) {
-                if (data.length >= 16384) throw new IOException("Oversized upgrade headers");
+                if (data.length >= 16384) throw new FrameError("Oversized upgrade headers");
                 stream.tail = data;
                 return;
             }
             String key = Arrays.stream(header.substring(0, end).split("\r\n"))
                     .filter(line -> line.toLowerCase(Locale.ROOT).startsWith("sec-websocket-accept:"))
-                    .findFirst().orElseThrow().split(":", 2)[1].trim();
+                    .findFirst().orElseThrow(() -> new FrameError("Missing upgrade accept")).split(":", 2)[1].trim();
             stream.acceptHash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
                     .digest(key.getBytes(StandardCharsets.US_ASCII)));
             append(event("ws-open", write));
@@ -138,23 +152,58 @@ final class StatusWriteLog {
         while (start + 2 <= data.length) {
             int first = data[start] & 255;
             int lengthCode = data[start + 1] & 255;
-            if (lengthCode >= 128) throw new IOException("Masked server frame");
+            if (lengthCode >= 128) throw new FrameError("Masked server frame");
             int header = lengthCode < 126 ? 2 : lengthCode == 126 ? 4 : 10;
             if (data.length - start < header) break;
             long length = header == 2 ? lengthCode : header == 4
                     ? Short.toUnsignedInt(ByteBuffer.wrap(data, start + 2, 2).getShort())
                     : ByteBuffer.wrap(data, start + 2, 8).getLong();
-            if (length < 0 || length > 4 * 1024 * 1024) throw new IOException("Unexpected frame size");
+            if (length < 0 || length > 4 * 1024 * 1024) throw new FrameError("Unexpected frame size");
             if (data.length - start - header < length) break;
-            if (first == 0x81) movement(write, data, start + header, (int) length);
-            else if ((first & 15) == 1 || (first & 15) == 0) throw new IOException("Fragmented game frame");
+            int opcode = first & 15;
+            if ((first & 0x70) != 0) throw new FrameError("Unexpected extension bits " + (first & 0x70));
+            if (opcode == 8) {
+                stream.closed = true;
+                stream.tail = new byte[0];
+                stream.fragments = null;
+                return;
+            }
+            if (opcode < 8) message(write, opcode, (first & 128) != 0, data, start + header, (int) length);
+            else if (opcode != 9 && opcode != 10) throw new FrameError("Unexpected control opcode " + opcode);
             start += header + (int) length;
         }
         stream.tail = Arrays.copyOfRange(data, start, data.length);
     }
 
+    private void message(Write write, int opcode, boolean fin, byte[] bytes, int offset, int length) throws IOException {
+        Stream stream = write.stream;
+        if (opcode == 1 || opcode == 2) {
+            if (stream.fragments != null) throw new FrameError("Interleaved data messages");
+            if (fin) {
+                if (opcode == 1) movement(write, bytes, offset, length);
+                return;
+            }
+            stream.fragmentOpcode = opcode;
+            stream.fragments = new ByteArrayOutputStream();
+        } else if (opcode != 0 || stream.fragments == null) {
+            throw new FrameError("Unexpected data opcode " + opcode);
+        }
+        if (stream.fragments.size() + length > 4 * 1024 * 1024) throw new FrameError("Oversized fragmented message");
+        stream.fragments.write(bytes, offset, length);
+        if (fin) {
+            if (stream.fragmentOpcode == 1) movement(write, stream.fragments.toByteArray(), 0, stream.fragments.size());
+            stream.fragments = null;
+        }
+    }
+
     private void movement(Write write, byte[] data, int start, int length) throws IOException {
-        var frame = json.readTree(data, start, length);
+        com.fasterxml.jackson.databind.JsonNode frame;
+        try {
+            frame = json.readTree(data, start, length);
+        } catch (com.fasterxml.jackson.core.JsonProcessingException invalid) {
+            throw new FrameError("Invalid JSON in text message");
+        }
+        if (frame == null) throw new FrameError("Empty text message");
         String kind = frame.path("kind").asText();
         ObjectNode out;
         switch (kind) {
