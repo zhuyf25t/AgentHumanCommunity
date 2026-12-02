@@ -62,7 +62,7 @@ export function devChat(): { relations: Relations; inbox: InboxEntry[]; messages
     friends: [{ other: "dev-linxiao", conversation: "dev-k2", tier: { kind: "Temporary", expiresAt: new Date(now + 23 * 3600_000).toISOString() },
       progress: { mine: 1, theirs: 2, needed: 3 } }],
     circles: [], incoming: [], outgoing: [], blocked: [],
-    groups: groups.map((name, i) => ({ id: `dev-group-${i}`, conversation: `dev-g${i}`, name, owner: "dev-chen", members: ["dev-chen", "dev-me"] })),
+    groups: groups.map((name, i) => ({ id: `dev-group-${i}`, conversation: `dev-g${i}`, name, owner: "dev-chen", members: ["dev-chen", "dev-me"], phase: { kind: "Active" as const } })),
   };
   return { relations, inbox, messages: new Map([["dev-k1", k1], ["dev-k2", k2], ["dev-k3", k3]]) };
 }

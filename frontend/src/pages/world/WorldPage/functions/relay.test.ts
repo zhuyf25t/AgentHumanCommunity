@@ -193,7 +193,7 @@ it("U7 迟到 seq 可以补齐历史，收件箱最新消息与未读不会倒�
 });
 
 it("U8 忽略未知事件、GroupChanged 和全部 World 事件", () => {
-  const group = { id: "group", conversation: "chat-group", name: "组", owner: "me", members: ["me"] };
+  const group = { id: "group", conversation: "chat-group", name: "组", owner: "me", members: ["me"], phase: { kind: "Active" as const } };
   const events: Event[] = [
     { kind: "Unknown" } as unknown as Event,
     { kind: "Social", event: { kind: "Unknown" } } as unknown as Event,
