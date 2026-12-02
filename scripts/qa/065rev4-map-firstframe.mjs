@@ -85,15 +85,22 @@ async function frameOpen(page, controlled, label, target) {
   const baseline = await controlled.send('HeadlessExperimental.beginFrame', { screenshot: { format: 'png' } });
   if (baseline.screenshotData) await writeFile(resolve(output, `rev4-map-frame-${label}-closed.png`), Buffer.from(baseline.screenshotData, 'base64'));
   await page.evaluate(() => { window.mapOpeningProbe = { frames: [], clicks: [] }; });
-  await page.touchscreen.tap(Math.round(box.x + box.width / 2), Math.round(box.y + box.height / 2));
+  // Chromium can acknowledge the touch only after drawing a frame. Start the tap before sending frame
+  // requests and track it to completion while recording every intermediate frame, including closed ones.
+  let tapDone = false;
+  let tapError;
+  let mapFramesCount = 0;
+  void page.touchscreen.tap(Math.round(box.x + box.width / 2), Math.round(box.y + box.height / 2))
+    .catch(error => { tapError = error; }).finally(() => { tapDone = true; });
   const observed = [];
   const result = { label, target, brackets: observed };
   report.opens.push(result);
-  for (let number = 1; number <= 7; number++) {
+  for (let number = 1; number <= 20; number++) {
     const before = await page.evaluate(() => window.mapOpeningProbe.frames.length);
     const captured = await controlled.send('HeadlessExperimental.beginFrame', { screenshot: { format: 'png' } });
     const frames = await page.evaluate(i => window.mapOpeningProbe.frames.slice(i), before);
     const firstWithMap = frames.find(frame => frame.overlay);
+    mapFramesCount += frames.filter(frame => frame.overlay).length;
     let screenshot;
     if (captured.screenshotData && (number <= 3 || (!result.firstDrawWithMap && firstWithMap))) {
       screenshot = `rev4-map-frame-${label}-${number}.png`;
@@ -103,8 +110,11 @@ async function frameOpen(page, controlled, label, target) {
       result.firstDrawWithMap = { number, screenshot, sample: firstWithMap };
     }
     observed.push({ number, hasDamage: captured.hasDamage, screenshot, frames });
+    if (tapDone && result.firstDrawWithMap && mapFramesCount >= 7) break;
     await pause(16);
   }
+  if (tapError) throw tapError;
+  assert(tapDone, 'Touch did not complete within 20 controlled frames');
   const browserEvents = await page.evaluate(() => window.mapOpeningProbe);
   result.clicks = browserEvents.clicks;
   result.frames = browserEvents.frames;
