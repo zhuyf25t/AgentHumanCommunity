@@ -31,7 +31,7 @@ object LanHttp:
   def addresses(port: Int): IO[LanInfo] = IO.blocking {
     val urls = NetworkInterface.getNetworkInterfaces.asScala.filter(_.isUp)
       .flatMap(_.getInetAddresses.asScala.collect { case ip: Inet4Address => ip.getHostAddress })
-      .filter(privateIPv4).toList.distinct.sorted.map(host => s"http://$host:$port")
+      .filter(privateIPv4).toList.distinct.map(host => s"http://$host:$port")
     LanInfo(urls)
   }
 

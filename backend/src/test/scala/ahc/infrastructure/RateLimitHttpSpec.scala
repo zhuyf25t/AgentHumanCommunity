@@ -136,7 +136,7 @@ class RateLimitHttpSpec extends CatsEffectSuite:
     def malformed(path: String, csrf: Boolean = true, remote: Option[SocketAddress[IpAddress]] = None): IO[Reply] =
       request(path, Method.POST, body = Some("{"), remote = remote, csrf = csrf)
 
-  private def runtime(): Resource[IO, Runtime] =
+  private def runtime(lanPort: Option[Int] = None): Resource[IO, Runtime] =
     for
       rateClock <- Resource.eval(Ref.of[IO, Timestamp](atMillis(0)))
       domainClock <- Resource.eval(Ref.of[IO, Timestamp](atMillis(0)))
@@ -153,12 +153,30 @@ class RateLimitHttpSpec extends CatsEffectSuite:
       // Calling build returns the builder's fallback response in the in-process HTTP app.
       upgradeResponse = Response[IO](Status.Ok).putHeaders(upgradeMarker)
       builder <- Resource.eval(WebSocketBuilder2[IO].map(_.withOnNonWebSocketRequest(IO.pure(upgradeResponse))))
-      app = ApiRouter.httpApp(Auth.live(identityApi, gateway, limiter), identityApi, profile, world, gateway, chat,
-        social, agent, cookieSecure = false, publicOrigin = publicOrigin, limiter = limiter)(builder)
+      app = ApiRouter.configured(Auth.live(identityApi, gateway, limiter), identityApi, profile, world, gateway, chat,
+        social, agent, cookieSecure = false, publicOrigin = publicOrigin, limiter = limiter, lanPort = lanPort)(builder)
     yield Runtime(rateClock, domainClock, limiter, world, gateway, identityApi, social, app)
 
   private def scenario(name: String)(run: Runtime => IO[Unit]): Unit =
     test(name) { runtime().use(run) }
+
+  test("062 public LAN info matches the advertised addresses in LAN mode and is empty in ordinary mode") {
+    List(None, Some(8765)).traverse_ { port =>
+      runtime(port).use { r =>
+        for
+          expected <- port.fold(IO.pure(LanInfo(Nil)))(LanHttp.addresses)
+          responses <- List.fill(12)(r.request("/api/v1/lan/info",
+            headers = List(header("Host", "localhost:8765")), remote = Some(peer))).sequence
+          buckets <- r.limiter.size
+        yield
+          responses.foreach { response =>
+            assertEquals(response.status, 200)
+            assertEquals(response.decoded[LanInfo], expected)
+          }
+          assertEquals(buckets, 0)
+      }
+    }
+  }
 
   scenario("R10 ten barrier-released Agent me requests get five 200s and five RateLimited JSON responses") { r =>
     r.active("rate_open").use { agent =>
