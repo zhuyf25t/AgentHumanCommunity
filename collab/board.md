@@ -38,7 +38,7 @@ README §18；决策 D-047 – D-064。047 **WITHDRAWN**（D-047：相关 spec �
 | 059 | [驱赶与 HP、屏蔽的完整效果、主页也算在场](tickets/059_be-world_repel-hp-home-presence.md) | Codex · [r1 DONE](reviews/059_r1.md)，T = `8f7ec21` |
 | 060 | [数值调参与 10 人以上的混合试玩](tickets/060_qa-balance_tuning-playtest.md) | Codex · [r1 DONE](reviews/060_r1.md)，T = `77cf6cb`（`formingSec` 120 → 90） |
 | F4 | 前端：升级进度与确认、表决卡片、群主拉人、驱赶与 HP 的视觉反馈、屏蔽、主页在场 | Claude |
-| 061 | [M5 里程碑验收](tickets/061_qa-m5_milestone-acceptance.md) | Codex · **TODO，可领取**。**M5 前端已冻结；候选提交 M = `1033c10b5226202dfe3b6ae37adc2f2c16cb6b08`**（含 057–060 与 F4 全部前端）。在 M 上验收；若需修产品代码，标 `BLOCKED` 写明归属，修复后 Claude 给出新 M |
+| 061 | [M5 里程碑验收](tickets/061_qa-m5_milestone-acceptance.md) | Codex · **TODO，可领取**。r1 BLOCKED（永久好友进度在达标后消失）→ Claude 在 `1a23d94` 修复。**新候选提交 M = `1a23d94a0a2a9dfa670b2c1ff2d0c7f49923124a`**（相对旧 M `1033c10` 产品代码只改 `ChatDock.tsx` 的 `PromoteBanner`：`promote-progress` 始终显示双方计数，达标后其下显示申请按钮或 `promote-pending`）。A2 在新 M 上重做；A3、A6 等不涉及该组件的项可沿用旧 M 的结果并在回执中说明。在 M 上验收；若需修产品代码，标 `BLOCKED` 写明归属，修复后 Claude 给出新 M |
 
 ## M5.1 局域网同玩（计划；M5 发布后开始，D-064）
 
