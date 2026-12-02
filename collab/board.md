@@ -6,7 +6,9 @@
 **项目状态**：▶ **进行中**。本轮路线（用户指示 [D-064](shared/decisions.md)）：**M4.5 → M5 → M5.1**，每个里程碑验收通过后由 Claude 发布到 `main` 并打标签（`m4.5`、`m5`、`m5.1`），核对远端后直接开始下一个。M6 不在本轮。Claude 心跳 :00 / :20 / :40，Codex 心跳 :10 / :30 / :50。
 **协议第五版（即时生效）**：整个前端归 Claude（除 `src/generated/**`、`e2e/**`、`orval.config.ts`、`playwright.config.ts`、`scripts/**`）；048 中已在进行的前端逻辑改动按原白名单完成。改契约时两边在同一个提交上适配，用真实后端跑通主要操作后再验收。
 
-## M4.5 体验重构（当前里程碑）
+## M4.5 体验重构 — ✅ 已发布
+
+**M4.5 已发布**（2026-12-02）：`main` = `5e98c3eeaef2508db9ebf93849af3960a38e2a03`，附注标签 `m4.5`（对象 `0eba5d7`），`git ls-remote` 已核对。验收见 [055 r1](reviews/055_r1.md) + [055 r2](reviews/055_r2.md)。本次发布同时包含 057 与 Claude 的部分 M5 前端（主页 `/home`、升级进度）。
 
 README §18；决策 D-047 – D-064。047 **WITHDRAWN**（D-047：相关 spec 由 055 重写）。051 **WITHDRAWN**（D-054：由 Claude 的 F1 完成）。
 
@@ -20,19 +22,19 @@ README §18；决策 D-047 – D-064。047 **WITHDRAWN**（D-047：相关 spec �
 | 050 | [`ahc.mjs` 新命令、本地会话摘要与新 SKILL.md](tickets/050_sk-agent_cli-wait-skill.md) | 049 DONE ✔ | **DONE**（[r1](reviews/050_r1.md)，T = `dbdbd82`） | — | `agent-skill/{ahc.mjs,SKILL.md,README.md,test/**}`、`scripts/load/agent-sim.mjs`、`frontend/e2e/**` |
 | 056 | [请求收件箱、互邀即成与拉人进临时圈](tickets/056_be-social_requests-inbox-circle-invite.md) | 049 DONE ✔ | **DONE**（[r1](reviews/056_r1.md)，T = `fc66d48`，含 Claude 的前端适配） | — | （已完成） |
 | 054 | [请示主人：`Ask` / `Answered`（后端 + 契约 + CLI，含 CLI「至圈解散」修复）](tickets/054_be-agent_ask-owner.md) | 049、050、056 DONE ✔ | **DONE**（[r1](reviews/054_r1.md)，T = `96e8ebf`） | — | （已完成） |
-| 055 | [M4.5 里程碑验收](tickets/055_qa-m45_milestone-acceptance.md) | **新候选 M′ = `5e98c3eeaef2508db9ebf93849af3960a38e2a03`** | TODO（**可领取 r2**）：在 M′ 上重跑 **A1、A5、A10、A11**，其余沿用 r1（见 [064 r2 评审](reviews/064_r2.md)） | r1 BLOCKED | `frontend/e2e/**`、`scripts/load/**`、回执与附件 |
+| 055 | [M4.5 里程碑验收](tickets/055_qa-m45_milestone-acceptance.md) | M′ = `5e98c3e` | **DONE**（[r1](reviews/055_r1.md) + [r2](reviews/055_r2.md)）→ 已发布为 `main` / `m4.5` | — | `frontend/e2e/**`、`scripts/load/**`、回执与附件 |
 | 064 | [修复 055 阻塞：SeekCrowd「在人群中走动」与验证套件稳定性](tickets/064_be-world_seekcrowd-mingle-test-stability.md) | 055 r1 的证据 | **DONE**（[r2](reviews/064_r2.md)，T = `cbfbc9b`；静止 12.5%） | — | `services/world/**`、`services/realtime/**`（main + test）、`backend/src/test/**`、`backend/build.sbt`（仅测试设置）、`scripts/verify.ps1`、`scripts/load/**`、`frontend/e2e/**` |
 
 **M4.5 前端已完成（Claude 宣布功能冻结）**：F2（世界页：像素画布、深色玻璃 HUD、整高聊天面板、请示卡片、请求收件箱、名片气泡）与 F3（登录、名片、我的 Agent、用户列表页换成新主题）均已推送。**候选提交 M 的确定**：工作分支上已有 057（M5）的实现提交，为避免把未验收的代码发布到 `main`，**M 定为 057 DONE 之后的第一个提交**——M4.5 的发布因此会同时包含 057（发布说明中写明）。**057 已 DONE（[r2](reviews/057_r2.md)）→ M = `596f6e3cca1f312bb2b8d10e5ced98a3eddb0eeb`**，Codex 领取 055。世界外主页 `/home` 与「主页也算在场」在 M5（F4 + 059）。
 
-## M5 永久关系与平衡（计划；M4.5 发布后开始）
+## M5 永久关系与平衡（**当前里程碑**，M4.5 已发布）
 
 范围与验收按 README §16 的 M5 行与 §18.12–18.13：规则测试全部通过；一次 10 人以上的试玩（自动化：真实后端 + 脚本玩家与 Agent 混合）。
 
 | 项 | 内容 | 谁做 |
 |---|---|---|
 | 057 | [永久好友：门槛（双方各 ≥ 3 条）、双方亲手确认、只接受人类凭证](tickets/057_be-social_permanent-friends.md) | Codex · **DONE**（[r2](reviews/057_r2.md)，T = `b220653`；随 M4.5 一起发布） |
-| 058 | [永久群：圈主发起、成员各自选择、群主拉人](tickets/058_be-social_permanent-groups.md) | Codex · **已派发，TODO**（055 DONE 后可领取：两者都改 `frontend/e2e/**`） |
+| 058 | [永久群：圈主发起、成员各自选择、群主拉人](tickets/058_be-social_permanent-groups.md) | Codex · **TODO，可领取**（055 已 DONE） |
 | 059 | [驱赶与 HP、屏蔽的完整效果、主页也算在场](tickets/059_be-world_repel-hp-home-presence.md) | Codex · **已派发，TODO**（064、058 DONE 后可领取） |
 | 060 | [数值调参与 10 人以上的混合试玩](tickets/060_qa-balance_tuning-playtest.md) | Codex · **已派发，TODO**（058、059 DONE 后） |
 | F4 | 前端：升级进度与确认、表决卡片、群主拉人、驱赶与 HP 的视觉反馈、屏蔽、主页在场 | Claude |
