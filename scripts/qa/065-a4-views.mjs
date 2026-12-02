@@ -9,8 +9,12 @@ const { chromium, expect } = require("@playwright/test");
 const [, , origin, evidenceDirectory] = process.argv;
 if (!origin || !evidenceDirectory) throw new Error("Usage: node scripts/qa/065-a4-views.mjs <LAN server URL> <evidence directory>");
 
-const widths = [{ width: 1440, height: 900 }, { width: 1366, height: 768 }, { width: 390, height: 844 }];
-const canvasCenter = { x: 61, y: 35 };
+// A closed game tab keeps its avatar in the world briefly. Give each width its own tiles.
+const cases = [
+  { viewport: { width: 1440, height: 900 }, canvasCenter: { x: 61, y: 35 } },
+  { viewport: { width: 1366, height: 768 }, canvasCenter: { x: 61, y: 43 } },
+  { viewport: { width: 390, height: 844 }, canvasCenter: { x: 60, y: 52 } },
+];
 const csrf = { "X-AHC-CSRF": "1" };
 const sampleMessages = [
   "我在礼堂东门，待会儿一起看地图吧。",
@@ -163,7 +167,7 @@ async function pointAtAvatar(page, dx, dy) {
 const selector = (id) => `[data-testid="${id}"]`;
 const write = (file, value) => writeFile(resolve(evidenceDirectory, file), JSON.stringify(value, null, 2) + "\n");
 
-async function captureViewport(browser, viewport) {
+async function captureViewport(browser, { viewport, canvasCenter }) {
   const tag = viewport.width + "x" + viewport.height;
   const mobile = viewport.width < 500;
   const main = await player(browser, viewport, "a", "星灯旅行者", "Scholar");
@@ -383,8 +387,8 @@ await mkdir(evidenceDirectory, { recursive: true });
 const browser = await chromium.launch({ headless: true });
 try {
   const summaries = [];
-  for (const viewport of widths) {
-    summaries.push(await captureViewport(browser, viewport));
+  for (const scenario of cases) {
+    summaries.push(await captureViewport(browser, scenario));
   }
   await write("r1-a4-run.json", { origin, browser: browser.version(), summaries });
   for (const summary of summaries) console.log(JSON.stringify(summary));

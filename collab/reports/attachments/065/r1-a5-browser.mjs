@@ -15,8 +15,11 @@ const { chromium, expect: playwrightExpect } = require('@playwright/test');
 const expect = playwrightExpect.configure({ timeout: 12000 });
 const product = '32712c3988877683cb698f9e99a32feeebc7e63e';
 const report = { product, origin, jarPath: resolve(jarPath), sizes: {}, startedUtc: new Date().toISOString() };
+// Different walkable cells keep successive players clear of each other's presence grace period.
 const layouts = [
-  { width: 1440, height: 900 }, { width: 1366, height: 768 }, { width: 390, height: 844 },
+  { viewport: { width: 1440, height: 900 }, target: { x: 60, y: 35 } },
+  { viewport: { width: 1366, height: 768 }, target: { x: 62, y: 35 } },
+  { viewport: { width: 390, height: 844 }, target: { x: 60, y: 34 } },
 ];
 const xy = point => `(${point.x}, ${point.y})`;
 const round = value => Math.round(value * 100) / 100;
@@ -214,12 +217,15 @@ async function teleport(page, target) {
     confirm.click(),
   ]);
   const reply = await response.json();
-  await expect(page.getByTestId('big-map')).toBeHidden();
-  await expect(page.getByTestId('minimap-coords')).toHaveText(xy(target));
+  if (response.ok() && reply.avatar?.tile) {
+    await expect(page.getByTestId('big-map')).toBeHidden();
+    await expect(page.getByTestId('minimap-coords')).toHaveText(xy(reply.avatar.tile));
+  }
   const hud = await page.getByTestId('minimap-coords').textContent();
+  const overlayClosed = await page.getByTestId('big-map').isHidden();
   return {
     cost, request: response.request().postDataJSON(), status: response.status(), replyTile: reply.avatar?.tile,
-    hud, overlayClosed: true, passed: response.status() === 200 && sameTile(reply.avatar?.tile, target),
+    hud, overlayClosed, passed: response.status() === 200 && sameTile(reply.avatar?.tile, target),
   };
 }
 
@@ -254,7 +260,7 @@ async function touchDrag(page, position) {
   };
 }
 
-async function runLayout(browser, viewport, result) {
+async function runLayout(browser, { viewport, target }, result) {
   const small = viewport.width === 390;
   const context = await browser.newContext({ baseURL: origin, viewport, hasTouch: small, isMobile: small });
   const page = await context.newPage();
@@ -293,9 +299,7 @@ async function runLayout(browser, viewport, result) {
     }
     await close(page);
     await open(page);
-    const start = /^\((\d+), (\d+)\)$/.exec(result.player.spawn);
-    assert(start, 'Missing spawn coordinates');
-    const target = { x: Number(start[1]) - 1, y: Number(start[2]) };
+    assert.notEqual(result.player.spawn, xy(target), 'Teleport should move to a distinct tile');
     result.locateFromOverview = await locate(page, target);
     await close(page);
     await open(page);
@@ -314,6 +318,9 @@ async function runLayout(browser, viewport, result) {
     result.locateFromZoomed = await locate(page, target);
     await page.screenshot({ path: resolve(output, `r1-a5-${viewport.width}-located.png`) });
     result.teleport = await teleport(page, target);
+    assert.equal(result.teleport.status, 200);
+    assert.deepEqual(result.teleport.request, { target });
+    assert.deepEqual(result.teleport.replyTile, target);
   } finally {
     await context.close();
   }
@@ -329,10 +336,11 @@ const browser = await chromium.launch({
 report.chromium = browser.version();
 report.chromiumExecutable = executablePath ?? chromium.executablePath();
 try {
-  for (const viewport of layouts) {
+  for (const layout of layouts) {
+    const { viewport } = layout;
     const result = report.sizes[`${viewport.width}x${viewport.height}`] = {};
     try {
-      await runLayout(browser, viewport, result);
+      await runLayout(browser, layout, result);
     } catch (error) {
       result.error = String(error.stack ?? error);
     }

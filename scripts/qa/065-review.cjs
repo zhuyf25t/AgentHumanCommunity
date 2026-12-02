@@ -18,7 +18,7 @@ async function review(baseURL, output) {
       const pairControls = await page.getByTestId('agent-generate').count();
       results.anonymous.push({ route, title: await page.title(), privateLinks, pairControls });
     }
-    const handle = 'qa065_' + randomBytes(4).toString('hex');
+    const handle = '0qa065_' + randomBytes(4).toString('hex');
     const registered = await context.request.post('/api/v1/identity/register', {
       headers: { 'X-AHC-CSRF': '1' }, data: { handle, email: handle + '@example.invalid', password: randomUUID() },
     });
@@ -38,13 +38,15 @@ async function review(baseURL, output) {
       server: (await (await context.request.get('/api/v1/profile/card/' + accountId)).json()).face.displayName,
     };
     await mainNav.getByRole('link', { name: '用户列表' }).click();
-    await page.getByTestId('directory-card').filter({ hasText: updated }).waitFor();
+    const card = page.getByTestId('directory-card').filter({
+      has: page.locator('.directory-handle', { hasText: '@' + handle }),
+    });
+    await expect(card.getByRole('heading')).toHaveText(updated);
     results.observations.afterSPAnavigation = await mainNav.locator('.truncate').first().textContent();
     await page.reload();
     await expect(mainNav.getByText(updated, { exact: true })).toBeVisible();
     results.observations.afterRefresh = await mainNav.locator('.truncate').first().textContent();
     await page.setViewportSize({ width: 390, height: 844 });
-    const card = page.getByTestId('directory-card').filter({ hasText: updated });
     results.observations.mobileDirectory = await card.evaluate(el => {
       const pane = el.closest('[data-testid="hub"]').lastElementChild;
       const bio = [...el.querySelectorAll('p')].find(p => p.textContent.length === 135);
