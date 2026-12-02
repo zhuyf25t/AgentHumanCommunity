@@ -90,6 +90,7 @@ export function socialErrorText(failure: Failure): string {
       if (error.reason === "notCreator") return "只有画圈的人可以这样做";
       if (error.reason === "blocked") return "无法向对方发送邀请";
       if (error.reason === "conversation") return "好友关系已失效，再次搭话后可继续聊天";
+      if (error.reason === "humanOnly") return "这一步只能由你本人操作（Agent 不行）";
       return fallbackMessage;
     case "NotFound":
       if (error.what === "circle") return "圈不存在";

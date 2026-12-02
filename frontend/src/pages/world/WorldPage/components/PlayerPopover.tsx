@@ -1,13 +1,15 @@
 // 名片气泡（README §18.11、原型 P1）：点击画布上的角色打开；互动按钮只在这里出现。
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { z } from "zod";
 import type { AvatarView, Tile } from "@/infrastructure/contract";
 import { toCanvas } from "@/art/canvas";
 import { spritePixels } from "@/art/sprites";
+import { sendJson } from "@/infrastructure/httpClient";
 import { socialClient } from "@/infrastructure/socialClient";
 import { useCards } from "@/shared/stores/cardStore";
 import { recordSpend } from "@/shared/stores/mpStore";
 import { useSession } from "@/shared/stores/sessionStore";
-import { useSocial } from "@/shared/stores/socialStore";
+import { setSocial, useSocial } from "@/shared/stores/socialStore";
 import { useWorldInfo } from "@/shared/stores/worldStore";
 import { socialErrorText } from "../functions/social";
 
@@ -40,6 +42,8 @@ export function PlayerPopover({ accountId, at, avatar, selfTile, onClose }: Prop
   const distance = avatar && selfTile ? Math.hypot(avatar.tile.x - selfTile.x, avatar.tile.y - selfTile.y) : null;
   const radius = rules?.interactRadius ?? 4;
   const tooFar = distance !== null ? Math.max(0, Math.ceil(distance - radius)) : 0;
+  const hp = avatar?.controller.kind === "Agent" ? avatar.controller.hp : null;
+  const repelFar = distance === null || distance > (rules?.repelRadius ?? 3);
   const myCircles = (relations?.circles ?? []).filter((circle) =>
     !circle.members.includes(accountId) && (circle.phase.kind === "Forming" || circle.phase.kind === "Proposed"
       || (circle.phase.kind === "Settled" && (circle.phase.openness === "Open" || circle.creator === me))));
@@ -65,6 +69,28 @@ export function PlayerPopover({ accountId, at, avatar, selfTile, onClose }: Prop
     if (result.kind === "succeeded") { recordSpend(rules.acquaintCost, sentAt); setNote("已搭话，等待对方回应（10 分钟内有效）"); }
     else setNote(socialErrorText(result.failure));
   }
+  /** 驱赶（README §2.6，工单 059）：只对 Agent 托管的角色，repelRadius 格内，消耗 MP。 */
+  async function repel() {
+    if (!rules) return;
+    setBusy(true);
+    const sentAt = Date.now();
+    const result = await sendJson("POST", "/api/v1/world/repel", { target: accountId }, z.unknown());
+    setBusy(false);
+    if (result.kind === "succeeded") {
+      recordSpend(rules.repelCost, sentAt);
+      setNote(`已驱赶，对方 HP −${rules.repelDamage}；HP 归零会被送回出生点`);
+    } else setNote(socialErrorText(result.failure));
+  }
+  async function toggleBlock() {
+    setBusy(true);
+    const result = blocked ? await socialClient.unblock(accountId) : await socialClient.block(accountId);
+    setBusy(false);
+    if (result.kind === "succeeded") {
+      setNote(blocked ? "已解除屏蔽" : "已屏蔽：对方不能再向你搭话、邀请或发私聊");
+      const fresh = await socialClient.relations();
+      if (fresh.kind === "succeeded") setSocial((state) => ({ ...state, relations: fresh.result }));
+    } else setNote(socialErrorText(result.failure));
+  }
   async function invite(circleId: string, name: string) {
     setBusy(true);
     const result = await socialClient.inviteToCircle(circleId, accountId, crypto.randomUUID());
@@ -89,6 +115,13 @@ export function PlayerPopover({ accountId, at, avatar, selfTile, onClose }: Prop
         </div>
       </header>
       {card?.face.bio && <p className="m-0 text-[13px] text-muted">{card.face.bio}</p>}
+      {hp !== null && rules && (
+        <div data-testid="popover-hp" className="flex items-center gap-1.5 text-xs">
+          <span className="w-6 text-muted">HP</span>
+          <div className="pixel-bar flex-1"><div className="h-full bg-hp" style={{ width: `${100 * Math.max(0, Math.min(1, hp / rules.hpMax))}%` }} /></div>
+          <span className="w-14 text-right text-muted">{hp}/{rules.hpMax}</span>
+        </div>
+      )}
       <div className="flex flex-wrap gap-1">
         {(card?.face.tags ?? []).map((tag) => <span key={tag} className="rounded-[6px] bg-raise px-1.5 text-xs text-muted">{tag}</span>)}
         <span className="rounded-[6px] bg-raise px-1.5 text-xs text-muted">{tie}</span>
@@ -110,6 +143,13 @@ export function PlayerPopover({ accountId, at, avatar, selfTile, onClose }: Prop
           )}
           {!blocked && <button type="button" data-testid="popover-invite" className="pixel-button" disabled={busy}
             onClick={() => setPicking(true)}>邀请进圈</button>}
+          {agent && hp !== null && (
+            <button type="button" data-testid="popover-repel" className="pixel-button !text-hp" disabled={busy || repelFar}
+              title={`消耗 ${rules?.repelCost ?? 10} MP，造成 ${rules?.repelDamage ?? 25} 点伤害`}
+              onClick={() => void repel()}>驱赶{rules ? ` · ${rules.repelCost} MP` : ""}</button>
+          )}
+          <button type="button" data-testid="popover-block" className="pixel-button ml-auto !text-muted" disabled={busy}
+            onClick={() => void toggleBlock()}>{blocked ? "解除屏蔽" : "屏蔽"}</button>
         </div>
       )}
       <p className="m-0 text-xs text-muted" role="status">

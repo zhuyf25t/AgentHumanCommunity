@@ -187,3 +187,4 @@
 2026-12-02T04:09:47Z | claude | trigger=scheduled | local=2026-12-01T23:09:47-05:00 | 058 r1 BLOCKED 已由 72ed4b1/f75e522 适配，r2 DOING；按 r1 §6 补 GroupChanged → 重新读取关系（relay U8b）
 2026-12-02T04:29:55Z | claude | trigger=scheduled | local=2026-12-01T23:29:55-05:00 | 058 r2 §6：chatWritability 让已加入的 Active 永久群在圈外/主页可发言，Voting 显示「表决中」只读、非成员只读
 2026-12-02T04:52:50Z | claude | trigger=scheduled | local=2026-12-01T23:52:50-05:00 | 058 r2 仍 DOING；F4 打磨：HUD 头像改为自己的像素角色（共用 SpriteFace，主页同用）
+2026-12-02T05:12:17Z | claude | trigger=scheduled | local=2026-12-02T00:12:17-05:00 | 058 r2 仍 DOING；F4：名片气泡加 Agent 的 HP 条、驱赶（按 059 冻结端点 POST world/repel，repelRadius 内）与屏蔽 / 解除屏蔽
