@@ -1,0 +1,2450 @@
+{
+  "A": {
+    "measured": true,
+    "originalExit": 1,
+    "counts": {
+      "shortHolds": 0,
+      "untrustedOrUnfocusedKeys": 0,
+      "walks": 2247,
+      "geometricallyLegalWalks": 2247,
+      "finalPositionDisagreements": 9,
+      "confirmedMovements": 1240,
+      "confirmedTerrainRejections": 0,
+      "missingConfirmations": 1007,
+      "strictCoverageDenominator": 2247
+    },
+    "categories": {
+      "legal Walk without Status before Walk": 998,
+      "legal Walk without Status before measurement end": 9,
+      "unattributed Correction": 1,
+      "terminal position disagreement": 9
+    },
+    "incidents": [
+      {
+        "player": 1,
+        "category": "legal Walk without Status before Walk",
+        "sendIndex": 331,
+        "from": {
+          "x": 65,
+          "y": 4
+        },
+        "target": {
+          "x": 66,
+          "y": 4
+        },
+        "wire": [
+          {
+            "index": 327,
+            "offsetMs": -708.05,
+            "kind": "Status",
+            "tile": {
+              "x": 64,
+              "y": 5
+            },
+            "facing": "N"
+          },
+          {
+            "index": 328,
+            "offsetMs": -537.425,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 329,
+            "offsetMs": -525.601,
+            "kind": "Status",
+            "tile": {
+              "x": 64,
+              "y": 5
+            },
+            "facing": "N"
+          },
+          {
+            "index": 330,
+            "offsetMs": -383.952,
+            "kind": "Status",
+            "tile": {
+              "x": 64,
+              "y": 4
+            },
+            "facing": "E"
+          },
+          {
+            "index": 331,
+            "offsetMs": 0.0,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 332,
+            "offsetMs": 393.444,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 333,
+            "offsetMs": 701.132,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 334,
+            "offsetMs": 1025.666,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 335,
+            "offsetMs": 1266.152,
+            "kind": "Walk",
+            "direction": "W"
+          }
+        ]
+      },
+      {
+        "player": 1,
+        "category": "legal Walk without Status before Walk",
+        "sendIndex": 332,
+        "from": {
+          "x": 66,
+          "y": 4
+        },
+        "target": {
+          "x": 67,
+          "y": 4
+        },
+        "wire": [
+          {
+            "index": 328,
+            "offsetMs": -930.869,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 329,
+            "offsetMs": -919.045,
+            "kind": "Status",
+            "tile": {
+              "x": 64,
+              "y": 5
+            },
+            "facing": "N"
+          },
+          {
+            "index": 330,
+            "offsetMs": -777.396,
+            "kind": "Status",
+            "tile": {
+              "x": 64,
+              "y": 4
+            },
+            "facing": "E"
+          },
+          {
+            "index": 331,
+            "offsetMs": -393.444,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 332,
+            "offsetMs": 0.0,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 333,
+            "offsetMs": 307.688,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 334,
+            "offsetMs": 632.222,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 335,
+            "offsetMs": 872.708,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 336,
+            "offsetMs": 1151.938,
+            "kind": "Walk",
+            "direction": "W"
+          }
+        ]
+      },
+      {
+        "player": 1,
+        "category": "legal Walk without Status before Walk",
+        "sendIndex": 333,
+        "from": {
+          "x": 67,
+          "y": 4
+        },
+        "target": {
+          "x": 68,
+          "y": 4
+        },
+        "wire": [
+          {
+            "index": 329,
+            "offsetMs": -1226.733,
+            "kind": "Status",
+            "tile": {
+              "x": 64,
+              "y": 5
+            },
+            "facing": "N"
+          },
+          {
+            "index": 330,
+            "offsetMs": -1085.084,
+            "kind": "Status",
+            "tile": {
+              "x": 64,
+              "y": 4
+            },
+            "facing": "E"
+          },
+          {
+            "index": 331,
+            "offsetMs": -701.132,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 332,
+            "offsetMs": -307.688,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 333,
+            "offsetMs": 0.0,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 334,
+            "offsetMs": 324.534,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 335,
+            "offsetMs": 565.02,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 336,
+            "offsetMs": 844.25,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 337,
+            "offsetMs": 1094.829,
+            "kind": "Walk",
+            "direction": "W"
+          }
+        ]
+      },
+      {
+        "player": 1,
+        "category": "legal Walk without Status before Walk",
+        "sendIndex": 334,
+        "from": {
+          "x": 68,
+          "y": 4
+        },
+        "target": {
+          "x": 67,
+          "y": 4
+        },
+        "wire": [
+          {
+            "index": 330,
+            "offsetMs": -1409.618,
+            "kind": "Status",
+            "tile": {
+              "x": 64,
+              "y": 4
+            },
+            "facing": "E"
+          },
+          {
+            "index": 331,
+            "offsetMs": -1025.666,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 332,
+            "offsetMs": -632.222,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 333,
+            "offsetMs": -324.534,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 334,
+            "offsetMs": 0.0,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 335,
+            "offsetMs": 240.486,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 336,
+            "offsetMs": 519.716,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 337,
+            "offsetMs": 770.295,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 338,
+            "offsetMs": 1160.066,
+            "kind": "Walk",
+            "direction": "N"
+          }
+        ]
+      },
+      {
+        "player": 1,
+        "category": "legal Walk without Status before Walk",
+        "sendIndex": 335,
+        "from": {
+          "x": 67,
+          "y": 4
+        },
+        "target": {
+          "x": 66,
+          "y": 4
+        },
+        "wire": [
+          {
+            "index": 331,
+            "offsetMs": -1266.152,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 332,
+            "offsetMs": -872.708,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 333,
+            "offsetMs": -565.02,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 334,
+            "offsetMs": -240.486,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 335,
+            "offsetMs": 0.0,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 336,
+            "offsetMs": 279.23,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 337,
+            "offsetMs": 529.809,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 338,
+            "offsetMs": 919.58,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 339,
+            "offsetMs": 1153.411,
+            "kind": "Walk",
+            "direction": "N"
+          }
+        ]
+      },
+      {
+        "player": 1,
+        "category": "legal Walk without Status before Walk",
+        "sendIndex": 336,
+        "from": {
+          "x": 66,
+          "y": 4
+        },
+        "target": {
+          "x": 65,
+          "y": 4
+        },
+        "wire": [
+          {
+            "index": 332,
+            "offsetMs": -1151.938,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 333,
+            "offsetMs": -844.25,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 334,
+            "offsetMs": -519.716,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 335,
+            "offsetMs": -279.23,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 336,
+            "offsetMs": 0.0,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 337,
+            "offsetMs": 250.579,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 338,
+            "offsetMs": 640.35,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 339,
+            "offsetMs": 874.181,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 340,
+            "offsetMs": 1155.709,
+            "kind": "Walk",
+            "direction": "S"
+          }
+        ]
+      },
+      {
+        "player": 1,
+        "category": "legal Walk without Status before measurement end",
+        "sendIndex": 443,
+        "from": {
+          "x": 65,
+          "y": 3
+        },
+        "target": {
+          "x": 65,
+          "y": 4
+        },
+        "wire": [
+          {
+            "index": 439,
+            "offsetMs": -997.348,
+            "kind": "Walk",
+            "direction": "S"
+          },
+          {
+            "index": 440,
+            "offsetMs": -751.462,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 441,
+            "offsetMs": -504.33,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 442,
+            "offsetMs": -246.347,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 443,
+            "offsetMs": 0.0,
+            "kind": "Walk",
+            "direction": "S"
+          }
+        ]
+      },
+      {
+        "player": 2,
+        "category": "unattributed Correction",
+        "frameIndex": 432,
+        "tile": {
+          "x": 83,
+          "y": 0
+        },
+        "wire": [
+          {
+            "index": 426,
+            "offsetMs": -497.565,
+            "kind": "Status",
+            "tile": {
+              "x": 82,
+              "y": 1
+            },
+            "facing": "N"
+          },
+          {
+            "index": 427,
+            "offsetMs": -394.26,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 428,
+            "offsetMs": -373.899,
+            "kind": "Status",
+            "tile": {
+              "x": 82,
+              "y": 1
+            },
+            "facing": "N"
+          },
+          {
+            "index": 429,
+            "offsetMs": -300.553,
+            "kind": "Status",
+            "tile": {
+              "x": 82,
+              "y": 0
+            },
+            "facing": "E"
+          },
+          {
+            "index": 430,
+            "offsetMs": -159.556,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 431,
+            "offsetMs": -148.646,
+            "kind": "Status",
+            "tile": {
+              "x": 82,
+              "y": 0
+            },
+            "facing": "E"
+          },
+          {
+            "index": 432,
+            "offsetMs": 0.0,
+            "kind": "Correction",
+            "tile": {
+              "x": 83,
+              "y": 0
+            }
+          },
+          {
+            "index": 433,
+            "offsetMs": 8.155,
+            "kind": "Status",
+            "tile": {
+              "x": 83,
+              "y": 0
+            },
+            "facing": "E"
+          },
+          {
+            "index": 434,
+            "offsetMs": 90.007,
+            "kind": "Walk",
+            "direction": "S"
+          },
+          {
+            "index": 435,
+            "offsetMs": 99.566,
+            "kind": "Status",
+            "tile": {
+              "x": 83,
+              "y": 0
+            },
+            "facing": "S"
+          },
+          {
+            "index": 436,
+            "offsetMs": 340.889,
+            "kind": "Walk",
+            "direction": "S"
+          },
+          {
+            "index": 437,
+            "offsetMs": 349.707,
+            "kind": "Status",
+            "tile": {
+              "x": 83,
+              "y": 1
+            },
+            "facing": "S"
+          },
+          {
+            "index": 438,
+            "offsetMs": 589.921,
+            "kind": "Walk",
+            "direction": "S"
+          }
+        ],
+        "samePoseJvmCandidates": 1,
+        "jvmWriteToChromiumMs": 0.652,
+        "nearbyPriorWalkToJvmWrite": [
+          {
+            "index": 430,
+            "direction": "E",
+            "elapsedMs": 158.904
+          }
+        ]
+      },
+      {
+        "player": 2,
+        "category": "terminal position disagreement",
+        "center": {
+          "x": 77,
+          "y": 5
+        },
+        "expected": {
+          "x": 75,
+          "y": 4
+        },
+        "chromium": {
+          "x": 78,
+          "y": 2
+        },
+        "page": {
+          "x": 78,
+          "y": 2
+        },
+        "wire": [
+          {
+            "index": 532,
+            "offsetMs": -810.279,
+            "kind": "Status",
+            "tile": {
+              "x": 77,
+              "y": 4
+            },
+            "facing": "N"
+          },
+          {
+            "index": 533,
+            "offsetMs": -683.943,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 534,
+            "offsetMs": -675.852,
+            "kind": "Status",
+            "tile": {
+              "x": 77,
+              "y": 4
+            },
+            "facing": "N"
+          },
+          {
+            "index": 535,
+            "offsetMs": -509.313,
+            "kind": "Status",
+            "tile": {
+              "x": 77,
+              "y": 3
+            },
+            "facing": "N"
+          },
+          {
+            "index": 536,
+            "offsetMs": -433.807,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 537,
+            "offsetMs": -425.331,
+            "kind": "Status",
+            "tile": {
+              "x": 77,
+              "y": 3
+            },
+            "facing": "N"
+          },
+          {
+            "index": 538,
+            "offsetMs": -302.999,
+            "kind": "Status",
+            "tile": {
+              "x": 77,
+              "y": 2
+            },
+            "facing": "E"
+          },
+          {
+            "index": 539,
+            "offsetMs": -10.432,
+            "kind": "Gone"
+          },
+          {
+            "index": 540,
+            "offsetMs": 0.0,
+            "kind": "Status",
+            "tile": {
+              "x": 78,
+              "y": 2
+            },
+            "facing": "E"
+          }
+        ]
+      },
+      {
+        "player": 3,
+        "category": "legal Walk without Status before measurement end",
+        "sendIndex": 447,
+        "from": {
+          "x": 6,
+          "y": 12
+        },
+        "target": {
+          "x": 5,
+          "y": 12
+        },
+        "wire": [
+          {
+            "index": 443,
+            "offsetMs": -1007.732,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 444,
+            "offsetMs": -754.497,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 445,
+            "offsetMs": -504.265,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 446,
+            "offsetMs": -244.223,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 447,
+            "offsetMs": 0.0,
+            "kind": "Walk",
+            "direction": "W"
+          }
+        ]
+      },
+      {
+        "player": 3,
+        "category": "terminal position disagreement",
+        "center": {
+          "x": 5,
+          "y": 15
+        },
+        "expected": {
+          "x": 5,
+          "y": 12
+        },
+        "chromium": {
+          "x": 5,
+          "y": 15
+        },
+        "page": {
+          "x": 5,
+          "y": 15
+        },
+        "wire": [
+          {
+            "index": 373,
+            "offsetMs": -1767.392,
+            "kind": "Walk",
+            "direction": "S"
+          },
+          {
+            "index": 374,
+            "offsetMs": -1517.07,
+            "kind": "Walk",
+            "direction": "S"
+          },
+          {
+            "index": 375,
+            "offsetMs": -1231.197,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 376,
+            "offsetMs": -948.049,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 377,
+            "offsetMs": -701.379,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 378,
+            "offsetMs": -449.483,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 379,
+            "offsetMs": -303.531,
+            "kind": "Status",
+            "tile": {
+              "x": 5,
+              "y": 15
+            },
+            "facing": "E"
+          },
+          {
+            "index": 380,
+            "offsetMs": -21.364,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 381,
+            "offsetMs": 0.0,
+            "kind": "Status",
+            "tile": {
+              "x": 5,
+              "y": 15
+            },
+            "facing": "W"
+          },
+          {
+            "index": 382,
+            "offsetMs": 244.418,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 383,
+            "offsetMs": 486.743,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 384,
+            "offsetMs": 736.948,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 385,
+            "offsetMs": 982.112,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 386,
+            "offsetMs": 1228.368,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 387,
+            "offsetMs": 1494.215,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 388,
+            "offsetMs": 1734.393,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 389,
+            "offsetMs": 1983.326,
+            "kind": "Walk",
+            "direction": "S"
+          }
+        ]
+      },
+      {
+        "player": 4,
+        "category": "legal Walk without Status before measurement end",
+        "sendIndex": 432,
+        "from": {
+          "x": 81,
+          "y": 25
+        },
+        "target": {
+          "x": 82,
+          "y": 25
+        },
+        "wire": [
+          {
+            "index": 428,
+            "offsetMs": -1009.827,
+            "kind": "Walk",
+            "direction": "S"
+          },
+          {
+            "index": 429,
+            "offsetMs": -762.564,
+            "kind": "Walk",
+            "direction": "S"
+          },
+          {
+            "index": 430,
+            "offsetMs": -503.592,
+            "kind": "Walk",
+            "direction": "S"
+          },
+          {
+            "index": 431,
+            "offsetMs": -257.647,
+            "kind": "Walk",
+            "direction": "S"
+          },
+          {
+            "index": 432,
+            "offsetMs": 0.0,
+            "kind": "Walk",
+            "direction": "E"
+          }
+        ]
+      },
+      {
+        "player": 4,
+        "category": "terminal position disagreement",
+        "center": {
+          "x": 81,
+          "y": 24
+        },
+        "expected": {
+          "x": 82,
+          "y": 25
+        },
+        "chromium": {
+          "x": 81,
+          "y": 23
+        },
+        "page": {
+          "x": 81,
+          "y": 23
+        },
+        "wire": [
+          {
+            "index": 355,
+            "offsetMs": -6010.026,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 356,
+            "offsetMs": -5716.301,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 357,
+            "offsetMs": -5468.565,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 358,
+            "offsetMs": -5137.718,
+            "kind": "Walk",
+            "direction": "S"
+          },
+          {
+            "index": 359,
+            "offsetMs": -4901.982,
+            "kind": "Walk",
+            "direction": "S"
+          },
+          {
+            "index": 360,
+            "offsetMs": -4549.371,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 361,
+            "offsetMs": -4264.232,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 362,
+            "offsetMs": -169.156,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 363,
+            "offsetMs": 0.0,
+            "kind": "Status",
+            "tile": {
+              "x": 81,
+              "y": 23
+            },
+            "facing": "E"
+          },
+          {
+            "index": 364,
+            "offsetMs": 74.867,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 365,
+            "offsetMs": 326.355,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 366,
+            "offsetMs": 613.206,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 367,
+            "offsetMs": 861.695,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 368,
+            "offsetMs": 1119.138,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 369,
+            "offsetMs": 1367.266,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 370,
+            "offsetMs": 1645.616,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 371,
+            "offsetMs": 1887.534,
+            "kind": "Walk",
+            "direction": "N"
+          }
+        ]
+      },
+      {
+        "player": 5,
+        "category": "legal Walk without Status before measurement end",
+        "sendIndex": 435,
+        "from": {
+          "x": 95,
+          "y": 23
+        },
+        "target": {
+          "x": 94,
+          "y": 23
+        },
+        "wire": [
+          {
+            "index": 431,
+            "offsetMs": -998.614,
+            "kind": "Walk",
+            "direction": "S"
+          },
+          {
+            "index": 432,
+            "offsetMs": -750.4,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 433,
+            "offsetMs": -503.626,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 434,
+            "offsetMs": -253.315,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 435,
+            "offsetMs": 0.0,
+            "kind": "Walk",
+            "direction": "W"
+          }
+        ]
+      },
+      {
+        "player": 5,
+        "category": "terminal position disagreement",
+        "center": {
+          "x": 92,
+          "y": 24
+        },
+        "expected": {
+          "x": 94,
+          "y": 23
+        },
+        "chromium": {
+          "x": 92,
+          "y": 22
+        },
+        "page": {
+          "x": 92,
+          "y": 22
+        },
+        "wire": [
+          {
+            "index": 359,
+            "offsetMs": -1659.214,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 360,
+            "offsetMs": -1418.803,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 361,
+            "offsetMs": -1165.509,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 362,
+            "offsetMs": -861.528,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 363,
+            "offsetMs": -599.799,
+            "kind": "Walk",
+            "direction": "S"
+          },
+          {
+            "index": 364,
+            "offsetMs": -362.688,
+            "kind": "Walk",
+            "direction": "S"
+          },
+          {
+            "index": 365,
+            "offsetMs": -92.076,
+            "kind": "Walk",
+            "direction": "S"
+          },
+          {
+            "index": 366,
+            "offsetMs": -18.326,
+            "kind": "Status",
+            "tile": {
+              "x": 92,
+              "y": 22
+            },
+            "facing": "W"
+          },
+          {
+            "index": 367,
+            "offsetMs": 0.0,
+            "kind": "Status",
+            "tile": {
+              "x": 92,
+              "y": 22
+            },
+            "facing": "W"
+          },
+          {
+            "index": 368,
+            "offsetMs": 209.653,
+            "kind": "Walk",
+            "direction": "S"
+          },
+          {
+            "index": 369,
+            "offsetMs": 447.126,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 370,
+            "offsetMs": 743.252,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 371,
+            "offsetMs": 981.084,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 372,
+            "offsetMs": 1235.216,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 373,
+            "offsetMs": 1485.507,
+            "kind": "Walk",
+            "direction": "S"
+          },
+          {
+            "index": 374,
+            "offsetMs": 1729.811,
+            "kind": "Walk",
+            "direction": "S"
+          },
+          {
+            "index": 375,
+            "offsetMs": 1978.565,
+            "kind": "Walk",
+            "direction": "N"
+          }
+        ]
+      },
+      {
+        "player": 6,
+        "category": "legal Walk without Status before measurement end",
+        "sendIndex": 429,
+        "from": {
+          "x": 29,
+          "y": 28
+        },
+        "target": {
+          "x": 30,
+          "y": 28
+        },
+        "wire": [
+          {
+            "index": 425,
+            "offsetMs": -999.678,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 426,
+            "offsetMs": -747.734,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 427,
+            "offsetMs": -498.604,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 428,
+            "offsetMs": -250.661,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 429,
+            "offsetMs": 0.0,
+            "kind": "Walk",
+            "direction": "E"
+          }
+        ]
+      },
+      {
+        "player": 6,
+        "category": "terminal position disagreement",
+        "center": {
+          "x": 32,
+          "y": 27
+        },
+        "expected": {
+          "x": 30,
+          "y": 28
+        },
+        "chromium": {
+          "x": 30,
+          "y": 27
+        },
+        "page": {
+          "x": 30,
+          "y": 27
+        },
+        "wire": [
+          {
+            "index": 352,
+            "offsetMs": -1974.339,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 353,
+            "offsetMs": -1662.829,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 354,
+            "offsetMs": -1413.696,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 355,
+            "offsetMs": -1101.439,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 356,
+            "offsetMs": -805.319,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 357,
+            "offsetMs": -510.288,
+            "kind": "Walk",
+            "direction": "S"
+          },
+          {
+            "index": 358,
+            "offsetMs": -256.233,
+            "kind": "Walk",
+            "direction": "S"
+          },
+          {
+            "index": 359,
+            "offsetMs": -221.483,
+            "kind": "Status",
+            "tile": {
+              "x": 30,
+              "y": 27
+            },
+            "facing": "E"
+          },
+          {
+            "index": 360,
+            "offsetMs": 0.0,
+            "kind": "Status",
+            "tile": {
+              "x": 30,
+              "y": 27
+            },
+            "facing": "E"
+          },
+          {
+            "index": 361,
+            "offsetMs": 98.164,
+            "kind": "Walk",
+            "direction": "S"
+          },
+          {
+            "index": 362,
+            "offsetMs": 405.672,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 363,
+            "offsetMs": 638.897,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 364,
+            "offsetMs": 897.219,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 365,
+            "offsetMs": 1152.688,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 366,
+            "offsetMs": 1393.16,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 367,
+            "offsetMs": 1675.369,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 368,
+            "offsetMs": 1911.896,
+            "kind": "Walk",
+            "direction": "N"
+          }
+        ]
+      },
+      {
+        "player": 7,
+        "category": "legal Walk without Status before measurement end",
+        "sendIndex": 424,
+        "from": {
+          "x": 33,
+          "y": 38
+        },
+        "target": {
+          "x": 32,
+          "y": 38
+        },
+        "wire": [
+          {
+            "index": 420,
+            "offsetMs": -1009.825,
+            "kind": "Walk",
+            "direction": "S"
+          },
+          {
+            "index": 421,
+            "offsetMs": -749.072,
+            "kind": "Walk",
+            "direction": "S"
+          },
+          {
+            "index": 422,
+            "offsetMs": -500.771,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 423,
+            "offsetMs": -259.177,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 424,
+            "offsetMs": 0.0,
+            "kind": "Walk",
+            "direction": "W"
+          }
+        ]
+      },
+      {
+        "player": 7,
+        "category": "terminal position disagreement",
+        "center": {
+          "x": 34,
+          "y": 38
+        },
+        "expected": {
+          "x": 32,
+          "y": 38
+        },
+        "chromium": {
+          "x": 35,
+          "y": 41
+        },
+        "page": {
+          "x": 35,
+          "y": 41
+        },
+        "wire": [
+          {
+            "index": 348,
+            "offsetMs": -1930.72,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 349,
+            "offsetMs": -1655.022,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 350,
+            "offsetMs": -1411.779,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 351,
+            "offsetMs": -1074.977,
+            "kind": "Walk",
+            "direction": "S"
+          },
+          {
+            "index": 352,
+            "offsetMs": -778.009,
+            "kind": "Walk",
+            "direction": "S"
+          },
+          {
+            "index": 353,
+            "offsetMs": -540.788,
+            "kind": "Walk",
+            "direction": "S"
+          },
+          {
+            "index": 354,
+            "offsetMs": -293.331,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 355,
+            "offsetMs": -278.216,
+            "kind": "Status",
+            "tile": {
+              "x": 35,
+              "y": 41
+            },
+            "facing": "W"
+          },
+          {
+            "index": 356,
+            "offsetMs": 0.0,
+            "kind": "Status",
+            "tile": {
+              "x": 35,
+              "y": 41
+            },
+            "facing": "W"
+          },
+          {
+            "index": 357,
+            "offsetMs": 132.036,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 358,
+            "offsetMs": 395.34,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 359,
+            "offsetMs": 631.965,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 360,
+            "offsetMs": 916.212,
+            "kind": "Walk",
+            "direction": "S"
+          },
+          {
+            "index": 361,
+            "offsetMs": 1155.891,
+            "kind": "Walk",
+            "direction": "S"
+          },
+          {
+            "index": 362,
+            "offsetMs": 1406.387,
+            "kind": "Walk",
+            "direction": "S"
+          },
+          {
+            "index": 363,
+            "offsetMs": 1671.566,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 364,
+            "offsetMs": 1913.575,
+            "kind": "Walk",
+            "direction": "W"
+          }
+        ]
+      }
+    ],
+    "scope": "All B occurrences; up to six A or C excerpts per category."
+  },
+  "B": {
+    "measured": true,
+    "originalExit": 1,
+    "counts": {
+      "shortHolds": 0,
+      "untrustedOrUnfocusedKeys": 0,
+      "walks": 2405,
+      "geometricallyLegalWalks": 2404,
+      "finalPositionDisagreements": 2,
+      "confirmedMovements": 2400,
+      "confirmedTerrainRejections": 0,
+      "missingConfirmations": 5,
+      "strictCoverageDenominator": 2405
+    },
+    "categories": {
+      "legal Walk without Status before Walk": 3,
+      "unconfirmed terrain rejection": 1,
+      "legal Walk without Status before Correction": 1,
+      "unattributed Correction": 1,
+      "terminal position disagreement": 2
+    },
+    "incidents": [
+      {
+        "player": 1,
+        "category": "legal Walk without Status before Walk",
+        "sendIndex": 258,
+        "from": {
+          "x": 67,
+          "y": 2
+        },
+        "target": {
+          "x": 66,
+          "y": 2
+        },
+        "wire": [
+          {
+            "index": 254,
+            "offsetMs": -397.833,
+            "kind": "Gone"
+          },
+          {
+            "index": 255,
+            "offsetMs": -327.392,
+            "kind": "Status",
+            "tile": {
+              "x": 69,
+              "y": 2
+            },
+            "facing": "W"
+          },
+          {
+            "index": 256,
+            "offsetMs": -265.4,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 257,
+            "offsetMs": -78.381,
+            "kind": "Status",
+            "tile": {
+              "x": 68,
+              "y": 2
+            },
+            "facing": "W"
+          },
+          {
+            "index": 258,
+            "offsetMs": 0.0,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 259,
+            "offsetMs": 235.192,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 260,
+            "offsetMs": 280.316,
+            "kind": "Status",
+            "tile": {
+              "x": 67,
+              "y": 2
+            },
+            "facing": "W"
+          },
+          {
+            "index": 261,
+            "offsetMs": 338.0,
+            "kind": "Gone"
+          },
+          {
+            "index": 262,
+            "offsetMs": 515.549,
+            "kind": "Status",
+            "tile": {
+              "x": 67,
+              "y": 2
+            },
+            "facing": "W"
+          }
+        ]
+      },
+      {
+        "player": 4,
+        "category": "legal Walk without Status before Walk",
+        "sendIndex": 256,
+        "from": {
+          "x": 80,
+          "y": 24
+        },
+        "target": {
+          "x": 80,
+          "y": 23
+        },
+        "wire": [
+          {
+            "index": 252,
+            "offsetMs": -326.171,
+            "kind": "Status",
+            "tile": {
+              "x": 82,
+              "y": 25
+            },
+            "facing": "W"
+          },
+          {
+            "index": 253,
+            "offsetMs": -247.825,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 254,
+            "offsetMs": -219.383,
+            "kind": "Status",
+            "tile": {
+              "x": 81,
+              "y": 25
+            },
+            "facing": "W"
+          },
+          {
+            "index": 255,
+            "offsetMs": -186.228,
+            "kind": "Status",
+            "tile": {
+              "x": 81,
+              "y": 25
+            },
+            "facing": "W"
+          },
+          {
+            "index": 256,
+            "offsetMs": 0.0,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 257,
+            "offsetMs": 11.964,
+            "kind": "Gone"
+          },
+          {
+            "index": 258,
+            "offsetMs": 276.116,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 259,
+            "offsetMs": 375.927,
+            "kind": "Status",
+            "tile": {
+              "x": 80,
+              "y": 25
+            },
+            "facing": "N"
+          },
+          {
+            "index": 260,
+            "offsetMs": 420.773,
+            "kind": "Status",
+            "tile": {
+              "x": 80,
+              "y": 24
+            },
+            "facing": "N"
+          }
+        ]
+      },
+      {
+        "player": 4,
+        "category": "unconfirmed terrain rejection",
+        "sendIndex": 266,
+        "from": {
+          "x": 80,
+          "y": 20
+        },
+        "target": {
+          "x": 80,
+          "y": 19
+        },
+        "wire": [
+          {
+            "index": 262,
+            "offsetMs": -415.713,
+            "kind": "Status",
+            "tile": {
+              "x": 80,
+              "y": 24
+            },
+            "facing": "N"
+          },
+          {
+            "index": 263,
+            "offsetMs": -396.817,
+            "kind": "Status",
+            "tile": {
+              "x": 80,
+              "y": 23
+            },
+            "facing": "N"
+          },
+          {
+            "index": 264,
+            "offsetMs": -250.487,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 265,
+            "offsetMs": -244.28,
+            "kind": "Status",
+            "tile": {
+              "x": 80,
+              "y": 22
+            },
+            "facing": "N"
+          },
+          {
+            "index": 266,
+            "offsetMs": 0.0,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 267,
+            "offsetMs": 11.077,
+            "kind": "Status",
+            "tile": {
+              "x": 80,
+              "y": 21
+            },
+            "facing": "N"
+          },
+          {
+            "index": 268,
+            "offsetMs": 249.218,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 269,
+            "offsetMs": 291.434,
+            "kind": "Correction",
+            "tile": {
+              "x": 80,
+              "y": 20
+            }
+          },
+          {
+            "index": 270,
+            "offsetMs": 366.357,
+            "kind": "Status",
+            "tile": {
+              "x": 80,
+              "y": 20
+            },
+            "facing": "E"
+          }
+        ]
+      },
+      {
+        "player": 4,
+        "category": "legal Walk without Status before Correction",
+        "sendIndex": 268,
+        "from": {
+          "x": 80,
+          "y": 20
+        },
+        "target": {
+          "x": 81,
+          "y": 20
+        },
+        "wire": [
+          {
+            "index": 264,
+            "offsetMs": -499.705,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 265,
+            "offsetMs": -493.498,
+            "kind": "Status",
+            "tile": {
+              "x": 80,
+              "y": 22
+            },
+            "facing": "N"
+          },
+          {
+            "index": 266,
+            "offsetMs": -249.218,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 267,
+            "offsetMs": -238.141,
+            "kind": "Status",
+            "tile": {
+              "x": 80,
+              "y": 21
+            },
+            "facing": "N"
+          },
+          {
+            "index": 268,
+            "offsetMs": 0.0,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 269,
+            "offsetMs": 42.216,
+            "kind": "Correction",
+            "tile": {
+              "x": 80,
+              "y": 20
+            }
+          },
+          {
+            "index": 270,
+            "offsetMs": 117.139,
+            "kind": "Status",
+            "tile": {
+              "x": 80,
+              "y": 20
+            },
+            "facing": "E"
+          },
+          {
+            "index": 271,
+            "offsetMs": 251.294,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 272,
+            "offsetMs": 287.315,
+            "kind": "Status",
+            "tile": {
+              "x": 80,
+              "y": 20
+            },
+            "facing": "E"
+          }
+        ]
+      },
+      {
+        "player": 4,
+        "category": "unattributed Correction",
+        "frameIndex": 269,
+        "tile": {
+          "x": 80,
+          "y": 20
+        },
+        "wire": [
+          {
+            "index": 263,
+            "offsetMs": -688.251,
+            "kind": "Status",
+            "tile": {
+              "x": 80,
+              "y": 23
+            },
+            "facing": "N"
+          },
+          {
+            "index": 264,
+            "offsetMs": -541.921,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 265,
+            "offsetMs": -535.714,
+            "kind": "Status",
+            "tile": {
+              "x": 80,
+              "y": 22
+            },
+            "facing": "N"
+          },
+          {
+            "index": 266,
+            "offsetMs": -291.434,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 267,
+            "offsetMs": -280.357,
+            "kind": "Status",
+            "tile": {
+              "x": 80,
+              "y": 21
+            },
+            "facing": "N"
+          },
+          {
+            "index": 268,
+            "offsetMs": -42.216,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 269,
+            "offsetMs": 0.0,
+            "kind": "Correction",
+            "tile": {
+              "x": 80,
+              "y": 20
+            }
+          },
+          {
+            "index": 270,
+            "offsetMs": 74.923,
+            "kind": "Status",
+            "tile": {
+              "x": 80,
+              "y": 20
+            },
+            "facing": "E"
+          },
+          {
+            "index": 271,
+            "offsetMs": 209.078,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 272,
+            "offsetMs": 245.099,
+            "kind": "Status",
+            "tile": {
+              "x": 80,
+              "y": 20
+            },
+            "facing": "E"
+          },
+          {
+            "index": 273,
+            "offsetMs": 337.929,
+            "kind": "Status",
+            "tile": {
+              "x": 81,
+              "y": 20
+            },
+            "facing": "E"
+          },
+          {
+            "index": 274,
+            "offsetMs": 469.411,
+            "kind": "Walk",
+            "direction": "S"
+          },
+          {
+            "index": 275,
+            "offsetMs": 473.981,
+            "kind": "Status",
+            "tile": {
+              "x": 81,
+              "y": 20
+            },
+            "facing": "E"
+          }
+        ],
+        "samePoseJvmCandidates": 1,
+        "jvmWriteToChromiumMs": 9.899,
+        "nearbyPriorWalkToJvmWrite": [
+          {
+            "index": 266,
+            "direction": "N",
+            "elapsedMs": 281.535
+          },
+          {
+            "index": 268,
+            "direction": "E",
+            "elapsedMs": 32.317
+          }
+        ]
+      },
+      {
+        "player": 6,
+        "category": "terminal position disagreement",
+        "center": {
+          "x": 32,
+          "y": 27
+        },
+        "expected": {
+          "x": 31,
+          "y": 27
+        },
+        "chromium": {
+          "x": 32,
+          "y": 27
+        },
+        "page": {
+          "x": 32,
+          "y": 27
+        },
+        "wire": [
+          {
+            "index": 716,
+            "offsetMs": -697.102,
+            "kind": "Status",
+            "tile": {
+              "x": 30,
+              "y": 28
+            },
+            "facing": "E"
+          },
+          {
+            "index": 717,
+            "offsetMs": -620.144,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 718,
+            "offsetMs": -615.21,
+            "kind": "Status",
+            "tile": {
+              "x": 30,
+              "y": 28
+            },
+            "facing": "E"
+          },
+          {
+            "index": 719,
+            "offsetMs": -492.926,
+            "kind": "Status",
+            "tile": {
+              "x": 31,
+              "y": 28
+            },
+            "facing": "E"
+          },
+          {
+            "index": 720,
+            "offsetMs": -357.132,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 721,
+            "offsetMs": -351.252,
+            "kind": "Status",
+            "tile": {
+              "x": 31,
+              "y": 28
+            },
+            "facing": "E"
+          },
+          {
+            "index": 722,
+            "offsetMs": -195.397,
+            "kind": "Status",
+            "tile": {
+              "x": 32,
+              "y": 28
+            },
+            "facing": "N"
+          },
+          {
+            "index": 723,
+            "offsetMs": -4.261,
+            "kind": "Gone"
+          },
+          {
+            "index": 724,
+            "offsetMs": 0.0,
+            "kind": "Status",
+            "tile": {
+              "x": 32,
+              "y": 27
+            },
+            "facing": "N"
+          }
+        ]
+      },
+      {
+        "player": 8,
+        "category": "legal Walk without Status before Walk",
+        "sendIndex": 231,
+        "from": {
+          "x": 62,
+          "y": 45
+        },
+        "target": {
+          "x": 62,
+          "y": 44
+        },
+        "wire": [
+          {
+            "index": 227,
+            "offsetMs": -254.637,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 228,
+            "offsetMs": -242.861,
+            "kind": "Status",
+            "tile": {
+              "x": 62,
+              "y": 45
+            },
+            "facing": "S"
+          },
+          {
+            "index": 229,
+            "offsetMs": -203.322,
+            "kind": "Status",
+            "tile": {
+              "x": 62,
+              "y": 45
+            },
+            "facing": "S"
+          },
+          {
+            "index": 230,
+            "offsetMs": -14.541,
+            "kind": "Status",
+            "tile": {
+              "x": 62,
+              "y": 46
+            },
+            "facing": "N"
+          },
+          {
+            "index": 231,
+            "offsetMs": 0.0,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 232,
+            "offsetMs": 277.236,
+            "kind": "Walk",
+            "direction": "N"
+          },
+          {
+            "index": 233,
+            "offsetMs": 332.159,
+            "kind": "Status",
+            "tile": {
+              "x": 62,
+              "y": 45
+            },
+            "facing": "N"
+          },
+          {
+            "index": 234,
+            "offsetMs": 512.671,
+            "kind": "Status",
+            "tile": {
+              "x": 62,
+              "y": 45
+            },
+            "facing": "N"
+          },
+          {
+            "index": 235,
+            "offsetMs": 526.807,
+            "kind": "Walk",
+            "direction": "N"
+          }
+        ]
+      },
+      {
+        "player": 9,
+        "category": "terminal position disagreement",
+        "center": {
+          "x": 36,
+          "y": 49
+        },
+        "expected": {
+          "x": 38,
+          "y": 52
+        },
+        "chromium": {
+          "x": 38,
+          "y": 51
+        },
+        "page": {
+          "x": 38,
+          "y": 51
+        },
+        "wire": [
+          {
+            "index": 715,
+            "offsetMs": -959.211,
+            "kind": "Status",
+            "tile": {
+              "x": 36,
+              "y": 51
+            },
+            "facing": "E"
+          },
+          {
+            "index": 716,
+            "offsetMs": -795.165,
+            "kind": "Status",
+            "tile": {
+              "x": 37,
+              "y": 51
+            },
+            "facing": "E"
+          },
+          {
+            "index": 717,
+            "offsetMs": -702.223,
+            "kind": "Walk",
+            "direction": "E"
+          },
+          {
+            "index": 718,
+            "offsetMs": -696.345,
+            "kind": "Status",
+            "tile": {
+              "x": 37,
+              "y": 51
+            },
+            "facing": "E"
+          },
+          {
+            "index": 719,
+            "offsetMs": -498.637,
+            "kind": "Status",
+            "tile": {
+              "x": 38,
+              "y": 51
+            },
+            "facing": "E"
+          },
+          {
+            "index": 720,
+            "offsetMs": -440.389,
+            "kind": "Walk",
+            "direction": "W"
+          },
+          {
+            "index": 721,
+            "offsetMs": -438.276,
+            "kind": "Status",
+            "tile": {
+              "x": 38,
+              "y": 51
+            },
+            "facing": "E"
+          },
+          {
+            "index": 722,
+            "offsetMs": -300.516,
+            "kind": "Status",
+            "tile": {
+              "x": 39,
+              "y": 51
+            },
+            "facing": "W"
+          },
+          {
+            "index": 723,
+            "offsetMs": 0.0,
+            "kind": "Status",
+            "tile": {
+              "x": 38,
+              "y": 51
+            },
+            "facing": "W"
+          }
+        ]
+      }
+    ],
+    "scope": "All B occurrences; up to six A or C excerpts per category."
+  },
+  "C": {
+    "measured": false,
+    "driverExit": null
+  },
+  "C-retry": {
+    "measured": true,
+    "originalExit": 0,
+    "counts": {
+      "shortHolds": 0,
+      "untrustedOrUnfocusedKeys": 0,
+      "walks": 2411,
+      "geometricallyLegalWalks": 2411,
+      "finalPositionDisagreements": 0,
+      "confirmedMovements": 2411,
+      "confirmedTerrainRejections": 0,
+      "missingConfirmations": 0,
+      "strictCoverageDenominator": 2411
+    },
+    "categories": {},
+    "incidents": [],
+    "scope": "All B occurrences; up to six A or C excerpts per category."
+  }
+}

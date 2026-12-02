@@ -1,0 +1,20 @@
+{
+  "product": "7d356927863a03298bfd72d4e62c5532009f5483",
+  "rawDriverProductLabel": "88fa3031577c73002a1cbe15104307bbab615936",
+  "driverCommit": "2cb1d503e05fa9673d9cd9c5df63f0936bda4d20",
+  "driverSha256": "8efdd656c8646add7440fbe0e2a54fe341cfcfa4c6875bc5fa7c44e46ebaec7e",
+  "driverCheckout": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-v11-map-driver",
+  "playwrightVersion": "1.65.1",
+  "statusBefore": [],
+  "origin": "http://127.0.0.1:18765",
+  "jarSha256": "3d7bd06bcffaba097f9ff82f0a541b62e58880e7a60a2a548d99b2e73b7cdc65",
+  "frontendEntrypoint": "/assets/index-DGYVJOTP.js",
+  "frontendEntrypointSha256": "57ddba36c246430a45966f93aaa8afeb8a8d3dee9e3b95a2e7678af08e94ec40",
+  "servedEntrypointSha256": "57ddba36c246430a45966f93aaa8afeb8a8d3dee9e3b95a2e7678af08e94ec40",
+  "instanceName": "instance-20261202195633341",
+  "freshPgdata": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-a5\\instance-20261202195633341\\.ahc-lan\\pgdata",
+  "startedUtc": "2026-12-02T19:57:23.8995666Z",
+  "exitCode": 0,
+  "statusAfter": [],
+  "endedUtc": "2026-12-02T19:58:06.6294777Z"
+}

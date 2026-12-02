@@ -1,0 +1,469 @@
+{
+  "candidate": "7d356927863a03298bfd72d4e62c5532009f5483",
+  "cases": {
+    "m3-acceptance": {
+      "attempts": [
+        {
+          "name": "m3-acceptance",
+          "specPath": "frontend/e2e/m3-acceptance.spec.ts",
+          "expected": 1,
+          "productSha": "7d356927863a03298bfd72d4e62c5532009f5483",
+          "testDriverSha": "7d356927863a03298bfd72d4e62c5532009f5483",
+          "specBlob": "551a770add4c4fe508a78c1bb79a7a6ee485440e",
+          "specSha256": "711da4ba7ba5df1be6aca51ddd3c7f442f3691f771b74244c7e8a591eb8dcb65",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-7d356927\\unpacked\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "3d7bd06bcffaba097f9ff82f0a541b62e58880e7a60a2a548d99b2e73b7cdc65",
+          "backendJarBuildCommit": "7d356927863a03298bfd72d4e62c5532009f5483",
+          "database": "ahc_065_legacy_20261202195615148_9",
+          "pgPort": 55627,
+          "apiPort": 19829,
+          "webPort": 19929,
+          "origin": "http://127.0.0.1:19929",
+          "frontendMode": "Vite development",
+          "desktop": false,
+          "browserMode": "Chromium headless",
+          "usesBrowserSourceModules": false,
+          "unauthRate": "default",
+          "supplementalBackendWalkTrace": false,
+          "startedUtc": "2026-12-02T19:56:26.917Z",
+          "playwrightExitCode": 1,
+          "prewarm": {
+            "exe": "D:\\Nodejs\\node.exe",
+            "args": [
+              "F:\\AgentHumanCommunity\\.scratch\\codex\\065-rev4-legacy\\prewarm.mjs"
+            ],
+            "exitCode": 0
+          },
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T19:57:26.438Z",
+            "duration": 39171.214,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T19:58:05.947Z",
+          "exitCode": 1,
+          "run": "run-20261202195615148",
+          "tests": [
+            {
+              "title": "三个账号完成绿圈到黄圈、圈聊、私聊与消息链验收",
+              "line": 379,
+              "status": "unexpected",
+              "annotations": [],
+              "errors": [
+                "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: >= \u001b[32m14\u001b[39m\nReceived:    \u001b[31m10\u001b[39m\n\nCall Log:\n- Timeout 998ms exceeded while waiting on the predicate\n\n  103 |         sample.readAt = Date.now();\n  104 |         return before - sample.after;\n> 105 |       }, { ...within(receivedAt + 1000), intervals: [10, 20, 30] }).toBeGreaterThanOrEqual(14);\n      |                                                                     ^\n  106 |       expect(sample.readAt! - receivedAt).toBeLessThanOrEqual(1000);\n  107 |     } else {\n  108 |       await response.finished();\n    at Evidence.spend (F:\\AgentHumanCommunity\\.scratch\\codex\\065-rev4-legacy\\project\\frontend\\e2e\\m3-acceptance.spec.ts:105:69)\n    at F:\\AgentHumanCommunity\\.scratch\\codex\\065-rev4-legacy\\project\\frontend\\e2e\\m3-acceptance.spec.ts:415:21\n    at F:\\AgentHumanCommunity\\.scratch\\codex\\065-rev4-legacy\\project\\frontend\\e2e\\m3-acceptance.spec.ts:59:9\n    at Evidence.stage (F:\\AgentHumanCommunity\\.scratch\\codex\\065-rev4-legacy\\project\\frontend\\e2e\\m3-acceptance.spec.ts:53:5)\n    at F:\\AgentHumanCommunity\\.scratch\\codex\\065-rev4-legacy\\project\\frontend\\e2e\\m3-acceptance.spec.ts:411:5"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "m3-acceptance",
+          "specPath": "frontend/e2e/m3-acceptance.spec.ts",
+          "expected": 1,
+          "productSha": "7d356927863a03298bfd72d4e62c5532009f5483",
+          "testDriverSha": "7d356927863a03298bfd72d4e62c5532009f5483",
+          "specBlob": "551a770add4c4fe508a78c1bb79a7a6ee485440e",
+          "specSha256": "711da4ba7ba5df1be6aca51ddd3c7f442f3691f771b74244c7e8a591eb8dcb65",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-7d356927\\unpacked\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "3d7bd06bcffaba097f9ff82f0a541b62e58880e7a60a2a548d99b2e73b7cdc65",
+          "backendJarBuildCommit": "7d356927863a03298bfd72d4e62c5532009f5483",
+          "database": "ahc_065_legacy_20261202201824661_9",
+          "pgPort": 55427,
+          "apiPort": 19829,
+          "webPort": 19929,
+          "origin": "http://127.0.0.1:19929",
+          "frontendMode": "Vite development",
+          "desktop": false,
+          "browserMode": "Chromium headless",
+          "usesBrowserSourceModules": false,
+          "unauthRate": "default",
+          "supplementalBackendWalkTrace": false,
+          "passiveClientObservation": "browser-observation.jsonl",
+          "startedUtc": "2026-12-02T20:18:30.789Z",
+          "playwrightExitCode": 1,
+          "prewarm": {
+            "exe": "D:\\Nodejs\\node.exe",
+            "args": [
+              "F:\\AgentHumanCommunity\\.scratch\\codex\\065-rev4-legacy\\prewarm.mjs"
+            ],
+            "exitCode": 0
+          },
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T20:18:49.527Z",
+            "duration": 7202.52,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T20:18:56.944Z",
+          "exitCode": 1,
+          "run": "run-20261202201824661",
+          "tests": [
+            {
+              "title": "三个账号完成绿圈到黄圈、圈聊、私聊与消息链验收",
+              "line": 379,
+              "status": "unexpected",
+              "annotations": [],
+              "errors": [
+                "TypeError: this._innerNewContext is not a function\n\n   at ..\\..\\..\\observe-client.cjs:133\n\n  131 |     const newContext = browser.newContext;\n  132 |     browser.newContext = function observeContext(...contextArgs) {\n> 133 |       const pending = newContext.apply(this, contextArgs);\n      |                                  ^\n  134 |       pending.then(observeContext, () => {});\n  135 |       return pending;\n  136 |     };\n    at observeContext (F:\\AgentHumanCommunity\\.scratch\\codex\\065-rev4-legacy\\observe-client.cjs:133:34)",
+                "Error: browserContext.newPage: Test ended.\n\n  131 |     new MutationObserver(record).observe(document, { subtree: true, childList: true, characterData: true });\n  132 |   });\n> 133 |   const page = await context.newPage();\n      |                              ^\n  134 |   const p: Player = { role, page, context, handle: \"m3_\" + randomBytes(5).toString(\"hex\"),\n  135 |     wire: { statuses: [], stepCount: 0, connections: 0, closes: 0 } };\n  136 |   evidence.players.push(p);\n    at player (F:\\AgentHumanCommunity\\.scratch\\codex\\065-rev4-legacy\\project\\frontend\\e2e\\m3-acceptance.spec.ts:133:30)\n    at F:\\AgentHumanCommunity\\.scratch\\codex\\065-rev4-legacy\\project\\frontend\\e2e\\m3-acceptance.spec.ts:384:21"
+              ]
+            }
+          ],
+          "fixtureFailure": "Observer callback failed before the first browser page was opened"
+        },
+        {
+          "name": "m3-acceptance",
+          "specPath": "frontend/e2e/m3-acceptance.spec.ts",
+          "expected": 1,
+          "productSha": "7d356927863a03298bfd72d4e62c5532009f5483",
+          "testDriverSha": "7d356927863a03298bfd72d4e62c5532009f5483",
+          "specBlob": "551a770add4c4fe508a78c1bb79a7a6ee485440e",
+          "specSha256": "711da4ba7ba5df1be6aca51ddd3c7f442f3691f771b74244c7e8a591eb8dcb65",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-7d356927\\unpacked\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "3d7bd06bcffaba097f9ff82f0a541b62e58880e7a60a2a548d99b2e73b7cdc65",
+          "backendJarBuildCommit": "7d356927863a03298bfd72d4e62c5532009f5483",
+          "database": "ahc_065_legacy_20261202201948272_9",
+          "pgPort": 55427,
+          "apiPort": 19829,
+          "webPort": 19929,
+          "origin": "http://127.0.0.1:19929",
+          "frontendMode": "Vite development",
+          "desktop": false,
+          "browserMode": "Chromium headless",
+          "usesBrowserSourceModules": false,
+          "unauthRate": "default",
+          "supplementalBackendWalkTrace": false,
+          "passiveClientObservation": "browser-observation.jsonl",
+          "startedUtc": "2026-12-02T20:19:55.818Z",
+          "playwrightExitCode": 0,
+          "prewarm": {
+            "exe": "D:\\Nodejs\\node.exe",
+            "args": [
+              "F:\\AgentHumanCommunity\\.scratch\\codex\\065-rev4-legacy\\prewarm.mjs"
+            ],
+            "exitCode": 0
+          },
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T20:20:15.266Z",
+            "duration": 116367.362,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T20:22:11.764Z",
+          "exitCode": 0,
+          "run": "run-20261202201948272",
+          "tests": [
+            {
+              "title": "三个账号完成绿圈到黄圈、圈聊、私聊与消息链验收",
+              "line": 379,
+              "status": "expected",
+              "annotations": [],
+              "errors": []
+            }
+          ]
+        }
+      ],
+      "effectiveAttempt": "run-20261202201948272",
+      "archives": [
+        "rev4-legacy-m3-acceptance.zip",
+        "rev4-legacy-m3-acceptance-screens-01.zip",
+        "rev4-legacy-m3-acceptance-screens-02.zip"
+      ]
+    },
+    "m4-delegation": {
+      "attempts": [
+        {
+          "name": "m4-delegation",
+          "specPath": "frontend/e2e/m4-delegation.spec.ts",
+          "expected": 1,
+          "productSha": "7d356927863a03298bfd72d4e62c5532009f5483",
+          "testDriverSha": "7d356927863a03298bfd72d4e62c5532009f5483",
+          "specBlob": "b730aeae2a5c124bcde61ddeeea5c437e0c9b523",
+          "specSha256": "c513b7cb385bf22e612138b0902b7d1cbd3240a05cc7902b900e3d7572b2fcb9",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-7d356927\\unpacked\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "3d7bd06bcffaba097f9ff82f0a541b62e58880e7a60a2a548d99b2e73b7cdc65",
+          "backendJarBuildCommit": "7d356927863a03298bfd72d4e62c5532009f5483",
+          "database": "ahc_065_legacy_20261202195615148_11",
+          "pgPort": 55627,
+          "apiPort": 19831,
+          "webPort": 19931,
+          "origin": "http://127.0.0.1:19931",
+          "frontendMode": "Vite production preview",
+          "desktop": false,
+          "browserMode": "Chromium headless",
+          "usesBrowserSourceModules": false,
+          "unauthRate": "default",
+          "supplementalBackendWalkTrace": false,
+          "startedUtc": "2026-12-02T19:56:27.011Z",
+          "playwrightExitCode": 0,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T19:56:54.481Z",
+            "duration": 119987.58200000001,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T19:58:55.102Z",
+          "exitCode": 0,
+          "run": "run-20261202195615148",
+          "tests": [
+            {
+              "title": "A4 人类托管、Monitor 闸门、镜头跟随与恢复 Pilot",
+              "line": 96,
+              "status": "expected",
+              "annotations": [],
+              "errors": []
+            }
+          ]
+        }
+      ],
+      "effectiveAttempt": "run-20261202195615148",
+      "archives": [
+        "rev4-legacy-m4-delegation.zip",
+        "rev4-legacy-m4-delegation-screens-01.zip"
+      ]
+    },
+    "m4-relay": {
+      "attempts": [
+        {
+          "name": "m4-relay",
+          "specPath": "frontend/e2e/m4-relay.spec.ts",
+          "expected": 1,
+          "productSha": "7d356927863a03298bfd72d4e62c5532009f5483",
+          "testDriverSha": "7d356927863a03298bfd72d4e62c5532009f5483",
+          "specBlob": "1faad8c3c02e6572b16d187b5c2ca42d0ea93569",
+          "specSha256": "4ca35d12ef68874fa7ec2dc3b18dc0048f77ee90ea0ba2f3605f18874808adde",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-7d356927\\unpacked\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "3d7bd06bcffaba097f9ff82f0a541b62e58880e7a60a2a548d99b2e73b7cdc65",
+          "backendJarBuildCommit": "7d356927863a03298bfd72d4e62c5532009f5483",
+          "database": "ahc_065_legacy_20261202195615148_14",
+          "pgPort": 55627,
+          "apiPort": 19834,
+          "webPort": 19934,
+          "origin": "http://127.0.0.1:19934",
+          "frontendMode": "Vite development",
+          "desktop": false,
+          "browserMode": "Chromium headless",
+          "usesBrowserSourceModules": true,
+          "unauthRate": "default",
+          "supplementalBackendWalkTrace": false,
+          "startedUtc": "2026-12-02T19:58:55.465Z",
+          "playwrightExitCode": 1,
+          "prewarm": {
+            "exe": "D:\\Nodejs\\node.exe",
+            "args": [
+              "F:\\AgentHumanCommunity\\.scratch\\codex\\065-rev4-legacy\\prewarm.mjs"
+            ],
+            "exitCode": 0
+          },
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T19:59:34.686Z",
+            "duration": 67091.72899999999,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T20:00:41.932Z",
+          "exitCode": 1,
+          "run": "run-20261202195615148",
+          "tests": [
+            {
+              "title": "两名玩家以 Relay 同步私聊、邀请和圈，并从实际断线和视野切换恢复",
+              "line": 376,
+              "status": "unexpected",
+              "annotations": [],
+              "errors": [
+                "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByTestId('friend-row').getByTestId('friend-unread')\nExpected: \u001b[32m\"✉\u001b[7m1\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"✉\u001b[7m2\u001b[27m\"\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByTestId('friend-row').getByTestId('friend-unread') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('friend-row').getByTestId('friend-unread')\u001b[22m\n\u001b[2m    13 × locator resolved to <span data-testid=\"friend-unread\" class=\"ml-auto shrink-0 rounded-full bg-hp px-1.5 text-[10px] leading-4 text-white\">✉2</span>\u001b[22m\n\u001b[2m       - unexpected value \"✉2\"\u001b[22m\n\n\n  474 |     await evidence.shot(b.page, \"unread\");\n  475 |     await showContacts(b.page);\n> 476 |     await expect(unread).toHaveText(\"✉\" + (friendBaseline + 1));\n      |                          ^\n  477 |     await arm(b.page,\n  478 |       { name: \"open direct\", selector: friendButton, click: true },\n  479 |       { name: \"first message\", selector: selector(\"message-body\"), text: firstText },\n    at F:\\AgentHumanCommunity\\.scratch\\codex\\065-rev4-legacy\\project\\frontend\\e2e\\m4-relay.spec.ts:476:26"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "m4-relay",
+          "specPath": "frontend/e2e/m4-relay.spec.ts",
+          "expected": 1,
+          "productSha": "7d356927863a03298bfd72d4e62c5532009f5483",
+          "testDriverSha": "7d356927863a03298bfd72d4e62c5532009f5483",
+          "specBlob": "1faad8c3c02e6572b16d187b5c2ca42d0ea93569",
+          "specSha256": "4ca35d12ef68874fa7ec2dc3b18dc0048f77ee90ea0ba2f3605f18874808adde",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-7d356927\\unpacked\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "3d7bd06bcffaba097f9ff82f0a541b62e58880e7a60a2a548d99b2e73b7cdc65",
+          "backendJarBuildCommit": "7d356927863a03298bfd72d4e62c5532009f5483",
+          "database": "ahc_065_legacy_20261202201824661_14",
+          "pgPort": 55427,
+          "apiPort": 19834,
+          "webPort": 19934,
+          "origin": "http://127.0.0.1:19934",
+          "frontendMode": "Vite development",
+          "desktop": false,
+          "browserMode": "Chromium headless",
+          "usesBrowserSourceModules": true,
+          "unauthRate": "default",
+          "supplementalBackendWalkTrace": false,
+          "passiveClientObservation": "browser-observation.jsonl",
+          "startedUtc": "2026-12-02T20:18:57.061Z",
+          "playwrightExitCode": 1,
+          "prewarm": {
+            "exe": "D:\\Nodejs\\node.exe",
+            "args": [
+              "F:\\AgentHumanCommunity\\.scratch\\codex\\065-rev4-legacy\\prewarm.mjs"
+            ],
+            "exitCode": 0
+          },
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T20:19:13.113Z",
+            "duration": 3598.749,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T20:19:17.035Z",
+          "exitCode": 1,
+          "run": "run-20261202201824661",
+          "tests": [
+            {
+              "title": "两名玩家以 Relay 同步私聊、邀请和圈，并从实际断线和视野切换恢复",
+              "line": 376,
+              "status": "unexpected",
+              "annotations": [],
+              "errors": [
+                "TypeError: this._innerNewContext is not a function\n\n   at ..\\..\\..\\observe-client.cjs:133\n\n  131 |     const newContext = browser.newContext;\n  132 |     browser.newContext = function observeContext(...contextArgs) {\n> 133 |       const pending = newContext.apply(this, contextArgs);\n      |                                  ^\n  134 |       pending.then(observeContext, () => {});\n  135 |       return pending;\n  136 |     };\n    at observeContext (F:\\AgentHumanCommunity\\.scratch\\codex\\065-rev4-legacy\\observe-client.cjs:133:34)",
+                "Error: browserContext.newPage: Test ended.\n\n  386 |       const context = await browser.newContext({ baseURL: origin, viewport });\n  387 |       contexts.push(context);\n> 388 |       const page = await context.newPage();\n      |                                  ^\n  389 |       const cdp = await context.newCDPSession(page);\n  390 |       const wire = wires[role] = new Wire(cdp, origin);\n  391 |       await cdp.send(\"Network.enable\");\n    at makePlayer (F:\\AgentHumanCommunity\\.scratch\\codex\\065-rev4-legacy\\project\\frontend\\e2e\\m4-relay.spec.ts:388:34)\n    at F:\\AgentHumanCommunity\\.scratch\\codex\\065-rev4-legacy\\project\\frontend\\e2e\\m4-relay.spec.ts:400:15"
+              ]
+            }
+          ],
+          "fixtureFailure": "Observer callback failed before the first browser page was opened"
+        },
+        {
+          "name": "m4-relay",
+          "specPath": "frontend/e2e/m4-relay.spec.ts",
+          "expected": 1,
+          "productSha": "7d356927863a03298bfd72d4e62c5532009f5483",
+          "testDriverSha": "7d356927863a03298bfd72d4e62c5532009f5483",
+          "specBlob": "1faad8c3c02e6572b16d187b5c2ca42d0ea93569",
+          "specSha256": "4ca35d12ef68874fa7ec2dc3b18dc0048f77ee90ea0ba2f3605f18874808adde",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-7d356927\\unpacked\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "3d7bd06bcffaba097f9ff82f0a541b62e58880e7a60a2a548d99b2e73b7cdc65",
+          "backendJarBuildCommit": "7d356927863a03298bfd72d4e62c5532009f5483",
+          "database": "ahc_065_legacy_20261202201948272_14",
+          "pgPort": 55427,
+          "apiPort": 19834,
+          "webPort": 19934,
+          "origin": "http://127.0.0.1:19934",
+          "frontendMode": "Vite development",
+          "desktop": false,
+          "browserMode": "Chromium headless",
+          "usesBrowserSourceModules": true,
+          "unauthRate": "default",
+          "supplementalBackendWalkTrace": false,
+          "passiveClientObservation": "browser-observation.jsonl",
+          "startedUtc": "2026-12-02T20:22:11.847Z",
+          "playwrightExitCode": 0,
+          "prewarm": {
+            "exe": "D:\\Nodejs\\node.exe",
+            "args": [
+              "F:\\AgentHumanCommunity\\.scratch\\codex\\065-rev4-legacy\\prewarm.mjs"
+            ],
+            "exitCode": 0
+          },
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T20:22:24.944Z",
+            "duration": 71859.865,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T20:23:36.931Z",
+          "exitCode": 0,
+          "run": "run-20261202201948272",
+          "tests": [
+            {
+              "title": "两名玩家以 Relay 同步私聊、邀请和圈，并从实际断线和视野切换恢复",
+              "line": 376,
+              "status": "expected",
+              "annotations": [],
+              "errors": []
+            }
+          ]
+        }
+      ],
+      "effectiveAttempt": "run-20261202201948272",
+      "archives": [
+        "rev4-legacy-m4-relay.zip",
+        "rev4-legacy-m4-relay-screens-01.zip"
+      ]
+    }
+  },
+  "testCounts": {
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0
+  },
+  "unrun": [],
+  "startupFailures": [
+    "run-20261202201755169"
+  ],
+  "hostProvenance": "rev4-legacy-host-provenance.zip",
+  "driverSources": "rev4-legacy-driver-sources.zip",
+  "archives": {
+    "rev4-legacy-host-provenance.zip": {
+      "bytes": 18583,
+      "sha256": "0181df2cc68f4daae2f2c634a35e157d84a33ce2504490034fcc8dcafd0c9bb1"
+    },
+    "rev4-legacy-driver-sources.zip": {
+      "bytes": 55380,
+      "sha256": "33b8b01f29e49375228a8238e051b41ffeaba0fdf9455ceae362f8a1852c9ad0"
+    },
+    "rev4-legacy-m3-acceptance.zip": {
+      "bytes": 52083,
+      "sha256": "7ce3f190d45a7bbd7d6443bb87b9c828b0b789d4228760feb2bfff934dc859b4"
+    },
+    "rev4-legacy-m3-acceptance-screens-01.zip": {
+      "bytes": 880278,
+      "sha256": "9ac40c805bb19a72cdfdf169e067a675deb50b0a257eac4e6eaf82d59e0afb37"
+    },
+    "rev4-legacy-m3-acceptance-screens-02.zip": {
+      "bytes": 169086,
+      "sha256": "347a3c41c57577758d70f0f4bcb848d8b34b9762ee774a516be95b0fcca1dcfd"
+    },
+    "rev4-legacy-m4-delegation.zip": {
+      "bytes": 9161,
+      "sha256": "9d4712e18c15026ca53aa7c17a0fb4cf3c7524500c6c4301ff6e45e2a20599b0"
+    },
+    "rev4-legacy-m4-delegation-screens-01.zip": {
+      "bytes": 745156,
+      "sha256": "fa265e52eae524f709abcd90a8b6e6b72fac1f3c7655f032d4e60bacb4a204f8"
+    },
+    "rev4-legacy-m4-relay.zip": {
+      "bytes": 46797,
+      "sha256": "bb5bdac0b7d82aaaf51a760a7bd6b6381a0f04df6ff1d9b769aa64b3758fdbcd"
+    },
+    "rev4-legacy-m4-relay-screens-01.zip": {
+      "bytes": 591688,
+      "sha256": "a69f2a497509568e27df8fb5c3827c8c22efd64136988eaa6a69273fafa4ffa9"
+    }
+  }
+}

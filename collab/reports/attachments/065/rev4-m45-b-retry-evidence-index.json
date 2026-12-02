@@ -1,0 +1,246 @@
+{
+  "format": 1,
+  "maxArchiveBytes": 1000000,
+  "archives": {
+    "rev4-m45-b-retry-receipt-01.zip": {
+      "bytes": 333676,
+      "sha256": "959115d70ecc66a646edb95d7a85857048e79ec3f5bd44ed3b6e166d06b9c2e8"
+    }
+  },
+  "files": {
+    "B/backend.stderr.log": {
+      "bytes": 1416,
+      "sha256": "ad68273781bbc1d05ceaaeca2435a5f4f97661423959d1870593b4b2fdef8270",
+      "pieces": [
+        {
+          "archive": "rev4-m45-b-retry-receipt-01.zip",
+          "member": "B/backend.stderr.log",
+          "bytes": 1416,
+          "sha256": "ad68273781bbc1d05ceaaeca2435a5f4f97661423959d1870593b4b2fdef8270"
+        }
+      ]
+    },
+    "B/database-before.txt": {
+      "bytes": 46,
+      "sha256": "8e5aaf49da5d08e7bed07b9b560bb8d0672e201385ee42410dd18feea3b7eb04",
+      "pieces": [
+        {
+          "archive": "rev4-m45-b-retry-receipt-01.zip",
+          "member": "B/database-before.txt",
+          "bytes": 46,
+          "sha256": "8e5aaf49da5d08e7bed07b9b560bb8d0672e201385ee42410dd18feea3b7eb04"
+        }
+      ]
+    },
+    "B/evidence/a6-wasd-frames.json": {
+      "bytes": 6000932,
+      "sha256": "6f0ca4b129f2efe590f5bd61e97c433d9d877738d5b550ae0073c2ef04e94ea0",
+      "pieces": [
+        {
+          "archive": "rev4-m45-b-retry-receipt-01.zip",
+          "member": "B/evidence/a6-wasd-frames.json.part0001",
+          "bytes": 849986,
+          "sha256": "dacda205cf226816042e19bdb1cba718d8373fe2b7ac5ceab7f520ef167eebef"
+        },
+        {
+          "archive": "rev4-m45-b-retry-receipt-01.zip",
+          "member": "B/evidence/a6-wasd-frames.json.part0002",
+          "bytes": 849989,
+          "sha256": "b1ad19c2f3e75f5059fe9041f136f7e3a12fec10abcf126eaac4deef8d1f4e3b"
+        },
+        {
+          "archive": "rev4-m45-b-retry-receipt-01.zip",
+          "member": "B/evidence/a6-wasd-frames.json.part0003",
+          "bytes": 849979,
+          "sha256": "3207c8701933565093134f3e351f25c59b1334c12117e2b85f91201e424a053f"
+        },
+        {
+          "archive": "rev4-m45-b-retry-receipt-01.zip",
+          "member": "B/evidence/a6-wasd-frames.json.part0004",
+          "bytes": 849993,
+          "sha256": "8cc482f84a0ccd3bc8f6d00566d4456988fdb96f0b80a1930f0677c86290f896"
+        },
+        {
+          "archive": "rev4-m45-b-retry-receipt-01.zip",
+          "member": "B/evidence/a6-wasd-frames.json.part0005",
+          "bytes": 849975,
+          "sha256": "657425153ce36f279ba2514158687b05eac1d13416ad3c383b3b326de41a8cb8"
+        },
+        {
+          "archive": "rev4-m45-b-retry-receipt-01.zip",
+          "member": "B/evidence/a6-wasd-frames.json.part0006",
+          "bytes": 849985,
+          "sha256": "d92534857428bb2013049a4aa7dac4b62ea2ba0dbce4ffaadca3142ee96b1c4a"
+        },
+        {
+          "archive": "rev4-m45-b-retry-receipt-01.zip",
+          "member": "B/evidence/a6-wasd-frames.json.part0007",
+          "bytes": 849981,
+          "sha256": "c9a63dcc68048c538ac09580d39149302e341b2513efea7b6f80235249dbf467"
+        },
+        {
+          "archive": "rev4-m45-b-retry-receipt-01.zip",
+          "member": "B/evidence/a6-wasd-frames.json.part0008",
+          "bytes": 51044,
+          "sha256": "f65c97810e63078e4d79a03e646f949701b26610c4b311b934519a334a8b772c"
+        }
+      ]
+    },
+    "B/git-after.json": {
+      "bytes": 163,
+      "sha256": "e8142f6d767f4055bfdcdbb3e184f151fe5160a2cc6ee52279562e1176fc6be5",
+      "pieces": [
+        {
+          "archive": "rev4-m45-b-retry-receipt-01.zip",
+          "member": "B/git-after.json",
+          "bytes": 163,
+          "sha256": "e8142f6d767f4055bfdcdbb3e184f151fe5160a2cc6ee52279562e1176fc6be5"
+        }
+      ]
+    },
+    "B/git-before.json": {
+      "bytes": 163,
+      "sha256": "e8142f6d767f4055bfdcdbb3e184f151fe5160a2cc6ee52279562e1176fc6be5",
+      "pieces": [
+        {
+          "archive": "rev4-m45-b-retry-receipt-01.zip",
+          "member": "B/git-before.json",
+          "bytes": 163,
+          "sha256": "e8142f6d767f4055bfdcdbb3e184f151fe5160a2cc6ee52279562e1176fc6be5"
+        }
+      ]
+    },
+    "B/ready.json": {
+      "bytes": 595,
+      "sha256": "2c807844da44070b11f4028740c6de5b4fc353a6e92d8e3f9c801c80b3099f9b",
+      "pieces": [
+        {
+          "archive": "rev4-m45-b-retry-receipt-01.zip",
+          "member": "B/ready.json",
+          "bytes": 595,
+          "sha256": "2c807844da44070b11f4028740c6de5b4fc353a6e92d8e3f9c801c80b3099f9b"
+        }
+      ]
+    },
+    "B/result.json": {
+      "bytes": 432,
+      "sha256": "aa6969df99260b03da135e23d82acdeacea068fd2677d644863e7f3c2af59d46",
+      "pieces": [
+        {
+          "archive": "rev4-m45-b-retry-receipt-01.zip",
+          "member": "B/result.json",
+          "bytes": 432,
+          "sha256": "aa6969df99260b03da135e23d82acdeacea068fd2677d644863e7f3c2af59d46"
+        }
+      ]
+    },
+    "analysis/qa-065v11-audit.py": {
+      "bytes": 42544,
+      "sha256": "07c3c69bff18a17d97cc22f2e62ffb04e7f2e337406d6b74ee590a6210f00f67",
+      "pieces": [
+        {
+          "archive": "rev4-m45-b-retry-receipt-01.zip",
+          "member": "analysis/qa-065v11-audit.py",
+          "bytes": 42544,
+          "sha256": "07c3c69bff18a17d97cc22f2e62ffb04e7f2e337406d6b74ee590a6210f00f67"
+        }
+      ]
+    },
+    "independent-audit.json": {
+      "bytes": 26988,
+      "sha256": "902d53e4148b48280095717d453a0168152235548eae6b36d405effd662997a2",
+      "pieces": [
+        {
+          "archive": "rev4-m45-b-retry-receipt-01.zip",
+          "member": "independent-audit.json",
+          "bytes": 26988,
+          "sha256": "902d53e4148b48280095717d453a0168152235548eae6b36d405effd662997a2"
+        }
+      ]
+    },
+    "launcher/rev4-b-retry-plan.json": {
+      "bytes": 1339,
+      "sha256": "5f1efc73dac071c7c797bbe60e9b9e193f868ca3f703942ef0a4aaa7289e2f6b",
+      "pieces": [
+        {
+          "archive": "rev4-m45-b-retry-receipt-01.zip",
+          "member": "launcher/rev4-b-retry-plan.json",
+          "bytes": 1339,
+          "sha256": "5f1efc73dac071c7c797bbe60e9b9e193f868ca3f703942ef0a4aaa7289e2f6b"
+        }
+      ]
+    },
+    "launcher/rev4-b-retry.diff": {
+      "bytes": 774,
+      "sha256": "b9bdc8d8cf8b51d5e5393eb3a5dfab2e34efb7b815f0bdd8bd3e1781ea51b917",
+      "pieces": [
+        {
+          "archive": "rev4-m45-b-retry-receipt-01.zip",
+          "member": "launcher/rev4-b-retry.diff",
+          "bytes": 774,
+          "sha256": "b9bdc8d8cf8b51d5e5393eb3a5dfab2e34efb7b815f0bdd8bd3e1781ea51b917"
+        }
+      ]
+    },
+    "run/alignment.json": {
+      "bytes": 8952,
+      "sha256": "7478281c55a8e3bebe0652a771bfa28243bf2e2e7817985c6f53c85d034236ea",
+      "pieces": [
+        {
+          "archive": "rev4-m45-b-retry-receipt-01.zip",
+          "member": "run/alignment.json",
+          "bytes": 8952,
+          "sha256": "7478281c55a8e3bebe0652a771bfa28243bf2e2e7817985c6f53c85d034236ea"
+        }
+      ]
+    },
+    "run/host-samples.jsonl": {
+      "bytes": 256,
+      "sha256": "c75c307f0ec2fb43e9b89bbebdd898b08e97a1c90b3de4073d7081a3f78f9567",
+      "pieces": [
+        {
+          "archive": "rev4-m45-b-retry-receipt-01.zip",
+          "member": "run/host-samples.jsonl",
+          "bytes": 256,
+          "sha256": "c75c307f0ec2fb43e9b89bbebdd898b08e97a1c90b3de4073d7081a3f78f9567"
+        }
+      ]
+    },
+    "run/run.json": {
+      "bytes": 3260,
+      "sha256": "6a0e80bef590311a2c61bf15eade99a8da9b2e46c9116a9908e44900d8911abc",
+      "pieces": [
+        {
+          "archive": "rev4-m45-b-retry-receipt-01.zip",
+          "member": "run/run.json",
+          "bytes": 3260,
+          "sha256": "6a0e80bef590311a2c61bf15eade99a8da9b2e46c9116a9908e44900d8911abc"
+        }
+      ]
+    },
+    "run/summary.json": {
+      "bytes": 630,
+      "sha256": "9deed7b0daebd95ffa76207cdbbf96328fc7b1a44d59a216451f87b256be3006",
+      "pieces": [
+        {
+          "archive": "rev4-m45-b-retry-receipt-01.zip",
+          "member": "run/summary.json",
+          "bytes": 630,
+          "sha256": "9deed7b0daebd95ffa76207cdbbf96328fc7b1a44d59a216451f87b256be3006"
+        }
+      ]
+    },
+    "source/assets/map/m0-auditorium.tmj": {
+      "bytes": 86056,
+      "sha256": "289b8df6f1bb1636d0910aefea62a5a5e534298accd3c6993d3f93d8b8bc7143",
+      "pieces": [
+        {
+          "archive": "rev4-m45-b-retry-receipt-01.zip",
+          "member": "source/assets/map/m0-auditorium.tmj",
+          "bytes": 86056,
+          "sha256": "289b8df6f1bb1636d0910aefea62a5a5e534298accd3c6993d3f93d8b8bc7143"
+        }
+      ]
+    }
+  }
+}

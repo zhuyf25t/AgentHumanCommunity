@@ -1,0 +1,15 @@
+{
+  "product": "7d356927863a03298bfd72d4e62c5532009f5483",
+  "driverCommit": "67d946692eeff440c76fb4fd675071e3f35cc2fa",
+  "driverSha256": "16793c5a5345f742467e30221c1e641c9fc6a00a52d0592638572c23c3cfcd74",
+  "driverCheckout": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-rev4-firstframe-driver",
+  "statusBefore": [],
+  "origin": "http://127.0.0.1:18765",
+  "jarSha256": "3d7bd06bcffaba097f9ff82f0a541b62e58880e7a60a2a548d99b2e73b7cdc65",
+  "frontendEntrypointSha256": "57ddba36c246430a45966f93aaa8afeb8a8d3dee9e3b95a2e7678af08e94ec40",
+  "instanceName": "instance-20261202195633341",
+  "startedUtc": "2026-12-02T20:00:59.9710031Z",
+  "exitCode": 0,
+  "statusAfter": [],
+  "endedUtc": "2026-12-02T20:01:11.2806097Z"
+}
