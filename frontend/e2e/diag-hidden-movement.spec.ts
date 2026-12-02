@@ -538,10 +538,13 @@ async function noKeys(scene: Scene) {
 async function controlKey(world: Page, journal: Journal, index: number) {
   if (map.kind !== "ok") throw new Error(map.reason);
   const grid = map.grid;
-  const position = journal.rows.filter(row => row.source === "page" && row.tab === "A-world" &&
-    (row.kind === "Status" || row.kind === "Correction")).at(-1);
+  const doc = await world.evaluate(() => performance.timeOrigin);
+  const position = () => journal.rows.filter(row => row.source === "page" && row.tab === "A-world" &&
+    row.doc === doc && (row.kind === "Status" || row.kind === "Correction")).at(-1);
+  await expect.poll(() => Boolean(position()), { message: "正控须收到当前文档的服务端格位" }).toBe(true);
   const occupied = await world.evaluate(() => [window.movementDiagnostic.peerX, window.movementDiagnostic.peerY]);
-  const { x, y } = position ?? {};
+  const latest = position();
+  const x = latest?.x, y = latest?.y;
   if (typeof x !== "number" || typeof y !== "number") throw new Error("正控缺少服务端格位");
   const candidates = (index % 2 === 0 ? ["d", "a", "w", "s"] : ["a", "d", "s", "w"]) as (keyof typeof keys)[];
   for (const distance of [2, 1]) {
@@ -588,7 +591,8 @@ async function stopMatrix(scene: Scene, stage: string) {
         return Boolean(move);
       }, { message: "正控按键必须触发实际服务端格位变化，且 page/CDP 一致" }).toBe(true);
       j.write("node", "A-world", "control-moved", { stop, dir: keys[key].dir,
-        fromX: move!.from.x, fromY: move!.from.y, toX: move!.to.x, toY: move!.to.y, statusSeq: move!.to.seq });
+        fromX: move!.from.x ?? null, fromY: move!.from.y ?? null,
+        toX: move!.to.x ?? null, toY: move!.to.y ?? null, statusSeq: move!.to.seq });
       const boundary = j.write("node", "A-world", "stop-request", { stop });
       if (stop === "keyup") await world.keyboard.up(key);
       else if (stop === "visibilitychange") await keep.bringToFront();
