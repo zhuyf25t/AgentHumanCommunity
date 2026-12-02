@@ -78,7 +78,7 @@ object GameRules:
     inviteTtlSec = 600,
     missedKeepDays = 7,
     pendingRequestCap = 20,
-    formingSec = 120,
+    formingSec = 90,
     settleQuorum = 3,
     scatterGraceSec = 30,
     settledIdleExpireHours = 72,

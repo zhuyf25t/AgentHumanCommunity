@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { execFile, fork } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { closeSync, mkdirSync, mkdtempSync, openSync, readFileSync, realpathSync, rmSync, writeFileSync, writeSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -17,7 +17,7 @@ assert.match(pidText ?? '', /^[1-9]\d*$/);
 assert.ok(out, 'evidence directory required');
 mkdirSync(out, { recursive: true });
 const raw = join(out, 'observations.ndjson');
-writeFileSync(raw, '', { flag: 'wx' });
+const output = openSync(raw, 'wx');
 const homes = mkdtempSync(join(tmpdir(), 'ahc-m5-balance-'));
 const duration = 900_000;
 const seed = 19060;
@@ -35,7 +35,7 @@ const trialTag = randomUUID().slice(0, 6);
 let start, end, closing = false;
 const faults = [];
 function record(kind, fields = {}) {
-  appendFileSync(raw, JSON.stringify({ at: Date.now(), kind, ...fields }) + '\n');
+  writeSync(output, JSON.stringify({ at: Date.now(), kind, ...fields }) + '\n');
 }
 function fault(message) { faults.push(message); record('fault', { message }); }
 async function until(check, label, timeout = 10_000) {
@@ -60,7 +60,9 @@ async function api(a, path, body, label = path) {
   if (path === 'identity/register' && res.ok) a.cookie = res.headers.getSetCookie()[0].split(';')[0];
   const data = res.status === 204 ? {} : await res.json();
   record('http', { actor: a.role, path: label, status: res.status, ms: Date.now() - before,
-    ...(body?.to && { to: body.to }), ...(res.ok ? {} : { error: data }) });
+    ...(body?.to && { to: body.to }), ...(path==='world/repel' && { target:body.target, avatar:res.ok ? data : undefined }),
+    ...(path==='social/requests' && res.ok && { queued:data.queued }),
+    ...(res.ok ? {} : { error: data }) });
   if (res.status >= 500) fault(a.role + ' server ' + res.status + ' ' + path);
   return { ok: res.ok, data, status: res.status };
 }
@@ -74,6 +76,7 @@ function attach(a) {
   ws.addEventListener('error', () => { if (!closing) fault('ws error ' + a.role); });
   ws.addEventListener('close', event => { if (!closing) fault('ws closed ' + a.role + ' ' + event.code); });
   ws.addEventListener('message', ({ data }) => {
+    if (closing) return;
     const f = JSON.parse(data);
     const at = Date.now();
     if (f.kind === 'Welcome') { a.welcome = f; record('welcome', { actor: a.role, role: f.role }); }
@@ -81,16 +84,19 @@ function attach(a) {
     if (f.kind === 'Status') {
       a.self = f.self;
       a.statusAt = at;
-      if (a.pending) record('statusCandidate', { actor: a.role, sent: a.pending.sent, tile: f.self.avatar.tile,
-        facing: f.self.avatar.facing, route: f.self.route, received: at });
+      if (start && !closing && a.role.startsWith('H')) record('wireStatus', { actor: a.role, tile: f.self.avatar.tile,
+        sent: a.pending?.sent, facing: f.self.avatar.facing, route: f.self.route, received: at });
       if (a.pending && f.self.avatar.facing === a.pending.dir &&
           (dist(f.self.avatar.tile, a.pending.from) === 0 || dist(f.self.avatar.tile, a.pending.to) === 0)) {
         record('walkReply', { actor: a.role, ...a.pending, ms: performance.now() - a.pending.mono, tile: f.self.avatar.tile });
         a.pending = null;
       }
     }
-    if (f.kind === 'Correction' && a.pending) {
-      record('walkCorrection', { actor: a.role, ...a.pending, tile: f.tile }); a.pending = null;
+    if (f.kind === 'Correction' && !closing) {
+      record('wireCorrection', { actor: a.role, tile:f.tile, received:at, sent:a.pending?.sent });
+      if (a.pending) {
+        record('walkCorrection', { actor: a.role, ...a.pending, tile: f.tile }); a.pending = null;
+      }
     }
     const e = f.event?.event;
     if (f.kind === 'Relay' && e?.kind === 'CircleChanged') {
@@ -108,8 +114,9 @@ async function invokeCli(a, args) {
   const wait = args[0] === 'wait';
   const child = fork(cli, args, { silent: true, windowsHide: true, execArgv: wait ? ['--import', timing] : [],
     env: { ...process.env, AHC_HOME: a.home } });
-  let stdout = '', stderr = '', wire, delivered;
-  child.on('message', value => { wire = value; });
+  let stdout = '', stderr = '', delivered;
+  const exchanges = [];
+  child.on('message', value => { exchanges.push(value); });
   child.stdout.setEncoding('utf8').on('data', chunk => { stdout += chunk; delivered = Date.now(); });
   child.stderr.setEncoding('utf8').on('data', chunk => { stderr += chunk; });
   const timer = setTimeout(() => child.kill(), 40_000);
@@ -121,9 +128,11 @@ async function invokeCli(a, args) {
     try { rejected = JSON.parse(stdout); } catch { /* Some client failures have no response body. */ }
   }
   const error = code === 0 ? undefined : rejected?.kind ?? stderr.match(/Cooldown|RateLimited|NotEnoughMp|OutOfRange|Conflict|NotFound|Forbidden|Paused/i)?.[0] ?? 'CLI error';
-  record('cli', { actor: a.role, command: args[0], code, error, ...(rejected?.until && { until: rejected.until }),
-    ...(rejected?.retryAfterMs && { retryAfterMs: rejected.retryAfterMs }), ...(wait && { wire }) });
-  return { code, error, rejected, stdout, wire, delivered };
+  record('cli', { actor: a.role, command: args[0], code, error, eventSeq: a.currentEvent,
+    ...(['say','answer','read','greet','body','memo'].includes(args[0]) && { target: args[1] }),
+    ...(rejected?.until && { until: rejected.until }),
+    ...(rejected?.retryAfterMs && { retryAfterMs: rejected.retryAfterMs }), ...(wait && { exchanges }) });
+  return { code, error, rejected, stdout, wire: exchanges.at(-1), delivered };
 }
 async function runCli(a, args) {
   for (let attempt = 0; ; attempt++) {
@@ -193,15 +202,25 @@ async function agentLoop(a) {
     const { stdout, wire, delivered } = await runCli(a, ['wait', '--json']);
     const d = JSON.parse(stdout);
     assert.ok(wire, 'CLI wait transport timing missing');
-    record('wait', { actor: a.role, ...wire, delivered, gap: d.gap, cursor: d.cursor,
-      events: d.events.map(e => ({ seq: e.seq, at: e.at, type: e.event.kind })), me: d.view.me });
+    record('wait', { actor: a.role, ...wire, delivered, resumed: Date.now(), gap: d.gap, cursor: d.cursor,
+      events: d.events.map(e => ({ ...e, type: e.event.kind })), me: d.view.me });
     if (Date.now() >= end || closing) break;
-    for (const {event} of d.events) {
+    if (d.gap) await runCli(a, ['look','--json']);
+    for (const {seq,event} of d.events) {
+      if (seq <= (a.handledSeq ?? 0)) continue;
+      a.handledSeq = seq;
+      a.currentEvent = seq;
+      if (event.kind === 'Invited' && event.invite.kind === 'ToGroup') {
+        await runCli(a, ['ask', '收到永久群邀请 ' + event.invite.target + '，请选择。', '加入', '婉拒']);
+        continue;
+      }
+      if (d.view.me.cooldownSec > 0 && event.kind !== 'Hit') continue;
       if (event.kind === 'Invited' && ['Acquaint','ToCircle'].includes(event.invite.kind)) {
         const to = event.invite.kind === 'Acquaint' ? '@' + event.invite.from : event.invite.target;
         await runCli(a, ['answer', to, 'yes']);
       } else if (event.kind === 'Said' && event.place.kind === 'Dm' && event.line.via === 'Human') {
         await runCli(a, ['say', '@' + event.line.from, '收到，我们在大礼堂见。']);
+        await runCli(a, ['read', event.ref]);
       } else if (event.kind === 'Digest') {
         await runCli(a, ['memo', event.ref, '--set', '大家在大礼堂附近散步。']);
         if (digests++ % 3 === 0) await runCli(a, ['say', event.ref, '我在圈里，稍后一起走。']);
@@ -213,6 +232,7 @@ async function agentLoop(a) {
         }
       }
     }
+    a.currentEvent = undefined;
   }
 }
 
@@ -228,8 +248,14 @@ async function inbox(a) {
       await api(a, 'social/circle/respond', { circle: s.circle, accept: a.role !== 'Observer' });
     } else if (s.kind === 'ToGroup') {
       const accept = a.i % 4 !== 3;
+      if (a.role.startsWith('A')) {
+        const asks = requireOK(await api(a,'agent/asks'), 'owner asks');
+        const ask = asks.find(q => q.question.includes(s.group.slice(0,8)));
+        if (!ask) continue;
+        requireOK(await api(a,'agent/asks/answer',{ask:ask.id, choice:accept ? 0 : 1}), 'owner choice');
+      }
       const vote = await api(a, 'social/group/respond', { group: s.group, accept });
-      record('vote', { actor: a.role, group: s.group, accept, status: vote.status });
+      record('vote', { actor: a.role, voter:a.id, group: s.group, accept, status: vote.status, via:'owner session' });
     }
   }
 }
@@ -246,13 +272,17 @@ async function social(tick) {
     if (tick === 0) await greet(humans()[0], humans()[1]);
   }
   if (tick === 300) {
+    const sent = Date.now();
     const group = requireOK(await api(humans()[0], 'social/circle/save-as-group', { circle: circleIds[0].id, name: '礼堂散步群' }), 'save at minute five');
+    record('ballot', { id: group.id, circle: circleIds[0].id, phase: group.phase, sent, scheduled:start+300_000,
+      candidates: liveCircles.get(circleIds[0].id).members.filter(id=>id!==humans()[0].id) });
     record('group', { id: group.id, phase: group.phase.kind, owner: humans()[0].role });
   }
   if (tick % 10 === 2) await Promise.all(actors.map(inbox));
   if (tick % 24 === 6) {
     await Promise.all(humans().map(async a => {
-      const visible = a.roster.map(v => actors.find(p => p.id === v.accountId)).filter(p => p && p !== a && p.role !== 'Observer' && !a.greeted.has(p.id));
+      const visible = a.roster.map(v => actors.find(p => p.id === v.accountId))
+        .filter(p => p && p !== a && p.role !== 'Observer' && !a.greeted.has(p.id)).sort((p,q) => p.i-q.i);
       const different = visible.filter(p => p.role.startsWith('A'));
       const peers = different.length ? different : visible;
       await greet(a, peers[Math.floor(random(a) * peers.length)]);
@@ -274,7 +304,7 @@ async function social(tick) {
       if (circle && (i + Math.floor(tick / 9)) % 3 === 0)
         await api(a, 'chat/send', { conversation: circle.conversation, body: '大家散步到哪儿了 ' + tick, key: randomUUID() }, 'chat/circle');
       for (const g of r.groups ?? []) if (i === 0 && a.groupPhase !== g.phase.kind) {
-        a.groupPhase = g.phase.kind; record('group', { id: g.id, phase: g.phase.kind, members: g.members.length });
+        a.groupPhase = g.phase.kind; record('group', { id: g.id, phase: g.phase.kind, members: g.members.length, memberIds:g.members });
       }
     }
   }
@@ -288,9 +318,10 @@ async function social(tick) {
 }
 async function cpu() {
   const {stdout} = await runFile('powershell.exe', ['-NoProfile','-NonInteractive','-Command',
-    '(Get-Process -Id ' + pidText + ').TotalProcessorTime.TotalSeconds.ToString([Globalization.CultureInfo]::InvariantCulture)'], {windowsHide:true});
-  const seconds = Number(stdout.trim()); assert.ok(Number.isFinite(seconds));
-  record('cpu', { seconds, pid: Number(pidText) });
+    '$p = Get-Process -Id ' + pidText + '; [pscustomobject]@{ seconds=$p.TotalProcessorTime.TotalSeconds; sampled=[DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds(); processStart=$p.StartTime.ToUniversalTime().Ticks.ToString(); logicalCores=[Environment]::ProcessorCount } | ConvertTo-Json -Compress'], {windowsHide:true});
+  const sample = JSON.parse(stdout);
+  assert.ok(Number.isFinite(sample.seconds));
+  record('cpu', { ...sample, pid: Number(pidText) });
 }
 async function sampleCpu() {
   for (let at = start; at <= end && !closing; at += 30_000) {
@@ -309,7 +340,8 @@ async function timetable() {
         const rules = a.welcome.info.rules;
         // The gateway suppresses identical movement snapshots while an idle player's MP regenerates.
         const mp = Math.min(rules.mpMax, a.self.mp + rules.mpRegenPerSec * statusAgeMs / 1000);
-        record('vitals', { actor: a.role, mp, lastStatusMp: a.self.mp, statusAgeMs, tile: a.self.avatar.tile, controller: a.self.avatar.controller.kind,
+        const witnessed = actors.some(p=>p!==a && p.roster.some(v=>v.accountId===a.id) && Date.now()-p.lastRoster<2000);
+        record('vitals', { actor: a.role, mp, lastStatusMp: a.self.mp, statusAgeMs, tile: a.self.avatar.tile, controller: a.self.avatar.controller.kind, witnessed,
           hp: a.self.avatar.controller.hp, cooldownUntil: a.self.socialCooldownUntil, rosterAgeMs: Date.now()-a.lastRoster });
       }
       for (const c of liveCircles.values()) {
@@ -339,6 +371,7 @@ try {
   assert.equal(dirname(resolvedHomes), realpathSync(tmpdir()));
   assert.ok(basename(resolvedHomes).startsWith('ahc-m5-balance-'));
   rmSync(resolvedHomes, { recursive: true, force: true });
+  closeSync(output);
   const summary = summarize(readFileSync(raw,'utf8').trim().split('\n').filter(Boolean).map(line => JSON.parse(line)));
   writeFileSync(join(out,'summary.json'), JSON.stringify(summary,null,2) + '\n');
   console.log(JSON.stringify(summary.checks));

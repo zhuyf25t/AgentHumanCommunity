@@ -14,7 +14,7 @@ export function summarize(rows) {
     const first = Math.min(...w.events.map(e => Date.parse(e.at)));
     // A pre-existing event means the request observed a backlog, not a sleeping waiter.
     if (first <= w.start || first > w.end) return [];
-    return [{ transport: w.end-first, stdout: w.delivered-first }];
+    return [{ transport: w.end-first, stdout: w.delivered-first, resumed: w.resumed-first, actor: w.actor }];
   });
   const wake = distribution(waking.map(r => r.transport));
   const wakeToCliStdout = distribution(waking.map(r => r.stdout));
@@ -42,34 +42,54 @@ export function summarize(rows) {
   });
   const cpu = rows.filter(r => r.kind === 'cpu');
   const cores = [];
-  for (let i=1;i<cpu.length;i++) cores.push((cpu[i].seconds-cpu[i-1].seconds)*1000/(cpu[i].at-cpu[i-1].at));
+  for (let i=1;i<cpu.length;i++) {
+    const a = cpu[i-1], b = cpu[i];
+    const dt = (b.sampled ?? b.at) - (a.sampled ?? a.at);
+    if (dt>0 && a.processStart===b.processStart) cores.push((b.seconds-a.seconds)*1000/dt);
+  }
   const hits = of('hit');
+  const ballot = of('ballot')[0];
+  const votes = of('vote').filter(v=>v.status===200 && v.group===ballot?.id);
+  const finalGroup = of('group').filter(g=>g.id===ballot?.id).at(-1);
+  const eventActions = new Map(waits.flatMap(w=>w.events.map(e=>[w.actor+'/'+e.seq, e.event])));
+  const handled = cli.filter(c=>c.code===0).map(c=>({ command:c.command, target:c.target, event:eventActions.get(c.actor+'/'+c.eventSeq) }));
+  const dmReplies = handled.filter(c=>c.command==='say' && c.event?.place?.kind==='Dm' && c.target==='@'+c.event.line.from).length;
+  const digestReplies = handled.filter(c=>c.command==='say' && c.event?.kind==='Digest' && c.target===c.event.ref).length;
+  const inviteAnswers = handled.filter(c=>c.command==='answer' && c.event?.kind==='Invited').length;
+  const matureTimed = [...issued.values()].filter(i=>i.expiresAt && Date.parse(i.expiresAt)<=window.end);
   const summary = {
     start: window?.start, end: window?.end, rules: window?.rules, faults: rows.filter(r => r.kind === 'fault').map(r => r.message),
     actors, actorMp: Object.fromEntries(actors.map(actor => [actor, distribution(vitals.filter(r => r.actor === actor).map(r => r.mp))])),
     walks, walksSent: of('walk').length, corrections: of('walkCorrection').length, missing: of('walkMissing').length,
-    wake, wakeToCliStdout, waits: waits.length, timeouts: waits.filter(r => !r.events.length).length,
-    events: counts(waits.flatMap(w => w.events.map(e => e.type))), cpuCores: distribution(cores),
+    wake, wakeToCliStdout, wakeToActionLoop: distribution(waking.map(r=>r.resumed).filter(Number.isFinite)),
+    wakesPerAgent: counts(waking.map(r=>r.actor)), waits: waits.length, timeouts: waits.filter(r => !r.events.length).length,
+    events: counts(waits.flatMap(w => w.events.map(e => e.type))), cpuCores: distribution(cores), hostLogicalCores: cpu[0]?.logicalCores,
     greetings: { attempted: greetings.length, sent: greetings.filter(r => r.status===200).length, accepted: acceptedGreetings.size },
-    invites: { sent: issued.size, timed: [...issued.values()].filter(i => i.expiresAt).length, missed: missed.size },
+    invites: { sent: issued.size, timed: [...issued.values()].filter(i => i.expiresAt).length, matureTimed:matureTimed.length,
+      expiredMature: matureTimed.filter(i=>missed.has(JSON.stringify([i.from,i.to,i.subject,i.expiresAt]))).length, missed: missed.size },
     httpErrorsAndCliRejections: counts(failures), circles, hits: hits.length, knockedOut: hits.filter(r => r.knockedOut).length,
     cooldown: hits.filter(r => r.knockedOut).map(r => ({actor:r.actor, seconds:r.cooldown, at:r.at, spawn:r.tile})),
-    votes: of('vote').filter(r=>r.status===200).length, group: of('group').at(-1)?.phase, permanent: of('permanent').length > 0,
+    votes:votes.length, ballot, finalGroup, group:finalGroup?.phase, dmReplies, digestReplies, inviteAnswers,
+    permanent: of('permanent').length > 0, observedRepels: http.filter(r=>r.path==='world/repel' && r.status===200).length,
     commandsByAgent: Object.fromEntries(actors.filter(a => a.startsWith('A')).map(actor => [actor,counts(cli.filter(r => r.actor===actor && r.code===0).map(r=>r.command))])),
     maxRosterAgeMs: vitals.length ? Math.max(...vitals.map(r => r.rosterAgeMs ?? Infinity)) : null,
   };
   const { faults, group, permanent } = summary;
   const checks = [
     ['900 seconds', !!window && rows.some(r => r.kind==='windowEnd' && r.at>=window.end)],
-    ['15 live sockets, no crash or disconnect', actors.length===15 && !faults.length && summary.maxRosterAgeMs!==null && summary.maxRosterAgeMs < 5000],
+    ['15 live sockets, no crash or disconnect', actors.length===15 && !faults.length && vitals.length===15*180 && summary.maxRosterAgeMs!==null && summary.maxRosterAgeMs < 5000],
+    ['JVM CPU sampled throughout the 15 minutes', cores.length===30 && cores.every(n=>n>=0)],
     ['8 walking humans', new Set(of('walkReply').map(r => r.actor)).size===8 && !summary.missing && summary.walksSent===walks.count+summary.corrections],
     ['6 CLI Agents use wait throughout', actors.filter(a=>a.startsWith('A')).length===6 && actors.filter(a=>a.startsWith('A')).every(a=>
       Array.from({length:15},(_,minute)=>waits.some(w=>w.actor===a && w.at>=window.start+minute*60000 && w.at<window.start+(minute+1)*60000)).every(Boolean))],
-    ['CLI answers invitations, private messages and group digests', ['Invited','Said','Digest'].every(e=>summary.events[e]>0) && ['answer','say','memo'].every(c=>cli.some(r=>r.command===c && r.code===0))],
-    ['circle settled, minute-five ballot active', circles.some(c=>c.formingMs>0) && group==='Active' && summary.votes>0],
-    ['mutual permanent friendship', permanent], ['observed repel and cooldown', summary.knockedOut>0],
+    ['CLI answers invitations, private messages and group digests', inviteAnswers>0 && dmReplies>0 && digestReplies>0],
+    ['circle settled, minute-five ballot active', circles.some(c=>c.id===ballot?.circle && c.formingMs>0) &&
+      Math.abs(ballot.sent-ballot.scheduled)<=2000 && group==='Active' && ballot.candidates.length>0 &&
+      ballot.candidates.every(id=>votes.some(v=>v.voter===id && v.accept===finalGroup.memberIds.includes(id)))],
+    ['mutual permanent friendship', permanent], ['observed repel and cooldown', summary.knockedOut>0 && summary.observedRepels===hits.length &&
+      cli.some(c=>c.error==='Cooldown') && of('vitals').some(v=>v.cooldownUntil && Date.parse(v.cooldownUntil)>v.at && v.controller==='Agent')],
     ['Walk to Status p95 <= 150 ms', walks.count>0 && walks.p95<=150],
-    ['wait wake p95 <= 300 ms', wake.count>0 && wake.p95<=300 && wakeToCliStdout.p95<=300],
+    ['wait wake p95 <= 300 ms', Object.keys(summary.wakesPerAgent).length===6 && wake.p95<=300 && wakeToCliStdout.p95<=300],
   ];
   return { ...summary, checks: checks.map(([name,pass])=>({name,pass})) };
 }

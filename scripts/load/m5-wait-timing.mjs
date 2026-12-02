@@ -2,7 +2,7 @@
 import { channel } from 'node:diagnostics_channel';
 
 const starts = new WeakMap();
-channel('undici:request:create').subscribe(({ request }) => {
+channel('undici:request:bodySent').subscribe(({ request }) => {
   if (request.path.split('?')[0] === '/api/v1/agent/wait') starts.set(request, Date.now());
 });
 channel('undici:request:trailers').subscribe(({ request }) => {

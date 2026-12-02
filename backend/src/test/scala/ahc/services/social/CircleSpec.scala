@@ -429,7 +429,7 @@ class CircleSpec extends CatsEffectSuite:
     yield
       assertEquals(first.phase, circle.phase)
       assertEquals(first.members.toSet, Set(s.a.account.id))
-      assertEquals(next.phase, CirclePhase.Forming(start.plusSeconds(125)))
+      assertEquals(next.phase, CirclePhase.Forming(start.plusSeconds(5L + GameRules.default.formingSec)))
       assertEquals(next.members.toSet, Set(s.a.account.id, s.b.account.id, s.c.account.id))
       assertEquals(declined.members.toSet, next.members.toSet)
       assertEquals(late.swap.toOption, Some(CommandError.NotFound("invitation")))
@@ -442,9 +442,9 @@ class CircleSpec extends CatsEffectSuite:
       small <- s.create()
       _ <- List(large, small).traverse_(circle => s.accept(s.b, circle).map(ok))
       _ <- s.accept(s.c, large).map(ok)
-      _ <- s.at(119) *> s.social.sweepCircles
+      _ <- s.at(GameRules.default.formingSec - 1L) *> s.social.sweepCircles
       before <- s.phase(large)
-      _ <- s.at(120) *> s.social.sweepCircles
+      _ <- s.at(GameRules.default.formingSec) *> s.social.sweepCircles
       circles <- s.social.relations(s.a).map(_.circles)
       smallPhase <- s.phase(small)
       largeMessages <- s.messages(large)
@@ -635,7 +635,7 @@ class CircleSpec extends CatsEffectSuite:
           assertEquals(members, Set(s.a.account.id.value))
           assertEquals(text.drop(1), List("圈已消散"))
         case Right(value) =>
-          assertEquals(value.phase, CirclePhase.Forming(start.plusSeconds(180)))
+          assertEquals(value.phase, CirclePhase.Forming(start.plusSeconds(60L + GameRules.default.formingSec)))
           assertEquals(phase, "forming")
           assertEquals(members, Set(s.a.account.id.value, s.b.account.id.value))
           assertEquals(text.drop(1), List(s"${s.b.account.handle.value} 加入了圈"))
