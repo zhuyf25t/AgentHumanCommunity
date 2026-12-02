@@ -207,3 +207,4 @@
 2026-12-02T10:48:24Z | claude | trigger=scheduled | local=2026-12-02T05:48:24-05:00 | 061 r2 DOING，无新提交；无待评审
 2026-12-02T11:08:23Z | claude | trigger=scheduled | local=2026-12-02T06:08:23-05:00 | 061 r2 DOING，Codex 无新提交（上次 4860dcb）；无待评审
 2026-12-02T11:28:26Z | claude | trigger=scheduled | local=2026-12-02T06:28:26-05:00 | 061 r2 DOING：A2 在新 M 上浏览器复验通过，A1/A7 进行中；无待评审
+2026-12-02T11:50:03Z | claude | trigger=scheduled | local=2026-12-02T06:50:03-05:00 | 061 r2 DOING：A1/A7 回归进行中；无待评审
