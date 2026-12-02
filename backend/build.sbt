@@ -48,10 +48,14 @@ lazy val root = (project in file("."))
       "org.typelevel"                 %% "munit-cats-effect"   % munitCEVersion % Test
     ),
     Compile / run / fork := true,
+    // These suites exercise a real PostgreSQL instance and wall-clock gateway deadlines.
+    Test / parallelExecution := false,
     Test / testOptions += excludeLoad,
     // DriverManager 的自动发现只执行一次，而同一会话的测试可以使用不同的类加载器。
     Test / testOptions += Tests.Setup { (loader: ClassLoader) =>
       Class.forName("org.postgresql.Driver", true, loader)
+      // Initialize the binding on the setup thread before suites request a Logback appender.
+      Class.forName("org.slf4j.LoggerFactory", true, loader).getMethod("getILoggerFactory").invoke(null)
       ()
     },
     LoadTests / fullClasspath := (Test / fullClasspath).value,

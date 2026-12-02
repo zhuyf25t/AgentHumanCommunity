@@ -3,11 +3,13 @@ package ahc.services.realtime.routes
 import ahc.infrastructure.Auth
 import ahc.services.identity.api.IdentityApi
 import ahc.services.identity.objects.ActorKind
-import ahc.services.identity.objects.IdentityTypes.SessionToken
+import ahc.services.identity.objects.IdentityTypes.{AccountId, SessionToken}
 import ahc.services.realtime.api.Gateway
+import ahc.services.realtime.objects.{ClientFrame, ServerFrame}
 import ahc.shared.CommandError
 import cats.effect.IO
 import fs2.Stream
+import io.circe.parser.decode
 import io.circe.syntax.*
 import org.http4s.{HttpRoutes, MediaType, Method, Response, Status, Uri}
 import org.http4s.headers.`Content-Type`
@@ -16,6 +18,29 @@ import org.http4s.websocket.WebSocketFrame
 import org.typelevel.ci.CIString
 
 object WsRoutes:
+  private val traceWalks = sys.env.get("AHC_WALK_TRACE").contains("true")
+
+  /** Opt-in transport diagnostics for matching browser walks with frames emitted on the same connection. */
+  private final class WalkTrace(account: AccountId):
+    private val id = java.util.UUID.randomUUID()
+    def record(event: String, details: String = ""): IO[Unit] =
+      IO.realTimeInstant.flatMap(at => IO.println(s"AHC_WALK_TRACE event=$event connection=$id account=${account.value} utc=$at$details"))
+
+    def received(frame: WebSocketFrame): IO[Unit] = frame match
+      case t: WebSocketFrame.Text => decode[ClientFrame](t.str) match
+        case Right(ClientFrame.Walk(dir)) => record("walk", s" dir=$dir")
+        case _ => IO.unit
+      case _ => IO.unit
+
+    def sending(frame: WebSocketFrame): IO[Unit] = frame match
+      case t: WebSocketFrame.Text => decode[ServerFrame](t.str) match
+        case Right(ServerFrame.Status(self)) =>
+          val tile = self.avatar.tile
+          record("status", s" tile=${tile.x},${tile.y} facing=${self.avatar.facing}")
+        case _ => IO.unit
+      case end: WebSocketFrame.Close if end.closeCode == 1013 => record("overflow", " code=1013")
+      case _ => IO.unit
+
   private val wsPath = Uri.Path.unsafeFromString("/ws")
 
   private def reject(status: Status, error: CommandError): IO[Response[IO]] =
@@ -36,7 +61,11 @@ object WsRoutes:
                   // 握手成功后才启动流。断开、失败或取消均由该流释放 session。
                   builder.withFilterPingPongs(false).build { (incoming: Stream[IO, WebSocketFrame]) =>
                     Stream.resource(gateway.session(actor.account.id)).flatMap { (send, receive) =>
-                      send.mergeHaltBoth(incoming.through(receive).drain)
+                      if traceWalks then
+                        val trace = new WalkTrace(actor.account.id)
+                        val traffic = send.evalTap(trace.sending).mergeHaltBoth(incoming.evalTap(trace.received).through(receive).drain)
+                        (Stream.eval(trace.record("open")).drain ++ traffic).onFinalize(trace.record("close"))
+                      else send.mergeHaltBoth(incoming.through(receive).drain)
                     }
                   }
                 case _ => reject(Status.Unauthorized, CommandError.Unauthenticated)

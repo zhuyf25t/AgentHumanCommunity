@@ -2,11 +2,12 @@ package ahc.services.world
 
 import ahc.services.agent.api.AgentApi
 import ahc.Main
-import ahc.infrastructure.{ApiRouter, AppConfig, Auth}
+import ahc.infrastructure.{ApiRouter, Auth, TestDatabase}
 import ahc.services.identity.api.IdentityApi
 import ahc.services.identity.objects.{Account, Actor, ActorKind, AgentCredential, PairingCodeIssued, PairRequest}
 import ahc.services.identity.objects.IdentityTypes.{AccountId, Email, Handle}
 import ahc.services.profile.api.ProfileApi
+import ahc.services.realtime.TestPongs
 import ahc.services.realtime.api.{Gateway, GatewayTiming}
 import ahc.services.realtime.objects.ServerFrame
 import ahc.services.world.api.WorldApi
@@ -17,7 +18,6 @@ import ahc.shared.SharedTypes.{Mp, Timestamp}
 import cats.effect.{Deferred, IO, Ref, Resource}
 import cats.effect.std.{CyclicBarrier, Queue}
 import cats.syntax.all.*
-import doobie.Transactor
 import doobie.implicits.*
 import doobie.postgres.implicits.*
 import fs2.Stream
@@ -25,17 +25,14 @@ import io.circe.{Decoder, Json}
 import io.circe.parser.decode
 import io.circe.syntax.*
 import munit.CatsEffectSuite
-import org.flywaydb.core.Flyway
 import org.http4s.{Header, HttpApp, Method, Request, Uri}
 import org.http4s.server.websocket.WebSocketBuilder2
 import org.http4s.websocket.WebSocketFrame
 import org.typelevel.ci.CIString
 
-import java.sql.{DriverManager, Statement}
 import java.time.{Instant, OffsetDateTime, ZoneOffset}
 import java.util.UUID
 import scala.concurrent.duration.*
-import scala.util.Using
 
 class MoveToSpec extends CatsEffectSuite:
   private val start = Timestamp.fromInstant(Instant.parse("2026-01-01T00:00:00Z"))
@@ -65,27 +62,7 @@ class MoveToSpec extends CatsEffectSuite:
   private val bentClear = (origin :: Tile(22, 19) :: Tile(23, 20) :: bentWaypoints).toSet
   private val bentMap = loadedMap(bentClear.contains)
 
-  private val database = ResourceSuiteLocalFixture("move-to database", Resource.eval(AppConfig.load).flatMap { config =>
-    val db = config.db
-    val schema = "ahc_move_" + UUID.randomUUID().toString.replace("-", "")
-    def admin[A](run: Statement => A): IO[A] = IO.blocking {
-      Using.resource(DriverManager.getConnection(db.url, db.user, db.password)) { connection =>
-        Using.resource(connection.createStatement())(run)
-      }
-    }
-    Resource.make(admin(_.executeUpdate(s"CREATE SCHEMA $schema")))(_ =>
-      admin(_.executeUpdate(s"DROP SCHEMA $schema CASCADE")).void
-    ).evalMap { _ =>
-      admin { statement =>
-        statement.execute("SELECT pg_advisory_lock(16188001)")
-        Flyway.configure().dataSource(db.url, db.user, db.password).schemas(schema)
-          .locations("classpath:db/migration").cleanDisabled(true).load().migrate()
-        val separator = if db.url.contains("?") then "&" else "?"
-        Transactor.fromDriverManager[IO]("org.postgresql.Driver", s"${db.url}${separator}currentSchema=$schema,public",
-          db.user, db.password, None)
-      }
-    }
-  })
+  private val database = ResourceSuiteLocalFixture("move-to database", TestDatabase.isolated)
   override def munitFixtures = List(database)
 
   private def plusMillis(at: Timestamp, millis: Long): Timestamp =
@@ -240,11 +217,9 @@ class MoveToSpec extends CatsEffectSuite:
       (send, receive) = session
       frames <- Resource.eval(Queue.unbounded[IO, Either[Throwable, ServerFrame]])
       pongs <- Resource.eval(Queue.unbounded[IO, Timestamp])
+      pong <- TestPongs.resource(receive, server.s.clock.get, pongs, error => frames.offer(Left(error)))
       pump = send.evalMap {
-        case ping: WebSocketFrame.Ping =>
-          server.s.clock.get.flatMap { at =>
-            Stream.emit(WebSocketFrame.Pong(ping.data): WebSocketFrame).through(receive).compile.drain *> pongs.offer(at)
-          }
+        case ping: WebSocketFrame.Ping => pong(ping)
         case text: WebSocketFrame.Text =>
           IO.fromEither(decode[ServerFrame](text.str)).flatMap(frame => frames.offer(Right(frame)))
         case close: WebSocketFrame.Close => IO.raiseError(new AssertionError(s"unexpected close ${close.closeCode}"))

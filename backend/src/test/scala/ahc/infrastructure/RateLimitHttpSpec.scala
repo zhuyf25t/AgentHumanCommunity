@@ -19,7 +19,6 @@ import cats.effect.{Deferred, IO, Ref, Resource}
 import cats.effect.std.CyclicBarrier
 import cats.syntax.all.*
 import com.comcast.ip4s.{IpAddress, SocketAddress}
-import doobie.Transactor
 import doobie.implicits.*
 import doobie.postgres.implicits.*
 import fs2.Stream
@@ -27,16 +26,13 @@ import io.circe.{Decoder, Json}
 import io.circe.parser.{decode, parse}
 import io.circe.syntax.*
 import munit.CatsEffectSuite
-import org.flywaydb.core.Flyway
 import org.http4s.{Header, HttpApp, Method, Request, Response, Status, Uri}
 import org.http4s.server.websocket.WebSocketBuilder2
 import org.typelevel.ci.CIString
 
-import java.sql.{DriverManager, Statement}
 import java.time.Instant
 import java.util.UUID
 import scala.concurrent.duration.*
-import scala.util.Using
 
 class RateLimitHttpSpec extends CatsEffectSuite:
   private val start = Instant.parse("2026-01-01T00:00:00Z")
@@ -49,27 +45,7 @@ class RateLimitHttpSpec extends CatsEffectSuite:
   private val grid = WalkGrid.from(64, 64, Vector.fill(64 * 64)(Terrain.Plaza)).fold(fail(_), identity)
   private val map = LoadedMap(MapMeta("rate-test", 64, 64, 16, Tile(20, 20), "rate fixture"), grid)
 
-  private val database = ResourceSuiteLocalFixture("rate limit database", Resource.eval(AppConfig.load).flatMap { config =>
-    val db = config.db
-    val schema = "ahc_rate_" + UUID.randomUUID().toString.replace("-", "")
-    def admin[A](run: Statement => A): IO[A] = IO.blocking {
-      Using.resource(DriverManager.getConnection(db.url, db.user, db.password)) { connection =>
-        Using.resource(connection.createStatement())(run)
-      }
-    }
-    Resource.make(admin(_.executeUpdate(s"CREATE SCHEMA $schema")))(_ =>
-      admin(_.executeUpdate(s"DROP SCHEMA $schema CASCADE")).void
-    ).evalMap { _ =>
-      admin { statement =>
-        statement.execute("SELECT pg_advisory_lock(16188001)")
-        Flyway.configure().dataSource(db.url, db.user, db.password).schemas(schema)
-          .locations("classpath:db/migration").cleanDisabled(true).load().migrate()
-        val separator = if db.url.contains("?") then "&" else "?"
-        Transactor.fromDriverManager[IO]("org.postgresql.Driver", s"${db.url}${separator}currentSchema=$schema,public",
-          db.user, db.password, None)
-      }
-    }
-  })
+  private val database = ResourceSuiteLocalFixture("rate limit database", TestDatabase.isolated)
   override def munitFixtures = List(database)
 
   private def atMillis(millis: Long): Timestamp = Timestamp.fromInstant(start.plusMillis(millis))

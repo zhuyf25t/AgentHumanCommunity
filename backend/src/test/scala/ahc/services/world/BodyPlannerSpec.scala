@@ -38,13 +38,55 @@ class BodyPlannerSpec extends munit.FunSuite:
     assert(destinations.size >= 6, destinations.toString)
   }
 
-  test("SeekCrowd reaches an empty tile two to three tiles from a visible player and pauses") {
+  test("SeekCrowd approaches visible people at an empty target two to three tiles away") {
     val player = Tile(12, 10)
     val scene = empty.copy(people = Set(player), occupied = Set(player))
-    val sim = (0 to 5000 by 100).foldLeft(start(BodyMode.SeekCrowd, Tile(4, 10)))((s, t) => tick(s, t, scene))
-    val d = sim.avatar.tile.distanceTo(player)
-    assert(d >= 2 && d <= 3, d.toString)
-    assert(sim.avatar.stride.isEmpty)
+    val first = tick(start(BodyMode.SeekCrowd, Tile(4, 10)), 0, scene)
+    val goal = first.avatar.target.get
+    assert(goal.distanceTo(player) >= 2 && goal.distanceTo(player) <= 3)
+    val reached = (100 to 2500 by 100).scanLeft(first)((s, t) => tick(s, t, scene))
+    assert(reached.exists(_.avatar.tile == goal))
+  }
+
+  test("SeekCrowd keeps choosing short unoccupied routes around the crowd and follows its moving center") {
+    var sim = start(BodyMode.SeekCrowd, Tile(21, 20))
+    var goals = Set.empty[Tile]
+    var intervals = Set.empty[Long]
+    var selections = 0
+    for t <- 0 to 20000 by 100 do
+      val cx = 22 + (t / 2400).min(6)
+      val people = Set(Tile(cx, 19), Tile(cx, 20), Tile(cx, 21))
+      // Include a reserved, unoccupied-by-people tile in the scene as well.
+      val taken = people + Tile(cx, 22)
+      val before = sim
+      sim = tick(before, t, empty.copy(people = people, occupied = taken))
+      if sim.body.due != before.body.due then
+        val goal = sim.avatar.target.get
+        val interval = sim.body.due.get.instant.toEpochMilli - t
+        assert(!taken(goal))
+        if interval != 3000 then
+          assert(interval >= 1200 && interval <= 2500)
+          assert(goal != sim.avatar.tile)
+          val radius = goal.distanceTo(Tile(cx, 20))
+          assert(radius >= 1 && radius <= 4, s"$t goal=$goal center=$cx")
+          val route = sim.avatar.stride.map(_.to).toList ++ sim.avatar.path
+          assert(route.nonEmpty && route.size <= 3)
+          assert(route.forall(p => !taken(p) && people.exists(_.distanceTo(p) <= 4)))
+          intervals += interval
+          goals += goal
+          selections += 1
+    assert(selections >= 6 && intervals.size > 1 && goals.size >= 4)
+    assert(sim.avatar.tile.distanceTo(Tile(28, 20)) <= 4)
+  }
+
+  test("SeekCrowd stays in place when no visible unoccupied short route exists") {
+    val here = Tile(20, 20)
+    val neighbors = Facing.values.iterator.map(here.next).toSet
+    val scene = empty.copy(people = Set(here.next(Facing.E)), occupied = neighbors)
+    val step = tick(start(BodyMode.SeekCrowd, here), 0, scene)
+    assertEquals(step.avatar.stride, None)
+    assertEquals(step.avatar.target, None)
+    assert(step.body.due.exists(_.instant.toEpochMilli >= 1200))
   }
 
   test("Follow stays near a moving player and emits lost once after ten continuous seconds without sight") {

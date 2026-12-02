@@ -3,7 +3,7 @@ package ahc.services.world
 import ahc.services.agent.api.AgentApi
 import ahc.Load
 import ahc.Main
-import ahc.infrastructure.{ApiRouter, AppConfig, Auth, MapLoader}
+import ahc.infrastructure.{ApiRouter, Auth, TestDatabase, MapLoader}
 import ahc.services.identity.api.IdentityApi
 import ahc.services.identity.objects.{Account, Actor, ActorKind, RegisterRequest}
 import ahc.services.identity.objects.IdentityTypes.*
@@ -15,18 +15,15 @@ import ahc.shared.CommandError
 import ahc.shared.SharedTypes.{Mp, Timestamp}
 import cats.effect.{Deferred, IO, Ref, Resource}
 import cats.syntax.all.*
-import doobie.Transactor
 import doobie.implicits.*
 import doobie.postgres.implicits.*
 import io.circe.parser.decode
 import munit.CatsEffectSuite
-import org.flywaydb.core.Flyway
 import org.http4s.{Header, Method, Request, Uri}
 import org.http4s.server.websocket.WebSocketBuilder2
 import org.typelevel.ci.CIString
 
 import java.nio.file.Path
-import java.sql.{DriverManager, Statement}
 import java.time.{Instant, OffsetDateTime}
 import java.util.UUID
 import scala.concurrent.duration.*
@@ -39,27 +36,7 @@ class WorldSpec extends CatsEffectSuite:
   private val map = ResourceSuiteLocalFixture("auditorium map",
     Resource.eval(MapLoader.load(Path.of("../assets/map/m0-auditorium.tmj"))))
 
-  private val database = ResourceSuiteLocalFixture("world database", Resource.eval(AppConfig.load).flatMap { config =>
-    val db = config.db
-    val schema = "ahc_world_" + UUID.randomUUID().toString.replace("-", "")
-    def admin[A](f: Statement => A): IO[A] = IO.blocking {
-      Using.resource(DriverManager.getConnection(db.url, db.user, db.password)) { conn =>
-        Using.resource(conn.createStatement())(f)
-      }
-    }
-    Resource.make(admin(_.executeUpdate(s"CREATE SCHEMA $schema")))(_ =>
-      admin(_.executeUpdate(s"DROP SCHEMA $schema CASCADE")).void
-    ).evalMap { _ =>
-      admin { st =>
-        st.execute("SELECT pg_advisory_lock(16188001)")
-        Flyway.configure().dataSource(db.url, db.user, db.password).schemas(schema)
-          .locations("classpath:db/migration").cleanDisabled(true).load().migrate()
-        val separator = if db.url.contains("?") then "&" else "?"
-        Transactor.fromDriverManager[IO]("org.postgresql.Driver", s"${db.url}${separator}currentSchema=$schema,public",
-          db.user, db.password, None)
-      }
-    }
-  })
+  private val database = ResourceSuiteLocalFixture("world database", TestDatabase.isolated)
   private val websocket = ResourceSuiteLocalFixture("HTTP router", for
     gateway <- Gateway.live(WorldApi.m0Placeholder, GatewayTiming.from(GameRules.default))
     builder <- Resource.eval(WebSocketBuilder2[IO])

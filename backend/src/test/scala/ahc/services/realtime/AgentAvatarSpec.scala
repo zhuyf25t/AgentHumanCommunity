@@ -2,7 +2,7 @@ package ahc.services.realtime
 
 import ahc.services.agent.api.AgentApi
 import ahc.Main
-import ahc.infrastructure.{ApiRouter, AppConfig, Auth, MapLoader}
+import ahc.infrastructure.{ApiRouter, Auth, TestDatabase, MapLoader}
 import ahc.services.chat.objects.{Author, Message, SendRequest}
 import ahc.services.chat.objects.ChatTypes.MessageBody
 import ahc.services.identity.api.IdentityApi
@@ -21,7 +21,6 @@ import ahc.shared.SharedTypes.{IdempotencyKey, Mp, Timestamp}
 import cats.effect.{Deferred, IO, Ref, Resource}
 import cats.effect.std.{CyclicBarrier, Queue}
 import cats.syntax.all.*
-import doobie.Transactor
 import doobie.implicits.*
 import doobie.postgres.implicits.*
 import fs2.{Pipe, Stream}
@@ -29,18 +28,15 @@ import io.circe.{Decoder, Json}
 import io.circe.parser.{decode, parse}
 import io.circe.syntax.*
 import munit.CatsEffectSuite
-import org.flywaydb.core.Flyway
 import org.http4s.{Header, HttpApp, Method, Request, Uri}
 import org.http4s.server.websocket.WebSocketBuilder2
 import org.http4s.websocket.WebSocketFrame
 import org.typelevel.ci.CIString
 
 import java.nio.file.Path
-import java.sql.{DriverManager, Statement}
 import java.time.{Instant, OffsetDateTime, ZoneOffset}
 import java.util.UUID
 import scala.concurrent.duration.*
-import scala.util.Using
 
 class AgentAvatarSpec extends CatsEffectSuite:
   private val start = Timestamp.fromInstant(Instant.parse("2026-01-01T00:00:00Z"))
@@ -52,27 +48,7 @@ class AgentAvatarSpec extends CatsEffectSuite:
 
   private val map = ResourceSuiteLocalFixture("avatar map",
     Resource.eval(MapLoader.load(Path.of("../assets/map/m0-auditorium.tmj"))))
-  private val database = ResourceSuiteLocalFixture("avatar database", Resource.eval(AppConfig.load).flatMap { config =>
-    val db = config.db
-    val schema = "ahc_avatar_" + UUID.randomUUID().toString.replace("-", "")
-    def admin[A](run: Statement => A): IO[A] = IO.blocking {
-      Using.resource(DriverManager.getConnection(db.url, db.user, db.password)) { connection =>
-        Using.resource(connection.createStatement())(run)
-      }
-    }
-    Resource.make(admin(_.executeUpdate(s"CREATE SCHEMA $schema")))(_ =>
-      admin(_.executeUpdate(s"DROP SCHEMA $schema CASCADE")).void
-    ).evalMap { _ =>
-      admin { statement =>
-        statement.execute("SELECT pg_advisory_lock(16188001)")
-        Flyway.configure().dataSource(db.url, db.user, db.password).schemas(schema)
-          .locations("classpath:db/migration").cleanDisabled(true).load().migrate()
-        val separator = if db.url.contains("?") then "&" else "?"
-        Transactor.fromDriverManager[IO]("org.postgresql.Driver", s"${db.url}${separator}currentSchema=$schema,public",
-          db.user, db.password, None)
-      }
-    }
-  })
+  private val database = ResourceSuiteLocalFixture("avatar database", TestDatabase.isolated)
   override def munitFixtures = List(map, database)
 
   // CatsEffectSuite derives its outer watchdog from this timeout. L14 runs fifty real database cycles.
@@ -241,9 +217,9 @@ class AgentAvatarSpec extends CatsEffectSuite:
       (send, receive) = session
       frames <- Resource.eval(Queue.unbounded[IO, Either[Throwable, Received]])
       pongs <- Resource.eval(Queue.unbounded[IO, Timestamp])
+      pong <- TestPongs.resource(receive, server.clock.get, pongs, error => frames.offer(Left(error)))
       pump = send.evalMap {
-        case ping: WebSocketFrame.Ping =>
-          server.clock.get.flatMap(at => push(receive, WebSocketFrame.Pong(ping.data)) *> pongs.offer(at))
+        case ping: WebSocketFrame.Ping => pong(ping)
         case text: WebSocketFrame.Text =>
           IO.fromEither(parse(text.str)).flatMap { json =>
             IO.fromEither(json.as[ServerFrame]).flatMap(frame => frames.offer(Right(Received(frame, json))))

@@ -52,6 +52,19 @@ private[ahc] object BodyPlanner:
             .sortBy(t => (-visited.iterator.map(_.distanceTo(t)).min, jitter(t), t.y, t.x))
           segment(choices, wander = true)
 
+    def mingle(nearest: Tile => Double, cx: Double, cy: Double): BodyStep =
+      val at = Timestamp.fromInstant(now.instant.plusMillis(1200L + Math.floorMod(jitter(here), 1301)))
+      val near = seen.filter(t => nearest(t) <= 4 && !scene.occupied(t)) + here
+      def steps(t: Tile): Int = math.abs(here.x - t.x) + math.abs(here.y - t.y)
+      val targets = near.iterator.filter { t =>
+        val radius = math.hypot(t.x - cx, t.y - cy)
+        t != here && steps(t) <= 3 && radius >= 1 && radius <= 4 && grid.isWalkable(t)
+      }.toVector.sortBy(t => (-steps(t), visited.contains(t), jitter(t), t.y, t.x))
+      val next = targets.iterator.flatMap { t =>
+        PathFinder.find(grid, here, t, near, 3).map(path => Movement.follow(avatar, t, path, now, rules))
+      }.nextOption().getOrElse(avatar)
+      BodyStep(body.copy(due = Some(at), wanderingTo = None), next)
+
     body.mode match
       case BodyMode.Idle => keep
       case BodyMode.Wander => wander()
@@ -59,11 +72,11 @@ private[ahc] object BodyPlanner:
       case BodyMode.SeekCrowd if !ready => keep
       case BodyMode.SeekCrowd =>
         def nearest(t: Tile) = scene.people.iterator.map(_.distanceTo(t)).min
+        val cx = scene.people.iterator.map(_.x.toDouble).sum / scene.people.size
+        val cy = scene.people.iterator.map(_.y.toDouble).sum / scene.people.size
         if nearest(here) <= 3 then
-          BodyStep(body.copy(due = Some(now.plusSeconds(3)), wanderingTo = None), stop)
+          if busy then keep else mingle(nearest, cx, cy)
         else
-          val cx = scene.people.iterator.map(_.x.toDouble).sum / scene.people.size
-          val cy = scene.people.iterator.map(_.y.toDouble).sum / scene.people.size
           val closestCircle = scene.openCircles.minByOption(c => (here.distanceTo(c), c.y, c.x))
           def attraction(t: Tile) =
             if closestCircle.exists(_.distanceTo(here) < math.hypot(cx - here.x, cy - here.y)) then closestCircle.get.distanceTo(t)

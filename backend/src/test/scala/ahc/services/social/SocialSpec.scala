@@ -1,7 +1,7 @@
 package ahc.services.social
 
 import ahc.services.agent.api.AgentApi
-import ahc.infrastructure.{ApiRouter, AppConfig, Auth}
+import ahc.infrastructure.{ApiRouter, Auth, TestDatabase}
 import ahc.services.chat.api.{ChatApi, ConversationAccess, ConversationCategory}
 import ahc.services.chat.objects.*
 import ahc.services.chat.objects.ChatTypes.*
@@ -18,24 +18,21 @@ import ahc.services.world.api.WorldApi
 import ahc.services.world.objects.*
 import ahc.shared.CommandError
 import ahc.shared.SharedTypes.{IdempotencyKey, Mp, Timestamp}
-import cats.effect.{IO, Ref, Resource}
+import cats.effect.{IO, Ref}
 import cats.effect.std.CyclicBarrier
 import cats.syntax.all.*
-import doobie.{Transactor, Update}
+import doobie.Update
 import doobie.implicits.*
 import doobie.postgres.implicits.*
 import io.circe.parser.decode
 import io.circe.syntax.*
 import munit.CatsEffectSuite
-import org.flywaydb.core.Flyway
 import org.http4s.{Header, Method, Request, Uri}
 import org.http4s.server.websocket.WebSocketBuilder2
 import org.typelevel.ci.CIString
 
-import java.sql.{DriverManager, Statement}
 import java.time.Instant
 import java.util.UUID
-import scala.util.Using
 
 private[social] final class SocialTestWorld(
     val positions: Ref[IO, List[AvatarView]], val balances: Ref[IO, Map[AccountId, Mp]]
@@ -63,25 +60,7 @@ class SocialSpec extends CatsEffectSuite:
   private val start = Timestamp.fromInstant(Instant.parse("2026-01-01T00:00:00Z"))
   private val day = 24L * 60 * 60
   private val forbidden = CommandError.Forbidden("conversation")
-  private val db = ResourceSuiteLocalFixture("isolated social database", Resource.eval(AppConfig.load).flatMap { cfg =>
-    val config = cfg.db
-    val schema = "ahc_social_" + UUID.randomUUID().toString.replace("-", "")
-    def admin[A](run: Statement => A): IO[A] = IO.blocking {
-      Using.resource(DriverManager.getConnection(config.url, config.user, config.password)) { connection =>
-        Using.resource(connection.createStatement())(run)
-      }
-    }
-    Resource.make(admin(_.executeUpdate(s"CREATE SCHEMA $schema")))(_ =>
-      admin(_.executeUpdate(s"DROP SCHEMA $schema CASCADE")).void
-    ).evalMap { _ => admin { statement =>
-      statement.execute("SELECT pg_advisory_lock(16188001)")
-      Flyway.configure().dataSource(config.url, config.user, config.password).schemas(schema)
-        .locations("classpath:db/migration").cleanDisabled(true).load().migrate()
-      val sep = if config.url.contains("?") then "&" else "?"
-      Transactor.fromDriverManager[IO]("org.postgresql.Driver", s"${config.url}${sep}currentSchema=$schema,public",
-        config.user, config.password, None)
-    }}
-  })
+  private val db = ResourceSuiteLocalFixture("isolated social database", TestDatabase.isolated)
   override def munitFixtures = List(db)
 
   private def player(name: String): Actor =

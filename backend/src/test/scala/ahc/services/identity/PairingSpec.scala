@@ -75,7 +75,7 @@ class PairingSpec extends CatsEffectSuite:
       events.add(layout.doLayout(event))
       ()
 
-  private val rootLogger = LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME).asInstanceOf[Logger]
+  private lazy val rootLogger = LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME).asInstanceOf[Logger]
   private val logs = ResourceSuiteLocalFixture("pairing log capture", Resource.make(IO {
     val capture = new Capture
     capture.setContext(rootLogger.getLoggerContext)
