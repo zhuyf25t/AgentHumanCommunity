@@ -1,0 +1,92 @@
+工单 062 A2 · Windows 试玩包同机验收记录
+
+环境为 Windows 10 Enterprise LTSC 2021（内部版本 19044）宿主机。将发布包放进独立目录；启动进程的 PATH 仅提供 Windows 系统路径和 JBR OpenJDK 21.0.10。HOME、Java user.home 及 TEMP 指向工作区内隔离目录。宿主机已有其他软件，未验证全新 Windows 机器或虚拟机。
+
+同机使用环回与 vEthernet (WSL) 私有 IPv4，未验证另一设备的 Wi-Fi 访问。启动采用说明中的 Windows PowerShell 命令，并加 `--port 28762` 使用专用端口。
+
+Codex 命令沙箱的受限令牌使 PostgreSQL 的 pg_ctl 报 `could not create restricted token: error code 87`。以下验收经工具批准在命令沙箱外以当前 Windows 用户运行，仍使用上述隔离目录与 PATH。
+
+取证方式为 Windows PowerShell 实际 stdout/stderr 和验收程序的探针输出。Windows ConPTY 在后台发送 Ctrl+C，从未接管桌面。文字按原有 UTF-8 或 CP936 解码后统一存为 UTF-8。PNG 是同一终端实录的无头渲染。
+
+Source SHA: 08f09b494002252e460247ca209e3dd1f8d00b06
+ahc-lan.zip SHA-256: 6a7f012e439cf16595458efc378ed3ec7bebb22d8573088af27d56ecdabd04c1
+ahc-lan.jar SHA-256: d5949329061f0093a03e047b6acad4e687a27504b443a873063f27e16a499b4b
+start.ps1 SHA-256: f45dd3487c7c26b4ec95f68638483e01f8ea27eb05b2b7a67a0d767d5944106c
+start.sh SHA-256: 2ea1d8e7ba233147c2caea49c55ce4f4a8730d19d8ed3f2079df31392fcd3d4a
+LAN-PLAY.md SHA-256: fbe1e7e9523fbe46ac4260ef62bb51d790e261f3a830e7307bd5c038bc6f278c
+Windows host build: 19044. Isolated package, PATH, profile and temporary directory.
+Launch package: F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T130247336698Z\package
+Isolated home: F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T130247336698Z\home
+Windows PowerShell 5.1.19041.6691
+Get-Command java: D:\IntelliJ IDEA 2025.3.4\jbr\bin\java.exe
+Get-Command node: absent
+Get-Command npm: absent
+Get-Command sbt: absent
+Get-Command psql: absent
+Get-Command pg_ctl: absent
+    java.version = 21.0.10
+    os.arch = amd64
+    user.home = F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T130247336698Z\home
+openjdk version "21.0.10" 2026-01-20
+PowerShell home: F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T130247336698Z\home
+
+[first start]
+PS F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T130247336698Z\package> powershell -NoProfile -ExecutionPolicy Bypass -File .\start.ps1 --port 28762
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T130247336698Z\home
+SLF4J(I): Connected with provider of type [ch.qos.logback.classic.spi.LogbackServiceProvider]
+内嵌 PostgreSQL 已就绪，数据目录：F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T130247336698Z\home\.ahc-lan\pgdata
+本机打开：http://localhost:28762
+把这个地址发给朋友：http://172.27.160.1:28762
+按 Ctrl+C 关服。
+GET http://127.0.0.1:28762/api/v1/lan/info -> 200, private IPv4 URLs: ['http://172.27.160.1:28762']
+Embedded PostgreSQL PG_VERSION=16 in isolated home.
+JDBC read-only: Flyway successful versioned migration rows = 4; citext extension installed = true; 'A'::citext = 'a'::citext = true; accounts.email type = citext
+GET http://127.0.0.1:28762/ -> 200, text/html, 429 bytes
+GET http://127.0.0.1:28762/register -> 200, text/html, 429 bytes
+GET http://127.0.0.1:28762/assets/index-ko5C9uZj.js -> 200, application/javascript, 675800 bytes
+GET http://127.0.0.1:28762/api/v1/world/info -> 200, application/json, 871 bytes
+GET http://127.0.0.1:28762/skill/SKILL.md -> 200, text/markdown, 12330 bytes
+SKILL.md HTTP SHA-256: 27ad30988fb0f859d51923c954fb3c4962494c610b6d114fbbb63028b8e10c59
+GET http://127.0.0.1:28762/skill/ahc.mjs -> 200, application/javascript, 42870 bytes
+ahc.mjs HTTP SHA-256: 3f2ce495a8e246882d673664f9f1c3a05318007b4aa372e193ff2e951b7b480d
+GET http://127.0.0.1:28762/skill/tools.json -> 200, application/json, 43891 bytes
+tools.json HTTP SHA-256: f369cdac93dd8998e9be8719e293481f4502924d7302270143c3d2c23afbdeca
+GET http://172.27.160.1:28762/ -> 200, text/html, 429 bytes
+POST http://127.0.0.1:28762/api/v1/identity/register -> 200
+Harness sent Ctrl+C through Windows ConPTY.
+Windows PowerShell exit code: 1. TCP 127.0.0.1:28762 is closed.
+Embedded PostgreSQL loopback TCP 54144 and postmaster.pid: closed and removed.
+
+[restart]
+PS F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T130247336698Z\package> powershell -NoProfile -ExecutionPolicy Bypass -File .\start.ps1 --port 28762
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T130247336698Z\home
+SLF4J(I): Connected with provider of type [ch.qos.logback.classic.spi.LogbackServiceProvider]
+内嵌 PostgreSQL 已就绪，数据目录：F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T130247336698Z\home\.ahc-lan\pgdata
+本机打开：http://localhost:28762
+把这个地址发给朋友：http://172.27.160.1:28762
+按 Ctrl+C 关服。
+GET http://127.0.0.1:28762/api/v1/lan/info -> 200, private IPv4 URLs: ['http://172.27.160.1:28762']
+Embedded PostgreSQL PG_VERSION=16 in isolated home.
+POST http://127.0.0.1:28762/api/v1/identity/login -> 200
+Same account ID after restart.
+Harness sent Ctrl+C through Windows ConPTY.
+Windows PowerShell exit code: 1. TCP 127.0.0.1:28762 is closed.
+Embedded PostgreSQL loopback TCP 54370 and postmaster.pid: closed and removed.
+
+[reset]
+PS F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T130247336698Z\package> powershell -NoProfile -ExecutionPolicy Bypass -File .\start.ps1 --reset --port 28762
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T130247336698Z\home
+SLF4J(I): Connected with provider of type [ch.qos.logback.classic.spi.LogbackServiceProvider]
+内嵌 PostgreSQL 已就绪，数据目录：F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T130247336698Z\home\.ahc-lan\pgdata
+本机打开：http://localhost:28762
+把这个地址发给朋友：http://172.27.160.1:28762
+按 Ctrl+C 关服。
+GET http://127.0.0.1:28762/api/v1/lan/info -> 200, private IPv4 URLs: ['http://172.27.160.1:28762']
+Embedded PostgreSQL PG_VERSION=16 in isolated home.
+POST http://127.0.0.1:28762/api/v1/identity/login -> 401
+POST http://127.0.0.1:28762/api/v1/identity/register -> 200
+Prior login was rejected after reset. The same email registered with a new account ID.
+Harness sent Ctrl+C through Windows ConPTY.
+Windows PowerShell exit code: 1. TCP 127.0.0.1:28762 is closed.
+Embedded PostgreSQL loopback TCP 54481 and postmaster.pid: closed and removed.
+A2 isolated Windows runtime checks completed.

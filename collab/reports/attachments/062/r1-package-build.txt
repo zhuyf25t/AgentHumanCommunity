@@ -1,0 +1,35 @@
+
+> ahc-frontend@0.0.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 136 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.43 kB │ gzip:   0.32 kB
+dist/assets/index-CevsUS2i.css   39.54 kB │ gzip:   8.87 kB
+dist/assets/index-ko5C9uZj.js   675.80 kB │ gzip: 171.98 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 5.94s
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (file:/C:/Program%20Files%20(x86)/sbt/bin/sbt-launch.jar)
+WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[info] welcome to sbt 1.10.7 (Eclipse Adoptium Java 25.0.2)
+[info] loading settings for project backend-build from plugins.sbt...
+[info] loading project definition from F:\AgentHumanCommunity\.scratch\codex\062-package-checkout\backend\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to ahc-backend (in build file:/F:/AgentHumanCommunity/.scratch/codex/062-package-checkout/backend/)
+[warn] multiple main classes detected: run 'show discoveredMainClasses' to see the list
+[info] 29 file(s) merged using strategy 'Rename' (Run the task at debug level to see the details)
+[info] 124 file(s) merged using strategy 'Discard' (Run the task at debug level to see the details)
+[info] 2 file(s) merged using strategy 'FilterDistinctLines' (Run the task at debug level to see the details)
+[info] Built: F:\AgentHumanCommunity\.scratch\codex\062-package-checkout\backend\target\scala-3.3.4\ahc-lan.jar
+[info] Jar hash: 1bce73bd815f59dbdcfcf28ca12cdcd3d2fc0618
+[success] Total time: 24 s, completed 2026年12月2日 21:01:46
+LAN package: F:\AgentHumanCommunity\.scratch\codex\062-package-checkout\dist/ahc-lan.zip

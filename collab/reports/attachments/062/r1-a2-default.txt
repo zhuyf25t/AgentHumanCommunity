@@ -1,0 +1,43 @@
+工单 062 A2 · Windows 默认启动命令与端口
+
+Windows 10 Enterprise LTSC 2021 宿主机，独立 PATH、HOME 和 TEMP。按 LAN-PLAY.md 执行原命令，使用默认端口 8765。端口在启动前空闲。
+日志保留 Windows PowerShell 实际输出和探针结果。Ctrl+C 由 Windows ConPTY 发送。私有 IPv4 172.27.160.1 属于本机 vEthernet (WSL)，同机访问。
+
+Source SHA: 08f09b494002252e460247ca209e3dd1f8d00b06
+ahc-lan.zip SHA-256: 6a7f012e439cf16595458efc378ed3ec7bebb22d8573088af27d56ecdabd04c1
+ahc-lan.jar SHA-256: d5949329061f0093a03e047b6acad4e687a27504b443a873063f27e16a499b4b
+start.ps1 SHA-256: f45dd3487c7c26b4ec95f68638483e01f8ea27eb05b2b7a67a0d767d5944106c
+start.sh SHA-256: 2ea1d8e7ba233147c2caea49c55ce4f4a8730d19d8ed3f2079df31392fcd3d4a
+LAN-PLAY.md SHA-256: fbe1e7e9523fbe46ac4260ef62bb51d790e261f3a830e7307bd5c038bc6f278c
+Windows host build: 19044. Isolated package, PATH, profile and temporary directory.
+Launch package: F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T131056438289Z\package
+Isolated home: F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T131056438289Z\home
+Windows PowerShell 5.1.19041.6691
+Get-Command java: D:\IntelliJ IDEA 2025.3.4\jbr\bin\java.exe
+Get-Command node: absent
+Get-Command npm: absent
+Get-Command sbt: absent
+Get-Command psql: absent
+Get-Command pg_ctl: absent
+    java.version = 21.0.10
+    os.arch = amd64
+    user.home = F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T131056438289Z\home
+openjdk version "21.0.10" 2026-01-20
+PowerShell home: F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T131056438289Z\home
+
+[default start]
+PS F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T131056438289Z\package> powershell -NoProfile -ExecutionPolicy Bypass -File .\start.ps1
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T131056438289Z\home
+SLF4J(I): Connected with provider of type [ch.qos.logback.classic.spi.LogbackServiceProvider]
+内嵌 PostgreSQL 已就绪，数据目录：F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T131056438289Z\home\.ahc-lan\pgdata
+本机打开：http://localhost:8765
+把这个地址发给朋友：http://172.27.160.1:8765
+按 Ctrl+C 关服。
+GET http://127.0.0.1:8765/api/v1/lan/info -> 200, private IPv4 URLs: ['http://172.27.160.1:8765']
+Embedded PostgreSQL PG_VERSION=16 in isolated home.
+GET http://127.0.0.1:8765/ -> 200, text/html, 429 bytes
+GET http://172.27.160.1:8765/ -> 200, text/html, 429 bytes
+Harness sent Ctrl+C through Windows ConPTY.
+Windows PowerShell exit code: 1. TCP 127.0.0.1:8765 is closed.
+Embedded PostgreSQL loopback TCP 57947 and postmaster.pid: closed and removed.
+A2 isolated Windows default-launch check completed.

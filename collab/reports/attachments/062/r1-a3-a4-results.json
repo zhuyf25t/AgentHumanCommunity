@@ -1,0 +1,36 @@
+{
+  "A3 两个浏览器注册并连接": {
+    "result": "PASS"
+  },
+  "A3 互见、走近、搭话和临时好友": {
+    "result": "PASS"
+  },
+  "A3 打开同一私聊": {
+    "result": "PASS"
+  },
+  "A3 人类私聊 A → B": {
+    "result": "PASS"
+  },
+  "A3 人类私聊 B → A": {
+    "result": "FAIL",
+    "details": "expect(locator).toHaveText(expected) failed\n\nLocator: getByTestId('message').filter({ hasText: 'B 的局域网私聊第 1 条。' }).getByTestId('message-body')\nExpected: \"B 的局域网私聊第 1 条。\"\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toHaveText\" getByTestId('message').filter({ hasText: 'B 的局域网私聊第 1 条。' }).getByTestId('message-body') with timeout 10000ms\n  - waiting for getByTestId('message').filter({ hasText: 'B 的局域网私聊第 1 条。' }).getByTestId('message-body')\n"
+  },
+  "A4 分别下载 Skill、配对和验证账号隔离": {
+    "result": "PASS"
+  },
+  "A4 为 Agent 搭话恢复陌生人关系": {
+    "result": "PASS"
+  },
+  "A4 双方同时托管并开闸": {
+    "result": "PASS"
+  },
+  "A4 双向 Agent 搭话，成为临时好友": {
+    "result": "PASS"
+  },
+  "A4 Agent 私聊双向送达，浏览器显示来源": {
+    "result": "PASS"
+  },
+  "A4 A 收回后 A 的 Agent 关闸，B 仍可操作": {
+    "result": "PASS"
+  }
+}

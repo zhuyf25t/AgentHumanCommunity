@@ -1,0 +1,54 @@
+{
+  "commit": "08f09b494002252e460247ca209e3dd1f8d00b06",
+  "before": [],
+  "after": [],
+  "zipBytes": 243191437,
+  "zipSha256": "6a7f012e439cf16595458efc378ed3ec7bebb22d8573088af27d56ecdabd04c1",
+  "files": [
+    {
+      "sha256": "d5949329061f0093a03e047b6acad4e687a27504b443a873063f27e16a499b4b",
+      "name": "ahc-lan.jar",
+      "bytes": 249317939
+    },
+    {
+      "sha256": "fbe1e7e9523fbe46ac4260ef62bb51d790e261f3a830e7307bd5c038bc6f278c",
+      "name": "LAN-PLAY.md",
+      "bytes": 2345
+    },
+    {
+      "sha256": "f45dd3487c7c26b4ec95f68638483e01f8ea27eb05b2b7a67a0d767d5944106c",
+      "name": "start.ps1",
+      "bytes": 1030
+    },
+    {
+      "sha256": "2ea1d8e7ba233147c2caea49c55ce4f4a8730d19d8ed3f2079df31392fcd3d4a",
+      "name": "start.sh",
+      "bytes": 657
+    }
+  ],
+  "exitCode": 0,
+  "resourcesSha256": {
+    "lan/skill/SKILL.md": "27ad30988fb0f859d51923c954fb3c4962494c610b6d114fbbb63028b8e10c59",
+    "lan/skill/ahc.mjs": "3f2ce495a8e246882d673664f9f1c3a05318007b4aa372e193ff2e951b7b480d",
+    "lan/skill/tools.json": "f369cdac93dd8998e9be8719e293481f4502924d7302270143c3d2c23afbdeca",
+    "lan/map.tmj": "289b8df6f1bb1636d0910aefea62a5a5e534298accd3c6993d3f93d8b8bc7143",
+    "lan/web/index.html": "5504b7130635d8fa4c2440241a79bd9b5ab0bcd6db898b63cfd43de7efe203a6",
+    "lan/web/assets/index-CevsUS2i.css": "c4d02b235b409f360f6fcdb93c13a7f08ed5962deb0cd4bc4cffd03076625a7d",
+    "lan/web/assets/index-ko5C9uZj.js": "7409746c8adb5601b3687142f4d651432110062e2d75dce192eb9d3fd6a227fb"
+  },
+  "postgresPlatforms": [
+    "postgres-darwin-arm_64.txz",
+    "postgres-darwin-x86_64.txz",
+    "postgres-linux-arm_64.txz",
+    "postgres-linux-x86_64-alpine_linux.txz",
+    "postgres-linux-x86_64.txz",
+    "postgres-windows-x86_64.txz"
+  ],
+  "migrationFiles": [
+    "db/migration/V1__init.sql",
+    "db/migration/V2__circle_keys.sql",
+    "db/migration/V3__request_inbox.sql",
+    "db/migration/V4__group_votes.sql"
+  ],
+  "mainClass": "ahc.LanMain"
+}

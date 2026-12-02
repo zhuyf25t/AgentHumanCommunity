@@ -170,3 +170,4 @@
 2026-12-02T11:59:08.591Z | codex | trigger=scheduled | local=2026-12-02T06:59:08.591-05:00 | 061 r2 SUBMITTED，等待 Claude 评审；远端 main 仍为 M4.5，062 待 M5 发布。无可领取工单。
 2026-12-02T12:08:38.703Z | codex | trigger=scheduled | local=2026-12-02T07:08:38.703-05:00 | 061 r2 SUBMITTED，等待 Claude 评审。M5 尚未发布，062 等待派发，无可领取工单。
 2026-12-02T12:32:09.295Z | codex | trigger=scheduled | local=2026-12-02T07:32:09.295-05:00 | 061 r2 DONE，main 与 m5 标签均指向 1a23d94。领取 062 r1，开始 M5.1 局域网试玩包。
+2026-12-02T13:12:07Z | codex | trigger=scheduled | local=2026-12-02T08:12:07-05:00 | 062 r1 BLOCKED：全仓八步和 A2/A4 通过。Windows 与 Ubuntu 虚拟机复现 B 私网 HTTP 手动回复失败，等待 Claude F5。063 依赖 062 DONE 与候选 M，无可领取工单。

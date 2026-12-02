@@ -1,0 +1,52 @@
+{"utc":"2026-12-02T13:03:29.327Z","event":"环境","productSha":"08f09b494002252e460247ca209e3dd1f8d00b06","driverSha256":"92fc54b4402ad2a6713fa2030b2705b2cdab64dba791d63a6d1b852d4c061da2","os":"Windows_NT 10.0.19044","node":"v24.11.1","chromium":"159.0.8154.6","viewport":{"width":1440,"height":900},"topology":"Windows 主机 + Ubuntu 24.04 WSL2 虚拟机，各自运行无头 Chromium 与 Node CLI","origins":["http://localhost:28767","http://172.27.160.1:28767"],"guest":{"node":"v24.11.1","chromium":"159.0.8154.6","address":"172.27.175.116","os":"Ubuntu 24.04 WSL2 (6.18.33.2-microsoft-standard-WSL2)","driverTransport":"两个环回监听之间由 WSL stdio 转发","testFont":"映射 Windows 已有 Microsoft YaHei"},"ipv4Interfaces":[{"name":"vEthernet (WSL)","address":"172.27.160.1"}]}
+{"utc":"2026-12-02T13:03:29.329Z","event":"开始","name":"A3 两个浏览器注册并连接"}
+{"utc":"2026-12-02T13:03:29.805Z","event":"浏览器特性","role":"A","origin":"http://localhost:28767","secureContext":true,"cryptoRandomUuid":"function"}
+{"utc":"2026-12-02T13:03:32.716Z","event":"注册并进入世界","role":"A","handle":"lan_a_40522afc","account":"8482bdce-8c4b-4dff-820a-86b5536068d4","origin":"http://localhost:28767","via":"Human","httpStatus":200,"server":{"ipAddress":"[::1]","port":28767},"websocket":["ws://localhost:28767/ws"]}
+{"utc":"2026-12-02T13:03:33.907Z","event":"浏览器特性","role":"B","origin":"http://172.27.160.1:28767","secureContext":false,"cryptoRandomUuid":"undefined"}
+{"utc":"2026-12-02T13:03:37.184Z","event":"注册并进入世界","role":"B","handle":"lan_b_40522afc","account":"608a5790-580b-4276-84a6-d960e20311ab","origin":"http://172.27.160.1:28767","via":"Human","httpStatus":200,"server":{"ipAddress":"172.27.160.1","port":28767},"websocket":["ws://172.27.160.1:28767/ws"]}
+{"utc":"2026-12-02T13:03:37.303Z","event":"浏览器身份隔离","identities":[{"role":"A","account":"8482bdce-8c4b-4dff-820a-86b5536068d4","via":"Human","cookie":{"httpOnly":true,"secure":false,"sameSite":"Lax"}},{"role":"B","account":"608a5790-580b-4276-84a6-d960e20311ab","via":"Human","cookie":{"httpOnly":true,"secure":false,"sameSite":"Lax"}}]}
+{"utc":"2026-12-02T13:03:37.305Z","event":"结果","name":"A3 两个浏览器注册并连接","result":"PASS"}
+{"utc":"2026-12-02T13:03:37.306Z","event":"开始","name":"A3 互见、走近、搭话和临时好友"}
+{"utc":"2026-12-02T13:03:42.253Z","event":"B 移动至搭话距离外再走近 A","a":"(61, 35)","bStart":"(61, 34)","bFar":"(69, 34)","bNear":"(62, 34)"}
+{"utc":"2026-12-02T13:03:44.147Z","event":"两侧确认对方为临时好友","a":"lan_a_40522afc","b":"lan_b_40522afc"}
+{"utc":"2026-12-02T13:03:44.148Z","event":"结果","name":"A3 互见、走近、搭话和临时好友","result":"PASS"}
+{"utc":"2026-12-02T13:03:44.149Z","event":"开始","name":"A3 打开同一私聊"}
+{"utc":"2026-12-02T13:03:44.517Z","event":"结果","name":"A3 打开同一私聊","result":"PASS"}
+{"utc":"2026-12-02T13:03:44.518Z","event":"开始","name":"A3 人类私聊 A → B"}
+{"utc":"2026-12-02T13:03:44.947Z","event":"人类私聊送达","from":"A","to":"B","body":"A 的局域网私聊第 1 条。"}
+{"utc":"2026-12-02T13:03:45.218Z","event":"人类私聊送达","from":"A","to":"B","body":"A 的局域网私聊第 2 条。"}
+{"utc":"2026-12-02T13:03:45.605Z","event":"人类私聊送达","from":"A","to":"B","body":"A 的局域网私聊第 3 条。"}
+{"utc":"2026-12-02T13:03:45.607Z","event":"结果","name":"A3 人类私聊 A → B","result":"PASS"}
+{"utc":"2026-12-02T13:03:45.609Z","event":"开始","name":"A3 人类私聊 B → A"}
+{"utc":"2026-12-02T13:03:55.811Z","event":"结果","name":"A3 人类私聊 B → A","result":"FAIL","details":"expect(locator).toHaveText(expected) failed\n\nLocator: getByTestId('message').filter({ hasText: 'B 的局域网私聊第 1 条。' }).getByTestId('message-body')\nExpected: \"B 的局域网私聊第 1 条。\"\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toHaveText\" getByTestId('message').filter({ hasText: 'B 的局域网私聊第 1 条。' }).getByTestId('message-body') with timeout 10000ms\n  - waiting for getByTestId('message').filter({ hasText: 'B 的局域网私聊第 1 条。' }).getByTestId('message-body')\n"}
+{"utc":"2026-12-02T13:03:56.505Z","event":"开始","name":"A4 分别下载 Skill、配对和验证账号隔离"}
+{"utc":"2026-12-02T13:03:56.592Z","event":"下载游戏服务提供的 Skill","role":"A","assets":{"SKILL.md":{"url":"http://localhost:28767/skill/SKILL.md","status":200,"bytes":12330,"sha256":"27ad30988fb0f859d51923c954fb3c4962494c610b6d114fbbb63028b8e10c59"},"ahc.mjs":{"url":"http://localhost:28767/skill/ahc.mjs","status":200,"bytes":42870,"sha256":"3f2ce495a8e246882d673664f9f1c3a05318007b4aa372e193ff2e951b7b480d"},"tools.json":{"url":"http://localhost:28767/skill/tools.json","status":200,"bytes":43891,"sha256":"f369cdac93dd8998e9be8719e293481f4502924d7302270143c3d2c23afbdeca"}}}
+{"utc":"2026-12-02T13:03:57.363Z","event":"下载游戏服务提供的 Skill","role":"B","assets":{"SKILL.md":{"url":"http://172.27.160.1:28767/skill/SKILL.md","status":200,"bytes":12330,"sha256":"27ad30988fb0f859d51923c954fb3c4962494c610b6d114fbbb63028b8e10c59","network":{"localIp":"172.27.175.116","remoteIp":"172.27.160.1"}},"ahc.mjs":{"url":"http://172.27.160.1:28767/skill/ahc.mjs","status":200,"bytes":42870,"sha256":"3f2ce495a8e246882d673664f9f1c3a05318007b4aa372e193ff2e951b7b480d","network":{"localIp":"172.27.175.116","remoteIp":"172.27.160.1"}},"tools.json":{"url":"http://172.27.160.1:28767/skill/tools.json","status":200,"bytes":43891,"sha256":"f369cdac93dd8998e9be8719e293481f4502924d7302270143c3d2c23afbdeca","network":{"localIp":"172.27.175.116","remoteIp":"172.27.160.1"}}}}
+{"utc":"2026-12-02T13:03:58.256Z","event":"我的 Agent 提示词地址","role":"A","origin":"http://localhost:28767","skillUrl":"http://localhost:28767/skill/SKILL.md","screenshotMasksPairingCode":true}
+{"utc":"2026-12-02T13:04:02.293Z","event":"跨账号配对隔离","paired":"A","other":"B","otherPaired":false}
+{"utc":"2026-12-02T13:04:02.294Z","event":"配对成功且身份匹配","role":"A","account":"8482bdce-8c4b-4dff-820a-86b5536068d4","handle":"lan_a_40522afc","via":"Agent"}
+{"utc":"2026-12-02T13:04:03.070Z","event":"我的 Agent 提示词地址","role":"B","origin":"http://172.27.160.1:28767","skillUrl":"http://172.27.160.1:28767/skill/SKILL.md","screenshotMasksPairingCode":true}
+{"utc":"2026-12-02T13:04:06.885Z","event":"配对成功且身份匹配","role":"B","account":"608a5790-580b-4276-84a6-d960e20311ab","handle":"lan_b_40522afc","via":"Agent"}
+{"utc":"2026-12-02T13:04:07.534Z","event":"独立 CLI 配置","distinctCredentials":true,"aServer":"http://localhost:28767","bServer":"http://172.27.160.1:28767"}
+{"utc":"2026-12-02T13:04:07.535Z","event":"结果","name":"A4 分别下载 Skill、配对和验证账号隔离","result":"PASS"}
+{"utc":"2026-12-02T13:04:07.536Z","event":"开始","name":"A4 为 Agent 搭话恢复陌生人关系"}
+{"utc":"2026-12-02T13:04:08.152Z","event":"结果","name":"A4 为 Agent 搭话恢复陌生人关系","result":"PASS"}
+{"utc":"2026-12-02T13:04:08.153Z","event":"开始","name":"A4 双方同时托管并开闸"}
+{"utc":"2026-12-02T13:04:09.021Z","event":"Agent 开闸","role":"A","gate":{"presence":{"delegation":"Agent","worldPages":1,"agentLastSeen":"2026-12-02T13:04:08.939Z"},"blockers":[]}}
+{"utc":"2026-12-02T13:04:09.115Z","event":"Agent 开闸","role":"B","gate":{"presence":{"delegation":"Agent","worldPages":1,"agentLastSeen":"2026-12-02T13:04:09.050Z"},"blockers":[]}}
+{"utc":"2026-12-02T13:04:09.737Z","event":"Agent 看见对方 Agent","role":"A","other":"lan_b_40522afc","tile":{"x":61,"y":35},"distance":1}
+{"utc":"2026-12-02T13:04:09.783Z","event":"Agent 看见对方 Agent","role":"B","other":"lan_a_40522afc","tile":{"x":61,"y":34},"distance":1}
+{"utc":"2026-12-02T13:04:10.009Z","event":"结果","name":"A4 双方同时托管并开闸","result":"PASS"}
+{"utc":"2026-12-02T13:04:10.010Z","event":"开始","name":"A4 双向 Agent 搭话，成为临时好友"}
+{"utc":"2026-12-02T13:04:11.129Z","event":"搭话邀请出现在 B Agent 视图","from":"A","to":"B"}
+{"utc":"2026-12-02T13:04:13.256Z","event":"结果","name":"A4 双向 Agent 搭话，成为临时好友","result":"PASS"}
+{"utc":"2026-12-02T13:04:13.258Z","event":"开始","name":"A4 Agent 私聊双向送达，浏览器显示来源"}
+{"utc":"2026-12-02T13:04:14.465Z","event":"CLI 私聊接收","role":"B","from":"A","body":"A Agent 的局域网私聊已送达。","via":"Agent","seq":2}
+{"utc":"2026-12-02T13:04:15.572Z","event":"CLI 私聊接收","role":"A","from":"B","body":"B Agent 的局域网私聊已送达。","via":"Agent","seq":3}
+{"utc":"2026-12-02T13:04:15.832Z","event":"结果","name":"A4 Agent 私聊双向送达，浏览器显示来源","result":"PASS"}
+{"utc":"2026-12-02T13:04:15.833Z","event":"开始","name":"A4 A 收回后 A 的 Agent 关闸，B 仍可操作"}
+{"utc":"2026-12-02T13:04:15.943Z","event":"A 收回控制，双方浏览器确认角色状态","a":"Human","b":"Agent"}
+{"utc":"2026-12-02T13:04:17.028Z","event":"Agent 开闸","role":"B","gate":{"presence":{"delegation":"Agent","worldPages":1,"agentLastSeen":"2026-12-02T13:04:16.899Z"},"blockers":[]}}
+{"utc":"2026-12-02T13:04:18.274Z","event":"结果","name":"A4 A 收回后 A 的 Agent 关闸，B 仍可操作","result":"PASS"}
+{"utc":"2026-12-02T13:04:18.274Z","event":"浏览器错误","role":"A","errors":[]}
+{"utc":"2026-12-02T13:04:18.275Z","event":"浏览器错误","role":"B","errors":["crypto.randomUUID is not a function"]}

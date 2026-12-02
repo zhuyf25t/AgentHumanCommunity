@@ -1,0 +1,10 @@
+{
+  "testedAt": "2026-12-02T12:49:04.807Z",
+  "type": "WSL2 到 Windows 虚拟网卡的独立 HTTP 探针",
+  "origin": "http://172.27.160.1:64207",
+  "socket": {
+    "remoteAddress": "172.27.175.116",
+    "localAddress": "172.27.160.1",
+    "host": "172.27.160.1:64207"
+  }
+}
