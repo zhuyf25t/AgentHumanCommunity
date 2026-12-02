@@ -3,9 +3,9 @@
 import assert from 'node:assert/strict';
 import { execFile, fork } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -29,6 +29,7 @@ const gids = new Set(terrain.tilesets[0].tiles.filter(tile => tile.properties.fi
   .map(tile => terrain.tilesets[0].firstgid + tile.id));
 const runFile = promisify(execFile);
 const circleIds = [];
+const liveCircles = new Map();
 const actors = [];
 const trialTag = randomUUID().slice(0, 6);
 let start, end, closing = false;
@@ -68,9 +69,9 @@ function requireOK(reply, operation) {
   return reply.data;
 }
 function attach(a) {
-  const ws = new WebSocket(origin.replace(/^http:/, 'ws:') + '/ws', { headers: { Cookie: a.cookie } });
+  const ws = new WebSocket(origin.replace(/^http:/, 'ws:') + '/ws', { headers: { Cookie: a.cookie, Origin: origin } });
   a.ws = ws;
-  ws.addEventListener('error', () => fault('ws error ' + a.role));
+  ws.addEventListener('error', () => { if (!closing) fault('ws error ' + a.role); });
   ws.addEventListener('close', event => { if (!closing) fault('ws closed ' + a.role + ' ' + event.code); });
   ws.addEventListener('message', ({ data }) => {
     const f = JSON.parse(data);
@@ -79,6 +80,9 @@ function attach(a) {
     if (f.kind === 'Roster') { a.roster = f.avatars; a.lastRoster = at; }
     if (f.kind === 'Status') {
       a.self = f.self;
+      a.statusAt = at;
+      if (a.pending) record('statusCandidate', { actor: a.role, sent: a.pending.sent, tile: f.self.avatar.tile,
+        facing: f.self.avatar.facing, route: f.self.route, received: at });
       if (a.pending && f.self.avatar.facing === a.pending.dir &&
           (dist(f.self.avatar.tile, a.pending.from) === 0 || dist(f.self.avatar.tile, a.pending.to) === 0)) {
         record('walkReply', { actor: a.role, ...a.pending, ms: performance.now() - a.pending.mono, tile: f.self.avatar.tile });
@@ -91,13 +95,16 @@ function attach(a) {
     const e = f.event?.event;
     if (f.kind === 'Relay' && e?.kind === 'CircleChanged') {
       const c = e.circle;
-      if (c.creator === a.id) record('circle', { id: c.id, phase: c.phase, members: c.members.length, center: c.center });
+      if (c.creator === a.id) {
+        liveCircles.set(c.id, c);
+        record('circle', { id: c.id, phase: c.phase, members: c.members.length, memberIds: c.members, center: c.center });
+      }
     }
     if (e?.kind === 'InvitationSent' && e.invitation.to === a.id) record('invited', { invitation: e.invitation });
     if (e?.kind === 'InvitationClosed' && e.invitation.to === a.id) record('closedInvite', { invitation: e.invitation, accepted: e.accepted });
   });
 }
-async function runCli(a, args) {
+async function invokeCli(a, args) {
   const wait = args[0] === 'wait';
   const child = fork(cli, args, { silent: true, windowsHide: true, execArgv: wait ? ['--import', timing] : [],
     env: { ...process.env, AHC_HOME: a.home } });
@@ -109,10 +116,26 @@ async function runCli(a, args) {
   let code;
   try { code = await new Promise((resolve, reject) => { child.once('error', reject); child.once('close', resolve); }); }
   finally { clearTimeout(timer); }
-  const error = code === 0 ? undefined : stderr.match(/Cooldown|RateLimited|NotEnoughMp|OutOfRange|Conflict|NotFound|Forbidden|Paused/i)?.[0] ?? 'CLI error';
-  record('cli', { actor: a.role, command: args[0], code, error, ...(wait && { wire }) });
-  if (code !== 0 && (code == null || !['answer','say','greet'].includes(args[0]))) throw Error(a.role + ' ' + args[0] + ' exit ' + code + ' ' + error);
-  return { code, stdout, wire, delivered };
+  let rejected;
+  if (code && args[0] !== 'pair') {
+    try { rejected = JSON.parse(stdout); } catch { /* Some client failures have no response body. */ }
+  }
+  const error = code === 0 ? undefined : rejected?.kind ?? stderr.match(/Cooldown|RateLimited|NotEnoughMp|OutOfRange|Conflict|NotFound|Forbidden|Paused/i)?.[0] ?? 'CLI error';
+  record('cli', { actor: a.role, command: args[0], code, error, ...(rejected?.until && { until: rejected.until }),
+    ...(rejected?.retryAfterMs && { retryAfterMs: rejected.retryAfterMs }), ...(wait && { wire }) });
+  return { code, error, rejected, stdout, wire, delivered };
+}
+async function runCli(a, args) {
+  for (let attempt = 0; ; attempt++) {
+    const r = await invokeCli(a, args);
+    if (r.error === 'RateLimited' && attempt < 5 && Number.isFinite(r.rejected?.retryAfterMs)) {
+      await delay(Math.max(1, r.rejected.retryAfterMs) + 100);
+      continue;
+    }
+    if (r.code !== 0 && (r.code == null || !['answer','say','greet'].includes(args[0])))
+      throw Error(a.role + ' ' + args[0] + ' exit ' + r.code + ' ' + r.error);
+    return r;
+  }
 }
 
 const spots = [[64,35],[65,35],[64,34],[63,35],[64,36],[65,34],[65,36],[63,34],
@@ -205,8 +228,8 @@ async function inbox(a) {
       await api(a, 'social/circle/respond', { circle: s.circle, accept: a.role !== 'Observer' });
     } else if (s.kind === 'ToGroup') {
       const accept = a.i % 4 !== 3;
-      await api(a, 'social/group/respond', { group: s.group, accept });
-      record('vote', { actor: a.role, group: s.group, accept });
+      const vote = await api(a, 'social/group/respond', { group: s.group, accept });
+      record('vote', { actor: a.role, group: s.group, accept, status: vote.status });
     }
   }
 }
@@ -269,21 +292,35 @@ async function cpu() {
   const seconds = Number(stdout.trim()); assert.ok(Number.isFinite(seconds));
   record('cpu', { seconds, pid: Number(pidText) });
 }
+async function sampleCpu() {
+  for (let at = start; at <= end && !closing; at += 30_000) {
+    await delay(Math.max(0, at - Date.now()));
+    if (!closing) await cpu();
+  }
+}
 async function timetable() {
   for (let tick = 0; tick < duration / 1000; tick++) {
     await delay(Math.max(0, start + tick*1000 - Date.now()));
     if (closing) break;
     if (tick >= 4) humans().forEach(walk);
     if (tick % 5 === 0) {
-      for (const a of actors) record('vitals', { actor: a.role, mp: a.self.mp, tile: a.self.avatar.tile,
-        hp: a.self.avatar.controller.hp, cooldownUntil: a.self.socialCooldownUntil, rosterAgeMs: Date.now()-a.lastRoster });
+      for (const a of actors) {
+        const statusAgeMs = Date.now() - a.statusAt;
+        const rules = a.welcome.info.rules;
+        // The gateway suppresses identical movement snapshots while an idle player's MP regenerates.
+        const mp = Math.min(rules.mpMax, a.self.mp + rules.mpRegenPerSec * statusAgeMs / 1000);
+        record('vitals', { actor: a.role, mp, lastStatusMp: a.self.mp, statusAgeMs, tile: a.self.avatar.tile, controller: a.self.avatar.controller.kind,
+          hp: a.self.avatar.controller.hp, cooldownUntil: a.self.socialCooldownUntil, rosterAgeMs: Date.now()-a.lastRoster });
+      }
+      for (const c of liveCircles.values()) {
+        const present = actors.filter(a => c.members.includes(a.id) && dist(a.self.avatar.tile, c.center) <= actors[0].welcome.info.rules.circleRadius);
+        record('circlePresence', { id: c.id, phase: c.phase.kind, present: present.length, members: c.members.length });
+      }
     }
-    if (tick % 30 === 0) await cpu();
     await social(tick);
     if (tick % 60 === 0) console.log('minute', tick/60, 'faults', faults.length);
   }
   await delay(Math.max(0, end-Date.now()));
-  await cpu();
   record('windowEnd', { scheduledEnd: end, faults });
 }
 try {
@@ -292,13 +329,16 @@ try {
   record('window', { start, end, seed, protocol: '8 humans + 6 CLI Agents + 1 passive observer',
     rules: actors[0].welcome.info.rules, node: process.version });
   const agentRuns = agents().map(a => agentLoop(a).catch(e => { fault(String(e)); }));
-  try { await timetable(); } finally { closing = true; await Promise.allSettled(agentRuns); }
+  try { await Promise.all([timetable(), sampleCpu()]); } finally { closing = true; await Promise.allSettled(agentRuns); }
 } catch (error) {
   fault(String(error)); console.error(String(error)); process.exitCode = 1;
 } finally {
   closing = true;
   for (const a of actors) a.ws?.close();
-  rmSync(homes, { recursive: true, force: true });
+  const resolvedHomes = realpathSync(homes);
+  assert.equal(dirname(resolvedHomes), realpathSync(tmpdir()));
+  assert.ok(basename(resolvedHomes).startsWith('ahc-m5-balance-'));
+  rmSync(resolvedHomes, { recursive: true, force: true });
   const summary = summarize(readFileSync(raw,'utf8').trim().split('\n').filter(Boolean).map(line => JSON.parse(line)));
   writeFileSync(join(out,'summary.json'), JSON.stringify(summary,null,2) + '\n');
   console.log(JSON.stringify(summary.checks));
