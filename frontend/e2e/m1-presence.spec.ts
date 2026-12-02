@@ -44,7 +44,7 @@ async function verifyLaunch(browser: Browser, role: "A" | "B") {
     log(role + ": Chromium " + browser.version() + ", Browser.getBrowserCommandLine (sanitized): "
       + [basename(executable), ...sanitized].join(" "));
     expect(realpathSync(executable) === realpathSync(expectedExecutable), role + " 应运行完整 Chromium").toBe(true);
-    expect(args.some(arg => arg === "--headless" || arg.startsWith("--headless="))).toBe(role === "B");
+    expect(args.some(arg => arg === "--headless" || arg.startsWith("--headless="))).toBe(true);
     for (const flag of removed) expect(args.some(arg => arg.split("=")[0] === flag)).toBe(false);
   } finally { await cdp.detach(); }
 }
@@ -53,9 +53,10 @@ async function launchPlayer() {
   const profile = mkdtempSync(join(tmpdir(), "ahc-presence-A-"));
   // The dynamically allocated loopback port is written by Chromium into this fresh private profile.
   const child = spawn(chromium.executablePath(), [
-    "--enable-automation", "--no-first-run", "--no-default-browser-check", "--disable-sync",
+    "--headless=new", "--enable-automation", "--no-first-run", "--no-default-browser-check", "--disable-sync",
+    "--window-size=1440,900",
     "--remote-debugging-address=127.0.0.1", "--remote-debugging-port=0", "--user-data-dir=" + profile, "about:blank",
-  ], { stdio: "ignore", windowsHide: false });
+  ], { stdio: "ignore", windowsHide: true });
   const item: OwnedBrowser = { child, profile };
   playerProcess = item;
   await new Promise<void>((resolve, reject) => { child.once("spawn", resolve); child.once("error", reject); });
@@ -66,7 +67,7 @@ async function launchPlayer() {
     if (existsSync(portFile)) port = Number(readFileSync(portFile, "utf8").split(/\r?\n/)[0]);
     if (!port) await new Promise(resolve => setTimeout(resolve, 100));
   }
-  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("A 有头 Chromium 未启动本机调试端口");
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("A 无头 Chromium 未启动本机调试端口");
   item.browser = await chromium.connectOverCDP("http://127.0.0.1:" + port, { noDefaults: true, timeout: 15_000 });
   const context = item.browser.contexts()[0];
   if (!context) throw new Error("A 未找到原生默认上下文");
@@ -211,7 +212,7 @@ test.beforeAll(async ({ baseURL, browser }, info) => {
   origin = new URL(baseURL).origin;
   folder = process.env.AHC_E2E_EVIDENCE_DIR ?? info.outputPath("presence");
   mkdirSync(folder, { recursive: true });
-  log("\n" + new Date().toISOString() + " | A native headed Chromium (CDP noDefaults); B full headless Chromium");
+  log("\n" + new Date().toISOString() + " | A native headless Chromium (CDP noDefaults); B full headless Chromium");
   a = await launchPlayer();
   await verifyLaunch(browser, "B");
   b = await browser.newContext({ viewport: { width: 1440, height: 900 } });

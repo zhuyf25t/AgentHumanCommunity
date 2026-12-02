@@ -296,7 +296,8 @@ test("A4 人类托管、Monitor 闸门、镜头跟随与恢复 Pilot", async ({ 
         .filter({ hasText: "托管验收圈" });
       await expect(conversation).toHaveAttribute("data-conversation", circle.data.conversation);
       await conversation.click();
-      await expect(conversation).toHaveAttribute("aria-pressed", "true");
+      await expect(page.getByTestId("chat-back")).toBeVisible();
+      await expect(page.getByTestId("chat-dock").getByText(circle.data.name, { exact: true })).toBeVisible();
       await expect(chatInput).toBeEnabled();
       note("H 创建真实圈聊并打开会话；T 只调用配对，尚无 Bearer 活动");
     });

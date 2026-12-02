@@ -12,7 +12,7 @@ test.use({ browserName: "chromium", viewport, actionTimeout: 7000, trace: "off",
 
 const frontendDir = fileURLToPath(new URL("../", import.meta.url));
 const expectedSkillUrl = loadEnv("development", frontendDir, "VITE_AHC_SKILL_URL").VITE_AHC_SKILL_URL
-  ?? "https://raw.githubusercontent.com/zhuyf25t/AgentHumanCommunity/work/agent-skill/SKILL.md";
+  ?? "https://raw.githubusercontent.com/zhuyf25t/AgentHumanCommunity/main/agent-skill/SKILL.md";
 const base = "/api/v1/identity/";
 const csrf = { "X-AHC-CSRF": "1" };
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));

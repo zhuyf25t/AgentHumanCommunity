@@ -115,8 +115,9 @@ async function enter(p: Player) {
   await page.goto("/");
   await expect(page.getByTestId("connection-state")).toHaveText("已连接");
   await expect(page.getByTestId("world-canvas")).toBeVisible();
-  await expect(page.getByTestId("minimap-coords")).toHaveText("(61, 35)");
   await expect.poll(() => latest(p)?.account).toBe(actor.account.id);
+  const { x, y } = latest(p).pos;
+  await expect(page.getByTestId("minimap-coords")).toHaveText(`(${x}, ${y})`);
   expect(await page.evaluate(() => [innerWidth, innerHeight, document.visibilityState])).toEqual([1440, 900, "visible"]);
 }
 
@@ -173,13 +174,31 @@ function element(p: Player, testId: string, circle: Circle) {
 function circleItem(p: Player, circle: Circle) {
   return p.page.locator(`[data-testid="conversation-item"][data-channel="InCircle"][data-conversation="${circle.conversation}"]`);
 }
-async function openChat(p: Player, circle: Circle) {
-  const toggle = p.page.getByTestId("chat-toggle");
+async function openDock(page: Page) {
+  const toggle = page.getByTestId("chat-toggle");
   if (await toggle.getAttribute("aria-expanded") !== "true") await toggle.click();
+}
+async function showContacts(page: Page) {
+  await openDock(page);
+  const tab = page.getByTestId("chat-contacts");
+  if (await tab.getAttribute("aria-pressed") !== "true") await tab.click();
+  await expect(page.getByTestId("chat-contacts-view")).toBeVisible();
+}
+async function showConversations(page: Page) {
+  await openDock(page);
+  const tab = page.getByTestId("chat-contacts");
+  if (await tab.getAttribute("aria-pressed") === "true") await tab.click();
+  const back = page.getByTestId("chat-back");
+  if (await back.isVisible()) await back.click();
+}
+async function openChat(p: Player, circle: Circle) {
+  await showConversations(p.page);
   const item = circleItem(p, circle);
   await expect(item).toContainText("测试圈");
   await item.click();
-  await expect(item).toHaveAttribute("aria-pressed", "true");
+  await expect(p.page.getByTestId("chat-back")).toBeVisible();
+  await expect(p.page.getByTestId("chat-dock").getByText(circle.name, { exact: true })).toBeVisible();
+  await expect(p.page.getByTestId("chat-input")).toBeVisible();
 }
 async function shot(p: Player, evidence: Evidence, name: string) {
   await p.page.bringToFront();
@@ -227,12 +246,18 @@ test("四人画圈、凝固、开放加入、圈聊与离圈只读", async ({ br
   try {
     await evidence.stage(a, "① 四人进入、D 离开", async notes => {
       notes.push(await checkBrowser(browser));
-      await Promise.all(all.map(enter));
+      // Enter in order so A claims the map spawn and D can leave along the north lane.
+      for (const p of [a, d, b, c]) await enter(p);
       expect(new Set(all.map(p => latest(p).account)).size).toBe(4);
+      expect(latest(a).pos).toEqual({ x: 61, y: 35 });
+      const spawns = all.map(p => `${latest(p).pos.x},${latest(p).pos.y}`);
+      expect(new Set(spawns).size).toBe(4);
+      notes.push("服务端出生点 A/B/C/D=" + spawns.join(" | "));
+      for (const p of [b, c, d]) expect(distance(latest(p).pos, latest(a).pos)).toBeLessThanOrEqual(a.wire.rules!.circleRadius);
       notes.push((await walk(d, "d", evidence)).details);
       await expect.poll(() => distance(latest(d).pos, latest(a).pos)).toBeGreaterThan(a.wire.rules!.circleRadius);
       await expect(d.page.getByTestId("minimap-circle")).toHaveCount(0);
-      notes.push("A/D 服务端出生点距离=" + distance(latest(d).pos, latest(a).pos));
+      notes.push("D 移动后的服务端 A/D 距离=" + distance(latest(d).pos, latest(a).pos));
     });
 
     await evidence.stage(a, "② 画圈、扣费与邀请", async notes => {
@@ -258,6 +283,7 @@ test("四人画圈、凝固、开放加入、圈聊与离圈只读", async ({ br
       expect(circle.creator).toBe(latest(a).account);
       expect(circle.phase.kind).toBe("Proposed");
       notes.push(`扣费 HUD=${actualHud}，${spendAt - start}ms；circle=${circle.id}`);
+      await showContacts(a.page);
       await Promise.all([
         expect(visible(a)).toHaveAttribute("data-phase", "Proposed"),
         expect(row(a)).toHaveAttribute("data-phase", "Proposed"),
@@ -343,6 +369,7 @@ test("四人画圈、凝固、开放加入、圈聊与离圈只读", async ({ br
       await expect(marker(d)).toHaveCount(0);
       await shot(d, evidence, "join");
       await banner(d).getByTestId("circle-join").click();
+      await showContacts(d.page);
       await Promise.all([expect(row(d)).toBeVisible(), expect(banner(d)).toHaveAttribute("data-kind", "member"),
         expect(marker(d)).toHaveAttribute("data-phase", "Settled")]);
     });
@@ -374,22 +401,23 @@ test("四人画圈、凝固、开放加入、圈聊与离圈只读", async ({ br
       const sentAt = await send(d, text);
       await humanMessage(c, text, sentAt + 5000);
       await readOnly(c);
+      await showConversations(d.page);
       await expect(circleItem(d, circle)).toBeVisible();
-      // Collapse the dock for the channel menu; reopen it to verify the actual conversation list.
-      await d.page.getByTestId("chat-toggle").click();
+      await showContacts(d.page);
       await row(d).getByTestId("circle-menu").click();
       await row(d).getByTestId("circle-leave").click();
       await row(d).getByTestId("confirm-ok").click();
       await expect(row(d)).toHaveCount(0);
-      await d.page.getByTestId("chat-toggle").click();
-      await expect(d.page.getByTestId("chat-toggle")).toHaveAttribute("aria-expanded", "true");
+      await showConversations(d.page);
       await expect(circleItem(d, circle)).toHaveCount(0);
+      await showContacts(a.page);
       await members(a, 3);
       expect(a.wire.steps).toHaveLength(0);
       expect(b.wire.steps).toHaveLength(0);
     });
 
     await evidence.stage(a, "附加 创建者走出圈后同样只读", async notes => {
+      await openChat(a, circle);
       await expect(a.page.getByTestId("chat-input")).toBeEnabled();
       notes.push((await walk(a, "d", evidence)).details);
       await expect.poll(() => inside(a)).toBe(false);
