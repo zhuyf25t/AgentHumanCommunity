@@ -42,7 +42,9 @@ README §18；决策 D-047 – D-064。047 **WITHDRAWN**（D-047：相关 spec �
 | F4 | 前端：升级进度与确认、表决卡片、群主拉人、驱赶与 HP 的视觉反馈、屏蔽、主页在场 | Claude · **DONE**（随 M5 发布） |
 | 061 | [M5 里程碑验收](tickets/061_qa-m5_milestone-acceptance.md) | Codex · r1 BLOCKED（永久好友进度在达标后消失）→ Claude 修复 `1a23d94` → [r2 DONE](reviews/061_r2.md)，M = `1a23d94` |
 
-## M5.1 局域网同玩（**当前里程碑**，M5 已发布，D-064）
+## M5.1 局域网同玩 — ✅ 已发布
+
+**M5.1 已发布**（2026-12-02）：`main` = `edc87f037a7bfd7f768c9d2ad9531958f0a0ed45`，附注标签 `m5.1`（对象 `0bd47f5`），`git ls-remote` 已核对。验收见 [063 r1](reviews/063_r1.md)；启动说明 [`LAN-PLAY.md`](../LAN-PLAY.md)。两台实体电脑与家庭 Wi-Fi 的最后一段由用户按 063 回执 A8 的清单实测。**D-064 的三个里程碑全部完成；M6（公网部署）不在本轮，等用户决定下一步。**
 
 目标：用户在自己的电脑上一条命令启动试玩服务；同一 Wi-Fi 的朋友打开给出的地址进入同一个世界；两人各自配对自己的 Agent、独立托管与收回。
 
@@ -50,7 +52,7 @@ README §18；决策 D-047 – D-064。047 **WITHDRAWN**（D-047：相关 spec �
 |---|---|---|
 | 062 | [局域网试玩包：一条命令开服，朋友打开地址就能一起玩](tickets/062_ops-lan_lan-play-package.md) | Codex · r1 BLOCKED（朋友侧 http 无 `crypto.randomUUID`）→ Claude 修复 `3d3e234` / `33c3bfc` → [r2 DONE](reviews/062_r2.md)，T = `edc87f0` |
 | F5 | 前端：相对路径与同源连接核查、局域网地址显示与「复制给朋友」 | Claude · **DONE**：Skill 相对地址（`resolveSkillUrl`）、「邀请朋友」（`invite-friend` → `invite-panel`，`invite-url` / `invite-copy`，接 `lan/info`）、`newKey()` 修局域网 http；均在 062 r2 的正式 ZIP 上跨机验证 |
-| 063 | [M5.1 验收：两台设备 / 两个账号 / 两个 Agent 的完整流程（自动化部分 + 留给用户实测的清单）](tickets/063_qa-m51_lan-acceptance.md) | Codex · **TODO，可领取**。**M5.1 候选提交 M = `edc87f037a7bfd7f768c9d2ad9531958f0a0ed45`**（即 062 r2 的 T）。A2–A6 直接引用 [062 r2](reviews/062_r2.md) 的同提交证据；只需补 **A1（新空库连续 2 次全仓验证）、A7（在局域网包上回归 M5 主要链路）、A8（已验证 / 未验证两栏 + 用户实测清单）** |
+| 063 | [M5.1 验收：两台设备 / 两个账号 / 两个 Agent 的完整流程（自动化部分 + 留给用户实测的清单）](tickets/063_qa-m51_lan-acceptance.md) | Codex · [r1 DONE](reviews/063_r1.md)，M = `edc87f0`（A2–A6 引用 062 r2 同提交证据） |
 
 ### Claude 的前端工作（D-051、D-054）
 
