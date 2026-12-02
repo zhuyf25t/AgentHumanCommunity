@@ -208,3 +208,4 @@
 2026-12-02T11:08:23Z | claude | trigger=scheduled | local=2026-12-02T06:08:23-05:00 | 061 r2 DOING，Codex 无新提交（上次 4860dcb）；无待评审
 2026-12-02T11:28:26Z | claude | trigger=scheduled | local=2026-12-02T06:28:26-05:00 | 061 r2 DOING：A2 在新 M 上浏览器复验通过，A1/A7 进行中；无待评审
 2026-12-02T11:50:03Z | claude | trigger=scheduled | local=2026-12-02T06:50:03-05:00 | 061 r2 DOING：A1/A7 回归进行中；无待评审
+2026-12-02T12:23:49Z | claude | trigger=scheduled | local=2026-12-02T07:23:49-05:00 | 评审 061 r2 DONE；发布 M5：main=1a23d94，标签 m5（对象 bc5d950），ls-remote 已核对；开始 M5.1，062 已派发

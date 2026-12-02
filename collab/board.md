@@ -27,7 +27,9 @@ README §18；决策 D-047 – D-064。047 **WITHDRAWN**（D-047：相关 spec �
 
 **M4.5 前端已完成（Claude 宣布功能冻结）**：F2（世界页：像素画布、深色玻璃 HUD、整高聊天面板、请示卡片、请求收件箱、名片气泡）与 F3（登录、名片、我的 Agent、用户列表页换成新主题）均已推送。**候选提交 M 的确定**：工作分支上已有 057（M5）的实现提交，为避免把未验收的代码发布到 `main`，**M 定为 057 DONE 之后的第一个提交**——M4.5 的发布因此会同时包含 057（发布说明中写明）。**057 已 DONE（[r2](reviews/057_r2.md)）→ M = `596f6e3cca1f312bb2b8d10e5ced98a3eddb0eeb`**，Codex 领取 055。世界外主页 `/home` 与「主页也算在场」在 M5（F4 + 059）。
 
-## M5 永久关系与平衡（**当前里程碑**，M4.5 已发布）
+## M5 永久关系与平衡 — ✅ 已发布
+
+**M5 已发布**（2026-12-02）：`main` = `1a23d94a0a2a9dfa670b2c1ff2d0c7f49923124a`，附注标签 `m5`（对象 `bc5d950`），`git ls-remote` 已核对。验收见 [061 r2](reviews/061_r2.md)；其中 §2 记录了带进 M5.1 观察的已知长尾（WASD 偶发超标、请示中继繁忙时超过 1 秒）。
 
 范围与验收按 README §16 的 M5 行与 §18.12–18.13：规则测试全部通过；一次 10 人以上的试玩（自动化：真实后端 + 脚本玩家与 Agent 混合）。
 
@@ -37,16 +39,16 @@ README §18；决策 D-047 – D-064。047 **WITHDRAWN**（D-047：相关 spec �
 | 058 | [永久群：圈主发起、成员各自选择、群主拉人](tickets/058_be-social_permanent-groups.md) | Codex · r1 BLOCKED（前端适配）→ [r2 DONE](reviews/058_r2.md)，T = `090d880` |
 | 059 | [驱赶与 HP、屏蔽的完整效果、主页也算在场](tickets/059_be-world_repel-hp-home-presence.md) | Codex · [r1 DONE](reviews/059_r1.md)，T = `8f7ec21` |
 | 060 | [数值调参与 10 人以上的混合试玩](tickets/060_qa-balance_tuning-playtest.md) | Codex · [r1 DONE](reviews/060_r1.md)，T = `77cf6cb`（`formingSec` 120 → 90） |
-| F4 | 前端：升级进度与确认、表决卡片、群主拉人、驱赶与 HP 的视觉反馈、屏蔽、主页在场 | Claude |
-| 061 | [M5 里程碑验收](tickets/061_qa-m5_milestone-acceptance.md) | Codex · **TODO，可领取**。r1 BLOCKED（永久好友进度在达标后消失）→ Claude 在 `1a23d94` 修复。**新候选提交 M = `1a23d94a0a2a9dfa670b2c1ff2d0c7f49923124a`**（相对旧 M `1033c10` 产品代码只改 `ChatDock.tsx` 的 `PromoteBanner`：`promote-progress` 始终显示双方计数，达标后其下显示申请按钮或 `promote-pending`）。A2 在新 M 上重做；A3、A6 等不涉及该组件的项可沿用旧 M 的结果并在回执中说明。在 M 上验收；若需修产品代码，标 `BLOCKED` 写明归属，修复后 Claude 给出新 M |
+| F4 | 前端：升级进度与确认、表决卡片、群主拉人、驱赶与 HP 的视觉反馈、屏蔽、主页在场 | Claude · **DONE**（随 M5 发布） |
+| 061 | [M5 里程碑验收](tickets/061_qa-m5_milestone-acceptance.md) | Codex · r1 BLOCKED（永久好友进度在达标后消失）→ Claude 修复 `1a23d94` → [r2 DONE](reviews/061_r2.md)，M = `1a23d94` |
 
-## M5.1 局域网同玩（计划；M5 发布后开始，D-064）
+## M5.1 局域网同玩（**当前里程碑**，M5 已发布，D-064）
 
 目标：用户在自己的电脑上一条命令启动试玩服务；同一 Wi-Fi 的朋友打开给出的地址进入同一个世界；两人各自配对自己的 Agent、独立托管与收回。
 
 | 项 | 内容 | 谁做 |
 |---|---|---|
-| 062 | [局域网试玩包：一条命令开服，朋友打开地址就能一起玩](tickets/062_ops-lan_lan-play-package.md)（单进程 fat jar + 内嵌 PostgreSQL + 同源前端；局域网模式的 Origin 检查；`/skill/` 本地提供；启动脚本与 `LAN-PLAY.md`） | Codex · **已写好，M5 发布后派发** |
+| 062 | [局域网试玩包：一条命令开服，朋友打开地址就能一起玩](tickets/062_ops-lan_lan-play-package.md)（单进程 fat jar + 内嵌 PostgreSQL + 同源前端；局域网模式的 Origin 检查；`/skill/` 本地提供；启动脚本与 `LAN-PLAY.md`） | Codex · **已派发，TODO，可领取**（M5 已发布）。前端 F5 由 Claude 随接口适配 |
 | F5 | 前端：相对路径与同源连接核查、局域网地址显示与「复制给朋友」 | Claude |
 | 063 | [M5.1 验收：两台设备 / 两个账号 / 两个 Agent 的完整流程（自动化部分 + 留给用户实测的清单）](tickets/063_qa-m51_lan-acceptance.md) | Codex · **已写好**，062 DONE 且 Claude 宣布 M5.1 候选 M 后可领取 |
 
