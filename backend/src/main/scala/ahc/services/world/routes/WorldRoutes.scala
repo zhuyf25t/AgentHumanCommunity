@@ -7,6 +7,7 @@ import ahc.services.world.objects.{AvatarView, RepelRequest, AgentGate, Delegati
 import ahc.shared.ApiJson.*
 import ahc.shared.{AgentText, ApiTags, CommandError}
 import cats.effect.IO
+import cats.syntax.all.*
 import sttp.model.StatusCode
 import sttp.tapir.*
 import sttp.tapir.server.ServerEndpoint
@@ -81,7 +82,9 @@ object WorldRoutes:
   def serverEndpoints(auth: Auth, world: WorldApi, gateway: Gateway): List[ServerEndpoint[Any, IO]] = List(
     info.serverLogicSuccess[IO](_ => world.info),
     teleport.serverSecurityLogic(auth.authenticate).serverLogic(actor => request => world.teleport(actor, request.target)),
-    moveTo.serverSecurityLogic(auth.authenticate).serverLogic(actor => request => world.moveTo(actor, request.target)),
+    moveTo.serverSecurityLogic(auth.authenticate).serverLogic { actor => request =>
+      world.moveTo(actor, request.target).flatTap(_.traverse_(_ => gateway.refreshMovementStatus(actor.account.id)))
+    },
     repel.serverSecurityLogic(Auth.humanOnly(auth)).serverLogic(actor => request => world.repel(actor, request.target)),
     delegation.serverSecurityLogic(Auth.humanOnly(auth)).serverLogicSuccess { actor => request =>
       gateway.setDelegation(actor.account.id, request.delegation)

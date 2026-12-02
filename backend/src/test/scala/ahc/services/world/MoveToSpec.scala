@@ -185,10 +185,10 @@ class MoveToSpec extends CatsEffectSuite:
     def open: IO[Unit] =
       delegate(ActorKind.Agent) *> gate.map(g => assertEquals(g.blockers, List.empty[Blocker]))
 
-  private def httpSimulation: Resource[IO, HttpSimulation] =
+  private def httpSimulation(roster: FiniteDuration = GatewayTiming.from(rules).roster): Resource[IO, HttpSimulation] =
     for
       s <- Resource.eval(simulation())
-      timing = GatewayTiming.from(rules).copy(ping = 10.millis, sweep = 10.millis)
+      timing = GatewayTiming.from(rules).copy(ping = 10.millis, sweep = 10.millis, roster = roster)
       gateway <- Gateway.live(s.world, timing, s.clock.get)
       identity = IdentityApi.live(database())
       services <- Resource.eval(Main.chatAndSocial(database(), s.world))
@@ -229,7 +229,7 @@ class MoveToSpec extends CatsEffectSuite:
     yield Page(frames, pongs)
 
   private def withAgentPage(run: (HttpSimulation, Page) => IO[Unit]): IO[Unit] =
-    httpSimulation.use { server =>
+    httpSimulation().use { server =>
       page(server, server.id).use { tab =>
         server.open *> tab.online *> run(server, tab)
       }
@@ -245,6 +245,19 @@ class MoveToSpec extends CatsEffectSuite:
       _ <- server.s.clock.set(deadline)
       offline <- tab.offline
     yield offline
+
+  test("059 the first route status reaches the Pilot without waiting for the roster timer") {
+    httpSimulation(roster = 1.hour).use { h =>
+      page(h, h.id).use { pilot =>
+        for
+          ticket <- h.move(kind = ActorKind.Human).map(_.expect[MoveTicket])
+          first <- pilot.matching { case ServerFrame.Status(self) if self.route.exists(_.target == eastTen) => self }
+        yield
+          assertEquals(first.avatar.tile, origin)
+          assertEquals(first.route, Some(Route(eastTen, ticket.steps)))
+      }
+    }
+  }
 
   test("M4 accepts Agent move-to through HTTP with the exact ticket and no immediate movement") {
     withAgentPage { (h, _) =>

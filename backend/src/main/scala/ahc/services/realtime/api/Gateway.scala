@@ -29,6 +29,7 @@ object GatewayTiming:
       100.millis, 1.second)
 
 trait Gateway: // [FROZEN]
+  private[ahc] def refreshMovementStatus(account: AccountId): IO[Unit]
   def session(account: AccountId, home: Boolean = false): Resource[IO, (Stream[IO, WebSocketFrame], Pipe[IO, WebSocketFrame, Unit])]
   def gate(account: AccountId): IO[AgentGate]
   def agentSeen(account: AccountId): IO[AgentGate]
@@ -332,7 +333,7 @@ object Gateway:
         }
       }
 
-    private def refreshMovementStatus(account: AccountId): IO[Unit] = locks.withKey(account) {
+    private[ahc] def refreshMovementStatus(account: AccountId): IO[Unit] = locks.withKey(account) {
       state.get.map(_.activeOutboxes(account)).flatMap { outboxes =>
         // Recheck under the same lock as role changes and the other Status senders.
         world.selfStatus(account).flatMap {
