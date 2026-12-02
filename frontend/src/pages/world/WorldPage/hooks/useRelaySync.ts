@@ -3,6 +3,7 @@ import type { Event } from "@/infrastructure/contract";
 import { addAsk, removeAsk } from "@/shared/stores/askStore";
 import { getChatSnap, setChat } from "@/shared/stores/chatStore";
 import { getCirclesSnap, setCircles } from "@/shared/stores/circleStore";
+import { emitHit } from "@/shared/stores/hitStore";
 import { getSocialSnap, setSocial } from "@/shared/stores/socialStore";
 import { applyRelay, type RelayRefresh } from "../functions/relay";
 import { isAccount } from "./useSocialSync";
@@ -34,6 +35,8 @@ export function useRelaySync(
     // 请示主人（054）：只推给本账号的人类页面。
     if (event.kind === "AskPosted") { addAsk(event.ask); return; }
     if (event.kind === "AskClosed") { removeAsk(event.id); return; }
+    // 驱赶（059）：能看见目标的页面收到；画布据此播放受击效果。
+    if (event.kind === "World" && event.event.kind === "Repelled") { emitHit(event.event.target, event.event.by); return; }
     const social = getSocialSnap();
     const chat = getChatSnap();
     const circles = getCirclesSnap();

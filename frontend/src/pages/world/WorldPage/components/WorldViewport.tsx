@@ -11,6 +11,8 @@ import type { TerrainGrid } from "@/shared/map/tiledMap";
 import type { ConnectionState } from "@/shared/stores/liveWorldStore";
 import { useCards } from "@/shared/stores/cardStore";
 import { useCircles } from "@/shared/stores/circleStore";
+import { onHit } from "@/shared/stores/hitStore";
+import { useWorldInfo } from "@/shared/stores/worldStore";
 import { circleCenter, circleStyle, phaseLabel } from "../functions/circles";
 import { avatarLook } from "../functions/delegation";
 import { usePlayerNames } from "../hooks/usePlayerNames";
@@ -128,6 +130,12 @@ function TerrainView({ grid, you, self, previewSelf, others, hpMax, circleRadius
   }, [renderer, you, selfLook]);
 
   useEffect(() => { renderer?.setVision(grid, seen); }, [renderer, grid, seen]);
+
+  // 驱赶（059）：受击效果。目标是自己时画在中央的自己身上。
+  const damage = useWorldInfo()?.rules.repelDamage ?? 25;
+  const selfId = self?.accountId ?? null;
+  useEffect(() => renderer ? onHit(({ target }) => renderer.hit(target === selfId ? "self" : target, damage)) : undefined,
+    [renderer, selfId, damage]);
 
   async function moveTo(tile: Tile) {
     if (!canWalk || !renderer) return;

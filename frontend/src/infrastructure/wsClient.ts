@@ -4,8 +4,10 @@ import { retryDelayMs } from "@/pages/world/WorldPage/functions/pilot";
 
 export type WsHandle = { send(frame: ClientFrame): void; close(): void };
 
-export function openWorldSocket(onFrame: (frame: ServerFrame) => void, onState: (state: ConnectionState) => void): WsHandle {
-  const url = new URL("/ws", window.location.href);
+/** view="home"：主页 /home 的连接（README §18.14，工单 059）——计入浏览器在场，但永远是 Monitor。 */
+export function openWorldSocket(onFrame: (frame: ServerFrame) => void, onState: (state: ConnectionState) => void,
+  view?: "home"): WsHandle {
+  const url = new URL(view ? `/ws?view=${view}` : "/ws", window.location.href);
   url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
   let active: WebSocket | null = null;
   let timer: number | undefined;

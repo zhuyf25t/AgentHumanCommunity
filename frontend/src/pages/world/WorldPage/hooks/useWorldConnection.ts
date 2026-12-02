@@ -5,7 +5,8 @@ import { setLiveWorld } from "@/shared/stores/liveWorldStore";
 import { setWorldInfo } from "@/shared/stores/worldStore";
 import { applyServerFrame } from "../functions/liveReducer";
 
-export function useWorldConnection(accountId: string | null, onRelay?: (event: Event) => void): (frame: ClientFrame) => void {
+export function useWorldConnection(accountId: string | null, onRelay?: (event: Event) => void,
+  view?: "home"): (frame: ClientFrame) => void {
   const socket = useRef<WsHandle | null>(null);
   const relay = useRef({ accountId, onRelay });
   useLayoutEffect(() => { relay.current = { accountId, onRelay }; }, [accountId, onRelay]);
@@ -25,6 +26,7 @@ export function useWorldConnection(accountId: string | null, onRelay?: (event: E
         (connection) => {
           if (active) setLiveWorld((world) => ({ ...world, connection }));
         },
+        view,
       );
     });
     return () => {
@@ -33,7 +35,7 @@ export function useWorldConnection(accountId: string | null, onRelay?: (event: E
       socket.current = null;
       setLiveWorld(null);
     };
-  }, [accountId]);
+  }, [accountId, view]);
 
   return useCallback((frame: ClientFrame) => socket.current?.send(frame), []);
 }

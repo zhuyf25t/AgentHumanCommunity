@@ -11,6 +11,7 @@ import type { CircleStyle } from "@/pages/world/WorldPage/functions/circles";
 export const VIEW_TILES = { width: 25, height: 15 } as const;
 const STEP_MS = 250;
 const WATER_MS = 650;
+const HIT_MS = 900;
 const COLORS = { ground: "#0e151c", fog: "rgba(12,18,30,0.58)", human: "#f28c28", agent: "#c964cf", text: "#eef3f6", hp: "#e8604c", reject: "#ff6b5e" } as const;
 
 export type CircleShape = { id: string; cx: number; cy: number; radius: number; style: CircleStyle; label?: string };
@@ -39,6 +40,7 @@ export class WorldCanvas {
   private selfMovedAt = 0;
   private self: SelfLook = null;
   private flash: { tile: Tile; at: number } | null = null;
+  private readonly hits = new Map<string, { at: number; damage: number }>();
   private view = { scale: 1, ox: 0, oy: 0, bw: 0, bh: 0, dpr: 1 };
   private frame = 0;
   private destroyed = false;
@@ -109,6 +111,9 @@ export class WorldCanvas {
 
   flashRejected(tile: Tile): void { this.flash = { tile, at: performance.now() }; }
 
+  /** 被驱赶（059）：角色左右抖动并飘出伤害数字；key 是 accountId，自己用 "self"。 */
+  hit(key: string, damage: number): void { this.hits.set(key, { at: performance.now(), damage }); }
+
   destroy(): void {
     this.destroyed = true;
     cancelAnimationFrame(this.frame);
@@ -158,27 +163,34 @@ export class WorldCanvas {
       bctx.strokeRect(this.flash.tile.x * TILE_PX - ox + 0.5, this.flash.tile.y * TILE_PX - oy + 0.5, TILE_PX - 1, TILE_PX - 1);
     }
 
-    type Drawn = { pos: Pos; facing: Facing; sprite: Sprite; agent: boolean; moving: number | null; name: string; hp: number | null; self: boolean };
+    type Drawn = { key: string; pos: Pos; facing: Facing; sprite: Sprite; agent: boolean; moving: number | null; name: string; hp: number | null; self: boolean };
     const drawn: Drawn[] = [];
     for (const a of this.avatars) {
       const t = this.tweens.get(a.accountId);
       const pos = t ? this.tweenPos(t, now) : { x: a.tile.x, y: a.tile.y };
       const moving = t && now - t.start < STEP_MS ? t.start : null;
-      drawn.push({ pos, facing: a.facing, sprite: a.sprite, agent: a.controller.kind === "Agent", moving, name: a.name, hp: a.hpRatio, self: false });
+      drawn.push({ key: a.accountId, pos, facing: a.facing, sprite: a.sprite, agent: a.controller.kind === "Agent", moving, name: a.name, hp: a.hpRatio, self: false });
     }
     if (this.self) {
       const moving = now - this.selfMovedAt < 120 ? this.selfMovedAt : null;
-      drawn.push({ pos: { x: this.center.x - 0.5, y: this.center.y - 0.5 }, facing: this.self.facing, sprite: this.self.sprite,
+      drawn.push({ key: "self", pos: { x: this.center.x - 0.5, y: this.center.y - 0.5 }, facing: this.self.facing, sprite: this.self.sprite,
         agent: this.self.controller.kind === "Agent", moving, name: "我", hp: this.self.hpRatio, self: true });
     }
+    for (const [key, h] of this.hits) if (now - h.at > HIT_MS) this.hits.delete(key);
     drawn.sort((a, b) => a.pos.y - b.pos.y || (a.self ? 1 : 0) - (b.self ? 1 : 0));   // 同一行时自己画在最上面（§18.8）
     for (const d of drawn) {
-      const x = Math.round(d.pos.x * TILE_PX) - ox, y = Math.round(d.pos.y * TILE_PX) - oy;
+      const h = this.hits.get(d.key);
+      const shake = h && now - h.at < 360 ? [1, -1, 2, -2, 1, 0][Math.floor((now - h.at) / 60)] ?? 0 : 0;
+      const x = Math.round(d.pos.x * TILE_PX) - ox + shake, y = Math.round(d.pos.y * TILE_PX) - oy;
       bctx.fillStyle = d.agent ? "rgba(201,100,207,0.55)" : "rgba(242,140,40,0.55)";
       bctx.fillRect(x + 3, y + 14, 10, 2);
       bctx.fillRect(x + 4, y + 13, 8, 1);
       const frame: WalkFrame = d.moving === null ? 0 : ((1 + (Math.floor((now - d.moving) / (STEP_MS / 2)) % 2)) as WalkFrame);
       bctx.drawImage(spriteCanvas(d.sprite, d.facing, frame), x, y - 2);
+      if (h && now - h.at < 240 && Math.floor((now - h.at) / 80) % 2 === 0) {   // 受击闪红
+        bctx.fillStyle = "rgba(232,72,72,0.45)";
+        bctx.fillRect(x + 3, y, 10, 13);
+      }
       if (d.hp !== null) {
         bctx.fillStyle = "rgba(14,21,28,0.8)";
         bctx.fillRect(x + 2, y - 5, 12, 3);
@@ -203,6 +215,21 @@ export class WorldCanvas {
     for (const d of drawn) {
       if (!d.name) continue;
       this.pill((d.pos.x * TILE_PX + 8 - ox) * scale, (d.pos.y * TILE_PX - oy - (d.hp !== null ? 10 : 6)) * scale, d.name, d.agent ? COLORS.agent : COLORS.human, dpr, false);
+    }
+    // 伤害数字：从头顶上飘并淡出。
+    for (const d of drawn) {
+      const h = this.hits.get(d.key);
+      if (!h) continue;
+      const k = (now - h.at) / HIT_MS;
+      ctx.globalAlpha = Math.max(0, 1 - k);
+      ctx.font = `800 ${15 * dpr}px "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif`;
+      ctx.lineWidth = 3 * dpr;
+      ctx.strokeStyle = "rgba(14,21,28,0.9)";
+      const tx = (d.pos.x * TILE_PX + 8 - ox) * scale, ty = (d.pos.y * TILE_PX - oy - 18 - 10 * k) * scale;
+      ctx.strokeText(`−${h.damage}`, tx, ty);
+      ctx.fillStyle = COLORS.hp;
+      ctx.fillText(`−${h.damage}`, tx, ty);
+      ctx.globalAlpha = 1;
     }
   }
 

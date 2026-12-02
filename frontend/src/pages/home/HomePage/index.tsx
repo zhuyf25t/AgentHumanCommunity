@@ -10,6 +10,8 @@ import { useConversation } from "@/pages/world/WorldPage/hooks/useConversation";
 import { useLoadSession } from "@/pages/world/WorldPage/hooks/useLoadSession";
 import { useLoadWorldInfo } from "@/pages/world/WorldPage/hooks/useLoadWorldInfo";
 import { usePlayerNames } from "@/pages/world/WorldPage/hooks/usePlayerNames";
+import { useRelaySync } from "@/pages/world/WorldPage/hooks/useRelaySync";
+import { useWorldConnection } from "@/pages/world/WorldPage/hooks/useWorldConnection";
 import { useSocialSync } from "@/pages/world/WorldPage/hooks/useSocialSync";
 import { useAsks } from "@/shared/stores/askStore";
 import { useCards } from "@/shared/stores/cardStore";
@@ -30,6 +32,7 @@ const LINKS: ReadonlyArray<{ to: string; label: string; icon: string }> = [
 ];
 
 const Face = SpriteFace;
+const noNearby = () => {};   // 主页没有附近的圈
 
 export default function HomePage() {
   useLoadSession();
@@ -37,6 +40,9 @@ export default function HomePage() {
   const session = useSession();
   const accountId = session.kind === "signedIn" ? session.actor.account.id : null;
   const refresh = useSocialSync(accountId);
+  // 059：主页以 ?view=home 连接 WS——计入浏览器在场（Agent 闸门），永远是 Monitor；社交与聊天事件照常实时到达。
+  const onRelay = useRelaySync(accountId, { social: refresh, nearby: noNearby });
+  useWorldConnection(accountId, onRelay, "home");
   const conversation = useConversation(accountId, refresh);
   useLoadAsks(accountId);
   const view = useDockView();
