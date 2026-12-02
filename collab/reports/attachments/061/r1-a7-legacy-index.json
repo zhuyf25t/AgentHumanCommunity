@@ -1,0 +1,736 @@
+{
+  "finalScreenshots": 25,
+  "finalScenarios": 7,
+  "runs": [
+    {
+      "sha": "1033c10b5226202dfe3b6ae37adc2f2c16cb6b08",
+      "spec": "m1-presence",
+      "exitCode": 0,
+      "playwrightExitCode": 0,
+      "dbCreateExitCode": 0,
+      "dbPreflightExitCode": 0,
+      "childExitCodes": {
+        "vite": {
+          "pid": 28844,
+          "exitedBeforeStop": false,
+          "stopCommandExitCode": 0,
+          "exitCode": 1
+        },
+        "backend": {
+          "pid": 10576,
+          "exitedBeforeStop": false,
+          "stopCommandExitCode": 0,
+          "exitCode": 1
+        }
+      },
+      "viteStartupFailures": [],
+      "portsReleased": true,
+      "expectedTests": 3,
+      "elapsedSeconds": 672.57,
+      "database": "ahc_061_a7_legacy_20261202094255923_21680_0",
+      "backendPort": 18640,
+      "frontendPort": 19640,
+      "stats": {
+        "startTime": "2026-12-02T09:43:59.635Z",
+        "duration": 629320.3289999999,
+        "expected": 3,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "error": null,
+      "initialAttempt": true,
+      "finalAttempt": true,
+      "screenshotCount": 3,
+      "archives": [
+        "r1-a7-legacy-m1-presence.zip"
+      ]
+    },
+    {
+      "sha": "1033c10b5226202dfe3b6ae37adc2f2c16cb6b08",
+      "spec": "m3-circles",
+      "exitCode": 1,
+      "playwrightExitCode": 1,
+      "dbCreateExitCode": 0,
+      "dbPreflightExitCode": 0,
+      "childExitCodes": {
+        "vite": {
+          "pid": 23608,
+          "exitedBeforeStop": false,
+          "stopCommandExitCode": 0,
+          "exitCode": 1
+        },
+        "backend": {
+          "pid": 2976,
+          "exitedBeforeStop": false,
+          "stopCommandExitCode": 0,
+          "exitCode": 1
+        }
+      },
+      "viteStartupFailures": [],
+      "portsReleased": true,
+      "expectedTests": 1,
+      "elapsedSeconds": 82.43,
+      "database": "ahc_061_a7_legacy_20261202094255923_21680_1",
+      "backendPort": 18641,
+      "frontendPort": 19641,
+      "stats": {
+        "startTime": "2026-12-02T09:55:00.302Z",
+        "duration": 51546.112,
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "error": null,
+      "initialAttempt": true,
+      "finalAttempt": false,
+      "screenshotCount": 0,
+      "archives": [
+        "r1-a7-legacy-m3-circles-initial.zip"
+      ]
+    },
+    {
+      "sha": "1033c10b5226202dfe3b6ae37adc2f2c16cb6b08",
+      "spec": "m3-circles",
+      "exitCode": 0,
+      "playwrightExitCode": 0,
+      "dbCreateExitCode": 0,
+      "dbPreflightExitCode": 0,
+      "childExitCodes": {
+        "vite": {
+          "pid": 3724,
+          "exitedBeforeStop": false,
+          "stopCommandExitCode": 0,
+          "exitCode": 1
+        },
+        "backend": {
+          "pid": 31628,
+          "exitedBeforeStop": false,
+          "stopCommandExitCode": 0,
+          "exitCode": 1
+        }
+      },
+      "viteStartupFailures": [],
+      "portsReleased": true,
+      "expectedTests": 1,
+      "elapsedSeconds": 172.72,
+      "database": "ahc_061_a7_legacy_20261202100209375_25072_0",
+      "backendPort": 18641,
+      "frontendPort": 19641,
+      "stats": {
+        "startTime": "2026-12-02T10:02:39.516Z",
+        "duration": 142024.11299999998,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "error": null,
+      "initialAttempt": false,
+      "finalAttempt": true,
+      "screenshotCount": 6,
+      "archives": [
+        "r1-a7-legacy-m3-circles.zip"
+      ]
+    },
+    {
+      "sha": "1033c10b5226202dfe3b6ae37adc2f2c16cb6b08",
+      "spec": "m3-friends",
+      "exitCode": 0,
+      "playwrightExitCode": 0,
+      "dbCreateExitCode": 0,
+      "dbPreflightExitCode": 0,
+      "childExitCodes": {
+        "vite": {
+          "pid": 28828,
+          "exitedBeforeStop": false,
+          "stopCommandExitCode": 0,
+          "exitCode": 1
+        },
+        "backend": {
+          "pid": 13708,
+          "exitedBeforeStop": false,
+          "stopCommandExitCode": 0,
+          "exitCode": 1
+        }
+      },
+      "viteStartupFailures": [],
+      "portsReleased": true,
+      "expectedTests": 1,
+      "elapsedSeconds": 131.89,
+      "database": "ahc_061_a7_legacy_20261202094255923_21680_2",
+      "backendPort": 18642,
+      "frontendPort": 19642,
+      "stats": {
+        "startTime": "2026-12-02T09:56:20.372Z",
+        "duration": 102525.744,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "error": null,
+      "initialAttempt": true,
+      "finalAttempt": false,
+      "screenshotCount": 7,
+      "archives": [
+        "r1-a7-legacy-m3-friends-initial-1.zip",
+        "r1-a7-legacy-m3-friends-initial-2.zip"
+      ]
+    },
+    {
+      "sha": "1a23d94a0a2a9dfa670b2c1ff2d0c7f49923124a",
+      "spec": "m3-friends",
+      "exitCode": 1,
+      "playwrightExitCode": 1,
+      "dbCreateExitCode": 0,
+      "dbPreflightExitCode": 0,
+      "childExitCodes": {
+        "vite": {
+          "pid": 10452,
+          "exitedBeforeStop": false,
+          "stopCommandExitCode": 0,
+          "exitCode": 1
+        },
+        "backend": {
+          "pid": 31156,
+          "exitedBeforeStop": false,
+          "stopCommandExitCode": 0,
+          "exitCode": 1
+        }
+      },
+      "viteStartupFailures": [],
+      "portsReleased": true,
+      "expectedTests": 1,
+      "elapsedSeconds": 3975.71,
+      "database": "ahc_061_a7_legacy_20261202100507575_22060_0",
+      "backendPort": 18642,
+      "frontendPort": 19642,
+      "stats": {
+        "startTime": "2026-12-02T10:05:27.657Z",
+        "duration": 3956396.632,
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "error": null,
+      "initialAttempt": false,
+      "finalAttempt": false,
+      "screenshotCount": 7,
+      "archives": [
+        "r1-a7-legacy-m3-friends-attempt-2-1.zip",
+        "r1-a7-legacy-m3-friends-attempt-2-2.zip"
+      ]
+    },
+    {
+      "sha": "1a23d94a0a2a9dfa670b2c1ff2d0c7f49923124a",
+      "spec": "m3-friends",
+      "exitCode": 0,
+      "playwrightExitCode": 0,
+      "dbCreateExitCode": 0,
+      "dbPreflightExitCode": 0,
+      "childExitCodes": {
+        "vite": {
+          "pid": 14812,
+          "exitedBeforeStop": false,
+          "stopCommandExitCode": 0,
+          "exitCode": 1
+        },
+        "backend": {
+          "pid": 14180,
+          "exitedBeforeStop": false,
+          "stopCommandExitCode": 0,
+          "exitCode": 1
+        }
+      },
+      "viteStartupFailures": [],
+      "portsReleased": true,
+      "expectedTests": 1,
+      "elapsedSeconds": 90.51,
+      "database": "ahc_061_a7_legacy_20261202111325729_2620_0",
+      "backendPort": 18642,
+      "frontendPort": 19642,
+      "stats": {
+        "startTime": "2026-12-02T11:13:38.982Z",
+        "duration": 76356.25300000001,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "error": null,
+      "initialAttempt": false,
+      "finalAttempt": true,
+      "screenshotCount": 7,
+      "archives": [
+        "r1-a7-legacy-m3-friends-1.zip",
+        "r1-a7-legacy-m3-friends-2.zip"
+      ]
+    },
+    {
+      "sha": "1033c10b5226202dfe3b6ae37adc2f2c16cb6b08",
+      "spec": "m4-delegation",
+      "exitCode": 0,
+      "playwrightExitCode": 0,
+      "dbCreateExitCode": 0,
+      "dbPreflightExitCode": 0,
+      "childExitCodes": {
+        "vite": {
+          "pid": 6308,
+          "exitedBeforeStop": false,
+          "stopCommandExitCode": 0,
+          "exitCode": 1
+        },
+        "backend": {
+          "pid": 14204,
+          "exitedBeforeStop": false,
+          "stopCommandExitCode": 0,
+          "exitCode": 1
+        }
+      },
+      "viteStartupFailures": [],
+      "portsReleased": true,
+      "expectedTests": 1,
+      "elapsedSeconds": 134.68,
+      "database": "ahc_061_a7_legacy_20261202094255923_21680_3",
+      "backendPort": 18643,
+      "frontendPort": 19643,
+      "stats": {
+        "startTime": "2026-12-02T09:58:38.352Z",
+        "duration": 99549.56899999999,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "error": null,
+      "initialAttempt": true,
+      "finalAttempt": true,
+      "screenshotCount": 5,
+      "archives": [
+        "r1-a7-legacy-m4-delegation.zip"
+      ]
+    },
+    {
+      "sha": "1033c10b5226202dfe3b6ae37adc2f2c16cb6b08",
+      "spec": "m4-pairing",
+      "exitCode": 0,
+      "playwrightExitCode": 0,
+      "dbCreateExitCode": 0,
+      "dbPreflightExitCode": 0,
+      "childExitCodes": {
+        "vite": {
+          "pid": 14320,
+          "exitedBeforeStop": false,
+          "stopCommandExitCode": 0,
+          "exitCode": 1
+        },
+        "backend": {
+          "pid": 22424,
+          "exitedBeforeStop": false,
+          "stopCommandExitCode": 0,
+          "exitCode": 1
+        }
+      },
+      "viteStartupFailures": [],
+      "portsReleased": true,
+      "expectedTests": 1,
+      "elapsedSeconds": 78.62,
+      "database": "ahc_061_a7_legacy_20261202094255923_21680_4",
+      "backendPort": 18644,
+      "frontendPort": 19644,
+      "stats": {
+        "startTime": "2026-12-02T10:00:50.548Z",
+        "duration": 46215.741,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "error": null,
+      "initialAttempt": true,
+      "finalAttempt": true,
+      "screenshotCount": 4,
+      "archives": [
+        "r1-a7-legacy-m4-pairing.zip"
+      ]
+    }
+  ],
+  "archives": {
+    "environment": [
+      {
+        "archive": "r1-a7-legacy-environment.zip",
+        "bytes": 59114,
+        "sha256": "b63d95b8d9ebed58e3782271fa87a06b158ccb8634f242e744a631c38d034a82",
+        "members": [
+          "run.json",
+          "classpath-command.json",
+          "classpath.log",
+          "server-args.txt",
+          "git-before.json",
+          "git-after.json",
+          "source-git-before.json",
+          "source-git-after.json",
+          "summary.json",
+          "runner-original.ps1",
+          "prepared.json",
+          "061-a7-legacy-run.ps1",
+          "061-a7-legacy-playwright.cjs",
+          "build-env.ps1",
+          "055-vite.cjs",
+          "055-regress/playwright.cjs",
+          "startup-attempt/classpath-command.json",
+          "startup-attempt/classpath.log",
+          "startup-attempt/git-before.json",
+          "startup-attempt/m1-presence/backend.log",
+          "startup-attempt/m1-presence/backend.stderr.log",
+          "startup-attempt/m1-presence/command.json",
+          "startup-attempt/m1-presence/createdb.log",
+          "startup-attempt/m1-presence/database-before.txt",
+          "startup-attempt/m1-presence/git-after.json",
+          "startup-attempt/m1-presence/git-before.json",
+          "startup-attempt/m1-presence/result.json",
+          "startup-attempt/m1-presence/stop.log",
+          "startup-attempt/m1-presence/vite.log",
+          "startup-attempt/m1-presence/vite.stderr.log",
+          "startup-attempt/m3-circles/backend.log",
+          "startup-attempt/m3-circles/backend.stderr.log",
+          "startup-attempt/m3-circles/command.json",
+          "startup-attempt/m3-circles/createdb.log",
+          "startup-attempt/m3-circles/database-before.txt",
+          "startup-attempt/m3-circles/git-after.json",
+          "startup-attempt/m3-circles/git-before.json",
+          "startup-attempt/m3-circles/result.json",
+          "startup-attempt/m3-circles/stop.log",
+          "startup-attempt/m3-circles/vite.log",
+          "startup-attempt/m3-circles/vite.stderr.log",
+          "startup-attempt/m3-friends/backend.log",
+          "startup-attempt/m3-friends/backend.stderr.log",
+          "startup-attempt/m3-friends/command.json",
+          "startup-attempt/m3-friends/createdb.log",
+          "startup-attempt/m3-friends/database-before.txt",
+          "startup-attempt/m3-friends/git-before.json",
+          "startup-attempt/recovery.log",
+          "startup-attempt/run.json",
+          "startup-attempt/server-args.txt",
+          "startup-attempt/source-git-before.json",
+          "startup-attempt/temp/rtext.txt",
+          "retests/run-20261202100209375-25072/run.json",
+          "retests/run-20261202100209375-25072/server-args.txt",
+          "retests/run-20261202100209375-25072/git-before.json",
+          "retests/run-20261202100209375-25072/git-after.json",
+          "retests/run-20261202100209375-25072/source-git-before.json",
+          "retests/run-20261202100209375-25072/source-git-after.json",
+          "retests/run-20261202100209375-25072/summary.json",
+          "retests/run-20261202100209375-25072/reused-classpath.json",
+          "retests/run-20261202100209375-25072/prepared.json",
+          "retests/run-20261202100507575-22060/run.json",
+          "retests/run-20261202100507575-22060/server-args.txt",
+          "retests/run-20261202100507575-22060/git-before.json",
+          "retests/run-20261202100507575-22060/git-after.json",
+          "retests/run-20261202100507575-22060/source-git-before.json",
+          "retests/run-20261202100507575-22060/source-git-after.json",
+          "retests/run-20261202100507575-22060/summary.json",
+          "retests/run-20261202100507575-22060/reused-classpath.json",
+          "retests/run-20261202100507575-22060/prepared.json",
+          "retests/run-20261202111325729-2620/run.json",
+          "retests/run-20261202111325729-2620/server-args.txt",
+          "retests/run-20261202111325729-2620/git-before.json",
+          "retests/run-20261202111325729-2620/git-after.json",
+          "retests/run-20261202111325729-2620/source-git-before.json",
+          "retests/run-20261202111325729-2620/source-git-after.json",
+          "retests/run-20261202111325729-2620/summary.json",
+          "retests/run-20261202111325729-2620/reused-classpath.json",
+          "retests/run-20261202111325729-2620/prepared.json"
+        ]
+      }
+    ],
+    "m1-presence": [
+      {
+        "archive": "r1-a7-legacy-m1-presence.zip",
+        "bytes": 360918,
+        "sha256": "9b402b62006519db578360cb98b2a40ff5a01de9ad1b183484f7e4c804dd2d37",
+        "members": [
+          "backend.log",
+          "backend.stderr.log",
+          "command.json",
+          "createdb.log",
+          "database-before.txt",
+          "evidence/r1-presence-samples.txt",
+          "git-after.json",
+          "git-before.json",
+          "playwright.json",
+          "playwright.log",
+          "playwright/.last-run.json",
+          "ready.json",
+          "result.json",
+          "stop.log",
+          "vite.log",
+          "vite.stderr.log",
+          "world-info.json",
+          "evidence/r1-p1-back.png",
+          "evidence/r1-p2-after.png",
+          "evidence/r1-p2-during.png"
+        ]
+      }
+    ],
+    "m3-circles-initial": [
+      {
+        "archive": "r1-a7-legacy-m3-circles-initial.zip",
+        "bytes": 19491,
+        "sha256": "742626061e02db7e1fc72312d6bd30e6b452f29ea4665f5931ca00faaa36be9e",
+        "members": [
+          "backend.log",
+          "backend.stderr.log",
+          "command.json",
+          "createdb.log",
+          "database-before.txt",
+          "evidence/r1-circle-status.tsv",
+          "evidence/r1-circle-steps.tsv",
+          "git-after.json",
+          "git-before.json",
+          "playwright.json",
+          "playwright.log",
+          "playwright/.last-run.json",
+          "playwright/m3-circles-四人画圈、凝固、开放加入、圈聊与离圈只读/error-context.md",
+          "ready.json",
+          "result.json",
+          "stop.log",
+          "vite.log",
+          "vite.stderr.log",
+          "world-info.json"
+        ]
+      }
+    ],
+    "m3-circles": [
+      {
+        "archive": "r1-a7-legacy-m3-circles.zip",
+        "bytes": 988748,
+        "sha256": "eaae41fbbbb7fca324be1a980fa90ae34e8bada61ce424a06fc59e253942b773",
+        "members": [
+          "backend.log",
+          "backend.stderr.log",
+          "command.json",
+          "createdb.log",
+          "database-before.txt",
+          "evidence/r1-circle-status.tsv",
+          "evidence/r1-circle-steps.tsv",
+          "git-after.json",
+          "git-before.json",
+          "playwright.json",
+          "playwright.log",
+          "playwright/.last-run.json",
+          "ready.json",
+          "result.json",
+          "stop.log",
+          "vite.log",
+          "vite.stderr.log",
+          "world-info.json",
+          "evidence/r1-circle-chat.png",
+          "evidence/r1-draw.png",
+          "evidence/r1-forming.png",
+          "evidence/r1-join.png",
+          "evidence/r1-out-of-circle.png",
+          "evidence/r1-settled.png"
+        ]
+      }
+    ],
+    "m3-friends-initial": [
+      {
+        "archive": "r1-a7-legacy-m3-friends-initial-1.zip",
+        "bytes": 908503,
+        "sha256": "e1fa9e12bbced0cffd5dbd93efaca7964bcbe4eb8a1a218e8b214efb48f54e79",
+        "members": [
+          "backend.log",
+          "backend.stderr.log",
+          "command.json",
+          "createdb.log",
+          "database-before.txt",
+          "evidence/r1-a-requests.json",
+          "evidence/r1-a5-visibility.json",
+          "evidence/r1-b-requests.json",
+          "evidence/r1-browser-argv.txt",
+          "evidence/r1-social-steps.txt",
+          "git-after.json",
+          "git-before.json",
+          "playwright.json",
+          "playwright.log",
+          "playwright/.last-run.json",
+          "ready.json",
+          "result.json",
+          "stop.log",
+          "vite.log",
+          "vite.stderr.log",
+          "world-info.json",
+          "evidence/r1-acquaint.png",
+          "evidence/r1-blocked.png",
+          "evidence/r1-chat.png",
+          "evidence/r1-permanent.png",
+          "evidence/r1-prompt.png",
+          "evidence/r1-temporary.png"
+        ]
+      },
+      {
+        "archive": "r1-a7-legacy-m3-friends-initial-2.zip",
+        "bytes": 119308,
+        "sha256": "99b06552c58ef3c51e64251716ec8a8d72aeee31ef8f22c469f5993737a848c0",
+        "members": [
+          "evidence/r1-unread.png"
+        ]
+      }
+    ],
+    "m3-friends-attempt-2": [
+      {
+        "archive": "r1-a7-legacy-m3-friends-attempt-2-1.zip",
+        "bytes": 941669,
+        "sha256": "b7e05c74999e312303f89fe7bc9fd791b50747bdbf94a8d4bbab4e3708fbd01f",
+        "members": [
+          "backend.log",
+          "backend.stderr.log",
+          "command.json",
+          "createdb.log",
+          "database-before.txt",
+          "evidence/r1-a-requests.json",
+          "evidence/r1-a5-visibility.json",
+          "evidence/r1-b-requests.json",
+          "evidence/r1-browser-argv.txt",
+          "evidence/r1-social-steps.txt",
+          "git-after.json",
+          "git-before.json",
+          "playwright.json",
+          "playwright.log",
+          "playwright/.last-run.json",
+          "playwright/m3-friends-两名玩家搭话、好友、私聊、屏蔽与实际可见性轮询/error-context.md",
+          "ready.json",
+          "result.json",
+          "stop.log",
+          "vite.log",
+          "vite.stderr.log",
+          "world-info.json",
+          "evidence/r1-acquaint.png",
+          "evidence/r1-blocked.png",
+          "evidence/r1-chat.png",
+          "evidence/r1-permanent.png",
+          "evidence/r1-prompt.png",
+          "evidence/r1-temporary.png"
+        ]
+      },
+      {
+        "archive": "r1-a7-legacy-m3-friends-attempt-2-2.zip",
+        "bytes": 113356,
+        "sha256": "749cee9c8f3cae335319d00f3f8f7947c585e888049b939002c2a992d1f0a957",
+        "members": [
+          "evidence/r1-unread.png"
+        ]
+      }
+    ],
+    "m3-friends": [
+      {
+        "archive": "r1-a7-legacy-m3-friends-1.zip",
+        "bytes": 897776,
+        "sha256": "b50b7c24e3f807a8e57d16af5fa276bbfd968f9eae51bf2d6e436f8de43b6267",
+        "members": [
+          "backend.log",
+          "backend.stderr.log",
+          "command.json",
+          "createdb.log",
+          "database-before.txt",
+          "evidence/r1-a-requests.json",
+          "evidence/r1-a5-visibility.json",
+          "evidence/r1-b-requests.json",
+          "evidence/r1-browser-argv.txt",
+          "evidence/r1-social-steps.txt",
+          "git-after.json",
+          "git-before.json",
+          "playwright.json",
+          "playwright.log",
+          "playwright/.last-run.json",
+          "ready.json",
+          "result.json",
+          "stop.log",
+          "vite.log",
+          "vite.stderr.log",
+          "world-info.json",
+          "evidence/r1-acquaint.png",
+          "evidence/r1-blocked.png",
+          "evidence/r1-chat.png",
+          "evidence/r1-permanent.png",
+          "evidence/r1-prompt.png",
+          "evidence/r1-temporary.png"
+        ]
+      },
+      {
+        "archive": "r1-a7-legacy-m3-friends-2.zip",
+        "bytes": 113357,
+        "sha256": "ffbebf1074697cd7d196f477b8d261da341b806d948cd95c76538ff30e384041",
+        "members": [
+          "evidence/r1-unread.png"
+        ]
+      }
+    ],
+    "m4-delegation": [
+      {
+        "archive": "r1-a7-legacy-m4-delegation.zip",
+        "bytes": 752775,
+        "sha256": "15245cb8fd80de8bdacb1e58d4fa994ee5c1edf615c5174125f12e2f3e75e53e",
+        "members": [
+          "backend.log",
+          "backend.stderr.log",
+          "command.json",
+          "createdb.log",
+          "database-before.txt",
+          "evidence/r1-delegation-steps.txt",
+          "evidence/r1-position-time.txt",
+          "git-after.json",
+          "git-before.json",
+          "playwright.json",
+          "playwright.log",
+          "playwright/.last-run.json",
+          "ready.json",
+          "result.json",
+          "stop.log",
+          "vite.log",
+          "vite.stderr.log",
+          "world-info.json",
+          "evidence/r1-agent-in-world.png",
+          "evidence/r1-back-to-human.png",
+          "evidence/r1-human.png",
+          "evidence/r1-monitor-offline.png",
+          "evidence/r1-walking.png"
+        ]
+      }
+    ],
+    "m4-pairing": [
+      {
+        "archive": "r1-a7-legacy-m4-pairing.zip",
+        "bytes": 289870,
+        "sha256": "fab9356b0d9a597388ccf83e1241202ddcc70a9949e89d4bb7935b474ed0779b",
+        "members": [
+          "backend.log",
+          "backend.stderr.log",
+          "command.json",
+          "createdb.log",
+          "database-before.txt",
+          "evidence/r1-pairing-steps.txt",
+          "git-after.json",
+          "git-before.json",
+          "playwright.json",
+          "playwright.log",
+          "playwright/.last-run.json",
+          "ready.json",
+          "result.json",
+          "stop.log",
+          "vite.log",
+          "vite.stderr.log",
+          "world-info.json",
+          "evidence/r1-code.png",
+          "evidence/r1-expired.png",
+          "evidence/r1-paired.png",
+          "evidence/r1-unpaired.png"
+        ]
+      }
+    ]
+  }
+}
