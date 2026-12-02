@@ -132,6 +132,15 @@ it("U16 已消散圈保留只读历史，离开圈、尚未同步和群分别处
   expect(chatWritability(group.conversation, [group], noRelations, center, 4, now)).toEqual({ writable: false, reason: "unknown" });
 });
 
+it("永久群（058）：已加入的 Active 群不看位置可发言；表决中、非成员只读", () => {
+  const active = { id: "g", conversation: "g-chat", name: "组", owner: "me", members: ["me", "peer"], phase: { kind: "Active" as const } };
+  const voting = { ...active, id: "v", conversation: "v-chat", phase: { kind: "Voting" as const, deadline: after(3_600_000), needed: 3 } };
+  const relations: Relations = { ...noRelations, groups: [active, voting] };
+  expect(chatWritability("g-chat", [], relations, null, 4, now, "me")).toEqual({ writable: true });
+  expect(chatWritability("g-chat", [], relations, null, 4, now, "stranger")).toEqual({ writable: false, reason: "notMember" });
+  expect(chatWritability("v-chat", [], relations, null, 4, now, "me")).toEqual({ writable: false, reason: "voting" });
+});
+
 it("U17 MP 根据基准时间恢复再扣除支出，保留小数并限制到上下界", () => {
   const ledger = { base: 50, baseAt: now, spent: 15 };
   const rules = { mpMax: 100, mpRegenPerSec: 4 };

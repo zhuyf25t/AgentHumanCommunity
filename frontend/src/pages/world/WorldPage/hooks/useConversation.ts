@@ -147,7 +147,7 @@ export function useConversation(accountId: string | null, refresh: () => void): 
     if (!open || !isAccount(accountId) || !viewing(open) || editor.sending || !draft.trim() || codePoints(draft) > 500) return;
     const { inbox, relations } = getSocialSnap();
     const rules = getWorldInfoSnap()?.rules;
-    if (!rules || !chatWritability(open, inbox, relations, getLiveWorldSnap().localPos, rules.circleRadius, Date.now()).writable) return;
+    if (!rules || !chatWritability(open, inbox, relations, getLiveWorldSnap().localPos, rules.circleRadius, Date.now(), accountId).writable) return;
     if (editor.attempted?.text !== draft) editor.attempted = { text: draft, key: crypto.randomUUID() };
     editor.sending = true;
     setSending({ kind: "submitting" });

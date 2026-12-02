@@ -32,6 +32,7 @@ const readOnlyText: Record<Extract<Writability, { writable: false }>["reason"] |
   agentAway: "角色由 Agent 托管且不在世界中；切回人类即可发言",
   outOfCircle: "回到圈内才能发言",
   dissolved: "圈已消散，只能查看记录",
+  voting: "永久群还在表决中，成立后才能发言",
   notMember: "你已不在这个圈",
   expiredFriend: "好友关系已失效，再次搭话后可继续聊天",
   unknown: "暂时无法确认会话权限",
@@ -272,7 +273,7 @@ export function ChatDock({ accountId, conversation, refresh, variant = "dock" }:
   }, [chat.open, channel]);
   const direct = (channel ?? (lastChannel.current?.id === chat.open ? lastChannel.current?.kind : undefined)) === "Direct";
   const access = chat.open && rules
-    ? chatWritability(chat.open, inbox, relations, localPos, rules.circleRadius, Date.now())
+    ? chatWritability(chat.open, inbox, relations, localPos, rules.circleRadius, Date.now(), accountId)
     : { writable: false, reason: "unknown" } as const;
   let reason: keyof typeof readOnlyText | undefined = access.writable ? undefined : access.reason;
   if (direct && reason === "notMember") reason = "expiredFriend";

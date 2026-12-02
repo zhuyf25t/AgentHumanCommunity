@@ -88,11 +88,17 @@ export function bannerState(pos: Pos | null, nearby: readonly Circle[], me: stri
 
 export type Writability =
   | { writable: true }
-  | { writable: false; reason: "expiredFriend" | "outOfCircle" | "dissolved" | "notMember" | "unknown" };
+  | { writable: false; reason: "expiredFriend" | "outOfCircle" | "dissolved" | "notMember" | "voting" | "unknown" };
 
+/** 永久群（058）不看位置：已加入的 Active 群在圈外、主页都能发言；表决中和非成员只读。 */
 export function chatWritability(conversation: string, inbox: readonly InboxEntry[], relations: Relations | null,
-  localPos: Pos | null, radius: number, nowMs: number): Writability {
+  localPos: Pos | null, radius: number, nowMs: number, me?: string | null): Writability {
   if (relations === null) return { writable: false, reason: "unknown" };
+  const group = relations.groups.find((item) => item.conversation === conversation);
+  if (group) {
+    if (group.phase.kind === "Voting") return { writable: false, reason: "voting" };
+    return me && !group.members.includes(me) ? { writable: false, reason: "notMember" } : { writable: true };
+  }
   const friend = relations.friends.find((item) => item.conversation === conversation);
   if (friend) {
     const active = friend.tier.kind === "Permanent" || Date.parse(friend.tier.expiresAt) > nowMs;
