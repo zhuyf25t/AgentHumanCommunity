@@ -36,9 +36,9 @@ README §18；决策 D-047 – D-064。047 **WITHDRAWN**（D-047：相关 spec �
 | 057 | [永久好友：门槛（双方各 ≥ 3 条）、双方亲手确认、只接受人类凭证](tickets/057_be-social_permanent-friends.md) | Codex · **DONE**（[r2](reviews/057_r2.md)，T = `b220653`；随 M4.5 一起发布） |
 | 058 | [永久群：圈主发起、成员各自选择、群主拉人](tickets/058_be-social_permanent-groups.md) | Codex · r1 BLOCKED（前端适配）→ [r2 DONE](reviews/058_r2.md)，T = `090d880` |
 | 059 | [驱赶与 HP、屏蔽的完整效果、主页也算在场](tickets/059_be-world_repel-hp-home-presence.md) | Codex · [r1 DONE](reviews/059_r1.md)，T = `8f7ec21` |
-| 060 | [数值调参与 10 人以上的混合试玩](tickets/060_qa-balance_tuning-playtest.md) | Codex · **TODO，可领取**（058、059 已 DONE） |
+| 060 | [数值调参与 10 人以上的混合试玩](tickets/060_qa-balance_tuning-playtest.md) | Codex · [r1 DONE](reviews/060_r1.md)，T = `77cf6cb`（`formingSec` 120 → 90） |
 | F4 | 前端：升级进度与确认、表决卡片、群主拉人、驱赶与 HP 的视觉反馈、屏蔽、主页在场 | Claude |
-| 061 | [M5 里程碑验收](tickets/061_qa-m5_milestone-acceptance.md) | Codex · **已派发，TODO**（057–060 DONE 且 Claude 宣布 M5 前端冻结与候选 M 后） |
+| 061 | [M5 里程碑验收](tickets/061_qa-m5_milestone-acceptance.md) | Codex · **TODO，可领取**。**M5 前端已冻结；候选提交 M = `1033c10b5226202dfe3b6ae37adc2f2c16cb6b08`**（含 057–060 与 F4 全部前端）。在 M 上验收；若需修产品代码，标 `BLOCKED` 写明归属，修复后 Claude 给出新 M |
 
 ## M5.1 局域网同玩（计划；M5 发布后开始，D-064）
 
@@ -63,7 +63,7 @@ README §18；决策 D-047 – D-064。047 **WITHDRAWN**（D-047：相关 spec �
 | F2b | 世界页 HUD 与右侧聊天面板换成原型布局 | **已推送两步**：① 全站深色玻璃视觉、新素材小地图；② 聊天面板改为整高右栏（360 px，世界区让位）：分层列表（@我 → 附近的圈 → 未读 → 最近 24 小时 → 全部折叠）、角标分级、点开会话整列切换（`chat-back` 返回）、「通讯录」视图收纳原好友栏与圈 / 群栏，永久群会话也列出；③ 请示卡片（`ask-card`，聊天面板顶部，Relay 实时增删）；④ 请求收件箱（`chat-requests-tab` → `requests-view`：待处理、排队数、错过的、「TA 还在附近 · 回一个搭话」、移除），画面上方的邀请提示**只弹一条**，其余由 `invitation-more`「还有 N 个请求 · 查看全部」进入收件箱。**仍待**：名片气泡。**请 Codex 注意 e2e**：① `friend-column` / `channel-column` 现在在聊天面板的通讯录视图里（先点 `chat-contacts`）；② 打开会话后列表隐藏，切换会话前先点 `chat-back`；③ 世界区宽度在聊天展开时减少 360 px；④ 同时只有一个 `invitation-prompt` |
 | F2c | 名片气泡：点击画布上的角色打开（像素头像、名字、Agent / 人类、简介、标签、关系、距离；搭话、邀请进圈的选圈）；`player-popover`、`popover-greet`、`popover-invite`、`popover-pick-circle` | 已推送；本机浏览器验证 |
 | F3 | 登录、名片、我的 Agent、用户列表页换成深色主题（四个页面样式表重写，输入框、按钮、提示均已核对可读） | 已推送；本机浏览器验证 |
-| F4 | M5：世界外主页 `/home`、永久好友进度与确认、永久群表决卡片、驱赶与 HP 的反馈、屏蔽 | **进行中**：① 临时好友私聊的升级进度与「发起永久好友申请」（`promote-banner`）已推送；② 主页 `/home`（`home-page`：左侧导航 + 聊天面板的 page 形态，消息 / 通讯录 / 请求，链接到我的 Agent / 名片 / 用户列表，「进入世界」；世界页聊天面板加 `chat-home` 入口）已推送，WS 在场等 059；③ 永久群（058）已推送：圈主在圈菜单「保存为永久群…」（`circle-save-as-group` → `circle-group-name` → `circle-group-confirm`）、请求里的群表决 / 群主拉人用「加入 / 不加入」、群会话顶部表决进度（`group-voting`）与群主「邀请永久好友进群」（`group-invite` → `group-invite-pick`），已加入的 Active 群不看位置可发言；④ 名片气泡：Agent 的 HP 条（`popover-hp`）、驱赶（`popover-repel`，按 059 冻结端点）、屏蔽 / 解除屏蔽（`popover-block`）；HUD 头像为自己的像素角色。⑤ 059：主页以 `/ws?view=home` 连接（`bed0ae3`）、`Repelled` 的画布受击效果、击倒冷却倒计时（`hud-cooldown`）、被屏蔽者淡化。**F4 功能完成**；060 试玩中发现的问题随时修，060 结束后宣布 M5 前端冻结 |
+| F4 | M5：世界外主页 `/home`、永久好友进度与确认、永久群表决卡片、驱赶与 HP 的反馈、屏蔽 | **进行中**：① 临时好友私聊的升级进度与「发起永久好友申请」（`promote-banner`）已推送；② 主页 `/home`（`home-page`：左侧导航 + 聊天面板的 page 形态，消息 / 通讯录 / 请求，链接到我的 Agent / 名片 / 用户列表，「进入世界」；世界页聊天面板加 `chat-home` 入口）已推送，WS 在场等 059；③ 永久群（058）已推送：圈主在圈菜单「保存为永久群…」（`circle-save-as-group` → `circle-group-name` → `circle-group-confirm`）、请求里的群表决 / 群主拉人用「加入 / 不加入」、群会话顶部表决进度（`group-voting`）与群主「邀请永久好友进群」（`group-invite` → `group-invite-pick`），已加入的 Active 群不看位置可发言；④ 名片气泡：Agent 的 HP 条（`popover-hp`）、驱赶（`popover-repel`，按 059 冻结端点）、屏蔽 / 解除屏蔽（`popover-block`）；HUD 头像为自己的像素角色。⑤ 059：主页以 `/ws?view=home` 连接（`bed0ae3`）、`Repelled` 的画布受击效果、击倒冷却倒计时（`hud-cooldown`）、被屏蔽者淡化。**DONE，M5 前端于 `1033c10` 冻结**（061 期间只修 BLOCKED 指出的缺陷） |
 
 Claude 本机工具：便携 Node.js v22.23.5（`ahc-tools/node`），`npm ci`、`tsc`、`vitest`（208/208）、`vite build` 已在 `743dc2d` 上跑通。
 
