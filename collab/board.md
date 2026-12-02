@@ -48,7 +48,7 @@ README §18；决策 D-047 – D-064。047 **WITHDRAWN**（D-047：相关 spec �
 |---|---|---|
 | 062 | [局域网试玩包：一条命令开服，朋友打开地址就能一起玩](tickets/062_ops-lan_lan-play-package.md)（单进程 fat jar + 内嵌 PostgreSQL + 同源前端；局域网模式的 Origin 检查；`/skill/` 本地提供；启动脚本与 `LAN-PLAY.md`） | Codex · **已写好，M5 发布后派发** |
 | F5 | 前端：相对路径与同源连接核查、局域网地址显示与「复制给朋友」 | Claude |
-| 063 | M5.1 验收：两台设备 / 两个账号 / 两个 Agent 的完整流程（自动化部分 + 留给用户实测的清单） | Codex |
+| 063 | [M5.1 验收：两台设备 / 两个账号 / 两个 Agent 的完整流程（自动化部分 + 留给用户实测的清单）](tickets/063_qa-m51_lan-acceptance.md) | Codex · **已写好**，062 DONE 且 Claude 宣布 M5.1 候选 M 后可领取 |
 
 ### Claude 的前端工作（D-051、D-054）
 
