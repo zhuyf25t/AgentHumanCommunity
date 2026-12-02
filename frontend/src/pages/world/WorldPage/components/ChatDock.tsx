@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import type { InboxEntry, Message } from "@/infrastructure/contract";
+import type { Friendship, InboxEntry, Message } from "@/infrastructure/contract";
+import { socialClient } from "@/infrastructure/socialClient";
 import { useCircles } from "@/shared/stores/circleStore";
 import { useSession } from "@/shared/stores/sessionStore";
 import { setDockView, useDockView } from "@/shared/stores/dockViewStore";
@@ -37,6 +38,36 @@ const readOnlyText: Record<Extract<Writability, { writable: false }>["reason"] |
 };
 
 type Props = { accountId: string | null; conversation: ConversationController; refresh: () => void };
+
+/** 临时好友私聊顶部的升级进度（README §18.13，工单 057）：双方各满 3 条才能发起；只能本人确认。 */
+function PromoteBanner({ friend, pending, onDone }: { friend: Friendship; pending: boolean; onDone: () => void }) {
+  const [state, setState] = useState<{ kind: "idle" | "sending" } | { kind: "failed"; text: string }>({ kind: "idle" });
+  const progress = friend.progress;
+  if (friend.tier.kind !== "Temporary" || !progress) return null;
+  const ready = progress.mine >= progress.needed && progress.theirs >= progress.needed;
+  async function promote() {
+    setState({ kind: "sending" });
+    const result = await socialClient.promote(friend.other);
+    if (result.kind === "succeeded") { setState({ kind: "idle" }); onDone(); }
+    else setState({ kind: "failed", text: socialErrorText(result.failure) });
+  }
+  return (
+    <div data-testid="promote-banner" data-ready={ready}
+      className={`mx-3 mt-2 grid gap-1.5 rounded-[10px] px-3 py-2 text-xs ${ready ? "border border-forming/40 bg-forming/10" : "bg-raise text-muted"}`}>
+      {pending ? <span>已发起永久好友申请，等待对方本人确认。</span>
+        : ready ? (
+          <>
+            <span><b className="text-text">可以成为永久好友了</b> · 两人都要亲手确认（Agent 不能代替）</span>
+            <button type="button" data-testid="promote-start" className="pixel-button justify-self-start !bg-human !font-bold !text-[#1d1206]"
+              disabled={state.kind === "sending"} onClick={() => void promote()}>发起永久好友申请</button>
+          </>
+        ) : (
+          <span data-testid="promote-progress">升永久好友：你 {Math.min(progress.mine, progress.needed)}/{progress.needed} · TA {Math.min(progress.theirs, progress.needed)}/{progress.needed}（双方各发满 {progress.needed} 条）</span>
+        )}
+      {state.kind === "failed" && <span role="alert" className="text-danger">{state.text}</span>}
+    </div>
+  );
+}
 
 /** 右侧聊天面板的宽度（README §18.11）；世界页用它给画布与右侧 HUD 让位。 */
 export const DOCK_WIDTH_PX = 360;
@@ -318,6 +349,8 @@ export function ChatDock({ accountId, conversation, refresh }: Props) {
                   onClick={() => setChat((state) => ({ ...state, open: null }))}>←</button>
                 <span className="truncate text-sm font-medium">{threadTitle}</span>
               </div>
+              {friend && <PromoteBanner friend={friend} onDone={refresh}
+                pending={!!relations?.outgoing.some((invite) => invite.subject.kind === "Promote" && invite.to === friend.other)} />}
               <MessageHistory key={chat.open} messages={readable ? messages : emptyMessages}
                 accountId={accountId} nameOf={nameOf} conversation={conversation}
                 canLoadEarlier={readable && (messages[0]?.seq ?? 0) > 1 && !chat.reachedStart.has(chat.open)} />
