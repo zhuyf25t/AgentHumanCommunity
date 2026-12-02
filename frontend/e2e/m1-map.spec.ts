@@ -1,7 +1,11 @@
 import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { pixelAt } from "../src/art/pixels";
+import { paintMinimap } from "../src/art/terrain";
 import type { WorldInfo } from "../src/infrastructure/contract";
+import { terrainAt } from "../src/shared/map/tiledMap";
+import { campusGrid, readWorldPixels, scholarSamples, terrainSample } from "./helpers/m1-world-pixels";
 
 const bundledVersion = "m0-auditorium-20261129";
 const vectors = JSON.parse(readFileSync(new URL("../../contract/test-vectors/ws-frames.json", import.meta.url), "utf8")) as {
@@ -26,38 +30,26 @@ function screenshotPath(testInfo: TestInfo, name: string): string {
 
 async function expectTerrainCanvas(canvas: Locator) {
   await expect(canvas).toBeVisible();
-  await expect.poll(() => canvas.evaluate((element) => {
-    const ctx = (element as HTMLCanvasElement).getContext("2d");
+  const points = [{ x: 50, y: 37 }, { x: 61, y: 35 }];
+  expect(points.map(tile => terrainAt(campusGrid, tile))).toEqual(["Building", "Grass"]);
+  const texture = paintMinimap(campusGrid);
+  await expect.poll(() => canvas.evaluate((node, tiles) => {
+    const ctx = (node as HTMLCanvasElement).getContext("2d");
     if (!ctx) throw new Error("地图缩略图缺少 2D 画布");
-    return ([[50, 37], [61, 35]] as const).map(([x, y]) =>
-      Array.from(ctx.getImageData(x, y, 1, 1).data)
-    );
-  })).toEqual([[181, 101, 90, 255], [143, 207, 107, 255]]);
+    return tiles.map(({ x, y }) => Array.from(ctx.getImageData(x, y, 1, 1).data));
+  }, points)).toEqual(points.map(({ x, y }) => pixelAt(texture, x, y)));
 }
 
 async function expectWorldPixels(page: Page) {
   const world = page.getByTestId("world-canvas");
   await expect(world).toBeVisible();
-  // 截取实际合成帧；WebGL 默认可在显示后清空 drawing buffer。
-  await expect.poll(async () => {
-    const png = await world.screenshot({ scale: "css" });
-    return page.evaluate(async (base64) => {
-      const image = new Image();
-      image.src = "data:image/png;base64," + base64;
-      await image.decode();
-      const sample = document.createElement("canvas");
-      sample.width = 97;
-      sample.height = 1;
-      const ctx = sample.getContext("2d");
-      if (!ctx) throw new Error("无法检查世界截图像素");
-      ctx.drawImage(image, Math.floor(image.width / 2) - 48, Math.floor(image.height / 2), 97, 1, 0, 0, 97, 1);
-      return [0, 48, 96].map((x) => Array.from(ctx.getImageData(x, 0, 1, 1).data));
-    }, png.toString("base64"));
-  }, { timeout: 15000 }).toEqual([
-    [232, 216, 168, 255], // (60,35) Path
-    [242, 140, 40, 255],  // 视口中心的人类标记
-    [143, 207, 107, 255], // (62,35) Grass
-  ]);
+  const path = { x: 60, y: 35 };
+  const spawn = { x: 61, y: 35 };
+  const grass = { x: 62, y: 35 };
+  expect([path, grass].map(tile => terrainAt(campusGrid, tile))).toEqual(["Path", "Grass"]);
+  const samples = [terrainSample(path), ...scholarSamples(spawn, "S"), terrainSample(grass)];
+  await expect.poll(() => readWorldPixels(world, { x: 61.5, y: 35.5 }, samples), { timeout: 15000 })
+    .toEqual(samples.map(sample => sample.rgba));
 }
 
 test.use({ viewport: { width: 1440, height: 900 } });

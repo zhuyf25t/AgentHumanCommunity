@@ -4,7 +4,8 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, utimesSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
-import { ActorSchema } from "../src/infrastructure/contract";
+import { ActorSchema, type Tile } from "../src/infrastructure/contract";
+import { parseTerrainGrid, terrainAt, walkableTerrain } from "../src/shared/map/tiledMap";
 
 const removed = ["--disable-background-timer-throttling", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding"];
 test.use({ browserName: "chromium", launchOptions: { channel: "chromium", headless: true, args: ["--enable-automation"], ignoreDefaultArgs: removed } });
@@ -19,6 +20,9 @@ const changes = {
 } as const;
 
 type ViteFiles = { windows: boolean; files: { route: string; absolute: string }[] };
+const keys = { d: { dir: "E", x: 1, y: 0 }, a: { dir: "W", x: -1, y: 0 },
+  w: { dir: "N", x: 0, y: -1 }, s: { dir: "S", x: 0, y: 1 } } as const;
+const map = parseTerrainGrid(readFileSync(new URL("../../assets/map/m0-auditorium.tmj", import.meta.url), "utf8"));
 
 // This same function runs in Chromium before a message leaves the page, and in Node before an HTTP response is logged.
 function safeVitePath(value: unknown, catalog: ViteFiles): string {
@@ -36,7 +40,22 @@ function safeVitePath(value: unknown, catalog: ViteFiles): string {
   return catalog.files.find(file => file.absolute === actual)?.route ?? "other";
 }
 
-// Serialize only game coordinates, never entire frames, requests, keyboard input or URLs.
+// Serialize only whitelisted game fields, never entire frames, requests or URLs.
+// Passed to the page as source, without any Node imports or captured variables.
+function normalizeFrame(value: unknown, direction: "sent" | "received"): Data | null {
+  const frame = value as { kind?: string; dir?: string; self?: { avatar?: { tile?: Tile } }; tile?: Tile } | null;
+  if (direction === "sent") {
+    if (frame?.kind === "Walk" && frame.dir && ["N", "E", "S", "W"].includes(frame.dir)) return { kind: "Walk", dir: frame.dir };
+    return { kind: frame?.kind === "TakeOver" ? "TakeOver" : "unknown" };
+  }
+  if (frame?.kind === "Status" || frame?.kind === "Correction") {
+    const tile = frame.kind === "Status" ? frame.self?.avatar?.tile : frame.tile;
+    return { kind: frame.kind, x: tile?.x ?? null, y: tile?.y ?? null };
+  }
+  if (frame?.kind === "Welcome" || frame?.kind === "RoleChanged") return { kind: frame.kind };
+  return null;
+}
+
 type ScreenState = { role: string; hasPeer: boolean; peerX: number | null; peerY: number | null; rosterAt: number | null };
 declare global {
   interface Window {
@@ -44,7 +63,8 @@ declare global {
     recordMovementDiagnostic: (event: Data) => Promise<void>;
   }
 }
-function instrument({ origin, peer, catalog }: { origin: string; peer: string; catalog: ViteFiles }, normalize: typeof safeVitePath) {
+function instrument({ origin, peer, catalog }: { origin: string; peer: string; catalog: ViteFiles },
+  normalize: typeof safeVitePath, movement: typeof normalizeFrame) {
   if (window !== window.top || location.origin !== origin) return;
   const state: ScreenState = { role: "unknown", hasPeer: false, peerX: null, peerY: null, rosterAt: null };
   window.movementDiagnostic = state;
@@ -102,19 +122,16 @@ function instrument({ origin, peer, catalog }: { origin: string; peer: string; c
         if (frame.kind === "Roster") {
           const other = Array.isArray(frame.avatars) ? frame.avatars.find((avatar: { accountId: string }) => avatar.accountId === peer) : undefined;
           state.hasPeer = !!other;
-          state.peerX = other?.pos?.x ?? null;
-          state.peerY = other?.pos?.y ?? null;
+          state.peerX = other?.tile?.x ?? null;
+          state.peerY = other?.tile?.y ?? null;
           state.rosterAt = performance.now();
           return;
         }
         if (frame.kind === "Welcome" || frame.kind === "RoleChanged") {
           state.role = ["Pilot", "Occupied", "Monitor"].includes(frame.role) ? frame.role : "other";
-          report("frame", { socket, direction: "received", kind: frame.kind });
         }
-        if (frame.kind === "Status" || frame.kind === "Correction") {
-          const pos = frame.kind === "Status" ? frame.self?.avatar?.pos : frame.pos;
-          report("frame", { socket, direction: "received", kind: frame.kind, x: pos?.x ?? null, y: pos?.y ?? null });
-        }
+        const fields = movement(frame, "received");
+        if (fields) report("frame", { socket, direction: "received", ...fields });
       });
     }
     override send(data: string | ArrayBufferLike | Blob | ArrayBufferView) {
@@ -122,9 +139,7 @@ function instrument({ origin, peer, catalog }: { origin: string; peer: string; c
       if (!this.gameSocket) return;
       let frame;
       try { if (typeof data === "string") frame = JSON.parse(data); } catch { /* Opaque payload. */ }
-      const kind = frame?.kind === "Step" || frame?.kind === "TakeOver" ? frame.kind : "unknown";
-      report("frame", { socket: this.gameSocket, direction: "sent", kind,
-        x: typeof frame?.pos?.x === "number" ? frame.pos.x : null, y: typeof frame?.pos?.y === "number" ? frame.pos.y : null });
+      report("frame", { socket: this.gameSocket, direction: "sent", ...movement(frame, "sent") });
     }
   };
 }
@@ -168,7 +183,8 @@ class Journal {
     });
     // Init scripts execute in a separate JS realm. Pass both closed-over inputs and the shared, self-contained normalizer.
     const inputs = JSON.stringify({ origin: this.origin, peer, catalog: this.viteCatalog });
-    await context.addInitScript({ content: "(" + instrument.toString() + ")(" + inputs + ", " + safeVitePath.toString() + ")" });
+    await context.addInitScript({ content: "(" + instrument.toString() + ")(" + inputs + ", " + safeVitePath.toString() + ", "
+      + normalizeFrame.toString() + ")" });
     const attach = (page: Page) => {
       if (!this.attachments.has(page)) this.attachments.set(page, this.attachPage(page, player).catch(() => {
         this.write("node", this.label(page, player), "instrumentation-lost");
@@ -196,7 +212,7 @@ class Journal {
       }
       if (url.pathname !== "/api/v1/world/teleport") return;
       let pos;
-      try { pos = (await res.json()).avatar?.pos; } catch { /* Still record the status. */ }
+      try { pos = (await res.json()).avatar?.tile; } catch { /* Still record the status. */ }
       this.write("node", tab(), "teleport-response", { status: res.status(), x: pos?.x ?? null, y: pos?.y ?? null });
     });
     // Capture transport independently. Each socket retains its creation loader across document changes.
@@ -223,11 +239,8 @@ class Journal {
         if (!link || e.response.opcode !== 1) return;
         let frame;
         try { frame = JSON.parse(e.response.payloadData); } catch { frame = {}; }
-        if (direction === "received" && !["Status", "Correction", "Welcome", "RoleChanged"].includes(frame.kind)) return;
-        const allowed = ["Step", "TakeOver", "Status", "Correction", "Welcome", "RoleChanged"];
-        const pos = frame.kind === "Status" ? frame.self?.avatar?.pos : frame.pos;
-        this.write("cdp", tab(), "frame", { ...link, wireMs: e.timestamp * 1000, direction,
-          kind: allowed.includes(frame.kind) ? frame.kind : "unknown", x: pos?.x ?? null, y: pos?.y ?? null });
+        const fields = normalizeFrame(frame, direction);
+        if (fields) this.write("cdp", tab(), "frame", { ...link, wireMs: e.timestamp * 1000, direction, ...fields });
       });
     }
     cdp.on("Network.webSocketClosed", e => {
@@ -355,46 +368,101 @@ async function hide(scene: Scene, phase: string) {
   await expect.poll(() => scene.world.evaluate(() => document.visibilityState)).toBe("hidden");
 }
 function coordsMatch(a: Row, b: Row) {
-  return typeof a.x === "number" && typeof a.y === "number" && typeof b.x === "number" && typeof b.y === "number"
-    && Math.abs(a.x - b.x) < 0.00001 && Math.abs(a.y - b.y) < 0.00001;
+  return typeof a.x === "number" && typeof a.y === "number" && a.x === b.x && a.y === b.y;
+}
+const sentWalk = (row: Row) => row.kind === "Walk" && row.direction === "sent";
+type Move = { from: Row; to: Row };
+
+// Walk carries a direction, and an accepted or queued request can first return
+// an unchanged Status. Attribute motion only when the server's tile advances.
+function confirmedWalks(frames: Row[]) {
+  const streams = new Map<string, { position?: Row; pending: Row[] }>();
+  const moves = new Map<number, Move>();
+  for (const row of frames) {
+    const key = JSON.stringify([row.tab, row.doc ?? row.loader, row.socket]);
+    let stream = streams.get(key);
+    if (!stream) {
+      stream = { pending: [] };
+      streams.set(key, stream);
+    }
+    if (sentWalk(row)) {
+      stream.pending.push(row);
+    } else if (row.kind === "Correction") {
+      stream.position = row;
+      stream.pending = [];
+    } else if (row.kind === "Status" && typeof row.x === "number" && typeof row.y === "number") {
+      const from = stream.position;
+      if (from && typeof from.x === "number" && typeof from.y === "number" && !coordsMatch(from, row)) {
+        const dx = row.x - from.x, dy = row.y - from.y;
+        const direction = Object.values(keys).find(key => key.x === dx && key.y === dy)?.dir;
+        const index = stream.pending.findIndex(walk => walk.dir === direction);
+        if (index >= 0) {
+          const walk = stream.pending[index]!;
+          moves.set(walk.seq, { from, to: row });
+          stream.pending.splice(0, index + 1);
+        } else {
+          stream.pending = [];
+        }
+      }
+      stream.position = row;
+    }
+  }
+  return moves;
+}
+
+function corroboratedWalks(pageFrames: Row[], wireFrames: Row[]) {
+  const pageMoves = confirmedWalks(pageFrames);
+  const wireMoves = confirmedWalks(wireFrames);
+  const wireWalks = wireFrames.filter(sentWalk);
+  const used = new Set<number>();
+  const corroborated = new Map<number, Move>();
+  for (const walk of pageFrames.filter(sentWalk)) {
+    const peer = wireWalks.find(row => row.tab === walk.tab && row.socket === walk.socket && row.dir === walk.dir &&
+      Math.abs(row.utcMs - walk.utcMs) < 2000 && !used.has(row.seq));
+    if (!peer) continue;
+    used.add(peer.seq);
+    const move = pageMoves.get(walk.seq), wireMove = wireMoves.get(peer.seq);
+    if (move && wireMove && coordsMatch(move.from, wireMove.from) && coordsMatch(move.to, wireMove.to)) {
+      corroborated.set(walk.seq, move);
+    }
+  }
+  return corroborated;
 }
 function analysis(j: Journal) {
   const page = j.rows.filter(r => r.source === "page" && r.tab.startsWith("A-"));
   const frames = page.filter(r => r.event === "frame");
-  const steps = frames.filter(r => r.kind === "Step" && r.direction === "sent");
-  const hidden = steps.filter(r => r.visibility === "hidden");
+  const walks = frames.filter(sentWalk);
+  const hidden = walks.filter(r => r.visibility === "hidden");
   const wire = j.rows.filter(r => r.source === "cdp" && r.event === "frame" && r.tab.startsWith("A-"));
   const controls = page.filter(r => r.event === "keydown" || r.event === "keyup").length;
   const teleports = j.rows.filter(r => r.tab.startsWith("A-") && r.event === "teleport-request").length;
   const begin = j.rows.find(r => r.event === "phase" && (r.phase === "p1-observe" || r.phase === "a3-observe-start"));
   const end = j.rows.find(r => r.event === "observation-end" && begin && r.seq > begin.seq);
   const during = (r: Row) => !!begin && r.seq > begin.seq && (!end || r.seq < end.seq);
-  const windowSteps = steps.filter(during);
+  const windowWalks = walks.filter(during);
+  const verified = corroboratedWalks(frames, wire);
   let confirmed = 0, successive = 0, longest = 0;
-  let last: Row | undefined;
-  const usedWire = new Set<number>();
-  for (const step of windowSteps) {
-    const stream = frames.filter(r => r.tab === step.tab && r.doc === step.doc && r.socket === step.socket);
-    const previous = stream.filter(r => (r.kind === "Status" || r.kind === "Correction") && Number(r.pageMs) < Number(step.pageMs)).at(-1);
-    const reply = stream.find(r => (r.kind === "Status" || r.kind === "Correction") && Number(r.pageMs) >= Number(step.pageMs) && coordsMatch(r, step));
-    const sent = wire.find(r => r.tab === step.tab && r.kind === "Step" && !usedWire.has(r.seq) && coordsMatch(r, step) && Math.abs(r.utcMs - step.utcMs) < 2000);
-    const ack = sent && wire.find(r => r.tab === sent.tab && r.socket === sent.socket && r.loader === sent.loader && r.seq > sent.seq && r.kind === "Status" && coordsMatch(r, step));
-    const interrupted = reply && stream.some(r => r.kind === "Correction" && Number(r.pageMs) >= Number(step.pageMs) && Number(r.pageMs) <= Number(reply.pageMs));
-    if (step.visibility === "hidden" && step.route === "/" && previous && !coordsMatch(previous, step) && reply?.kind === "Status" && sent && ack && !interrupted) {
+  let last: Move | undefined;
+  for (const walk of windowWalks) {
+    const move = verified.get(walk.seq);
+    if (walk.visibility === "hidden" && walk.route === "/" && move && during(move.to) && move.to.visibility === "hidden") {
       confirmed++;
-      usedWire.add(sent.seq);
-      successive = last && last.tab === step.tab && last.doc === step.doc && last.socket === step.socket && !coordsMatch(last, step) ? successive + 1 : 1;
+      const continuous = last && last.to.tab === move.to.tab && last.to.doc === move.to.doc && last.to.socket === move.to.socket &&
+        coordsMatch(last.to, move.from) && !page.some(row => row.tab === walk.tab && row.doc === walk.doc &&
+          row.seq > last!.to.seq && row.seq < move.to.seq &&
+          (row.kind === "Correction" || row.event === "socket-closed" || row.event === "visibilitychange" && row.visibility !== "hidden"));
+      successive = continuous ? successive + 1 : 1;
       longest = Math.max(longest, successive);
-      last = step;
+      last = move;
     } else { successive = 0; last = undefined; }
   }
   const repeated = longest >= 2;
   const contaminated = controls > 0 || teleports > 0;
-  return { steps: steps.length, windowSteps: windowSteps.length, hiddenSteps: hidden.length, confirmed, repeated,
-    singleTail: windowSteps.length === 1 && windowSteps[0]?.visibility === "hidden", contaminated,
+  return { walks: walks.length, windowWalks: windowWalks.length, hiddenWalks: hidden.length, confirmed, repeated,
+    singleTail: windowWalks.length === 1 && windowWalks[0]?.visibility === "hidden", contaminated,
     windowStartSeq: begin?.seq ?? null, windowEndSeq: end?.seq ?? null, gameKeyEvents: controls, teleports,
     keepSockets: j.rows.filter(r => r.tab === "A-keep" && r.source === "cdp" && r.event === "socket-created").length,
-    transportSteps: wire.filter(r => r.kind === "Step" && r.direction === "sent").length };
+    transportWalks: wire.filter(sentWalk).length };
 }
 
 async function touchAndObserve(scene: Scene, target: keyof typeof changes) {
@@ -467,12 +535,36 @@ async function noKeys(scene: Scene) {
   }
   scene.journal.write("node", "A-world", "observation-end", { elapsedMs: performance.now() - started });
 }
+
+async function controlKey(world: Page, journal: Journal, index: number) {
+  if (map.kind !== "ok") throw new Error(map.reason);
+  const grid = map.grid;
+  const position = journal.rows.filter(row => row.source === "page" && row.tab === "A-world" &&
+    (row.kind === "Status" || row.kind === "Correction")).at(-1);
+  const occupied = await world.evaluate(() => [window.movementDiagnostic.peerX, window.movementDiagnostic.peerY]);
+  const { x, y } = position ?? {};
+  if (typeof x !== "number" || typeof y !== "number") throw new Error("正控缺少服务端格位");
+  const candidates = (index % 2 === 0 ? ["d", "a", "w", "s"] : ["a", "d", "s", "w"]) as (keyof typeof keys)[];
+  for (const distance of [2, 1]) {
+    const key = candidates.find(key => {
+      for (let step = 1; step <= distance; step++) {
+        const tile = { x: x + step * keys[key].x, y: y + step * keys[key].y };
+        const terrain = terrainAt(grid, tile);
+        if (!terrain || !walkableTerrain[terrain] || (tile.x === occupied[0] && tile.y === occupied[1])) return false;
+      }
+      return true;
+    });
+    if (key) return key;
+  }
+  throw new Error("正控未找到相邻可行走空格");
+}
+
 async function stopMatrix(scene: Scene, stage: string) {
   const { world, keep, journal: j } = scene;
   for (const [i, stop] of ["keyup", "focusin", "blur", "visibilitychange"].entries()) {
     await world.bringToFront();
     await expect.poll(() => world.evaluate(() => document.visibilityState)).toBe("visible");
-    const key = i % 2 === 0 ? "d" : "a";
+    const key = await controlKey(world, j, i);
     // Only this positive control creates an empty focus target. The actual game handlers remain installed.
     if (stop === "focusin" || stop === "blur") {
       await world.evaluate(kind => {
@@ -485,12 +577,19 @@ async function stopMatrix(scene: Scene, stage: string) {
     j.mark("control-" + stage + "-" + stop);
     const begin = j.rows.length;
     const game = () => j.rows.slice(begin).filter(r => r.tab === "A-world" && r.source === "page");
-    const steps = () => game().filter(r => r.kind === "Step" && r.direction === "sent");
+    const walks = () => game().filter(sentWalk);
     try {
       await world.keyboard.down(key);
-      await expect.poll(() => steps().length, { timeout: 10_000 }).toBeGreaterThanOrEqual(2);
-      await expect.poll(() => steps().some(sent => game().some(r => r.kind === "Status" && r.socket === sent.socket
-        && r.doc === sent.doc && r.seq > sent.seq && coordsMatch(r, sent)))).toBe(true);
+      await expect.poll(() => walks().length, { timeout: 10_000 }).toBeGreaterThanOrEqual(2);
+      let move: Move | undefined;
+      await expect.poll(() => {
+        const frames = j.rows.filter(r => r.tab === "A-world" && r.event === "frame");
+        const verified = corroboratedWalks(frames.filter(r => r.source === "page"), frames.filter(r => r.source === "cdp"));
+        move = walks().map(walk => verified.get(walk.seq)).find(Boolean);
+        return Boolean(move);
+      }, { message: "正控按键必须触发实际服务端格位变化，且 page/CDP 一致" }).toBe(true);
+      j.write("node", "A-world", "control-moved", { stop, dir: keys[key].dir,
+        fromX: move!.from.x, fromY: move!.from.y, toX: move!.to.x, toY: move!.to.y, statusSeq: move!.to.seq });
       const boundary = j.write("node", "A-world", "stop-request", { stop });
       if (stop === "keyup") await world.keyboard.up(key);
       else if (stop === "visibilitychange") await keep.bringToFront();
@@ -502,15 +601,15 @@ async function stopMatrix(scene: Scene, stage: string) {
       const stopped = observed()!;
       await pause(650);
       if (stop === "visibilitychange") await world.bringToFront();
-      // A last prediction may be flushed on the returning animation frame; retain it separately.
+      // Record any last request separately from sustained input after focus returns.
       await pause(450);
       const settled = j.write("node", "A-world", "settled", { stop });
       await pause(650);
-      const later = steps().filter(r => r.seq > stopped.seq);
+      const later = walks().filter(r => r.seq > stopped.seq);
       const sustained = later.filter(r => r.seq > settled.seq);
-      j.write("node", "A-world", "stop-result", { stop, stopSeq: stopped.seq, tailSteps: later.length, sustainedSteps: sustained.length,
+      j.write("node", "A-world", "stop-result", { stop, stopSeq: stopped.seq, tailWalks: later.length, sustainedWalks: sustained.length,
         stopVisibility: stopped.visibility ?? "unknown", editable: stopped.editable === true });
-      expect(later.length, "停止后最多一次未发送的最后预测").toBeLessThanOrEqual(1);
+      expect(later.length, "停止后最多一次尾部 Walk").toBeLessThanOrEqual(1);
       expect(sustained).toHaveLength(0);
     } finally {
       if (!world.isClosed()) {
@@ -564,13 +663,13 @@ async function diagnostic(kind: "A1/A2" | "A3" | "Control", browser: Browser, ba
     expect(missingWire).toBe(false);
     expect(j.rows.some(r => r.tab === "A-world" && r.source === "cdp" && r.kind === "Status")).toBe(true);
     expect(counts.keepSockets).toBe(0);
-    expect(counts.transportSteps).toBe(counts.steps);
+    expect(counts.transportWalks).toBe(counts.walks);
     if (kind !== "Control") {
       expect(counts.gameKeyEvents).toBe(0);
       expect(counts.teleports).toBe(0);
       reproduced = counts.repeated && !counts.contaminated && counts.windowStartSeq !== null && counts.windowEndSeq !== null;
       if (!reproduced) {
-        expect(counts.windowSteps, "存在未经隐藏状态和服务端确认归因的移动帧").toBe(0);
+        expect(counts.windowWalks, "存在未经隐藏状态和服务端确认归因的移动帧").toBe(0);
         expect(samples.every(r => r.connection === "已连接" && r.tile === samples[0]?.tile)).toBe(true);
         expect(j.rows.filter(r => r.source === "node" && r.tab === "B-world" && r.event === "sample").every(r => r.hasPeer === true)).toBe(true);
         expect(samples.length).toBeGreaterThan(0);
@@ -581,7 +680,7 @@ async function diagnostic(kind: "A1/A2" | "A3" | "Control", browser: Browser, ba
       }
       if (kind === "A1/A2") expect(samples).toHaveLength(37);
     } else {
-      expect(counts.steps).toBeGreaterThan(0);
+      expect(counts.walks).toBeGreaterThan(0);
     }
     complete = true;
   } finally {

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { ServerFrameSchema, SelfStatusSchema, type GameRules, type Tile } from "../src/infrastructure/contract";
 import type { LiveWorld } from "../src/shared/stores/liveWorldStore";
 import type { TerrainGrid } from "../src/shared/map/tiledMap";
+import { readWorldPixels, scholarSamples, terrainSample } from "./helpers/m1-world-pixels";
 
 const launchOptions = {
   channel: "chromium",
@@ -184,6 +185,19 @@ async function enterSecondPlayer(context: BrowserContext, ok: (action: string) =
   return page;
 }
 
+async function observePeer(page: Page, accountId: string) {
+  return page.evaluate(async id => {
+    const entry = performance.getEntriesByType("resource")
+      .filter(e => new URL(e.name).pathname === "/src/shared/stores/liveWorldStore.ts").at(-1);
+    if (!entry) throw new Error("找不到当前页面加载的实时状态模块");
+    const { getLiveWorldSnap } = await import(entry.name) as { getLiveWorldSnap(): LiveWorld };
+    const state = getLiveWorldSnap();
+    const peer = state.others.get(id);
+    return { server: state.self?.avatar.tile, local: state.localPos, peer: peer?.tile, controller: peer?.controller.kind,
+      selfFacing: state.self?.avatar.facing, peerFacing: peer?.facing };
+  }, accountId);
+}
+
 test("A4 注册、连续行走、撞墙、穿越、标签页接管及双人视野", async ({ page, browser, baseURL }, info) => {
   test.setTimeout(120_000);
   const stages = stageJournal(info);
@@ -339,63 +353,51 @@ test("A4 注册、连续行走、撞墙、穿越、标签页接管及双人视�
     stages.ok("玩家 B 前台可见性已核对");
     await expect(other.getByTestId("nearby-count")).toHaveText(/^附近 [1-9]\d* 人$/);
     stages.ok("两端附近人数已核对");
-    const canvas = other.getByTestId("world-canvas");
-    await expect(canvas).toBeVisible({ timeout: 20_000 });
-    stages.ok("玩家 B 画布已显示");
-    await expect.poll(async () => {
-      const observed = await other.evaluate(async id => {
-        const entry = performance.getEntriesByType("resource")
-          .filter(e => new URL(e.name).pathname === "/src/shared/stores/liveWorldStore.ts").at(-1);
-        if (!entry) throw new Error("找不到当前页面加载的实时状态模块");
-        const { getLiveWorldSnap } = await import(entry.name) as { getLiveWorldSnap(): LiveWorld };
-        const state = getLiveWorldSnap();
-        const peer = state.others.get(id);
-        return { bServer: state.self?.avatar.tile, bLocal: state.localPos, aRoster: peer?.tile, aController: peer?.controller.kind };
-      }, aAtMeeting.avatar.accountId);
-      note("A teleport=" + JSON.stringify(aAtMeeting.avatar.tile) + "; B observation=" + JSON.stringify(observed));
-      return observed;
-    }, { timeout: 45_000, intervals: [300, 1000] }).toEqual({
-      bServer: { x: 61, y: 35 }, bLocal: { x: 61.5, y: 35.5 },
-      aRoster: aAtMeeting.avatar.tile, aController: "Human",
-    });
+    const aId = aAtMeeting.avatar.accountId;
+    const bId = await other.locator('[data-testid="visible-avatar"][data-self="true"]').getAttribute("data-account");
+    if (!bId) throw new Error("玩家 B 的世界角色标记缺失");
+    expect(bId).not.toBe(aId);
+    const aTile = aAtMeeting.avatar.tile;
+    const bTile = { x: 61, y: 35 };
+    const aCenter = { x: aTile.x + 0.5, y: aTile.y + 0.5 };
+    const bCenter = { x: bTile.x + 0.5, y: bTile.y + 0.5 };
+    const observers = [
+      { page: second, id: bId, selfTile: aTile, center: aCenter, peerTile: bTile },
+      { page: other, id: aId, selfTile: bTile, center: bCenter, peerTile: aTile },
+    ];
+
+    await Promise.all(observers.map(async observer => {
+      await expect(observer.page.locator('[data-testid="visible-avatar"][data-self="false"][data-account="' + observer.id + '"]'))
+        .toHaveCount(1);
+      await expect.poll(async () => {
+        const seen = await observePeer(observer.page, observer.id);
+        return { server: seen.server, local: seen.local, peer: seen.peer, controller: seen.controller };
+      }, { timeout: 45_000, intervals: [300, 1000] }).toEqual({
+        server: observer.selfTile, local: observer.center, peer: observer.peerTile, controller: "Human",
+      });
+    }));
     stages.ok("双人实时世界状态已核对");
 
-    const geometry = await canvas.evaluate(async el => {
-      await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
-      const r = el.getBoundingClientRect();
-      return { x: r.x + scrollX, y: r.y + scrollY, w: r.width, h: r.height };
-    });
-    note("B foreground, canvas CSS " + JSON.stringify(geometry));
-    stages.ok("画布几何已读取");
-    const png = await other.screenshot({ path: evidence(info, "r1-two-players.png"), fullPage: true, scale: "css", timeout: 15_000 });
-    stages.ok("双人截图已写入");
-    const pixels = await other.evaluate(async ({ data, box }) => {
-      const img = new Image();
-      img.src = "data:image/png;base64," + data;
-      let timer = 0;
-      try {
-        await Promise.race([img.decode(), new Promise<never>((_, reject) => {
-          timer = window.setTimeout(() => reject(new Error("整页 PNG 解码超时")), 10_000);
-        })]);
-      } finally { clearTimeout(timer); }
-      const x = Math.floor(box.x + box.w / 2), y = Math.floor(box.y + box.h / 2);
-      const scale = Math.min(box.w / 25, box.h / 15);
-      const offsets = [0, Math.round(1.5 * scale), Math.round(3 * scale)];
-      const width = offsets[2]! + 1;
-      if (scale <= 0 || x < 0 || x + width > img.naturalWidth || y < 0 || y >= img.naturalHeight) {
-        throw new Error("画布的三个采样点超出截图范围");
-      }
-      const row = document.createElement("canvas");
-      row.width = width; row.height = 1;
-      const ctx = row.getContext("2d")!;
-      ctx.drawImage(img, x, y, width, 1, 0, 0, width, 1);
-      const rgba = offsets.map(dx => Array.from(ctx.getImageData(dx, 0, 1, 1).data));
-      return { x, y, width: img.naturalWidth, height: img.naturalHeight, rgba };
-    }, { data: png.toString("base64"), box: geometry });
-    note("B PNG samples at canvas center + [0,1.5,3] tiles: " + JSON.stringify(pixels));
-    const orange = "242,140,40,255";
-    expect(pixels.rgba.map(channels => channels.join() === orange)).toEqual([true, false, true]);
-    stages.ok("双人像素断言已通过");
-    note("A at (64,35), B at spawn (61,35); both nearby counts ≥1. Two separate human-orange squares sampled three tiles apart.");
+    // The grass between the separate avatar tiles must still render as terrain.
+    const reference = terrainSample({ x: 62, y: 35 });
+    await Promise.all(observers.map(async observer => {
+      const canvas = observer.page.getByTestId("world-canvas");
+      await expect(canvas).toBeVisible({ timeout: 20_000 });
+      const { selfFacing, peerFacing } = await observePeer(observer.page, observer.id);
+      if (!selfFacing || !peerFacing) throw new Error("双人朝向缺失");
+      const samples = [
+        ...scholarSamples(observer.selfTile, selfFacing),
+        reference,
+        ...scholarSamples(observer.peerTile, peerFacing),
+      ];
+      await expect.poll(() => readWorldPixels(canvas, observer.center, samples), { timeout: 15_000 })
+        .toEqual(samples.map(sample => sample.rgba));
+      note("Canvas self=" + JSON.stringify(observer.selfTile) + ", peer=" + JSON.stringify(observer.peerTile)
+        + ", selfFacing=" + selfFacing + ", peerFacing=" + peerFacing
+        + "; both sprites and the intervening grass match");
+    }));
+    await shot(second, "two-players-a");
+    await shot(other, "two-players");
+    stages.ok("双人截图已写入、两端角色像素和参考地形已核对");
   } finally { await otherBrowser.close(); }
 });

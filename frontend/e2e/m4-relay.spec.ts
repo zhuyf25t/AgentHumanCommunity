@@ -38,8 +38,8 @@ type Frame = { at: number; socket: number; data: ServerFrame };
 type Status = Frame & { data: Extract<ServerFrame, { kind: "Status" }> };
 type Socket = { number: number; closedAt?: number };
 type Reading = { at: number; value: number; base: number | null; baseAt: number | null; spent: number | null; dialogClosed: boolean };
-type DomRule = { name: string; selector: string; text?: string; absent?: boolean; click?: boolean; badge?: boolean };
-type DomHit = { at: number; badge?: number };
+type DomRule = { name: string; selector: string; text?: string; absent?: boolean; click?: boolean };
+type DomHit = { at: number };
 type DomJournal = {
   arm(rule: DomRule): void; hits: Record<string, DomHit>; mp: Reading[]; sampleMp: boolean;
   visibility: { at: number; state: DocumentVisibilityState }[];
@@ -227,8 +227,7 @@ async function installDomJournal(page: Page, readMp: boolean) {
           element.getClientRects().length > 0 && getComputedStyle(element).visibility === "visible" &&
           (rule.text === undefined || element.textContent?.trim() === rule.text));
         if (!hit) continue;
-        const badge = rule.badge ? Number(matches[0]?.textContent?.trim().slice(1)) : undefined;
-        journal.hits[name] = { at, badge };
+        journal.hits[name] = { at };
         pending.delete(name);
       }
     }
@@ -341,9 +340,16 @@ async function enter(context: BrowserContext, page: Page) {
   await page.goto("/");
   await expect(page.getByTestId("connection-state")).toHaveText("已连接");
   await expect(page.getByTestId("world-canvas")).toBeVisible();
-  await expect(page.getByTestId("minimap-coords")).toHaveText("(61, 35)");
   expect(await page.evaluate(() => [innerWidth, innerHeight, document.visibilityState])).toEqual([1440, 900, "visible"]);
   return actor.data.account.id;
+}
+
+async function showContacts(page: Page) {
+  const toggle = page.getByTestId("chat-toggle");
+  if (await toggle.getAttribute("aria-expanded") !== "true") await toggle.click();
+  const contacts = page.getByTestId("chat-contacts");
+  if (await contacts.getAttribute("aria-pressed") !== "true") await contacts.click();
+  await expect(page.getByTestId("chat-contacts-view")).toBeVisible();
 }
 
 async function send(page: Page, wire: Wire, body: string) {
@@ -384,12 +390,25 @@ test("两名玩家以 Relay 同步私聊、邀请和圈，并从实际断线和�
       const wire = wires[role] = new Wire(cdp, origin);
       await cdp.send("Network.enable");
       const id = await enter(context, page);
-      expect(wire.statuses.some(frame => frame.data.self.avatar.accountId === id), "真实 Status 中的身份不一致").toBe(true);
+      const self = await observed(() => wire.statuses.find(frame => frame.data.self.avatar.accountId === id), "未收到该账号的真实 Status");
+      const { x, y } = self.data.self.avatar.tile;
+      await expect(page.getByTestId("minimap-coords")).toHaveText(`(${x}, ${y})`);
       await installDomJournal(page, role === "A");
-      return { context, page, wire, id };
+      return { context, page, wire, id, self };
     };
     const [a, b] = await Promise.all([makePlayer("A"), makePlayer("B")]);
     expect(a.id !== b.id, "两个独立上下文须使用不同账号").toBe(true);
+    expect(a.self.data.self.avatar.tile, "出生时不得占用同一格").not.toEqual(b.self.data.self.avatar.tile);
+    for (const [player, peer] of [[a, b], [b, a]] as const) {
+      const roster = await observed(() => player.wire.frames.find(frame =>
+        frame.socket === player.self.socket && frame.data.kind === "Roster" &&
+        frame.data.avatars.some(avatar => avatar.accountId === peer.id &&
+          avatar.tile.x === peer.self.data.self.avatar.tile.x && avatar.tile.y === peer.self.data.self.avatar.tile.y)),
+      "真实 Roster 未在服务端给定的格位看到对方");
+      await expect(player.page.locator(selector("visible-avatar") + `[data-account="${peer.id}"][data-self="false"]`)).toHaveCount(1);
+      evidence.steps.push({ name: "准备 双方初始位置及可见性", account: player.id, tile: player.self.data.self.avatar.tile,
+        statusUtc: utc(player.self.at), peer: peer.id, peerTile: peer.self.data.self.avatar.tile, rosterUtc: utc(roster.at) });
+    }
     const aFriend = a.page.getByTestId("friend-row");
     const bFriend = b.page.getByTestId("friend-row");
     const friendButton = selector("friend-row") + " > div > button:first-child";
@@ -403,13 +422,18 @@ test("两名玩家以 Relay 同步私聊、邀请和圈，并从实际断线和�
     expect(await acquaintance.getAttribute("data-from") === a.id, "搭话邀请须来自 A").toBe(true);
     await acquaintance.getByTestId("invitation-accept").click();
     await a.page.keyboard.press("Escape");
+    await Promise.all([showContacts(a.page), showContacts(b.page)]);
     for (const [row, peer] of [[aFriend, b.id], [bFriend, a.id]] as const) {
       await expect(row).toHaveAttribute("data-tier", "temporary");
       expect(await row.getAttribute("data-account") === peer, "临时好友须为对方").toBe(true);
     }
 
     evidence.phase = "① 安静窗口";
+    const unread = bFriend.getByTestId("friend-unread");
+    const friendBaseline = (await unread.count()) === 0 ? 0 : Number((await unread.innerText()).slice(1));
+    expect(Number.isInteger(friendBaseline) && friendBaseline >= 0, "B 初始好友未读须为非负整数").toBe(true);
     await a.page.locator(friendButton).click();
+    await b.page.getByTestId("chat-toggle").click();
     await expect(a.page.getByTestId("chat-toggle")).toHaveAttribute("aria-expanded", "true");
     await expect(a.page.getByTestId("message").first().getByTestId("message-label")).toHaveText("系统");
     await expect(a.page.getByTestId("chat-input")).toBeEnabled();
@@ -428,12 +452,12 @@ test("两名玩家以 Relay 同步私聊、邀请和圈，并从实际断线和�
     for (const endpoint of quietEndpoints) expect(quiet.A.counts[endpoint], "A 安静窗口 " + endpoint).toBeLessThanOrEqual(2);
 
     evidence.phase = "② 私聊";
-    const unread = bFriend.getByTestId("friend-unread");
-    const baseline = (await unread.count()) === 0 ? 0 : Number((await unread.innerText()).slice(1));
-    expect(Number.isInteger(baseline) && baseline >= 0, "B 初始未读须为非负整数").toBe(true);
+    const unreadTotal = b.page.getByTestId("chat-unread-total");
+    const baseline = Number(await unreadTotal.innerText());
+    expect(Number.isInteger(baseline) && baseline >= friendBaseline, "B 的总未读须涵盖好友未读").toBe(true);
     const firstText = "验收私聊问候";
-    const unreadSelector = selector("friend-row") + " " + selector("friend-unread");
-    await arm(b.page, { name: "unread", selector: unreadSelector, text: "✉" + (baseline + 1), badge: true });
+    const unreadSelector = selector("chat-unread-total");
+    await arm(b.page, { name: "unread", selector: unreadSelector, text: String(baseline + 1) });
     const sent = await send(a.page, a.wire, firstText);
     const direct = sent.message.conversation;
     const posted = await observed(() => b.wire.frames.find(({ data }) =>
@@ -441,15 +465,17 @@ test("两名玩家以 Relay 同步私聊、邀请和圈，并从实际断线和�
       data.event.event.message.conversation === direct && data.event.event.message.seq === sent.message.seq &&
       data.event.event.audience.includes(b.id)), "B 未收到该私聊的 Posted Relay");
     const unreadHit = await hit(b.page, "unread");
-    evidence.steps.push({ name: "② 未读计数", before: baseline, after: unreadHit.badge, seq: sent.message.seq });
-    evidence.timing("② 私聊未读", "B WS Posted", posted.at, "B friend-unread +1", unreadHit.at, 1000);
-    evidence.timing("② 私聊 HTTP 到未读", "A HTTP send", sent.request.replyAt, "B friend-unread +1", unreadHit.at, 1000, true);
+    evidence.steps.push({ name: "② 聊天收起时未读计数", before: baseline, after: baseline + 1, seq: sent.message.seq });
+    evidence.timing("② 私聊未读", "B WS Posted", posted.at, "B chat-unread-total +1", unreadHit.at, 1000);
+    evidence.timing("② 私聊 HTTP 到未读", "A HTTP send", sent.request.replyAt, "B chat-unread-total +1", unreadHit.at, 1000, true);
     await expect(b.page.getByTestId("chat-toggle")).toHaveAttribute("aria-expanded", "false");
     await evidence.shot(b.page, "unread");
+    await showContacts(b.page);
+    await expect(unread).toHaveText("✉" + (friendBaseline + 1));
     await arm(b.page,
       { name: "open direct", selector: friendButton, click: true },
       { name: "first message", selector: selector("message-body"), text: firstText },
-      { name: "unread cleared", selector: unreadSelector, absent: true });
+      { name: "unread cleared", selector: unreadSelector, text: String(baseline - friendBaseline) });
     await b.page.locator(friendButton).click();
     const opened = await hit(b.page, "open direct");
     const history = await b.wire.successful("history", opened.at - 2, direct);
@@ -458,8 +484,11 @@ test("两名玩家以 Relay 同步私聊、邀请和圈，并从实际断线和�
     const read = await b.wire.successful("read", opened.at - 2);
     evidence.timing("② 打开后显示", "B HTTP history", history.replyAt, "B message-body", firstMessage.at, 1000);
     evidence.timing("② 打开会话到消息", "B 会话按钮真实点击", opened.at, "B message-body", firstMessage.at, 1000);
-    evidence.timing("② 已读后清零", "B HTTP read", read.replyAt, "B friend-unread 消失", cleared.at, 1000);
-    evidence.timing("② 打开会话到清零", "B 会话按钮真实点击", opened.at, "B friend-unread 消失", cleared.at, 1000);
+    evidence.timing("② 已读后清零", "B HTTP read", read.replyAt, "B chat-unread-total 恢复基线", cleared.at, 1000);
+    evidence.timing("② 打开会话到清零", "B 会话按钮真实点击", opened.at, "B chat-unread-total 恢复基线", cleared.at, 1000);
+    await showContacts(b.page);
+    await expect(unread).toHaveCount(0);
+    await b.page.locator(friendButton).click();
 
     evidence.phase = "③ 邀请和 MP";
     const inviteSelector = selector("invitation-prompt") + '[data-subject="ToCircle"]';
@@ -524,6 +553,7 @@ test("两名玩家以 Relay 同步私聊、邀请和圈，并从实际断线和�
     }
 
     evidence.phase = "④ 圈变化";
+    await showContacts(a.page);
     const forming = '[data-phase="Forming"]';
     await arm(a.page, { name: "row forming", selector: selector("circle-row") + forming },
       { name: "A marker forming", selector: selector("visible-circle") + forming });
@@ -551,6 +581,7 @@ test("两名玩家以 Relay 同步私聊、邀请和圈，并从实际断线和�
     }
 
     evidence.phase = "⑤ 实际离线与重连";
+    await a.page.locator(friendButton).click();
     const session = b.wire.frames.filter(frame => frame.data.kind === "Welcome").at(-1);
     if (!session) throw new Error("无法定位 B 当前的世界 WebSocket");
     const currentSocket = [...b.wire.sockets].find(([, socket]) => socket.number === session.socket);
