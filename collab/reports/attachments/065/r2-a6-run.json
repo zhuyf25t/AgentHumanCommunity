@@ -1,0 +1,77 @@
+{
+  "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+  "runnerExitCode": 0,
+  "zipSha256": "50264300141b5553383b13f1e8c49ae12ab21df81d1c4573b3580c018ae9c0d1",
+  "jarSha256": "c4353435164006af52850ca9baf0caa48bcac90e214dfde7590a9a66257269ff",
+  "entrypointsInJar": {
+    "/assets/index-BhOlx1QB.js": "ebf82f7615c0098d7c3fefea413549166c26b35e6dea2087caeb91f7fa979b9f",
+    "/assets/index-BWsgaIQW.css": "719ca2b35c0a0d9499d129a71732b7aeb86396992c7d73a566d20c11a9027f1a"
+  },
+  "checksPassed": 15,
+  "checksTotal": 15,
+  "environment": {
+    "utc": "2026-12-02T17:52:10.663Z",
+    "event": "环境",
+    "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+    "driverSha256": "843e8f119590111b25486888d028306909bd1dd0fe7d81b233fcf0eeba13afaf",
+    "os": "Windows_NT 10.0.19044",
+    "node": "v24.11.1",
+    "chromium": "159.0.8154.6",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "topology": "Windows 主机 + Ubuntu 24.04 WSL2 虚拟机，各自运行无头 Chromium 与 Node CLI",
+    "origins": [
+      "http://localhost:28771",
+      "http://172.27.160.1:28771"
+    ],
+    "terminalUrls": [
+      "http://172.27.160.1:28771"
+    ],
+    "guest": {
+      "node": "v24.11.1",
+      "chromium": "159.0.8154.6",
+      "address": "172.27.175.116",
+      "os": "Ubuntu 24.04 WSL2 (6.18.33.2-microsoft-standard-WSL2)",
+      "driverTransport": "两个环回监听之间由 WSL stdio 转发",
+      "testFont": "映射 Windows 已有 Microsoft YaHei"
+    },
+    "ipv4Interfaces": [
+      {
+        "name": "vEthernet (WSL)",
+        "address": "172.27.160.1"
+      }
+    ]
+  },
+  "activeDriver": "062-two/accept-r2.cjs",
+  "browserErrors": [
+    {
+      "utc": "2026-12-02T17:52:40.478Z",
+      "event": "浏览器错误",
+      "role": "A",
+      "errors": []
+    },
+    {
+      "utc": "2026-12-02T17:52:40.479Z",
+      "event": "浏览器错误",
+      "role": "B",
+      "errors": []
+    }
+  ],
+  "driverSha256": {
+    "065-a6-lan/build.ps1": "789eb35ebbd40d2c71b1a315c669dc71c06c08a51ed1376d2e11ac6b13ba6c4f",
+    "065-a6-lan/run-new-062.ps1": "122b71e96f4b666839ed9e181c0db5572e74d638def0577f0ce079da32a0c6d3",
+    "065-a6-lan/publish-r2.py": "c5b7e524b3ae790cb430ad8da850ec25f1132508f96b7a5d3e1c1a3f4ce7d188",
+    "065-a6-lan/probe-new-wsl.ps1": "ce3b7e6bbe81af88f79767e41d523dbe512d1767ab0f458c789f44ae87e0ef8b",
+    "065-a6-lan/validate-new-062.ps1": "69a314d51428688e57e5dd5d28606c74503d5ac652436b848e79594cb5a7a327",
+    "065-a6-lan/stop-owned-postgres.ps1": "23821f05ebed891d7ddd220656f6007c29273b0c3e298c1e78dfbf5782e4eddc",
+    "062-two/run-r2.ps1": "ae3076446caab7664834de7b06076ee4eae539a71e3365111f90394e63f940ba",
+    "062-two/accept-r2.cjs": "843e8f119590111b25486888d028306909bd1dd0fe7d81b233fcf0eeba13afaf",
+    "062-two/wsl-browser.cjs": "b1d1f4f2f1e8101dac3f2795192831869eb30933c065370389490e7dfe936885",
+    "062-two/wsl-pipe.cjs": "54e91897f7acf36268e3e4b9458a3f98678519c5f724de0492c87f18dd2dcde4",
+    "062-two/wsl-fontconfig.conf": "2b94046c6852a1c1615e941dac1c4a3f42b5fa313ca76517109fdd6ba9be3756",
+    "062-two/run-065-r2.ps1": "3c33eb6480b60882e42903a3810a3b99f0c471da0e329d46a19053e8e137386c",
+    "build-env.ps1": "2100acae5a829c9f43f3f996085c625e235bd16846cda59083c6d18155d4d221"
+  }
+}

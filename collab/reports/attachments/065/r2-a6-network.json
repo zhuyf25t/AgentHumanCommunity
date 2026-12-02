@@ -1,0 +1,184 @@
+{
+  "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+  "wslProbe": {
+    "startedUtc": "2026-12-02T17:51:35.0735887Z",
+    "endedUtc": "2026-12-02T17:51:42.7487735Z",
+    "command": "wsl.exe --distribution Ubuntu-24.04 --exec /usr/bin/true",
+    "windowsProcessExitCode": 0,
+    "stdout": "",
+    "stderrBytes": 0
+  },
+  "topology": "Windows 主机 + Ubuntu 24.04 WSL2 虚拟机，各自运行无头 Chromium 与 Node CLI",
+  "guest": {
+    "node": "v24.11.1",
+    "chromium": "159.0.8154.6",
+    "address": "172.27.175.116",
+    "os": "Ubuntu 24.04 WSL2 (6.18.33.2-microsoft-standard-WSL2)",
+    "driverTransport": "两个环回监听之间由 WSL stdio 转发",
+    "testFont": "映射 Windows 已有 Microsoft YaHei"
+  },
+  "origins": [
+    "http://localhost:28771",
+    "http://172.27.160.1:28771"
+  ],
+  "endpointEvents": [
+    {
+      "utc": "2026-12-02T17:52:10.888Z",
+      "event": "浏览器特性",
+      "role": "A",
+      "origin": "http://localhost:28771",
+      "secureContext": true,
+      "cryptoRandomUuid": "function",
+      "cryptoGetRandomValues": "function",
+      "clipboard": "object"
+    },
+    {
+      "utc": "2026-12-02T17:52:12.433Z",
+      "event": "注册并进入世界",
+      "role": "A",
+      "handle": "lan_a_c2337012",
+      "account": "5e01cb61-468d-4568-83f1-ea870a29a135",
+      "origin": "http://localhost:28771",
+      "via": "Human",
+      "httpStatus": 200,
+      "server": {
+        "ipAddress": "[::1]",
+        "port": 28771
+      },
+      "websocket": [
+        "ws://localhost:28771/ws"
+      ]
+    },
+    {
+      "utc": "2026-12-02T17:52:12.780Z",
+      "event": "邀请朋友地址与终端一致",
+      "role": "A",
+      "visible": [
+        "http://172.27.160.1:28771"
+      ],
+      "apiStatus": 200,
+      "terminal": [
+        "http://172.27.160.1:28771"
+      ],
+      "copyLabel": "已复制",
+      "clipboardApi": "object",
+      "clipboardMatches": true,
+      "copyMethod": "clipboard"
+    },
+    {
+      "utc": "2026-12-02T17:52:13.260Z",
+      "event": "B 用邀请地址打开试玩首页",
+      "role": "B",
+      "address": "http://172.27.160.1:28771",
+      "httpStatus": 200,
+      "server": {
+        "ipAddress": "172.27.160.1",
+        "port": 28771
+      }
+    },
+    {
+      "utc": "2026-12-02T17:52:14.291Z",
+      "event": "浏览器特性",
+      "role": "B",
+      "origin": "http://172.27.160.1:28771",
+      "secureContext": false,
+      "cryptoRandomUuid": "undefined",
+      "cryptoGetRandomValues": "function",
+      "clipboard": "undefined"
+    },
+    {
+      "utc": "2026-12-02T17:52:15.469Z",
+      "event": "注册并进入世界",
+      "role": "B",
+      "handle": "lan_b_c2337012",
+      "account": "3cb6e15a-753a-48f5-bd68-2a96a49e8a8c",
+      "origin": "http://172.27.160.1:28771",
+      "via": "Human",
+      "httpStatus": 200,
+      "server": {
+        "ipAddress": "172.27.160.1",
+        "port": 28771
+      },
+      "websocket": [
+        "ws://172.27.160.1:28771/ws"
+      ]
+    },
+    {
+      "utc": "2026-12-02T17:52:15.884Z",
+      "event": "邀请朋友地址与终端一致",
+      "role": "B",
+      "visible": [
+        "http://172.27.160.1:28771"
+      ],
+      "apiStatus": 200,
+      "terminal": [
+        "http://172.27.160.1:28771"
+      ],
+      "copyLabel": "已复制",
+      "clipboardApi": "undefined",
+      "copyMethod": "execCommand"
+    },
+    {
+      "utc": "2026-12-02T17:52:23.099Z",
+      "event": "下载游戏服务提供的 Skill",
+      "role": "A",
+      "assets": {
+        "SKILL.md": {
+          "url": "http://localhost:28771/skill/SKILL.md",
+          "status": 200,
+          "bytes": 12330,
+          "sha256": "27ad30988fb0f859d51923c954fb3c4962494c610b6d114fbbb63028b8e10c59"
+        },
+        "ahc.mjs": {
+          "url": "http://localhost:28771/skill/ahc.mjs",
+          "status": 200,
+          "bytes": 42870,
+          "sha256": "3f2ce495a8e246882d673664f9f1c3a05318007b4aa372e193ff2e951b7b480d"
+        },
+        "tools.json": {
+          "url": "http://localhost:28771/skill/tools.json",
+          "status": 200,
+          "bytes": 43891,
+          "sha256": "f369cdac93dd8998e9be8719e293481f4502924d7302270143c3d2c23afbdeca"
+        }
+      }
+    },
+    {
+      "utc": "2026-12-02T17:52:23.776Z",
+      "event": "下载游戏服务提供的 Skill",
+      "role": "B",
+      "assets": {
+        "SKILL.md": {
+          "url": "http://172.27.160.1:28771/skill/SKILL.md",
+          "status": 200,
+          "bytes": 12330,
+          "sha256": "27ad30988fb0f859d51923c954fb3c4962494c610b6d114fbbb63028b8e10c59",
+          "network": {
+            "localIp": "172.27.175.116",
+            "remoteIp": "172.27.160.1"
+          }
+        },
+        "ahc.mjs": {
+          "url": "http://172.27.160.1:28771/skill/ahc.mjs",
+          "status": 200,
+          "bytes": 42870,
+          "sha256": "3f2ce495a8e246882d673664f9f1c3a05318007b4aa372e193ff2e951b7b480d",
+          "network": {
+            "localIp": "172.27.175.116",
+            "remoteIp": "172.27.160.1"
+          }
+        },
+        "tools.json": {
+          "url": "http://172.27.160.1:28771/skill/tools.json",
+          "status": 200,
+          "bytes": 43891,
+          "sha256": "f369cdac93dd8998e9be8719e293481f4502924d7302270143c3d2c23afbdeca",
+          "network": {
+            "localIp": "172.27.175.116",
+            "remoteIp": "172.27.160.1"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+[server.log]
+内嵌 PostgreSQL 已就绪，数据目录：F:\AgentHumanCommunity\.scratch\codex\062-two\r2-candidate-20261202175145289\home\.ahc-lan\pgdata
+本机打开：http://localhost:28771
+把这个地址发给朋友：http://172.27.160.1:28771
+按 Ctrl+C 关服。
+
+[server.stderr.log]
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=F:/AgentHumanCommunity/.scratch/codex/062-two/r2-candidate-20261202175145289/home
+SLF4J(I): Connected with provider of type [ch.qos.logback.classic.spi.LogbackServiceProvider]
+ERROR o.h.e.s.EmberServerBuilderCompanionPlatform - WebSocket connection terminated with exception
+java.io.IOException: 你的主机中的软件中止了一个已建立的连接。
+	at java.base/sun.nio.ch.WindowsAsynchronousSocketChannelImpl.write0(Native Method)
+	at java.base/sun.nio.ch.WindowsAsynchronousSocketChannelImpl$WriteTask.run(WindowsAsynchronousSocketChannelImpl.java:784)
+	at java.base/sun.nio.ch.WindowsAsynchronousSocketChannelImpl.implWrite(WindowsAsynchronousSocketChannelImpl.java:920)
+	at java.base/sun.nio.ch.AsynchronousSocketChannelImpl.write(AsynchronousSocketChannelImpl.java:382)
+	at java.base/sun.nio.ch.AsynchronousSocketChannelImpl.write(AsynchronousSocketChannelImpl.java:399)
+	at java.base/java.nio.channels.AsynchronousSocketChannel.write(AsynchronousSocketChannel.java:583)
+	at fs2.io.net.SocketCompanionPlatform$AsyncSocket.go$2$$anonfun$1(SocketPlatform.scala:129)
+	at delay @ fs2.io.net.SocketCompanionPlatform$AsyncSocket.go$2$$anonfun$1(SocketPlatform.scala:131)
+	at async @ fs2.io.net.SocketCompanionPlatform$AsyncSocket.go$2(SocketPlatform.scala:131)
+	at flatMap @ fs2.io.net.SocketCompanionPlatform$AsyncSocket.go$2(SocketPlatform.scala:135)
+	at delay @ fs2.io.net.SocketCompanionPlatform$AsyncSocket.write(SocketPlatform.scala:138)
+	at flatMap @ fs2.io.net.SocketCompanionPlatform$AsyncSocket.write(SocketPlatform.scala:138)
+
+[stop.log]
+SUCCESS: The process with PID 14620 (child process of PID 11200) has been terminated.
+SUCCESS: The process with PID 39760 (child process of PID 11200) has been terminated.
+SUCCESS: The process with PID 11200 (child process of PID 26460) has been terminated.

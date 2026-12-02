@@ -1,0 +1,13 @@
+{
+  "utc": "2026-12-02T17:53:34.2926572Z",
+  "appPort": 28771,
+  "postgresPort": 64219,
+  "tcpListeners": [],
+  "postmasterPidFilePresent": false,
+  "processTreeStop": [
+    "SUCCESS: The process with PID 14620 (child process of PID 11200) has been terminated.",
+    "SUCCESS: The process with PID 39760 (child process of PID 11200) has been terminated.",
+    "SUCCESS: The process with PID 11200 (child process of PID 26460) has been terminated."
+  ],
+  "postgreSqlShutdown": "pg_ctl stop -m fast -w returned 0"
+}

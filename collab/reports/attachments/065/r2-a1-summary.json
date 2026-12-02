@@ -1,0 +1,492 @@
+{
+  "passed": true,
+  "productCommit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+  "driverIdentity": {
+    "candidatePath": "scripts/verify.ps1",
+    "candidateGitBlob": "b0de85f5197f59b47eeaafa760a1aa9f6cf421df",
+    "scratchDrivers": [
+      {
+        "path": ".scratch/codex/065-r2-a1-run.ps1",
+        "sha256": "508cba5b8d19912b2181a4d9d9b88707a373d8415d9117931ad4cb555bc03aaf",
+        "matches": true
+      },
+      {
+        "path": ".scratch/codex/065-r2-a1-private-postgres.ps1",
+        "sha256": "b5204c9d1eb36cbc6837e9d4e4a9c6df835ef2376e14157d43d8a10b027efcdb",
+        "matches": true
+      },
+      {
+        "path": ".scratch/codex/065-r2-verify.ps1",
+        "sha256": "65eb27a044a3aea776f0012f523c2bc35286cf610f2847faf523ad928cc7fe7a",
+        "matches": true
+      },
+      {
+        "path": ".scratch/codex/build-env.ps1",
+        "sha256": "2100acae5a829c9f43f3f996085c625e235bd16846cda59083c6d18155d4d221",
+        "matches": true
+      }
+    ],
+    "matches": true
+  },
+  "acceptedPair": [
+    2,
+    3
+  ],
+  "pairs": [
+    {
+      "runs": [
+        1,
+        2
+      ],
+      "passed": false,
+      "sequential": true,
+      "distinctDatabasesAndClusters": true,
+      "matchingGeneratedFiles": true
+    },
+    {
+      "runs": [
+        2,
+        3
+      ],
+      "passed": true,
+      "sequential": true,
+      "distinctDatabasesAndClusters": true,
+      "matchingGeneratedFiles": true
+    }
+  ],
+  "redactions": [
+    "private database credential",
+    "workspace root",
+    "OS user profile root"
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "passed": false,
+      "productCommit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "driverIdentity": {
+        "candidatePath": "scripts/verify.ps1",
+        "candidateGitBlob": "b0de85f5197f59b47eeaafa760a1aa9f6cf421df",
+        "scratchDrivers": [
+          {
+            "path": ".scratch/codex/065-r2-a1-run.ps1",
+            "sha256": "508cba5b8d19912b2181a4d9d9b88707a373d8415d9117931ad4cb555bc03aaf",
+            "matches": true
+          },
+          {
+            "path": ".scratch/codex/065-r2-a1-private-postgres.ps1",
+            "sha256": "b5204c9d1eb36cbc6837e9d4e4a9c6df835ef2376e14157d43d8a10b027efcdb",
+            "matches": true
+          },
+          {
+            "path": ".scratch/codex/065-r2-verify.ps1",
+            "sha256": "65eb27a044a3aea776f0012f523c2bc35286cf610f2847faf523ad928cc7fe7a",
+            "matches": true
+          },
+          {
+            "path": ".scratch/codex/build-env.ps1",
+            "sha256": "2100acae5a829c9f43f3f996085c625e235bd16846cda59083c6d18155d4d221",
+            "matches": true
+          }
+        ],
+        "matches": true
+      },
+      "launcherExitCode": 1,
+      "databaseRunnerExitCode": 1,
+      "verifyExitCode": 1,
+      "database": {
+        "name": "ahc_065_r2_a1_20261202172751012",
+        "oid": 16384,
+        "initialUserTables": 0,
+        "started": "2026-12-02T17:27:37.6904802+00:00",
+        "stopped": "2026-12-02T17:38:33.0576208+00:00",
+        "serverShutdownExitCode": 0,
+        "portReleased": true,
+        "clusterDirectory": "<WORKSPACE>/.scratch/codex/065-r2-a1-postgres-20261202172736819/data",
+        "host": "127.0.0.1",
+        "port": 55565,
+        "encoding": "UTF8",
+        "version": "PostgreSQL 16.13, compiled by Visual C++ build 1944, 64-bit",
+        "maxConnections": 100,
+        "preflightMatches": true
+      },
+      "verifyStarted": "2026-12-02T17:27:54.6349730+00:00",
+      "verifyFinished": "2026-12-02T17:38:30.0449670+00:00",
+      "gitBefore": {
+        "commit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+        "clean": true,
+        "porcelain": [],
+        "utc": "2026-12-02T17:27:51.6567398+00:00"
+      },
+      "gitAfter": {
+        "commit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+        "clean": true,
+        "porcelain": [],
+        "utc": "2026-12-02T17:38:30.0338191+00:00"
+      },
+      "steps": [
+        {
+          "command": "backend> sbt test",
+          "seconds": 562.19,
+          "exitCode": 0
+        },
+        {
+          "command": "backend> sbt loadTest",
+          "seconds": 21.75,
+          "exitCode": 0
+        },
+        {
+          "command": "backend> sbt runMain ahc.ContractExport ../contract",
+          "seconds": 17.74,
+          "exitCode": 0
+        },
+        {
+          "command": "frontend> npm.cmd run gen:api",
+          "seconds": 8.95,
+          "exitCode": 0
+        },
+        {
+          "command": "frontend> npm.cmd run typecheck",
+          "seconds": 15.03,
+          "exitCode": 0
+        },
+        {
+          "command": "frontend> npm.cmd test",
+          "seconds": 5.97,
+          "exitCode": 0
+        },
+        {
+          "command": "frontend> npm.cmd run build",
+          "seconds": 1.11,
+          "exitCode": 1
+        }
+      ],
+      "generatedFiles": 330,
+      "generatedDiffEmpty": true,
+      "backendTestCounts": [
+        {
+          "total": 389,
+          "failed": 0,
+          "errors": 0,
+          "passed": 389
+        },
+        {
+          "total": 5,
+          "failed": 0,
+          "errors": 0,
+          "passed": 5
+        }
+      ],
+      "frontendTestCounts": {
+        "Test Files": {
+          "passed": 25,
+          "total": 25
+        },
+        "Tests": {
+          "passed": 248,
+          "total": 248
+        }
+      },
+      "cliTestCounts": {},
+      "archive": {
+        "path": "r2-a1-run1.zip",
+        "bytes": 126792,
+        "sha256": "8557849ba81e92610395df8cbddb9f7a53775c977f0be0fb4ee9cbc062f7823d"
+      }
+    },
+    {
+      "run": 2,
+      "passed": true,
+      "productCommit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "driverIdentity": {
+        "candidatePath": "scripts/verify.ps1",
+        "candidateGitBlob": "b0de85f5197f59b47eeaafa760a1aa9f6cf421df",
+        "scratchDrivers": [
+          {
+            "path": ".scratch/codex/065-r2-a1-run.ps1",
+            "sha256": "508cba5b8d19912b2181a4d9d9b88707a373d8415d9117931ad4cb555bc03aaf",
+            "matches": true
+          },
+          {
+            "path": ".scratch/codex/065-r2-a1-private-postgres.ps1",
+            "sha256": "b5204c9d1eb36cbc6837e9d4e4a9c6df835ef2376e14157d43d8a10b027efcdb",
+            "matches": true
+          },
+          {
+            "path": ".scratch/codex/065-r2-verify.ps1",
+            "sha256": "65eb27a044a3aea776f0012f523c2bc35286cf610f2847faf523ad928cc7fe7a",
+            "matches": true
+          },
+          {
+            "path": ".scratch/codex/build-env.ps1",
+            "sha256": "2100acae5a829c9f43f3f996085c625e235bd16846cda59083c6d18155d4d221",
+            "matches": true
+          }
+        ],
+        "matches": true
+      },
+      "launcherExitCode": 0,
+      "databaseRunnerExitCode": 0,
+      "verifyExitCode": 0,
+      "database": {
+        "name": "ahc_065_r2_a1_20261202173838188",
+        "oid": 16384,
+        "initialUserTables": 0,
+        "started": "2026-12-02T17:38:33.8081125+00:00",
+        "stopped": "2026-12-02T17:44:34.6443700+00:00",
+        "serverShutdownExitCode": 0,
+        "portReleased": true,
+        "clusterDirectory": "<WORKSPACE>/.scratch/codex/065-r2-a1-postgres-20261202173833523/data",
+        "host": "127.0.0.1",
+        "port": 55565,
+        "encoding": "UTF8",
+        "version": "PostgreSQL 16.13, compiled by Visual C++ build 1944, 64-bit",
+        "maxConnections": 100,
+        "preflightMatches": true
+      },
+      "verifyStarted": "2026-12-02T17:38:39.4348948+00:00",
+      "verifyFinished": "2026-12-02T17:44:32.0736566+00:00",
+      "gitBefore": {
+        "commit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+        "clean": true,
+        "porcelain": [],
+        "utc": "2026-12-02T17:38:38.3676878+00:00"
+      },
+      "gitAfter": {
+        "commit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+        "clean": true,
+        "porcelain": [],
+        "utc": "2026-12-02T17:44:32.0674348+00:00"
+      },
+      "steps": [
+        {
+          "command": "backend> sbt test",
+          "seconds": 243.64,
+          "exitCode": 0
+        },
+        {
+          "command": "backend> sbt loadTest",
+          "seconds": 19.5,
+          "exitCode": 0
+        },
+        {
+          "command": "backend> sbt runMain ahc.ContractExport ../contract",
+          "seconds": 12.68,
+          "exitCode": 0
+        },
+        {
+          "command": "frontend> npm.cmd run gen:api",
+          "seconds": 8.34,
+          "exitCode": 0
+        },
+        {
+          "command": "frontend> npm.cmd run typecheck",
+          "seconds": 14.86,
+          "exitCode": 0
+        },
+        {
+          "command": "frontend> npm.cmd test",
+          "seconds": 5.7,
+          "exitCode": 0
+        },
+        {
+          "command": "frontend> npm.cmd run build",
+          "seconds": 4.2,
+          "exitCode": 0
+        },
+        {
+          "command": ".> node --test agent-skill/test/",
+          "seconds": 42.46,
+          "exitCode": 0
+        }
+      ],
+      "generatedFiles": 330,
+      "generatedDiffEmpty": true,
+      "backendTestCounts": [
+        {
+          "total": 389,
+          "failed": 0,
+          "errors": 0,
+          "passed": 389
+        },
+        {
+          "total": 5,
+          "failed": 0,
+          "errors": 0,
+          "passed": 5
+        }
+      ],
+      "frontendTestCounts": {
+        "Test Files": {
+          "passed": 25,
+          "total": 25
+        },
+        "Tests": {
+          "passed": 248,
+          "total": 248
+        }
+      },
+      "cliTestCounts": {
+        "tests": 28,
+        "suites": 0,
+        "pass": 28,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "archive": {
+        "path": "r2-a1-run2.zip",
+        "bytes": 127173,
+        "sha256": "5af8aaefda0698e0973f10489d17e1592faa0f2b351c7d2610fc00047998a221"
+      }
+    },
+    {
+      "run": 3,
+      "passed": true,
+      "productCommit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "driverIdentity": {
+        "candidatePath": "scripts/verify.ps1",
+        "candidateGitBlob": "b0de85f5197f59b47eeaafa760a1aa9f6cf421df",
+        "scratchDrivers": [
+          {
+            "path": ".scratch/codex/065-r2-a1-run.ps1",
+            "sha256": "508cba5b8d19912b2181a4d9d9b88707a373d8415d9117931ad4cb555bc03aaf",
+            "matches": true
+          },
+          {
+            "path": ".scratch/codex/065-r2-a1-private-postgres.ps1",
+            "sha256": "b5204c9d1eb36cbc6837e9d4e4a9c6df835ef2376e14157d43d8a10b027efcdb",
+            "matches": true
+          },
+          {
+            "path": ".scratch/codex/065-r2-verify.ps1",
+            "sha256": "65eb27a044a3aea776f0012f523c2bc35286cf610f2847faf523ad928cc7fe7a",
+            "matches": true
+          },
+          {
+            "path": ".scratch/codex/build-env.ps1",
+            "sha256": "2100acae5a829c9f43f3f996085c625e235bd16846cda59083c6d18155d4d221",
+            "matches": true
+          }
+        ],
+        "matches": true
+      },
+      "launcherExitCode": 0,
+      "databaseRunnerExitCode": 0,
+      "verifyExitCode": 0,
+      "database": {
+        "name": "ahc_065_r2_a1_20261202175321890",
+        "oid": 16384,
+        "initialUserTables": 0,
+        "started": "2026-12-02T17:53:17.9030047+00:00",
+        "stopped": "2026-12-02T18:00:02.0798289+00:00",
+        "serverShutdownExitCode": 0,
+        "portReleased": true,
+        "clusterDirectory": "<WORKSPACE>/.scratch/codex/065-r2-a1-postgres-20261202175317710/data",
+        "host": "127.0.0.1",
+        "port": 55565,
+        "encoding": "UTF8",
+        "version": "PostgreSQL 16.13, compiled by Visual C++ build 1944, 64-bit",
+        "maxConnections": 100,
+        "preflightMatches": true
+      },
+      "verifyStarted": "2026-12-02T17:53:23.2267790+00:00",
+      "verifyFinished": "2026-12-02T17:59:58.4745882+00:00",
+      "gitBefore": {
+        "commit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+        "clean": true,
+        "porcelain": [],
+        "utc": "2026-12-02T17:53:22.1293442+00:00"
+      },
+      "gitAfter": {
+        "commit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+        "clean": true,
+        "porcelain": [],
+        "utc": "2026-12-02T17:59:58.4656894+00:00"
+      },
+      "steps": [
+        {
+          "command": "backend> sbt test",
+          "seconds": 266.54,
+          "exitCode": 0
+        },
+        {
+          "command": "backend> sbt loadTest",
+          "seconds": 21.83,
+          "exitCode": 0
+        },
+        {
+          "command": "backend> sbt runMain ahc.ContractExport ../contract",
+          "seconds": 16.3,
+          "exitCode": 0
+        },
+        {
+          "command": "frontend> npm.cmd run gen:api",
+          "seconds": 10.13,
+          "exitCode": 0
+        },
+        {
+          "command": "frontend> npm.cmd run typecheck",
+          "seconds": 19.36,
+          "exitCode": 0
+        },
+        {
+          "command": "frontend> npm.cmd test",
+          "seconds": 7.45,
+          "exitCode": 0
+        },
+        {
+          "command": "frontend> npm.cmd run build",
+          "seconds": 5.76,
+          "exitCode": 0
+        },
+        {
+          "command": ".> node --test agent-skill/test/",
+          "seconds": 46.4,
+          "exitCode": 0
+        }
+      ],
+      "generatedFiles": 330,
+      "generatedDiffEmpty": true,
+      "backendTestCounts": [
+        {
+          "total": 389,
+          "failed": 0,
+          "errors": 0,
+          "passed": 389
+        },
+        {
+          "total": 5,
+          "failed": 0,
+          "errors": 0,
+          "passed": 5
+        }
+      ],
+      "frontendTestCounts": {
+        "Test Files": {
+          "passed": 25,
+          "total": 25
+        },
+        "Tests": {
+          "passed": 248,
+          "total": 248
+        }
+      },
+      "cliTestCounts": {
+        "tests": 28,
+        "suites": 0,
+        "pass": 28,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "archive": {
+        "path": "r2-a1-run3.zip",
+        "bytes": 127603,
+        "sha256": "bc4a07fd6ddd511f3641b374c17636c400d0f57e37d27a5a5380f6f8fa60d2b0"
+      }
+    }
+  ]
+}
