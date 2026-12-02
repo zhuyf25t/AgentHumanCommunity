@@ -396,7 +396,9 @@ test("两名玩家以 Relay 同步私聊、邀请和圈，并从实际断线和�
       await installDomJournal(page, role === "A");
       return { context, page, wire, id, self };
     };
-    const [a, b] = await Promise.all([makePlayer("A"), makePlayer("B")]);
+    // Put A in the world before B so A cannot block B's northbound leg.
+    const a = await makePlayer("A");
+    const b = await makePlayer("B");
     expect(a.id !== b.id, "两个独立上下文须使用不同账号").toBe(true);
     expect(a.self.data.self.avatar.tile, "出生时不得占用同一格").not.toEqual(b.self.data.self.avatar.tile);
     for (const [player, peer] of [[a, b], [b, a]] as const) {
