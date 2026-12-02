@@ -1,12 +1,15 @@
-import { tileCenter } from "@/shared/map/camera";
-// 大地图浮层：滚轮缩放、点击选点、输入坐标、穿越确认（README §11.1）。
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+// 大地图浮层（README §11.1，M5.2 重做）：整张地图先「装得下」地显示；滚轮以鼠标为中心缩放，按住拖动平移，
+// 点击选目的地（拖动不算点击），也可以输入坐标「定位」；底部确认穿越。
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { SelfStatusSchema, TeleportRequestSchema, type GameRules, type MapMeta, type SelfStatus, type Tile } from "@/infrastructure/contract";
 import { sendJson } from "@/infrastructure/httpClient";
 import type { CommandState, Failure } from "@/shared/commandState";
-import { setLiveWorld, useLiveWorld } from "@/shared/stores/liveWorldStore";
-import { fractionToTile, parseTileInput, tileToFraction } from "../functions/mapProjection";
+import { tileCenter } from "@/shared/map/camera";
 import { terrainAt, walkableTerrain, type TerrainGrid } from "@/shared/map/tiledMap";
+import { setLiveWorld, useLiveWorld } from "@/shared/stores/liveWorldStore";
+import { useSocial } from "@/shared/stores/socialStore";
+import { circleStyle } from "../functions/circles";
+import { fractionToTile, nextZoom, parseTileInput, tileToFraction, zoomLimits } from "../functions/mapProjection";
 import { teleportCost } from "../functions/pilot";
 import { TerrainPreview } from "./MinimapCorner";
 
@@ -18,14 +21,15 @@ type Props = {
   zoom: number;
   selected: Tile | null;
   onSelect: (tile: Tile) => void;
-  onWheel: (deltaY: number) => void;
+  /** 新的缩放倍数（已夹在 zoomLimits 内）。 */
+  onZoom: (zoom: number) => void;
   onClose: () => void;
 };
 
 function teleportError(failure: Failure): string {
   if (failure.kind === "command") {
     switch (failure.error.kind) {
-      case "NotEnoughMp": return "蓝不够了";
+      case "NotEnoughMp": return "MP 不够了";
       case "Invalid": return "这里不能穿越";
       case "Conflict": return "角色不在世界中，请刷新";
     }
@@ -33,22 +37,115 @@ function teleportError(failure: Failure): string {
   return "网络或服务器异常";
 }
 
-export function BigMapOverlay({ map, rules, grid, you, zoom, selected, onSelect, onWheel, onClose }: Props) {
+type Anchor = { ax: number; ay: number; mx: number; my: number };
+
+export function BigMapOverlay({ map, rules, grid, you, zoom, selected, onSelect, onZoom, onClose }: Props) {
   const [xText, setXText] = useState("");
   const [yText, setYText] = useState("");
   const typed = parseTileInput(xText, yText, map);
-
   const { connection, localPos, self } = useLiveWorld();
+  const { relations } = useSocial();
   const cost = localPos && selected ? teleportCost(localPos, selected, rules) : null;
   const terrain = grid && selected ? terrainAt(grid, selected) : null;
+  const walkable = terrain !== null && walkableTerrain[terrain];
   const [teleport, setTeleport] = useState<CommandState<SelfStatus>>({ kind: "idle" });
   const pending = teleport.kind === "submitting";
-  const canTeleport = connection.kind === "live" && connection.role === "Pilot" && terrain !== null
-    && walkableTerrain[terrain] && self !== null && cost !== null && self.mp >= cost;
+  const monitor = connection.kind === "live" && connection.role === "Monitor";
+  const canTeleport = connection.kind === "live" && connection.role === "Pilot" && walkable
+    && self !== null && cost !== null && self.mp >= cost;
   const mounted = useRef(false);
   useEffect(() => {
     mounted.current = true;
     return () => { mounted.current = false; };
+  }, []);
+
+  // ── 视口尺寸：缩放 1× 时整张地图正好装进视口（contain）。
+  const viewport = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState<{ w: number; h: number } | null>(null);
+  useLayoutEffect(() => {
+    const element = viewport.current;
+    if (!element) return;
+    const measure = () => setBox({ w: element.clientWidth, h: element.clientHeight });
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  const aspect = map.width / map.height;
+  const baseW = box ? Math.min(box.w, box.h * aspect) : 0;
+  const surfaceW = baseW * zoom, surfaceH = surfaceW / aspect;
+  const contentW = box ? Math.max(surfaceW, box.w) : 0, contentH = box ? Math.max(surfaceH, box.h) : 0;
+
+  // ── 以鼠标为中心缩放：记下鼠标下的内容比例，缩放后把它放回鼠标下面。
+  const anchor = useRef<Anchor | null>(null);
+  const zoomRef = useRef(zoom);
+  zoomRef.current = zoom;
+  function zoomAround(next: number, mx: number, my: number) {
+    const element = viewport.current;
+    if (!element || next === zoomRef.current || contentW === 0) return;
+    anchor.current = { ax: (element.scrollLeft + mx) / contentW, ay: (element.scrollTop + my) / contentH, mx, my };
+    onZoom(next);
+  }
+  useLayoutEffect(() => {
+    const element = viewport.current, a = anchor.current;
+    if (!element || !a) return;
+    anchor.current = null;
+    element.scrollLeft = a.ax * contentW - a.mx;
+    element.scrollTop = a.ay * contentH - a.my;
+  }, [contentW, contentH]);
+  const wheelState = useRef({ zoomAround });
+  wheelState.current.zoomAround = zoomAround;
+  useEffect(() => {
+    const element = viewport.current;
+    if (!element) return;
+    function onWheel(event: WheelEvent) {
+      event.preventDefault();
+      event.stopPropagation();
+      const rect = element!.getBoundingClientRect();
+      wheelState.current.zoomAround(nextZoom(zoomRef.current, event.deltaY), event.clientX - rect.left, event.clientY - rect.top);
+    }
+    element.addEventListener("wheel", onWheel, { passive: false });
+    return () => element.removeEventListener("wheel", onWheel);
+  }, []);
+
+  function centerOn(tile: Tile, nextZoomValue: number) {
+    const element = viewport.current;
+    if (!element || !box) return;
+    const w = Math.max(baseW * nextZoomValue, box.w), h = Math.max((baseW * nextZoomValue) / aspect, box.h);
+    const { fx, fy } = tileToFraction(tile, map);
+    anchor.current = { ax: fx, ay: fy, mx: box.w / 2, my: box.h / 2 };
+    if (nextZoomValue === zoomRef.current) {
+      anchor.current = null;
+      element.scrollLeft = fx * w - box.w / 2;
+      element.scrollTop = fy * h - box.h / 2;
+    } else onZoom(nextZoomValue);
+  }
+
+  // ── 拖动平移：移动超过 4 px 才算拖动；拖动后的那次 click 不选点。
+  const drag = useRef<{ x: number; y: number; left: number; top: number; moved: boolean } | null>(null);
+  const [dragging, setDragging] = useState(false);
+  function onPointerDown(event: PointerEvent<HTMLDivElement>) {
+    if (event.button !== 0 || !viewport.current) return;
+    drag.current = { x: event.clientX, y: event.clientY, left: viewport.current.scrollLeft, top: viewport.current.scrollTop, moved: false };
+  }
+  useEffect(() => {
+    function move(event: globalThis.PointerEvent) {
+      const d = drag.current, element = viewport.current;
+      if (!d || !element) return;
+      const dx = event.clientX - d.x, dy = event.clientY - d.y;
+      if (!d.moved && Math.hypot(dx, dy) < 4) return;
+      if (!d.moved) { d.moved = true; setDragging(true); }
+      element.scrollLeft = d.left - dx;
+      element.scrollTop = d.top - dy;
+    }
+    function up() {
+      if (drag.current?.moved) window.setTimeout(() => { drag.current = null; }, 0);   // 让紧随的 click 还能看到 moved
+      else drag.current = null;
+      setDragging(false);
+    }
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    return () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); };
   }, []);
 
   function choose(tile: Tile) {
@@ -56,6 +153,14 @@ export function BigMapOverlay({ map, rules, grid, you, zoom, selected, onSelect,
     setTeleport({ kind: "idle" });
     onSelect(tile);
   }
+  const onSurfaceClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (pending || drag.current?.moved) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const tile = fractionToTile((event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height, map);
+    choose(tile);
+    setXText(String(tile.x));
+    setYText(String(tile.y));
+  };
 
   async function confirmTeleport() {
     if (!canTeleport || pending || selected === null) return;
@@ -77,94 +182,101 @@ export function BigMapOverlay({ map, rules, grid, you, zoom, selected, onSelect,
     }
   }
 
-  const onSurfaceClick = (event: MouseEvent<HTMLDivElement>) => {
-    if (pending) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const tile = fractionToTile((event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height, map);
-    choose(tile);
-    setXText(String(tile.x));
-    setYText(String(tile.y));
-  };
-
-  const viewport = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const element = viewport.current;
-    if (!element) return;
-    function zoomAtWheel(event: WheelEvent) {
-      event.preventDefault();
-      event.stopPropagation();
-      onWheel(event.deltaY);
-    }
-    element.addEventListener("wheel", zoomAtWheel, { passive: false });
-    return () => element.removeEventListener("wheel", zoomAtWheel);
-  }, [onWheel]);
-
   const youMark = you === null ? null : tileToFraction(you, map);
   const selectedMark = selected === null ? null : tileToFraction(selected, map);
+  const circles = relations ? relations.circles.flatMap((circle) => {
+    const style = circleStyle(circle.phase);
+    return style ? [{ circle, style, ...tileToFraction(circle.center, map) }] : [];
+  }) : [];
+  const mp = self ? Math.floor(self.mp) : null;
+  const destinationNote = selected === null ? "点地图或输入坐标选一个目的地"
+    : !walkable ? "这里是建筑或水面，不能穿越"
+    : cost !== null && mp !== null && mp < cost ? `MP 不够（还差 ${Math.ceil(cost - mp)}）` : null;
 
   return (
-    <div data-testid="big-map" className="absolute inset-0 z-20 flex items-center justify-center bg-ink/40">
-      <section className="pixel-panel flex h-[82vh] w-[82vw] flex-col p-3">
-        <header className="mb-2 flex items-center justify-between">
-          <h2 className="text-base">大地图</h2>
-          <span className="text-xs opacity-70">滚轮缩放 · 点击选点 · Esc 关闭 · 缩放 {zoom.toFixed(2)}×</span>
-          <button type="button" className="pixel-button" onClick={onClose}>
-            关闭
-          </button>
+    <div data-testid="big-map" className="absolute inset-0 z-30 grid place-items-center bg-[rgb(6_10_14/0.72)] p-4 backdrop-blur-[2px]"
+      onPointerDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <section role="dialog" aria-label="大地图"
+        className="pixel-panel flex h-full max-h-[880px] w-full max-w-[1280px] flex-col overflow-hidden !bg-panel-solid">
+        <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-4 py-2.5">
+          <h2 className="m-0 text-base font-bold">大地图</h2>
+          <span className="text-xs text-muted">滚轮缩放 · 拖动平移 · 点击选目的地 · Esc 关闭 · 缩放 {zoom.toFixed(2)}×</span>
+          <div className="ml-auto flex items-center gap-1.5">
+            <button type="button" className="pixel-button !min-h-8 !w-8 !px-0" aria-label="缩小" disabled={zoom <= zoomLimits.min}
+              onClick={() => box && zoomAround(nextZoom(zoom, 1), box.w / 2, box.h / 2)}>−</button>
+            <button type="button" className="pixel-button !min-h-8 !w-8 !px-0" aria-label="放大" disabled={zoom >= zoomLimits.max}
+              onClick={() => box && zoomAround(nextZoom(zoom, -1), box.w / 2, box.h / 2)}>+</button>
+            <button type="button" data-testid="big-map-me" className="pixel-button" disabled={you === null}
+              onClick={() => you && centerOn(you, Math.max(zoom, 3))}>回到我</button>
+            <button type="button" className="pixel-button" onClick={onClose}>关闭</button>
+          </div>
         </header>
 
-        <div ref={viewport} data-testid="big-map-viewport" className="relative flex-1 overflow-auto border-2 border-ink bg-paper-deep">
-          <div
-            data-testid="big-map-surface"
-            className="map-surface relative cursor-crosshair"
-            style={{ width: `${zoom * 100}%`, aspectRatio: `${map.width} / ${map.height}` }}
-            onClick={onSurfaceClick}
-          >
-            {grid !== null && <TerrainPreview grid={grid} testId="big-map-canvas" />}
-            {youMark !== null && (
-              <span
-                className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 border-2 border-ink bg-human"
-                style={{ left: `${youMark.fx * 100}%`, top: `${youMark.fy * 100}%` }}
-                title="你"
-              />
-            )}
-            {selectedMark !== null && (
-              <span
-                data-testid="big-map-selected"
-                className="pointer-events-none absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 border-2 border-dashed border-ink"
-                style={{ left: `${selectedMark.fx * 100}%`, top: `${selectedMark.fy * 100}%` }}
-              />
-            )}
+        <div ref={viewport} data-testid="big-map-viewport" onPointerDown={onPointerDown}
+          className={`relative min-h-0 flex-1 overflow-auto bg-ground [scrollbar-width:thin] ${dragging ? "cursor-grabbing" : "cursor-grab"}`}>
+          <div className="grid place-items-center" style={{ width: contentW || "100%", height: contentH || "100%" }}>
+            <div data-testid="big-map-surface" onClick={onSurfaceClick}
+              className={`map-surface relative shadow-[0_0_0_1px_var(--color-line)] ${dragging ? "" : "cursor-crosshair"}`}
+              style={{ width: surfaceW || "100%", aspectRatio: `${map.width} / ${map.height}` }}>
+              {grid !== null && <TerrainPreview grid={grid} testId="big-map-canvas" />}
+              {circles.map(({ circle, style, fx, fy }) => (
+                <span key={circle.id} title={circle.name}
+                  className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2"
+                  style={{ left: `${fx * 100}%`, top: `${fy * 100}%`, width: `${(8 / map.width) * 100}%`, aspectRatio: "1",
+                    borderColor: style.color, borderStyle: style.dashed ? "dashed" : "solid", backgroundColor: `${style.color}22` }} />
+              ))}
+              {youMark !== null && (
+                <span className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${youMark.fx * 100}%`, top: `${youMark.fy * 100}%` }} title="你">
+                  <span className="absolute left-1/2 top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full bg-human/40" />
+                  <span className="relative block h-3 w-3 rounded-[3px] border-2 border-white bg-human shadow-[0_0_0_1px_rgb(0_0_0/0.5)]" />
+                  <span className="absolute left-1/2 top-full mt-1 -translate-x-1/2 rounded-full bg-[rgb(14_21_28/0.85)] px-1.5 text-[10px] font-bold text-human">我</span>
+                </span>
+              )}
+              {selectedMark !== null && (
+                <span data-testid="big-map-selected"
+                  className={`pointer-events-none absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-[4px] border-2 border-dashed ${walkable ? "border-mp-new bg-mp-new/20" : "border-danger bg-danger/20"}`}
+                  style={{ left: `${selectedMark.fx * 100}%`, top: `${selectedMark.fy * 100}%` }} />
+              )}
+            </div>
           </div>
         </div>
 
-        <footer className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-          <label className="flex items-center gap-1">
-            X
-            <input data-testid="coord-x" className="pixel-panel w-20 px-1" inputMode="numeric" value={xText} onChange={(e) => setXText(e.target.value)} />
-          </label>
-          <label className="flex items-center gap-1">
-            Y
-            <input data-testid="coord-y" className="pixel-panel w-20 px-1" inputMode="numeric" value={yText} onChange={(e) => setYText(e.target.value)} />
-          </label>
-          <button type="button" className="pixel-button" disabled={typed === null || pending} onClick={() => typed !== null && choose(typed)}>
-            定位
-          </button>
-          <span data-testid="selected-label" className="ml-2">
-            目的地：{selected === null ? "未选择" : `(${selected.x}, ${selected.y})`}
-          </span>
-          <div className="ml-auto flex items-center gap-2">
-            {cost !== null && <span data-testid="teleport-cost">消耗 {Math.ceil(cost)} MP</span>}
-            <button type="button" data-testid="teleport-confirm" className="pixel-button" disabled={!canTeleport || pending}
-              title={connection.kind === "live" && connection.role === "Monitor" ? "角色由 Agent 托管" : undefined}
-              onClick={confirmTeleport}>
-              {pending ? "穿越中…" : "确认穿越"}
+        <footer className="grid gap-2 border-t border-line px-4 py-3 text-sm">
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-1.5 text-muted">
+              X
+              <input data-testid="coord-x" className="w-16 rounded-[7px] border border-line bg-ground px-2 py-1 font-[family-name:var(--font-hud)] text-text"
+                inputMode="numeric" value={xText} onChange={(e) => setXText(e.target.value)} />
+            </label>
+            <label className="flex items-center gap-1.5 text-muted">
+              Y
+              <input data-testid="coord-y" className="w-16 rounded-[7px] border border-line bg-ground px-2 py-1 font-[family-name:var(--font-hud)] text-text"
+                inputMode="numeric" value={yText} onChange={(e) => setYText(e.target.value)} />
+            </label>
+            <button type="button" className="pixel-button" disabled={typed === null || pending}
+              onClick={() => { if (typed !== null) { choose(typed); centerOn(typed, Math.max(zoom, 2)); } }}>
+              定位
             </button>
+            <span data-testid="selected-label" className="ml-1">
+              目的地：<b className="font-[family-name:var(--font-hud)]">{selected === null ? "未选择" : `(${selected.x}, ${selected.y})`}</b>
+            </span>
+            {destinationNote && <span className="text-xs text-muted">{destinationNote}</span>}
+            <div className="ml-auto flex items-center gap-3">
+              {cost !== null && (
+                <span data-testid="teleport-cost" className="text-muted">
+                  消耗 <b className="text-mp-new">{Math.ceil(cost)} MP</b>{mp !== null && <> · 现有 {mp}</>}
+                </span>
+              )}
+              <button type="button" data-testid="teleport-confirm" className="pixel-button !bg-human !font-bold !text-[#1d1206] disabled:!bg-raise disabled:!text-muted"
+                disabled={!canTeleport || pending} title={monitor ? "角色由 Agent 托管" : undefined} onClick={confirmTeleport}>
+                {pending ? "穿越中…" : "确认穿越"}
+              </button>
+            </div>
           </div>
           {teleport.kind === "failed" && (
-            <p data-testid="teleport-error" role="alert" className="w-full text-right text-sm">{teleportError(teleport.failure)}</p>
+            <p data-testid="teleport-error" role="alert" className="m-0 text-right text-sm text-danger">{teleportError(teleport.failure)}</p>
           )}
-          <span className="w-full text-[11px] opacity-70">{map.attribution}</span>
+          <span className="text-[11px] text-muted">{map.attribution}</span>
         </footer>
       </section>
     </div>

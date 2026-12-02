@@ -1,4 +1,4 @@
-// 左上角玩家卡片：头像、名字、HP、MP、模式（README §11.1）。
+// 左上角玩家卡片（README §11.1，M5.2 重排）：头像、名字、模式、HP / MP、常用入口。
 // 未登录时预览满 MP；在线角色从最近一次状态估算回复与消耗。
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
@@ -9,6 +9,7 @@ import { InviteFriend } from "@/shared/InviteFriend";
 import { SpriteFace } from "@/shared/SpriteFace";
 import { useCards } from "@/shared/stores/cardStore";
 import { setSession, type SessionState } from "@/shared/stores/sessionStore";
+import { PixelIcon } from "@/ui/PixelIcon";
 import { avatarLook } from "../functions/delegation";
 import { cooldownLeft } from "../functions/social";
 import { useMpEstimate } from "../hooks/useMpEstimate";
@@ -30,7 +31,7 @@ function CooldownLine({ until }: { until: string }) {
   }, []);
   if (Date.parse(until) <= now) return null;
   return (
-    <p data-testid="hud-cooldown" role="status" className="m-0 rounded-[7px] bg-hp/15 px-1.5 py-0.5 text-hp">
+    <p data-testid="hud-cooldown" role="status" className="m-0 rounded-[7px] bg-hp/15 px-2 py-1 text-hp">
       被驱赶出局 · 社交冷却 {cooldownLeft(until, now)}（仍可走动）
     </p>
   );
@@ -47,6 +48,8 @@ function sessionLabel(session: SessionState): string {
   }
 }
 
+const hudLink = "flex items-center gap-1 rounded-[6px] px-1.5 py-1 text-muted hover:bg-raise hover:text-text";
+
 export function PlayerCardHud({ session, rules, delegation, controller, cooldownUntil }: Props) {
   const hpMax = rules?.hpMax ?? 0;
   const hp = controller?.kind === "Agent" ? controller.hp : null;
@@ -60,6 +63,8 @@ export function PlayerCardHud({ session, rules, delegation, controller, cooldown
   const cards = useCards();   // 自己的名片由 WorldViewport 加载（含 self）
   const mine = accountId ? cards.get(accountId) : undefined;
   const sprite = mine?.kind === "known" ? mine.card.face.sprite : null;
+  const displayName = mine?.kind === "known" ? mine.card.face.displayName : null;
+  const agent = delegation === "Agent";
 
   async function signOut() {
     setLogout({ kind: "submitting" });
@@ -69,69 +74,70 @@ export function PlayerCardHud({ session, rules, delegation, controller, cooldown
   }
 
   return (
-    <section data-testid="player-card" className="pixel-panel absolute left-3 top-3 w-60 p-2">
-      <div className="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-2">
+    <section data-testid="player-card" className="pixel-panel absolute left-3 top-3 z-10 w-[268px] max-w-[calc(100%-24px)] p-2.5">
+      <div className="flex items-center gap-2.5">
         {sprite
-          ? <SpriteFace sprite={sprite} className="row-span-2 h-10 w-10 rounded-[9px]" />
-          : <div className="row-span-2 h-10 w-10 rounded-[9px] bg-raise" aria-label="像素头像" />}
-        <div data-testid="session-label" className="col-span-2 break-all text-sm leading-4">{sessionLabel(session)}</div>
-        <div data-testid="mode-label" data-delegation={delegation}
-          className={delegation === "Agent" ? "text-xs text-agent" : "text-xs text-human"}>
-          {delegation === "Agent" ? "● Agent 托管" : "● 人类模式"}
+          ? <SpriteFace sprite={sprite} className={`h-11 w-11 rounded-[10px] ring-2 ${agent ? "ring-agent/60" : "ring-human/50"}`} />
+          : <div className="h-11 w-11 shrink-0 rounded-[10px] bg-raise" aria-label="像素头像" />}
+        <div className="min-w-0 flex-1">
+          {displayName && <div className="truncate text-[15px] font-bold leading-5">{displayName}</div>}
+          <div className={`truncate leading-4 ${displayName ? "text-xs text-muted" : "text-sm font-bold"}`}>
+            {session.kind === "signedIn" && "@"}<span data-testid="session-label">{sessionLabel(session)}</span>
+          </div>
+          <div data-testid="mode-label" data-delegation={delegation}
+            className={`mt-0.5 inline-flex items-center gap-1 rounded-full px-1.5 text-[11px] leading-[18px] ${agent ? "bg-agent/20 text-[#e39be7]" : "bg-human/15 text-human"}`}>
+            {agent ? "● Agent 托管" : "● 人类模式"}
+          </div>
         </div>
         {session.kind === "anonymous" && (
-          <div className="flex shrink-0 gap-2 text-xs underline underline-offset-2">
-            <Link to="/login" data-testid="hud-login-link">登录</Link>
-            <Link to="/register" data-testid="hud-register-link">注册</Link>
+          <div className="flex shrink-0 flex-col items-end gap-1 text-xs">
+            <Link to="/login" data-testid="hud-login-link" className="pixel-button !min-h-7 !bg-human !px-2.5 !font-bold !text-[#1d1206]">登录</Link>
+            <Link to="/register" data-testid="hud-register-link" className="text-muted underline underline-offset-2 hover:text-text">注册</Link>
           </div>
         )}
         {session.kind === "signedIn" && (
-          <button
-            type="button"
-            className="pixel-button shrink-0"
-            data-testid="hud-logout"
-            disabled={logout.kind === "submitting"}
-            onClick={signOut}
-          >
+          <button type="button" data-testid="hud-logout" className="shrink-0 self-start rounded-[6px] px-1.5 py-0.5 text-[11px] text-muted hover:bg-raise hover:text-text"
+            disabled={logout.kind === "submitting"} onClick={signOut}>
             {logout.kind === "failed"
-              ? <span role="alert" className="text-xs">登出失败，请重试</span>
+              ? <span role="alert">登出失败，重试</span>
               : logout.kind === "submitting" ? "登出中…" : "登出"}
           </button>
         )}
       </div>
-      <div className="mt-1 space-y-0.5 text-xs">
+
+      <div className="mt-2 grid gap-1 text-xs">
         {cooldownUntil && <CooldownLine until={cooldownUntil} />}
-        <div className="flex justify-between gap-1">
-          {hp === null && <p data-testid="hp-immune">HP 不可攻击</p>}
-          {session.kind === "signedIn" && (
-            <nav aria-label="玩家名片" className="flex gap-2 underline underline-offset-2">
-              <Link to="/me/card" data-testid="hud-my-card">我的名片</Link>
-              <Link to="/people" data-testid="hud-people">用户列表</Link>
-              <Link to="/me/agent" data-testid="hud-my-agent">我的 Agent</Link>
-              <InviteFriend placement="world" />
-            </nav>
-          )}
-        </div>
-        {hp !== null && hpRatio !== null && (
-          <div className="flex items-center gap-1">
-            <span className="w-6">HP</span>
+        {hp !== null && hpRatio !== null ? (
+          <div className="flex items-center gap-1.5">
+            <span className="w-6 font-[family-name:var(--font-hud)] text-[11px] text-muted">HP</span>
             <div data-testid="hp-bar" role="progressbar" aria-label="HP" aria-valuemin={0}
               aria-valuemax={hpMax} aria-valuenow={Math.min(hpMax, Math.max(0, hp))} className="pixel-bar flex-1">
               <div className="h-full bg-hp" style={{ width: `${hpRatio * 100}%` }} />
             </div>
-            <span data-testid="hp-value" className="w-16 text-right">{hp}/{hpMax}</span>
+            <span data-testid="hp-value" className="w-14 text-right font-[family-name:var(--font-hud)] text-[11px]">{hp}/{hpMax}</span>
           </div>
+        ) : (
+          <p data-testid="hp-immune" className="m-0 text-[11px] text-muted" title="驱赶只对 Agent 托管的角色有效">HP 不可攻击 · 人类操控时不会被驱赶</p>
         )}
-        <div className="flex items-center gap-1">
-          <span className="w-6">MP</span>
+        <div className="flex items-center gap-1.5">
+          <span className="w-6 font-[family-name:var(--font-hud)] text-[11px] text-muted">MP</span>
           <div className="pixel-bar flex-1">
-            <div className="h-full bg-mp" style={{ width: `${mpPercent}%` }} />
+            <div className="h-full bg-mp-new transition-[width] duration-300" style={{ width: `${mpPercent}%` }} />
           </div>
-          <span data-testid="mp-value" className="w-16 text-right">
+          <span data-testid="mp-value" className="w-14 text-right font-[family-name:var(--font-hud)] text-[11px]">
             {mp === null ? "—" : Math.floor(mp)}/{mpMax}
           </span>
         </div>
       </div>
+
+      {session.kind === "signedIn" && (
+        <nav aria-label="玩家名片" className="-mx-1 mt-1.5 flex flex-wrap items-center border-t border-line pt-1.5 text-[11px]">
+          <Link to="/me/card" data-testid="hud-my-card" className={hudLink}><PixelIcon name="card" className="h-3 w-3" />名片</Link>
+          <Link to="/people" data-testid="hud-people" className={hudLink}><PixelIcon name="people" className="h-3 w-3" />用户</Link>
+          <Link to="/me/agent" data-testid="hud-my-agent" className={hudLink}><PixelIcon name="agent" className="h-3 w-3" />Agent</Link>
+          <InviteFriend placement="world" />
+        </nav>
+      )}
     </section>
   );
 }

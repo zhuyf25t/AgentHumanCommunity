@@ -52,7 +52,9 @@ export function CircleDrawDialog({ requestKey, onClose, refresh }: Props) {
   const [draft, setDraft] = useState<string | null>(null);
   const name = draft ?? displayName + "的圈";
   const error = circleNameError(name);
-  const cost = useWorldInfo()?.rules.circleCreateCost ?? 15;
+  const rules = useWorldInfo()?.rules;
+  const cost = rules?.circleCreateCost ?? 15;
+  const rulesHint = rules ? `至少 1 人接受后开始凝固，${rules.formingSec} 秒后圈里有 ${rules.settleQuorum} 人就变成黄圈。` : "";
   const { command, run, clear } = useCircleCommand(refresh);
   const busy = command.kind === "submitting";
 
@@ -64,7 +66,7 @@ export function CircleDrawDialog({ requestKey, onClose, refresh }: Props) {
 
   return (
     <dialog ref={dialog} data-testid="circle-draw-dialog" aria-labelledby="circle-draw-title"
-      className="pixel-panel fixed inset-0 m-auto w-80 max-w-[calc(100vw-2rem)] p-4 text-ink backdrop:bg-ink/40"
+      className="pixel-panel fixed inset-0 m-auto h-fit w-[340px] max-w-[calc(100vw-2rem)] !bg-panel-solid p-5 text-text shadow-[0_20px_60px_rgb(0_0_0/0.55)] backdrop:bg-[rgb(6_10_14/0.6)] backdrop:backdrop-blur-[2px]"
       onCancel={event => { event.preventDefault(); onClose(); }}
       onClick={event => {
         if (event.target !== event.currentTarget) return;
@@ -80,21 +82,22 @@ export function CircleDrawDialog({ requestKey, onClose, refresh }: Props) {
           onClose();
         });
       }}>
-        <h2 id="circle-draw-title" className="mb-3 border-b-2 border-ink pb-2 text-base font-bold">画圈</h2>
-        <label className="grid gap-1 text-sm">
+        <h2 id="circle-draw-title" className="m-0 text-base font-bold">在这里画一个圈</h2>
+        <p className="m-0 mb-4 mt-1 text-xs leading-relaxed text-muted">圈会固定在你脚下。{rulesHint}</p>
+        <label className="grid gap-1.5 text-sm font-bold">
           圈名
           <input data-testid="circle-name-input" autoFocus disabled={busy} value={name} aria-invalid={!!error}
-            className="w-full rounded-[9px] border border-line bg-ground px-2.5 py-1.5"
+            className="w-full rounded-[10px] border border-line bg-ground px-3 py-2 font-normal focus:border-mp-new/60 focus:outline-none aria-[invalid=true]:border-danger"
             onChange={event => { setDraft(event.target.value); clear(); }} />
         </label>
-        {(error || command.kind === "failed") && <p role="alert" data-testid="circle-draw-error" className="mt-2 text-xs">
+        {(error || command.kind === "failed") && <p role="alert" data-testid="circle-draw-error" className="m-0 mt-2 text-xs text-danger">
           {error ?? (command.kind === "failed" ? socialErrorText(command.failure) : null)}
         </p>}
-        <div className="mt-4 flex flex-wrap gap-2">
-          <button type="submit" data-testid="circle-draw-confirm" disabled={busy || !!error} className="pixel-button">
+        <div className="mt-5 flex flex-wrap justify-end gap-2">
+          <button type="submit" data-testid="circle-draw-confirm" disabled={busy || !!error} className="pixel-button order-2 !bg-human !font-bold !text-[#1d1206] disabled:!bg-raise disabled:!text-muted">
             {busy ? "画圈中…" : `画圈（消耗 ${cost} MP）`}
           </button>
-          <button type="button" data-testid="circle-draw-cancel" onClick={onClose} className="pixel-button">取消</button>
+          <button type="button" data-testid="circle-draw-cancel" onClick={onClose} className="pixel-button order-1">取消</button>
         </div>
       </form>
     </dialog>

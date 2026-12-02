@@ -1,13 +1,18 @@
+// 我的名片（M5.2 重做）：左边编辑，右边实时预览「别人点你时看到的名片」；形象直接用像素小人挑选。
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { CardFaceSchema, PlayerCardSchema, type PlayerCard, type Sprite } from "@/infrastructure/contract";
 import { getJson, sendJson } from "@/infrastructure/httpClient";
-import type { CommandState, Failure } from "@/shared/commandState";
-import { useSession } from "@/shared/stores/sessionStore";
+import { HubLayout, HubPage } from "@/pages/hub/HubLayout";
 import { useLoadSession } from "@/pages/world/WorldPage/hooks/useLoadSession";
-import { checkCard, parseTags, spriteLabels, type CardErrors } from "../functions/cardForm";
-import { spriteColors } from "./spriteColors";
-import "./card.css";
+import type { CommandState, Failure } from "@/shared/commandState";
+import { SpriteFace } from "@/shared/SpriteFace";
+import { useSession } from "@/shared/stores/sessionStore";
+import { checkCard, parseTags, spriteLabels, type CardErrors, type CardFields } from "../functions/cardForm";
+
+const SPRITES = Object.keys(spriteLabels) as Sprite[];
+const field = "block w-full rounded-[10px] border border-line bg-ground px-3 py-2 text-sm text-text placeholder:text-muted/70 focus:border-mp-new/60 focus:outline-none aria-[invalid=true]:border-danger";
+const label = "mb-1.5 flex items-baseline gap-2 text-sm font-bold";
 
 function errorMessage(failure: Failure) {
   if (failure.kind === "command") {
@@ -18,16 +23,41 @@ function errorMessage(failure: Failure) {
 }
 
 function CardError({ failure }: { failure: Failure }) {
-  return <p className="card-problem" role="alert" data-testid="card-error">
+  return <p className="m-0 text-sm text-danger" role="alert" data-testid="card-error">
     {errorMessage(failure)}
-    {failure.kind === "command" && failure.error.kind === "Unauthenticated" && <> · <Link to="/login">登录</Link></>}
+    {failure.kind === "command" && failure.error.kind === "Unauthenticated" && <> · <Link to="/login" className="underline">登录</Link></>}
   </p>;
 }
 
-function FieldError({ errors, field }: { errors: CardErrors; field: keyof CardErrors }) {
-  if (!errors[field]) return null;
-  const id = `card-field-error-${field}`;
-  return <p className="card-problem" id={id} data-testid={id} role="alert">{errors[field]}</p>;
+function FieldError({ errors, field: name }: { errors: CardErrors; field: keyof CardErrors }) {
+  if (!errors[name]) return null;
+  const id = `card-field-error-${name}`;
+  return <p className="m-0 mt-1 text-xs text-danger" id={id} data-testid={id} role="alert">{errors[name]}</p>;
+}
+
+/** 预览：与世界里的名片气泡同一个样子。 */
+function CardPreview({ handle, face }: { handle: string; face: CardFields }) {
+  return (
+    <aside aria-label="名片预览" className="grid content-start gap-2">
+      <h2 className="m-0 text-xs font-medium tracking-wide text-muted">别人点你时看到的名片</h2>
+      <div className="grid gap-3 rounded-[14px] border border-line bg-panel-solid p-4 shadow-[0_10px_40px_rgb(0_0_0/0.35)]">
+        <header className="flex items-center gap-3">
+          <SpriteFace sprite={face.sprite} className="h-16 w-16 rounded-[12px]" />
+          <div className="min-w-0">
+            <h3 className="m-0 truncate text-lg font-bold">{face.displayName.trim() || "（未填写）"}</h3>
+            <p className="m-0 text-xs text-muted">@{handle} · {spriteLabels[face.sprite]}</p>
+          </div>
+        </header>
+        <p className="m-0 text-sm text-muted">{face.bio.trim() || "还没有简介。"}</p>
+        {face.tags.length > 0 && (
+          <div className="flex flex-wrap gap-1">
+            {face.tags.map((tag) => <span key={tag} className="rounded-[6px] bg-raise px-1.5 text-xs text-muted">{tag}</span>)}
+          </div>
+        )}
+      </div>
+      <p className="m-0 text-xs text-muted">登录的玩家可以在用户列表里看到它；走近你时点你的角色也会看到。</p>
+    </aside>
+  );
 }
 
 function CardEditor({ card }: { card: PlayerCard }) {
@@ -35,6 +65,7 @@ function CardEditor({ card }: { card: PlayerCard }) {
   const [errors, setErrors] = useState<CardErrors>({});
   const pending = useRef(false);
   const face = card.face;
+  const [preview, setPreview] = useState<CardFields>(face);
 
   function edited(event: FormEvent<HTMLFormElement>) {
     const target = event.target as HTMLInputElement | HTMLTextAreaElement;
@@ -42,6 +73,11 @@ function CardEditor({ card }: { card: PlayerCard }) {
       if (errors[target.name]) setErrors((previous) => ({ ...previous, [target.name]: undefined }));
     }
     if (saved.kind === "succeeded" || saved.kind === "failed") setSaved({ kind: "idle" });
+    const values = new FormData(event.currentTarget);
+    setPreview({
+      displayName: String(values.get("displayName") ?? ""), sprite: (values.get("sprite") as Sprite | null) ?? face.sprite,
+      bio: String(values.get("bio") ?? ""), tags: parseTags(String(values.get("tags") ?? "")),
+    });
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -63,8 +99,8 @@ function CardEditor({ card }: { card: PlayerCard }) {
     const first = Object.keys(found)[0];
     if (first) {
       setSaved({ kind: "idle" });
-      const field = form.elements.namedItem(first);
-      if (field instanceof HTMLElement) field.focus();
+      const element = form.elements.namedItem(first);
+      if (element instanceof HTMLElement) element.focus();
       return;
     }
     pending.current = true;
@@ -74,51 +110,58 @@ function CardEditor({ card }: { card: PlayerCard }) {
     setSaved(result);
   }
 
-  return <form className="card-form" noValidate onSubmit={save} onChange={edited}>
-    <fieldset disabled={saved.kind === "submitting"} className="card-fields">
-      <div>
-        <label className="card-label" htmlFor="card-display-name">显示名 <small>1–16 字</small></label>
-        <input className="card-input" id="card-display-name" data-testid="card-display-name" name="displayName"
-          defaultValue={face.displayName} aria-invalid={Boolean(errors.displayName)}
-          aria-describedby={errors.displayName ? "card-field-error-displayName" : undefined} />
-        <FieldError field="displayName" errors={errors} />
-      </div>
-      <fieldset>
-        <legend className="card-label">像素形象</legend>
-        <div className="card-sprites">
-          {(Object.keys(spriteColors) as Sprite[]).map((sprite) => (
-            <label key={sprite} className="card-sprite">
-              <input type="radio" data-testid={`card-sprite-${sprite}`} name="sprite"
-                value={sprite} defaultChecked={face.sprite === sprite} />
-              <span className="card-swatch" aria-hidden="true" style={{ backgroundColor: spriteColors[sprite] }} />
-              {spriteLabels[sprite]}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <div>
-        <label className="card-label" htmlFor="card-bio">一句话简介 <small>最多 140 字</small></label>
-        <textarea className="card-input" id="card-bio" data-testid="card-bio" name="bio" rows={2}
-          defaultValue={face.bio} aria-invalid={Boolean(errors.bio)}
-          aria-describedby={errors.bio ? "card-field-error-bio" : undefined} />
-        <FieldError field="bio" errors={errors} />
-      </div>
-      <div>
-        <label className="card-label" htmlFor="card-tags">公开标签 <small>最多 8 个</small></label>
-        <input className="card-input" id="card-tags" data-testid="card-tags" name="tags" defaultValue={face.tags.join(", ")}
-          aria-invalid={Boolean(errors.tags)} aria-describedby={errors.tags ? "card-tags-help card-field-error-tags" : "card-tags-help"} />
-        <p className="card-hint" id="card-tags-help">用逗号或空格分隔，每个标签最多 12 字。</p>
-        <FieldError field="tags" errors={errors} />
-      </div>
-      <div className="card-save-row">
-        <button type="submit" data-testid="card-save" className="pixel-button card-save">
-          {saved.kind === "submitting" ? "保存中…" : "保存名片"}
-        </button>
-        {saved.kind === "succeeded" && <span role="status" data-testid="card-saved">名片已保存</span>}
-        {saved.kind === "failed" && <CardError failure={saved.failure} />}
-      </div>
-    </fieldset>
-  </form>;
+  return (
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <form className="pixel-panel !bg-panel-solid p-5" noValidate onSubmit={save} onChange={edited}>
+        <fieldset disabled={saved.kind === "submitting"} className="m-0 grid min-w-0 gap-5 border-0 p-0">
+          <div>
+            <label className={label} htmlFor="card-display-name">显示名 <small className="font-normal text-muted">1–16 字</small></label>
+            <input className={field} id="card-display-name" data-testid="card-display-name" name="displayName"
+              defaultValue={face.displayName} aria-invalid={Boolean(errors.displayName)}
+              aria-describedby={errors.displayName ? "card-field-error-displayName" : undefined} />
+            <FieldError field="displayName" errors={errors} />
+          </div>
+          <fieldset className="m-0 min-w-0 border-0 p-0">
+            <legend className={label}>像素形象 <small className="font-normal text-muted">世界里你就长这样</small></legend>
+            <div className="grid grid-cols-4 gap-2 max-sm:grid-cols-2">
+              {SPRITES.map((sprite) => (
+                <label key={sprite}
+                  className="relative grid cursor-pointer justify-items-center gap-1 rounded-[12px] border border-line bg-raise px-2 pb-2 pt-3 text-xs text-muted hover:border-[rgb(214_232_245/0.28)] has-[:checked]:border-human/70 has-[:checked]:bg-human/10 has-[:checked]:text-text">
+                  <input type="radio" data-testid={`card-sprite-${sprite}`} name="sprite" value={sprite} defaultChecked={face.sprite === sprite}
+                    className="absolute left-2 top-2 h-3.5 w-3.5 accent-[var(--color-human)]" />
+                  <SpriteFace sprite={sprite} className="h-12 w-12 rounded-[8px] !bg-transparent" />
+                  {spriteLabels[sprite]}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div>
+            <label className={label} htmlFor="card-bio">一句话简介 <small className="font-normal text-muted">最多 140 字</small></label>
+            <textarea className={`${field} resize-y`} id="card-bio" data-testid="card-bio" name="bio" rows={2}
+              placeholder="比如：周末在大礼堂附近画速写" defaultValue={face.bio} aria-invalid={Boolean(errors.bio)}
+              aria-describedby={errors.bio ? "card-field-error-bio" : undefined} />
+            <FieldError field="bio" errors={errors} />
+          </div>
+          <div>
+            <label className={label} htmlFor="card-tags">公开标签 <small className="font-normal text-muted">最多 8 个</small></label>
+            <input className={field} id="card-tags" data-testid="card-tags" name="tags" defaultValue={face.tags.join(", ")}
+              placeholder="园艺, 散步" aria-invalid={Boolean(errors.tags)}
+              aria-describedby={errors.tags ? "card-tags-help card-field-error-tags" : "card-tags-help"} />
+            <p className="m-0 mt-1 text-xs text-muted" id="card-tags-help">用逗号或空格分隔，每个标签最多 12 字。</p>
+            <FieldError field="tags" errors={errors} />
+          </div>
+          <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
+            <button type="submit" data-testid="card-save" className="pixel-button !min-h-10 !bg-human !px-5 !font-bold !text-[#1d1206]">
+              {saved.kind === "submitting" ? "保存中…" : "保存名片"}
+            </button>
+            {saved.kind === "succeeded" && <span role="status" data-testid="card-saved" className="text-sm text-forming">✓ 名片已保存</span>}
+            {saved.kind === "failed" && <CardError failure={saved.failure} />}
+          </div>
+        </fieldset>
+      </form>
+      <CardPreview handle={card.handle} face={preview} />
+    </div>
+  );
 }
 
 function AccountCard({ id }: { id: string }) {
@@ -132,37 +175,29 @@ function AccountCard({ id }: { id: string }) {
     return () => { current = false; };
   }, [id, attempt]);
   if (load.kind === "succeeded") return <CardEditor card={load.result} />;
-  if (load.kind === "failed") return <div className="card-notice">
+  if (load.kind === "failed") return <div className="pixel-panel flex flex-wrap items-center gap-3 p-4">
     <CardError failure={load.failure} />
-    <button className="pixel-button" onClick={() => { setLoad({ kind: "submitting" }); setAttempt(attempt + 1); }}>重新加载</button>
+    <button type="button" className="pixel-button" onClick={() => { setLoad({ kind: "submitting" }); setAttempt(attempt + 1); }}>重新加载</button>
   </div>;
-  return <p className="card-notice" role="status">正在读取名片…</p>;
+  return <p className="m-0 text-sm text-muted" role="status">正在读取名片…</p>;
 }
 
 export default function CardPage() {
   useLoadSession();
   const session = useSession();
   const initial = useRef(session);
-  return <main className="card-page">
-    <div className="card-frame">
-      <nav className="card-nav" aria-label="名片导航">
-        <Link to="/">← 返回世界</Link>
-        {session.kind === "signedIn" && <Link to="/people">用户列表 →</Link>}
-      </nav>
-      <section className="pixel-panel card-sheet" aria-labelledby="card-title">
-        <header className="card-heading">
-          <div>
-            <h1 id="card-title">我的名片</h1>
-            <p>登录玩家可以在用户列表中看到你的名片。</p>
-          </div>
-          {session.kind === "signedIn" && <span className="card-handle">@{session.actor.account.handle}</span>}
-        </header>
+  return (
+    <HubLayout active="card" title="我的名片">
+      <HubPage title="我的名片" subtitle="你在世界里的样子和自我介绍。"
+        aside={session.kind === "signedIn" ? <span className="text-sm text-muted">@{session.actor.account.handle}</span> : undefined}>
         {session.kind === "signedIn" && <AccountCard key={session.actor.account.id} id={session.actor.account.id} />}
-        {session.kind === "anonymous" && <p className="card-notice" data-testid="need-login">请先登录 <Link to="/login">登录</Link></p>}
-        {session.kind === "unknown" && <p className="card-notice" role="status">
+        {session.kind === "anonymous" && (
+          <p className="pixel-panel m-0 p-4 text-sm" data-testid="need-login">请先登录 <Link to="/login" className="font-bold underline">登录</Link></p>
+        )}
+        {session.kind === "unknown" && <p className="m-0 text-sm text-muted" role="status">
           {session === initial.current ? "正在确认登录状态…" : "网络或服务器异常，请稍后再试。"}
         </p>}
-      </section>
-    </div>
-  </main>;
+      </HubPage>
+    </HubLayout>
+  );
 }

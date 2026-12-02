@@ -1,5 +1,7 @@
-import { useLayoutEffect, useRef, useState } from "react";
-import type { Friendship, Group, InboxEntry, Message } from "@/infrastructure/contract";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import type { Friendship, Group, InboxEntry, Message, Sprite } from "@/infrastructure/contract";
+import { SpriteFace } from "@/shared/SpriteFace";
+import { PixelIcon } from "@/ui/PixelIcon";
 import { socialClient } from "@/infrastructure/socialClient";
 import { useCircles } from "@/shared/stores/circleStore";
 import { useSession } from "@/shared/stores/sessionStore";
@@ -19,12 +21,6 @@ import { agentAwayFromWorld, delegationView } from "../functions/delegation";
 import { socialErrorText } from "../functions/social";
 import type { ConversationController } from "../hooks/useConversation";
 import { usePlayerNames } from "../hooks/usePlayerNames";
-
-const labels = [
-  { text: "人类", color: palette.human },
-  { text: "Agent", color: palette.agent },
-  { text: "系统", color: palette.system },
-] as const;
 
 const emptyMessages: readonly Message[] = [];
 
@@ -120,8 +116,16 @@ const DAY_MS = 24 * 3600 * 1000;
 
 type Row = { entry: InboxEntry; peer: string | undefined; expired: boolean; circleName: string | undefined };
 
-function RowButton({ row, active, nameOf, mention, onOpen }: {
-  row: Row; active: boolean; nameOf: (id: string) => string; mention: boolean; onOpen: () => void;
+function timeLabel(iso: string, nowMs: number): string {
+  const ms = nowMs - Date.parse(iso);
+  if (ms < 60_000) return "刚刚";
+  if (ms < 3_600_000) return `${Math.floor(ms / 60_000)} 分钟`;
+  if (ms < DAY_MS) return new Date(iso).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
+  return new Date(iso).toLocaleDateString("zh-CN", { month: "numeric", day: "numeric" });
+}
+
+function RowButton({ row, active, nameOf, spriteOf, mention, onOpen }: {
+  row: Row; active: boolean; nameOf: (id: string) => string; spriteOf: (id: string) => Sprite | null; mention: boolean; onOpen: () => void;
 }) {
   const { entry, peer, expired, circleName } = row;
   const direct = entry.channel.kind === "Direct";
@@ -130,15 +134,21 @@ function RowButton({ row, active, nameOf, mention, onOpen }: {
   const last = entry.last;
   const preview = last ? (last.author.kind === "System" ? last.body : `${last.author.kind === "Player" ? nameOf(last.author.id) : ""}：${last.body}`) : "还没有消息";
   const color = direct ? "var(--color-human)" : entry.channel.kind === "InCircle" ? "var(--color-settled)" : "var(--color-mp-new)";
+  const sprite = direct && peer ? spriteOf(peer) : null;
   return (
     <button type="button" data-testid="conversation-item" data-conversation={entry.conversation} data-channel={entry.channel.kind}
       aria-pressed={active} onClick={onOpen}
-      className="flex w-full items-center gap-2.5 rounded-[9px] px-2 py-1.5 text-left hover:bg-raise aria-pressed:bg-raise">
-      <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-[9px] text-sm font-bold text-ground" style={{ background: color }}>
-        {title.slice(0, 1)}
-      </span>
+      className={`flex w-full items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-left hover:bg-raise aria-pressed:bg-raise-2 ${expired ? "opacity-60" : ""}`}>
+      {sprite
+        ? <SpriteFace sprite={sprite} className="h-9 w-9 rounded-[10px]" />
+        : <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] text-sm font-bold text-ground" style={{ background: color }}>
+            {title.slice(0, 1)}
+          </span>}
       <span className="grid min-w-0 flex-1">
-        <span className="truncate text-sm font-medium">{title}</span>
+        <span className="flex items-baseline gap-2">
+          <span className="truncate text-sm font-medium">{title}</span>
+          {last && <small className="ml-auto shrink-0 text-[10px] text-muted">{timeLabel(last.sentAt, Date.now())}</small>}
+        </span>
         <small className="truncate text-xs text-muted">{kind} · {preview}</small>
       </span>
       <span className="flex shrink-0 flex-col items-end gap-1">
@@ -193,19 +203,30 @@ function MessageHistory({ messages, nameOf, accountId, canLoadEarlier, conversat
           const label = authorLabel(author);
           const notes = riskNotes(message.flags);
           const mine = author.kind === "Player" && author.id === accountId;
+          const time = new Date(message.sentAt).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
+          if (author.kind !== "Player") {
+            return (
+              <li key={message.seq} data-testid="message" data-seq={message.seq}
+                className="max-w-[92%] self-center rounded-full bg-raise px-3 py-1 text-center text-xs text-muted [overflow-wrap:anywhere]">
+                <span data-testid="message-label" style={{ color: label.color }}>{label.text}</span>
+                {" · "}<p data-testid="message-body" className="m-0 inline whitespace-pre-wrap">{message.body}</p>
+                {notes.length > 0 && <span data-testid="message-risk" style={{ color: palette.system }}> · {notes.join(" · ")}</span>}
+              </li>
+            );
+          }
+          const agentAuthor = author.via === "Agent";
           return (
             <li key={message.seq} data-testid="message" data-seq={message.seq}
-              className={`max-w-[88%] px-2.5 py-1.5 [overflow-wrap:anywhere] ${
-                mine ? "self-end rounded-[12px] rounded-tr-[4px] bg-human/15" : "self-start rounded-[12px] rounded-tl-[4px] bg-raise"
-              }`}>
-              {author.kind === "Player" && (
-                <div data-testid="message-author" className="mb-0.5 text-xs font-bold">{nameOf(author.id)}</div>
-              )}
-              <p data-testid="message-body" className="whitespace-pre-wrap text-sm leading-snug">{message.body}</p>
-              <div className="mt-1 flex flex-wrap items-baseline gap-x-2 text-[11px]">
+              className={`max-w-[85%] px-3 py-1.5 [overflow-wrap:anywhere] ${
+                mine ? "self-end rounded-[14px] rounded-tr-[4px] bg-human/15" : "self-start rounded-[14px] rounded-tl-[4px] bg-raise"
+              } ${agentAuthor ? "shadow-[inset_2px_0_0_var(--color-agent)]" : ""}`}>
+              <div className="mb-0.5 flex items-baseline gap-1.5 text-[11px]">
+                <span data-testid="message-author" className="font-bold text-text">{nameOf(author.id)}</span>
                 <span data-testid="message-label" style={{ color: label.color }}>{label.text}</span>
-                {notes.length > 0 && <span data-testid="message-risk" style={{ color: palette.system }}>{notes.join(" · ")}</span>}
+                <time className="ml-auto pl-2 text-muted" dateTime={message.sentAt}>{time}</time>
               </div>
+              <p data-testid="message-body" className="m-0 whitespace-pre-wrap text-sm leading-snug">{message.body}</p>
+              {notes.length > 0 && <p data-testid="message-risk" className="m-0 mt-1 text-[11px]" style={{ color: palette.system }}>{notes.join(" · ")}</p>}
             </li>
           );
         })}
@@ -252,13 +273,20 @@ export function ChatDock({ accountId, conversation, refresh, variant = "dock" }:
 
   const ids = new Set<string>();
   if (expanded) {
-    for (const { peer } of rows) if (peer) ids.add(peer);
+    for (const { peer, entry } of rows) {
+      if (peer) ids.add(peer);
+      if (entry.last?.author.kind === "Player") ids.add(entry.last.author.id);   // 预览里的发言人（M5.2：此前显示 ID 前缀）
+    }
     for (const { author } of messages) if (author.kind === "Player") ids.add(author.id);
   }
   usePlayerNames([...ids]);
   function nameOf(id: string) {
     const cached = cards.get(id);
-    return cached?.kind === "known" ? cached.card.face.displayName : id.slice(0, 8);
+    return cached?.kind === "known" ? cached.card.face.displayName : cached?.kind === "loading" ? "…" : id.slice(0, 8);
+  }
+  function spriteOf(id: string): Sprite | null {
+    const cached = cards.get(id);
+    return cached?.kind === "known" ? cached.card.face.sprite : null;
   }
 
   const selected = rows.find(({ entry }) => entry.conversation === chat.open);
@@ -319,126 +347,153 @@ export function ChatDock({ accountId, conversation, refresh, variant = "dock" }:
   const threadTitle = selected?.circleName ?? (selected?.peer ? nameOf(selected.peer) : friend ? nameOf(friend.other) : circle?.name ?? "会话");
   const openRow = (id: string) => setChat((state) => ({ ...state, open: id, expanded: true }));
   const rowButton = (row: Row) => (
-    <RowButton key={row.entry.conversation} row={row} active={row.entry.conversation === chat.open} nameOf={nameOf}
+    <RowButton key={row.entry.conversation} row={row} active={row.entry.conversation === chat.open} nameOf={nameOf} spriteOf={spriteOf}
       mention={mentionOf(row.entry)} onOpen={() => openRow(row.entry.conversation)} />
   );
+
+  const listView = (
+    <nav aria-label="聊天会话" className="min-h-0 flex-1 overflow-y-auto px-2 py-1">
+      {pendingInvites > 0 && (
+        <button type="button" data-testid="chat-requests" onClick={() => setDockView("requests")}
+          className="mx-1 my-2 flex w-[calc(100%-0.5rem)] items-center gap-2 rounded-[10px] border border-human/30 bg-human/10 px-3 py-2 text-left text-xs hover:bg-human/20">
+          <PixelIcon name="bell" className="h-3.5 w-3.5 text-human" />需要你处理：{pendingInvites} 个请求<span className="ml-auto">→</span>
+        </button>
+      )}
+      {rows.length === 0 && (
+        <div className="grid justify-items-center gap-2 px-4 py-10 text-center text-xs text-muted">
+          <PixelIcon name="chat" className="h-6 w-6 opacity-60" />
+          <p className="m-0">暂无会话。走近别人点「搭话」，或在人群里画一个圈。</p>
+        </div>
+      )}
+      {sections.map((section) => section.rows.length > 0 && (
+        <div key={section.title} className="grid gap-0.5 py-1">
+          <h3 className="px-2 pt-1 text-[11px] font-medium tracking-wide text-muted">{section.title}</h3>
+          {section.rows.map(rowButton)}
+        </div>
+      ))}
+      {rest.length > 0 && (
+        <details className="py-1" open={rows.length <= 8}>
+          <summary className="cursor-pointer rounded-[8px] px-2 py-1.5 text-xs text-muted hover:bg-raise">更早的会话 · {rest.length} 个</summary>
+          {rest.map(rowButton)}
+        </details>
+      )}
+    </nav>
+  );
+
+  const threadView = chat.open && accountId ? (
+    <>
+      <div className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2">
+        <button type="button" data-testid="chat-back" aria-label="返回会话列表" className={`pixel-button !min-h-7 !px-2 text-xs ${page ? "md:hidden" : ""}`}
+          onClick={() => setChat((state) => ({ ...state, open: null }))}>←</button>
+        <span className="truncate text-sm font-bold">{threadTitle}</span>
+        {channel && <span className="shrink-0 rounded-full bg-raise px-1.5 text-[10px] leading-4 text-muted">{channel === "Direct" ? "私聊" : channel === "InCircle" ? "圈" : "群"}</span>}
+      </div>
+      {friend && <PromoteBanner friend={friend} onDone={refresh}
+        pending={!!relations?.outgoing.some((invite) => invite.subject.kind === "Promote" && invite.to === friend.other)} />}
+      {groups.get(chat.open) && (
+        <GroupBanner group={groups.get(chat.open)!} me={accountId} nameOf={nameOf} onDone={refresh}
+          permanentFriends={(relations?.friends ?? []).filter((f) => f.tier.kind === "Permanent").map((f) => f.other)} />
+      )}
+      <MessageHistory key={chat.open} messages={readable ? messages : emptyMessages}
+        accountId={accountId} nameOf={nameOf} conversation={conversation}
+        canLoadEarlier={readable && (messages[0]?.seq ?? 0) > 1 && !chat.reachedStart.has(chat.open)} />
+      <div className="shrink-0 border-t border-line px-3 py-2.5">
+        {reason && (
+          <p data-testid="chat-readonly" className="mb-1.5 rounded-[7px] bg-raise px-2 py-1 text-xs text-muted">
+            <span data-testid={denied || dissolved || serverText === readOnlyText[reason] ? "chat-error" : undefined}>
+              {readOnlyText[reason]}
+            </span>
+          </p>
+        )}
+        {serverText && !denied && !dissolved && (!reason || readOnlyText[reason] !== serverText) && (
+          <p role="alert" data-testid="chat-error" className="mb-1.5 text-xs text-danger">{serverText}</p>
+        )}
+        <div className="flex items-end gap-2">
+          <textarea rows={2} data-testid="chat-input" aria-label="消息正文" placeholder={writable ? "输入消息… Enter 发送，Shift+Enter 换行" : "现在不能发言"}
+            className="min-w-0 flex-1 resize-none rounded-[10px] border border-line bg-ground px-2.5 py-1.5 text-sm placeholder:text-muted/70 focus:border-mp-new/60 focus:outline-none disabled:opacity-50"
+            value={conversation.draft} disabled={!writable} readOnly={conversation.sending}
+            onChange={(event) => conversation.setDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+              event.preventDefault();
+              if (!event.repeat) send();
+            }} />
+          <button type="button" data-testid="chat-send" className="pixel-button !min-h-[52px] !bg-human !font-bold !text-[#1d1206] disabled:!bg-raise disabled:!text-muted"
+            disabled={!canSend} onClick={send}>
+            {conversation.sending ? "发送中…" : "发送"}
+          </button>
+        </div>
+        {count > 500 && <p role="alert" className="mt-1 text-xs text-danger">{count}/500 字</p>}
+      </div>
+    </>
+  ) : null;
+
+  const emptyThread = (
+    <div className="grid flex-1 place-items-center p-8 text-center text-sm text-muted">
+      <div className="grid justify-items-center gap-2">
+        <PixelIcon name="chat" className="h-8 w-8 opacity-50" />
+        <p className="m-0">选一个会话开始聊天</p>
+        <small className="max-w-xs text-xs">私聊和永久群在这里随时能聊；圈聊需要人在圈里，进入世界走进圈就能发言。</small>
+      </div>
+    </div>
+  );
+
+  const wide = (node: ReactNode) => page ? <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col">{node}</div> : node;
+  let body: ReactNode = null;
+  if (expanded && accountId) {
+    if (view === "requests") body = wide(<RequestsView refresh={refresh} />);
+    else if (contacts) body = wide(
+      <div data-testid="chat-contacts-view" className="min-h-0 flex-1 overflow-y-auto border-t border-line">
+        <FriendColumn refresh={refresh} embedded />
+        <ChannelColumn top={0} refresh={refresh} embedded />
+      </div>,
+    );
+    else if (page) body = (
+      <div className="flex min-h-0 flex-1 border-t border-line">
+        <div className={`flex min-h-0 w-full flex-col md:w-[340px] md:shrink-0 md:border-r md:border-line ${chat.open ? "max-md:hidden" : ""}`}>{listView}</div>
+        <div className={`min-h-0 min-w-0 flex-1 flex-col ${chat.open ? "flex" : "hidden md:flex"}`}>{threadView ?? emptyThread}</div>
+      </div>
+    );
+    else body = threadView ?? <div className="flex min-h-0 flex-1 flex-col border-t border-line">{listView}</div>;
+  }
 
   return (
     <section data-testid="chat-dock" aria-label="聊天" data-expanded={expanded}
       className={page ? "flex h-full min-h-0 flex-col bg-panel-solid"
         : expanded
-        ? "absolute inset-y-0 right-0 z-20 flex max-w-full flex-col border-l border-line bg-panel-solid"
-        : "pixel-panel absolute bottom-3 right-3 z-10 flex flex-col"}
-      style={expanded && !page ? { width: DOCK_WIDTH_PX } : undefined}>
+        ? "absolute inset-y-0 right-0 z-20 flex w-[360px] max-w-full flex-col border-l border-line bg-panel-solid shadow-[-12px_0_32px_rgb(0_0_0/0.25)] max-md:z-40 max-md:w-full"
+        : "pixel-panel absolute bottom-3 right-3 z-10 flex flex-col max-[640px]:bottom-[84px]"}>
       <header className="flex shrink-0 items-center justify-between gap-2 px-3 py-2.5">
-        <h2>
-          <button type="button" className="flex items-center gap-2 text-sm font-bold" disabled={!accountId}
+        <h2 className="m-0">
+          <button type="button" className="flex items-center gap-2 text-sm font-bold" disabled={!accountId || page}
             aria-expanded={expanded} onClick={() => setChat((state) => ({ ...state, expanded: !state.expanded }))}>
-            聊天 <span className="text-xs font-normal text-muted" aria-label={`未读 ${unread} 条`}>
-              ✉<span data-testid="chat-unread-total">{unread}</span>
+            {!expanded && <PixelIcon name="chat" className="h-4 w-4 text-mp-new" />}
+            {page ? "消息" : "聊天"}
+            <span className={`rounded-full px-1.5 text-[11px] font-normal leading-[18px] ${unread > 0 ? "bg-hp text-white" : "bg-raise text-muted"}`} aria-label={`未读 ${unread} 条`}>
+              <span data-testid="chat-unread-total">{unread}</span>
             </span>
           </button>
         </h2>
-        {expanded ? (
+        {expanded && (
           <span className="flex items-center gap-1.5">
-            <button type="button" data-testid="chat-contacts" aria-pressed={contacts} className="pixel-button text-xs"
-              onClick={() => setDockView(contacts ? "list" : "contacts")}>{contacts ? "会话" : "通讯录"}</button>
-            <button type="button" data-testid="chat-requests-tab" aria-pressed={view === "requests"} className="pixel-button text-xs"
-              onClick={() => setDockView(view === "requests" ? "list" : "requests")}>
-              {view === "requests" ? "会话" : <>请求{pendingInvites > 0 && <span className="rounded-full bg-hp px-1.5 text-[10px] leading-4 text-white">{pendingInvites}</span>}</>}
-            </button>
-            {page
-              ? null
-              : <>
-                  <a href="/home" data-testid="chat-home" aria-label="我的社交主页" className="pixel-button text-xs">⌂</a>
-                  <button type="button" aria-label="收起聊天" className="pixel-button text-xs"
-                    onClick={() => setChat((state) => ({ ...state, expanded: false }))}>→</button>
-                </>}
-          </span>
-        ) : (
-          <span className="flex gap-x-2 text-[11px] text-muted">
-            {labels.map((label) => (
-              <span key={label.text} className="flex items-center gap-1">
-                <span aria-hidden="true" className="inline-block h-2 w-2 rounded-full" style={{ background: label.color }} />
-                {label.text}
-              </span>
-            ))}
+            {!page && (
+              <>
+                <button type="button" data-testid="chat-contacts" aria-pressed={contacts} className="pixel-button !min-h-7 !px-2 text-xs aria-pressed:!bg-raise-2"
+                  onClick={() => setDockView(contacts ? "list" : "contacts")}>{contacts ? "会话" : "通讯录"}</button>
+                <button type="button" data-testid="chat-requests-tab" aria-pressed={view === "requests"} className="pixel-button !min-h-7 !px-2 text-xs aria-pressed:!bg-raise-2"
+                  onClick={() => setDockView(view === "requests" ? "list" : "requests")}>
+                  {view === "requests" ? "会话" : <>请求{pendingInvites > 0 && <span className="rounded-full bg-hp px-1.5 text-[10px] leading-4 text-white">{pendingInvites}</span>}</>}
+                </button>
+                <a href="/home" data-testid="chat-home" aria-label="我的社交主页" title="我的社交主页" className="pixel-button !min-h-7 !px-2"><PixelIcon name="home" className="h-3.5 w-3.5" /></a>
+                <button type="button" aria-label="收起聊天" title="收起聊天" className="pixel-button !min-h-7 !px-2 text-xs"
+                  onClick={() => setChat((state) => ({ ...state, expanded: false }))}>→</button>
+              </>
+            )}
           </span>
         )}
       </header>
       {accountId && <AskCards />}
-      {expanded && accountId && (view === "requests" ? <RequestsView refresh={refresh} /> : contacts ? (
-        <div data-testid="chat-contacts-view" className="min-h-0 flex-1 overflow-y-auto border-t border-line">
-          <FriendColumn refresh={refresh} embedded />
-          <ChannelColumn top={0} refresh={refresh} embedded />
-        </div>
-      ) : !chat.open ? (
-        <nav aria-label="聊天会话" className="min-h-0 flex-1 overflow-y-auto border-t border-line px-2 py-1">
-          {pendingInvites > 0 && (
-            <button type="button" data-testid="chat-requests" onClick={() => setDockView("requests")}
-              className="mx-1 my-2 w-[calc(100%-0.5rem)] rounded-[10px] bg-human/10 px-3 py-2 text-left text-xs hover:bg-human/20">
-              需要你处理：{pendingInvites} 个请求 →
-            </button>
-          )}
-          {rows.length === 0 && <p className="p-2 text-xs text-muted">暂无会话。走近别人点「搭话」，或在人群里画一个圈。</p>}
-          {sections.map((section) => section.rows.length > 0 && (
-            <div key={section.title} className="grid gap-0.5 py-1">
-              <h3 className="px-2 pt-1 text-[11px] font-medium tracking-wide text-muted">{section.title}</h3>
-              {section.rows.map(rowButton)}
-            </div>
-          ))}
-          {rest.length > 0 && (
-            <details className="py-1" open={rows.length <= 8}>
-              <summary className="cursor-pointer rounded-[8px] px-2 py-1.5 text-xs text-muted hover:bg-raise">全部会话（{rows.length}）· 其余 {rest.length} 个</summary>
-              {rest.map(rowButton)}
-            </details>
-          )}
-        </nav>
-      ) : (
-            <>
-              <div className="flex shrink-0 items-center gap-2 border-y border-line px-3 py-2">
-                <button type="button" data-testid="chat-back" aria-label="返回会话列表" className="pixel-button text-xs"
-                  onClick={() => setChat((state) => ({ ...state, open: null }))}>←</button>
-                <span className="truncate text-sm font-medium">{threadTitle}</span>
-              </div>
-              {friend && <PromoteBanner friend={friend} onDone={refresh}
-                pending={!!relations?.outgoing.some((invite) => invite.subject.kind === "Promote" && invite.to === friend.other)} />}
-              {chat.open && groups.get(chat.open) && (
-                <GroupBanner group={groups.get(chat.open)!} me={accountId} nameOf={nameOf} onDone={refresh}
-                  permanentFriends={(relations?.friends ?? []).filter((f) => f.tier.kind === "Permanent").map((f) => f.other)} />
-              )}
-              <MessageHistory key={chat.open} messages={readable ? messages : emptyMessages}
-                accountId={accountId} nameOf={nameOf} conversation={conversation}
-                canLoadEarlier={readable && (messages[0]?.seq ?? 0) > 1 && !chat.reachedStart.has(chat.open)} />
-              <div className="shrink-0 border-t border-line px-3 py-2.5">
-                {reason && (
-                  <p data-testid="chat-readonly" className="mb-1 text-xs">
-                    <span data-testid={denied || dissolved || serverText === readOnlyText[reason] ? "chat-error" : undefined}>
-                      {readOnlyText[reason]}
-                    </span>
-                  </p>
-                )}
-                {serverText && !denied && !dissolved && (!reason || readOnlyText[reason] !== serverText) && (
-                  <p role="alert" data-testid="chat-error" className="mb-1 text-xs">{serverText}</p>
-                )}
-                <div className="flex items-end gap-2">
-                  <textarea rows={2} data-testid="chat-input" aria-label="消息正文" placeholder="输入消息…"
-                    className="min-w-0 flex-1 resize-none rounded-[9px] border border-line bg-ground px-2.5 py-1.5 text-sm disabled:opacity-50"
-                    value={conversation.draft} disabled={!writable} readOnly={conversation.sending}
-                    onChange={(event) => conversation.setDraft(event.target.value)}
-                    onKeyDown={(event) => {
-                      if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
-                      event.preventDefault();
-                      if (!event.repeat) send();
-                    }} />
-                  <button type="button" data-testid="chat-send" className="pixel-button" disabled={!canSend} onClick={send}>
-                    {conversation.sending ? "发送中…" : "发送"}
-                  </button>
-                </div>
-                {count > 500 && <p role="alert" className="mt-1 text-xs">{count}/500 字</p>}
-              </div>
-            </>
-      ))}
+      {body}
     </section>
   );
 }

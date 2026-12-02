@@ -105,8 +105,3 @@ body {
   }
 }
 
-/* 过渡期（F2b 改写组件之前）：旧组件里的实心「墨色边框」改为细分隔线，「墨色遮罩」改为深色遮罩。 */
-@layer utilities {
-  [class*="border-ink"] { border-color: var(--color-line); }
-  [class*="bg-ink/"] { background-color: rgb(8 12 16 / 0.62); }
-}

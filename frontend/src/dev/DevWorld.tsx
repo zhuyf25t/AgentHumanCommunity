@@ -7,6 +7,7 @@ import { ActionBar } from "@/pages/world/WorldPage/components/ActionBar";
 import { ChatDock, DOCK_WIDTH_PX } from "@/pages/world/WorldPage/components/ChatDock";
 import type { ConversationController } from "@/pages/world/WorldPage/hooks/useConversation";
 import { setChat, useChat } from "@/shared/stores/chatStore";
+import { useMediaQuery, WIDE } from "@/shared/useMediaQuery";
 import { setSocial } from "@/shared/stores/socialStore";
 import { setWorldInfo } from "@/shared/stores/worldStore";
 import { setAsks } from "@/shared/stores/askStore";
@@ -18,6 +19,9 @@ import type { Pos } from "@/shared/map/camera";
 import { parseTerrainGrid, terrainAt, walkableTerrain, type TerrainGrid } from "@/shared/map/tiledMap";
 import { setCards } from "@/shared/stores/cardStore";
 import { setCircles } from "@/shared/stores/circleStore";
+import { BigMapOverlay } from "@/pages/world/WorldPage/components/BigMapOverlay";
+import { closedBigMap, selectTile, setBigMapZoom, toggleBigMap, type BigMapState } from "@/pages/world/WorldPage/functions/bigMapState";
+import { useBigMapHotkey } from "@/pages/world/WorldPage/hooks/useBigMapHotkey";
 import { devCards, devChat, devCircles, devPeople, devRules, devSelf } from "./fixtures";
 
 /** /dev/world?cooldown：预览击倒后的社交冷却（059），从打开页面起 4 分钟。 */
@@ -59,7 +63,7 @@ export default function DevWorld() {
     setCircles({ nearby: devCircles(grid.spawn), syncedAt: Date.now() });
     const chat = devChat();
     setSocial({ relations: { ...chat.relations, circles: devCircles(grid.spawn) }, inbox: chat.inbox, syncedAt: Date.now() });
-    setChat({ expanded: true, open: null, messages: chat.messages, reachedStart: new Set(chat.messages.keys()) });
+    setChat({ expanded: window.matchMedia(WIDE).matches, open: null, messages: chat.messages, reachedStart: new Set(chat.messages.keys()) });
     setAsks([{ id: "dev-ask-1", question: "你和 苏禾 已经各聊了 3 条以上，满足永久好友的条件。要不要由你发起永久好友申请？",
       options: ["去发起申请", "再等等", "不用了"], askedAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 30 * 60_000).toISOString() }]);
     setWorldInfo({ map: { version: grid.version, width: grid.width, height: grid.height, tileSize: grid.tileSize, spawn: grid.spawn, attribution: "© OpenStreetMap contributors (ODbL)" }, rules: devRules });
@@ -134,8 +138,12 @@ export default function DevWorld() {
 
   // 模拟的会话控制器：发出的消息直接追加到本地聊天记录。
   const chatState = useChat();
+  const wide = useMediaQuery(WIDE);
   const [draft, setDraft] = useState("");
   const [picked, setPicked] = useState<{ id: string; at: { x: number; y: number } } | null>(null);
+  // /dev/world?bigmap 打开时直接显示大地图（截图用）。
+  const [bigMap, setBigMap] = useState<BigMapState>(() => new URLSearchParams(location.search).has("bigmap") ? toggleBigMap(closedBigMap) : closedBigMap);
+  useBigMapHotkey(() => setBigMap(toggleBigMap), () => setBigMap(closedBigMap), true);
   const conversation: ConversationController = {
     draft, setDraft, sending: false, loadingEarlier: false, error: null, loadEarlier: () => undefined, refreshHistory: () => undefined,
     send: () => {
@@ -154,7 +162,7 @@ export default function DevWorld() {
   if (!grid || !info) return <p style={{ padding: 24 }}>地图读取失败</p>;
   return (
     <div data-testid="dev-world" style={{ position: "fixed", inset: 0, background: "#0e151c" }}>
-      <div style={{ position: "absolute", top: 0, bottom: 0, left: 0, right: chatState.expanded ? DOCK_WIDTH_PX : 0 }}>
+      <div style={{ position: "absolute", top: 0, bottom: 0, left: 0, right: chatState.expanded && wide ? DOCK_WIDTH_PX : 0 }}>
       <WorldViewport load={{ kind: "succeeded", result: info }} grid={grid} error={null} you={you} self={self} previewSelf
         others={others} hpMax={devRules.hpMax} connection={{ kind: "live", role: "Pilot" }} monitorAway={false}
         onPickAvatar={(id, at) => setPicked({ id, at })} />
@@ -163,11 +171,16 @@ export default function DevWorld() {
       <PlayerCardHud session={{ kind: "signedIn", actor: { account: { id: devSelf.id, email: "dev@example.org", handle: devSelf.handle }, via: "Human" } }}
         rules={devRules} delegation="Human" controller={{ kind: "Human" }}
         cooldownUntil={new URLSearchParams(location.search).has("cooldown") ? devCooldownUntil : null} />
-      <MinimapCorner map={info.map} grid={grid} you={self?.tile ?? null} onOpen={() => undefined} />
-      <ActionBar onOpenBigMap={() => undefined} signedIn inWorld role="Pilot" nearby={[]} refresh={() => undefined}
+      <MinimapCorner map={info.map} grid={grid} you={self?.tile ?? null} onOpen={() => setBigMap(toggleBigMap)} />
+      <ActionBar onOpenBigMap={() => setBigMap(toggleBigMap)} signedIn inWorld role="Pilot" nearby={[]} refresh={() => undefined}
         delegation={null} delegationCommand={{ kind: "idle" }} onToggleDelegation={() => undefined} />
       </div>
       <ChatDock accountId={devSelf.id} conversation={conversation} refresh={() => undefined} />
+      {bigMap.kind === "open" && (
+        <BigMapOverlay map={info.map} rules={devRules} grid={grid} you={self?.tile ?? null} zoom={bigMap.zoom} selected={bigMap.selected}
+          onSelect={(tile) => setBigMap((s) => selectTile(s, tile))} onZoom={(z) => setBigMap((s) => setBigMapZoom(s, z))}
+          onClose={() => setBigMap(closedBigMap)} />
+      )}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 // 「邀请朋友」（M5.1，D-065）：显示发给同一 Wi-Fi 朋友的地址，一键复制。没有可分享的局域网地址时不显示。
 import { useEffect, useRef, useState } from "react";
 import { getJson } from "@/infrastructure/httpClient";
+import { PixelIcon } from "@/ui/PixelIcon";
 import { inviteUrls, LanInfoSchema } from "./lan";
 
 function useInviteUrls(): string[] {
@@ -58,13 +59,13 @@ export function InviteFriend({ placement }: { placement: "world" | "home" }) {
     <div ref={box} className="relative">
       <button type="button" data-testid="invite-friend" aria-expanded={open} onClick={() => setOpen((v) => !v)}
         className={home
-          ? "flex h-9 w-full shrink-0 items-center gap-2.5 rounded-[9px] px-2.5 text-left text-sm text-muted hover:bg-raise hover:text-text"
-          : "underline underline-offset-2"}>
-        {home && <span className="w-4 text-center font-[family-name:var(--font-hud)] text-xs">+</span>}邀请朋友
+          ? "flex h-9 w-full shrink-0 items-center gap-2.5 rounded-[9px] px-2.5 text-left text-sm text-muted hover:bg-raise hover:text-text aria-expanded:bg-raise aria-expanded:text-text"
+          : "flex items-center gap-1 rounded-[6px] px-1.5 py-1 text-human hover:bg-raise"}>
+        <PixelIcon name="invite" className={home ? "h-3.5 w-3.5" : "h-3 w-3"} />邀请朋友
       </button>
       {open && (
         <div role="dialog" aria-label="邀请朋友" data-testid="invite-panel"
-          className={`absolute z-40 grid w-[280px] gap-2 rounded-[12px] border border-line bg-panel-solid p-3 text-xs shadow-[0_10px_40px_rgb(0_0_0/0.5)] ${home ? "bottom-full left-0 mb-2" : "left-0 top-full mt-2"}`}>
+          className={`absolute z-40 grid w-[280px] gap-2 rounded-[12px] border border-line bg-panel-solid p-3 text-xs shadow-[0_10px_40px_rgb(0_0_0/0.5)] ${home ? "bottom-full left-0 mb-2 max-md:fixed max-md:inset-x-3 max-md:bottom-auto max-md:top-14 max-md:mb-0 max-md:w-auto" : "left-0 top-full mt-2"}`}>
           <b className="text-sm text-text">把这个地址发给同一 Wi-Fi 的朋友</b>
           {urls.map((url) => <UrlRow key={url} url={url} />)}
           <p className="m-0 text-muted">朋友用浏览器打开、注册一个账号，就能和你进入同一个世界。打不开时，看看开服电脑的防火墙是否允许了「专用网络」。</p>

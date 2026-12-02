@@ -16,6 +16,7 @@ import { ChatDock, DOCK_WIDTH_PX } from "./components/ChatDock";
 import { useLoadAsks } from "./components/AskCards";
 import { PlayerPopover } from "./components/PlayerPopover";
 import { useChat } from "@/shared/stores/chatStore";
+import { useMediaQuery, WIDE } from "@/shared/useMediaQuery";
 import { GateBanner } from "./components/GateBanner";
 import { InvitationPrompts } from "./components/InvitationPrompts";
 import { MinimapCorner } from "./components/MinimapCorner";
@@ -23,7 +24,7 @@ import { OccupiedNotice } from "./components/OccupiedNotice";
 import { PlayerCardHud } from "./components/PlayerCardHud";
 import { WorldViewport } from "./components/WorldViewport";
 import { minimapHeightPx } from "./functions/mapProjection";
-import { closedBigMap, selectTile, toggleBigMap, zoomBigMap, type BigMapState } from "./functions/bigMapState";
+import { closedBigMap, selectTile, setBigMapZoom, toggleBigMap, type BigMapState } from "./functions/bigMapState";
 import { agentAwayFromWorld, delegationView, nextDelegation } from "./functions/delegation";
 import { nearbyPlayers } from "./functions/social";
 import { useConversation } from "./hooks/useConversation";
@@ -79,7 +80,9 @@ export default function WorldPage() {
   const [picked, setPicked] = useState<{ id: string; at: { x: number; y: number } } | null>(null);
   const closePicked = useCallback(() => setPicked(null), []);
   const chatState = useChat();
-  const dockOpen = accountId !== null && chatState.expanded;
+  const wide = useMediaQuery(WIDE);
+  // 宽屏：世界区给聊天面板让位；窄屏（手机）：聊天面板整屏盖在世界上，世界区不缩。
+  const dockOpen = accountId !== null && chatState.expanded && wide;
   const role = session.kind === "signedIn" && connection.kind === "live" ? connection.role : null;
   const occupied = role === "Occupied";
   let avatar: AvatarView | null = away ? null : self?.avatar ?? null;
@@ -175,7 +178,7 @@ export default function WorldPage() {
             zoom={bigMap.zoom}
             selected={bigMap.selected}
             onSelect={(next) => setBigMap((state) => selectTile(state, next))}
-            onWheel={(deltaY) => setBigMap((state) => zoomBigMap(state, deltaY))}
+            onZoom={(zoom) => setBigMap((state) => setBigMapZoom(state, zoom))}
             onClose={close}
           />
         )}

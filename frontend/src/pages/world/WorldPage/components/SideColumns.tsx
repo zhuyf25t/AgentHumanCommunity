@@ -10,20 +10,27 @@ import { circleNameError, circleRows, circleStyle, phaseLabel, type CircleRow } 
 import { useCircleClock } from "./CircleBanner";
 import { useCircleCommand } from "./CircleDrawDialog";
 import { usePlayerNames } from "../hooks/usePlayerNames";
+import { SpriteFace } from "@/shared/SpriteFace";
 
-function Section({ title, empty }: { title: string; empty: string }) {
+const heading = "m-0 mb-1 flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-muted";
+
+function Dot({ color }: { color: string }) {
+  return <span aria-hidden="true" className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: color }} />;
+}
+
+function Section({ title, empty, color }: { title: string; empty: string; color: string }) {
   return (
-    <div className="mb-2">
-      <h3 className="mb-1 border-b-2 border-ink/30 text-xs">{title}</h3>
-      <p className="text-[11px] opacity-60">{empty}</p>
+    <div className="mb-3">
+      <h3 className={heading}><Dot color={color} />{title}</h3>
+      <p className="m-0 px-1 text-[11px] text-muted">{empty}</p>
     </div>
   );
 }
 
 function playerLabel(accountId: string, card: CardEntry | undefined) {
   return card?.kind === "known"
-    ? { name: card.card.face.displayName, handle: "@" + card.card.handle }
-    : { name: accountId.slice(0, 8), handle: undefined };
+    ? { name: card.card.face.displayName, handle: "@" + card.card.handle, sprite: card.card.face.sprite }
+    : { name: accountId.slice(0, 8), handle: undefined, sprite: null };
 }
 
 // Each row owns its command feedback, including the retry after a failure.
@@ -75,24 +82,25 @@ function FriendItem({ row, label, now, refresh }: { row: FriendRow; label: RowLa
   }
 
   return (
-    <li data-testid="friend-row" data-account={row.accountId} data-tier={row.tier} className="border-b border-ink/15 last:border-0">
-      <div className="flex items-center gap-1">
+    <li data-testid="friend-row" data-account={row.accountId} data-tier={row.tier} className="rounded-[9px] hover:bg-raise">
+      <div className="flex items-center gap-1 pr-1">
         <button type="button" title={label.handle}
-          className="flex min-w-0 flex-1 items-center gap-1 py-1 text-left hover:underline"
+          className="flex min-w-0 flex-1 items-center gap-2 px-1.5 py-1.5 text-left"
           onClick={() => setChat((chat) => ({ ...chat, expanded: true, open: row.conversation }))}>
-          <span className="min-w-0 truncate">{label.name}</span>
-          {row.expiresAt && <span data-testid="friend-remaining" className="shrink-0 opacity-70">{remainingLabel(row.expiresAt, now)}</span>}
-          {row.unread > 0 && <span data-testid="friend-unread" className="shrink-0 font-bold">✉{row.unread}</span>}
+          {label.sprite ? <SpriteFace sprite={label.sprite} className="h-7 w-7 rounded-[7px]" /> : <span className="h-7 w-7 shrink-0 rounded-[7px] bg-raise" aria-hidden="true" />}
+          <span className="min-w-0 truncate text-sm">{label.name}</span>
+          {row.expiresAt && <span data-testid="friend-remaining" className="shrink-0 rounded-full bg-raise px-1.5 text-[10px] leading-4 text-muted" title="临时好友在最后一条消息后 24 小时过期">{remainingLabel(row.expiresAt, now)}</span>}
+          {row.unread > 0 && <span data-testid="friend-unread" className="ml-auto shrink-0 rounded-full bg-hp px-1.5 text-[10px] leading-4 text-white">✉{row.unread}</span>}
         </button>
         <button type="button" data-testid="friend-menu" aria-expanded={menuOpen} aria-label={label.name + "的好友操作"}
-          className="shrink-0 px-1 font-bold" disabled={busy}
+          className="shrink-0 rounded-[6px] px-1.5 font-bold text-muted hover:bg-raise-2 hover:text-text" disabled={busy}
           onClick={() => { setMenuOpen(!menuOpen); setConfirm(null); }}>⋯</button>
       </div>
       {menuOpen && (
-        <div className="mb-1 grid gap-1">
+        <div className="mx-1.5 mb-1.5 grid gap-1">
           {confirm ? (
             <>
-              <p>确定{actionLabels[confirm]}「{label.name}」吗？</p>
+              <p className="m-0">确定{actionLabels[confirm]}「{label.name}」吗？</p>
               <div className="flex gap-1">
                 <button type="button" data-testid="confirm-ok" className="pixel-button" disabled={busy}
                   onClick={() => void run(() => socialClient[confirm](row.accountId), () => setMenuOpen(false))}>确认</button>
@@ -146,21 +154,21 @@ export function FriendColumn({ refresh, embedded = false }: { refresh: () => voi
 
   return (
     <aside data-testid="friend-column" className={embedded ? EMBEDDED : "pixel-panel absolute left-3 top-[132px] max-h-[calc(100%_-_15rem)] w-48 overflow-y-auto p-2 text-[11px]"}>
-      <h2 className="mb-2 text-sm">好友</h2>
+      <h2 className="m-0 mb-2 text-sm font-bold">好友</h2>
       {[
-        { tier: "temporary", title: "● 临时", items: temporary, empty: "走近别人，点「搭话」。" },
-        { tier: "permanent", title: "● 永久", items: permanent, empty: "临时好友双方确认后升级。" },
-      ].map(({ tier, title, items, empty }) => (
-        <section key={tier} data-testid={"friend-section-" + tier} className="mb-2">
-          <h3 className="mb-1 border-b-2 border-ink/30 text-xs">{title}</h3>
-          {items.length ? <ul>{items.map((row) => <FriendItem key={row.accountId} row={row} label={label(row.accountId)} now={now} refresh={refresh} />)}</ul>
-            : <p className="opacity-60">{empty}</p>}
+        { tier: "temporary", title: "临时", color: "var(--color-human)", items: temporary, empty: "走近别人，点「搭话」。" },
+        { tier: "permanent", title: "永久", color: "var(--color-settled)", items: permanent, empty: "临时好友双方各发满 3 条、本人确认后升级。" },
+      ].map(({ tier, title, color, items, empty }) => (
+        <section key={tier} data-testid={"friend-section-" + tier} className="mb-3">
+          <h3 className={heading}><Dot color={color} />{title}{items.length > 0 && <span>· {items.length}</span>}</h3>
+          {items.length ? <ul className="m-0 grid list-none gap-0.5 p-0">{items.map((row) => <FriendItem key={row.accountId} row={row} label={label(row.accountId)} now={now} refresh={refresh} />)}</ul>
+            : <p className="m-0 px-1 text-muted">{empty}</p>}
         </section>
       ))}
       {!!relations?.blocked.length && (
         <section data-testid="friend-section-blocked">
-          <h3 className="mb-1 border-b-2 border-ink/30 text-xs">已屏蔽</h3>
-          <ul>{relations.blocked.map((id) => <BlockedItem key={id} id={id} label={label(id)} refresh={refresh} />)}</ul>
+          <h3 className={heading}><Dot color="var(--color-system)" />已屏蔽 · {relations.blocked.length}</h3>
+          <ul className="m-0 grid list-none gap-0.5 p-0">{relations.blocked.map((id) => <BlockedItem key={id} id={id} label={label(id)} refresh={refresh} />)}</ul>
         </section>
       )}
     </aside>
@@ -184,21 +192,21 @@ function CircleItem({ row, now, refresh }: { row: CircleRow; now: number; refres
     setMode(next);
   }
   return (
-    <li data-testid="circle-row" data-circle={circle.id} data-phase={circle.phase.kind} className="border-b border-ink/20 py-1.5 last:border-none">
+    <li data-testid="circle-row" data-circle={circle.id} data-phase={circle.phase.kind} className="rounded-[9px] px-1.5 py-1.5 hover:bg-raise">
       <div className="flex items-start gap-1">
-        <button type="button" className="min-w-0 flex-1 text-left hover:underline"
+        <button type="button" className="min-w-0 flex-1 text-left"
           onClick={() => setChat(chat => ({ ...chat, expanded: true, open: circle.conversation }))}>
-          <span className="flex items-center gap-1">
-            <span className="inline-block size-2.5 shrink-0 border border-ink" style={{ backgroundColor: color }} aria-hidden="true" />
-            <strong className="break-all">{circle.name}</strong>
-            {unread > 0 && <span data-testid="circle-unread" className="ml-auto shrink-0 font-bold">✉{unread}</span>}
+          <span className="flex items-center gap-1.5">
+            <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />
+            <strong className="break-all text-sm">{circle.name}</strong>
+            {unread > 0 && <span data-testid="circle-unread" className="ml-auto shrink-0 rounded-full bg-raise-2 px-1.5 text-[10px] leading-4">✉{unread}</span>}
           </span>
-          <span className="mt-0.5 flex flex-wrap items-center justify-between gap-x-2 opacity-80">
+          <span className="mt-0.5 flex flex-wrap items-center justify-between gap-x-2 text-muted">
             <span data-testid="circle-phase" className="tabular-nums">{phaseLabel(circle.phase, now)}</span>
             <span><span data-testid="circle-members">{circle.members.length}</span> 人</span>
           </span>
         </button>
-        <button type="button" data-testid="circle-menu" className="shrink-0 px-1 font-bold" disabled={busy}
+        <button type="button" data-testid="circle-menu" className="shrink-0 rounded-[6px] px-1.5 font-bold text-muted hover:bg-raise-2 hover:text-text" disabled={busy}
           aria-expanded={mode !== "closed"} aria-label={circle.name + "的圈操作"}
           onClick={() => changeMode(mode === "closed" ? "menu" : "closed")}>⋯</button>
       </div>
@@ -265,17 +273,42 @@ function CircleItem({ row, now, refresh }: { row: CircleRow; now: number; refres
 export function ChannelColumn({ top, refresh, embedded = false }: { top: number; refresh: () => void; embedded?: boolean }) {
   const { relations, inbox } = useSocial();
   const session = useSession();
-  const rows = session.kind === "signedIn" && relations ? circleRows(relations, inbox, session.actor.account.id) : [];
+  const me = session.kind === "signedIn" ? session.actor.account.id : null;
+  const rows = me && relations ? circleRows(relations, inbox, me) : [];
+  const groups = [...(relations?.groups ?? [])].sort((a, b) => a.name.localeCompare(b.name, "zh-CN"));
   const now = useCircleClock(rows.some(({ circle }) => circle.phase.kind === "Proposed" || circle.phase.kind === "Forming"));
   return (
     <aside data-testid="channel-column" className={embedded ? EMBEDDED : "pixel-panel absolute right-3 w-48 overflow-y-auto p-2 text-[11px]"}
       style={embedded ? undefined : { top, maxHeight: `calc(100% - ${top + 70}px)` }}>
-      <h2 className="mb-2 text-sm">圈 / 群</h2>
-      {rows.length > 0 ? <section className="mb-2">
-        <h3 className="mb-1 border-b-2 border-ink/30 text-xs">● 临时（圈）</h3>
-        <ul>{rows.map(row => <CircleItem key={row.circle.id} row={row} now={now} refresh={refresh} />)}</ul>
-      </section> : <Section title="● 临时（圈）" empty="在人群中「画圈」。" />}
-      <Section title="● 永久（群）" empty="由黄圈结成。" />
+      <h2 className="m-0 mb-2 text-sm font-bold">圈 / 群</h2>
+      {rows.length > 0 ? <section className="mb-3">
+        <h3 className={heading}><Dot color="var(--color-forming)" />临时（圈）· {rows.length}</h3>
+        <ul className="m-0 grid list-none gap-0.5 p-0">{rows.map(row => <CircleItem key={row.circle.id} row={row} now={now} refresh={refresh} />)}</ul>
+      </section> : <Section title="临时（圈）" color="var(--color-forming)" empty="在人群中「画圈」。" />}
+      {groups.length > 0 ? <section data-testid="group-section" className="mb-1">
+        <h3 className={heading}><Dot color="var(--color-mp-new)" />永久（群）· {groups.length}</h3>
+        <ul className="m-0 grid list-none gap-0.5 p-0">
+          {groups.map((group) => {
+            const unread = inbox.find((entry) => entry.conversation === group.conversation)?.unread ?? 0;
+            return (
+              <li key={group.id} data-testid="group-row" data-group={group.id}>
+                <button type="button" className="flex w-full items-center gap-2 rounded-[9px] px-1.5 py-1.5 text-left hover:bg-raise"
+                  onClick={() => setChat(chat => ({ ...chat, expanded: true, open: group.conversation }))}>
+                  <span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-[7px] bg-mp-new text-xs font-bold text-ground">{group.name.slice(0, 1)}</span>
+                  <span className="grid min-w-0 flex-1">
+                    <strong className="truncate text-sm">{group.name}</strong>
+                    <small className="text-muted">
+                      {group.phase.kind === "Voting" ? "表决中" : `${group.members.length} 人`}
+                      {me && group.owner === me ? " · 我是群主" : ""}
+                    </small>
+                  </span>
+                  {unread > 0 && <span className="shrink-0 h-2 w-2 rounded-full bg-muted" aria-label={`未读 ${unread} 条`} />}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </section> : <Section title="永久（群）" color="var(--color-mp-new)" empty="圈主可以把黄圈保存为永久群。" />}
     </aside>
   );
 }

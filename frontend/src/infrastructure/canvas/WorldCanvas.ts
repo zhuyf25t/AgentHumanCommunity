@@ -12,6 +12,7 @@ export const VIEW_TILES = { width: 25, height: 15 } as const;
 const STEP_MS = 250;
 const WATER_MS = 650;
 const HIT_MS = 900;
+const PORTRAIT_TILES = 13;
 const COLORS = { ground: "#0e151c", fog: "rgba(12,18,30,0.58)", human: "#f28c28", agent: "#c964cf", text: "#eef3f6", hp: "#e8604c", reject: "#ff6b5e" } as const;
 
 export type CircleShape = { id: string; cx: number; cy: number; radius: number; style: CircleStyle; label?: string };
@@ -127,7 +128,9 @@ export class WorldCanvas {
     const dpr = window.devicePixelRatio || 1, r = this.host.getBoundingClientRect();
     this.canvas.width = Math.max(1, Math.round(r.width * dpr));
     this.canvas.height = Math.max(1, Math.round(r.height * dpr));
-    const scale = Math.min(this.canvas.width / (VIEW_TILES.width * TILE_PX), this.canvas.height / (VIEW_TILES.height * TILE_PX));
+    // 横屏：完整容纳 25×15 格（README §18.3）。竖屏（手机）：放大到横向约 13 格，角色不至于太小；视野外本来就是雾。
+    let scale = Math.min(this.canvas.width / (VIEW_TILES.width * TILE_PX), this.canvas.height / (VIEW_TILES.height * TILE_PX));
+    if (this.canvas.height > this.canvas.width * 1.1) scale = Math.max(scale, this.canvas.width / (PORTRAIT_TILES * TILE_PX));
     const bw = Math.ceil(this.canvas.width / scale) + 1, bh = Math.ceil(this.canvas.height / scale) + 1;
     this.buf.width = bw;
     this.buf.height = bh;

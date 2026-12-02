@@ -16,6 +16,11 @@ export function zoomBigMap(state: BigMapState, wheelDeltaY: number): BigMapState
   return state.kind === "open" ? { ...state, zoom: nextZoom(state.zoom, wheelDeltaY) } : state;
 }
 
+/** 直接设定缩放（按钮、「回到我」、以鼠标为中心的滚轮都走这里），夹在 zoomLimits 内。 */
+export function setBigMapZoom(state: BigMapState, zoom: number): BigMapState {
+  return state.kind === "open" ? { ...state, zoom: Math.min(zoomLimits.max, Math.max(zoomLimits.min, zoom)) } : state;
+}
+
 export function selectTile(state: BigMapState, tile: Tile): BigMapState {
   return state.kind === "open" ? { ...state, selected: tile } : state;
 }

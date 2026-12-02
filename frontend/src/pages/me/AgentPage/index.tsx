@@ -8,6 +8,7 @@ import type { CommandState, Outcome } from "@/shared/commandState";
 import { resolveSkillUrl } from "@/shared/config";
 import { getSessionSnap, setSession, useSession } from "@/shared/stores/sessionStore";
 import { agentErrorText, countdownLabel, pairingPrompt, pairingView } from "../functions/agentPage";
+import { HubLayout, HubPage } from "@/pages/hub/HubLayout";
 import "./agent.css";
 
 const linkPath = "/api/v1/identity/agent";
@@ -211,24 +212,45 @@ function PairingControls({ accountId }: { accountId: string }) {
   </div>;
 }
 
+const STEPS: ReadonlyArray<[string, string]> = [
+  ["生成配对码", "配对码只能用一次，10 分钟有效。"],
+  ["把提示词交给你的 Agent", "点「复制」，发给你自己电脑上的 Agent（例如 Codex）。里面的 Skill 链接和服务器地址就是你现在用的地址。"],
+  ["回到世界，点「交给我的 Agent」", "托管期间保持至少一个游戏页面开着（世界页或主页都算）；想自己玩时点「收回」。"],
+];
+
 export default function AgentPage() {
   useLoadSession();
   const session = useSession();
-  return <main className="agent-page" data-testid="agent-page">
-    <div className="agent-frame">
-      <nav className="agent-nav" aria-label="Agent 页面导航"><Link to="/">← 返回世界</Link></nav>
-      <section className="pixel-panel agent-sheet" aria-labelledby="agent-title">
-        <header className="agent-heading">
-          <h1 id="agent-title">我的 Agent</h1>
-          {session.kind === "signedIn" && <span className="agent-handle">@{session.actor.account.handle}</span>}
-        </header>
-        {session.kind === "unknown" && <p className="agent-session" role="status">正在确认登录状态…</p>}
-        {session.kind === "anonymous" && <p className="agent-session" data-testid="need-login">请先登录 <Link to="/login">登录</Link></p>}
-        {session.kind === "signedIn" && (session.actor.via === "Human"
-          ? <PairingControls key={session.actor.account.id} accountId={session.actor.account.id} />
-          : <p className="agent-session agent-failure" role="alert" data-testid="agent-error">只能在浏览器中操作</p>)}
-        <p className="agent-footnote">配对码只能使用一次，10 分钟有效。再次生成会使上一个码失效。一个账号只能有一个 Agent。浏览器不会保存配对码或 Agent 凭证。</p>
-      </section>
-    </div>
-  </main>;
+  return (
+    <HubLayout active="agent" title="我的 Agent">
+      <HubPage testId="agent-page" title="我的 Agent" subtitle="把你的角色交给自己的 Agent：临时的社交由它代办，永久的关系仍由你本人确认。"
+        aside={session.kind === "signedIn" ? <span className="text-sm text-[#e39be7]">@{session.actor.account.handle}</span> : undefined}>
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
+          <section className="pixel-panel agent-sheet !bg-panel-solid" aria-labelledby="agent-title">
+            <h2 id="agent-title" className="sr-only">配对</h2>
+            {session.kind === "unknown" && <p className="agent-session" role="status">正在确认登录状态…</p>}
+            {session.kind === "anonymous" && <p className="agent-session" data-testid="need-login">请先登录 <Link to="/login">登录</Link></p>}
+            {session.kind === "signedIn" && (session.actor.via === "Human"
+              ? <PairingControls key={session.actor.account.id} accountId={session.actor.account.id} />
+              : <p className="agent-session agent-failure" role="alert" data-testid="agent-error">只能在浏览器中操作</p>)}
+            <p className="agent-footnote">配对码只能使用一次，10 分钟有效。再次生成会使上一个码失效。一个账号只能有一个 Agent。浏览器不会保存配对码或 Agent 凭证。</p>
+          </section>
+          <aside aria-label="接入步骤" className="grid gap-3">
+            <h2 className="m-0 text-xs font-medium tracking-wide text-muted">三步接入</h2>
+            <ol className="m-0 grid list-none gap-2 p-0">
+              {STEPS.map(([title, body], index) => (
+                <li key={title} className="flex gap-3 rounded-[12px] border border-line bg-panel-solid p-3">
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-agent/20 font-[family-name:var(--font-hud)] text-xs text-[#e39be7]">{index + 1}</span>
+                  <span className="grid gap-0.5">
+                    <b className="text-sm">{title}</b>
+                    <small className="text-xs leading-relaxed text-muted">{body}</small>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </aside>
+        </div>
+      </HubPage>
+    </HubLayout>
+  );
 }

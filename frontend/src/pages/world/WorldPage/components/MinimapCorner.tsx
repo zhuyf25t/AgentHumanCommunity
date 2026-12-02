@@ -46,12 +46,12 @@ export function MinimapCorner({ map, grid, you, onOpen }: Props) {
     Math.abs(you.y - circle.center.y) * (heightPx - 4) < 9 * map.height);
   const youSize = overlapsCircle ? "h-1 w-1 border" : "h-2.5 w-2.5 border-2";
   return (
-    <section data-testid="minimap" className="pixel-panel absolute right-3 top-3 p-1.5">
+    <section data-testid="minimap" className="pixel-panel absolute right-3 top-3 z-10 p-1.5 max-[640px]:hidden">
       <button
         type="button"
         onClick={onOpen}
         title="点击或按 M 打开大地图"
-        className="map-surface relative block cursor-zoom-in border-2 border-ink"
+        className="map-surface relative block cursor-zoom-in overflow-hidden rounded-[8px]"
         style={{ width: widthPx, height: heightPx }}
       >
         {grid !== null && <TerrainPreview grid={grid} testId="minimap-canvas" />}
@@ -66,14 +66,14 @@ export function MinimapCorner({ map, grid, you, onOpen }: Props) {
         {marker !== null && (
           <span
             data-testid="minimap-you"
-            className={`absolute -translate-x-1/2 -translate-y-1/2 border-ink bg-human ${youSize}`}
+            className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-[2px] border-white bg-human shadow-[0_0_0_1px_rgb(0_0_0/0.5)] ${youSize}`}
             style={{ left: `${marker.fx * 100}%`, top: `${marker.fy * 100}%` }}
           />
         )}
       </button>
-      <div className="mt-1 flex justify-between text-[11px]">
-        <span data-testid="minimap-coords">{you === null ? "—" : `(${you.x}, ${you.y})`}</span>
-        <span className="opacity-70">M · 大地图</span>
+      <div className="mt-1 flex justify-between px-0.5 text-[11px]">
+        <span data-testid="minimap-coords" className="font-[family-name:var(--font-hud)]">{you === null ? "—" : `(${you.x}, ${you.y})`}</span>
+        <span className="text-muted">M · 大地图</span>
       </div>
     </section>
   );

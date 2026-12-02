@@ -39,7 +39,7 @@ function statusText(load: CommandState<WorldInfo>): string {
     case "submitting":
       return "正在读取世界信息…";
     case "succeeded":
-      return `地图 ${load.result.map.width}×${load.result.map.height} 格 · 版本 ${load.result.map.version}`;
+      return `地图 ${load.result.map.width}×${load.result.map.height} 格`;
     case "failed":
       return load.failure.kind === "command" ? `世界信息读取失败：${load.failure.error.kind}` : `世界信息读取失败：${load.failure.message}`;
   }
@@ -208,8 +208,14 @@ export function WorldViewport({ load, grid, error, you, self, previewSelf, other
             canWalk={connection.kind === "live" && connection.role === "Pilot" && self?.controller.kind === "Human"}
             visionRadius={load.kind === "succeeded" ? load.result.rules.visionRadius : 0}
             circleRadius={load.kind === "succeeded" ? load.result.rules.circleRadius : null} />}
-      <p data-testid="world-status" className="pixel-panel absolute bottom-24 left-1/2 -translate-x-1/2 px-2 py-1 text-xs">
-        {statusText(load)}
+      <p data-testid="world-status" title={load.kind === "succeeded" ? `地图版本 ${load.result.map.version}` : undefined}
+        className={`absolute bottom-3 left-3 z-[5] m-0 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] leading-4 ${
+          load.kind === "failed" || connection.kind === "lost" ? "pixel-panel !border-danger/50 text-text max-[640px]:bottom-auto max-[640px]:top-3 max-[640px]:left-1/2 max-[640px]:-translate-x-1/2"
+            : "bg-[rgb(14_21_28/0.72)] text-muted max-[640px]:hidden"}`}>
+        {connection.kind !== "idle" && (
+          <span aria-hidden="true" className={`h-2 w-2 rounded-full ${connection.kind === "live" ? "bg-forming" : connection.kind === "lost" ? "bg-danger" : "bg-settled"}`} />
+        )}
+        <span>{statusText(load)}</span>
         {monitorAway && <>{" · "}<span data-testid="monitor-away">角色不在世界中</span></>}
         {connection.kind !== "idle" && (
           <>

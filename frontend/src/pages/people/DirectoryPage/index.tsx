@@ -1,56 +1,62 @@
+// 用户列表（M5.2 重做）：并入统一框架；每张名片用真正的像素形象，自己那张标出来。
 import { useRef } from "react";
 import { Link } from "react-router";
-import { spriteColors } from "@/pages/me/CardPage/spriteColors";
 import { spriteLabels } from "@/pages/me/functions/cardForm";
+import { HubLayout, HubPage } from "@/pages/hub/HubLayout";
 import { useLoadSession } from "@/pages/world/WorldPage/hooks/useLoadSession";
+import { SpriteFace } from "@/shared/SpriteFace";
 import { useSession } from "@/shared/stores/sessionStore";
 import { useDirectory } from "./hooks/useDirectory";
-import "./directory.css";
 
-function PlayerList() {
+function PlayerList({ me }: { me: string }) {
   const { page, loading, failed, next, first, retry } = useDirectory();
 
   return (
     <>
-      <div className="directory-controls">
-        <p aria-live="polite">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+        <p aria-live="polite" className="m-0 text-sm text-muted">
           {page && `第 ${page.number} 页 · 本页 ${page.data.cards.length} 位玩家`}
           {loading && (page ? " · 加载中…" : "正在加载名片…")}
         </p>
-        <nav aria-label="用户列表分页">
+        <nav aria-label="用户列表分页" className="flex gap-2">
           <button className="pixel-button" type="button" data-testid="directory-first"
             disabled={loading || !page || page.number === 1} onClick={first}>回到第一页</button>
           <button className="pixel-button" type="button" data-testid="directory-next"
-            disabled={loading || !page?.data.next} onClick={next}>下一页</button>
+            disabled={loading || !page?.data.next} onClick={next}>下一页 →</button>
         </nav>
       </div>
       {failed && (
-        <div className="directory-message pixel-panel" role="alert">
+        <div className="pixel-panel flex items-center gap-3 p-4 text-sm" role="alert">
           <span>名片加载失败，请稍后再试。</span>
           <button className="pixel-button" type="button" onClick={retry}>重试</button>
         </div>
       )}
-      {page?.data.cards.length === 0 && <p className="directory-message pixel-panel">这一页还没有玩家名片。</p>}
+      {page?.data.cards.length === 0 && <p className="pixel-panel m-0 p-4 text-sm text-muted">这一页还没有玩家名片。</p>}
       {page && page.data.cards.length > 0 && (
-        <ul className="directory-grid" aria-label="玩家名片" aria-busy={loading}>
-          {page.data.cards.map(({ accountId, handle, face }) => (
-            <li className="directory-card pixel-panel" key={accountId} data-testid="directory-card">
-              <div className="directory-identity">
-                <span className="directory-swatch" aria-hidden="true" style={{ backgroundColor: spriteColors[face.sprite] }} />
-                <div>
-                  <h2>{face.displayName}</h2>
-                  <p className="directory-handle">@{handle}</p>
+        <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-3 p-0" aria-label="玩家名片" aria-busy={loading}>
+          {page.data.cards.map(({ accountId, handle, face }) => {
+            const self = accountId === me;
+            return (
+              <li key={accountId} data-testid="directory-card"
+                className={`grid content-start gap-2.5 rounded-[14px] border bg-panel-solid p-4 ${self ? "border-human/50" : "border-line"}`}>
+                <div className="flex items-center gap-3">
+                  <SpriteFace sprite={face.sprite} className="h-12 w-12 rounded-[10px]" />
+                  <div className="min-w-0 flex-1">
+                    <h2 className="m-0 truncate text-base font-bold">{face.displayName}</h2>
+                    <p className="directory-handle m-0 truncate text-xs text-muted">@{handle}</p>
+                  </div>
+                  {self && <span className="shrink-0 rounded-full bg-human/15 px-2 text-[11px] leading-5 text-human">这是你</span>}
                 </div>
-              </div>
-              <p className="directory-sprite">{spriteLabels[face.sprite]}</p>
-              {face.bio && <p className="directory-bio">{face.bio}</p>}
-              {face.tags.length > 0 && (
-                <ul className="directory-tags" aria-label="标签">
-                  {face.tags.map((tag) => <li key={tag}>{tag}</li>)}
-                </ul>
-              )}
-            </li>
-          ))}
+                <p className="m-0 text-xs text-muted">{spriteLabels[face.sprite]}</p>
+                {face.bio && <p className="m-0 text-sm">{face.bio}</p>}
+                {face.tags.length > 0 && (
+                  <ul className="m-0 flex list-none flex-wrap gap-1 p-0" aria-label="标签">
+                    {face.tags.map((tag) => <li key={tag} className="rounded-[6px] bg-raise px-1.5 text-xs text-muted">{tag}</li>)}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
     </>
@@ -63,24 +69,22 @@ export default function DirectoryPage() {
   useLoadSession();
 
   return (
-    <main className="directory-page">
-      <div className="directory-frame">
-        <Link to="/" className="directory-back">← 返回世界</Link>
-        <h1>用户列表</h1>
+    <HubLayout active="people" title="用户列表">
+      <HubPage title="用户列表" subtitle="所有公开了名片的玩家。在世界里走近他们，点角色就能搭话。" wide>
         {session.kind === "anonymous" && (
-          <p className="directory-message pixel-panel" data-testid="need-login">
-            请先登录 <Link to="/login">登录</Link>
+          <p className="pixel-panel m-0 p-4 text-sm" data-testid="need-login">
+            请先登录 <Link to="/login" className="font-bold underline">登录</Link>
           </p>
         )}
         {session.kind === "unknown" && (
-          <p className="directory-message pixel-panel" role="status">
+          <p className="m-0 text-sm text-muted" role="status">
             {session === initialSession.current ? "正在确认登录状态…" : (
-              <>暂时无法确认登录状态。<Link to="/people" reloadDocument>重试</Link></>
+              <>暂时无法确认登录状态。<Link to="/people" reloadDocument className="underline">重试</Link></>
             )}
           </p>
         )}
-        {session.kind === "signedIn" && <PlayerList key={session.actor.account.id} />}
-      </div>
-    </main>
+        {session.kind === "signedIn" && <PlayerList key={session.actor.account.id} me={session.actor.account.id} />}
+      </HubPage>
+    </HubLayout>
   );
 }

@@ -1,6 +1,7 @@
 // 请求收件箱（README §18.9，工单 056）：所有请求都留在这里，直到处理或过期；过期的进「错过的」，保留 7 天。
 import { useCallback, useEffect, useState } from "react";
-import type { Invitation, Requests } from "@/infrastructure/contract";
+import type { Invitation, Requests, Sprite } from "@/infrastructure/contract";
+import { SpriteFace } from "@/shared/SpriteFace";
 import { socialClient } from "@/infrastructure/socialClient";
 import { useCards } from "@/shared/stores/cardStore";
 import { useCircles } from "@/shared/stores/circleStore";
@@ -39,7 +40,11 @@ export function RequestsView({ refresh }: { refresh: () => void }) {
   usePlayerNames(ids);
   const nameOf = (id: string) => {
     const entry = cards.get(id);
-    return entry?.kind === "known" ? entry.card.face.displayName : id.slice(0, 8);
+    return entry?.kind === "known" ? entry.card.face.displayName : entry?.kind === "loading" ? "…" : id.slice(0, 8);
+  };
+  const spriteOf = (id: string): Sprite | null => {
+    const entry = cards.get(id);
+    return entry?.kind === "known" ? entry.card.face.sprite : null;
   };
   const what = (invite: Invitation) => {
     if (invite.subject.kind === "ToCircle") {
@@ -103,13 +108,16 @@ export function RequestsView({ refresh }: { refresh: () => void }) {
       </h3>
       {data === null && <p className="px-2 text-xs text-muted">正在读取…</p>}
       {data && pending.length === 0 && <p className="px-2 pb-2 text-xs text-muted">没有待处理的请求。</p>}
-      <ul className="grid gap-1">
+      <ul className="m-0 grid list-none gap-1.5 p-0">
         {pending.map((invite) => (
           <li key={keyOf(invite)} data-testid="request-item" data-from={invite.from} data-subject={invite.subject.kind}
-            className="grid gap-1.5 rounded-[10px] px-2 py-2 hover:bg-raise">
+            className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2.5 gap-y-1.5 rounded-[12px] border border-line bg-raise/40 px-2.5 py-2.5">
+            {spriteOf(invite.from)
+              ? <SpriteFace sprite={spriteOf(invite.from)!} className="row-span-2 h-9 w-9 rounded-[9px]" />
+              : <span className="row-span-2 h-9 w-9 rounded-[9px] bg-raise" aria-hidden="true" />}
             <span><b className="font-medium">{nameOf(invite.from)}</b> <span className="text-muted">{what(invite)}</span></span>
             <small className="text-xs text-muted">{leftText(invite, now)}</small>
-            <span className="flex gap-1.5">
+            <span className="col-start-2 flex gap-1.5">
               <button type="button" data-testid="request-accept" className="pixel-button !bg-human !font-bold !text-[#1d1206]"
                 disabled={busy === keyOf(invite)} onClick={() => void respond(invite, true)}>{invite.subject.kind === "ToGroup" ? "加入" : "接受"}</button>
               <button type="button" data-testid="request-decline" className="pixel-button"
