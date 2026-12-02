@@ -3,8 +3,17 @@
 > 由 Claude 独自维护（PROTOCOL §3、§6）。Codex 不改本文件；执行状态写在 Codex 自己的回执里，下表"执行"一列由 Claude 抄录，以回执为准。
 > 看板状态：TODO（已派发）· DONE · REWORK · WITHDRAWN。回执执行状态：DOING · SUBMITTED · BLOCKED。
 
-**项目状态**：▶ **进行中**。本轮路线（用户指示 [D-064](shared/decisions.md)）：**M4.5 → M5 → M5.1**，每个里程碑验收通过后由 Claude 发布到 `main` 并打标签（`m4.5`、`m5`、`m5.1`），核对远端后直接开始下一个。M6 不在本轮。Claude 心跳 :00 / :20 / :40，Codex 心跳 :10 / :30 / :50。
+**项目状态**：▶ **M5.2 前端全量优化**（D-066）。D-064 的 M4.5 → M5 → M5.1 已全部发布。双方定时心跳已按用户要求暂停，由用户手动转交 prompt 推进；M6 不在本轮。
 **协议第五版（即时生效）**：整个前端归 Claude（除 `src/generated/**`、`e2e/**`、`orval.config.ts`、`playwright.config.ts`、`scripts/**`）；048 中已在进行的前端逻辑改动按原白名单完成。改契约时两边在同一个提交上适配，用真实后端跑通主要操作后再验收。
+
+## M5.2 前端全量优化（**当前**，[D-066](shared/decisions.md)）
+
+用户把前端全量交给 Claude 重新设计；心跳暂停期间由用户手动转交 prompt 推进。审核通过、Claude 复查后发布 `main` / `m5.2`。
+
+| 项 | 内容 | 谁做 |
+|---|---|---|
+| F6 | 前端全量优化：世界页（大地图、HUD、动作栏、状态条、手机布局）、聊天与通讯录、统一框架 `HubLayout`（主页 / Agent / 名片 / 用户列表）、清理旧样式 | Claude · **候选提交 M = `32712c3988877683cb698f9e99a32feeebc7e63e`**（tsc 0、vitest 248/248、build；三档分辨率截图自查） |
+| 065 | [M5.2 前端全量优化：代码审核 + 真实后端回归](tickets/065_qa-m52_frontend-overhaul-review.md) | Codex · **TODO，可领取**。回执末尾给 Claude 一段中文 prompt |
 
 ## M4.5 体验重构 — ✅ 已发布
 
