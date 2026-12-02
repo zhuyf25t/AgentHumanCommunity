@@ -67,6 +67,9 @@ export {
 
 export type { Event, SocialEvent, ChatEvent, Relay } from "../generated/ws/models";
 
+// 局域网同玩（062 / D-065）。
+export type { LanInfo } from "../generated/models";
+export { getApiV1LanInfo200Response as LanInfoSchema } from "../generated/validators";
 // 永久群（058）。
 export type { Group, GroupPhase } from "../generated/models";
 export {

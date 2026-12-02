@@ -1,9 +1,6 @@
 // 局域网同玩（M5.1，工单 062 / D-065）：「邀请朋友」要显示的地址。
-// 接口已冻结：GET /api/v1/lan/info → { urls: string[] }；非局域网模式返回空数组。契约导出后改用生成的类型。
-import { z } from "zod";
-
-export const LanInfoSchema = z.object({ urls: z.array(z.string()) });
-export type LanInfo = z.infer<typeof LanInfoSchema>;
+// 接口（D-065 冻结，062 实现）：GET /api/v1/lan/info → { urls: string[] }；非局域网模式返回空数组。
+export { LanInfoSchema, type LanInfo } from "@/infrastructure/contract";
 
 const privateHost = /^(10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/;
 
