@@ -181,13 +181,23 @@ function element(p: Player, testId: string, circle: Circle) {
 function circleItem(p: Player, circle: Circle) {
   return p.page.locator(`[data-testid="conversation-item"][data-channel="InCircle"][data-conversation="${circle.conversation}"]`);
 }
-async function openChat(p: Player, circle: Circle) {
+async function showContacts(p: Player, open: boolean) {
   const toggle = p.page.getByTestId("chat-toggle");
   if (await toggle.getAttribute("aria-expanded") !== "true") await toggle.click();
+  const contacts = p.page.getByTestId("chat-contacts");
+  if ((await contacts.getAttribute("aria-pressed") === "true") !== open) await contacts.click();
+}
+async function showConversationList(p: Player) {
+  await showContacts(p, false);
+  const back = p.page.getByTestId("chat-back");
+  if (await back.isVisible()) await back.click();
+}
+async function openChat(p: Player, circle: Circle) {
+  await showConversationList(p);
   const item = circleItem(p, circle);
   await expect(item).toContainText("验收圈");
   await item.click();
-  await expect(item).toHaveAttribute("aria-pressed", "true");
+  await expect(p.page.getByTestId("chat-back").locator("..").getByText(circle.name, { exact: true })).toBeVisible();
 }
 async function shot(p: Player, evidence: Evidence, name: string) {
   await p.page.bringToFront();
@@ -290,15 +300,18 @@ async function runChatChecks(a: Player, b: Player, c: Player, circle: Circle, ev
       await expect(a.page.getByTestId("acquaint-picker")).toBeHidden();
     }
     for (const [p, other] of [[a, b], [b, a]] as const) {
+      await showContacts(p, true);
       const temporary = p.page.getByTestId("friend-section-temporary");
       const row = temporary.locator(`[data-testid="friend-row"][data-account="${latest(other).account}"]`);
       await expect(temporary.getByTestId("friend-row")).toHaveCount(1, { timeout: 7000 });
       await expect(row.getByTestId("friend-remaining")).toHaveText(/^(23|24)h$/);
       notes.push(p.role + " 临时好友剩余 " + await row.getByTestId("friend-remaining").innerText());
+      await showConversationList(p);
       const item = p.page.locator(`[data-testid="conversation-item"][data-channel="Direct"][data-conversation="${directConversation}"]`);
       await item.click({ timeout: 7000 });
-      await expect(item).toHaveAttribute("aria-pressed", "true");
+      await expect(p.page.getByTestId("chat-back").locator("..").getByText("私聊", { exact: true })).toBeVisible();
     }
+    await showContacts(c, true);
     await expect(c.page.getByTestId("friend-row")).toHaveCount(0);
     const sent = [await send(a, directConversation, "验收私聊 A"), await send(b, directConversation, "验收私聊 B")];
     const deadline = sent[1]!.receivedAt + 7000;
@@ -392,6 +405,7 @@ test("三个账号完成绿圈到黄圈、圈聊、私聊与消息链验收", as
       notes.push("A 初始位置 " + JSON.stringify(pos) + " 所在格中心 " + JSON.stringify(tileCenter));
       for (const p of [b, c]) await gather(p, tileCenter, notes);
       atRest = stepCounts();
+      await Promise.all(all.map(p => showContacts(p, true)));
     });
 
     await evidence.stage("M3-2 A 画圈", async notes => {
@@ -504,7 +518,9 @@ test("三个账号完成绿圈到黄圈、圈聊、私聊与消息链验收", as
 
     await evidence.stage("M3-9 收尾", async notes => {
       expect(stepCounts().slice(0, 2)).toEqual(atRest.slice(0, 2));
+      await expect(a.page.getByTestId("chat-back").locator("..").getByText(circle.name, { exact: true })).toBeVisible();
       for (const p of all) {
+        await showContacts(p, true);
         await expect(row(p)).toHaveAttribute("data-phase", "Settled");
         await expect(row(p).getByTestId("circle-members")).toHaveText("3");
         const states = await p.page.evaluate(() => window.m3ConnectionChanges);
@@ -515,8 +531,9 @@ test("三个账号完成绿圈到黄圈、圈聊、私聊与消息链验收", as
         expect(p.wire.connections).toBeGreaterThanOrEqual(1);
         expect(p.wire.closes).toBe(0);
       }
-      await expect(circleItem(a, circle)).toHaveAttribute("aria-pressed", "true");
+      await showConversationList(a);
       await expect(circleItem(a, circle).getByTestId("conversation-unread")).toHaveText("0");
+      await showContacts(a, true);
       await expect(row(a).getByTestId("circle-unread")).toHaveCount(0);
       notes.push("A 打开圈会话后会话未读数为 0，右栏无未读标记");
     });
