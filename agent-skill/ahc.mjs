@@ -232,6 +232,8 @@ async function eventText(event, view, getMemo, getOptions) {
     case 'Left': return '@' + inline(event.handle) + ' 离开视野'
     case 'Invited': return '邀请：' + invitation(event.invite, view, true)
     case 'CircleChanged': return `圈「${inline(event.name)}」[${inline(event.ref)}] ${event.stage ? stages[event.stage] : '已解散'}`
+    case 'Hit': return `被 @${inline(event.by)} 驱赶，HP ${event.hp}` +
+      (event.knockedOut ? '，已回到出生点并进入社交冷却' : '')
     case 'BodyDone': return '身体模式结束：' + inline(event.reason)
     case 'Answered': {
       const ref = shortRef(event.ask)

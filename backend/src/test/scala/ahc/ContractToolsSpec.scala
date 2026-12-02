@@ -119,7 +119,7 @@ class ContractToolsSpec extends CatsEffectSuite:
     val excluded = Vector(
       ("POST", "identity/pairing-code"), ("POST", "identity/agent/revoke"), ("GET", "identity/agent"),
       ("POST", "identity/agent/pair"), ("POST", "identity/logout"), ("POST", "identity/register"),
-      ("POST", "identity/login"), ("POST", "world/delegation"), ("GET", "agent/tools")
+      ("POST", "identity/login"), ("POST", "world/delegation"), ("POST", "world/repel"), ("GET", "agent/tools")
     )
     val names = tools.map(read[String](_, "name")).toSet
     excluded.foreach { (method, suffix) =>
@@ -437,7 +437,7 @@ class ContractToolsSpec extends CatsEffectSuite:
     }
   }
 
-  test("T10 grid and request contracts match the 058 baseline") {
+  test("T10 grid and request contracts match the 059 baseline") {
     temporaryExport.use { root =>
       for
         _ <- exportTo(root)
@@ -482,6 +482,9 @@ class ContractToolsSpec extends CatsEffectSuite:
         val pathNames = asObject(field(document, "paths")).keys.toSet
         assert(Set("circle/save-as-group", "group/respond", "group/invite", "group/leave")
           .forall(n => pathNames.contains("/api/v1/social/" + n)))
+        assert(pathNames.contains("/api/v1/world/repel"))
+        assertEquals(required("RepelRequest"), Set("target"))
+        assertEquals(required("Hit"), Set("kind", "by", "hp", "knockedOut"))
         assert(!pathNames.contains("/api/v1/agent/observe"))
         assert(Set("wait", "look", "act", "history").forall(n => pathNames.contains("/api/v1/agent/" + n)))
         assert(Set("Encounter", "Observation", "ViewGrid", "NearbyPlayer").intersect(asObject(schemas).keys.toSet).isEmpty)
@@ -497,7 +500,7 @@ class ContractToolsSpec extends CatsEffectSuite:
           obj.add("paths", Json.fromJsonObject(existing))
         }
 
-        // Byte-order-sensitive digest of the 058 OpenAPI excluding the public manifest and descriptive wording.
-        assertEquals(sha256(utf8(normalized.noSpaces)), "d0de12465e44818a44a1200505b5b0aae3366a794a70fc9b10b2ca0e27a0d374")
+        // Byte-order-sensitive digest of the 059 OpenAPI excluding the public manifest and descriptive wording.
+        assertEquals(sha256(utf8(normalized.noSpaces)), "0728642cf71969ec5eabd9082a98551e1e514b14928398de181fbc765c7e19b3")
     }
   }

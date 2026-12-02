@@ -73,9 +73,12 @@ object SocialApi:
     private type Result[A] = EitherT[IO, CommandError, A]
     private val profiles = ProfileApi.live(xa)
     private val groups = new PermanentGroups(xa, chat, events, clock)
-    def saveAsGroup(actor: Actor, req: SaveAsGroupRequest) = groups.save(actor, req)
+    private def socialAction[A](actor: Actor)(run: => IO[Either[CommandError, A]]): IO[Either[CommandError, A]] =
+      EitherT(world.checkSocial(actor.account.id)).flatMap(_ => EitherT(run)).value
+
+    def saveAsGroup(actor: Actor, req: SaveAsGroupRequest) = socialAction(actor)(groups.save(actor, req))
     def respondGroup(actor: Actor, req: GroupRespondRequest) = groups.respond(actor, req)
-    def inviteGroup(actor: Actor, req: GroupInviteRequest) = groups.invite(actor, req)
+    def inviteGroup(actor: Actor, req: GroupInviteRequest) = socialAction(actor)(groups.invite(actor, req))
     def leaveGroup(actor: Actor, req: GroupRequest) = groups.leave(actor, req)
     private val rules = GameRules.default
     private def tempExpiry(at: Timestamp): Timestamp = at.plusSeconds(3600L * rules.tempFriendTtlHours)
@@ -196,7 +199,7 @@ object SocialApi:
         _ <- EitherT.liftF(saved._2.traverse_(invitationSent))
       yield saved._1
 
-    def acquaint(actor: Actor, request: AcquaintRequest): IO[Either[CommandError, Invitation]] =
+    def acquaint(actor: Actor, request: AcquaintRequest): IO[Either[CommandError, Invitation]] = socialAction(actor) {
       val from = actor.account.id
       val to = request.to
       withPair(from, to) {
@@ -222,8 +225,9 @@ object SocialApi:
           }
         }
       }
+    }
 
-    def promote(actor: Actor, request: PromoteRequest): IO[Either[CommandError, Invitation]] =
+    def promote(actor: Actor, request: PromoteRequest): IO[Either[CommandError, Invitation]] = socialAction(actor) {
       val from = actor.account.id
       val to = request.to
       if actor.via != ActorKind.Human then IO.pure(Left(CommandError.Forbidden("humanOnly")))
@@ -235,6 +239,7 @@ object SocialApi:
           sent <- invite(from, to, InvitationSubject.Promote, None, now)
         yield sent).value
       }
+    }
 
     private def accept(actor: Actor, inv: Invitation, now: Timestamp, receipt: ConnectionIO[Unit] = ().pure[ConnectionIO]): Result[Unit] =
       val promote = inv.subject == InvitationSubject.Promote
@@ -340,7 +345,7 @@ object SocialApi:
     private def announcement(c: ConversationId, text: String): IO[Unit] =
       IO.fromEither(MessageBody.parse(text).leftMap(IllegalStateException(_))).flatMap(chat.postSystem(c, _)).void
 
-    def createCircle(actor: Actor, request: CircleCreateRequest): IO[Either[CommandError, Circle]] =
+    def createCircle(actor: Actor, request: CircleCreateRequest): IO[Either[CommandError, Circle]] = socialAction(actor) {
       val me = actor.account.id
       locks.withKey(me) {
         SocialTables.circleByKey(me, request.key).transact(xa).flatMap {
@@ -381,6 +386,7 @@ object SocialApi:
           yield circle).value
         }
       }
+    }
 
     // Serialize post-commit announcements in the same order as the changes. The DB row
     // lock, not this in-process lock, is what protects the phase and member transaction.
@@ -405,7 +411,7 @@ object SocialApi:
         }
       }
 
-    def inviteCircle(actor: Actor, request: CircleInviteRequest): IO[Either[CommandError, Invitation]] =
+    def inviteCircle(actor: Actor, request: CircleInviteRequest): IO[Either[CommandError, Invitation]] = socialAction(actor) {
       val from = actor.account.id
       val to = request.to
       val action = s"${request.circle.value}:${to.value}"
@@ -437,6 +443,7 @@ object SocialApi:
           })
         })
       }
+    }
 
     private def enterCircle(circle: Circle, me: AccountId, now: Timestamp): ConnectionIO[Unit] =
       val advance = circle.phase match
@@ -492,7 +499,7 @@ object SocialApi:
           case _ => IO.unit
       })
 
-    def joinCircle(actor: Actor, request: CircleRequest): IO[Either[CommandError, Circle]] =
+    def joinCircle(actor: Actor, request: CircleRequest): IO[Either[CommandError, Circle]] = socialAction(actor) {
       val me = actor.account.id
       world.avatars.flatMap { online =>
         val position = online.find(_.accountId == me).map(_.tile)
@@ -506,6 +513,7 @@ object SocialApi:
           yield CircleChanges(List(s"${actor.account.handle.value} 加入了圈"))
         }
       }
+    }
 
     def leaveCircle(actor: Actor, request: CircleRequest): IO[Either[CommandError, Unit]] =
       val me = actor.account.id
@@ -612,6 +620,10 @@ object SocialApi:
 
     val access: ConversationAccess = new ConversationAccess:
       def check(actor: Actor, conversation: ConversationId, mode: AccessMode): IO[Either[CommandError, Unit]] =
+        if mode == AccessMode.Read then checkAccess(actor, conversation, mode)
+        else socialAction(actor)(checkAccess(actor, conversation, mode))
+
+      private def checkAccess(actor: Actor, conversation: ConversationId, mode: AccessMode): IO[Either[CommandError, Unit]] =
         val me = actor.account.id
         SocialTables.circleByConversation(conversation).transact(xa).flatMap {
           case Some(found) =>

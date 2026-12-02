@@ -53,6 +53,18 @@ test('050 A2/A7 real 049 digest and risk-marked events match Chinese goldens byt
   console.log('050 A7 wait stdout including newline: ' + [...output.stdout].length + ' Unicode characters')
 })
 
+test('059 wait formats each hit, including zero HP before respawn', async () => {
+  const events = [75, 50, 25, 0].map((hp, i) => ({
+    seq: i + 1, event: { kind: 'Hit', by: 'linxiao', hp, knockedOut: hp === 0 },
+  }))
+  const text = await formatDigest({ cursor: 4, gap: false, events, view })
+  for (const { seq, event } of events) {
+    const line = text.split('\n').find(row => row.startsWith(`【事件 #${seq}】`))
+    assert.ok(line.includes(`被 @linxiao 驱赶，HP ${event.hp}`))
+    assert.equal(line.includes('回到出生点'), event.knockedOut)
+  }
+})
+
 test('050 A3 failed stdout leaves cursor uncommitted; two server addresses advance independently', async t => {
   const raw = JSON.stringify(sample)
   let bytes, cursor

@@ -721,6 +721,9 @@
           "$ref" : "#/$defs/Digest"
         },
         {
+          "$ref" : "#/$defs/Hit"
+        },
+        {
           "$ref" : "#/$defs/Invited"
         },
         {
@@ -738,6 +741,7 @@
           "BodyDone" : "#/$defs/BodyDone",
           "CircleChanged" : "#/$defs/CircleChanged",
           "Digest" : "#/$defs/Digest",
+          "Hit" : "#/$defs/Hit",
           "Invited" : "#/$defs/Invited",
           "Left" : "#/$defs/Left",
           "Said" : "#/$defs/Said"
@@ -1453,6 +1457,32 @@
         "kind" : {
           "type" : "string",
           "const" : "Greet"
+        }
+      }
+    },
+    "Hit" : {
+      "title" : "Hit",
+      "type" : "object",
+      "required" : [
+        "by",
+        "hp",
+        "knockedOut",
+        "kind"
+      ],
+      "properties" : {
+        "by" : {
+          "type" : "string"
+        },
+        "hp" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "knockedOut" : {
+          "type" : "boolean"
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "Hit"
         }
       }
     },

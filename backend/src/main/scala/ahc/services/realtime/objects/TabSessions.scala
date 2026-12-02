@@ -13,20 +13,23 @@ object AccountTabs:
   val empty: AccountTabs = AccountTabs(Vector.empty, None)
 
 object TabSessions: // [FROZEN]
-  def connect(s: AccountTabs, id: ConnectionId, delegation: ActorKind): (AccountTabs, TabRole) =
+  def connect(s: AccountTabs, id: ConnectionId, delegation: ActorKind, home: Boolean = false): (AccountTabs, TabRole) =
     s.tabs.find(_.id == id) match
       case Some(tab) => (s, tab.role)
       case None =>
         val role = delegation match
           case ActorKind.Agent => TabRole.Monitor
-          case ActorKind.Human => if s.tabs.isEmpty then TabRole.Pilot else TabRole.Occupied
+          case ActorKind.Human if home => TabRole.Monitor
+          case ActorKind.Human => if s.tabs.exists(_.role == TabRole.Pilot) then TabRole.Occupied else TabRole.Pilot
         (AccountTabs(s.tabs :+ Tab(id, role), None), role)
 
-  def assignRoles(s: AccountTabs, delegation: ActorKind): (AccountTabs, List[(ConnectionId, TabRole)]) =
-    val tabs = s.tabs.zipWithIndex.map { case (tab, index) =>
+  def assignRoles(s: AccountTabs, delegation: ActorKind, home: Set[ConnectionId] = Set.empty): (AccountTabs, List[(ConnectionId, TabRole)]) =
+    val pilot = s.tabs.find(tab => !home(tab.id)).map(_.id)
+    val tabs = s.tabs.map { tab =>
       val role = delegation match
         case ActorKind.Agent => TabRole.Monitor
-        case ActorKind.Human => if index == 0 then TabRole.Pilot else TabRole.Occupied
+        case ActorKind.Human if home(tab.id) => TabRole.Monitor
+        case ActorKind.Human => if pilot.contains(tab.id) then TabRole.Pilot else TabRole.Occupied
       tab.copy(role = role)
     }
     val changes = s.tabs.zip(tabs).collect {
@@ -41,9 +44,10 @@ object TabSessions: // [FROZEN]
         val remaining = s.tabs.filterNot(_.id == id)
         if remaining.isEmpty then
           (AccountTabs(Vector.empty, Some(now.plusSeconds(rules.presenceGraceSec))), Nil)
-        else if removed.role == TabRole.Pilot then
-          val pilot = remaining.head.copy(role = TabRole.Pilot)
-          (AccountTabs(remaining.updated(0, pilot), None), List(pilot.id -> pilot.role))
+        else if removed.role == TabRole.Pilot && remaining.exists(_.role == TabRole.Occupied) then
+          val index = remaining.indexWhere(_.role == TabRole.Occupied)
+          val pilot = remaining(index).copy(role = TabRole.Pilot)
+          (AccountTabs(remaining.updated(index, pilot), None), List(pilot.id -> pilot.role))
         else (AccountTabs(remaining, None), Nil)
 
   def takeOver(s: AccountTabs, id: ConnectionId): (AccountTabs, List[(ConnectionId, TabRole)]) =

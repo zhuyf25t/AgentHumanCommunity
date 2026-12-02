@@ -63,6 +63,7 @@ enum AgentEvent derives ConfiguredCodec, Schema:
   case Said(ref: ShortRef, place: ChatPlace, line: Line)
   case Digest(ref: ShortRef, place: ChatPlace, lines: List[Line], skipped: Int)
   case CircleChanged(ref: ShortRef, name: ChannelName, stage: Option[CircleStage])
+  case Hit(by: Handle, hp: Int, knockedOut: Boolean)
   case BodyDone(reason: String)
   case Answered(ask: ShortRef, choice: Int)
 final case class EventEnvelope(seq: Long, at: Timestamp, event: AgentEvent) derives Codec.AsObject, Schema

@@ -27,6 +27,10 @@ private[world] object WorldTables:
           (Tile(x, y), Mp(mp), Hp(hp), Timestamp.fromInstant(since.toInstant), actorKind(agent))
         }
 
+  def cooldown(id: AccountId): ConnectionIO[Option[Timestamp]] =
+    sql"SELECT social_cooldown_until FROM avatars WHERE account_id = ${id.value}"
+      .query[Option[OffsetDateTime]].option.map(_.flatten.map(at => Timestamp.fromInstant(at.toInstant)))
+
   def delegation(id: AccountId): ConnectionIO[ActorKind] =
     sql"SELECT delegation = 'agent' FROM avatars WHERE account_id = ${id.value}".query[Boolean].option
       .map(agent => actorKind(agent.contains(true)))
@@ -50,4 +54,6 @@ private[world] object WorldTables:
     val at = avatar.vitalsAt.instant.atOffset(ZoneOffset.UTC)
     val vitals = fr"UPDATE avatars SET tile_x = ${tile.x}, tile_y = ${tile.y}, mp = ${avatar.mp.value}, vitals_at = $at"
     val health = hp.fold(Fragment.empty)(value => fr", hp = ${value.value}")
-    (vitals ++ health ++ fr"WHERE account_id = ${id.value}").update.run.void
+    val cooldown = avatar.socialCooldownUntil.fold(Fragment.empty)(until =>
+      fr", social_cooldown_until = ${until.instant.atOffset(ZoneOffset.UTC)}")
+    (vitals ++ health ++ cooldown ++ fr"WHERE account_id = ${id.value}").update.run.void

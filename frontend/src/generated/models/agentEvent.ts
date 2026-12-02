@@ -9,8 +9,9 @@ import type { Approached } from './approached';
 import type { BodyDone } from './bodyDone';
 import type { CircleChanged } from './circleChanged';
 import type { Digest } from './digest';
+import type { Hit } from './hit';
 import type { Invited } from './invited';
 import type { Left } from './left';
 import type { Said } from './said';
 
-export type AgentEvent = Answered | Approached | BodyDone | CircleChanged | Digest | Invited | Left | Said;
+export type AgentEvent = Answered | Approached | BodyDone | CircleChanged | Digest | Hit | Invited | Left | Said;

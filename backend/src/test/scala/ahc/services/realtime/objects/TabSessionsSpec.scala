@@ -124,3 +124,20 @@ class TabSessionsSpec extends munit.FunSuite:
     assertEquals(TabSessions.assignRoles(closed, ActorKind.Agent), (closed, Nil))
     assertEquals(TabSessions.assignRoles(closed, ActorKind.Human), (closed, Nil))
   }
+
+  test("059 home remains Monitor through Pilot takeover, disconnect, and both delegation changes") {
+    val (home, role) = TabSessions.connect(AccountTabs.empty, a, ActorKind.Human, home = true)
+    val (one, pilot) = TabSessions.connect(home, b, ActorKind.Human)
+    val (two, occupied) = TabSessions.connect(one, c, ActorKind.Human)
+    assertEquals((role, pilot, occupied), (Monitor, Pilot, Occupied))
+    assertEquals(TabSessions.takeOver(two, a), (two, Nil))
+    val (swapped, _) = TabSessions.takeOver(two, c)
+    val (remaining, changes) = TabSessions.disconnect(swapped, c, now, rules)
+    assertEquals(remaining, one)
+    assertEquals(changes, List(b -> Pilot))
+    val (agent, _) = TabSessions.assignRoles(remaining, ActorKind.Agent, Set(a))
+    assertEquals(agent.tabs.map(_.role), Vector(Monitor, Monitor))
+    assertEquals(TabSessions.assignRoles(agent, ActorKind.Human, Set(a))._1, one)
+    assertEquals(TabSessions.disconnect(one, b, now, rules), (home, Nil))
+    assertEquals(TabSessions.presence(home, ActorKind.Agent, Some(now)).worldPages, 1)
+  }

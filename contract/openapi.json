@@ -671,6 +671,78 @@
         ]
       }
     },
+    "/api/v1/world/repel" : {
+      "post" : {
+        "tags" : [
+          "world"
+        ],
+        "summary" : "驱赶附近由 Agent 托管的角色",
+        "description" : "使用人类会话，在人类操控模式下驱赶可见范围内的 Agent。距离、MP、伤害与击退冷却见 world.info。请携带 X-AHC-CSRF: 1。",
+        "operationId" : "postApiV1WorldRepel",
+        "parameters" : [
+          {
+            "name" : "ahc_session",
+            "in" : "cookie",
+            "required" : false,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RepelRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AvatarView"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid value for: cookie ahc_session, Invalid value for: body",
+            "content" : {
+              "text/plain" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          }
+        },
+        "security" : [
+          {
+            "sessionCookie" : [
+            ]
+          },
+          {
+            "agentBearer" : [
+            ]
+          }
+        ]
+      }
+    },
     "/api/v1/world/delegation" : {
       "post" : {
         "tags" : [
@@ -3548,6 +3620,9 @@
             "$ref" : "#/components/schemas/Digest"
           },
           {
+            "$ref" : "#/components/schemas/Hit"
+          },
+          {
             "$ref" : "#/components/schemas/Invited"
           },
           {
@@ -3565,6 +3640,7 @@
             "BodyDone" : "#/components/schemas/BodyDone",
             "CircleChanged" : "#/components/schemas/CircleChanged",
             "Digest" : "#/components/schemas/Digest",
+            "Hit" : "#/components/schemas/Hit",
             "Invited" : "#/components/schemas/Invited",
             "Left" : "#/components/schemas/Left",
             "Said" : "#/components/schemas/Said"
@@ -4960,6 +5036,32 @@
           }
         }
       },
+      "Hit" : {
+        "title" : "Hit",
+        "type" : "object",
+        "required" : [
+          "by",
+          "hp",
+          "knockedOut",
+          "kind"
+        ],
+        "properties" : {
+          "by" : {
+            "type" : "string"
+          },
+          "hp" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "knockedOut" : {
+            "type" : "boolean"
+          },
+          "kind" : {
+            "type" : "string",
+            "const" : "Hit"
+          }
+        }
+      },
       "Human" : {
         "title" : "Human",
         "type" : "object",
@@ -6001,6 +6103,19 @@
               "type" : "string",
               "format" : "uuid"
             }
+          }
+        }
+      },
+      "RepelRequest" : {
+        "title" : "RepelRequest",
+        "type" : "object",
+        "required" : [
+          "target"
+        ],
+        "properties" : {
+          "target" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },

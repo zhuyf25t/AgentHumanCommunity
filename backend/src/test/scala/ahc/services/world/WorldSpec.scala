@@ -80,6 +80,128 @@ class WorldSpec extends CatsEffectSuite:
     case WalkResult.Accepted(self) => self
     case other => fail(s"expected Moved, got $other")
 
+  test("059 repel requires a present Human pilot, an Agent target in sight within three tiles and sufficient MP") {
+    val origin = Tile(3, 3)
+    val obstacle = Tile(4, 3)
+    val grid = WalkGrid.from(10, 8, Vector.tabulate(80)(i =>
+      if i == obstacle.y * 10 + obstacle.x then Terrain.Building else Terrain.Grass)).toOption.get
+    for
+      world <- WorldApi.live(LoadedMap(map().meta.copy(spawn = origin), grid), database(), IO.pure(start))
+      owner <- actor("repel_rules")
+      other <- actor("repel_victim")
+      target = other.account.id
+      absent <- world.repel(owner, target)
+      _ <- world.enter(owner.account.id) *> world.enter(target)
+      human <- world.repel(owner, target)
+      _ <- world.setDelegation(target, ActorKind.Agent)
+      agent <- world.repel(owner.copy(via = ActorKind.Agent), target)
+      _ <- world.setDelegation(owner.account.id, ActorKind.Agent)
+      delegated <- world.repel(owner, target)
+      _ <- world.setDelegation(owner.account.id, ActorKind.Human)
+      pilot = other.copy(via = ActorKind.Agent)
+      _ <- world.teleport(pilot, Tile(5, 3)).map(success)
+      occluded <- world.repel(owner, target)
+      _ <- world.teleport(pilot, Tile(3, 7)).map(success)
+      far <- world.repel(owner, target)
+      _ <- world.teleport(pilot, Tile(3, 6)).map(success)
+      boundary <- world.repel(owner, target).map(success)
+      _ <- world.spend(owner.account.id, Mp(85)).map(success)
+      poor <- world.repel(owner, target)
+      hp <- world.selfStatus(target)
+      balance <- world.selfStatus(owner.account.id)
+    yield
+      assertEquals(absent.swap.toOption, Some(CommandError.Conflict("notInWorld")))
+      assertEquals(human.swap.toOption, Some(CommandError.Forbidden("humanTarget")))
+      assertEquals(agent.swap.toOption, Some(CommandError.Forbidden("humanOnly")))
+      assertEquals(delegated.swap.toOption, Some(CommandError.Forbidden("delegatedToAgent")))
+      assertEquals(List(occluded, far).map(_.swap.toOption), List.fill(2)(Some(CommandError.OutOfRange(3))))
+      assertEquals(boundary.controller, Controller.Agent(WorldTypes.Hp(75)))
+      assertEquals(poor.swap.toOption, Some(CommandError.NotEnoughMp(rules.repelCost, Mp(5))))
+      assertEquals(hp.map(_.avatar), Some(boundary))
+      assertEquals(balance.map(_.mp), Some(Mp(5)))
+  }
+
+  test("059 four hits reset the body at the nearest free spawn, preserve cooldown on re-entry, and allow movement") {
+    for
+      s <- scenario("repel_sender")
+      victim <- actor("repel_target")
+      target = victim.account.id
+      _ <- s.world.enter(s.id) *> s.world.enter(target) *> s.world.setDelegation(target, ActorKind.Agent)
+      _ <- s.world.setBody(target, BodyMode.SeekCrowd, None, None).map(success)
+      first <- s.world.repel(s.owner, target).map(success)
+      _ <- s.clock.update(_.plusSeconds(10))
+      regrown <- s.world.selfStatus(target)
+      _ <- s.clock.update(_.plusSeconds(1000))
+      hits <- List.fill(4)(()).traverse(_ => s.world.repel(s.owner, target).map(success))
+      result <- s.world.selfStatus(target)
+      idle <- s.world.bodyMode(target)
+      _ <- s.world.leave(target)
+      offline <- s.world.checkSocial(target)
+      back <- s.world.enter(target)
+      moveTile = List(Facing.N, Facing.E, Facing.S, Facing.W).map(back.avatar.tile.next)
+        .find(t => t != spawn && map().grid.isWalkable(t)).get
+      moved <- s.world.moveTo(victim.copy(via = ActorKind.Agent), moveTile)
+      _ <- s.advance(250)
+      arrived <- s.world.selfStatus(target)
+      _ <- s.clock.set(start.plusSeconds(1309))
+      before <- s.world.checkSocial(target)
+      _ <- s.clock.set(start.plusSeconds(1310))
+      restored <- s.world.checkSocial(target)
+      expired <- s.world.selfStatus(target)
+    yield
+      val until = start.plusSeconds(1310)
+      assertEquals(first.controller, Controller.Agent(WorldTypes.Hp(75)))
+      assertEquals(regrown.map(_.avatar.controller), Some(Controller.Agent(WorldTypes.Hp(76))))
+      assertEquals(hits.map(_.controller), List(75, 50, 25, 100).map(n => Controller.Agent(WorldTypes.Hp(n))))
+      assertEquals(result.flatMap(_.socialCooldownUntil), Some(until))
+      assertEquals(back.socialCooldownUntil, Some(until))
+      assertEquals(back.avatar.tile.distanceTo(spawn), 1.0)
+      assertEquals(idle, BodyMode.Idle)
+      assertEquals(List(offline, before), List.fill(2)(Left(CommandError.Cooldown(until))))
+      assert(moved.isRight)
+      assertEquals(arrived.map(_.avatar.tile), Some(moveTile))
+      assert(restored.isRight && expired.flatMap(_.socialCooldownUntil).isEmpty)
+  }
+
+  test("059 cooldown rejects acquaintance, circle creation, circle and group invites, and chat until the expiry instant") {
+    import ahc.services.chat.api.{ChatApi, ConversationAccess}
+    import ahc.services.chat.objects.SendRequest
+    import ahc.services.chat.objects.ChatTypes.MessageBody
+    import ahc.services.social.api.SocialApi
+    import ahc.services.social.objects.*
+    import ahc.services.social.objects.SocialTypes.{ChannelName, CircleId, GroupId}
+    import ahc.shared.SharedTypes.IdempotencyKey
+    def key = IdempotencyKey(UUID.randomUUID())
+    for
+      s <- scenario("repel_social")
+      victim <- actor("repel_friend")
+      other <- actor("repel_peer")
+      id = victim.account.id
+      _ <- List(s.id, id, other.account.id).traverse_(s.world.enter)
+      internal = ChatApi.live(database(), ConversationAccess.denyAll, s.clock.get)
+      social <- SocialApi.live(database(), internal, s.world, s.clock.get)
+      chat = ChatApi.live(database(), social.access, s.clock.get)
+      _ <- social.acquaint(victim, AcquaintRequest(s.id, key)).map(success)
+      friends <- social.respond(s.owner, RespondRequest(id, InvitationSubject.Acquaint, true)).map(success)
+      send = SendRequest(friends.friends.head.conversation, MessageBody.parse("hello").toOption.get, key)
+      draw = CircleCreateRequest(ChannelName.parse("冷却").toOption.get, key)
+      greet = AcquaintRequest(other.account.id, key)
+      _ <- s.world.setDelegation(id, ActorKind.Agent)
+      _ <- List.fill(4)(()).traverse_(_ => s.world.repel(s.owner, id).map(success))
+      agent = victim.copy(via = ActorKind.Agent)
+      denied <- List(social.acquaint(agent, greet).map(_.void), social.createCircle(agent, draw).map(_.void),
+        social.inviteCircle(agent, CircleInviteRequest(CircleId(UUID.randomUUID()), s.id, key)).map(_.void),
+        social.inviteGroup(victim, GroupInviteRequest(GroupId(UUID.randomUUID()), s.id)).map(_.void),
+        chat.send(agent, send).map(_.void)).sequence
+      _ <- s.clock.set(start.plusSeconds(rules.knockoutCooldownSec))
+      message <- chat.send(agent, send)
+      invitation <- social.acquaint(agent, greet)
+      circle <- social.createCircle(agent, draw)
+    yield
+      assertEquals(denied, List.fill(5)(Left(CommandError.Cooldown(start.plusSeconds(rules.knockoutCooldownSec)))))
+      assert(message.isRight && invitation.isRight && circle.isRight)
+  }
+
   test("W1 info returns the real auditorium and default game rules") {
     scenario("world01").flatMap(_.world.info).map { info =>
       assertEquals(info.map.version, "m0-auditorium-20261129")

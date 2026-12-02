@@ -37,6 +37,7 @@ import java.util.UUID
 private[social] final class SocialTestWorld(
     val positions: Ref[IO, List[AvatarView]], val balances: Ref[IO, Map[AccountId, Mp]]
 ) extends WorldApi:
+  export WorldApi.m0Placeholder.{repel, checkSocial}
   export WorldApi.m0Placeholder.{info, enter, leave, walk, takeCorrection, teleport, snapshotAll}
   export WorldApi.m0Placeholder.{delegation, setDelegation, agentSeen, agentLastSeen}
   export WorldApi.m0Placeholder.{moveTo, advance, bodyMode, setBody, bodyNotices, bodyCircle, circleDestination}

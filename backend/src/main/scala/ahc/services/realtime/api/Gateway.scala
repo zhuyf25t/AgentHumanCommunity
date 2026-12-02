@@ -29,7 +29,7 @@ object GatewayTiming:
       100.millis, 1.second)
 
 trait Gateway: // [FROZEN]
-  def session(account: AccountId): Resource[IO, (Stream[IO, WebSocketFrame], Pipe[IO, WebSocketFrame, Unit])]
+  def session(account: AccountId, home: Boolean = false): Resource[IO, (Stream[IO, WebSocketFrame], Pipe[IO, WebSocketFrame, Unit])]
   def gate(account: AccountId): IO[AgentGate]
   def agentSeen(account: AccountId): IO[AgentGate]
   def setDelegation(account: AccountId, delegation: ActorKind): IO[AgentGate]
@@ -58,7 +58,7 @@ object Gateway:
     def stream: Stream[IO, WebSocketFrame] =
       Stream.fromQueueUnterminated(queue).interruptWhen(closed.get.as(Right(()))) ++ Stream.eval(closed.get)
 
-  private case class Peer(account: AccountId, out: Outbox, lastSeen: Timestamp, texts: Vector[Timestamp],
+  private case class Peer(account: AccountId, home: Boolean, out: Outbox, lastSeen: Timestamp, texts: Vector[Timestamp],
                           previous: Ref[IO, Set[AccountId]])
   // Reference equality lets an optimistic reader detect publications with the same blockers.
   private final class GatePublication(val blockers: List[Blocker])
@@ -190,13 +190,14 @@ object Gateway:
         entered <- if shouldBeOnline && current.isEmpty then world.enter(account).map(Some(_)) else IO.pure(None)
         _ <- world.leave(account).whenA(!shouldBeOnline && current.nonEmpty)
         // A Human TakeOver changes the Pilot without changing which tab opened first.
-        needsRoles = tabs.tabs.exists(tab => (tab.role == TabRole.Monitor) != (delegation == ActorKind.Agent))
-        (assigned, reassigned) = if needsRoles then TabSessions.assignRoles(tabs, delegation) else (tabs, Nil)
+        peers = joining.fold(previous.peers) { (id, peer) => previous.peers.updated(id, peer) }
+        home = tabs.tabs.iterator.collect { case tab if peers(tab.id).home => tab.id }.toSet
+        needsRoles = tabs.tabs.exists(tab => (tab.role == TabRole.Monitor) != (home(tab.id) || delegation == ActorKind.Agent))
+        (assigned, reassigned) = if needsRoles then TabSessions.assignRoles(tabs, delegation, home) else (tabs, Nil)
         gateChanged = presenceChanged || !previous.hasCurrentBlockers(account, gate)
         controlChanged = entered.nonEmpty || current.exists(_ => !shouldBeOnline || previousDelegation.exists(_ != delegation))
         controller = entered.orElse(current).filter(_ => shouldBeOnline).map(_.avatar.controller)
         _ <- IO.uncancelable { _ =>
-          val peers = joining.fold(previous.peers) { (id, peer) => previous.peers.updated(id, peer) }
           joining.traverse_ { (_, peer) =>
             val welcome = ServerFrame.Welcome(assigned.tabs.last.role, info, gate)
             val status = entered.orElse(current).filter(_ => shouldBeOnline).map(ServerFrame.Status.apply)
@@ -220,17 +221,17 @@ object Gateway:
         reconcile(account, now, AccountTabs.empty).void.whenA(TabSessions.graceExpired(s.tabs(account), now))
       }
 
-    private def connect(id: ConnectionId, account: AccountId, out: Outbox): IO[Unit] = locks.withKey(account) {
+    private def connect(id: ConnectionId, account: AccountId, out: Outbox, home: Boolean): IO[Unit] = locks.withKey(account) {
       whileReconciling(account) {
         for
           now <- clock
           _ <- expireIfDue(account, now)
           s <- state.get
           delegation <- world.delegation(account)
-          (tabs, _) = TabSessions.connect(s.tabs(account), id, delegation)
+          (tabs, _) = TabSessions.connect(s.tabs(account), id, delegation, home)
           previous <- Ref.of[IO, Set[AccountId]](Set.empty)
           connectedAt <- clock
-          peer = Peer(account, out, connectedAt, Vector.empty, previous)
+          peer = Peer(account, home, out, connectedAt, Vector.empty, previous)
           // Ping and roster only see the new socket after its initial frames have been queued.
           _ <- reconcile(account, connectedAt, tabs, presenceChanged = true, joining = Some(id -> peer))
         yield ()
@@ -292,7 +293,7 @@ object Gateway:
       }
     }
 
-    def session(account: AccountId): Resource[IO, (Stream[IO, WebSocketFrame], Pipe[IO, WebSocketFrame, Unit])] =
+    def session(account: AccountId, home: Boolean): Resource[IO, (Stream[IO, WebSocketFrame], Pipe[IO, WebSocketFrame, Unit])] =
       for
         id <- Resource.eval(IO(ConnectionId(UUID.randomUUID())))
         queue <- Resource.eval(Queue.bounded[IO, WebSocketFrame](128))
@@ -300,7 +301,7 @@ object Gateway:
         writer <- Resource.eval(Mutex[IO])
         lastStatus <- Resource.eval(Ref.of[IO, Option[(AvatarView, Option[Route])]](None))
         out = Outbox(queue, closed, writer, lastStatus)
-        _ <- Resource.make(connect(id, account, out))(_ => locks.withKey(account)(clock.flatMap(disconnect(id, _))))
+        _ <- Resource.make(connect(id, account, out, home))(_ => locks.withKey(account)(clock.flatMap(disconnect(id, _))))
       yield (out.stream, _.evalMap(receive(account, id, _)))
 
     private def rosters(supervisor: Supervisor[IO], pendingStatuses: Ref[IO, Set[AccountId]]): IO[Unit] =

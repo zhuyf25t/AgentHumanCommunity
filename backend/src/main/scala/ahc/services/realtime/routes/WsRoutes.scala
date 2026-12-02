@@ -60,7 +60,7 @@ object WsRoutes:
                 case Right(actor) if actor.via == ActorKind.Human =>
                   // 握手成功后才启动流。断开、失败或取消均由该流释放 session。
                   builder.withFilterPingPongs(false).build { (incoming: Stream[IO, WebSocketFrame]) =>
-                    Stream.resource(gateway.session(actor.account.id)).flatMap { (send, receive) =>
+                    Stream.resource(gateway.session(actor.account.id, home = request.params.get("view").contains("home"))).flatMap { (send, receive) =>
                       if traceWalks then
                         val trace = new WalkTrace(actor.account.id)
                         val traffic = send.evalTap(trace.sending).mergeHaltBoth(incoming.evalTap(trace.received).through(receive).drain)

@@ -3,7 +3,7 @@ package ahc.services.world.routes
 import ahc.infrastructure.Auth
 import ahc.services.realtime.api.Gateway
 import ahc.services.world.api.WorldApi
-import ahc.services.world.objects.{AgentGate, DelegationRequest, MoveTicket, MoveToRequest, SelfStatus, TeleportRequest, WorldInfo}
+import ahc.services.world.objects.{AvatarView, RepelRequest, AgentGate, DelegationRequest, MoveTicket, MoveToRequest, SelfStatus, TeleportRequest, WorldInfo}
 import ahc.shared.ApiJson.*
 import ahc.shared.{AgentText, ApiTags, CommandError}
 import cats.effect.IO
@@ -53,6 +53,16 @@ object WorldRoutes:
       "每走一格消耗 0.5 MP，MP 不足也不会被拒绝，扣到 0 为止。服务器以每秒 4 格推进，arriveAt 是预计到达时刻。" +
       "新的 move-to 会取代旧路径，穿越会取消路径。")
 
+  val repel = endpoint.post
+    .in("api" / "v1" / "world" / "repel")
+    .securityIn(Auth.credentials)
+    .in(jsonBody[RepelRequest])
+    .errorOut(CommandError.output)
+    .out(jsonBody[AvatarView])
+    .tag("world")
+    .summary("驱赶附近由 Agent 托管的角色")
+    .description("使用人类会话，在人类操控模式下驱赶可见范围内的 Agent。距离、MP、伤害与击退冷却见 world.info。" + AgentText.csrf)
+
   val delegation = endpoint.post
     .in("api" / "v1" / "world" / "delegation")
     .securityIn(Auth.credentials)
@@ -66,12 +76,13 @@ object WorldRoutes:
     .summary("切换托管设置")
     .description("使用人类会话选择 Human 或 Agent，返回更新后的闸门状态。需携带 X-AHC-CSRF: 1。")
 
-  val endpoints: List[AnyEndpoint] = List(info, teleport, moveTo, delegation)
+  val endpoints: List[AnyEndpoint] = List(info, teleport, moveTo, repel, delegation)
 
   def serverEndpoints(auth: Auth, world: WorldApi, gateway: Gateway): List[ServerEndpoint[Any, IO]] = List(
     info.serverLogicSuccess[IO](_ => world.info),
     teleport.serverSecurityLogic(auth.authenticate).serverLogic(actor => request => world.teleport(actor, request.target)),
     moveTo.serverSecurityLogic(auth.authenticate).serverLogic(actor => request => world.moveTo(actor, request.target)),
+    repel.serverSecurityLogic(Auth.humanOnly(auth)).serverLogic(actor => request => world.repel(actor, request.target)),
     delegation.serverSecurityLogic(Auth.humanOnly(auth)).serverLogicSuccess { actor => request =>
       gateway.setDelegation(actor.account.id, request.delegation)
     }

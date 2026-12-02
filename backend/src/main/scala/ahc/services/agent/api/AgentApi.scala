@@ -78,7 +78,12 @@ object AgentApi:
 
     def look(actor: Actor) = model.view(actor).value
     def act(actor: Actor, action: AgentAction, retryKey: Option[IdempotencyKey]) =
-      def run = (actions.run(actor, action, retryKey) *> model.view(actor)).value
+      def run =
+        val allowed = action match
+          case _: AgentAction.Say | _: AgentAction.Greet | _: AgentAction.DrawCircle | _: AgentAction.InviteTo | _: AgentAction.Join =>
+            cats.data.EitherT(world.checkSocial(actor.account.id))
+          case _ => cats.data.EitherT.rightT[IO, CommandError](())
+        (allowed *> actions.run(actor, action, retryKey) *> model.view(actor)).value
       (action, retryKey) match
         case (ask: AgentAction.Ask, key) => asks.post(actor.account.id, ask, key, run)
         case (_: AgentAction.InviteTo, Some(key)) =>
@@ -132,6 +137,10 @@ object AgentApi:
         (prior.updatedWith(c.id)(_ => stage.map(_ => c)), prior.get(c.id))
       }
     private def body(n: BodyNotice): IO[Unit] = n match
+      case BodyNotice.Hit(target, by, handle, hp, knockedOut, controller, witnesses, at) =>
+        update(target)(_.append(AgentEvent.Hit(handle, hp, knockedOut), at)) *>
+          bus.publish(witnesses, Event.World(WorldEvent.Repelled(target, by, controller))) *>
+          bus.selfChanged(by) *> bus.selfChanged(target)
       case BodyNotice.Done(id, reason, at) => update(id)(_.append(AgentEvent.BodyDone(reason), at))
       case BodyNotice.Sight(id, ids, at) =>
         ids.toList.parTraverse(model.handle).flatMap(hs => update(id)(_.sight(hs.flatten.toSet, at)))
@@ -141,7 +150,6 @@ object AgentApi:
       case BusItem.Domain(_, Event.World(WorldEvent.GateChanged(id, gate))) if gate.blockers.nonEmpty =>
         boxes.get.flatMap(_.get(id).traverse_(_.update(m => m.copy(gateEpoch = m.gateEpoch + 1,
           buffer = m.buffer.copy(visible = Set.empty)))))
-      case BusItem.Domain(_, Event.World(WorldEvent.Repelled(id, _, _))) => world.setBody(id, BodyMode.Idle, None, None).void
       case BusItem.Domain(_, Event.World(_)) => IO.unit
       case BusItem.Domain(audience, e) =>
         e match

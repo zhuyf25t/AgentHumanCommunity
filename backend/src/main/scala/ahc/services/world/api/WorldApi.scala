@@ -1,7 +1,7 @@
 package ahc.services.world.api
 
 import ahc.services.identity.objects.{Actor, ActorKind}
-import ahc.services.identity.objects.IdentityTypes.AccountId
+import ahc.services.identity.objects.IdentityTypes.{AccountId, Handle}
 import ahc.services.world.objects.*
 import cats.effect.std.Queue
 import java.util.UUID
@@ -18,6 +18,8 @@ import doobie.postgres.implicits.*
 
 
 private[ahc] enum BodyNotice:
+  case Hit(target: AccountId, by: AccountId, handle: Handle, hp: Int, knockedOut: Boolean,
+           controller: Controller, witnesses: Set[AccountId], at: Timestamp)
   case Sight(account: AccountId, visible: Set[AccountId], at: Timestamp)
   case Done(account: AccountId, reason: String, at: Timestamp)
 
@@ -28,6 +30,8 @@ trait WorldApi: // [FROZEN]
   private[ahc] def bodyCircle(id: UUID, center: Option[(Tile, Boolean)]): IO[Unit]
   private[ahc] def bodyNotices: fs2.Stream[IO, BodyNotice]
   def visible(from: Tile): Set[Tile]
+  def repel(actor: Actor, target: AccountId): IO[Either[CommandError, AvatarView]]
+  private[ahc] def checkSocial(account: AccountId): IO[Either[CommandError, Unit]]
   def takeCorrection(account: AccountId): IO[Option[Tile]]
   def info: IO[WorldInfo] // [FROZEN]
   def enter(account: AccountId): IO[SelfStatus]
@@ -60,6 +64,8 @@ object WorldApi:
   private val notInWorld = CommandError.Conflict("notInWorld")
 
   val m0Placeholder: WorldApi = new WorldApi:
+    def repel(actor: Actor, target: AccountId) = IO.pure(Left(notInWorld))
+    def checkSocial(account: AccountId) = IO.pure(Right(()))
     def visible(from: Tile): Set[Tile] = Set(from)
     def takeCorrection(account: AccountId): IO[Option[Tile]] = IO.pure(None)
     def circleDestination(id: AccountId, center: Tile) = IO.pure(None)
@@ -209,7 +215,7 @@ object WorldApi:
         AvatarView(id, state.tile, state.facing, agent.fold[Controller](Controller.Human)(s => Controller.Agent(s.hp)))
 
       private def status(id: AccountId, avatar: OnlineAvatar): SelfStatus =
-        SelfStatus(view(id, avatar.state, avatar.agent), avatar.state.mp, None, avatar.state.route)
+        SelfStatus(view(id, avatar.state, avatar.agent), avatar.state.mp, avatar.state.socialCooldownUntil, avatar.state.route)
 
       private def stopMoving(state: AvatarState): AvatarState =
         state.copy(stride = None, path = Nil, queued = None, target = None, correction = None)
@@ -221,7 +227,8 @@ object WorldApi:
 
       private def settled(state: AvatarState, now: Timestamp): AvatarState =
         if now.isBefore(state.vitalsAt) then state
-        else state.copy(mp = Vitals.regenMp(state.mp, state.vitalsAt, now, rules), vitalsAt = now)
+        else state.copy(mp = Vitals.regenMp(state.mp, state.vitalsAt, now, rules), vitalsAt = now,
+          socialCooldownUntil = state.socialCooldownUntil.filter(now.isBefore))
 
       private def settled(avatar: OnlineAvatar, now: Timestamp): OnlineAvatar =
         avatar.copy(state = settled(avatar.state, now), agent = avatar.agent.map(AgentState.settle(_, now, rules)))
@@ -243,15 +250,16 @@ object WorldApi:
             case None =>
               for
                 cached <- delegations.get.map(_.get(account))
-                loaded <- WorldTables.loadOrCreate(account, map.meta.spawn, now, rules).transact(xa)
-                (tile, mp, hp, since, storedDelegation) = loaded
+                loaded <- (WorldTables.loadOrCreate(account, map.meta.spawn, now, rules), WorldTables.cooldown(account)).tupled.transact(xa)
+                (row, cooldown) = loaded
+                (tile, mp, hp, since, storedDelegation) = row
                 delegation = cached.getOrElse(storedDelegation)
                 preferred = if map.grid.isWalkable(tile) then tile else map.meta.spawn
                 agent = Option.when(delegation == ActorKind.Agent)(AgentState(hp, since))
                 _ <- delegations.update(_.updated(account, delegation))
                 self <- online.modify { current =>
                   val spawn = Movement.nearestFree(map.grid, preferred, occupied(account, current)).getOrElse(preferred)
-                  val avatar = settled(OnlineAvatar(AvatarState(spawn, Facing.S, mp, since, spawn), agent), now)
+                  val avatar = settled(OnlineAvatar(AvatarState(spawn, Facing.S, mp, since, spawn, socialCooldownUntil = cooldown), agent), now)
                   (current.updated(account, avatar), status(account, avatar))
                 }
               yield self
@@ -317,6 +325,58 @@ object WorldApi:
               }
         }
       }
+
+      def checkSocial(account: AccountId): IO[Either[CommandError, Unit]] = locks.withKey(account) {
+        for
+          current <- online.get
+          until <- current.get(account) match
+            case Some(a) => IO.pure(a.state.socialCooldownUntil)
+            case None => WorldTables.cooldown(account).transact(xa)
+          now <- clock
+        yield until.filter(now.isBefore).fold[Either[CommandError, Unit]](Right(()))(at => Left(CommandError.Cooldown(at)))
+      }
+
+      def repel(actor: Actor, target: AccountId): IO[Either[CommandError, AvatarView]] =
+        val by = actor.account.id
+        if actor.via != ActorKind.Human then IO.pure(Left(CommandError.Forbidden("humanOnly")))
+        else if by == target then IO.pure(Left(CommandError.Forbidden("self")))
+        else
+          val (first, second) = if by.value.toString < target.value.toString then (by, target) else (target, by)
+          locks.withKey(first)(locks.withKey(second)(IO.uncancelable { _ =>
+            clock.flatMap { now =>
+              online.modify { current =>
+                val hit = for
+                  sender <- current.get(by).map(settled(_, now)).toRight(notInWorld)
+                  _ <- Either.cond(sender.agent.isEmpty, (), CommandError.Forbidden("delegatedToAgent"))
+                  victim <- current.get(target).map(settled(_, now)).toRight(CommandError.NotFound("target"))
+                  agent <- victim.agent.toRight(CommandError.Forbidden("humanTarget"))
+                  tile = victim.state.tile
+                  _ <- Either.cond(sender.state.tile.distanceTo(tile) <= rules.repelRadius && visible(sender.state.tile)(tile),
+                    (), CommandError.OutOfRange(rules.repelRadius))
+                  balance <- Vitals.spend(sender.state.mp, rules.repelCost)
+                  hp = agent.hp - rules.repelDamage
+                  knockedOut = hp.isDepleted
+                  destination <- if knockedOut then Movement.nearestFree(map.grid, map.meta.spawn, occupied(target, current))
+                    .toRight(CommandError.Conflict("noFreeSpawn")) else Right(tile)
+                yield
+                  val nextAgent = if knockedOut then AgentState(rules.hpMax, now) else agent.copy(hp = hp)
+                  val state = if knockedOut then stopMoving(victim.state).copy(tile = destination, lastFree = destination,
+                    socialCooldownUntil = Some(now.plusSeconds(rules.knockoutCooldownSec))) else victim.state
+                  val avatar = view(target, state, Some(nextAgent))
+                  // Capture witnesses at impact, before a knockout changes the target's position.
+                  val witnesses = current.iterator.collect {
+                    case (id, a) if a.state.tile.distanceTo(tile) <= rules.visionRadius && visible(a.state.tile)(tile) => id
+                  }.toSet
+                  val notice = BodyNotice.Hit(target, by, actor.account.handle, hp.value, knockedOut, avatar.controller, witnesses, now)
+                  val next = current.updated(by, sender.copy(state = sender.state.copy(mp = balance)))
+                    .updated(target, victim.copy(state = state, agent = Some(nextAgent)))
+                  (next, (avatar, notice))
+                hit match
+                  case Left(error) => (current, Left(error))
+                  case Right((next, result)) => (next, Right(result))
+              }.flatMap(_.traverse { (avatar, notice) => changes.offer(notice).as(avatar) })
+            }
+          }))
 
       def moveTo(actor: Actor, target: Tile): IO[Either[CommandError, MoveTicket]] =
         val id = actor.account.id

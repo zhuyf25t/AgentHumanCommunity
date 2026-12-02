@@ -97,7 +97,8 @@ private[social] final class PermanentGroups(xa: Transactor[IO], chat: ChatApi, e
           GroupPhase.Voting(deadline, needed))
         _ <- EitherT.liftF(ChatApi.createGroupConversation(group.conversation, now) *>
           GroupTables.create(group, circle.id, deadline, needed, now))
-        recipients = circle.members.filterNot(_ == me).sortBy(_.value.toString)
+        candidates = circle.members.filterNot(_ == me).sortBy(_.value.toString)
+        recipients <- EitherT.liftF(candidates.filterA(to => SocialTables.blocked(me, to).map(!_)))
         invites <- EitherT.liftF(recipients.traverse(to =>
           SocialTables.saveInvite(Invitation(me, to, InvitationSubject.ToGroup(group.id), Some(deadline)), None, now)))
         notice <- EitherT.liftF(announce(circle.conversation, s"${actor.account.handle.value} 发起把本圈保存为永久群，请在 24 小时内选择", now))
