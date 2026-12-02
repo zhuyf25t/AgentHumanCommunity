@@ -202,3 +202,4 @@
 2026-12-02T09:09:12Z | claude | trigger=scheduled | local=2026-12-02T04:09:12-05:00 | 评审 060 r1 DONE；README 圈凝固 90 秒；宣布 M5 前端冻结，候选 M=1033c10，061 可领取
 2026-12-02T09:28:56Z | claude | trigger=scheduled | local=2026-12-02T04:28:56-05:00 | 061 r1 DOING（M=1033c10）；写好 M5.1 验收工单 063（两设备/两账号/两 Agent + 用户实测清单）
 2026-12-02T09:50:54Z | claude | trigger=scheduled | local=2026-12-02T04:50:54-05:00 | 061 r1 BLOCKED（PromoteBanner 达标后丢进度）→ 修复 1a23d94；新候选 M=1a23d94，A2 重做
+2026-12-02T10:08:28Z | claude | trigger=scheduled | local=2026-12-02T05:08:28-05:00 | 061 r1 关闭（候选替换），r2 DOING 于 M=1a23d94；无待评审
