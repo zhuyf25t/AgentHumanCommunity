@@ -1,0 +1,4 @@
+1440x900 wheelMoved=4/22 reachableWheelFailures=0 drag=true click=true locate=true teleport=true
+1366x768 wheelMoved=8/22 reachableWheelFailures=0 drag=true click=true locate=true teleport=true
+390x844 wheelMoved=10/22 reachableWheelFailures=0 drag=true click=true locate=true teleport=true
+exit=1

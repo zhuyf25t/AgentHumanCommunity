@@ -1,0 +1,4 @@
+1440x900 hint=true zoomControls=true locate=true nearEdge=true topLeft=true bottomRight=true recenter=true horizontal=true
+1366x768 hint=true zoomControls=true locate=true nearEdge=true topLeft=true bottomRight=true recenter=true horizontal=true
+390x844 hint=true zoomControls=true locate=true nearEdge=true topLeft=true bottomRight=true recenter=true
+exit=0

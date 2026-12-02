@@ -1,0 +1,3 @@
+1440x900 horizontal-right=true horizontal-left=true vertical-up=true mixed-right-down=true mixed-left-up=true
+1366x768 horizontal-right=true horizontal-left=true vertical-up=true mixed-right-down=true mixed-left-up=true
+exit=0

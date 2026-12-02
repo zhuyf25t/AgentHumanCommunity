@@ -1,0 +1,901 @@
+{
+  "origin": "http://127.0.0.1:18765",
+  "startedUtc": "2026-12-02T18:37:47.823Z",
+  "browserStyleOverride": false,
+  "sizes": {
+    "1440x900": {
+      "steps": [
+        {
+          "kind": "horizontal-right",
+          "cursor": {
+            "x": 720,
+            "y": 436
+          },
+          "event": {
+            "x": 120,
+            "y": 0,
+            "mode": 0,
+            "trusted": true,
+            "prevented": true
+          },
+          "expectedPan": {
+            "x": 1252,
+            "y": 673
+          },
+          "oldTile": {
+            "x": 60,
+            "y": 35
+          },
+          "newTile": {
+            "x": 64,
+            "y": 35
+          },
+          "before": {
+            "zoom": 3,
+            "scroll": {
+              "x": 1132,
+              "y": 673
+            },
+            "range": {
+              "x": 1650,
+              "y": 1464
+            },
+            "viewport": {
+              "x": 81,
+              "y": 70,
+              "width": 1278,
+              "height": 732
+            },
+            "surface": {
+              "x": -1051,
+              "y": -603,
+              "width": 2928,
+              "height": 2196
+            },
+            "map": {
+              "width": 100,
+              "height": 75
+            },
+            "gutter": {
+              "vertical": 0,
+              "horizontal": 0
+            }
+          },
+          "after": {
+            "zoom": 3,
+            "scroll": {
+              "x": 1252,
+              "y": 673
+            },
+            "range": {
+              "x": 1650,
+              "y": 1464
+            },
+            "viewport": {
+              "x": 81,
+              "y": 70,
+              "width": 1278,
+              "height": 732
+            },
+            "surface": {
+              "x": -1171,
+              "y": -603,
+              "width": 2928,
+              "height": 2196
+            },
+            "map": {
+              "width": 100,
+              "height": 75
+            },
+            "gutter": {
+              "vertical": 0,
+              "horizontal": 0
+            }
+          },
+          "passed": true
+        },
+        {
+          "kind": "horizontal-left",
+          "cursor": {
+            "x": 720,
+            "y": 436
+          },
+          "event": {
+            "x": -120,
+            "y": 0,
+            "mode": 0,
+            "trusted": true,
+            "prevented": true
+          },
+          "expectedPan": {
+            "x": 1132,
+            "y": 673
+          },
+          "oldTile": {
+            "x": 64,
+            "y": 35
+          },
+          "newTile": {
+            "x": 60,
+            "y": 35
+          },
+          "before": {
+            "zoom": 3,
+            "scroll": {
+              "x": 1252,
+              "y": 673
+            },
+            "range": {
+              "x": 1650,
+              "y": 1464
+            },
+            "viewport": {
+              "x": 81,
+              "y": 70,
+              "width": 1278,
+              "height": 732
+            },
+            "surface": {
+              "x": -1171,
+              "y": -603,
+              "width": 2928,
+              "height": 2196
+            },
+            "map": {
+              "width": 100,
+              "height": 75
+            },
+            "gutter": {
+              "vertical": 0,
+              "horizontal": 0
+            }
+          },
+          "after": {
+            "zoom": 3,
+            "scroll": {
+              "x": 1132,
+              "y": 673
+            },
+            "range": {
+              "x": 1650,
+              "y": 1464
+            },
+            "viewport": {
+              "x": 81,
+              "y": 70,
+              "width": 1278,
+              "height": 732
+            },
+            "surface": {
+              "x": -1051,
+              "y": -603,
+              "width": 2928,
+              "height": 2196
+            },
+            "map": {
+              "width": 100,
+              "height": 75
+            },
+            "gutter": {
+              "vertical": 0,
+              "horizontal": 0
+            }
+          },
+          "passed": true
+        },
+        {
+          "kind": "vertical-up",
+          "cursor": {
+            "x": 720,
+            "y": 436
+          },
+          "event": {
+            "x": 0,
+            "y": -120,
+            "mode": 0,
+            "trusted": true,
+            "prevented": true
+          },
+          "oldTile": {
+            "x": 60,
+            "y": 35
+          },
+          "newTile": {
+            "x": 60,
+            "y": 35
+          },
+          "before": {
+            "zoom": 3,
+            "scroll": {
+              "x": 1132,
+              "y": 673
+            },
+            "range": {
+              "x": 1650,
+              "y": 1464
+            },
+            "viewport": {
+              "x": 81,
+              "y": 70,
+              "width": 1278,
+              "height": 732
+            },
+            "surface": {
+              "x": -1051,
+              "y": -603,
+              "width": 2928,
+              "height": 2196
+            },
+            "map": {
+              "width": 100,
+              "height": 75
+            },
+            "gutter": {
+              "vertical": 0,
+              "horizontal": 0
+            }
+          },
+          "after": {
+            "zoom": 3.75,
+            "scroll": {
+              "x": 1575,
+              "y": 933
+            },
+            "range": {
+              "x": 2382,
+              "y": 2013
+            },
+            "viewport": {
+              "x": 81,
+              "y": 70,
+              "width": 1278,
+              "height": 732
+            },
+            "surface": {
+              "x": -1494,
+              "y": -863,
+              "width": 3660,
+              "height": 2745
+            },
+            "map": {
+              "width": 100,
+              "height": 75
+            },
+            "gutter": {
+              "vertical": 0,
+              "horizontal": 0
+            }
+          },
+          "passed": true
+        },
+        {
+          "kind": "mixed-right-down",
+          "cursor": {
+            "x": 720,
+            "y": 436
+          },
+          "event": {
+            "x": 120,
+            "y": 36,
+            "mode": 0,
+            "trusted": true,
+            "prevented": true
+          },
+          "expectedPan": {
+            "x": 1252,
+            "y": 709
+          },
+          "oldTile": {
+            "x": 60,
+            "y": 35
+          },
+          "newTile": {
+            "x": 64,
+            "y": 36
+          },
+          "before": {
+            "zoom": 3,
+            "scroll": {
+              "x": 1132,
+              "y": 673
+            },
+            "range": {
+              "x": 1650,
+              "y": 1464
+            },
+            "viewport": {
+              "x": 81,
+              "y": 70,
+              "width": 1278,
+              "height": 732
+            },
+            "surface": {
+              "x": -1051,
+              "y": -603,
+              "width": 2928,
+              "height": 2196
+            },
+            "map": {
+              "width": 100,
+              "height": 75
+            },
+            "gutter": {
+              "vertical": 0,
+              "horizontal": 0
+            }
+          },
+          "after": {
+            "zoom": 3,
+            "scroll": {
+              "x": 1252,
+              "y": 709
+            },
+            "range": {
+              "x": 1650,
+              "y": 1464
+            },
+            "viewport": {
+              "x": 81,
+              "y": 70,
+              "width": 1278,
+              "height": 732
+            },
+            "surface": {
+              "x": -1171,
+              "y": -639,
+              "width": 2928,
+              "height": 2196
+            },
+            "map": {
+              "width": 100,
+              "height": 75
+            },
+            "gutter": {
+              "vertical": 0,
+              "horizontal": 0
+            }
+          },
+          "passed": true
+        },
+        {
+          "kind": "mixed-left-up",
+          "cursor": {
+            "x": 720,
+            "y": 436
+          },
+          "event": {
+            "x": -120,
+            "y": -36,
+            "mode": 0,
+            "trusted": true,
+            "prevented": true
+          },
+          "expectedPan": {
+            "x": 1132,
+            "y": 673
+          },
+          "oldTile": {
+            "x": 64,
+            "y": 36
+          },
+          "newTile": {
+            "x": 60,
+            "y": 35
+          },
+          "before": {
+            "zoom": 3,
+            "scroll": {
+              "x": 1252,
+              "y": 709
+            },
+            "range": {
+              "x": 1650,
+              "y": 1464
+            },
+            "viewport": {
+              "x": 81,
+              "y": 70,
+              "width": 1278,
+              "height": 732
+            },
+            "surface": {
+              "x": -1171,
+              "y": -639,
+              "width": 2928,
+              "height": 2196
+            },
+            "map": {
+              "width": 100,
+              "height": 75
+            },
+            "gutter": {
+              "vertical": 0,
+              "horizontal": 0
+            }
+          },
+          "after": {
+            "zoom": 3,
+            "scroll": {
+              "x": 1132,
+              "y": 673
+            },
+            "range": {
+              "x": 1650,
+              "y": 1464
+            },
+            "viewport": {
+              "x": 81,
+              "y": 70,
+              "width": 1278,
+              "height": 732
+            },
+            "surface": {
+              "x": -1051,
+              "y": -603,
+              "width": 2928,
+              "height": 2196
+            },
+            "map": {
+              "width": 100,
+              "height": 75
+            },
+            "gutter": {
+              "vertical": 0,
+              "horizontal": 0
+            }
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    "1366x768": {
+      "steps": [
+        {
+          "kind": "horizontal-right",
+          "cursor": {
+            "x": 683,
+            "y": 370
+          },
+          "event": {
+            "x": 120,
+            "y": 0,
+            "mode": 0,
+            "trusted": true,
+            "prevented": true
+          },
+          "expectedPan": {
+            "x": 933,
+            "y": 552
+          },
+          "oldTile": {
+            "x": 60,
+            "y": 35
+          },
+          "newTile": {
+            "x": 65,
+            "y": 35
+          },
+          "before": {
+            "zoom": 3,
+            "scroll": {
+              "x": 813,
+              "y": 552
+            },
+            "range": {
+              "x": 1122,
+              "y": 1200
+            },
+            "viewport": {
+              "x": 44,
+              "y": 70,
+              "width": 1278,
+              "height": 600
+            },
+            "surface": {
+              "x": -769,
+              "y": -482,
+              "width": 2400,
+              "height": 1800
+            },
+            "map": {
+              "width": 100,
+              "height": 75
+            },
+            "gutter": {
+              "vertical": 0,
+              "horizontal": 0
+            }
+          },
+          "after": {
+            "zoom": 3,
+            "scroll": {
+              "x": 933,
+              "y": 552
+            },
+            "range": {
+              "x": 1122,
+              "y": 1200
+            },
+            "viewport": {
+              "x": 44,
+              "y": 70,
+              "width": 1278,
+              "height": 600
+            },
+            "surface": {
+              "x": -889,
+              "y": -482,
+              "width": 2400,
+              "height": 1800
+            },
+            "map": {
+              "width": 100,
+              "height": 75
+            },
+            "gutter": {
+              "vertical": 0,
+              "horizontal": 0
+            }
+          },
+          "passed": true
+        },
+        {
+          "kind": "horizontal-left",
+          "cursor": {
+            "x": 683,
+            "y": 370
+          },
+          "event": {
+            "x": -120,
+            "y": 0,
+            "mode": 0,
+            "trusted": true,
+            "prevented": true
+          },
+          "expectedPan": {
+            "x": 813,
+            "y": 552
+          },
+          "oldTile": {
+            "x": 65,
+            "y": 35
+          },
+          "newTile": {
+            "x": 60,
+            "y": 35
+          },
+          "before": {
+            "zoom": 3,
+            "scroll": {
+              "x": 933,
+              "y": 552
+            },
+            "range": {
+              "x": 1122,
+              "y": 1200
+            },
+            "viewport": {
+              "x": 44,
+              "y": 70,
+              "width": 1278,
+              "height": 600
+            },
+            "surface": {
+              "x": -889,
+              "y": -482,
+              "width": 2400,
+              "height": 1800
+            },
+            "map": {
+              "width": 100,
+              "height": 75
+            },
+            "gutter": {
+              "vertical": 0,
+              "horizontal": 0
+            }
+          },
+          "after": {
+            "zoom": 3,
+            "scroll": {
+              "x": 813,
+              "y": 552
+            },
+            "range": {
+              "x": 1122,
+              "y": 1200
+            },
+            "viewport": {
+              "x": 44,
+              "y": 70,
+              "width": 1278,
+              "height": 600
+            },
+            "surface": {
+              "x": -769,
+              "y": -482,
+              "width": 2400,
+              "height": 1800
+            },
+            "map": {
+              "width": 100,
+              "height": 75
+            },
+            "gutter": {
+              "vertical": 0,
+              "horizontal": 0
+            }
+          },
+          "passed": true
+        },
+        {
+          "kind": "vertical-up",
+          "cursor": {
+            "x": 683,
+            "y": 370
+          },
+          "event": {
+            "x": 0,
+            "y": -120,
+            "mode": 0,
+            "trusted": true,
+            "prevented": true
+          },
+          "oldTile": {
+            "x": 60,
+            "y": 35
+          },
+          "newTile": {
+            "x": 60,
+            "y": 35
+          },
+          "before": {
+            "zoom": 3,
+            "scroll": {
+              "x": 813,
+              "y": 552
+            },
+            "range": {
+              "x": 1122,
+              "y": 1200
+            },
+            "viewport": {
+              "x": 44,
+              "y": 70,
+              "width": 1278,
+              "height": 600
+            },
+            "surface": {
+              "x": -769,
+              "y": -482,
+              "width": 2400,
+              "height": 1800
+            },
+            "map": {
+              "width": 100,
+              "height": 75
+            },
+            "gutter": {
+              "vertical": 0,
+              "horizontal": 0
+            }
+          },
+          "after": {
+            "zoom": 3.75,
+            "scroll": {
+              "x": 1176,
+              "y": 765
+            },
+            "range": {
+              "x": 1722,
+              "y": 1650
+            },
+            "viewport": {
+              "x": 44,
+              "y": 70,
+              "width": 1278,
+              "height": 600
+            },
+            "surface": {
+              "x": -1132,
+              "y": -695,
+              "width": 3000,
+              "height": 2250
+            },
+            "map": {
+              "width": 100,
+              "height": 75
+            },
+            "gutter": {
+              "vertical": 0,
+              "horizontal": 0
+            }
+          },
+          "passed": true
+        },
+        {
+          "kind": "mixed-right-down",
+          "cursor": {
+            "x": 683,
+            "y": 370
+          },
+          "event": {
+            "x": 120,
+            "y": 36,
+            "mode": 0,
+            "trusted": true,
+            "prevented": true
+          },
+          "expectedPan": {
+            "x": 933,
+            "y": 588
+          },
+          "oldTile": {
+            "x": 60,
+            "y": 35
+          },
+          "newTile": {
+            "x": 65,
+            "y": 37
+          },
+          "before": {
+            "zoom": 3,
+            "scroll": {
+              "x": 813,
+              "y": 552
+            },
+            "range": {
+              "x": 1122,
+              "y": 1200
+            },
+            "viewport": {
+              "x": 44,
+              "y": 70,
+              "width": 1278,
+              "height": 600
+            },
+            "surface": {
+              "x": -769,
+              "y": -482,
+              "width": 2400,
+              "height": 1800
+            },
+            "map": {
+              "width": 100,
+              "height": 75
+            },
+            "gutter": {
+              "vertical": 0,
+              "horizontal": 0
+            }
+          },
+          "after": {
+            "zoom": 3,
+            "scroll": {
+              "x": 933,
+              "y": 588
+            },
+            "range": {
+              "x": 1122,
+              "y": 1200
+            },
+            "viewport": {
+              "x": 44,
+              "y": 70,
+              "width": 1278,
+              "height": 600
+            },
+            "surface": {
+              "x": -889,
+              "y": -518,
+              "width": 2400,
+              "height": 1800
+            },
+            "map": {
+              "width": 100,
+              "height": 75
+            },
+            "gutter": {
+              "vertical": 0,
+              "horizontal": 0
+            }
+          },
+          "passed": true
+        },
+        {
+          "kind": "mixed-left-up",
+          "cursor": {
+            "x": 683,
+            "y": 370
+          },
+          "event": {
+            "x": -120,
+            "y": -36,
+            "mode": 0,
+            "trusted": true,
+            "prevented": true
+          },
+          "expectedPan": {
+            "x": 813,
+            "y": 552
+          },
+          "oldTile": {
+            "x": 65,
+            "y": 37
+          },
+          "newTile": {
+            "x": 60,
+            "y": 35
+          },
+          "before": {
+            "zoom": 3,
+            "scroll": {
+              "x": 933,
+              "y": 588
+            },
+            "range": {
+              "x": 1122,
+              "y": 1200
+            },
+            "viewport": {
+              "x": 44,
+              "y": 70,
+              "width": 1278,
+              "height": 600
+            },
+            "surface": {
+              "x": -889,
+              "y": -518,
+              "width": 2400,
+              "height": 1800
+            },
+            "map": {
+              "width": 100,
+              "height": 75
+            },
+            "gutter": {
+              "vertical": 0,
+              "horizontal": 0
+            }
+          },
+          "after": {
+            "zoom": 3,
+            "scroll": {
+              "x": 813,
+              "y": 552
+            },
+            "range": {
+              "x": 1122,
+              "y": 1200
+            },
+            "viewport": {
+              "x": 44,
+              "y": 70,
+              "width": 1278,
+              "height": 600
+            },
+            "surface": {
+              "x": -769,
+              "y": -482,
+              "width": 2400,
+              "height": 1800
+            },
+            "map": {
+              "width": 100,
+              "height": 75
+            },
+            "gutter": {
+              "vertical": 0,
+              "horizontal": 0
+            }
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  },
+  "chromium": "149.0.7827.55",
+  "endedUtc": "2026-12-02T18:37:55.151Z"
+}

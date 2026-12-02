@@ -1,0 +1,13 @@
+隐藏页移动诊断的正控分类证据
+
+原测试版本 1a412a3aae6dcdac850bcf0cac2d78a143601501。评审基线 22b30155957eee5a63c203d870a7de384cf41f4e、该实测候选和最终 dfe08ac8105ee03ca14b10451995b37730d12c72 的 diag-hidden-movement.spec.ts blob 都是 c26e94e8e78eb04feda3531c8e6bd4bc00fb2f5a，usePilotMovement.ts blob 都是 7ef58762bebd4e3a359c398575431d78d026f28d。
+
+原浏览器探针第 125 行只将 Step 和 TakeOver 保留为发送帧类型，其他被记为 unknown。第 488–491 行初始正控要求 10 秒内至少看到 2 条 Step。产品 usePilotMovement.ts 第 42 行发送 {kind: "Walk", dir}。后端 Frames.scala 第 33 行声明 Walk，Gateway.scala 第 265–271 行处理它并发出 Status 或 Correction。上述协议切换位于 8fa8deb。
+
+原 dev 正控退出 1。按键阶段 page 和 CDP 各记 39 条 unknown，Step 为 0。原记录不含这些 unknown 帧的未规范化载荷，不能用该分类证明具体帧型。原断言在第一项 keyup 的移动前置条件失败，后续 focus、blur、visibility 停步检查未到达。
+
+同候选、同原始断言、另一空库的独立 dev 补证以现有 AHC_WALK_TRACE=true 启动。page 和 CDP 各记 37 条 unknown。服务端 WsRoutes.scala 第 24–36 行原生诊断同一按键窗口实际解码 37 条 Walk，方向均为 E。Playwright 仍退出 1。两轮原始输出与补证服务端记录见 r2-a2-legacy-diag-dev-control.zip。
+
+原 dev 六分钟回放通过。37 份样本全部 hidden。A-world 对应观察窗口从 page 与 CDP 均无 game WebSocket 发送记录（含 unknown）。原 dev A3 也通过，CSS 和 React 真正热更新，HTML 真正 full reload，8 份样本全 hidden，A-world 对应观察窗口无 game WebSocket 发送记录。
+
+原 prod 六分钟回放退出 0，37 份样本全部 hidden，A-world 从 page 与 CDP 在观察窗口均无 game WebSocket 发送记录。原 prod 正控在同一 Step 前置条件退出 1，page 与 CDP 各记 40 条 unknown。其原记录也未保留这些 unknown 的原始载荷。后续停止触发及生产显式重载检查未到达。两场分别存入 r2-a2-legacy-diag-prod-replay.zip 与 r2-a2-legacy-diag-prod-control.zip。

@@ -1,0 +1,1904 @@
+{
+  "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+  "additionalProductShas": [
+    "dfe08ac8105ee03ca14b10451995b37730d12c72"
+  ],
+  "additionalLayoutDriverSpecs": [
+    "frontend/e2e/m1-walk.spec.ts",
+    "frontend/e2e/m3-acceptance.spec.ts"
+  ],
+  "assignedSpecCount": 16,
+  "caseCoverage": {
+    "m0-world.spec.ts": {
+      "cases": [
+        "m0-world"
+      ],
+      "carriedForward": false
+    },
+    "m1-auth.spec.ts": {
+      "cases": [],
+      "carriedForward": true
+    },
+    "m1-map.spec.ts": {
+      "cases": [
+        "m1-map"
+      ],
+      "carriedForward": false
+    },
+    "m1-presence.spec.ts": {
+      "cases": [
+        "m1-presence"
+      ],
+      "carriedForward": false
+    },
+    "m1-profile.spec.ts": {
+      "cases": [
+        "m1-profile"
+      ],
+      "carriedForward": false
+    },
+    "m1-walk.spec.ts": {
+      "cases": [
+        "m1-walk"
+      ],
+      "carriedForward": false
+    },
+    "m1-ws.spec.ts": {
+      "cases": [],
+      "carriedForward": true
+    },
+    "m2-load.spec.ts": {
+      "cases": [
+        "m2-load"
+      ],
+      "carriedForward": false
+    },
+    "m3-acceptance.spec.ts": {
+      "cases": [
+        "m3-acceptance"
+      ],
+      "carriedForward": false
+    },
+    "m3-circles.spec.ts": {
+      "cases": [
+        "m3-circles"
+      ],
+      "carriedForward": false
+    },
+    "m3-friends.spec.ts": {
+      "cases": [
+        "m3-friends"
+      ],
+      "carriedForward": false
+    },
+    "m4-acceptance.spec.ts": {
+      "cases": [
+        "m4-acceptance-a14",
+        "m4-acceptance-a5",
+        "m4-acceptance-presence"
+      ],
+      "carriedForward": false
+    },
+    "m4-delegation.spec.ts": {
+      "cases": [
+        "m4-delegation"
+      ],
+      "carriedForward": false
+    },
+    "m4-pairing.spec.ts": {
+      "cases": [
+        "m4-pairing"
+      ],
+      "carriedForward": false
+    },
+    "m4-relay.spec.ts": {
+      "cases": [
+        "m4-relay"
+      ],
+      "carriedForward": false
+    },
+    "diag-hidden-movement.spec.ts": {
+      "cases": [
+        "diag-dev-control",
+        "diag-dev-hot",
+        "diag-dev-replay",
+        "diag-prod-control",
+        "diag-prod-replay"
+      ],
+      "carriedForward": false
+    }
+  },
+  "carriedForward": {
+    "m1-auth": {
+      "evidence": "r1-a2-legacy-m1-auth.zip",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "playwrightExitCode": 0
+    },
+    "m1-ws": {
+      "evidence": "r1-a2-legacy-m1-ws.zip",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "playwrightExitCode": 0
+    }
+  },
+  "effectiveCaseOutcomes": {
+    "m1-auth": {
+      "evidence": "r1-a2-legacy-m1-auth.zip",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "playwrightExitCode": 0
+    },
+    "m1-ws": {
+      "evidence": "r1-a2-legacy-m1-ws.zip",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "playwrightExitCode": 0
+    },
+    "diag-dev-control": {
+      "evidence": [
+        "r2-a2-legacy-diag-dev-control.zip"
+      ],
+      "attempt": "run-20261202181247011",
+      "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "playwrightExitCode": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "diag-dev-hot": {
+      "evidence": [
+        "r2-a2-legacy-diag-dev-hot.zip"
+      ],
+      "attempt": "run-20261202181247011",
+      "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "playwrightExitCode": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "diag-dev-replay": {
+      "evidence": [
+        "r2-a2-legacy-diag-dev-replay.zip"
+      ],
+      "attempt": "run-20261202181247011",
+      "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "playwrightExitCode": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "diag-prod-control": {
+      "evidence": [
+        "r2-a2-legacy-diag-prod-control.zip"
+      ],
+      "attempt": "run-20261202181247011",
+      "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "playwrightExitCode": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "diag-prod-replay": {
+      "evidence": [
+        "r2-a2-legacy-diag-prod-replay.zip"
+      ],
+      "attempt": "run-20261202181247011",
+      "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "playwrightExitCode": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "m0-world": {
+      "evidence": [
+        "r2-a2-legacy-m0-world.zip"
+      ],
+      "attempt": "run-20261202181745837",
+      "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "playwrightExitCode": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "m1-map": {
+      "evidence": [
+        "r2-a2-legacy-m1-map.zip"
+      ],
+      "attempt": "run-20261202181745837",
+      "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "playwrightExitCode": 1,
+      "passed": 1,
+      "failed": 1,
+      "skipped": 0
+    },
+    "m1-presence": {
+      "evidence": [
+        "r2-a2-legacy-m1-presence.zip"
+      ],
+      "attempt": "run-20261202181247011",
+      "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "playwrightExitCode": 0,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "m1-profile": {
+      "evidence": [
+        "r2-a2-legacy-m1-profile.zip"
+      ],
+      "attempt": "run-20261202181745837",
+      "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "playwrightExitCode": 0,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "m1-walk": {
+      "evidence": [
+        "r2-a2-legacy-m1-walk.zip"
+      ],
+      "attempt": "run-20261202182845387",
+      "productSha": "dfe08ac8105ee03ca14b10451995b37730d12c72",
+      "testDriverSha": "51d26f0b180e1880f43191116423adf10e99382d",
+      "playwrightExitCode": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "m2-load": {
+      "evidence": [
+        "r2-a2-legacy-m2-load.zip"
+      ],
+      "attempt": "run-20261202174948780",
+      "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "playwrightExitCode": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "m3-acceptance": {
+      "evidence": [
+        "r2-a2-legacy-m3-acceptance.zip"
+      ],
+      "attempt": "run-20261202183145691",
+      "productSha": "dfe08ac8105ee03ca14b10451995b37730d12c72",
+      "testDriverSha": "51d26f0b180e1880f43191116423adf10e99382d",
+      "playwrightExitCode": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "m3-circles": {
+      "evidence": [
+        "r2-a2-legacy-m3-circles.zip"
+      ],
+      "attempt": "run-20261202181745837",
+      "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "playwrightExitCode": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "m3-friends": {
+      "evidence": [
+        "r2-a2-legacy-m3-friends.zip"
+      ],
+      "attempt": "run-20261202181745837",
+      "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "playwrightExitCode": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "m4-acceptance-a14": {
+      "evidence": [
+        "r2-a2-legacy-m4-acceptance-a14.zip"
+      ],
+      "attempt": "run-20261202181745837",
+      "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "playwrightExitCode": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "m4-acceptance-a5": {
+      "evidence": [
+        "r2-a2-legacy-m4-acceptance-a5.zip"
+      ],
+      "attempt": "run-20261202181247011",
+      "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "playwrightExitCode": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "m4-acceptance-presence": {
+      "evidence": [
+        "r2-a2-legacy-m4-acceptance-presence.zip"
+      ],
+      "attempt": "run-20261202180038771",
+      "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "playwrightExitCode": 0,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "m4-delegation": {
+      "evidence": [
+        "r2-a2-legacy-m4-delegation.zip"
+      ],
+      "attempt": "run-20261202181745837",
+      "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "playwrightExitCode": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "m4-pairing": {
+      "evidence": [
+        "r2-a2-legacy-m4-pairing.zip"
+      ],
+      "attempt": "run-20261202181745837",
+      "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "playwrightExitCode": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "m4-relay": {
+      "evidence": [
+        "r2-a2-legacy-m4-relay.zip"
+      ],
+      "attempt": "run-20261202181745837",
+      "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+      "playwrightExitCode": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    }
+  },
+  "testCounts": {
+    "passed": 34,
+    "failed": 5,
+    "skipped": 0
+  },
+  "environment": {
+    "nativeBrowserFixtures": "Headed mode is kept only where the original spec asserts genuine native window and tab visibility. The private Win32 desktop is never activated.",
+    "sourceModuleFixtures": "m1-walk, m3-circles, and m4-relay use the candidate Vite development entry. They import modules by matching /src URLs in the browser resource log.",
+    "diagnosticFilter": "The HMR watcher test expressly requires dev mode. The 360-second replay and stop-condition controls are repeated in dev and production.",
+    "optionalM4A10": "The separately orchestrated A10 human extension is disabled unless explicitly enabled. The complete original @043-a5 workflow still runs with an independent Agent participant."
+  },
+  "cases": {
+    "diag-dev-control": {
+      "evidence": [
+        "r2-a2-legacy-diag-dev-control.zip"
+      ],
+      "attempts": [
+        {
+          "name": "diag-dev-control",
+          "specPath": "frontend/e2e/diag-hidden-movement.spec.ts",
+          "expected": 1,
+          "filter": "Control ordinary",
+          "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "specBlob": "c26e94e8e78eb04feda3531c8e6bd4bc00fb2f5a",
+          "specSha256": "1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-1a412a3a\\unpacked\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "c4353435164006af52850ca9baf0caa48bcac90e214dfde7590a9a66257269ff",
+          "backendJarBuildCommit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "database": "ahc_065_legacy_20261202181247011_19",
+          "pgPort": 55579,
+          "apiPort": 19719,
+          "webPort": 19819,
+          "origin": "http://127.0.0.1:19819",
+          "mode": "dev",
+          "frontendMode": "Vite development",
+          "desktop": true,
+          "browserMode": "A native headed (non-active private Win32 desktop), B full Chromium headless",
+          "usesBrowserSourceModules": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T18:35:52.251Z",
+          "playwrightExitCode": 1,
+          "prewarm": {
+            "exe": "D:\\Nodejs\\node.exe",
+            "args": [
+              "F:\\AgentHumanCommunity\\.scratch\\codex\\065-a2-legacy-r2\\prewarm.mjs"
+            ],
+            "exitCode": 0
+          },
+          "desktopLauncherExitCode": 1,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T18:36:13.210Z",
+            "duration": 23005.903,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T18:36:36.445Z",
+          "exitCode": 1,
+          "attempt": "run-20261202181247011",
+          "tests": [
+            {
+              "title": "Control ordinary movement and stop conditions",
+              "line": 602,
+              "status": "unexpected",
+              "errors": [
+                "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m"
+              ],
+              "skipReason": []
+            }
+          ]
+        },
+        {
+          "name": "diag-dev-control",
+          "specPath": "frontend/e2e/diag-hidden-movement.spec.ts",
+          "expected": 1,
+          "filter": "Control ordinary",
+          "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "specBlob": "c26e94e8e78eb04feda3531c8e6bd4bc00fb2f5a",
+          "specSha256": "1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-1a412a3a\\unpacked\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "c4353435164006af52850ca9baf0caa48bcac90e214dfde7590a9a66257269ff",
+          "backendJarBuildCommit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "database": "ahc_065_legacy_20261202183800089_19",
+          "pgPort": 55581,
+          "apiPort": 19759,
+          "webPort": 19859,
+          "origin": "http://127.0.0.1:19859",
+          "mode": "dev",
+          "frontendMode": "Vite development",
+          "desktop": true,
+          "browserMode": "A native headed (non-active private Win32 desktop), B full Chromium headless",
+          "usesBrowserSourceModules": false,
+          "unauthRate": "default",
+          "supplementalBackendWalkTrace": true,
+          "startedUtc": "2026-12-02T18:38:07.274Z",
+          "playwrightExitCode": 1,
+          "prewarm": {
+            "exe": "D:\\Nodejs\\node.exe",
+            "args": [
+              "F:\\AgentHumanCommunity\\.scratch\\codex\\065-a2-legacy-r2\\prewarm.mjs"
+            ],
+            "exitCode": 0
+          },
+          "desktopLauncherExitCode": 1,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T18:38:38.857Z",
+            "duration": 26433.196,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T18:39:05.600Z",
+          "exitCode": 1,
+          "attempt": "run-20261202183800089",
+          "tests": [
+            {
+              "title": "Control ordinary movement and stop conditions",
+              "line": 602,
+              "status": "unexpected",
+              "errors": [
+                "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m"
+              ],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "diag-dev-hot": {
+      "evidence": [
+        "r2-a2-legacy-diag-dev-hot.zip"
+      ],
+      "attempts": [
+        {
+          "name": "diag-dev-hot",
+          "specPath": "frontend/e2e/diag-hidden-movement.spec.ts",
+          "expected": 1,
+          "filter": "A3 watcher",
+          "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "specBlob": "c26e94e8e78eb04feda3531c8e6bd4bc00fb2f5a",
+          "specSha256": "1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-1a412a3a\\unpacked\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "c4353435164006af52850ca9baf0caa48bcac90e214dfde7590a9a66257269ff",
+          "backendJarBuildCommit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "database": "ahc_065_legacy_20261202181247011_18",
+          "pgPort": 55579,
+          "apiPort": 19718,
+          "webPort": 19818,
+          "origin": "http://127.0.0.1:19818",
+          "mode": "dev",
+          "frontendMode": "Vite development",
+          "desktop": true,
+          "browserMode": "A native headed (non-active private Win32 desktop), B full Chromium headless",
+          "usesBrowserSourceModules": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T18:33:32.110Z",
+          "playwrightExitCode": 0,
+          "prewarm": {
+            "exe": "D:\\Nodejs\\node.exe",
+            "args": [
+              "F:\\AgentHumanCommunity\\.scratch\\codex\\065-a2-legacy-r2\\prewarm.mjs"
+            ],
+            "exitCode": 0
+          },
+          "desktopLauncherExitCode": 0,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T18:34:07.446Z",
+            "duration": 104567.449,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T18:35:52.199Z",
+          "exitCode": 0,
+          "attempt": "run-20261202181247011",
+          "tests": [
+            {
+              "title": "A3 watcher hot updates and full reload of a hidden world without keys",
+              "line": 601,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "diag-dev-replay": {
+      "evidence": [
+        "r2-a2-legacy-diag-dev-replay.zip"
+      ],
+      "attempts": [
+        {
+          "name": "diag-dev-replay",
+          "specPath": "frontend/e2e/diag-hidden-movement.spec.ts",
+          "expected": 1,
+          "filter": "A1/A2 replay",
+          "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "specBlob": "c26e94e8e78eb04feda3531c8e6bd4bc00fb2f5a",
+          "specSha256": "1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-1a412a3a\\unpacked\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "c4353435164006af52850ca9baf0caa48bcac90e214dfde7590a9a66257269ff",
+          "backendJarBuildCommit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "database": "ahc_065_legacy_20261202181247011_17",
+          "pgPort": 55579,
+          "apiPort": 19717,
+          "webPort": 19817,
+          "origin": "http://127.0.0.1:19817",
+          "mode": "dev",
+          "frontendMode": "Vite development",
+          "desktop": true,
+          "browserMode": "A native headed (non-active private Win32 desktop), B full Chromium headless",
+          "usesBrowserSourceModules": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T18:26:39.213Z",
+          "playwrightExitCode": 0,
+          "prewarm": {
+            "exe": "D:\\Nodejs\\node.exe",
+            "args": [
+              "F:\\AgentHumanCommunity\\.scratch\\codex\\065-a2-legacy-r2\\prewarm.mjs"
+            ],
+            "exitCode": 0
+          },
+          "desktopLauncherExitCode": 0,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T18:27:14.575Z",
+            "duration": 377117.731,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T18:33:32.014Z",
+          "exitCode": 0,
+          "attempt": "run-20261202181247011",
+          "tests": [
+            {
+              "title": "A1/A2 replay the original hidden P1 window",
+              "line": 600,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "diag-prod-control": {
+      "evidence": [
+        "r2-a2-legacy-diag-prod-control.zip"
+      ],
+      "attempts": [
+        {
+          "name": "diag-prod-control",
+          "specPath": "frontend/e2e/diag-hidden-movement.spec.ts",
+          "expected": 1,
+          "filter": "Control ordinary",
+          "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "specBlob": "c26e94e8e78eb04feda3531c8e6bd4bc00fb2f5a",
+          "specSha256": "1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-1a412a3a\\unpacked\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "c4353435164006af52850ca9baf0caa48bcac90e214dfde7590a9a66257269ff",
+          "backendJarBuildCommit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "database": "ahc_065_legacy_20261202181247011_21",
+          "pgPort": 55579,
+          "apiPort": 19721,
+          "webPort": 19821,
+          "origin": "http://127.0.0.1:19821",
+          "mode": "prod",
+          "frontendMode": "Vite production preview",
+          "desktop": true,
+          "browserMode": "A native headed (non-active private Win32 desktop), B full Chromium headless",
+          "usesBrowserSourceModules": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T18:43:01.060Z",
+          "playwrightExitCode": 1,
+          "desktopLauncherExitCode": 1,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T18:43:17.380Z",
+            "duration": 21487.121000000003,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T18:43:39.075Z",
+          "exitCode": 1,
+          "attempt": "run-20261202181247011",
+          "tests": [
+            {
+              "title": "Control ordinary movement and stop conditions",
+              "line": 602,
+              "status": "unexpected",
+              "errors": [
+                "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m"
+              ],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "diag-prod-replay": {
+      "evidence": [
+        "r2-a2-legacy-diag-prod-replay.zip"
+      ],
+      "attempts": [
+        {
+          "name": "diag-prod-replay",
+          "specPath": "frontend/e2e/diag-hidden-movement.spec.ts",
+          "expected": 1,
+          "filter": "A1/A2 replay",
+          "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "specBlob": "c26e94e8e78eb04feda3531c8e6bd4bc00fb2f5a",
+          "specSha256": "1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-1a412a3a\\unpacked\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "c4353435164006af52850ca9baf0caa48bcac90e214dfde7590a9a66257269ff",
+          "backendJarBuildCommit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "database": "ahc_065_legacy_20261202181247011_20",
+          "pgPort": 55579,
+          "apiPort": 19720,
+          "webPort": 19820,
+          "origin": "http://127.0.0.1:19820",
+          "mode": "prod",
+          "frontendMode": "Vite production preview",
+          "desktop": true,
+          "browserMode": "A native headed (non-active private Win32 desktop), B full Chromium headless",
+          "usesBrowserSourceModules": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T18:36:36.505Z",
+          "playwrightExitCode": 0,
+          "desktopLauncherExitCode": 0,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T18:36:49.968Z",
+            "duration": 370798.117,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T18:43:00.991Z",
+          "exitCode": 0,
+          "attempt": "run-20261202181247011",
+          "tests": [
+            {
+              "title": "A1/A2 replay the original hidden P1 window",
+              "line": 600,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "m0-world": {
+      "evidence": [
+        "r2-a2-legacy-m0-world.zip"
+      ],
+      "attempts": [
+        {
+          "name": "m0-world",
+          "specPath": "frontend/e2e/m0-world.spec.ts",
+          "expected": 1,
+          "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "specBlob": "4b1f743795a4a6f6357883880ff7794a8fdbe2fc",
+          "specSha256": "a80d440d4b748f1d0ec81cfb4ddd2fc7953aaf935252809f35b194ea1f4f3546",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-1a412a3a\\unpacked\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "c4353435164006af52850ca9baf0caa48bcac90e214dfde7590a9a66257269ff",
+          "backendJarBuildCommit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "database": "ahc_065_legacy_20261202181247011_1",
+          "pgPort": 55579,
+          "apiPort": 19701,
+          "webPort": 19801,
+          "origin": "http://127.0.0.1:19801",
+          "frontendMode": "Vite production preview",
+          "desktop": false,
+          "browserMode": "Chromium headless",
+          "usesBrowserSourceModules": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T18:43:39.142Z",
+          "playwrightExitCode": null,
+          "exitCode": null,
+          "interruption": "All six assigned long/timed cases completed. Stopped the old queued duplicates before they could start because the independent short run already executed them.",
+          "attempt": "run-20261202181247011"
+        },
+        {
+          "name": "m0-world",
+          "specPath": "frontend/e2e/m0-world.spec.ts",
+          "expected": 1,
+          "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "specBlob": "4b1f743795a4a6f6357883880ff7794a8fdbe2fc",
+          "specSha256": "a80d440d4b748f1d0ec81cfb4ddd2fc7953aaf935252809f35b194ea1f4f3546",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-a2-legacy-r2-short\\ahc-lan.jar",
+          "jarHash": "c4353435164006af52850ca9baf0caa48bcac90e214dfde7590a9a66257269ff",
+          "backendJarBuildCommit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "database": "ahc_065_legacy_20261202181745837_1",
+          "pgPort": 55581,
+          "apiPort": 19701,
+          "webPort": 19801,
+          "origin": "http://127.0.0.1:19801",
+          "frontendMode": "Vite production preview",
+          "desktop": false,
+          "browserMode": "Chromium headless",
+          "usesBrowserSourceModules": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T18:17:55.902Z",
+          "playwrightExitCode": 0,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T18:18:13.807Z",
+            "duration": 9428.337,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T18:18:23.570Z",
+          "exitCode": 0,
+          "attempt": "run-20261202181745837",
+          "tests": [
+            {
+              "title": "world status, minimap and big map use the live contract",
+              "line": 7,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "m1-map": {
+      "evidence": [
+        "r2-a2-legacy-m1-map.zip"
+      ],
+      "attempts": [
+        {
+          "name": "m1-map",
+          "specPath": "frontend/e2e/m1-map.spec.ts",
+          "expected": 2,
+          "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "specBlob": "d28044fce3b02e1f99331a47606782cbd7fcfb86",
+          "specSha256": "19aab21505dc1649f3eb5e11c7d9e57d1b89d18eb48b0c14a3cd75b2b7a40dde",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-a2-legacy-r2-short\\ahc-lan.jar",
+          "jarHash": "c4353435164006af52850ca9baf0caa48bcac90e214dfde7590a9a66257269ff",
+          "backendJarBuildCommit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "database": "ahc_065_legacy_20261202181745837_3",
+          "pgPort": 55581,
+          "apiPort": 19703,
+          "webPort": 19803,
+          "origin": "http://127.0.0.1:19803",
+          "frontendMode": "Vite production preview",
+          "desktop": false,
+          "browserMode": "Chromium headless",
+          "usesBrowserSourceModules": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T18:18:23.717Z",
+          "playwrightExitCode": 1,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T18:18:44.986Z",
+            "duration": 13247.405999999999,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T18:18:58.402Z",
+          "exitCode": 1,
+          "attempt": "run-20261202181745837",
+          "tests": [
+            {
+              "title": "匹配的地图在世界、小地图和大地图显示真实地形及居中角色",
+              "line": 65,
+              "status": "unexpected",
+              "errors": [
+                "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m"
+              ],
+              "skipReason": []
+            },
+            {
+              "title": "地图版本不匹配时显示双方版本，坐标与大地图定位仍可用",
+              "line": 83,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "m1-presence": {
+      "evidence": [
+        "r2-a2-legacy-m1-presence.zip"
+      ],
+      "attempts": [
+        {
+          "name": "m1-presence",
+          "specPath": "frontend/e2e/m1-presence.spec.ts",
+          "expected": 3,
+          "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "specBlob": "2856c489d022e15f1fb27f8840f31a299938f80d",
+          "specSha256": "b033ea6f4dc25b697f99a0d8c698ff08b5d38f34260637f9b645c5cbd5af46fc",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-1a412a3a\\unpacked\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "c4353435164006af52850ca9baf0caa48bcac90e214dfde7590a9a66257269ff",
+          "backendJarBuildCommit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "database": "ahc_065_legacy_20261202180038771_7",
+          "pgPort": 55579,
+          "apiPort": 19707,
+          "webPort": 19807,
+          "origin": "http://127.0.0.1:19807",
+          "frontendMode": "Vite production preview",
+          "desktop": false,
+          "browserMode": "A native headless, B full Chromium headless",
+          "usesBrowserSourceModules": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T18:12:11.833Z",
+          "playwrightExitCode": null,
+          "exitCode": null,
+          "interruption": "Completed 043 presence. Stopped at the suite boundary to insert the live @043-a5 and then resume the remaining suites serially.",
+          "attempt": "run-20261202180038771"
+        },
+        {
+          "name": "m1-presence",
+          "specPath": "frontend/e2e/m1-presence.spec.ts",
+          "expected": 3,
+          "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "specBlob": "2856c489d022e15f1fb27f8840f31a299938f80d",
+          "specSha256": "b033ea6f4dc25b697f99a0d8c698ff08b5d38f34260637f9b645c5cbd5af46fc",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-1a412a3a\\unpacked\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "c4353435164006af52850ca9baf0caa48bcac90e214dfde7590a9a66257269ff",
+          "backendJarBuildCommit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "database": "ahc_065_legacy_20261202181247011_7",
+          "pgPort": 55579,
+          "apiPort": 19707,
+          "webPort": 19807,
+          "origin": "http://127.0.0.1:19807",
+          "frontendMode": "Vite production preview",
+          "desktop": false,
+          "browserMode": "A native headless, B full Chromium headless",
+          "usesBrowserSourceModules": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T18:16:16.646Z",
+          "playwrightExitCode": 0,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T18:16:31.951Z",
+            "duration": 606878.746,
+            "expected": 3,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T18:26:39.032Z",
+          "exitCode": 0,
+          "attempt": "run-20261202181247011",
+          "tests": [
+            {
+              "title": "P1 隐藏世界标签页至少六分钟，观察者每十秒仍见 A，并且无需重连",
+              "line": 271,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            },
+            {
+              "title": "P2 关闭最后一个世界页，宽限期内仍在场，100 秒内离开并保持",
+              "line": 296,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            },
+            {
+              "title": "P3 关闭后 30 秒重新入场，原位置保留且观察者持续 120 秒看到 A",
+              "line": 328,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "m1-profile": {
+      "evidence": [
+        "r2-a2-legacy-m1-profile.zip"
+      ],
+      "attempts": [
+        {
+          "name": "m1-profile",
+          "specPath": "frontend/e2e/m1-profile.spec.ts",
+          "expected": 3,
+          "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "specBlob": "7a122746bc118361529c9edd1be9262af7167d01",
+          "specSha256": "1ef8041908517780fc0bdb57004ef5af01d27f0ded2492f4353cf9814dca9f52",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-a2-legacy-r2-short\\ahc-lan.jar",
+          "jarHash": "c4353435164006af52850ca9baf0caa48bcac90e214dfde7590a9a66257269ff",
+          "backendJarBuildCommit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "database": "ahc_065_legacy_20261202181745837_4",
+          "pgPort": 55581,
+          "apiPort": 19704,
+          "webPort": 19804,
+          "origin": "http://127.0.0.1:19804",
+          "frontendMode": "Vite production preview",
+          "desktop": false,
+          "browserMode": "Chromium headless",
+          "usesBrowserSourceModules": false,
+          "unauthRate": "1000",
+          "startedUtc": "2026-12-02T18:18:58.523Z",
+          "playwrightExitCode": 0,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T18:19:18.291Z",
+            "duration": 38254.439,
+            "expected": 3,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T18:19:56.693Z",
+          "exitCode": 0,
+          "attempt": "run-20261202181745837",
+          "tests": [
+            {
+              "title": "C8、C9 匿名直达两个页面时提示登录，世界页隐藏名片和目录入口",
+              "line": 40,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            },
+            {
+              "title": "C3–C5、C9 登录后从世界打开名片，保存全部字段并刷新，拒绝九个标签",
+              "line": 53,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            },
+            {
+              "title": "C6、C7、C9 从世界浏览公开名片，使用服务端游标翻页并返回第一页",
+              "line": 96,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "m1-walk": {
+      "evidence": [
+        "r2-a2-legacy-m1-walk.zip"
+      ],
+      "attempts": [
+        {
+          "name": "m1-walk",
+          "specPath": "frontend/e2e/m1-walk.spec.ts",
+          "expected": 1,
+          "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "specBlob": "b2d7924e5f0b22d0c25d993f5d53a4083098b7a1",
+          "specSha256": "4f63000bc2cee46bdff0afd91f887221928ac04f99a3e6bc6c37248f34a8751d",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-a2-legacy-r2-short\\ahc-lan.jar",
+          "jarHash": "c4353435164006af52850ca9baf0caa48bcac90e214dfde7590a9a66257269ff",
+          "backendJarBuildCommit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "database": "ahc_065_legacy_20261202181745837_6",
+          "pgPort": 55581,
+          "apiPort": 19706,
+          "webPort": 19806,
+          "origin": "http://127.0.0.1:19806",
+          "frontendMode": "Vite development",
+          "desktop": false,
+          "browserMode": "Chromium headless",
+          "usesBrowserSourceModules": true,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T18:19:56.820Z",
+          "playwrightExitCode": 1,
+          "prewarm": {
+            "exe": "D:\\Nodejs\\node.exe",
+            "args": [
+              "F:\\AgentHumanCommunity\\.scratch\\codex\\065-a2-legacy-r2-short\\prewarm.mjs"
+            ],
+            "exitCode": 0
+          },
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T18:20:15.733Z",
+            "duration": 23380.777,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T18:20:39.226Z",
+          "exitCode": 1,
+          "attempt": "run-20261202181745837",
+          "tests": [
+            {
+              "title": "A4 注册、连续行走、撞墙、穿越、标签页接管及双人视野",
+              "line": 187,
+              "status": "unexpected",
+              "errors": [
+                "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+              ],
+              "skipReason": []
+            }
+          ]
+        },
+        {
+          "name": "m1-walk",
+          "specPath": "frontend/e2e/m1-walk.spec.ts",
+          "expected": 1,
+          "productSha": "dfe08ac8105ee03ca14b10451995b37730d12c72",
+          "testDriverSha": "51d26f0b180e1880f43191116423adf10e99382d",
+          "specBlob": "cb2fb65b07f9bb6919ef4b2be264f833b07912d4",
+          "specSha256": "5b3bb5ce059d3eb0dc03b4095f1d68b8361ecbd03a9c9ac19fe5e4fdf096976c",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-dfe08ac8\\unpacked\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "0a09378e4b4e75807abc1d7b07cda9289f7d42844c463f28b4048ca55027c60f",
+          "backendJarBuildCommit": "dfe08ac8105ee03ca14b10451995b37730d12c72",
+          "database": "ahc_065_legacy_20261202182845387_6",
+          "pgPort": 55581,
+          "apiPort": 19746,
+          "webPort": 19846,
+          "origin": "http://127.0.0.1:19846",
+          "frontendMode": "Vite development",
+          "desktop": false,
+          "browserMode": "Chromium headless",
+          "usesBrowserSourceModules": true,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T18:28:50.907Z",
+          "playwrightExitCode": 1,
+          "prewarm": {
+            "exe": "D:\\Nodejs\\node.exe",
+            "args": [
+              "F:\\AgentHumanCommunity\\.scratch\\codex\\065-a2-legacy-r2\\prewarm.mjs"
+            ],
+            "exitCode": 0
+          },
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T18:29:03.155Z",
+            "duration": 25324.028,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T18:29:28.581Z",
+          "exitCode": 1,
+          "attempt": "run-20261202182845387",
+          "tests": [
+            {
+              "title": "A4 注册、连续行走、撞墙、穿越、标签页接管及双人视野",
+              "line": 187,
+              "status": "unexpected",
+              "errors": [
+                "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m"
+              ],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "m2-load": {
+      "evidence": [
+        "r2-a2-legacy-m2-load.zip"
+      ],
+      "attempts": [
+        {
+          "name": "m2-load",
+          "specPath": "frontend/e2e/m2-load.spec.ts",
+          "expected": 1,
+          "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "specBlob": "f582fb0b0d74dc3636d6f657fc6b9c44a5fe9e59",
+          "specSha256": "4dc10d7647aafa821247d9e63e0dc371c9ecfcf5e933d8d273fb9a7c8c4d9257",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-1a412a3a\\unpacked\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "c4353435164006af52850ca9baf0caa48bcac90e214dfde7590a9a66257269ff",
+          "backendJarBuildCommit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "database": "ahc_065_legacy_20261202174948780_8",
+          "pgPort": 55579,
+          "apiPort": 19708,
+          "webPort": 19808,
+          "origin": "http://127.0.0.1:19808",
+          "frontendMode": "Vite production preview",
+          "desktop": false,
+          "browserMode": "Chromium headless",
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T17:49:52.586Z",
+          "playwrightExitCode": 0,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T17:50:01.565Z",
+            "duration": 66547.67,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T17:51:08.186Z",
+          "exitCode": 0,
+          "attempt": "run-20261202174948780",
+          "tests": [
+            {
+              "title": "A9 ten independent human Pilots send held random directions for 60 seconds",
+              "line": 17,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "m3-acceptance": {
+      "evidence": [
+        "r2-a2-legacy-m3-acceptance.zip"
+      ],
+      "attempts": [
+        {
+          "name": "m3-acceptance",
+          "specPath": "frontend/e2e/m3-acceptance.spec.ts",
+          "expected": 1,
+          "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "specBlob": "188bc00024ff34c604574868991bb73643887e84",
+          "specSha256": "cfa98de4ce79fe87637a5b5f755d0f0872908ca15d0740c7f3352741788b3e21",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-a2-legacy-r2-short\\ahc-lan.jar",
+          "jarHash": "c4353435164006af52850ca9baf0caa48bcac90e214dfde7590a9a66257269ff",
+          "backendJarBuildCommit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "database": "ahc_065_legacy_20261202181745837_9",
+          "pgPort": 55581,
+          "apiPort": 19709,
+          "webPort": 19809,
+          "origin": "http://127.0.0.1:19809",
+          "frontendMode": "Vite production preview",
+          "desktop": false,
+          "browserMode": "Chromium headless",
+          "usesBrowserSourceModules": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T18:24:15.628Z",
+          "playwrightExitCode": 1,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T18:24:25.338Z",
+            "duration": 14798.028,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T18:24:40.219Z",
+          "exitCode": 1,
+          "attempt": "run-20261202181745837",
+          "tests": [
+            {
+              "title": "三个账号完成绿圈到黄圈、圈聊、私聊与消息链验收",
+              "line": 366,
+              "status": "unexpected",
+              "errors": [
+                "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+              ],
+              "skipReason": []
+            }
+          ]
+        },
+        {
+          "name": "m3-acceptance",
+          "specPath": "frontend/e2e/m3-acceptance.spec.ts",
+          "expected": 1,
+          "productSha": "dfe08ac8105ee03ca14b10451995b37730d12c72",
+          "testDriverSha": "51d26f0b180e1880f43191116423adf10e99382d",
+          "specBlob": "551a770add4c4fe508a78c1bb79a7a6ee485440e",
+          "specSha256": "711da4ba7ba5df1be6aca51ddd3c7f442f3691f771b74244c7e8a591eb8dcb65",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-dfe08ac8\\unpacked\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "0a09378e4b4e75807abc1d7b07cda9289f7d42844c463f28b4048ca55027c60f",
+          "backendJarBuildCommit": "dfe08ac8105ee03ca14b10451995b37730d12c72",
+          "database": "ahc_065_legacy_20261202182845387_9",
+          "pgPort": 55581,
+          "apiPort": 19749,
+          "webPort": 19849,
+          "origin": "http://127.0.0.1:19849",
+          "frontendMode": "Vite development",
+          "desktop": false,
+          "browserMode": "Chromium headless",
+          "usesBrowserSourceModules": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T18:29:28.646Z",
+          "playwrightExitCode": 1,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T18:29:38.031Z",
+            "duration": 12962.356,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T18:29:51.155Z",
+          "exitCode": 1,
+          "attempt": "run-20261202182845387",
+          "tests": [
+            {
+              "title": "三个账号完成绿圈到黄圈、圈聊、私聊与消息链验收",
+              "line": 379,
+              "status": "unexpected",
+              "errors": [
+                "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m"
+              ],
+              "skipReason": []
+            }
+          ]
+        },
+        {
+          "name": "m3-acceptance",
+          "specPath": "frontend/e2e/m3-acceptance.spec.ts",
+          "expected": 1,
+          "productSha": "dfe08ac8105ee03ca14b10451995b37730d12c72",
+          "testDriverSha": "51d26f0b180e1880f43191116423adf10e99382d",
+          "specBlob": "551a770add4c4fe508a78c1bb79a7a6ee485440e",
+          "specSha256": "711da4ba7ba5df1be6aca51ddd3c7f442f3691f771b74244c7e8a591eb8dcb65",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-dfe08ac8\\unpacked\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "0a09378e4b4e75807abc1d7b07cda9289f7d42844c463f28b4048ca55027c60f",
+          "backendJarBuildCommit": "dfe08ac8105ee03ca14b10451995b37730d12c72",
+          "database": "ahc_065_legacy_20261202183145691_9",
+          "pgPort": 55581,
+          "apiPort": 19749,
+          "webPort": 19849,
+          "origin": "http://127.0.0.1:19849",
+          "frontendMode": "Vite development",
+          "desktop": false,
+          "browserMode": "Chromium headless",
+          "usesBrowserSourceModules": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T18:31:51.971Z",
+          "playwrightExitCode": 0,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T18:32:05.233Z",
+            "duration": 125165.185,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T18:34:10.565Z",
+          "exitCode": 0,
+          "attempt": "run-20261202183145691",
+          "tests": [
+            {
+              "title": "三个账号完成绿圈到黄圈、圈聊、私聊与消息链验收",
+              "line": 379,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "m3-circles": {
+      "evidence": [
+        "r2-a2-legacy-m3-circles.zip"
+      ],
+      "attempts": [
+        {
+          "name": "m3-circles",
+          "specPath": "frontend/e2e/m3-circles.spec.ts",
+          "expected": 1,
+          "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "specBlob": "5a09e0a65ccf2441ef53894eadec8a0806f76720",
+          "specSha256": "98c4ec634e87179d3569287e5ab32d83f134503626bf1b1a0be87b4ca97a9414",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-a2-legacy-r2-short\\ahc-lan.jar",
+          "jarHash": "c4353435164006af52850ca9baf0caa48bcac90e214dfde7590a9a66257269ff",
+          "backendJarBuildCommit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "database": "ahc_065_legacy_20261202181745837_10",
+          "pgPort": 55581,
+          "apiPort": 19710,
+          "webPort": 19810,
+          "origin": "http://127.0.0.1:19810",
+          "frontendMode": "Vite development",
+          "desktop": false,
+          "browserMode": "Chromium headless",
+          "usesBrowserSourceModules": true,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T18:20:39.309Z",
+          "playwrightExitCode": 0,
+          "prewarm": {
+            "exe": "D:\\Nodejs\\node.exe",
+            "args": [
+              "F:\\AgentHumanCommunity\\.scratch\\codex\\065-a2-legacy-r2-short\\prewarm.mjs"
+            ],
+            "exitCode": 0
+          },
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T18:20:54.909Z",
+            "duration": 128439.903,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T18:23:03.438Z",
+          "exitCode": 0,
+          "attempt": "run-20261202181745837",
+          "tests": [
+            {
+              "title": "四人画圈、凝固、开放加入、圈聊与离圈只读",
+              "line": 213,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "m3-friends": {
+      "evidence": [
+        "r2-a2-legacy-m3-friends.zip"
+      ],
+      "attempts": [
+        {
+          "name": "m3-friends",
+          "specPath": "frontend/e2e/m3-friends.spec.ts",
+          "expected": 1,
+          "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "specBlob": "609b8194568e2851e2a397929c0646aa75839d46",
+          "specSha256": "d4562a1db181d95ea999732099b53181c6e86c7521abba7f33e6dcfd9ab43580",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-a2-legacy-r2-short\\ahc-lan.jar",
+          "jarHash": "c4353435164006af52850ca9baf0caa48bcac90e214dfde7590a9a66257269ff",
+          "backendJarBuildCommit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "database": "ahc_065_legacy_20261202181745837_11",
+          "pgPort": 55581,
+          "apiPort": 19711,
+          "webPort": 19811,
+          "origin": "http://127.0.0.1:19811",
+          "frontendMode": "Vite production preview",
+          "desktop": false,
+          "browserMode": "Chromium headless",
+          "usesBrowserSourceModules": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T18:23:03.493Z",
+          "playwrightExitCode": 0,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T18:23:11.919Z",
+            "duration": 63580.964,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T18:24:15.574Z",
+          "exitCode": 0,
+          "attempt": "run-20261202181745837",
+          "tests": [
+            {
+              "title": "两名玩家搭话、好友、私聊、屏蔽与实际可见性轮询",
+              "line": 258,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "m4-acceptance-a14": {
+      "evidence": [
+        "r2-a2-legacy-m4-acceptance-a14.zip"
+      ],
+      "attempts": [
+        {
+          "name": "m4-acceptance-a14",
+          "specPath": "frontend/e2e/m4-acceptance.spec.ts",
+          "expected": 1,
+          "filter": "@043-a14",
+          "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "specBlob": "4a8445bbabacb075ef39ed6bc7200f8b49124b04",
+          "specSha256": "d07e281f7d8b8a9d4abcc86ea7017a306823673b080902dd2f3859942ef46465",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-a2-legacy-r2-short\\ahc-lan.jar",
+          "jarHash": "c4353435164006af52850ca9baf0caa48bcac90e214dfde7590a9a66257269ff",
+          "backendJarBuildCommit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "database": "ahc_065_legacy_20261202181745837_15",
+          "pgPort": 55581,
+          "apiPort": 19715,
+          "webPort": 19815,
+          "origin": "http://127.0.0.1:19815",
+          "frontendMode": "Vite development",
+          "desktop": false,
+          "browserMode": "Chromium headless",
+          "usesBrowserSourceModules": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T18:27:46.071Z",
+          "playwrightExitCode": 0,
+          "prewarm": {
+            "exe": "D:\\Nodejs\\node.exe",
+            "args": [
+              "F:\\AgentHumanCommunity\\.scratch\\codex\\065-a2-legacy-r2-short\\prewarm.mjs"
+            ],
+            "exitCode": 0
+          },
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T18:27:58.558Z",
+            "duration": 10395.107,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T18:28:09.089Z",
+          "exitCode": 0,
+          "attempt": "run-20261202181745837",
+          "tests": [
+            {
+              "title": "A14 我的 Agent 提示词使用默认 main Skill 链接 @043-a14",
+              "line": 698,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "m4-acceptance-a5": {
+      "evidence": [
+        "r2-a2-legacy-m4-acceptance-a5.zip"
+      ],
+      "attempts": [
+        {
+          "name": "m4-acceptance-a5",
+          "specPath": "frontend/e2e/m4-acceptance.spec.ts",
+          "expected": 1,
+          "filter": "@043-a5",
+          "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "specBlob": "4a8445bbabacb075ef39ed6bc7200f8b49124b04",
+          "specSha256": "d07e281f7d8b8a9d4abcc86ea7017a306823673b080902dd2f3859942ef46465",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-1a412a3a\\unpacked\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "c4353435164006af52850ca9baf0caa48bcac90e214dfde7590a9a66257269ff",
+          "backendJarBuildCommit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "database": "ahc_065_legacy_20261202181247011_22",
+          "pgPort": 55579,
+          "apiPort": 19722,
+          "webPort": 19822,
+          "origin": "http://127.0.0.1:19822",
+          "frontendMode": "Vite development",
+          "desktop": true,
+          "browserMode": "Chromium headless",
+          "usesBrowserSourceModules": false,
+          "unauthRate": "default",
+          "optionalA10": "disabled (AHC_043_A10 unset)",
+          "startedUtc": "2026-12-02T18:12:55.595Z",
+          "playwrightExitCode": 0,
+          "prewarm": {
+            "exe": "D:\\Nodejs\\node.exe",
+            "args": [
+              "F:\\AgentHumanCommunity\\.scratch\\codex\\065-a2-legacy-r2\\prewarm.mjs"
+            ],
+            "exitCode": 0
+          },
+          "desktopLauncherExitCode": 0,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T18:13:26.200Z",
+            "duration": 169963.352,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T18:16:16.539Z",
+          "exitCode": 0,
+          "attempt": "run-20261202181247011",
+          "tests": [
+            {
+              "title": "A5 真实独立 Codex 配对、进场、黄圈与圈聊 @043-a5",
+              "line": 316,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "m4-acceptance-presence": {
+      "evidence": [
+        "r2-a2-legacy-m4-acceptance-presence.zip"
+      ],
+      "attempts": [
+        {
+          "name": "m4-acceptance-presence",
+          "specPath": "frontend/e2e/m4-acceptance.spec.ts",
+          "expected": 6,
+          "filter": "043 S0",
+          "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "specBlob": "4a8445bbabacb075ef39ed6bc7200f8b49124b04",
+          "specSha256": "d07e281f7d8b8a9d4abcc86ea7017a306823673b080902dd2f3859942ef46465",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-1a412a3a\\unpacked\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "c4353435164006af52850ca9baf0caa48bcac90e214dfde7590a9a66257269ff",
+          "backendJarBuildCommit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "database": "ahc_065_legacy_20261202180038771_16",
+          "pgPort": 55579,
+          "apiPort": 19716,
+          "webPort": 19816,
+          "origin": "http://127.0.0.1:19816",
+          "frontendMode": "Vite production preview",
+          "desktop": true,
+          "browserMode": "A6 H1 native headed (non-active private Win32 desktop), H2 and A7–A9 full Chromium headless",
+          "usesBrowserSourceModules": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T18:00:44.771Z",
+          "playwrightExitCode": 0,
+          "desktopLauncherExitCode": 0,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T18:01:03.304Z",
+            "duration": 668188.645,
+            "expected": 6,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T18:12:11.757Z",
+          "exitCode": 0,
+          "attempt": "run-20261202180038771",
+          "tests": [
+            {
+              "title": "A6 P1 后台世界页六分钟，Agent 成功且角色在场",
+              "line": 1256,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            },
+            {
+              "title": "A6 P2 关闭最后一页，90 秒后 Agent 阻断且离场",
+              "line": 1301,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            },
+            {
+              "title": "A6 P3 60 秒内重开，Agent 与角色连续在场",
+              "line": 1339,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            },
+            {
+              "title": "A7 CDP 离线三十秒，S0 无暂停且 H1 自动收到新 Welcome",
+              "line": 1371,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            },
+            {
+              "title": "A8 正在移动与挂起观察时接管，Pilot 键盘可移动并恢复 Agent",
+              "line": 1482,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            },
+            {
+              "title": "A9 S0 静默六十秒，离场后回到保存的位置格",
+              "line": 1573,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "m4-delegation": {
+      "evidence": [
+        "r2-a2-legacy-m4-delegation.zip"
+      ],
+      "attempts": [
+        {
+          "name": "m4-delegation",
+          "specPath": "frontend/e2e/m4-delegation.spec.ts",
+          "expected": 1,
+          "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "specBlob": "b730aeae2a5c124bcde61ddeeea5c437e0c9b523",
+          "specSha256": "c513b7cb385bf22e612138b0902b7d1cbd3240a05cc7902b900e3d7572b2fcb9",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-a2-legacy-r2-short\\ahc-lan.jar",
+          "jarHash": "c4353435164006af52850ca9baf0caa48bcac90e214dfde7590a9a66257269ff",
+          "backendJarBuildCommit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "database": "ahc_065_legacy_20261202181745837_12",
+          "pgPort": 55581,
+          "apiPort": 19712,
+          "webPort": 19812,
+          "origin": "http://127.0.0.1:19812",
+          "frontendMode": "Vite production preview",
+          "desktop": false,
+          "browserMode": "Chromium headless",
+          "usesBrowserSourceModules": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T18:24:40.279Z",
+          "playwrightExitCode": 0,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T18:24:48.125Z",
+            "duration": 79118.092,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T18:26:07.357Z",
+          "exitCode": 0,
+          "attempt": "run-20261202181745837",
+          "tests": [
+            {
+              "title": "A4 人类托管、Monitor 闸门、镜头跟随与恢复 Pilot",
+              "line": 96,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "m4-pairing": {
+      "evidence": [
+        "r2-a2-legacy-m4-pairing.zip"
+      ],
+      "attempts": [
+        {
+          "name": "m4-pairing",
+          "specPath": "frontend/e2e/m4-pairing.spec.ts",
+          "expected": 1,
+          "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "specBlob": "792127addd4a89bfe93681b30a9dfa9fc186c553",
+          "specSha256": "7e261abb91a107528f69803b89d3b91e8921d6915eba86da76783c76a44736ab",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-a2-legacy-r2-short\\ahc-lan.jar",
+          "jarHash": "c4353435164006af52850ca9baf0caa48bcac90e214dfde7590a9a66257269ff",
+          "backendJarBuildCommit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "database": "ahc_065_legacy_20261202181745837_13",
+          "pgPort": 55581,
+          "apiPort": 19713,
+          "webPort": 19813,
+          "origin": "http://127.0.0.1:19813",
+          "frontendMode": "Vite development",
+          "desktop": true,
+          "browserMode": "Chromium headless",
+          "usesBrowserSourceModules": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T18:26:07.455Z",
+          "playwrightExitCode": 0,
+          "prewarm": {
+            "exe": "D:\\Nodejs\\node.exe",
+            "args": [
+              "F:\\AgentHumanCommunity\\.scratch\\codex\\065-a2-legacy-r2-short\\prewarm.mjs"
+            ],
+            "exitCode": 0
+          },
+          "desktopLauncherExitCode": 0,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T18:26:34.042Z",
+            "duration": 32257.488999999998,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T18:27:06.615Z",
+          "exitCode": 0,
+          "attempt": "run-20261202181745837",
+          "tests": [
+            {
+              "title": "我的 Agent：配对提示、独立凭证、自动检测、吊销、刷新、过期与取消替换",
+              "line": 103,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "m4-relay": {
+      "evidence": [
+        "r2-a2-legacy-m4-relay.zip"
+      ],
+      "attempts": [
+        {
+          "name": "m4-relay",
+          "specPath": "frontend/e2e/m4-relay.spec.ts",
+          "expected": 1,
+          "productSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "testDriverSha": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "specBlob": "20d7d64d7baed0c09bf9f73a7b403a8ca88f4377",
+          "specSha256": "801da74f1ff9ab9bdbd4492236f6436b7e88e113af52aa602e60e28850281a85",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-a2-legacy-r2-short\\ahc-lan.jar",
+          "jarHash": "c4353435164006af52850ca9baf0caa48bcac90e214dfde7590a9a66257269ff",
+          "backendJarBuildCommit": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+          "database": "ahc_065_legacy_20261202181745837_14",
+          "pgPort": 55581,
+          "apiPort": 19714,
+          "webPort": 19814,
+          "origin": "http://127.0.0.1:19814",
+          "frontendMode": "Vite development",
+          "desktop": false,
+          "browserMode": "Chromium headless",
+          "usesBrowserSourceModules": true,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T18:27:06.717Z",
+          "playwrightExitCode": 1,
+          "prewarm": {
+            "exe": "D:\\Nodejs\\node.exe",
+            "args": [
+              "F:\\AgentHumanCommunity\\.scratch\\codex\\065-a2-legacy-r2-short\\prewarm.mjs"
+            ],
+            "exitCode": 0
+          },
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T18:27:29.143Z",
+            "duration": 16689.949999999997,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T18:27:45.984Z",
+          "exitCode": 1,
+          "attempt": "run-20261202181745837",
+          "tests": [
+            {
+              "title": "两名玩家以 Relay 同步私聊、邀请和圈，并从实际断线和视野切换恢复",
+              "line": 370,
+              "status": "unexpected",
+              "errors": [
+                "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+              ],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "hostEvidence": "r2-a2-legacy-host-provenance.zip",
+  "driverSources": "r2-a2-legacy-driver-sources.zip",
+  "currentDriverFileSha256": {
+    "run.mjs": "8ebb026dec1db2dcf359b53a934c89b1992aa1f4f2670f681ec262195ffc61e4",
+    "vite.mjs": "4da1cdacc9e4cd9cf3dd8383f68eaae7d286344b56e6ea0ed353a5088f4f1d0c",
+    "playwright.cjs": "d2113e8ef8087248e369523585b7258f21aa1d39c33891e9afcbfd4e91211623",
+    "private-desktop.ps1": "8d71555d86ab2311577a0a6e80a064551032c88d94779183c43a8648d205e793",
+    "PrivateWindowStation.cs": "95ef572c78203f4ccfa14d4974ee109bec5178235f07733e8ef10847af829c87",
+    "pack-evidence.py": "da70283d59384e106511bfbe9b1440ce6da509525499adbd4917fd6dfe05b249",
+    "prewarm.mjs": "ed8dc0815c5875c21baac0938e4604bcae1edb2c674c79f81fc30fb4c1c4d3db",
+    "failed-steps.cjs": "2b2ad269ceca7689862432d756bee3a6eb93fc9fa9b806bb07d50c82b03713aa",
+    "coordination.mjs": "bfeb6ee7e2067057bcaf1e0ad5320623743d439dd65884cd6493a425c217e0e3",
+    "prepare-bundled-web.py": "b540c7aaa4424608387a76947715596f907ff859463e28857709b4baf385e680",
+    "Desktop.cs": "98251df5a39df1e28704db56f4fa97cd5de7bc61b7d6d6ba710344f6ebfb3e1b",
+    "OwnedJob.cs": "82777e05519d89034f13575f7223117ebe1af4424787002358e532ba0ba29f4f"
+  },
+  "runsWithoutSummary": [
+    "run-20261202180038771",
+    "run-20261202181247011"
+  ]
+}

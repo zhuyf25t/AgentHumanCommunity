@@ -1,0 +1,27 @@
+{
+  "testedProduct": "576664353b84f1de6d4c8578423efae25b98ee03",
+  "driverCommit": "9e0027d3bea9199b58e5c0ef8c72db6294e967b9",
+  "driverSha256": "e9f69be0291709249ab99bb7b041f9ac9df68c261615ceecc44be21f1cc1bd7e",
+  "supplementalDriverSha256": "49b16637b9d880a439bcd4077b588b3cbb1f12a870d31cb6576dc70ae365947e",
+  "wheelRecoveryDriverSha256": "2f749d2f4954f342c10c66346d4ff5211f034f2ef22c92ce518ed439b64df524",
+  "packages": {
+    "@playwright/test": "1.65.1",
+    "playwright": "1.65.1",
+    "playwright-core": "1.65.1"
+  },
+  "statusBefore": [],
+  "origin": "http://127.0.0.1:18765",
+  "jarSha256": "851873003f7694bd18da5f08d3b45ec011c2e712887370f61d8d0645afd856e6",
+  "frontendEntrypoint": "/assets/index-D15E-0Yy.js",
+  "frontendEntrypointSha256": "bc52698215d3c215861acb4ddf87d7cddeed061ecfbbc50fcd2cd25aef646861",
+  "servedEntrypointSha256": "bc52698215d3c215861acb4ddf87d7cddeed061ecfbbc50fcd2cd25aef646861",
+  "instanceName": "instance-20261202183603771",
+  "freshPgdata": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-a5\\instance-20261202183603771\\.ahc-lan\\pgdata",
+  "originalT2RawProductLabel": "32712c3988877683cb698f9e99a32feeebc7e63e",
+  "startedUtc": "2026-12-02T18:36:23.1088872Z",
+  "originalExit": 1,
+  "supplementalExit": 0,
+  "wheelRecoveryExit": 0,
+  "statusAfter": [],
+  "endedUtc": "2026-12-02T18:37:55.2549195Z"
+}

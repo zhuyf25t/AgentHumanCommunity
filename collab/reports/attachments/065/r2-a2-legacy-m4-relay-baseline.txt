@@ -1,0 +1,11 @@
+M4 Relay 原用例的出生点前置条件
+
+实测候选 1a412a3aae6dcdac850bcf0cac2d78a143601501，真实 Vite development，同源代理接正式 JAR 和空 PostgreSQL。Playwright 退出 1。
+
+原 spec 在 Promise.all 中注册及连接两个独立账户。enter 对两个人均在第 344 行要求可见坐标精确为 (61, 35)。第二个人在 5 秒内的 14 次 DOM 读数均为 (61, 34)。后续 Relay 业务阶段尚未进入。
+
+同一候选、相同后端与同样的独立空库入口下，已通过的 m3-circles 在「四人进入」步骤实测了服务端初始格 (61, 35)、(60, 35)、(62, 35)、(61, 34)，可在 r2-a2-legacy-m3-circles.zip 核对。Relay 的错误上下文只保留了失败页面的坐标，另一会话的原始坐标取证来自这份独立的真实后端场景。
+
+WorldApi.scala 第 257–262 行为进入世界的账户读出地图出生点，并调用 Movement.nearestFree 避开已占格。Movement.scala 第 18–24 行按 (距离, y, x) 选择最近可行空格。若 (61, 35) 被第一位玩家占用且北邻 (61, 34) 可行，这就是服务端择位规则的预期结果。
+
+评审基线 22b30155957eee5a63c203d870a7de384cf41f4e、实测候选 1a412a3aae6dcdac850bcf0cac2d78a143601501 和最终候选 dfe08ac8105ee03ca14b10451995b37730d12c72 的 backend 树均为 4fb421c6177561e7524f88714cd71b3ea77e1083。三版中原 m4-relay.spec.ts 的 Git blob 均为 20d7d64d7baed0c09bf9f73a7b403a8ca88f4377。归属为验收驱动的双人出生点前置假设。保留原断言和失败记录。
