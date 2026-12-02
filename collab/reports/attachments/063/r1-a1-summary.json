@@ -1,0 +1,246 @@
+{
+  "passed": true,
+  "candidate": "edc87f037a7bfd7f768c9d2ad9531958f0a0ed45",
+  "driverIdentity": {
+    "verifyScript": "scripts/verify.ps1",
+    "verifyScriptGitBlob": "b0de85f5197f59b47eeaafa760a1aa9f6cf421df",
+    "scratchDrivers": [
+      {
+        "path": ".scratch/codex/062-a1-private-postgres.ps1",
+        "sha256": "b8af0f521c178b3c6be54ab9259106d99298841a16694dd43249da9163b7f416"
+      },
+      {
+        "path": ".scratch/codex/062-verify.ps1",
+        "sha256": "1efbe013082dc2dd907a0a037368a6baab4e010ee84d0afebd6faafe1418aa07"
+      },
+      {
+        "path": ".scratch/codex/build-env.ps1",
+        "sha256": "2100acae5a829c9f43f3f996085c625e235bd16846cda59083c6d18155d4d221"
+      }
+    ]
+  },
+  "driversMatch": true,
+  "sequential": true,
+  "separateDatabases": true,
+  "generatedFilesMatchBetweenRuns": true,
+  "runs": [
+    {
+      "passed": true,
+      "archive": {
+        "file": "r1-a1-run1.zip",
+        "bytes": 135424,
+        "sha256": "4738c4112d7245a8746fff06b9e8f6eac80138b552001802b01cc4cb84d42a87"
+      },
+      "database": {
+        "name": "ahc_062_a1_20261202134253651",
+        "dataDirectory": "F:/AgentHumanCommunity/.scratch/codex/062-a1-postgres-20261202134248383/data",
+        "bindAddress": "127.0.0.1",
+        "port": 55464,
+        "encoding": "UTF8",
+        "version": "PostgreSQL 16.13, compiled by Visual C++ build 1944, 64-bit",
+        "initialUserTables": 0,
+        "started": "2026-12-02T13:42:48.4067053+00:00",
+        "stopped": "2026-12-02T13:50:42.7022315+00:00",
+        "portReleased": true
+      },
+      "gitBefore": {
+        "commit": "edc87f037a7bfd7f768c9d2ad9531958f0a0ed45",
+        "clean": true,
+        "porcelain": [],
+        "utc": "2026-12-02T13:42:53.8406371+00:00"
+      },
+      "gitAfter": {
+        "commit": "edc87f037a7bfd7f768c9d2ad9531958f0a0ed45",
+        "clean": true,
+        "porcelain": [],
+        "utc": "2026-12-02T13:50:38.9808865+00:00"
+      },
+      "generatedFiles": 330,
+      "generatedDiffEmpty": true,
+      "steps": [
+        {
+          "command": "backend> sbt test",
+          "seconds": 342.6,
+          "exitCode": 0
+        },
+        {
+          "command": "backend> sbt loadTest",
+          "seconds": 19.97,
+          "exitCode": 0
+        },
+        {
+          "command": "backend> sbt runMain ahc.ContractExport ../contract",
+          "seconds": 12.34,
+          "exitCode": 0
+        },
+        {
+          "command": "frontend> npm.cmd run gen:api",
+          "seconds": 9.36,
+          "exitCode": 0
+        },
+        {
+          "command": "frontend> npm.cmd run typecheck",
+          "seconds": 16.17,
+          "exitCode": 0
+        },
+        {
+          "command": "frontend> npm.cmd test",
+          "seconds": 5.92,
+          "exitCode": 0
+        },
+        {
+          "command": "frontend> npm.cmd run build",
+          "seconds": 4.93,
+          "exitCode": 0
+        },
+        {
+          "command": ".> node --test agent-skill/test/",
+          "seconds": 50.96,
+          "exitCode": 0
+        }
+      ],
+      "backendTestCounts": [
+        {
+          "total": 389,
+          "failed": 0,
+          "errors": 0,
+          "passed": 389
+        },
+        {
+          "total": 5,
+          "failed": 0,
+          "errors": 0,
+          "passed": 5
+        }
+      ],
+      "frontendTestCounts": {
+        "Test Files": {
+          "passed": 25,
+          "total": 25
+        },
+        "Tests": {
+          "passed": 248,
+          "total": 248
+        }
+      },
+      "cliTestCounts": {
+        "tests": 28,
+        "suites": 0,
+        "pass": 28,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "passed": true,
+      "archive": {
+        "file": "r1-a1-run2.zip",
+        "bytes": 134382,
+        "sha256": "44a9aaec2799c1d1ec75a8985731ec99a8f9b5fad91bb5c86511c626ff5011f5"
+      },
+      "database": {
+        "name": "ahc_062_a1_20261202135103744",
+        "dataDirectory": "F:/AgentHumanCommunity/.scratch/codex/062-a1-postgres-20261202135058759/data",
+        "bindAddress": "127.0.0.1",
+        "port": 55464,
+        "encoding": "UTF8",
+        "version": "PostgreSQL 16.13, compiled by Visual C++ build 1944, 64-bit",
+        "initialUserTables": 0,
+        "started": "2026-12-02T13:50:58.7776737+00:00",
+        "stopped": "2026-12-02T13:57:53.4975534+00:00",
+        "portReleased": true
+      },
+      "gitBefore": {
+        "commit": "edc87f037a7bfd7f768c9d2ad9531958f0a0ed45",
+        "clean": true,
+        "porcelain": [],
+        "utc": "2026-12-02T13:51:03.9968516+00:00"
+      },
+      "gitAfter": {
+        "commit": "edc87f037a7bfd7f768c9d2ad9531958f0a0ed45",
+        "clean": true,
+        "porcelain": [],
+        "utc": "2026-12-02T13:57:50.0889385+00:00"
+      },
+      "generatedFiles": 330,
+      "generatedDiffEmpty": true,
+      "steps": [
+        {
+          "command": "backend> sbt test",
+          "seconds": 288.58,
+          "exitCode": 0
+        },
+        {
+          "command": "backend> sbt loadTest",
+          "seconds": 18.67,
+          "exitCode": 0
+        },
+        {
+          "command": "backend> sbt runMain ahc.ContractExport ../contract",
+          "seconds": 11.94,
+          "exitCode": 0
+        },
+        {
+          "command": "frontend> npm.cmd run gen:api",
+          "seconds": 8.87,
+          "exitCode": 0
+        },
+        {
+          "command": "frontend> npm.cmd run typecheck",
+          "seconds": 16.4,
+          "exitCode": 0
+        },
+        {
+          "command": "frontend> npm.cmd test",
+          "seconds": 4.94,
+          "exitCode": 0
+        },
+        {
+          "command": "frontend> npm.cmd run build",
+          "seconds": 4.31,
+          "exitCode": 0
+        },
+        {
+          "command": ".> node --test agent-skill/test/",
+          "seconds": 49.41,
+          "exitCode": 0
+        }
+      ],
+      "backendTestCounts": [
+        {
+          "total": 389,
+          "failed": 0,
+          "errors": 0,
+          "passed": 389
+        },
+        {
+          "total": 5,
+          "failed": 0,
+          "errors": 0,
+          "passed": 5
+        }
+      ],
+      "frontendTestCounts": {
+        "Test Files": {
+          "passed": 25,
+          "total": 25
+        },
+        "Tests": {
+          "passed": 248,
+          "total": 248
+        }
+      },
+      "cliTestCounts": {
+        "tests": 28,
+        "suites": 0,
+        "pass": 28,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    }
+  ]
+}

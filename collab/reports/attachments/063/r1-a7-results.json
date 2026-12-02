@@ -1,0 +1,239 @@
+{
+  "productSha": "edc87f037a7bfd7f768c9d2ad9531958f0a0ed45",
+  "zipSha256": "e637486f77f333922c07fb5f354e592dbd6564ac0eef53927db0d18da6146df4",
+  "jarSha256": "9f369e46b667c93eabe4a201eafa83a5ca7cf7bfd3c226bcf968b6aeb1f39466",
+  "driverFiles": {
+    "run-a7.py": "9ef9ca058e91ac3b112831ae73fdf7e6fb1b20a99e2a0ecb9188c227f5470d65",
+    "a7-playwright.cjs": "eba388350ef0915487b910fb59c480e310e4e7e838fd8e15c584a9be269ce4db",
+    "terminal.py": "1bd1455dd23b1783e266828b6dac5e732dab1847564651c37ca1b0cafafc066d"
+  },
+  "candidateBefore": {
+    "sha": "edc87f037a7bfd7f768c9d2ad9531958f0a0ed45",
+    "porcelain": ""
+  },
+  "candidateAfter": {
+    "sha": "edc87f037a7bfd7f768c9d2ad9531958f0a0ed45",
+    "porcelain": ""
+  },
+  "cases": [
+    {
+      "spec": "m5-permanent-groups",
+      "specPath": "frontend/e2e/m5-permanent-groups.spec.ts",
+      "driverBlob": "739ba406de576ac1c5c42a0cee9331159cfe5456",
+      "driverSha256": "bf66b6c32b34496d3d23fab38a9200aa90e13c0949c9bfcbcebf48aa59abb29a",
+      "productSha": "edc87f037a7bfd7f768c9d2ad9531958f0a0ed45",
+      "origin": "http://localhost:28872",
+      "expectedTests": 1,
+      "startedAt": "2026-12-02T13:45:43.249+00:00",
+      "exitCode": 0,
+      "sameOrigin": {
+        "root": [
+          200,
+          "text/html"
+        ],
+        "asset": [
+          "/assets/index-Cg6fVV7J.js",
+          200,
+          "application/javascript",
+          678838
+        ],
+        "worldInfo": [
+          200,
+          "application/json"
+        ],
+        "skillCliSha256": "3f2ce495a8e246882d673664f9f1c3a05318007b4aa372e193ff2e951b7b480d"
+      },
+      "embeddedPostgres": {
+        "emptyBeforeStart": true,
+        "privatePort": 65230,
+        "version": "16"
+      },
+      "playwrightExitCode": 0,
+      "playwrightStats": {
+        "startTime": "2026-12-02T13:46:03.781Z",
+        "duration": 117302.42899999999,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "shutdown": {
+        "launcherExit": 0,
+        "httpClosed": true,
+        "postgresClosed": true
+      },
+      "endedAt": "2026-12-02T13:48:02.915+00:00"
+    },
+    {
+      "spec": "059-home",
+      "specPath": "frontend/e2e/059-home.spec.ts",
+      "driverBlob": "42b988ac49ba60cfb3bd437372fa8915482851c4",
+      "driverSha256": "8fc61f3dfdb686d7af333a01df30b043b5d2f3b42ee8eedd98ee5f993e7d94da",
+      "productSha": "edc87f037a7bfd7f768c9d2ad9531958f0a0ed45",
+      "origin": "http://localhost:28874",
+      "expectedTests": 2,
+      "startedAt": "2026-12-02T13:45:43.248+00:00",
+      "exitCode": 0,
+      "sameOrigin": {
+        "root": [
+          200,
+          "text/html"
+        ],
+        "asset": [
+          "/assets/index-Cg6fVV7J.js",
+          200,
+          "application/javascript",
+          678838
+        ],
+        "worldInfo": [
+          200,
+          "application/json"
+        ],
+        "skillCliSha256": "3f2ce495a8e246882d673664f9f1c3a05318007b4aa372e193ff2e951b7b480d"
+      },
+      "embeddedPostgres": {
+        "emptyBeforeStart": true,
+        "privatePort": 65231,
+        "version": "16"
+      },
+      "playwrightExitCode": 0,
+      "playwrightStats": {
+        "startTime": "2026-12-02T13:46:03.781Z",
+        "duration": 102489.489,
+        "expected": 2,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "shutdown": {
+        "launcherExit": 0,
+        "httpClosed": true,
+        "postgresClosed": true
+      },
+      "endedAt": "2026-12-02T13:47:47.818+00:00"
+    },
+    {
+      "spec": "m5-permanent-friends",
+      "specPath": "frontend/e2e/m5-permanent-friends.spec.ts",
+      "driverBlob": "2c0fd24ef371fd20820f9481aad72e9b9e89360d",
+      "driverSha256": "8850cec0958696ee6f4b620cec95155c697d99677d278bdd0d48220f793b0ae0",
+      "productSha": "edc87f037a7bfd7f768c9d2ad9531958f0a0ed45",
+      "origin": "http://localhost:28871",
+      "expectedTests": 1,
+      "startedAt": "2026-12-02T13:47:47.883+00:00",
+      "exitCode": 0,
+      "sameOrigin": {
+        "root": [
+          200,
+          "text/html"
+        ],
+        "asset": [
+          "/assets/index-Cg6fVV7J.js",
+          200,
+          "application/javascript",
+          678838
+        ],
+        "worldInfo": [
+          200,
+          "application/json"
+        ],
+        "skillCliSha256": "3f2ce495a8e246882d673664f9f1c3a05318007b4aa372e193ff2e951b7b480d"
+      },
+      "embeddedPostgres": {
+        "emptyBeforeStart": true,
+        "privatePort": 50164,
+        "version": "16"
+      },
+      "playwrightExitCode": 0,
+      "playwrightStats": {
+        "startTime": "2026-12-02T13:48:09.424Z",
+        "duration": 10631.994999999999,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "shutdown": {
+        "launcherExit": 0,
+        "httpClosed": true,
+        "postgresClosed": true
+      },
+      "endedAt": "2026-12-02T13:48:22.090+00:00"
+    },
+    {
+      "spec": "059-repel",
+      "specPath": "frontend/e2e/059-repel.spec.ts",
+      "driverBlob": "265e1101078eddc26b281986edd510bf6308f33b",
+      "driverSha256": "bb4b976704ff9ac4d21d0160db6012de184dca9c6fe4a3a9c74901055b10a9ba",
+      "productSha": "edc87f037a7bfd7f768c9d2ad9531958f0a0ed45",
+      "origin": "http://localhost:28873",
+      "expectedTests": 1,
+      "startedAt": "2026-12-02T13:48:02.971+00:00",
+      "exitCode": 0,
+      "sameOrigin": {
+        "root": [
+          200,
+          "text/html"
+        ],
+        "asset": [
+          "/assets/index-Cg6fVV7J.js",
+          200,
+          "application/javascript",
+          678838
+        ],
+        "worldInfo": [
+          200,
+          "application/json"
+        ],
+        "skillCliSha256": "3f2ce495a8e246882d673664f9f1c3a05318007b4aa372e193ff2e951b7b480d"
+      },
+      "embeddedPostgres": {
+        "emptyBeforeStart": true,
+        "privatePort": 50396,
+        "version": "16"
+      },
+      "playwrightExitCode": 0,
+      "playwrightStats": {
+        "startTime": "2026-12-02T13:48:23.376Z",
+        "duration": 20377.138,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "shutdown": {
+        "launcherExit": 0,
+        "httpClosed": true,
+        "postgresClosed": true
+      },
+      "endedAt": "2026-12-02T13:48:45.636+00:00"
+    }
+  ],
+  "archives": [
+    {
+      "name": "r1-a7-driver-sources.zip",
+      "sha256": "a5415cc548f77e548e1684f6b44a2ce1e6adc59e78442418b317f0ae02df7839",
+      "bytes": 28294
+    },
+    {
+      "name": "r1-a7-m5-permanent-groups.zip",
+      "sha256": "74538448dbf3f96f15029b2445591b6de1129b59006d1390e6c1f462af9d18f4",
+      "bytes": 6397
+    },
+    {
+      "name": "r1-a7-059-home.zip",
+      "sha256": "b7a8551de1f5b201d7f47b3df66990ba226dc53123564e327c46a25ab0a17b8e",
+      "bytes": 5593
+    },
+    {
+      "name": "r1-a7-m5-permanent-friends.zip",
+      "sha256": "d6e92a1a19b9d1fc27d895531e0cfffd110122868e54d738c7912f50490dcb04",
+      "bytes": 4495
+    },
+    {
+      "name": "r1-a7-059-repel.zip",
+      "sha256": "1ca41f1779a16e11c55d0771f202fa03d6d9747ff9c21b4abadfbeb9a9011e6e",
+      "bytes": 7306
+    }
+  ]
+}

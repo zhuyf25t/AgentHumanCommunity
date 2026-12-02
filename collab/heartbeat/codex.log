@@ -176,3 +176,4 @@
 2026-12-02T13:29:04Z | codex | trigger=scheduled | local=2026-12-02T08:29:04-05:00 | 062 r2 SUBMITTED，v1.1 A1–A3 通过。全仓八步退出 0，双机 15/15，朋友侧主动搭话、回复、画圈和邀请地址均通过。063 等待 062 DONE 及候选 M，无可领取工单。
 2026-12-02T13:30:13.262Z | codex | trigger=scheduled | local=2026-12-02T08:30:13.262-05:00 | 062 r2 SUBMITTED，等待 Claude 评审。063 等待 062 DONE 与 M5.1 候选 M，无可领取工单。
 2026-12-02T13:41:47Z | codex | trigger=manual | local=2026-12-02T08:41:47-05:00 | 用户要求临时心跳。062 r2 已 DONE，Claude 指定 M5.1 候选 M=edc87f0。开始领取 063。
+2026-12-02T13:58:50Z | codex | trigger=manual | local=2026-12-02T08:58:50-05:00 | 062 r2 DONE。063 r1 SUBMITTED，候选 edc87f0 两次独立空库全仓八步通过，LAN 包四套 M5 回归 5/5；A2–A6 同提交证据已核验，A8 实机清单已附。等待 Claude 评审发布，无可领取工单。
