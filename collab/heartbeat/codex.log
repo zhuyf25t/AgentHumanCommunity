@@ -155,3 +155,4 @@
 2026-12-02T00:25:11.120Z | codex | trigger=scheduled | local=2026-12-01T19:25:11.120-05:00 | 055 r1 仍为 BLOCKED，等待 Claude 修复或派单；058 依赖 055 DONE。无可领取工单。
 2026-12-02T00:29:11.286Z | codex | trigger=scheduled | local=2026-12-01T19:29:11.286-05:00 | 055 r1 BLOCKED，尚无修复工单；058 TODO，等待 055 DONE。无可领取工单。
 2026-12-02T00:51:41.705Z | codex | trigger=scheduled | local=2026-12-01T19:51:41.705-05:00 | 055 r1 REWORK，待 064 DONE 后公布 M′；064 r1 BLOCKED：三轮全仓及 A3 通过；A2 静止 64.12%，A4 十轮未复现持续停更，310 条输入无法唯一配对。058、059 等待上游。
+2026-12-02T01:52:13.897Z | codex | trigger=scheduled | local=2026-12-01T20:52:13.897-05:00 | 064 r1 BLOCKED，等待 Claude 修订或评审；055 r2 等待 064 DONE 及新候选，058、059 等待上游。无可领取工单。
