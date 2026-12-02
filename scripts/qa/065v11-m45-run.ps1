@@ -2,6 +2,7 @@
 param(
     [Parameter(Mandatory)][ValidateSet('prepare','all','performance','remaining','smoke')][string]$Phase,
     [string]$DriverRoot,
+    [string]$WorkspaceRoot,
     [string]$RunRoot,
     [string]$BaselineJar,
     [string]$CandidateJar,
@@ -12,12 +13,14 @@ $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 $candidate = '88fa3031577c73002a1cbe15104307bbab615936'
 $baseline = 'edc87f037a7bfd7f768c9d2ad9531958f0a0ed45'
-$repo = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
+$sourceRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
+if (!$WorkspaceRoot) { $WorkspaceRoot = $sourceRoot }
+$repo = (Resolve-Path -LiteralPath $WorkspaceRoot).Path
 $scratch = Join-Path $repo '.scratch/codex'
 if (!$RunRoot) { $RunRoot = Join-Path $scratch '065-v11-m45' }
 [void][IO.Directory]::CreateDirectory($RunRoot)
 $RunRoot = (Resolve-Path -LiteralPath $RunRoot).Path
-if (!$DriverRoot) { $DriverRoot = $repo }
+if (!$DriverRoot) { $DriverRoot = $sourceRoot }
 $DriverRoot = (Resolve-Path -LiteralPath $DriverRoot).Path
 $productA = Join-Path $RunRoot 'product-A'
 $productM = Join-Path $RunRoot 'product-M'
@@ -151,13 +154,26 @@ function Stop-OwnedProcess([Diagnostics.Process]$process, [string]$log) {
         [void]$process.WaitForExit(10000)
     }
 }
+function Read-EmbeddedPg([string]$lanUserDirectory) {
+    $expected = Join-Path $lanUserDirectory '.ahc-lan/pgdata'
+    $expected = [IO.Path]::GetFullPath($expected)
+    $pidFile = Join-Path $expected 'postmaster.pid'
+    if (!(Test-Path -LiteralPath $pidFile)) { return $null }
+    $resolved = (Resolve-Path -LiteralPath $expected).Path
+    $lines = Get-Content -LiteralPath $pidFile
+    if ($resolved -ine $expected -or $lines.Count -lt 4 -or [IO.Path]::GetFullPath($lines[1]) -ine $expected -or
+        $lines[0] -notmatch '^[1-9][0-9]+$' -or $lines[3] -notmatch '^[1-9][0-9]+$') {
+        throw 'Embedded PostgreSQL PID file does not identify the exact isolated instance'
+    }
+    [ordered]@{pid=[int]$lines[0]; port=[int]$lines[3]; data=$resolved}
+}
 function Start-PrivatePg {
     [IO.File]::WriteAllText($credential, $password, [Text.UTF8Encoding]::new($false))
     & "$pgBin/initdb.exe" '-D' $pgData '--username=ahc' "--pwfile=$credential" '--auth=scram-sha-256' '--encoding=UTF8' '--locale=C' *> (Join-Path $run 'pg-init.log')
     if ($LASTEXITCODE -ne 0) { throw 'Private PostgreSQL initdb failed' }
     $pgLog = Join-Path $run 'pg-server.log'
-    $args = @('-D', "`"$pgData`"", '-l', "`"$pgLog`"", '-o', "`"-p $pgPort -h 127.0.0.1 -c max_connections=100`"", '-t','90','-w','start')
-    $started = Start-Process -FilePath "$pgBin/pg_ctl.exe" -ArgumentList $args -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $run 'pg-start.log') -RedirectStandardError (Join-Path $run 'pg-start.stderr.log')
+    $pgStartArgs = @('-D', "`"$pgData`"", '-l', "`"$pgLog`"", '-o', "`"-p $pgPort -h 127.0.0.1 -c max_connections=100`"", '-t','90','-w','start')
+    $started = Start-Process -FilePath "$pgBin/pg_ctl.exe" -ArgumentList $pgStartArgs -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $run 'pg-start.log') -RedirectStandardError (Join-Path $run 'pg-start.stderr.log')
     if ((!$started.WaitForExit(55000) -and !$started.WaitForExit(55000)) -or $started.ExitCode -ne 0) { throw 'Private PostgreSQL did not start' }
     if ((List-Listeners @($pgPort)) -cne "127.0.0.1:$pgPort") { throw 'Private PostgreSQL loopback constraint failed' }
 }
@@ -179,8 +195,8 @@ try {
         $stage = Join-Path $run $name
         $evidence = Join-Path $stage 'evidence'
         $temp = Join-Path $stage 'temp'
-        $home = Join-Path $stage 'home'
-        foreach ($folder in $evidence,$temp,$home) { [void][IO.Directory]::CreateDirectory($folder) }
+        $lanUserDirectory = Join-Path $stage 'home'
+        foreach ($folder in $evidence,$temp,$lanUserDirectory) { [void][IO.Directory]::CreateDirectory($folder) }
         $isLan = $name -in @('C','C-smoke')
         $product = if ($name -eq 'A') { $productA } else { $productM }
         $sha = if ($name -eq 'A') { $baseline } else { $candidate }
@@ -195,6 +211,7 @@ try {
         $viteProcess = $null
         $exit = $null
         $problem = $null
+        $embeddedPg = $null
         $start = [DateTime]::UtcNow.ToString('o')
         Write-Host "Running $name | $sha | $origin"
         try {
@@ -231,11 +248,11 @@ try {
                 $env:AHC_DB_PASSWORD = $password
             } else {
                 Remove-Item Env:AHC_DB_URL,Env:AHC_DB_USER,Env:AHC_DB_PASSWORD -ErrorAction SilentlyContinue
-                if (Test-Path -LiteralPath (Join-Path $home '.ahc-lan')) { throw 'LAN package profile must be unused' }
+                if (Test-Path -LiteralPath (Join-Path $lanUserDirectory '.ahc-lan')) { throw 'LAN package profile must be unused' }
             }
             $argFile = Join-Path $stage 'java-args.txt'
             $launch = @('-XX:ActiveProcessorCount=4','-Xms96m','-Xmx640m','-Dfile.encoding=UTF-8',
-                ('"-Duser.home=' + $home.Replace('\','/') + '"'),('"-javaagent:' + $AgentJar.Replace('\','/') + '=' + $jvmTrace.Replace('\','/') + '"'))
+                ('"-Duser.home=' + $lanUserDirectory.Replace('\','/') + '"'),('"-javaagent:' + $AgentJar.Replace('\','/') + '=' + $jvmTrace.Replace('\','/') + '"'))
             $archive = '"' + $jar.Replace('\','/') + '"'
             if ($isLan) { $launch += @('-jar',$archive,'--port',"$backendPort") } else { $launch += @('-cp',$archive,'ahc.Main') }
             [IO.File]::WriteAllLines($argFile,[string[]]$launch,[Text.UTF8Encoding]::new($false))
@@ -252,6 +269,8 @@ try {
                 $proxiedInfo = Wait-Url $viteProcess "$origin/api/v1/world/info"
                 if ($proxiedInfo -cne $backendInfo) { throw 'Vite did not proxy to the dedicated backend' }
             } else {
+                $embeddedPg = Read-EmbeddedPg $lanUserDirectory
+                if (!$embeddedPg) { throw 'Direct package has no isolated embedded PostgreSQL' }
                 $index = Wait-Url $javaProcess "$origin/"
                 $bundle = [regex]::Match($index,'src="(/assets/index-[^"]+\.js)"').Groups[1].Value
                 if ($bundle -cne '/assets/index-Dh5ZaZH_.js') { throw 'Direct LAN entry does not match the official package' }
@@ -259,9 +278,9 @@ try {
                 Invoke-WebRequest -Uri "$origin$bundle" -NoProxy -OutFile $download -TimeoutSec 10
                 $entrySha = (Get-FileHash -LiteralPath $download).Hash.ToLowerInvariant()
                 if ($entrySha -cne '4893c6df47fd6888141d3119e6070be1159893ea10139f81f00f8f8f87d51386') { throw 'Direct LAN static entry hash mismatch' }
-                $embedded = Get-Content -LiteralPath (Join-Path $home '.ahc-lan/pgdata/postmaster.pid')
-                $embeddedVersion = Get-Content -LiteralPath (Join-Path $home '.ahc-lan/pgdata/PG_VERSION')
-                Save-Json ([ordered]@{bundle=$bundle; sha256=$entrySha; vite=$false; embeddedPgPid=$embedded[0]; embeddedPgPort=$embedded[3]; embeddedPgMajor=$embeddedVersion; isolatedHome=$home}) (Join-Path $stage 'lan-package.json')
+                $embeddedVersion = Get-Content -LiteralPath (Join-Path $lanUserDirectory '.ahc-lan/pgdata/PG_VERSION')
+                Save-Json ([ordered]@{bundle=$bundle; sha256=$entrySha; vite=$false; embeddedPgPid=$embeddedPg.pid;
+                    embeddedPgPort=$embeddedPg.port; embeddedPgMajor=$embeddedVersion; isolatedHome=$lanUserDirectory}) (Join-Path $stage 'lan-package.json')
             }
             $backendInfo | Set-Content -LiteralPath (Join-Path $stage 'world-info.json')
             Save-Json ([ordered]@{
@@ -297,9 +316,21 @@ try {
             foreach ($child in $viteProcess,$javaProcess) { Stop-OwnedProcess $child (Join-Path $stage 'stop.log') }
             try {
                 Check-Free @($backendPort,$webPort)
-                if ($isLan -and (Test-Path -LiteralPath (Join-Path $stage 'lan-package.json'))) {
-                    $lan = Get-Content -Raw -LiteralPath (Join-Path $stage 'lan-package.json') | ConvertFrom-Json
-                    Check-Free @([int]$lan.embeddedPgPort)
+                if ($isLan) {
+                    $remainingPg = Read-EmbeddedPg $lanUserDirectory
+                    if ($remainingPg -and (List-Listeners @($remainingPg.port)).Count) {
+                        if ($embeddedPg -and ($remainingPg.pid -ne $embeddedPg.pid -or $remainingPg.port -ne $embeddedPg.port)) {
+                            throw 'Embedded PostgreSQL identity changed after launch'
+                        }
+                        $postmaster = Get-Process -Id $remainingPg.pid -ErrorAction Stop
+                        if ($postmaster.ProcessName -ne 'postgres') { throw 'Embedded PostgreSQL PID is no longer a postgres process' }
+                        & "$pgBin/pg_ctl.exe" '-D' $remainingPg.data '-m' 'fast' '-t' '15' '-w' 'stop' *> (Join-Path $stage 'embedded-pg-stop.log')
+                        if ($LASTEXITCODE -ne 0) { throw 'The isolated embedded PostgreSQL shutdown failed' }
+                    }
+                    if ($embeddedPg) {
+                        Check-Free @($embeddedPg.port)
+                        Save-Json ([ordered]@{pid=$embeddedPg.pid; port=$embeddedPg.port; released=$true}) (Join-Path $stage 'embedded-pg-cleanup.json')
+                    }
                 }
                 Check-Drivers
                 Save-Json (Git-State $product $sha) (Join-Path $stage 'git-after.json')
