@@ -5,7 +5,7 @@ import { getJson, postEmpty, postEmptyJson } from "@/infrastructure/httpClient";
 import { useLoadSession } from "@/pages/world/WorldPage/hooks/useLoadSession";
 import { useVisiblePoll } from "@/pages/world/WorldPage/hooks/useSocialSync";
 import type { CommandState, Outcome } from "@/shared/commandState";
-import { skillUrl } from "@/shared/config";
+import { resolveSkillUrl } from "@/shared/config";
 import { getSessionSnap, setSession, useSession } from "@/shared/stores/sessionStore";
 import { agentErrorText, countdownLabel, pairingPrompt, pairingView } from "../functions/agentPage";
 import "./agent.css";
@@ -18,7 +18,7 @@ const emptyPanel: Panel = { link: null, issued: null, notice: null };
 function CodeDetails({ issued, now, disabled }: { issued: Issued; now: number; disabled: boolean }) {
   const [copy, setCopy] = useState<"idle" | "writing" | "copied" | "manual">("idle");
   const input = useRef<HTMLTextAreaElement>(null);
-  const text = pairingPrompt(skillUrl, window.location.origin, issued.code, issued.expiresAt);
+  const text = pairingPrompt(resolveSkillUrl(window.location.origin), window.location.origin, issued.code, issued.expiresAt);
   useEffect(() => {
     if (copy !== "copied") return;
     const timer = window.setTimeout(() => setCopy("idle"), 2000);

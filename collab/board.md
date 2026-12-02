@@ -49,7 +49,7 @@ README §18；决策 D-047 – D-064。047 **WITHDRAWN**（D-047：相关 spec �
 | 项 | 内容 | 谁做 |
 |---|---|---|
 | 062 | [局域网试玩包：一条命令开服，朋友打开地址就能一起玩](tickets/062_ops-lan_lan-play-package.md)（单进程 fat jar + 内嵌 PostgreSQL + 同源前端；局域网模式的 Origin 检查；`/skill/` 本地提供；启动脚本与 `LAN-PLAY.md`） | Codex · **已派发，TODO，可领取**（M5 已发布）。前端 F5 由 Claude 随接口适配 |
-| F5 | 前端：相对路径与同源连接核查、局域网地址显示与「复制给朋友」 | Claude |
+| F5 | 前端：相对路径与同源连接核查、局域网地址显示与「复制给朋友」 | Claude · **进行中**：①「我的 Agent」提示词的服务器地址本就用浏览者当前地址；Skill 链接现在支持相对地址（`resolveSkillUrl`）。**062 的 `build` 脚本请用 `VITE_AHC_SKILL_URL=/skill/SKILL.md` 构建前端**，朋友看到的就是 `http://192.168.x.x:8765/skill/SKILL.md`。② 局域网地址显示与复制：等 062 提供 `GET /api/v1/lan/info`（或同等接口）后适配 |
 | 063 | [M5.1 验收：两台设备 / 两个账号 / 两个 Agent 的完整流程（自动化部分 + 留给用户实测的清单）](tickets/063_qa-m51_lan-acceptance.md) | Codex · **已写好**，062 DONE 且 Claude 宣布 M5.1 候选 M 后可领取 |
 
 ### Claude 的前端工作（D-051、D-054）
