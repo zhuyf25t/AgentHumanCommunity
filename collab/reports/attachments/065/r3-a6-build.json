@@ -1,0 +1,55 @@
+{
+  "commit": "dfe08ac8105ee03ca14b10451995b37730d12c72",
+  "detached": true,
+  "statusBefore": [],
+  "statusAfterOfficialBuild": [
+    "?? dist/ahc-lan.zip",
+    "?? dist/ahc-lan/LAN-PLAY.md",
+    "?? dist/ahc-lan/ahc-lan.jar",
+    "?? dist/ahc-lan/start.ps1",
+    "?? dist/ahc-lan/start.sh"
+  ],
+  "statusAfter": [],
+  "buildExitCode": 0,
+  "firstReceiptWrapperExitCode": 1,
+  "firstReceiptWrapperFailure": "The clean-check wrapper counted the untracked official dist directory. The existing official output was sealed without a rebuild.",
+  "checkout": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-r3-package-checkout",
+  "officialOriginalZip": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-r3-package-checkout\\dist\\ahc-lan.zip",
+  "assemblyJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-r3-package-checkout\\backend\\target\\scala-3.3.4\\ahc-lan.jar",
+  "zip": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-dfe08ac8\\ahc-lan.zip",
+  "jar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-dfe08ac8\\unpacked\\ahc-lan\\ahc-lan.jar",
+  "zipBytes": 243201709,
+  "zipSha256": "22e9d7c131ee1fbf2a410cb89ff46a2f3827589d777e94dbda7c642c8ceba5cf",
+  "files": [
+    {
+      "sha256": "0a09378e4b4e75807abc1d7b07cda9289f7d42844c463f28b4048ca55027c60f",
+      "name": "ahc-lan.jar",
+      "bytes": 249327205
+    },
+    {
+      "sha256": "1296b650367d8a083a6577be4c76d463c4545cae8b282e72e7e6eb99dc3ae1e9",
+      "name": "LAN-PLAY.md",
+      "bytes": 2755
+    },
+    {
+      "sha256": "f45dd3487c7c26b4ec95f68638483e01f8ea27eb05b2b7a67a0d767d5944106c",
+      "name": "start.ps1",
+      "bytes": 1030
+    },
+    {
+      "sha256": "2ea1d8e7ba233147c2caea49c55ce4f4a8730d19d8ed3f2079df31392fcd3d4a",
+      "name": "start.sh",
+      "bytes": 657
+    }
+  ],
+  "stableZipAndJarReadOnly": true,
+  "entrypointsInJar": {
+    "/assets/index-DtXFGmaL.js": "54c19c8addd95f0eb84b3edc0dca6554168f61630324c980e71bad065a6d796c",
+    "/assets/index-t9AoS_Qn.css": "550d26bbcc22f342ef26d2754156359aa5010fd396ced0f878d7ac524810dac2"
+  },
+  "launcherSource": "991665efc80253719b80c90d3a17dd28e26e9bda",
+  "dependencyLockBlob": "fba18a42422fd7776daf9ac28e83c3c417a3bc0a",
+  "buildLogStartedUtc": "2026-12-02T18:13:54.9144743Z",
+  "officialZipCompletedUtc": "2026-12-02T18:18:48.3511748Z",
+  "sealedUtc": "2026-12-02T18:20:55.9401091Z"
+}

@@ -1,0 +1,4189 @@
+{
+  "product": "dfe08ac8105ee03ca14b10451995b37730d12c72",
+  "driverCommit": "9e0027d3bea9199b58e5c0ef8c72db6294e967b9",
+  "jarSha256": "0a09378e4b4e75807abc1d7b07cda9289f7d42844c463f28b4048ca55027c60f",
+  "originalExit": 1,
+  "notes": "Projection uses the independently measured surface. A tile can change near its edge even under 1 CSS px residual, so those rows remain explicit. Clamp-blocked rows can also carry residuals on either axis.",
+  "sizes": {
+    "1440x900": {
+      "all": {
+        "clamp-prevents-original-tile": 4,
+        "held": 17,
+        "attainable-tile-moved-within-1px": 1
+      },
+      "zoomIn": {
+        "clamp-prevents-original-tile": 3,
+        "held": 9,
+        "attainable-tile-moved-within-1px": 1
+      },
+      "bySequence": {
+        "interior-in": {
+          "clamp-prevents-original-tile": 1,
+          "held": 8
+        },
+        "top-left-in": {
+          "clamp-prevents-original-tile": 1,
+          "attainable-tile-moved-within-1px": 1
+        },
+        "bottom-right-in": {
+          "clamp-prevents-original-tile": 1,
+          "held": 1
+        },
+        "interior-out": {
+          "held": 8,
+          "clamp-prevents-original-tile": 1
+        }
+      },
+      "steps": [
+        {
+          "step": 1,
+          "outcome": "clamp-prevents-original-tile",
+          "originalTileAttainableByProjection": false,
+          "largestResidual": 0,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-in",
+          "from": 1,
+          "to": 1.25,
+          "cursor": {
+            "x": 851,
+            "y": 358
+          },
+          "previousTile": {
+            "x": 63,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 60,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 60,
+            "y": 29
+          },
+          "sameTile": false,
+          "fractionalDrift": {
+            "x": -2.68,
+            "y": 0
+          },
+          "oldScroll": {
+            "x": 0,
+            "y": 0
+          },
+          "actualScroll": {
+            "x": 0,
+            "y": 72
+          },
+          "idealScroll": {
+            "x": 32.75,
+            "y": 72
+          },
+          "bestScroll": {
+            "x": 0,
+            "y": 72
+          },
+          "maxScroll": {
+            "x": 0,
+            "y": 183
+          },
+          "clampRequired": {
+            "x": true,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "step": 2,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.25,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-in",
+          "from": 1.25,
+          "to": 1.56,
+          "cursor": {
+            "x": 851,
+            "y": 358
+          },
+          "previousTile": {
+            "x": 60,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 60,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 60,
+            "y": 29
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": -0.02,
+            "y": 0
+          },
+          "oldScroll": {
+            "x": 0,
+            "y": 72
+          },
+          "actualScroll": {
+            "x": 156,
+            "y": 162
+          },
+          "idealScroll": {
+            "x": 156.25,
+            "y": 162
+          },
+          "bestScroll": {
+            "x": 156.25,
+            "y": 162
+          },
+          "maxScroll": {
+            "x": 247,
+            "y": 412
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": -0.25,
+            "y": 0
+          }
+        },
+        {
+          "step": 3,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.5,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-in",
+          "from": 1.56,
+          "to": 1.95,
+          "cursor": {
+            "x": 851,
+            "y": 358
+          },
+          "previousTile": {
+            "x": 60,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 60,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 60,
+            "y": 29
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": 0.03,
+            "y": 0.03
+          },
+          "oldScroll": {
+            "x": 156,
+            "y": 162
+          },
+          "actualScroll": {
+            "x": 388,
+            "y": 275
+          },
+          "idealScroll": {
+            "x": 387.5,
+            "y": 274.5
+          },
+          "bestScroll": {
+            "x": 387.5,
+            "y": 274.5
+          },
+          "maxScroll": {
+            "x": 628,
+            "y": 698
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "step": 4,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.5,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-in",
+          "from": 1.95,
+          "to": 2.44,
+          "cursor": {
+            "x": 851,
+            "y": 358
+          },
+          "previousTile": {
+            "x": 60,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 60,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 60,
+            "y": 29
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": 0.02,
+            "y": 0.01
+          },
+          "oldScroll": {
+            "x": 388,
+            "y": 275
+          },
+          "actualScroll": {
+            "x": 678,
+            "y": 416
+          },
+          "idealScroll": {
+            "x": 677.5,
+            "y": 415.75
+          },
+          "bestScroll": {
+            "x": 677.5,
+            "y": 415.75
+          },
+          "maxScroll": {
+            "x": 1105,
+            "y": 1055
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0.5,
+            "y": 0.25
+          }
+        },
+        {
+          "step": 5,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-in",
+          "from": 2.44,
+          "to": 3.05,
+          "cursor": {
+            "x": 851,
+            "y": 358
+          },
+          "previousTile": {
+            "x": 60,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 60,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 60,
+            "y": 29
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": 0,
+            "y": 0
+          },
+          "oldScroll": {
+            "x": 678,
+            "y": 416
+          },
+          "actualScroll": {
+            "x": 1040,
+            "y": 592
+          },
+          "idealScroll": {
+            "x": 1040,
+            "y": 592
+          },
+          "bestScroll": {
+            "x": 1040,
+            "y": 592
+          },
+          "maxScroll": {
+            "x": 1701,
+            "y": 1502
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "step": 6,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.5,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-in",
+          "from": 3.05,
+          "to": 3.81,
+          "cursor": {
+            "x": 851,
+            "y": 358
+          },
+          "previousTile": {
+            "x": 60,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 60,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 60,
+            "y": 29
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": 0.01,
+            "y": 0
+          },
+          "oldScroll": {
+            "x": 1040,
+            "y": 592
+          },
+          "actualScroll": {
+            "x": 1493,
+            "y": 812
+          },
+          "idealScroll": {
+            "x": 1492.5,
+            "y": 812
+          },
+          "bestScroll": {
+            "x": 1492.5,
+            "y": 812
+          },
+          "maxScroll": {
+            "x": 2445,
+            "y": 2060
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0.5,
+            "y": 0
+          }
+        },
+        {
+          "step": 7,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.25,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-in",
+          "from": 3.81,
+          "to": 4.77,
+          "cursor": {
+            "x": 851,
+            "y": 358
+          },
+          "previousTile": {
+            "x": 60,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 60,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 60,
+            "y": 29
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": 0.01,
+            "y": 0
+          },
+          "oldScroll": {
+            "x": 1493,
+            "y": 812
+          },
+          "actualScroll": {
+            "x": 2059,
+            "y": 1087
+          },
+          "idealScroll": {
+            "x": 2058.75,
+            "y": 1087
+          },
+          "bestScroll": {
+            "x": 2058.75,
+            "y": 1087
+          },
+          "maxScroll": {
+            "x": 3376,
+            "y": 2758
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0.25,
+            "y": 0
+          }
+        },
+        {
+          "step": 8,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.25,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-in",
+          "from": 4.77,
+          "to": 5.96,
+          "cursor": {
+            "x": 851,
+            "y": 358
+          },
+          "previousTile": {
+            "x": 60,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 60,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 60,
+            "y": 29
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": 0,
+            "y": 0
+          },
+          "oldScroll": {
+            "x": 2059,
+            "y": 1087
+          },
+          "actualScroll": {
+            "x": 2766,
+            "y": 1431
+          },
+          "idealScroll": {
+            "x": 2766.25,
+            "y": 1430.75
+          },
+          "bestScroll": {
+            "x": 2766.25,
+            "y": 1430.75
+          },
+          "maxScroll": {
+            "x": 4539,
+            "y": 3631
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": -0.25,
+            "y": 0.25
+          }
+        },
+        {
+          "step": 9,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.46,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-in",
+          "from": 5.96,
+          "to": 6,
+          "cursor": {
+            "x": 851,
+            "y": 358
+          },
+          "previousTile": {
+            "x": 60,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 60,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 60,
+            "y": 29
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": -0.01,
+            "y": -0.01
+          },
+          "oldScroll": {
+            "x": 2766,
+            "y": 1431
+          },
+          "actualScroll": {
+            "x": 2789,
+            "y": 1442
+          },
+          "idealScroll": {
+            "x": 2789.46,
+            "y": 1442.41
+          },
+          "bestScroll": {
+            "x": 2789.46,
+            "y": 1442.41
+          },
+          "maxScroll": {
+            "x": 4578,
+            "y": 3660
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": -0.46,
+            "y": -0.41
+          }
+        },
+        {
+          "step": 10,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.2,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-out",
+          "from": 6,
+          "to": 4.8,
+          "cursor": {
+            "x": 851,
+            "y": 358
+          },
+          "previousTile": {
+            "x": 60,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 60,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 60,
+            "y": 29
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": 0,
+            "y": 0
+          },
+          "oldScroll": {
+            "x": 2789,
+            "y": 1442
+          },
+          "actualScroll": {
+            "x": 2077,
+            "y": 1096
+          },
+          "idealScroll": {
+            "x": 2077.2,
+            "y": 1096
+          },
+          "bestScroll": {
+            "x": 2077.2,
+            "y": 1096
+          },
+          "maxScroll": {
+            "x": 3407,
+            "y": 2782
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": -0.2,
+            "y": 0
+          }
+        },
+        {
+          "step": 11,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.41,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-out",
+          "from": 4.8,
+          "to": 3.84,
+          "cursor": {
+            "x": 851,
+            "y": 358
+          },
+          "previousTile": {
+            "x": 60,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 60,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 60,
+            "y": 29
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": 0.01,
+            "y": -0.01
+          },
+          "oldScroll": {
+            "x": 2077,
+            "y": 1096
+          },
+          "actualScroll": {
+            "x": 1508,
+            "y": 819
+          },
+          "idealScroll": {
+            "x": 1507.59,
+            "y": 819.19
+          },
+          "bestScroll": {
+            "x": 1507.59,
+            "y": 819.19
+          },
+          "maxScroll": {
+            "x": 2470,
+            "y": 2079
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0.41,
+            "y": -0.19
+          }
+        },
+        {
+          "step": 12,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.4,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-out",
+          "from": 3.84,
+          "to": 3.07,
+          "cursor": {
+            "x": 851,
+            "y": 358
+          },
+          "previousTile": {
+            "x": 60,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 60,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 60,
+            "y": 29
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": -0.01,
+            "y": 0.01
+          },
+          "oldScroll": {
+            "x": 1508,
+            "y": 819
+          },
+          "actualScroll": {
+            "x": 1052,
+            "y": 598
+          },
+          "idealScroll": {
+            "x": 1052.4,
+            "y": 597.6
+          },
+          "bestScroll": {
+            "x": 1052.4,
+            "y": 597.6
+          },
+          "maxScroll": {
+            "x": 1720,
+            "y": 1517
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": -0.4,
+            "y": 0.4
+          }
+        },
+        {
+          "step": 13,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.4,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-out",
+          "from": 3.07,
+          "to": 2.46,
+          "cursor": {
+            "x": 851,
+            "y": 358
+          },
+          "previousTile": {
+            "x": 60,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 60,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 60,
+            "y": 29
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": 0.02,
+            "y": 0.01
+          },
+          "oldScroll": {
+            "x": 1052,
+            "y": 598
+          },
+          "actualScroll": {
+            "x": 688,
+            "y": 421
+          },
+          "idealScroll": {
+            "x": 687.6,
+            "y": 420.8
+          },
+          "bestScroll": {
+            "x": 687.6,
+            "y": 420.8
+          },
+          "maxScroll": {
+            "x": 1121,
+            "y": 1067
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0.4,
+            "y": 0.2
+          }
+        },
+        {
+          "step": 14,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.4,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-out",
+          "from": 2.46,
+          "to": 1.97,
+          "cursor": {
+            "x": 851,
+            "y": 358
+          },
+          "previousTile": {
+            "x": 60,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 60,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 60,
+            "y": 29
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": -0.02,
+            "y": -0.01
+          },
+          "oldScroll": {
+            "x": 688,
+            "y": 421
+          },
+          "actualScroll": {
+            "x": 396,
+            "y": 279
+          },
+          "idealScroll": {
+            "x": 396.4,
+            "y": 279.2
+          },
+          "bestScroll": {
+            "x": 396.4,
+            "y": 279.2
+          },
+          "maxScroll": {
+            "x": 641,
+            "y": 707
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": -0.4,
+            "y": -0.2
+          }
+        },
+        {
+          "step": 15,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.4,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-out",
+          "from": 1.97,
+          "to": 1.57,
+          "cursor": {
+            "x": 851,
+            "y": 358
+          },
+          "previousTile": {
+            "x": 60,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 60,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 60,
+            "y": 29
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": 0.01,
+            "y": 0.03
+          },
+          "oldScroll": {
+            "x": 396,
+            "y": 279
+          },
+          "actualScroll": {
+            "x": 163,
+            "y": 166
+          },
+          "idealScroll": {
+            "x": 162.8,
+            "y": 165.6
+          },
+          "bestScroll": {
+            "x": 162.8,
+            "y": 165.6
+          },
+          "maxScroll": {
+            "x": 257,
+            "y": 419
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0.2,
+            "y": 0.4
+          }
+        },
+        {
+          "step": 16,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.19,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-out",
+          "from": 1.57,
+          "to": 1.26,
+          "cursor": {
+            "x": 851,
+            "y": 358
+          },
+          "previousTile": {
+            "x": 60,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 60,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 60,
+            "y": 29
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": -0.11,
+            "y": -0.02
+          },
+          "oldScroll": {
+            "x": 163,
+            "y": 166
+          },
+          "actualScroll": {
+            "x": 0,
+            "y": 75
+          },
+          "idealScroll": {
+            "x": 1.35,
+            "y": 75.19
+          },
+          "bestScroll": {
+            "x": 0,
+            "y": 75.19
+          },
+          "maxScroll": {
+            "x": 0,
+            "y": 189
+          },
+          "clampRequired": {
+            "x": true,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0,
+            "y": -0.19
+          }
+        },
+        {
+          "step": 17,
+          "outcome": "clamp-prevents-original-tile",
+          "originalTileAttainableByProjection": false,
+          "largestResidual": 0.4,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-out",
+          "from": 1.26,
+          "to": 1.01,
+          "cursor": {
+            "x": 851,
+            "y": 358
+          },
+          "previousTile": {
+            "x": 60,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 63,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 63,
+            "y": 29
+          },
+          "sameTile": false,
+          "fractionalDrift": {
+            "x": 2.67,
+            "y": -0.04
+          },
+          "oldScroll": {
+            "x": 0,
+            "y": 75
+          },
+          "actualScroll": {
+            "x": 0,
+            "y": 2
+          },
+          "idealScroll": {
+            "x": -26.19,
+            "y": 2.4
+          },
+          "bestScroll": {
+            "x": 0,
+            "y": 2.4
+          },
+          "maxScroll": {
+            "x": 0,
+            "y": 5
+          },
+          "clampRequired": {
+            "x": true,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0,
+            "y": -0.4
+          }
+        },
+        {
+          "step": 18,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-out",
+          "from": 1.01,
+          "to": 1,
+          "cursor": {
+            "x": 851,
+            "y": 358
+          },
+          "previousTile": {
+            "x": 63,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 63,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 63,
+            "y": 29
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": 0.09,
+            "y": -0.01
+          },
+          "oldScroll": {
+            "x": 0,
+            "y": 2
+          },
+          "actualScroll": {
+            "x": 0,
+            "y": 0
+          },
+          "idealScroll": {
+            "x": -0.86,
+            "y": 0.09
+          },
+          "bestScroll": {
+            "x": 0,
+            "y": 0
+          },
+          "maxScroll": {
+            "x": 0,
+            "y": 0
+          },
+          "clampRequired": {
+            "x": true,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "step": 19,
+          "outcome": "clamp-prevents-original-tile",
+          "originalTileAttainableByProjection": false,
+          "largestResidual": 0.25,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "top-left-in",
+          "from": 1,
+          "to": 1.25,
+          "cursor": {
+            "x": 256,
+            "y": 95
+          },
+          "previousTile": {
+            "x": 2,
+            "y": 2
+          },
+          "actualTile": {
+            "x": 11,
+            "y": 2
+          },
+          "bestTile": {
+            "x": 11,
+            "y": 2
+          },
+          "sameTile": false,
+          "fractionalDrift": {
+            "x": 9.51,
+            "y": -0.02
+          },
+          "oldScroll": {
+            "x": 0,
+            "y": 0
+          },
+          "actualScroll": {
+            "x": 0,
+            "y": 6
+          },
+          "idealScroll": {
+            "x": -116,
+            "y": 6.25
+          },
+          "bestScroll": {
+            "x": 0,
+            "y": 6.25
+          },
+          "maxScroll": {
+            "x": 0,
+            "y": 183
+          },
+          "clampRequired": {
+            "x": true,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0,
+            "y": -0.25
+          }
+        },
+        {
+          "step": 20,
+          "outcome": "attainable-tile-moved-within-1px",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.5,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "top-left-in",
+          "from": 1.25,
+          "to": 1.56,
+          "cursor": {
+            "x": 256,
+            "y": 95
+          },
+          "previousTile": {
+            "x": 11,
+            "y": 2
+          },
+          "actualTile": {
+            "x": 12,
+            "y": 2
+          },
+          "bestTile": {
+            "x": 11,
+            "y": 2
+          },
+          "sameTile": false,
+          "fractionalDrift": {
+            "x": 0.03,
+            "y": 0.02
+          },
+          "oldScroll": {
+            "x": 0,
+            "y": 6
+          },
+          "actualScroll": {
+            "x": 8,
+            "y": 14
+          },
+          "idealScroll": {
+            "x": 7.5,
+            "y": 13.75
+          },
+          "bestScroll": {
+            "x": 7.5,
+            "y": 13.75
+          },
+          "maxScroll": {
+            "x": 247,
+            "y": 412
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0.5,
+            "y": 0.25
+          }
+        },
+        {
+          "step": 21,
+          "outcome": "clamp-prevents-original-tile",
+          "originalTileAttainableByProjection": false,
+          "largestResidual": 0.25,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "bottom-right-in",
+          "from": 1,
+          "to": 1.25,
+          "cursor": {
+            "x": 1184,
+            "y": 777
+          },
+          "previousTile": {
+            "x": 97,
+            "y": 72
+          },
+          "actualTile": {
+            "x": 88,
+            "y": 72
+          },
+          "bestTile": {
+            "x": 88,
+            "y": 72
+          },
+          "sameTile": false,
+          "fractionalDrift": {
+            "x": -9.51,
+            "y": 0.02
+          },
+          "oldScroll": {
+            "x": 0,
+            "y": 0
+          },
+          "actualScroll": {
+            "x": 0,
+            "y": 177
+          },
+          "idealScroll": {
+            "x": 116,
+            "y": 176.75
+          },
+          "bestScroll": {
+            "x": 0,
+            "y": 176.75
+          },
+          "maxScroll": {
+            "x": 0,
+            "y": 183
+          },
+          "clampRequired": {
+            "x": true,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0,
+            "y": 0.25
+          }
+        },
+        {
+          "step": 22,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.5,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "bottom-right-in",
+          "from": 1.25,
+          "to": 1.56,
+          "cursor": {
+            "x": 1184,
+            "y": 777
+          },
+          "previousTile": {
+            "x": 88,
+            "y": 72
+          },
+          "actualTile": {
+            "x": 88,
+            "y": 72
+          },
+          "bestTile": {
+            "x": 88,
+            "y": 72
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": 0.03,
+            "y": 0
+          },
+          "oldScroll": {
+            "x": 0,
+            "y": 177
+          },
+          "actualScroll": {
+            "x": 240,
+            "y": 398
+          },
+          "idealScroll": {
+            "x": 239.5,
+            "y": 398
+          },
+          "bestScroll": {
+            "x": 239.5,
+            "y": 398
+          },
+          "maxScroll": {
+            "x": 247,
+            "y": 412
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0.5,
+            "y": 0
+          }
+        }
+      ]
+    },
+    "1366x768": {
+      "all": {
+        "clamp-prevents-original-tile": 8,
+        "held": 14
+      },
+      "zoomIn": {
+        "clamp-prevents-original-tile": 6,
+        "held": 7
+      },
+      "bySequence": {
+        "interior-in": {
+          "clamp-prevents-original-tile": 2,
+          "held": 7
+        },
+        "top-left-in": {
+          "clamp-prevents-original-tile": 2
+        },
+        "bottom-right-in": {
+          "clamp-prevents-original-tile": 2
+        },
+        "interior-out": {
+          "held": 7,
+          "clamp-prevents-original-tile": 2
+        }
+      },
+      "steps": [
+        {
+          "step": 1,
+          "outcome": "clamp-prevents-original-tile",
+          "originalTileAttainableByProjection": false,
+          "largestResidual": 0,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-in",
+          "from": 1,
+          "to": 1.25,
+          "cursor": {
+            "x": 791,
+            "y": 306
+          },
+          "previousTile": {
+            "x": 63,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 60,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 60,
+            "y": 29
+          },
+          "sameTile": false,
+          "fractionalDrift": {
+            "x": -2.7,
+            "y": 0
+          },
+          "oldScroll": {
+            "x": 0,
+            "y": 0
+          },
+          "actualScroll": {
+            "x": 0,
+            "y": 59
+          },
+          "idealScroll": {
+            "x": 27,
+            "y": 59
+          },
+          "bestScroll": {
+            "x": 0,
+            "y": 59
+          },
+          "maxScroll": {
+            "x": 0,
+            "y": 150
+          },
+          "clampRequired": {
+            "x": true,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "step": 2,
+          "outcome": "clamp-prevents-original-tile",
+          "originalTileAttainableByProjection": false,
+          "largestResidual": 0.25,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-in",
+          "from": 1.25,
+          "to": 1.56,
+          "cursor": {
+            "x": 791,
+            "y": 306
+          },
+          "previousTile": {
+            "x": 60,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 58,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 58,
+            "y": 29
+          },
+          "sameTile": false,
+          "fractionalDrift": {
+            "x": -2.16,
+            "y": 0.02
+          },
+          "oldScroll": {
+            "x": 0,
+            "y": 59
+          },
+          "actualScroll": {
+            "x": 0,
+            "y": 133
+          },
+          "idealScroll": {
+            "x": 27,
+            "y": 132.75
+          },
+          "bestScroll": {
+            "x": 0,
+            "y": 132.75
+          },
+          "maxScroll": {
+            "x": 0,
+            "y": 338
+          },
+          "clampRequired": {
+            "x": true,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0,
+            "y": 0.25
+          }
+        },
+        {
+          "step": 3,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.25,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-in",
+          "from": 1.56,
+          "to": 1.95,
+          "cursor": {
+            "x": 791,
+            "y": 306
+          },
+          "previousTile": {
+            "x": 58,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 58,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 58,
+            "y": 29
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": -0.02,
+            "y": -0.02
+          },
+          "oldScroll": {
+            "x": 0,
+            "y": 133
+          },
+          "actualScroll": {
+            "x": 169,
+            "y": 225
+          },
+          "idealScroll": {
+            "x": 169.25,
+            "y": 225.25
+          },
+          "bestScroll": {
+            "x": 169.25,
+            "y": 225.25
+          },
+          "maxScroll": {
+            "x": 285,
+            "y": 572
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": -0.25,
+            "y": -0.25
+          }
+        },
+        {
+          "step": 4,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.25,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-in",
+          "from": 1.95,
+          "to": 2.44,
+          "cursor": {
+            "x": 791,
+            "y": 306
+          },
+          "previousTile": {
+            "x": 58,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 58,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 58,
+            "y": 29
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": 0,
+            "y": -0.01
+          },
+          "oldScroll": {
+            "x": 169,
+            "y": 225
+          },
+          "actualScroll": {
+            "x": 398,
+            "y": 340
+          },
+          "idealScroll": {
+            "x": 398,
+            "y": 340.25
+          },
+          "bestScroll": {
+            "x": 398,
+            "y": 340.25
+          },
+          "maxScroll": {
+            "x": 675,
+            "y": 865
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0,
+            "y": -0.25
+          }
+        },
+        {
+          "step": 5,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.25,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-in",
+          "from": 2.44,
+          "to": 3.05,
+          "cursor": {
+            "x": 791,
+            "y": 306
+          },
+          "previousTile": {
+            "x": 58,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 58,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 58,
+            "y": 29
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": -0.01,
+            "y": 0
+          },
+          "oldScroll": {
+            "x": 398,
+            "y": 340
+          },
+          "actualScroll": {
+            "x": 684,
+            "y": 484
+          },
+          "idealScroll": {
+            "x": 684.25,
+            "y": 484
+          },
+          "bestScroll": {
+            "x": 684.25,
+            "y": 484
+          },
+          "maxScroll": {
+            "x": 1163,
+            "y": 1231
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": -0.25,
+            "y": 0
+          }
+        },
+        {
+          "step": 6,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.25,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-in",
+          "from": 3.05,
+          "to": 3.81,
+          "cursor": {
+            "x": 791,
+            "y": 306
+          },
+          "previousTile": {
+            "x": 58,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 58,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 58,
+            "y": 29
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": 0.01,
+            "y": 0
+          },
+          "oldScroll": {
+            "x": 684,
+            "y": 484
+          },
+          "actualScroll": {
+            "x": 1042,
+            "y": 664
+          },
+          "idealScroll": {
+            "x": 1041.75,
+            "y": 664
+          },
+          "bestScroll": {
+            "x": 1041.75,
+            "y": 664
+          },
+          "maxScroll": {
+            "x": 1774,
+            "y": 1689
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0.25,
+            "y": 0
+          }
+        },
+        {
+          "step": 7,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.25,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-in",
+          "from": 3.81,
+          "to": 4.77,
+          "cursor": {
+            "x": 791,
+            "y": 306
+          },
+          "previousTile": {
+            "x": 58,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 58,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 58,
+            "y": 29
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": -0.01,
+            "y": 0
+          },
+          "oldScroll": {
+            "x": 1042,
+            "y": 664
+          },
+          "actualScroll": {
+            "x": 1489,
+            "y": 889
+          },
+          "idealScroll": {
+            "x": 1489.25,
+            "y": 889
+          },
+          "bestScroll": {
+            "x": 1489.25,
+            "y": 889
+          },
+          "maxScroll": {
+            "x": 2537,
+            "y": 2261
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": -0.25,
+            "y": 0
+          }
+        },
+        {
+          "step": 8,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.25,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-in",
+          "from": 4.77,
+          "to": 5.96,
+          "cursor": {
+            "x": 791,
+            "y": 306
+          },
+          "previousTile": {
+            "x": 58,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 58,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 58,
+            "y": 29
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": 0,
+            "y": -0.01
+          },
+          "oldScroll": {
+            "x": 1489,
+            "y": 889
+          },
+          "actualScroll": {
+            "x": 2048,
+            "y": 1170
+          },
+          "idealScroll": {
+            "x": 2048,
+            "y": 1170.25
+          },
+          "bestScroll": {
+            "x": 2048,
+            "y": 1170.25
+          },
+          "maxScroll": {
+            "x": 3490,
+            "y": 2976
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0,
+            "y": -0.25
+          }
+        },
+        {
+          "step": 9,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.45,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-in",
+          "from": 5.96,
+          "to": 6,
+          "cursor": {
+            "x": 791,
+            "y": 306
+          },
+          "previousTile": {
+            "x": 58,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 58,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 58,
+            "y": 29
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": 0.01,
+            "y": -0.01
+          },
+          "oldScroll": {
+            "x": 2048,
+            "y": 1170
+          },
+          "actualScroll": {
+            "x": 2067,
+            "y": 1179
+          },
+          "idealScroll": {
+            "x": 2066.55,
+            "y": 1179.33
+          },
+          "bestScroll": {
+            "x": 2066.55,
+            "y": 1179.33
+          },
+          "maxScroll": {
+            "x": 3522,
+            "y": 3000
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0.45,
+            "y": -0.33
+          }
+        },
+        {
+          "step": 10,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.2,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-out",
+          "from": 6,
+          "to": 4.8,
+          "cursor": {
+            "x": 791,
+            "y": 306
+          },
+          "previousTile": {
+            "x": 58,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 58,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 58,
+            "y": 29
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": -0.01,
+            "y": 0
+          },
+          "oldScroll": {
+            "x": 2067,
+            "y": 1179
+          },
+          "actualScroll": {
+            "x": 1504,
+            "y": 896
+          },
+          "idealScroll": {
+            "x": 1504.2,
+            "y": 896
+          },
+          "bestScroll": {
+            "x": 1504.2,
+            "y": 896
+          },
+          "maxScroll": {
+            "x": 2562,
+            "y": 2280
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": -0.2,
+            "y": 0
+          }
+        },
+        {
+          "step": 11,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.4,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-out",
+          "from": 4.8,
+          "to": 3.84,
+          "cursor": {
+            "x": 791,
+            "y": 306
+          },
+          "previousTile": {
+            "x": 58,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 58,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 58,
+            "y": 29
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": 0.01,
+            "y": 0.01
+          },
+          "oldScroll": {
+            "x": 1504,
+            "y": 896
+          },
+          "actualScroll": {
+            "x": 1054,
+            "y": 670
+          },
+          "idealScroll": {
+            "x": 1053.8,
+            "y": 669.6
+          },
+          "bestScroll": {
+            "x": 1053.8,
+            "y": 669.6
+          },
+          "maxScroll": {
+            "x": 1794,
+            "y": 1704
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0.2,
+            "y": 0.4
+          }
+        },
+        {
+          "step": 12,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.2,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-out",
+          "from": 3.84,
+          "to": 3.07,
+          "cursor": {
+            "x": 791,
+            "y": 306
+          },
+          "previousTile": {
+            "x": 58,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 58,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 58,
+            "y": 29
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": 0.01,
+            "y": 0.01
+          },
+          "oldScroll": {
+            "x": 1054,
+            "y": 670
+          },
+          "actualScroll": {
+            "x": 694,
+            "y": 489
+          },
+          "idealScroll": {
+            "x": 693.8,
+            "y": 488.8
+          },
+          "bestScroll": {
+            "x": 693.8,
+            "y": 488.8
+          },
+          "maxScroll": {
+            "x": 1180,
+            "y": 1243
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0.2,
+            "y": 0.2
+          }
+        },
+        {
+          "step": 13,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.2,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-out",
+          "from": 3.07,
+          "to": 2.46,
+          "cursor": {
+            "x": 791,
+            "y": 306
+          },
+          "previousTile": {
+            "x": 58,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 58,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 58,
+            "y": 29
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": 0.01,
+            "y": 0
+          },
+          "oldScroll": {
+            "x": 694,
+            "y": 489
+          },
+          "actualScroll": {
+            "x": 406,
+            "y": 344
+          },
+          "idealScroll": {
+            "x": 405.8,
+            "y": 344
+          },
+          "bestScroll": {
+            "x": 405.8,
+            "y": 344
+          },
+          "maxScroll": {
+            "x": 688,
+            "y": 875
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0.2,
+            "y": 0
+          }
+        },
+        {
+          "step": 14,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.4,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-out",
+          "from": 2.46,
+          "to": 1.97,
+          "cursor": {
+            "x": 791,
+            "y": 306
+          },
+          "previousTile": {
+            "x": 58,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 58,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 58,
+            "y": 29
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": -0.03,
+            "y": 0
+          },
+          "oldScroll": {
+            "x": 406,
+            "y": 344
+          },
+          "actualScroll": {
+            "x": 175,
+            "y": 228
+          },
+          "idealScroll": {
+            "x": 175.4,
+            "y": 228
+          },
+          "bestScroll": {
+            "x": 175.4,
+            "y": 228
+          },
+          "maxScroll": {
+            "x": 295,
+            "y": 580
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": -0.4,
+            "y": 0
+          }
+        },
+        {
+          "step": 15,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.2,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-out",
+          "from": 1.97,
+          "to": 1.57,
+          "cursor": {
+            "x": 791,
+            "y": 306
+          },
+          "previousTile": {
+            "x": 58,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 58,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 58,
+            "y": 29
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": -0.04,
+            "y": -0.02
+          },
+          "oldScroll": {
+            "x": 175,
+            "y": 228
+          },
+          "actualScroll": {
+            "x": 0,
+            "y": 135
+          },
+          "idealScroll": {
+            "x": 0.46,
+            "y": 135.2
+          },
+          "bestScroll": {
+            "x": 0,
+            "y": 135.2
+          },
+          "maxScroll": {
+            "x": 0,
+            "y": 344
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0,
+            "y": -0.2
+          }
+        },
+        {
+          "step": 16,
+          "outcome": "clamp-prevents-original-tile",
+          "originalTileAttainableByProjection": false,
+          "largestResidual": 0.2,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-out",
+          "from": 1.57,
+          "to": 1.26,
+          "cursor": {
+            "x": 791,
+            "y": 306
+          },
+          "previousTile": {
+            "x": 58,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 60,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 60,
+            "y": 29
+          },
+          "sameTile": false,
+          "fractionalDrift": {
+            "x": 2.15,
+            "y": 0.02
+          },
+          "oldScroll": {
+            "x": 0,
+            "y": 135
+          },
+          "actualScroll": {
+            "x": 0,
+            "y": 61
+          },
+          "idealScroll": {
+            "x": -21.6,
+            "y": 60.8
+          },
+          "bestScroll": {
+            "x": 0,
+            "y": 60.8
+          },
+          "maxScroll": {
+            "x": 0,
+            "y": 155
+          },
+          "clampRequired": {
+            "x": true,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0,
+            "y": 0.2
+          }
+        },
+        {
+          "step": 17,
+          "outcome": "clamp-prevents-original-tile",
+          "originalTileAttainableByProjection": false,
+          "largestResidual": 0.4,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-out",
+          "from": 1.26,
+          "to": 1.01,
+          "cursor": {
+            "x": 791,
+            "y": 306
+          },
+          "previousTile": {
+            "x": 60,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 63,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 63,
+            "y": 29
+          },
+          "sameTile": false,
+          "fractionalDrift": {
+            "x": 2.68,
+            "y": 0.05
+          },
+          "oldScroll": {
+            "x": 0,
+            "y": 61
+          },
+          "actualScroll": {
+            "x": 0,
+            "y": 2
+          },
+          "idealScroll": {
+            "x": -21.61,
+            "y": 1.6
+          },
+          "bestScroll": {
+            "x": 0,
+            "y": 1.6
+          },
+          "maxScroll": {
+            "x": 0,
+            "y": 4
+          },
+          "clampRequired": {
+            "x": true,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0,
+            "y": 0.4
+          }
+        },
+        {
+          "step": 18,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-out",
+          "from": 1.01,
+          "to": 1,
+          "cursor": {
+            "x": 791,
+            "y": 306
+          },
+          "previousTile": {
+            "x": 63,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 63,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 63,
+            "y": 29
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": 0.09,
+            "y": -0.05
+          },
+          "oldScroll": {
+            "x": 0,
+            "y": 2
+          },
+          "actualScroll": {
+            "x": 0,
+            "y": 0
+          },
+          "idealScroll": {
+            "x": -0.7,
+            "y": 0.44
+          },
+          "bestScroll": {
+            "x": 0,
+            "y": 0
+          },
+          "maxScroll": {
+            "x": 0,
+            "y": 0
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "step": 19,
+          "outcome": "clamp-prevents-original-tile",
+          "originalTileAttainableByProjection": false,
+          "largestResidual": 0,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "top-left-in",
+          "from": 1,
+          "to": 1.25,
+          "cursor": {
+            "x": 303,
+            "y": 90
+          },
+          "previousTile": {
+            "x": 2,
+            "y": 2
+          },
+          "actualTile": {
+            "x": 12,
+            "y": 2
+          },
+          "bestTile": {
+            "x": 12,
+            "y": 2
+          },
+          "sameTile": false,
+          "fractionalDrift": {
+            "x": 9.5,
+            "y": 0
+          },
+          "oldScroll": {
+            "x": 0,
+            "y": 0
+          },
+          "actualScroll": {
+            "x": 0,
+            "y": 5
+          },
+          "idealScroll": {
+            "x": -95,
+            "y": 5
+          },
+          "bestScroll": {
+            "x": 0,
+            "y": 5
+          },
+          "maxScroll": {
+            "x": 0,
+            "y": 150
+          },
+          "clampRequired": {
+            "x": true,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "step": 20,
+          "outcome": "clamp-prevents-original-tile",
+          "originalTileAttainableByProjection": false,
+          "largestResidual": 0.25,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "top-left-in",
+          "from": 1.25,
+          "to": 1.56,
+          "cursor": {
+            "x": 303,
+            "y": 90
+          },
+          "previousTile": {
+            "x": 12,
+            "y": 2
+          },
+          "actualTile": {
+            "x": 19,
+            "y": 2
+          },
+          "bestTile": {
+            "x": 19,
+            "y": 2
+          },
+          "sameTile": false,
+          "fractionalDrift": {
+            "x": 7.6,
+            "y": -0.02
+          },
+          "oldScroll": {
+            "x": 0,
+            "y": 5
+          },
+          "actualScroll": {
+            "x": 0,
+            "y": 11
+          },
+          "idealScroll": {
+            "x": -95,
+            "y": 11.25
+          },
+          "bestScroll": {
+            "x": 0,
+            "y": 11.25
+          },
+          "maxScroll": {
+            "x": 0,
+            "y": 338
+          },
+          "clampRequired": {
+            "x": true,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0,
+            "y": -0.25
+          }
+        },
+        {
+          "step": 21,
+          "outcome": "clamp-prevents-original-tile",
+          "originalTileAttainableByProjection": false,
+          "largestResidual": 0,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "bottom-right-in",
+          "from": 1,
+          "to": 1.25,
+          "cursor": {
+            "x": 1063,
+            "y": 650
+          },
+          "previousTile": {
+            "x": 97,
+            "y": 72
+          },
+          "actualTile": {
+            "x": 88,
+            "y": 72
+          },
+          "bestTile": {
+            "x": 88,
+            "y": 72
+          },
+          "sameTile": false,
+          "fractionalDrift": {
+            "x": -9.5,
+            "y": 0
+          },
+          "oldScroll": {
+            "x": 0,
+            "y": 0
+          },
+          "actualScroll": {
+            "x": 0,
+            "y": 145
+          },
+          "idealScroll": {
+            "x": 95,
+            "y": 145
+          },
+          "bestScroll": {
+            "x": 0,
+            "y": 145
+          },
+          "maxScroll": {
+            "x": 0,
+            "y": 150
+          },
+          "clampRequired": {
+            "x": true,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "step": 22,
+          "outcome": "clamp-prevents-original-tile",
+          "originalTileAttainableByProjection": false,
+          "largestResidual": 0.25,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "bottom-right-in",
+          "from": 1.25,
+          "to": 1.56,
+          "cursor": {
+            "x": 1063,
+            "y": 650
+          },
+          "previousTile": {
+            "x": 88,
+            "y": 72
+          },
+          "actualTile": {
+            "x": 80,
+            "y": 72
+          },
+          "bestTile": {
+            "x": 80,
+            "y": 72
+          },
+          "sameTile": false,
+          "fractionalDrift": {
+            "x": -7.6,
+            "y": -0.02
+          },
+          "oldScroll": {
+            "x": 0,
+            "y": 145
+          },
+          "actualScroll": {
+            "x": 0,
+            "y": 326
+          },
+          "idealScroll": {
+            "x": 95,
+            "y": 326.25
+          },
+          "bestScroll": {
+            "x": 0,
+            "y": 326.25
+          },
+          "maxScroll": {
+            "x": 0,
+            "y": 338
+          },
+          "clampRequired": {
+            "x": true,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0,
+            "y": -0.25
+          }
+        }
+      ]
+    },
+    "390x844": {
+      "all": {
+        "clamp-prevents-original-tile": 10,
+        "held": 12
+      },
+      "zoomIn": {
+        "clamp-prevents-original-tile": 7,
+        "held": 6
+      },
+      "bySequence": {
+        "interior-in": {
+          "clamp-prevents-original-tile": 3,
+          "held": 6
+        },
+        "top-left-in": {
+          "clamp-prevents-original-tile": 2
+        },
+        "bottom-right-in": {
+          "clamp-prevents-original-tile": 2
+        },
+        "interior-out": {
+          "held": 6,
+          "clamp-prevents-original-tile": 3
+        }
+      },
+      "steps": [
+        {
+          "step": 1,
+          "outcome": "clamp-prevents-original-tile",
+          "originalTileAttainableByProjection": false,
+          "largestResidual": 0.5,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-in",
+          "from": 1,
+          "to": 1.25,
+          "cursor": {
+            "x": 243,
+            "y": 369
+          },
+          "previousTile": {
+            "x": 63,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 63,
+            "y": 31
+          },
+          "bestTile": {
+            "x": 63,
+            "y": 31
+          },
+          "sameTile": false,
+          "fractionalDrift": {
+            "x": 0.11,
+            "y": 1.57
+          },
+          "oldScroll": {
+            "x": 0,
+            "y": 0
+          },
+          "actualScroll": {
+            "x": 57,
+            "y": 0
+          },
+          "idealScroll": {
+            "x": 56.5,
+            "y": -7
+          },
+          "bestScroll": {
+            "x": 56.5,
+            "y": 0
+          },
+          "maxScroll": {
+            "x": 89,
+            "y": 0
+          },
+          "clampRequired": {
+            "x": false,
+            "y": true
+          },
+          "residualScroll": {
+            "x": 0.5,
+            "y": 0
+          }
+        },
+        {
+          "step": 2,
+          "outcome": "clamp-prevents-original-tile",
+          "originalTileAttainableByProjection": false,
+          "largestResidual": 0.25,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-in",
+          "from": 1.25,
+          "to": 1.56,
+          "cursor": {
+            "x": 243,
+            "y": 369
+          },
+          "previousTile": {
+            "x": 63,
+            "y": 31
+          },
+          "actualTile": {
+            "x": 63,
+            "y": 32
+          },
+          "bestTile": {
+            "x": 63,
+            "y": 32
+          },
+          "sameTile": false,
+          "fractionalDrift": {
+            "x": 0.04,
+            "y": 1.26
+          },
+          "oldScroll": {
+            "x": 57,
+            "y": 0
+          },
+          "actualScroll": {
+            "x": 128,
+            "y": 0
+          },
+          "idealScroll": {
+            "x": 127.75,
+            "y": -7
+          },
+          "bestScroll": {
+            "x": 127.75,
+            "y": 0
+          },
+          "maxScroll": {
+            "x": 200,
+            "y": 0
+          },
+          "clampRequired": {
+            "x": false,
+            "y": true
+          },
+          "residualScroll": {
+            "x": 0.25,
+            "y": 0
+          }
+        },
+        {
+          "step": 3,
+          "outcome": "clamp-prevents-original-tile",
+          "originalTileAttainableByProjection": false,
+          "largestResidual": 0.5,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-in",
+          "from": 1.56,
+          "to": 1.95,
+          "cursor": {
+            "x": 243,
+            "y": 369
+          },
+          "previousTile": {
+            "x": 63,
+            "y": 32
+          },
+          "actualTile": {
+            "x": 63,
+            "y": 33
+          },
+          "bestTile": {
+            "x": 63,
+            "y": 33
+          },
+          "sameTile": false,
+          "fractionalDrift": {
+            "x": 0.07,
+            "y": 1.01
+          },
+          "oldScroll": {
+            "x": 128,
+            "y": 0
+          },
+          "actualScroll": {
+            "x": 217,
+            "y": 0
+          },
+          "idealScroll": {
+            "x": 216.5,
+            "y": -7.01
+          },
+          "bestScroll": {
+            "x": 216.5,
+            "y": 0
+          },
+          "maxScroll": {
+            "x": 339,
+            "y": 0
+          },
+          "clampRequired": {
+            "x": false,
+            "y": true
+          },
+          "residualScroll": {
+            "x": 0.5,
+            "y": 0
+          }
+        },
+        {
+          "step": 4,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.25,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-in",
+          "from": 1.95,
+          "to": 2.44,
+          "cursor": {
+            "x": 243,
+            "y": 369
+          },
+          "previousTile": {
+            "x": 63,
+            "y": 33
+          },
+          "actualTile": {
+            "x": 63,
+            "y": 33
+          },
+          "bestTile": {
+            "x": 63,
+            "y": 33
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": 0.03,
+            "y": 0.01
+          },
+          "oldScroll": {
+            "x": 217,
+            "y": 0
+          },
+          "actualScroll": {
+            "x": 328,
+            "y": 40
+          },
+          "idealScroll": {
+            "x": 327.75,
+            "y": 39.93
+          },
+          "bestScroll": {
+            "x": 327.75,
+            "y": 39.93
+          },
+          "maxScroll": {
+            "x": 513,
+            "y": 94
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0.25,
+            "y": 0.07
+          }
+        },
+        {
+          "step": 5,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.5,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-in",
+          "from": 2.44,
+          "to": 3.05,
+          "cursor": {
+            "x": 243,
+            "y": 369
+          },
+          "previousTile": {
+            "x": 63,
+            "y": 33
+          },
+          "actualTile": {
+            "x": 63,
+            "y": 33
+          },
+          "bestTile": {
+            "x": 63,
+            "y": 33
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": 0.05,
+            "y": 0.02
+          },
+          "oldScroll": {
+            "x": 328,
+            "y": 40
+          },
+          "actualScroll": {
+            "x": 467,
+            "y": 113
+          },
+          "idealScroll": {
+            "x": 466.5,
+            "y": 112.75
+          },
+          "bestScroll": {
+            "x": 466.5,
+            "y": 112.75
+          },
+          "maxScroll": {
+            "x": 730,
+            "y": 257
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0.5,
+            "y": 0.25
+          }
+        },
+        {
+          "step": 6,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.25,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-in",
+          "from": 3.05,
+          "to": 3.81,
+          "cursor": {
+            "x": 243,
+            "y": 369
+          },
+          "previousTile": {
+            "x": 63,
+            "y": 33
+          },
+          "actualTile": {
+            "x": 63,
+            "y": 33
+          },
+          "bestTile": {
+            "x": 63,
+            "y": 33
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": -0.02,
+            "y": 0
+          },
+          "oldScroll": {
+            "x": 467,
+            "y": 113
+          },
+          "actualScroll": {
+            "x": 640,
+            "y": 204
+          },
+          "idealScroll": {
+            "x": 640.25,
+            "y": 204
+          },
+          "bestScroll": {
+            "x": 640.25,
+            "y": 204
+          },
+          "maxScroll": {
+            "x": 1002,
+            "y": 461
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": -0.25,
+            "y": 0
+          }
+        },
+        {
+          "step": 7,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.5,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-in",
+          "from": 3.81,
+          "to": 4.77,
+          "cursor": {
+            "x": 243,
+            "y": 369
+          },
+          "previousTile": {
+            "x": 63,
+            "y": 33
+          },
+          "actualTile": {
+            "x": 63,
+            "y": 33
+          },
+          "bestTile": {
+            "x": 63,
+            "y": 33
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": 0.03,
+            "y": 0.01
+          },
+          "oldScroll": {
+            "x": 640,
+            "y": 204
+          },
+          "actualScroll": {
+            "x": 857,
+            "y": 318
+          },
+          "idealScroll": {
+            "x": 856.5,
+            "y": 317.75
+          },
+          "bestScroll": {
+            "x": 856.5,
+            "y": 317.75
+          },
+          "maxScroll": {
+            "x": 1342,
+            "y": 715
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0.5,
+            "y": 0.25
+          }
+        },
+        {
+          "step": 8,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.26,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-in",
+          "from": 4.77,
+          "to": 5.96,
+          "cursor": {
+            "x": 243,
+            "y": 369
+          },
+          "previousTile": {
+            "x": 63,
+            "y": 33
+          },
+          "actualTile": {
+            "x": 63,
+            "y": 33
+          },
+          "bestTile": {
+            "x": 63,
+            "y": 33
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": 0.01,
+            "y": -0.01
+          },
+          "oldScroll": {
+            "x": 857,
+            "y": 318
+          },
+          "actualScroll": {
+            "x": 1128,
+            "y": 460
+          },
+          "idealScroll": {
+            "x": 1127.75,
+            "y": 460.26
+          },
+          "bestScroll": {
+            "x": 1127.75,
+            "y": 460.26
+          },
+          "maxScroll": {
+            "x": 1766,
+            "y": 1033
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0.25,
+            "y": -0.26
+          }
+        },
+        {
+          "step": 9,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.28,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-in",
+          "from": 5.96,
+          "to": 6,
+          "cursor": {
+            "x": 243,
+            "y": 369
+          },
+          "previousTile": {
+            "x": 63,
+            "y": 33
+          },
+          "actualTile": {
+            "x": 63,
+            "y": 33
+          },
+          "bestTile": {
+            "x": 63,
+            "y": 33
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": 0,
+            "y": 0.01
+          },
+          "oldScroll": {
+            "x": 1128,
+            "y": 460
+          },
+          "actualScroll": {
+            "x": 1137,
+            "y": 465
+          },
+          "idealScroll": {
+            "x": 1136.98,
+            "y": 464.72
+          },
+          "bestScroll": {
+            "x": 1136.98,
+            "y": 464.72
+          },
+          "maxScroll": {
+            "x": 1780,
+            "y": 1044
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0.02,
+            "y": 0.28
+          }
+        },
+        {
+          "step": 10,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.4,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-out",
+          "from": 6,
+          "to": 4.8,
+          "cursor": {
+            "x": 243,
+            "y": 369
+          },
+          "previousTile": {
+            "x": 63,
+            "y": 33
+          },
+          "actualTile": {
+            "x": 63,
+            "y": 33
+          },
+          "bestTile": {
+            "x": 63,
+            "y": 33
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": -0.02,
+            "y": 0.01
+          },
+          "oldScroll": {
+            "x": 1137,
+            "y": 465
+          },
+          "actualScroll": {
+            "x": 864,
+            "y": 322
+          },
+          "idealScroll": {
+            "x": 864.4,
+            "y": 321.8
+          },
+          "bestScroll": {
+            "x": 864.4,
+            "y": 321.8
+          },
+          "maxScroll": {
+            "x": 1353,
+            "y": 724
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": -0.4,
+            "y": 0.2
+          }
+        },
+        {
+          "step": 11,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.4,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-out",
+          "from": 4.8,
+          "to": 3.84,
+          "cursor": {
+            "x": 243,
+            "y": 369
+          },
+          "previousTile": {
+            "x": 63,
+            "y": 33
+          },
+          "actualTile": {
+            "x": 63,
+            "y": 33
+          },
+          "bestTile": {
+            "x": 63,
+            "y": 33
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": 0,
+            "y": -0.03
+          },
+          "oldScroll": {
+            "x": 864,
+            "y": 322
+          },
+          "actualScroll": {
+            "x": 646,
+            "y": 207
+          },
+          "idealScroll": {
+            "x": 646,
+            "y": 207.4
+          },
+          "bestScroll": {
+            "x": 646,
+            "y": 207.4
+          },
+          "maxScroll": {
+            "x": 1011,
+            "y": 467
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0,
+            "y": -0.4
+          }
+        },
+        {
+          "step": 12,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.4,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-out",
+          "from": 3.84,
+          "to": 3.07,
+          "cursor": {
+            "x": 243,
+            "y": 369
+          },
+          "previousTile": {
+            "x": 63,
+            "y": 33
+          },
+          "actualTile": {
+            "x": 63,
+            "y": 33
+          },
+          "bestTile": {
+            "x": 63,
+            "y": 33
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": 0.04,
+            "y": -0.04
+          },
+          "oldScroll": {
+            "x": 646,
+            "y": 207
+          },
+          "actualScroll": {
+            "x": 472,
+            "y": 115
+          },
+          "idealScroll": {
+            "x": 471.6,
+            "y": 115.4
+          },
+          "bestScroll": {
+            "x": 471.6,
+            "y": 115.4
+          },
+          "maxScroll": {
+            "x": 738,
+            "y": 262
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0.4,
+            "y": -0.4
+          }
+        },
+        {
+          "step": 13,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.39,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-out",
+          "from": 3.07,
+          "to": 2.46,
+          "cursor": {
+            "x": 243,
+            "y": 369
+          },
+          "previousTile": {
+            "x": 63,
+            "y": 33
+          },
+          "actualTile": {
+            "x": 63,
+            "y": 33
+          },
+          "bestTile": {
+            "x": 63,
+            "y": 33
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": -0.05,
+            "y": 0.02
+          },
+          "oldScroll": {
+            "x": 472,
+            "y": 115
+          },
+          "actualScroll": {
+            "x": 332,
+            "y": 42
+          },
+          "idealScroll": {
+            "x": 332.39,
+            "y": 41.79
+          },
+          "bestScroll": {
+            "x": 332.39,
+            "y": 41.79
+          },
+          "maxScroll": {
+            "x": 519,
+            "y": 98
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": -0.39,
+            "y": 0.21
+          }
+        },
+        {
+          "step": 14,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0.41,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-out",
+          "from": 2.46,
+          "to": 1.97,
+          "cursor": {
+            "x": 243,
+            "y": 369
+          },
+          "previousTile": {
+            "x": 63,
+            "y": 33
+          },
+          "actualTile": {
+            "x": 63,
+            "y": 33
+          },
+          "bestTile": {
+            "x": 63,
+            "y": 33
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": -0.06,
+            "y": 0.01
+          },
+          "oldScroll": {
+            "x": 332,
+            "y": 42
+          },
+          "actualScroll": {
+            "x": 220,
+            "y": 0
+          },
+          "idealScroll": {
+            "x": 220.41,
+            "y": -0.06
+          },
+          "bestScroll": {
+            "x": 220.41,
+            "y": 0
+          },
+          "maxScroll": {
+            "x": 344,
+            "y": 0
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": -0.41,
+            "y": 0
+          }
+        },
+        {
+          "step": 15,
+          "outcome": "clamp-prevents-original-tile",
+          "originalTileAttainableByProjection": false,
+          "largestResidual": 0.2,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-out",
+          "from": 1.97,
+          "to": 1.57,
+          "cursor": {
+            "x": 243,
+            "y": 369
+          },
+          "previousTile": {
+            "x": 63,
+            "y": 33
+          },
+          "actualTile": {
+            "x": 63,
+            "y": 32
+          },
+          "bestTile": {
+            "x": 63,
+            "y": 32
+          },
+          "sameTile": false,
+          "fractionalDrift": {
+            "x": 0.04,
+            "y": -1
+          },
+          "oldScroll": {
+            "x": 220,
+            "y": 0
+          },
+          "actualScroll": {
+            "x": 131,
+            "y": 0
+          },
+          "idealScroll": {
+            "x": 130.8,
+            "y": 5.59
+          },
+          "bestScroll": {
+            "x": 130.8,
+            "y": 0
+          },
+          "maxScroll": {
+            "x": 204,
+            "y": 0
+          },
+          "clampRequired": {
+            "x": false,
+            "y": true
+          },
+          "residualScroll": {
+            "x": 0.2,
+            "y": 0
+          }
+        },
+        {
+          "step": 16,
+          "outcome": "clamp-prevents-original-tile",
+          "originalTileAttainableByProjection": false,
+          "largestResidual": 0.41,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-out",
+          "from": 1.57,
+          "to": 1.26,
+          "cursor": {
+            "x": 243,
+            "y": 369
+          },
+          "previousTile": {
+            "x": 63,
+            "y": 32
+          },
+          "actualTile": {
+            "x": 63,
+            "y": 31
+          },
+          "bestTile": {
+            "x": 63,
+            "y": 31
+          },
+          "sameTile": false,
+          "fractionalDrift": {
+            "x": 0.09,
+            "y": -1.25
+          },
+          "oldScroll": {
+            "x": 131,
+            "y": 0
+          },
+          "actualScroll": {
+            "x": 60,
+            "y": 0
+          },
+          "idealScroll": {
+            "x": 59.59,
+            "y": 5.6
+          },
+          "bestScroll": {
+            "x": 59.59,
+            "y": 0
+          },
+          "maxScroll": {
+            "x": 92,
+            "y": 0
+          },
+          "clampRequired": {
+            "x": false,
+            "y": true
+          },
+          "residualScroll": {
+            "x": 0.41,
+            "y": 0
+          }
+        },
+        {
+          "step": 17,
+          "outcome": "clamp-prevents-original-tile",
+          "originalTileAttainableByProjection": false,
+          "largestResidual": 0,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-out",
+          "from": 1.26,
+          "to": 1.01,
+          "cursor": {
+            "x": 243,
+            "y": 369
+          },
+          "previousTile": {
+            "x": 63,
+            "y": 31
+          },
+          "actualTile": {
+            "x": 63,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 63,
+            "y": 29
+          },
+          "sameTile": false,
+          "fractionalDrift": {
+            "x": -0.22,
+            "y": -1.56
+          },
+          "oldScroll": {
+            "x": 60,
+            "y": 0
+          },
+          "actualScroll": {
+            "x": 2,
+            "y": 0
+          },
+          "idealScroll": {
+            "x": 2.81,
+            "y": 5.6
+          },
+          "bestScroll": {
+            "x": 2,
+            "y": 0
+          },
+          "maxScroll": {
+            "x": 2,
+            "y": 0
+          },
+          "clampRequired": {
+            "x": true,
+            "y": true
+          },
+          "residualScroll": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "step": 18,
+          "outcome": "held",
+          "originalTileAttainableByProjection": true,
+          "largestResidual": 0,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "interior-out",
+          "from": 1.01,
+          "to": 1,
+          "cursor": {
+            "x": 243,
+            "y": 369
+          },
+          "previousTile": {
+            "x": 63,
+            "y": 29
+          },
+          "actualTile": {
+            "x": 63,
+            "y": 29
+          },
+          "bestTile": {
+            "x": 63,
+            "y": 29
+          },
+          "sameTile": true,
+          "fractionalDrift": {
+            "x": -0.14,
+            "y": -0.05
+          },
+          "oldScroll": {
+            "x": 2,
+            "y": 0
+          },
+          "actualScroll": {
+            "x": 0,
+            "y": 0
+          },
+          "idealScroll": {
+            "x": 0.5,
+            "y": 0.19
+          },
+          "bestScroll": {
+            "x": 0,
+            "y": 0
+          },
+          "maxScroll": {
+            "x": 0,
+            "y": 0
+          },
+          "clampRequired": {
+            "x": false,
+            "y": false
+          },
+          "residualScroll": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "step": 19,
+          "outcome": "clamp-prevents-original-tile",
+          "originalTileAttainableByProjection": false,
+          "largestResidual": 0.25,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "top-left-in",
+          "from": 1,
+          "to": 1.25,
+          "cursor": {
+            "x": 26,
+            "y": 273
+          },
+          "previousTile": {
+            "x": 2,
+            "y": 2
+          },
+          "actualTile": {
+            "x": 2,
+            "y": 9
+          },
+          "bestTile": {
+            "x": 2,
+            "y": 9
+          },
+          "sameTile": false,
+          "fractionalDrift": {
+            "x": -0.06,
+            "y": 6.97
+          },
+          "oldScroll": {
+            "x": 0,
+            "y": 0
+          },
+          "actualScroll": {
+            "x": 2,
+            "y": 0
+          },
+          "idealScroll": {
+            "x": 2.25,
+            "y": -31
+          },
+          "bestScroll": {
+            "x": 2.25,
+            "y": 0
+          },
+          "maxScroll": {
+            "x": 89,
+            "y": 0
+          },
+          "clampRequired": {
+            "x": false,
+            "y": true
+          },
+          "residualScroll": {
+            "x": -0.25,
+            "y": 0
+          }
+        },
+        {
+          "step": 20,
+          "outcome": "clamp-prevents-original-tile",
+          "originalTileAttainableByProjection": false,
+          "largestResidual": 0.25,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "top-left-in",
+          "from": 1.25,
+          "to": 1.56,
+          "cursor": {
+            "x": 26,
+            "y": 273
+          },
+          "previousTile": {
+            "x": 2,
+            "y": 9
+          },
+          "actualTile": {
+            "x": 2,
+            "y": 15
+          },
+          "bestTile": {
+            "x": 2,
+            "y": 15
+          },
+          "sameTile": false,
+          "fractionalDrift": {
+            "x": 0.04,
+            "y": 5.57
+          },
+          "oldScroll": {
+            "x": 2,
+            "y": 0
+          },
+          "actualScroll": {
+            "x": 5,
+            "y": 0
+          },
+          "idealScroll": {
+            "x": 4.75,
+            "y": -31
+          },
+          "bestScroll": {
+            "x": 4.75,
+            "y": 0
+          },
+          "maxScroll": {
+            "x": 200,
+            "y": 0
+          },
+          "clampRequired": {
+            "x": false,
+            "y": true
+          },
+          "residualScroll": {
+            "x": 0.25,
+            "y": 0
+          }
+        },
+        {
+          "step": 21,
+          "outcome": "clamp-prevents-original-tile",
+          "originalTileAttainableByProjection": false,
+          "largestResidual": 0.25,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "bottom-right-in",
+          "from": 1,
+          "to": 1.25,
+          "cursor": {
+            "x": 364,
+            "y": 521
+          },
+          "previousTile": {
+            "x": 97,
+            "y": 72
+          },
+          "actualTile": {
+            "x": 97,
+            "y": 65
+          },
+          "bestTile": {
+            "x": 97,
+            "y": 65
+          },
+          "sameTile": false,
+          "fractionalDrift": {
+            "x": 0.06,
+            "y": -6.97
+          },
+          "oldScroll": {
+            "x": 0,
+            "y": 0
+          },
+          "actualScroll": {
+            "x": 87,
+            "y": 0
+          },
+          "idealScroll": {
+            "x": 86.75,
+            "y": 31
+          },
+          "bestScroll": {
+            "x": 86.75,
+            "y": 0
+          },
+          "maxScroll": {
+            "x": 89,
+            "y": 0
+          },
+          "clampRequired": {
+            "x": false,
+            "y": true
+          },
+          "residualScroll": {
+            "x": 0.25,
+            "y": 0
+          }
+        },
+        {
+          "step": 22,
+          "outcome": "clamp-prevents-original-tile",
+          "originalTileAttainableByProjection": false,
+          "largestResidual": 0.5,
+          "travelBeyondNearestLegalScroll": {
+            "x": false,
+            "y": false
+          },
+          "kind": "bottom-right-in",
+          "from": 1.25,
+          "to": 1.56,
+          "cursor": {
+            "x": 364,
+            "y": 521
+          },
+          "previousTile": {
+            "x": 97,
+            "y": 65
+          },
+          "actualTile": {
+            "x": 97,
+            "y": 59
+          },
+          "bestTile": {
+            "x": 97,
+            "y": 59
+          },
+          "sameTile": false,
+          "fractionalDrift": {
+            "x": 0.09,
+            "y": -5.57
+          },
+          "oldScroll": {
+            "x": 87,
+            "y": 0
+          },
+          "actualScroll": {
+            "x": 196,
+            "y": 0
+          },
+          "idealScroll": {
+            "x": 195.5,
+            "y": 31
+          },
+          "bestScroll": {
+            "x": 195.5,
+            "y": 0
+          },
+          "maxScroll": {
+            "x": 200,
+            "y": 0
+          },
+          "clampRequired": {
+            "x": false,
+            "y": true
+          },
+          "residualScroll": {
+            "x": 0.5,
+            "y": 0
+          }
+        }
+      ]
+    }
+  }
+}

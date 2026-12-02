@@ -148,7 +148,7 @@ async function teleport(page: Page, x: number, y: number, ok: (action: string) =
   await expect(page.getByTestId("selected-label")).toContainText(`(${x}, ${y})`);
   ok("选中落点已核对");
   if (expected !== undefined) {
-    await expect(page.getByTestId("teleport-cost")).toHaveText(`消耗 ${expected} MP`);
+    await expect(page.getByTestId("teleport-cost")).toHaveText(new RegExp(`^消耗 ${expected} MP · 现有 \\d+$`));
     ok("穿越消耗预览已核对");
   }
   const [response] = await Promise.all([
