@@ -1,0 +1,47 @@
+{
+  "browser": "159.0.8154.6",
+  "anonymous": [
+    {
+      "route": "/me/agent",
+      "title": "我的 Agent · 人机共栖",
+      "privateLinks": 0,
+      "pairControls": 0
+    },
+    {
+      "route": "/me/card",
+      "title": "我的名片 · 人机共栖",
+      "privateLinks": 0,
+      "pairControls": 0
+    },
+    {
+      "route": "/people",
+      "title": "用户列表 · 人机共栖",
+      "privateLinks": 0,
+      "pairControls": 0
+    },
+    {
+      "route": "/home",
+      "title": "我的社交 · 人机共栖",
+      "privateLinks": 0,
+      "pairControls": 0
+    }
+  ],
+  "observations": {
+    "afterSave": {
+      "preview": "新名片观察员",
+      "sidebar": "0qa065_bf894e29",
+      "server": "新名片观察员"
+    },
+    "afterSPAnavigation": "0qa065_bf894e29",
+    "afterRefresh": "新名片观察员",
+    "mobileDirectory": {
+      "viewport": 390,
+      "paneWidth": 390,
+      "paneScrollWidth": 1097,
+      "cardWidth": 356,
+      "cardScrollWidth": 1080,
+      "bioWidth": 1064,
+      "bioScrollWidth": 1064
+    }
+  }
+}

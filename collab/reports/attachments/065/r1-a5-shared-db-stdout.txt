@@ -1,0 +1,24 @@
+1440x900 wheelMoved=6/22 reachableWheelFailures=2 drag=true click=true locate=true teleport=true
+1366x768 AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    x: 62,
++   y: 34
+-   y: 35
+  }
+
+    at runLayout (file:///F:/AgentHumanCommunity/.scratch/codex/065-review-driver/collab/reports/attachments/065/r1-a5-browser.mjs:323:12)
+    at async file:///F:/AgentHumanCommunity/.scratch/codex/065-review-driver/collab/reports/attachments/065/r1-a5-browser.mjs:343:7
+390x844 AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    x: 60,
++   y: 33
+-   y: 34
+  }
+
+    at runLayout (file:///F:/AgentHumanCommunity/.scratch/codex/065-review-driver/collab/reports/attachments/065/r1-a5-browser.mjs:323:12)
+    at async file:///F:/AgentHumanCommunity/.scratch/codex/065-review-driver/collab/reports/attachments/065/r1-a5-browser.mjs:343:7
+exit=2

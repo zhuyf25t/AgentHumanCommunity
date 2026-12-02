@@ -1,0 +1,21 @@
+{
+  "driverCommit": "9e0027d3bea9199b58e5c0ef8c72db6294e967b9",
+  "driverPath": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-review-driver\\collab\\reports\\attachments\\065\\r1-a5-browser.mjs",
+  "driverSha256": "e9f69be0291709249ab99bb7b041f9ac9df68c261615ceecc44be21f1cc1bd7e",
+  "packageLockSha256": "edfc111131821a993b8684ae5d5c717efe11e523302a86f1cded293ba39071ae",
+  "packages": {
+    "@playwright/test": "1.65.1",
+    "playwright": "1.65.1",
+    "playwright-core": "1.65.1"
+  },
+  "dependencyPath": "F:\\AgentHumanCommunity\\frontend\\node_modules",
+  "statusBefore": [],
+  "worldInfoStatus": 200,
+  "origin": "http://127.0.0.1:18765",
+  "jar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-checkout\\dist\\ahc-lan\\ahc-lan.jar",
+  "chromiumPath": "C:\\Users\\Laptop\\AppData\\Local\\ms-playwright\\chromium_headless_shell-1228\\chrome-headless-shell-win64\\chrome-headless-shell.exe",
+  "startedUtc": "2026-12-02T16:51:09.2858719Z",
+  "statusAfter": [],
+  "exitCode": 1,
+  "endedUtc": "2026-12-02T16:52:48.9480191Z"
+}
