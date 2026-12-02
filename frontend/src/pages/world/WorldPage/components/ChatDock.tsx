@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Friendship, Group, InboxEntry, Message, Sprite } from "@/infrastructure/contract";
 import { SpriteFace } from "@/shared/SpriteFace";
 import { PixelIcon } from "@/ui/PixelIcon";
@@ -11,7 +11,7 @@ import { RequestsView } from "./RequestsView";
 import { ChannelColumn, FriendColumn } from "./SideColumns";
 import { useCards } from "@/shared/stores/cardStore";
 import { setChat, useChat } from "@/shared/stores/chatStore";
-import { getLiveWorldSnap, useLiveWorld } from "@/shared/stores/liveWorldStore";
+import { getLiveWorldSnap, useLiveWorldSelect } from "@/shared/stores/liveWorldStore";
 import { useWorldInfo } from "@/shared/stores/worldStore";
 import { useSocial } from "@/shared/stores/socialStore";
 import { palette } from "@/shared/theme";
@@ -235,7 +235,16 @@ function MessageHistory({ messages, nameOf, accountId, canLoadEarlier, conversat
   );
 }
 
-export function ChatDock({ accountId, conversation, refresh, variant = "dock" }: Props) {
+/** 聊天面板：逐帧变化的 localPos 只在打开圈聊时（判断人是否在圈内）按 1/4 格订阅（065 r3）。 */
+export const ChatDock = memo(ChatDockView, (a, b) =>
+  a.accountId === b.accountId && a.refresh === b.refresh && a.variant === b.variant && shallowEqual(a.conversation, b.conversation));
+
+function shallowEqual(a: object, b: object): boolean {
+  const ka = Object.keys(a), kb = Object.keys(b);
+  return ka.length === kb.length && ka.every((k) => (a as Record<string, unknown>)[k] === (b as Record<string, unknown>)[k]);
+}
+
+function ChatDockView({ accountId, conversation, refresh, variant = "dock" }: Props) {
   const page = variant === "page";
   const chat = useChat();
   const session = useSession();
@@ -245,13 +254,18 @@ export function ChatDock({ accountId, conversation, refresh, variant = "dock" }:
   const contacts = view === "contacts";
   const { inbox, relations } = useSocial();
   const cards = useCards();
-  const { localPos, gate, self } = useLiveWorld();
-  const delegation = delegationView(gate);
+  const friends = new Map(relations?.friends.map((friend) => [friend.conversation, friend]));
+  const circles = new Map(relations?.circles.map((circle) => [circle.conversation, circle]));
+  const circleOpen = !!chat.open && circles.has(chat.open);
+  const gate = useLiveWorldSelect((state) => state.gate);
+  const inWorld = useLiveWorldSelect((state) => state.self !== null);
+  const posKey = useLiveWorldSelect((state) => circleOpen && state.localPos
+    ? `${Math.round(state.localPos.x * 4) / 4},${Math.round(state.localPos.y * 4) / 4}` : "");
+  const localPos = posKey ? { x: Number(posKey.split(",")[0]), y: Number(posKey.split(",")[1]) } : null;
+  const delegation = useMemo(() => delegationView(gate), [gate]);
   const rules = useWorldInfo()?.rules;
   const expanded = accountId !== null && (page || chat.expanded);
   const messages = (chat.open && chat.messages.get(chat.open)) || emptyMessages;
-  const friends = new Map(relations?.friends.map((friend) => [friend.conversation, friend]));
-  const circles = new Map(relations?.circles.map((circle) => [circle.conversation, circle]));
   const groups = new Map(relations?.groups.map((group) => [group.conversation, group]));
   const rows = inbox.map((entry): Row => {
     if (entry.channel.kind === "InCircle") {
@@ -311,7 +325,7 @@ export function ChatDock({ accountId, conversation, refresh, variant = "dock" }:
   const dissolved = command?.kind === "Conflict" && command.reason === "circleDissolved";
   if (denied) reason = direct ? "expiredFriend" : "notMember";
   if (dissolved) reason = "dissolved";
-  const agentAway = agentAwayFromWorld(delegation, self !== null);
+  const agentAway = agentAwayFromWorld(delegation, inWorld);
   if (agentAway) reason = "agentAway";
   const writable = reason === undefined;
   const serverAgentAway = delegation?.delegation === "Agent" && command?.kind === "Conflict" && command.reason === "notInWorld";

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { memo, useRef, useState } from "react";
 import { promptMode } from "../functions/promptBurst";
 import type { Invitation } from "@/infrastructure/contract";
 import { socialClient } from "@/infrastructure/socialClient";
@@ -17,7 +17,9 @@ function invitationKey(invite: Invitation) {
   return [invite.from, invite.subject.kind, invite.subject.kind === "ToCircle" ? invite.subject.circle : "", invite.expiresAt ?? "until-dissolved"].join("/");
 }
 
-export function InvitationPrompts({ refresh }: { refresh: () => void }) {
+export const InvitationPrompts = memo(InvitationPromptsView);
+
+function InvitationPromptsView({ refresh }: { refresh: () => void }) {
   const { relations } = useSocial();
   const { nearby } = useCircles();
   const cards = useCards();

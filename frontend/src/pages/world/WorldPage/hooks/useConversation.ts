@@ -173,8 +173,18 @@ export function useConversation(accountId: string | null, refresh: () => void): 
     }
   }
 
-  return {
-    draft, setDraft, send, sending: sending.kind === "submitting", loadEarlier, loadingEarlier: earlier, refreshHistory,
-    error: sending.kind === "failed" ? sending.failure : historyError,
-  };
+  // 稳定的函数引用（065 r3）：世界页逐帧重渲染时，聊天面板的 memo 才能命中；调用时总是执行最新版本。
+  const latest = useRef({ setDraft, send, loadEarlier });
+  latest.current = { setDraft, send, loadEarlier };
+  const stable = useMemo(() => ({
+    setDraft: (text: string) => latest.current.setDraft(text),
+    send: () => latest.current.send(),
+    loadEarlier: () => latest.current.loadEarlier(),
+  }), []);
+  const busy = sending.kind === "submitting";
+  const error = sending.kind === "failed" ? sending.failure : historyError;
+  return useMemo(() => ({
+    draft, setDraft: stable.setDraft, send: stable.send, sending: busy, loadEarlier: stable.loadEarlier, loadingEarlier: earlier,
+    refreshHistory, error,
+  }), [draft, stable, busy, earlier, refreshHistory, error]);
 }

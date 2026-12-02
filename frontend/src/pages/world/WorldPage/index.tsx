@@ -16,7 +16,7 @@ import { ChatDock, DOCK_WIDTH_PX } from "./components/ChatDock";
 import { useLoadAsks } from "./components/AskCards";
 import { PlayerPopover } from "./components/PlayerPopover";
 import { useChat } from "@/shared/stores/chatStore";
-import { useMediaQuery, WIDE } from "@/shared/useMediaQuery";
+import { isPhone, useMediaQuery, WIDE } from "@/shared/useMediaQuery";
 import { GateBanner } from "./components/GateBanner";
 import { InvitationPrompts } from "./components/InvitationPrompts";
 import { MinimapCorner } from "./components/MinimapCorner";
@@ -24,7 +24,7 @@ import { OccupiedNotice } from "./components/OccupiedNotice";
 import { PlayerCardHud } from "./components/PlayerCardHud";
 import { WorldViewport } from "./components/WorldViewport";
 import { minimapHeightPx } from "./functions/mapProjection";
-import { closedBigMap, selectTile, setBigMapZoom, toggleBigMap, type BigMapState } from "./functions/bigMapState";
+import { closedBigMap, PHONE_MAP_ZOOM, selectTile, setBigMapZoom, toggleBigMap, type BigMapState } from "./functions/bigMapState";
 import { agentAwayFromWorld, delegationView, nextDelegation } from "./functions/delegation";
 import { nearbyPlayers } from "./functions/social";
 import { useConversation } from "./hooks/useConversation";
@@ -57,7 +57,7 @@ export default function WorldPage() {
   const session = useSession();
   const accountId = session.kind === "signedIn" ? session.actor.account.id : null;
   const { localPos, connection, others, gate, self } = useLiveWorld();
-  const delegation = delegationView(gate);
+  const delegation = useMemo(() => delegationView(gate), [gate]);   // 稳定引用：子组件 memo 生效（065 r3）
   const mode = delegation?.delegation ?? "Human";
   const away = agentAwayFromWorld(delegation, self !== null);
   const refreshSocial = useSocialSync(accountId);
@@ -102,7 +102,7 @@ export default function WorldPage() {
   );
 
   const [bigMap, setBigMap] = useState<BigMapState>(closedBigMap);
-  const toggle = useCallback(() => setBigMap(toggleBigMap), []);
+  const toggle = useCallback(() => setBigMap((s) => toggleBigMap(s, isPhone() ? PHONE_MAP_ZOOM : undefined)), []);
   const close = useCallback(() => setBigMap(closedBigMap), []);
   useBigMapHotkey(toggle, close, !occupied);
 
@@ -121,6 +121,9 @@ export default function WorldPage() {
   const minimapHeight = minimapHeightPx(map);
   usePilotMovement(terrain.grid, worldInfo?.rules ?? null, role === "Pilot" && mode === "Human", bigMap.kind === "open", send);
 
+  const toggleRef = useRef<() => Promise<void>>(async () => {});
+  const onToggleDelegation = useCallback(() => { void toggleRef.current(); }, []);
+  toggleRef.current = toggleDelegation;
   async function toggleDelegation() {
     const owner = getSessionSnap();
     const before = getLiveWorldSnap();
@@ -161,7 +164,7 @@ export default function WorldPage() {
         <MinimapCorner grid={terrain.grid} map={map} you={tile} onOpen={toggle} />
         <ActionBar onOpenBigMap={toggle} signedIn={accountId !== null} role={role}
           inWorld={connection.kind === "live" && localPos !== null} nearby={nearby} refresh={refresh}
-          delegation={delegation} delegationCommand={delegationCommand} onToggleDelegation={toggleDelegation} />
+          delegation={delegation} delegationCommand={delegationCommand} onToggleDelegation={onToggleDelegation} />
         {/* 通知与提示：手机上 HUD 占满顶部，改放在 HUD 下方（065 r1）。 */}
         <div className="pointer-events-none absolute left-1/2 top-12 z-10 grid w-72 max-w-[90%] -translate-x-1/2 gap-2 max-[640px]:top-[196px] max-[640px]:w-[calc(100%-24px)]">
           <GateBanner view={delegation} />

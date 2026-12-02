@@ -8,8 +8,12 @@ export type BigMapState =
 
 export const closedBigMap: BigMapState = { kind: "closed" };
 
-export function toggleBigMap(state: BigMapState): BigMapState {
-  return state.kind === "closed" ? { kind: "open", zoom: zoomLimits.min, selected: null } : closedBigMap;
+/** 手机（CSS 视口 < 640 px）打开大地图时的倍率。 */
+export const PHONE_MAP_ZOOM = 3;
+
+/** 打开时的初始倍率：桌面 1×（整图），手机传 3×（065 r3：直接以 3× 打开，避免先画 1× 再跳）。 */
+export function toggleBigMap(state: BigMapState, openZoom: number = zoomLimits.min): BigMapState {
+  return state.kind === "closed" ? { kind: "open", zoom: openZoom, selected: null } : closedBigMap;
 }
 
 export function zoomBigMap(state: BigMapState, wheelDeltaY: number): BigMapState {

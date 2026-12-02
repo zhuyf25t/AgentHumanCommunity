@@ -1,5 +1,5 @@
 // 右上角常驻小地图：显示整张地图与"你"的位置；点击打开大地图（README §11.1）。
-import { useLayoutEffect, useRef } from "react";
+import { memo, useLayoutEffect, useRef } from "react";
 import type { TerrainGrid } from "@/shared/map/tiledMap";
 import { paintMinimap } from "@/art/terrain";
 import { useSocial } from "@/shared/stores/socialStore";
@@ -31,7 +31,10 @@ export function TerrainPreview({ grid, testId }: { grid: TerrainGrid; testId: st
   );
 }
 
-export function MinimapCorner({ map, grid, you, onOpen }: Props) {
+export const MinimapCorner = memo(MinimapCornerView, (a, b) => a.map === b.map && a.grid === b.grid && a.onOpen === b.onOpen
+  && a.you?.x === b.you?.x && a.you?.y === b.you?.y);
+
+function MinimapCornerView({ map, grid, you, onOpen }: Props) {
   const { relations } = useSocial();
   const widthPx = minimapWidthPx;
   const heightPx = minimapHeightPx(map);

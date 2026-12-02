@@ -1,7 +1,10 @@
+import { memo } from "react";
 import { Link } from "react-router";
 import { gateBannerLines, type DelegationView } from "../functions/delegation";
 
-export function GateBanner({ view }: { view: DelegationView | null }) {
+export const GateBanner = memo(GateBannerView);
+
+function GateBannerView({ view }: { view: DelegationView | null }) {
   const lines = gateBannerLines(view);
   if (!view || lines.length === 0) return null;
 

@@ -1,6 +1,6 @@
 // 底部动作栏（M5.2 重排）：居中的快捷栏，图标 + 文字 + 按键提示；不可用时写明原因。
 // 驱赶不在这里：点角色打开名片，在名片上驱赶（059）。
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import type { AgentGate, TabRole } from "@/infrastructure/contract";
 import type { CommandState } from "@/shared/commandState";
 import { setChat, useChat } from "@/shared/stores/chatStore";
@@ -37,7 +37,9 @@ function Slot({ icon, label, hint }: { icon: PixelIconName; label: ReactNode; hi
   );
 }
 
-export function ActionBar({
+export const ActionBar = memo(ActionBarView);
+
+function ActionBarView({
   onOpenBigMap, signedIn, inWorld, role, nearby, refresh, delegation, delegationCommand, onToggleDelegation,
 }: Props) {
   const { expanded } = useChat();

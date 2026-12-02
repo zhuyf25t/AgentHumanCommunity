@@ -23,6 +23,9 @@ function idleWorld(): LiveWorld {
 const store = create<LiveWorld>(idleWorld);
 
 export const useLiveWorld = (): LiveWorld => store();
+/** 只订阅需要的部分（065 r3）：localPos 逐帧变化，只读 gate / self 的组件不必跟着逐帧重渲染。
+ *  选择器须返回已有的引用或原始值。 */
+export const useLiveWorldSelect = <T,>(selector: (state: LiveWorld) => T): T => store(selector);
 export const getLiveWorldSnap = (): LiveWorld => store.getState();
 export const setLiveWorld = (next: LiveWorld | ((state: LiveWorld) => LiveWorld) | null): void => {
   store.setState(next ?? idleWorld(), true);

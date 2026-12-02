@@ -1,13 +1,13 @@
 // 模拟模式 /dev/world（只在开发构建中注册，README §18.5 / F1）：不连后端，用示例数据驱动真正的世界画布。
 // WASD / 方向键按格走（每格 250 ms），示例玩家每隔几秒随机走一格；Agent 示例显示血条。
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { AvatarView, Facing, WorldInfo } from "@/infrastructure/contract";
 import { mapText } from "@/infrastructure/mapAsset";
 import { ActionBar } from "@/pages/world/WorldPage/components/ActionBar";
 import { ChatDock, DOCK_WIDTH_PX } from "@/pages/world/WorldPage/components/ChatDock";
 import type { ConversationController } from "@/pages/world/WorldPage/hooks/useConversation";
 import { setChat, useChat } from "@/shared/stores/chatStore";
-import { useMediaQuery, WIDE } from "@/shared/useMediaQuery";
+import { isPhone, useMediaQuery, WIDE } from "@/shared/useMediaQuery";
 import { setSocial } from "@/shared/stores/socialStore";
 import { setWorldInfo } from "@/shared/stores/worldStore";
 import { setAsks } from "@/shared/stores/askStore";
@@ -20,12 +20,19 @@ import { parseTerrainGrid, terrainAt, walkableTerrain, type TerrainGrid } from "
 import { setCards } from "@/shared/stores/cardStore";
 import { setCircles } from "@/shared/stores/circleStore";
 import { BigMapOverlay } from "@/pages/world/WorldPage/components/BigMapOverlay";
-import { closedBigMap, selectTile, setBigMapZoom, toggleBigMap, type BigMapState } from "@/pages/world/WorldPage/functions/bigMapState";
+import { closedBigMap, PHONE_MAP_ZOOM, selectTile, setBigMapZoom, toggleBigMap, type BigMapState } from "@/pages/world/WorldPage/functions/bigMapState";
 import { useBigMapHotkey } from "@/pages/world/WorldPage/hooks/useBigMapHotkey";
 import { devCards, devChat, devCircles, devPeople, devRules, devSelf } from "./fixtures";
 
 /** /dev/world?cooldown：预览击倒后的社交冷却（059），从打开页面起 4 分钟。 */
 const devCooldownUntil = new Date(Date.now() + 4 * 60_000).toISOString();
+
+// 稳定的 props：与真实世界页一样让 memo 生效，开发页的性能才有参考价值（065 r3）。
+const DEV_SESSION = { kind: "signedIn", actor: { account: { id: devSelf.id, email: "dev@example.org", handle: devSelf.handle }, via: "Human" } } as const;
+const HUMAN = { kind: "Human" } as const;
+const IDLE = { kind: "idle" } as const;
+const NO_NEARBY: readonly never[] = [];
+const noop = () => undefined;
 
 const STEP_MS = 250;
 const DIRS: Readonly<Record<Facing, readonly [number, number]>> = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0] };
@@ -142,12 +149,14 @@ export default function DevWorld() {
   const [draft, setDraft] = useState("");
   const [picked, setPicked] = useState<{ id: string; at: { x: number; y: number } } | null>(null);
   // /dev/world?bigmap 打开时直接显示大地图（截图用）。
-  const [bigMap, setBigMap] = useState<BigMapState>(() => new URLSearchParams(location.search).has("bigmap") ? toggleBigMap(closedBigMap) : closedBigMap);
-  useBigMapHotkey(() => setBigMap(toggleBigMap), () => setBigMap(closedBigMap), true);
-  const conversation: ConversationController = {
+  const [bigMap, setBigMap] = useState<BigMapState>(() => new URLSearchParams(location.search).has("bigmap") ? toggleBigMap(closedBigMap, isPhone() ? PHONE_MAP_ZOOM : undefined) : closedBigMap);
+  const openMap = useCallback(() => setBigMap((s) => toggleBigMap(s, isPhone() ? PHONE_MAP_ZOOM : undefined)), []);
+  useBigMapHotkey(openMap, () => setBigMap(closedBigMap), true);
+  const open = chatState.open;
+  const conversation = useMemo((): ConversationController => ({
     draft, setDraft, sending: false, loadingEarlier: false, error: null, loadEarlier: () => undefined, refreshHistory: () => undefined,
     send: () => {
-      const id = chatState.open;
+      const id = open;
       if (!id || !draft.trim()) return;
       setChat(state => {
         const list = state.messages.get(id) ?? [];
@@ -157,7 +166,7 @@ export default function DevWorld() {
       });
       setDraft("");
     },
-  };
+  }), [draft, open]);
 
   if (!grid || !info) return <p style={{ padding: 24 }}>地图读取失败</p>;
   return (
@@ -168,14 +177,14 @@ export default function DevWorld() {
         onPickAvatar={(id, at) => setPicked({ id, at })} />
       {picked && <PlayerPopover key={picked.id} accountId={picked.id} at={picked.at} avatar={others.get(picked.id)}
         selfTile={self?.tile ?? null} onClose={() => setPicked(null)} />}
-      <PlayerCardHud session={{ kind: "signedIn", actor: { account: { id: devSelf.id, email: "dev@example.org", handle: devSelf.handle }, via: "Human" } }}
-        rules={devRules} delegation="Human" controller={{ kind: "Human" }}
+      <PlayerCardHud session={DEV_SESSION}
+        rules={devRules} delegation="Human" controller={HUMAN}
         cooldownUntil={new URLSearchParams(location.search).has("cooldown") ? devCooldownUntil : null} />
-      <MinimapCorner map={info.map} grid={grid} you={self?.tile ?? null} onOpen={() => setBigMap(toggleBigMap)} />
-      <ActionBar onOpenBigMap={() => setBigMap(toggleBigMap)} signedIn inWorld role="Pilot" nearby={[]} refresh={() => undefined}
-        delegation={null} delegationCommand={{ kind: "idle" }} onToggleDelegation={() => undefined} />
+      <MinimapCorner map={info.map} grid={grid} you={self?.tile ?? null} onOpen={openMap} />
+      <ActionBar onOpenBigMap={openMap} signedIn inWorld role="Pilot" nearby={NO_NEARBY} refresh={noop}
+        delegation={null} delegationCommand={IDLE} onToggleDelegation={noop} />
       </div>
-      <ChatDock accountId={devSelf.id} conversation={conversation} refresh={() => undefined} />
+      <ChatDock accountId={devSelf.id} conversation={conversation} refresh={noop} />
       {bigMap.kind === "open" && (
         <BigMapOverlay map={info.map} rules={devRules} grid={grid} you={self?.tile ?? null} zoom={bigMap.zoom} selected={bigMap.selected}
           onSelect={(tile) => setBigMap((s) => selectTile(s, tile))} onZoom={(z) => setBigMap((s) => setBigMapZoom(s, z))}

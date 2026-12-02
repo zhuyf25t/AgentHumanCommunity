@@ -8,7 +8,8 @@ import { tileCenter } from "@/shared/map/camera";
 import { terrainAt, walkableTerrain, type TerrainGrid } from "@/shared/map/tiledMap";
 import { setLiveWorld, useLiveWorld } from "@/shared/stores/liveWorldStore";
 import { useSocial } from "@/shared/stores/socialStore";
-import { useMediaQuery } from "@/shared/useMediaQuery";
+import { isPhone, useMediaQuery } from "@/shared/useMediaQuery";
+import { PHONE_MAP_ZOOM } from "../functions/bigMapState";
 import { circleStyle } from "../functions/circles";
 import { fractionToTile, nextZoom, parseTileInput, tileToFraction, zoomLimits } from "../functions/mapProjection";
 import { teleportCost } from "../functions/pilot";
@@ -148,12 +149,13 @@ export function BigMapOverlay({ map, rules, grid, you, zoom, selected, onSelect,
     else { anchor.current = a; onZoom(nextZoomValue); }
   }
 
-  // 手机（视口窄于 640 px）：1× 全图每格只有约 3.5 px，手指点不准；打开时直接放大到 3× 并对准自己（065 r2 §6）。
-  const openedNarrow = useRef(false);
-  useEffect(() => {
-    if (openedNarrow.current || !box || !you || box.w >= 640) return;
-    openedNarrow.current = true;
-    centerOn(you, Math.max(zoomRef.current, 3));
+  // 手机（浏览器 CSS 视口 < 640 px）：1× 全图每格只有约 3.5 px，手指点不准。父组件已按 3× 打开（PHONE_MAP_ZOOM），
+  // 这里在第一次量到视口后、浏览器绘制之前对准自己，不会先闪一下别处（065 r3）。桌面不受影响。
+  const openedPhone = useRef(false);
+  useLayoutEffect(() => {
+    if (openedPhone.current || !box || !you || !isPhone()) return;
+    openedPhone.current = true;
+    centerOn(you, Math.max(zoomRef.current, PHONE_MAP_ZOOM));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 只在第一次量到视口尺寸时执行一次
   }, [box, you]);
 

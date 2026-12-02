@@ -1,6 +1,6 @@
 // 左上角玩家卡片（README §11.1，M5.2 重排）：头像、名字、模式、HP / MP、常用入口。
 // 未登录时预览满 MP；在线角色从最近一次状态估算回复与消耗。
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { ActorKind, Controller, GameRules } from "@/infrastructure/contract";
 import { postEmpty } from "@/infrastructure/httpClient";
@@ -50,7 +50,12 @@ function sessionLabel(session: SessionState): string {
 
 const hudLink = "flex items-center gap-1 rounded-[6px] px-1.5 py-1 text-muted hover:bg-raise hover:text-text";
 
-export function PlayerCardHud({ session, rules, delegation, controller, cooldownUntil }: Props) {
+/** 逐帧重渲染的世界页里只在相关数据变化时重画（065 r3）。 */
+export const PlayerCardHud = memo(PlayerCardHudView, (a, b) => a.session === b.session && a.rules === b.rules && a.delegation === b.delegation
+  && a.cooldownUntil === b.cooldownUntil && a.controller?.kind === b.controller?.kind
+  && (a.controller?.kind === "Agent" ? a.controller.hp : null) === (b.controller?.kind === "Agent" ? b.controller.hp : null));
+
+function PlayerCardHudView({ session, rules, delegation, controller, cooldownUntil }: Props) {
   const hpMax = rules?.hpMax ?? 0;
   const hp = controller?.kind === "Agent" ? controller.hp : null;
   const hpRatio = controller && avatarLook(controller, hpMax).hpRatio;
