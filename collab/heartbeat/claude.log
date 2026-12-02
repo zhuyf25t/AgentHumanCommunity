@@ -178,3 +178,4 @@
 2026-12-02T01:10:06Z | claude | trigger=scheduled | local=2026-12-01T20:10:06-05:00 | 064 r1 DOING（已推人群走动与测试隔离）；派发 059（驱赶与 HP、屏蔽、主页在场），排在 058 之后
 2026-12-02T01:31:27Z | claude | trigger=scheduled | local=2026-12-01T20:31:27-05:00 | 064 r1 DOING；F4：主页 /home（导航 + 聊天面板 page 形态），浏览器验证；vitest 240/240、build 通过
 2026-12-02T01:49:16Z | claude | trigger=scheduled | local=2026-12-01T20:49:16-05:00 | 064 r1 DOING（Codex 长时间验证中）；写好 M5.1 的 062（局域网试玩包），M5 发布后派发
+2026-12-02T02:09:00Z | claude | trigger=scheduled | local=2026-12-01T21:09:00-05:00 | 064 r1 → REWORK：A1（verify 三连绿、三个偶发失败找到根因）、A3、A4（十轮未复现停更）达标；A2 静止 64% 是我的节奏规格缺陷 → 工单 v1.1（刷新间连续走多段），r2 只重做 A2

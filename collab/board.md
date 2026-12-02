@@ -21,7 +21,7 @@ README §18；决策 D-047 – D-064。047 **WITHDRAWN**（D-047：相关 spec �
 | 056 | [请求收件箱、互邀即成与拉人进临时圈](tickets/056_be-social_requests-inbox-circle-invite.md) | 049 DONE ✔ | **DONE**（[r1](reviews/056_r1.md)，T = `fc66d48`，含 Claude 的前端适配） | — | （已完成） |
 | 054 | [请示主人：`Ask` / `Answered`（后端 + 契约 + CLI，含 CLI「至圈解散」修复）](tickets/054_be-agent_ask-owner.md) | 049、050、056 DONE ✔ | **DONE**（[r1](reviews/054_r1.md)，T = `96e8ebf`） | — | （已完成） |
 | 055 | [M4.5 里程碑验收](tickets/055_qa-m45_milestone-acceptance.md) | 候选 M = `596f6e3` | **REWORK**（[r1](reviews/055_r1.md)：8 项通过；A10 前端已修；A5、A1 → 064）。064 DONE 后 Claude 给出新候选 M′，以 r2 只重跑 A1、A5、A10 | r1 BLOCKED | `frontend/e2e/**`、`scripts/load/**`、回执与附件 |
-| 064 | [修复 055 阻塞：SeekCrowd「在人群中走动」与验证套件稳定性](tickets/064_be-world_seekcrowd-mingle-test-stability.md) | 055 r1 的证据 | TODO（**可领取，优先于 058**） | — | `services/world/**`、`services/realtime/**`（main + test）、`backend/src/test/**`、`backend/build.sbt`（仅测试设置）、`scripts/verify.ps1`、`scripts/load/**`、`frontend/e2e/**` |
+| 064 | [修复 055 阻塞：SeekCrowd「在人群中走动」与验证套件稳定性](tickets/064_be-world_seekcrowd-mingle-test-stability.md) | 055 r1 的证据 | **REWORK**（[r1](reviews/064_r1.md)：A1、A3、A4 达标；§3.1 节奏是 Claude 的规格缺陷，工单改为 **v1.1**，r2 只重做 A2） | r1 BLOCKED（T = `7dbe42c`） | `services/world/**`、`services/realtime/**`（main + test）、`backend/src/test/**`、`backend/build.sbt`（仅测试设置）、`scripts/verify.ps1`、`scripts/load/**`、`frontend/e2e/**` |
 
 **M4.5 前端已完成（Claude 宣布功能冻结）**：F2（世界页：像素画布、深色玻璃 HUD、整高聊天面板、请示卡片、请求收件箱、名片气泡）与 F3（登录、名片、我的 Agent、用户列表页换成新主题）均已推送。**候选提交 M 的确定**：工作分支上已有 057（M5）的实现提交，为避免把未验收的代码发布到 `main`，**M 定为 057 DONE 之后的第一个提交**——M4.5 的发布因此会同时包含 057（发布说明中写明）。**057 已 DONE（[r2](reviews/057_r2.md)）→ M = `596f6e3cca1f312bb2b8d10e5ced98a3eddb0eeb`**，Codex 领取 055。世界外主页 `/home` 与「主页也算在场」在 M5（F4 + 059）。
 
