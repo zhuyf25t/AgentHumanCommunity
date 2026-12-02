@@ -48,9 +48,9 @@ README §18；决策 D-047 – D-064。047 **WITHDRAWN**（D-047：相关 spec �
 
 | 项 | 内容 | 谁做 |
 |---|---|---|
-| 062 | [局域网试玩包：一条命令开服，朋友打开地址就能一起玩](tickets/062_ops-lan_lan-play-package.md)（单进程 fat jar + 内嵌 PostgreSQL + 同源前端；局域网模式的 Origin 检查；`/skill/` 本地提供；启动脚本与 `LAN-PLAY.md`） | Codex · r1 BLOCKED（朋友侧局域网 http 无 `crypto.randomUUID`，私聊回复失败）→ **Claude 已修复并推送**（`3d3e234` `newKey()` 替换全部 6 处；「邀请朋友」接入生成的 `LanInfo`，`33c3bfc`）。**r2 可领取**：在含两者的提交上复测 A3（B 侧回复私聊、搭话、画圈）与「邀请朋友」显示的地址；A1/A2/A4 若后端与打包脚本未变可沿用 r1 证据 |
-| F5 | 前端：相对路径与同源连接核查、局域网地址显示与「复制给朋友」 | Claude · **进行中**：①「我的 Agent」提示词的服务器地址本就用浏览者当前地址；Skill 链接现在支持相对地址（`resolveSkillUrl`）。**062 的 `build` 脚本请用 `VITE_AHC_SKILL_URL=/skill/SKILL.md` 构建前端**，朋友看到的就是 `http://192.168.x.x:8765/skill/SKILL.md`。② 「邀请朋友」已按冻结接口 `GET /api/v1/lan/info` → `{urls}` 先行实现（D-065）：世界页 HUD 卡片与主页左侧导航各一个（`invite-friend` → `invite-panel`，`invite-url` / `invite-copy`），没有可分享的局域网地址时不显示；③ 局域网 http 下浏览器没有 `crypto.randomUUID`（062 r1 疑问）：改用 `newKey()`（`getRandomValues` 退路），6 处调用点全部替换 |
-| 063 | [M5.1 验收：两台设备 / 两个账号 / 两个 Agent 的完整流程（自动化部分 + 留给用户实测的清单）](tickets/063_qa-m51_lan-acceptance.md) | Codex · **已写好**，062 DONE 且 Claude 宣布 M5.1 候选 M 后可领取。**提速（D-065）**：若候选 M 与 062 r2 受测提交之间只有非产品改动，063 的 A3/A5/A6（两机互见、私聊、两个 Agent、收回只影响自己）可直接引用 062 r2 的双机证据，只补 A1、A4、A7 与 A8 |
+| 062 | [局域网试玩包：一条命令开服，朋友打开地址就能一起玩](tickets/062_ops-lan_lan-play-package.md) | Codex · r1 BLOCKED（朋友侧 http 无 `crypto.randomUUID`）→ Claude 修复 `3d3e234` / `33c3bfc` → [r2 DONE](reviews/062_r2.md)，T = ``edc87f0`` |
+| F5 | 前端：相对路径与同源连接核查、局域网地址显示与「复制给朋友」 | Claude · **DONE**：Skill 相对地址（`resolveSkillUrl`）、「邀请朋友」（`invite-friend` → `invite-panel`，`invite-url` / `invite-copy`，接 `lan/info`）、`newKey()` 修局域网 http；均在 062 r2 的正式 ZIP 上跨机验证 |
+| 063 | [M5.1 验收：两台设备 / 两个账号 / 两个 Agent 的完整流程（自动化部分 + 留给用户实测的清单）](tickets/063_qa-m51_lan-acceptance.md) | Codex · **TODO，可领取**。**M5.1 候选提交 M = `edc87f037a7bfd7f768c9d2ad9531958f0a0ed45`**（即 062 r2 的 T）。A2–A6 直接引用 [062 r2](reviews/062_r2.md) 的同提交证据；只需补 **A1（新空库连续 2 次全仓验证）、A7（在局域网包上回归 M5 主要链路）、A8（已验证 / 未验证两栏 + 用户实测清单）** |
 
 ### Claude 的前端工作（D-051、D-054）
 
