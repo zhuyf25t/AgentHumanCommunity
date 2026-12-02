@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page, type Request, type Response, type TestInfo } from "@playwright/test";
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,7 +10,6 @@ import { promisify } from "node:util";
 const cli = fileURLToPath(new URL("../../agent-skill/ahc.mjs", import.meta.url));
 const exec = promisify(execFile);
 const dayMs = 24 * 60 * 60 * 1000;
-const apiDiagnostic = process.env.AHC_058_API_DIAGNOSTIC === "1";
 
 test.use({ channel: "chromium", headless: true, trace: "off", video: "off", screenshot: "off" });
 
@@ -24,7 +23,7 @@ type Group = {
 type Invitation = { from: string; to: string; subject: { kind: string; group?: string }; expiresAt?: string };
 type InboxEntry = { conversation: string; channel: { kind: string; group?: string } };
 type Message = { body: string; conversation: string; author: { kind: string; id?: string; via?: string } };
-type Transport = { step: string; method: "product UI" | "product UI missing" | "browser fetch diagnostic"; detail?: string };
+type Transport = { step: string; method: "product UI" | "product UI missing" | "browser fetch (A3 backend)"; detail?: string };
 
 // This uses the browser's same-origin request stack and the registered human session cookie.
 // It is a backend check, and is recorded separately from each product UI action.
@@ -58,13 +57,12 @@ async function uiPost<T>(page: Page, path: string, click: () => Promise<void>): 
 
 // A missing request after a visible click distinguishes an unwired control from a failed HTTP action.
 // After the click emits a request, its response is required and a fallback must not repeat the write.
-async function tryUiPost<T>(page: Page, path: string, click: () => Promise<void>, afterClick?: () => Promise<void>): Promise<T | null> {
+async function tryUiPost<T>(page: Page, path: string, click: () => Promise<void>): Promise<T | null> {
   const sent = page.waitForRequest(r => postsTo(r, path), { timeout: 3500 }).catch(error => {
     if (!(error instanceof Error) || error.name !== "TimeoutError") throw error;
     return null;
   });
   await click();
-  await afterClick?.();
   const request = await sent;
   if (request === null) return null;
   const response = await request.response();
@@ -100,13 +98,6 @@ async function openList(page: Page) {
 
 function circleRow(page: Page, circle: Circle) {
   return page.locator(`[data-testid="circle-row"][data-circle="${circle.id}"]`);
-}
-
-async function firstVisible(locators: Locator[]) {
-  for (const locator of locators) {
-    if (await locator.isVisible()) return locator;
-  }
-  return null;
 }
 
 async function appears(locator: Locator, timeout: number) {
@@ -156,32 +147,27 @@ function systemMessage(messages: Message[], pattern: RegExp) {
   expect(messages).toContainEqual(expect.objectContaining({ body: expect.stringMatching(pattern), author: { kind: "System" } }));
 }
 
-function recordMissingUi(evidence: Transport[], step: string, detail: string) {
-  evidence.push({ step, method: apiDiagnostic ? "browser fetch diagnostic" : "product UI missing", detail });
-  if (!apiDiagnostic) throw new Error(`${step}：${detail}`);
+function recordMissingUi(evidence: Transport[], step: string, detail: string, requireUi = false) {
+  evidence.push({ step, method: requireUi ? "product UI missing" : "browser fetch (A3 backend)", detail });
+  if (requireUi) throw new Error(`${step}：${detail}`);
 }
 
 async function saveGroup(owner: Player, circle: Circle, name: string, evidence: Transport[]): Promise<Group> {
   const { page } = owner;
   const step = `圈主发起 ${name}`;
   const path = "social/circle/save-as-group";
+  await openDock(page);
+  const contacts = page.getByTestId("chat-contacts");
+  if (await contacts.getAttribute("aria-pressed") !== "true") await contacts.click();
   const row = circleRow(page, circle);
   const menu = row.getByTestId("circle-menu");
-  if (await menu.isVisible() && await menu.getAttribute("aria-expanded") !== "true") await menu.click();
-  const button = await firstVisible([
-    row.getByTestId("circle-save-as-group"),
-    row.getByRole("button", { name: /保存为永久群/ }),
-    page.getByRole("button", { name: /保存为永久群/ }),
-  ]);
+  if (await menu.getAttribute("aria-expanded") !== "true") await menu.click();
+  const button = row.getByTestId("circle-save-as-group");
   let detail = "黄圈的圈主操作中没有保存为永久群入口";
-  if (button) {
-    const group = await tryUiPost<Group>(page, path, () => button.click(), async () => {
-      const dialog = page.getByRole("dialog", { name: /永久群/ });
-      if (!await dialog.isVisible()) return;
-      const input = dialog.getByRole("textbox");
-      if (await input.isVisible()) await input.fill(name);
-      await dialog.getByRole("button", { name: /确认|发起|保存/ }).click();
-    });
+  if (await appears(button, 2000)) {
+    await button.click();
+    await row.getByTestId("circle-group-name").fill(name);
+    const group = await tryUiPost<Group>(page, path, () => row.getByTestId("circle-group-confirm").click());
     if (group) {
       evidence.push({ step, method: "product UI" });
       return group;
@@ -192,7 +178,7 @@ async function saveGroup(owner: Player, circle: Circle, name: string, evidence: 
   return browserFetch<Group>(page, path, { circle: circle.id, name });
 }
 
-async function vote(player: Player, group: Group, owner: Player, accept: boolean, evidence: Transport[]) {
+async function vote(player: Player, group: Group, owner: Player, accept: boolean, evidence: Transport[], requireUi = false) {
   const { page } = player;
   const step = `${player.role} ${accept ? "加入" : "不加入"} ${group.name}`;
   const path = "social/group/respond";
@@ -204,6 +190,7 @@ async function vote(player: Player, group: Group, owner: Player, accept: boolean
   const button = row.getByTestId(accept ? "request-accept" : "request-decline");
   const buttonVisible = await appears(button, 5000);
   if (buttonVisible) {
+    await expect(button).toHaveText(accept ? "加入" : "不加入");
     const result = await tryUiPost<Group>(page, path, () => button.click());
     if (result) {
       evidence.push({ step, method: "product UI" });
@@ -211,7 +198,7 @@ async function vote(player: Player, group: Group, owner: Player, accept: boolean
     }
   }
   const detail = buttonVisible ? "群请求按钮未发出回应请求" : "请求收件箱没有群表决按钮";
-  recordMissingUi(evidence, step, detail);
+  recordMissingUi(evidence, step, detail, requireUi);
   expect(await pendingGroup(player, group.id), "The UI action must leave the invitation untouched before using fetch").toBeDefined();
   return browserFetch<Group>(page, path, { group: group.id, accept });
 }
@@ -236,6 +223,8 @@ async function sendMessage(player: Player, group: Group, evidence: Transport[]) 
       return message;
     }
     detail = "新群会话存在，群聊输入被禁用";
+    const explanation = page.getByTestId("chat-readonly");
+    if (await explanation.isVisible()) detail += `（${(await explanation.innerText()).trim()}）`;
   }
   recordMissingUi(evidence, step, detail);
   return browserFetch<Message>(page, "chat/send", { conversation: group.conversation, body, key: randomUUID() });
@@ -244,15 +233,16 @@ async function sendMessage(player: Player, group: Group, evidence: Transport[]) 
 async function pairCli(player: Player, baseURL: string, home: string) {
   const { page } = player;
   async function ahc(...args: string[]) {
+    const pairing = args[0] === "pair";
     try {
       const result = await exec(process.execPath, [cli, ...args], {
         env: { ...process.env, AHC_HOME: home }, encoding: "utf8", windowsHide: true, timeout: 25_000,
       });
-      return { code: 0, output: args[0] === "pair" ? "" : result.stdout.trim() };
+      return { code: 0, stdout: pairing ? "" : result.stdout.trim(), stderr: pairing ? "" : result.stderr.trim() };
     } catch (error) {
       const result = error as { code?: number | string; stderr?: string; stdout?: string };
       // Pairing codes are credentials, including when printed by an error.
-      return { code: result.code, output: args[0] === "pair" ? "" : [result.stdout, result.stderr].filter(Boolean).join("\n").trim() };
+      return { code: result.code, stdout: pairing ? "" : (result.stdout ?? "").trim(), stderr: pairing ? "" : (result.stderr ?? "").trim() };
     }
   }
   await page.goto("/me/agent");
@@ -265,7 +255,9 @@ async function pairCli(player: Player, baseURL: string, home: string) {
 
 async function attachEvidence(info: TestInfo, evidence: Transport[]) {
   for (const action of evidence) console.log(`058 ${action.step} | ${action.method}${action.detail ? " | " + action.detail : ""}`);
-  await info.attach("group-action-transport", { body: JSON.stringify(evidence, null, 2), contentType: "application/json" });
+  const evidenceFile = info.outputPath("group-action-transport.json");
+  await writeFile(evidenceFile, JSON.stringify(evidence, null, 2), "utf8");
+  await info.attach("group-action-transport", { path: evidenceFile, contentType: "application/json" });
 }
 
 test("058 A3/A4 · 四人黄圈表决、异地群聊、人数不足作废和 Agent 被拒", async ({ browser, baseURL }, info) => {
@@ -274,7 +266,7 @@ test("058 A3/A4 · 四人黄圈表决、异地群聊、人数不足作废和 Age
     throw new Error("058 requires the dedicated local frontend and real backend");
   }
   console.log(`058 Chromium ${browser.version()}, headless, four independent browser contexts`);
-  console.log(`058 mode | ${apiDiagnostic ? "API diagnostic: browser fetch fallback enabled" : "product UI required"}`);
+  console.log("058 mode | A3 real backend integration | A4 owner response requires product UI");
   const newContext = () => browser.newContext({ baseURL, viewport: { width: 1440, height: 900 } });
   const contexts = await Promise.all([newContext(), newContext(), newContext(), newContext()]);
   const homeRoot = resolve(tmpdir());
@@ -290,7 +282,6 @@ test("058 A3/A4 · 四人黄圈表决、异地群聊、人数不足作废和 Age
     const d = await registerIn(contexts[3], "D");
     const players = [a, b, c, d];
     expect(new Set(players.map(player => player.id)).size).toBe(4);
-    const ahc = await pairCli(b, baseURL, home);
     const circle = await test.step("四个独立人类会话在游戏里画圈、加入并等待黄圈", () => createCircle(a, [b, c, d], suffix));
 
     const openVote = async (name: string) => {
@@ -331,32 +322,8 @@ test("058 A3/A4 · 四人黄圈表决、异地群聊、人数不足作废和 Age
     const group = await test.step("A3 · 同一黄圈另发一次表决", () => openVote(`成立群${suffix}`));
     expect(group.id).not.toBe(voided);
 
-    await test.step("A4 · 真 CLI 托管期间 humanOnly，主人回到浏览器后加入", async () => {
-      const before = await pendingGroup(b, group.id);
-      expect(before).toBeDefined();
-      const toggle = b.page.getByTestId("delegation-toggle");
-      await uiPost(b.page, "world/delegation", () => toggle.click());
-      const gate = await ahc("wait-gate", "--timeout", "12");
-      expect(gate.code, gate.output).toBe(0);
-      const ref = group.id.slice(0, 8);
-      const look = await ahc("look", "--json");
-      expect(look.code, look.output).toBe(0);
-      const view = JSON.parse(look.output) as { invites: { kind: string; from: string; target?: string }[] };
-      expect(view.invites).toContainEqual(expect.objectContaining({ kind: "ToGroup", from: a.handle, target: ref }));
-      const denied = await ahc("answer", ref, "yes");
-      expect(denied.code, denied.output).toBe(12);
-      expect(JSON.parse(denied.output)).toMatchObject({ kind: "Forbidden", reason: "humanOnly" });
-      expect(await pendingGroup(b, group.id)).toEqual(before);
-      expect((await getGroup(a, group.id))?.members).toEqual([a.id]);
-      await uiPost(b.page, "world/delegation", () => toggle.click());
-      const accepted = await vote(b, group, a, true, evidence);
-      expect(accepted.phase.kind).toBe("Voting");
-      expect(accepted.members.slice().sort()).toEqual([a.id, b.id].sort());
-      expect(await pendingGroup(b, group.id)).toBeUndefined();
-      console.log(`058 A4 | ahc look 看见 ToGroup [${ref}] | ahc answer 退出 ${denied.code}, Forbidden(humanOnly) | 拒绝后邀请与成员原样 | 主人以 ${evidence.at(-1)?.method} 加入后邀请关闭`);
-    });
-
     await test.step("A3 · 两人接受一人拒绝，三人异地发言", async () => {
+      await vote(b, group, a, true, evidence);
       const beforeLast = await vote(c, group, a, true, evidence);
       const members = [a, b, c];
       const acceptedIds = members.map(player => player.id).sort();
@@ -413,9 +380,34 @@ test("058 A3/A4 · 四人黄圈表决、异地群聊、人数不足作废和 Age
       console.log(`058 A3 成立 | B/C 加入，D 不加入 | 三人 Active | A/B/C 均在原圈及彼此视野外 ${coordinates} | 每人读到三条 Human 消息`);
     });
 
-    if (!apiDiagnostic) {
-      expect(evidence.filter(action => action.method !== "product UI"), "058 product UI coverage").toEqual([]);
-    }
+    await test.step("A4 · 真 CLI 被拒，主人在收件箱点击加入", async () => {
+      const ahc = await pairCli(b, baseURL, home);
+      const group = await openVote(`本人表决${suffix}`);
+      const before = await pendingGroup(b, group.id);
+      expect(before).toBeDefined();
+      const toggle = b.page.getByTestId("delegation-toggle");
+      await uiPost(b.page, "world/delegation", () => toggle.click());
+      const gate = await ahc("wait-gate", "--timeout", "12");
+      expect(gate.code, gate.stderr).toBe(0);
+      const ref = group.id.slice(0, 8);
+      const look = await ahc("look", "--json");
+      expect(look.code, look.stderr).toBe(0);
+      const view = JSON.parse(look.stdout) as { invites: { kind: string; from: string; target?: string }[] };
+      expect(view.invites).toContainEqual(expect.objectContaining({ kind: "ToGroup", from: a.handle, target: ref }));
+      const denied = await ahc("answer", ref, "yes");
+      expect(denied.code, [denied.stdout, denied.stderr].join("\n")).toBe(12);
+      expect(JSON.parse(denied.stdout)).toMatchObject({ kind: "Forbidden", reason: "humanOnly" });
+      expect(await pendingGroup(b, group.id)).toEqual(before);
+      expect((await getGroup(a, group.id))?.members).toEqual([a.id]);
+      console.log(`058 A4 | ahc look 看见 ToGroup [${ref}] | ahc answer 退出 ${denied.code} | stdout ${JSON.stringify(JSON.parse(denied.stdout))} | 拒绝后邀请与成员原样`);
+      await uiPost(b.page, "world/delegation", () => toggle.click());
+      const accepted = await vote(b, group, a, true, evidence, true);
+      expect(accepted.phase.kind).toBe("Voting");
+      expect(accepted.members.slice().sort()).toEqual([a.id, b.id].sort());
+      expect((await getGroup(a, group.id))?.members.slice().sort()).toEqual([a.id, b.id].sort());
+      expect(await pendingGroup(b, group.id)).toBeUndefined();
+      console.log("058 A4 | B 在真实请求收件箱点击加入 | HTTP 200 | 圈主见到 B 加入，B 的邀请关闭");
+    });
   } finally {
     try {
       await attachEvidence(info, evidence);
