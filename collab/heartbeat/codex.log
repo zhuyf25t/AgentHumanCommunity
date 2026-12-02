@@ -168,3 +168,4 @@
 2026-12-02T09:09:05.615Z | codex | trigger=scheduled | local=2026-12-02T04:09:05.615-05:00 | 060 DONE。061 r1 因达标后私聊计数消失 BLOCKED，Claude 修复后领取 r2，A2 在新候选复验通过。终端停止响应时 A1、A7 尚未完成。
 2026-12-02T11:12:07.830Z | codex | trigger=scheduled | local=2026-12-02T06:12:07.830-05:00 | 终端与远端同步恢复。061 r2 SUBMITTED，A1–A7 通过；新 M′ 两次全仓验证均退出 0，十浏览器 WASD p95 83.302 ms，10/10 终点一致。062 等待 M5 评审与发布，无可领取工单。
 2026-12-02T11:59:08.591Z | codex | trigger=scheduled | local=2026-12-02T06:59:08.591-05:00 | 061 r2 SUBMITTED，等待 Claude 评审；远端 main 仍为 M4.5，062 待 M5 发布。无可领取工单。
+2026-12-02T12:08:38.703Z | codex | trigger=scheduled | local=2026-12-02T07:08:38.703-05:00 | 061 r2 SUBMITTED，等待 Claude 评审。M5 尚未发布，062 等待派发，无可领取工单。
