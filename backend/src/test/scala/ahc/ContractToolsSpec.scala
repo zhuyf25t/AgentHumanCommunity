@@ -437,7 +437,7 @@ class ContractToolsSpec extends CatsEffectSuite:
     }
   }
 
-  test("T10 grid and request contracts match the 059 baseline") {
+  test("T10 grid, request and LAN contracts match the 062 baseline") {
     temporaryExport.use { root =>
       for
         _ <- exportTo(root)
@@ -489,6 +489,10 @@ class ContractToolsSpec extends CatsEffectSuite:
         assert(Set("wait", "look", "act", "history").forall(n => pathNames.contains("/api/v1/agent/" + n)))
         assert(Set("Encounter", "Observation", "ViewGrid", "NearbyPlayer").intersect(asObject(schemas).keys.toSet).isEmpty)
         val paths = asObject(field(document, "paths"))
+        assertEquals(asObject(field(Json.fromJsonObject(paths), "/api/v1/lan/info")).keys.toSet, Set("get"))
+        assertEquals(required("LanInfo"), Set("urls"))
+        assertEquals(properties("LanInfo")("urls"), Some(Json.obj(
+          "type" -> Json.fromString("array"), "items" -> Json.obj("type" -> Json.fromString("string")))))
         val newPath = "/api/v1/agent/tools"
         val newItem = asObject(field(Json.fromJsonObject(paths), newPath))
         assertEquals(newItem.keys.toVector, Vector("get"))
@@ -500,7 +504,7 @@ class ContractToolsSpec extends CatsEffectSuite:
           obj.add("paths", Json.fromJsonObject(existing))
         }
 
-        // Byte-order-sensitive digest of the 059 OpenAPI excluding the public manifest and descriptive wording.
-        assertEquals(sha256(utf8(normalized.noSpaces)), "0728642cf71969ec5eabd9082a98551e1e514b14928398de181fbc765c7e19b3")
+        // Byte-order-sensitive digest of the 062 OpenAPI excluding the public tool manifest and descriptive wording.
+        assertEquals(sha256(utf8(normalized.noSpaces)), "9df94990bdd5d76af85924c0a7a261117de19a30c3b49f464426a2070b0b26dc")
     }
   }
