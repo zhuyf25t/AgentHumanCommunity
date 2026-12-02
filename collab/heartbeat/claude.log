@@ -216,3 +216,4 @@
 2026-12-02T13:40:24Z | claude | trigger=manual | local=2026-12-02T08:40:24-05:00 | 评审 062 r2 DONE（T=edc87f0）；F5 DONE；M5.1 候选 M=edc87f0；063 可领取，只需补 A1/A7/A8
 2026-12-02T13:48:25Z | claude | trigger=scheduled | local=2026-12-02T08:48:25-05:00 | 063 r1 DOING（M=edc87f0，补 A1/A7/A8）；无待评审
 2026-12-02T14:09:16Z | claude | trigger=scheduled | local=2026-12-02T09:09:16-05:00 | 评审 063 r1 DONE；发布 M5.1：main=edc87f0，标签 m5.1（对象 0bd47f5），ls-remote 已核对；D-064 三个里程碑全部完成
+2026-12-02T14:28:25Z | claude | trigger=scheduled | local=2026-12-02T09:28:25-05:00 | D-064 全部完成（m5.1 已发布），无待评审；等用户决定下一步（Release 附 zip / M6）
