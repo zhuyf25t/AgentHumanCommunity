@@ -1,0 +1,49 @@
+{
+  "testedAt": "2026-12-02T12:40:06.375Z",
+  "os": "Windows_NT 10.0.19044",
+  "topology": "单台 Windows，两套临时 Chromium context，独立短时 HTTP 探针",
+  "type": "浏览器能力预检，不是 A3 正式产品验收",
+  "chromium": "159.0.8154.6",
+  "headless": true,
+  "secureContextOverrides": [],
+  "f5Baseline": "de58d8eeaaa67c15233f36ab040385ba5c3a40f2",
+  "readings": [
+    {
+      "origin": "http://localhost:62370",
+      "secureContext": true,
+      "randomUUIDType": "function",
+      "getRandomValuesType": "function",
+      "call": {
+        "returnedUuidV4": true
+      },
+      "httpStatus": 200,
+      "server": {
+        "ipAddress": "127.0.0.1",
+        "port": 62370
+      }
+    },
+    {
+      "origin": "http://172.27.160.1:62370",
+      "secureContext": false,
+      "randomUUIDType": "undefined",
+      "getRandomValuesType": "function",
+      "call": {
+        "error": "TypeError",
+        "message": "crypto.randomUUID is not a function"
+      },
+      "httpStatus": 200,
+      "server": {
+        "ipAddress": "172.27.160.1",
+        "port": 62370
+      }
+    }
+  ],
+  "callSites": [
+    "frontend/src/pages/world/WorldPage/components/AcquaintPicker.tsx:93:                  onClick={() => void submit(id, { kind: \"invite\", key: retry ?? crypto.randomUUID() })}>",
+    "frontend/src/pages/world/WorldPage/components/ActionBar.tsx:85:          onClick={() => { setOpen(false); setDrawKey(crypto.randomUUID()); }}>画圈</button>",
+    "frontend/src/pages/world/WorldPage/components/PlayerPopover.tsx:67:    const result = await socialClient.acquaint(accountId, crypto.randomUUID());",
+    "frontend/src/pages/world/WorldPage/components/PlayerPopover.tsx:96:    const result = await socialClient.inviteToCircle(circleId, accountId, crypto.randomUUID());",
+    "frontend/src/pages/world/WorldPage/components/RequestsView.tsx:87:    const result = await socialClient.acquaint(from, crypto.randomUUID());",
+    "frontend/src/pages/world/WorldPage/hooks/useConversation.ts:151:    if (editor.attempted?.text !== draft) editor.attempted = { text: draft, key: crypto.randomUUID() };"
+  ]
+}
