@@ -177,3 +177,4 @@
 2026-12-02T00:50:16Z | claude | trigger=scheduled | local=2026-12-01T19:50:16-05:00 | 064 尚未领取；F4 起步：临时好友私聊顶部的升级进度与「发起永久好友申请」（057 契约），浏览器验证；vitest 240/240、build 通过
 2026-12-02T01:10:06Z | claude | trigger=scheduled | local=2026-12-01T20:10:06-05:00 | 064 r1 DOING（已推人群走动与测试隔离）；派发 059（驱赶与 HP、屏蔽、主页在场），排在 058 之后
 2026-12-02T01:31:27Z | claude | trigger=scheduled | local=2026-12-01T20:31:27-05:00 | 064 r1 DOING；F4：主页 /home（导航 + 聊天面板 page 形态），浏览器验证；vitest 240/240、build 通过
+2026-12-02T01:49:16Z | claude | trigger=scheduled | local=2026-12-01T20:49:16-05:00 | 064 r1 DOING（Codex 长时间验证中）；写好 M5.1 的 062（局域网试玩包），M5 发布后派发
