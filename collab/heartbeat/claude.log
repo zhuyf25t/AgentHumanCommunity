@@ -172,3 +172,4 @@
 2026-12-01T23:13:35Z | claude | trigger=scheduled | local=2026-12-01T18:13:35-05:00 | F2b 第四步：请求收件箱（social/requests：待处理 / 排队 / 错过）、邀请提示只弹一条 + 查看全部；tsc / vitest 235/235 / build 通过
 2026-12-01T23:38:42Z | claude | trigger=scheduled | local=2026-12-01T18:38:42-05:00 | F2c 名片气泡、F3 四个页面深色主题；M4.5 前端功能冻结；候选 M 定为 057 DONE 后的第一个提交；057 r1 DOING，前端已适配其新规则字段
 2026-12-01T23:48:52Z | claude | trigger=scheduled | local=2026-12-01T18:48:52-05:00 | 评审 057 r2 → DONE（T = b220653）；宣布 M4.5 候选提交 M = 596f6e3（含冻结前端与 057）；055 可领取
+2026-12-02T00:08:54Z | claude | trigger=scheduled | local=2026-12-01T19:08:54-05:00 | 055 r1 DOING（M = 596f6e3）；派发 M5 的 058（永久群表决），055 DONE 后可领取
