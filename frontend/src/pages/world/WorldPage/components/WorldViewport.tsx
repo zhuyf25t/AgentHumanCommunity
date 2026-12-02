@@ -12,6 +12,7 @@ import type { ConnectionState } from "@/shared/stores/liveWorldStore";
 import { useCards } from "@/shared/stores/cardStore";
 import { useCircles } from "@/shared/stores/circleStore";
 import { onHit } from "@/shared/stores/hitStore";
+import { useSocial } from "@/shared/stores/socialStore";
 import { useWorldInfo } from "@/shared/stores/worldStore";
 import { circleCenter, circleStyle, phaseLabel } from "../functions/circles";
 import { avatarLook } from "../functions/delegation";
@@ -70,11 +71,13 @@ function TerrainView({ grid, you, self, previewSelf, others, hpMax, circleRadius
   // 名片（形象与显示名）：页面已有的名片缓存；未取到时用默认形象。
   const cards = useCards();
   usePlayerNames(useMemo(() => [...avatars.map(a => a.accountId), ...(self ? [self.accountId] : [])], [avatars, self]));
+  const blocked = useSocial().relations?.blocked;
   const looks = useMemo((): AvatarLook[] => avatars.map((a) => {
     const entry = cards.get(a.accountId), card = entry?.kind === "known" ? entry.card : null;
     return { accountId: a.accountId, tile: a.tile, facing: a.facing, controller: a.controller,
-      sprite: card?.face.sprite ?? "Scholar", name: card?.face.displayName ?? "", hpRatio: avatarLook(a.controller, hpMax).hpRatio };
-  }), [avatars, cards, hpMax]);
+      sprite: card?.face.sprite ?? "Scholar", name: card?.face.displayName ?? "", hpRatio: avatarLook(a.controller, hpMax).hpRatio,
+      faded: blocked?.includes(a.accountId) ?? false };
+  }), [avatars, cards, hpMax, blocked]);
   const selfLook = useMemo((): SelfLook => {
     if (!self && !previewSelf) return null;
     const entry = self ? cards.get(self.accountId) : undefined, card = entry?.kind === "known" ? entry.card : null;

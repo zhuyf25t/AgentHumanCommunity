@@ -19,6 +19,8 @@ export type CircleShape = { id: string; cx: number; cy: number; radius: number; 
 export type AvatarLook = {
   accountId: string; tile: Tile; facing: Facing; controller: AvatarView["controller"];
   sprite: Sprite; name: string; hpRatio: number | null;
+  /** 被我屏蔽的人（README §2.6，工单 059）：仍然显示，但淡化。 */
+  faded?: boolean;
 };
 export type SelfLook = Omit<AvatarLook, "accountId" | "tile"> | null;
 
@@ -163,13 +165,13 @@ export class WorldCanvas {
       bctx.strokeRect(this.flash.tile.x * TILE_PX - ox + 0.5, this.flash.tile.y * TILE_PX - oy + 0.5, TILE_PX - 1, TILE_PX - 1);
     }
 
-    type Drawn = { key: string; pos: Pos; facing: Facing; sprite: Sprite; agent: boolean; moving: number | null; name: string; hp: number | null; self: boolean };
+    type Drawn = { key: string; pos: Pos; facing: Facing; sprite: Sprite; agent: boolean; moving: number | null; name: string; hp: number | null; self: boolean; faded?: boolean };
     const drawn: Drawn[] = [];
     for (const a of this.avatars) {
       const t = this.tweens.get(a.accountId);
       const pos = t ? this.tweenPos(t, now) : { x: a.tile.x, y: a.tile.y };
       const moving = t && now - t.start < STEP_MS ? t.start : null;
-      drawn.push({ key: a.accountId, pos, facing: a.facing, sprite: a.sprite, agent: a.controller.kind === "Agent", moving, name: a.name, hp: a.hpRatio, self: false });
+      drawn.push({ key: a.accountId, pos, facing: a.facing, sprite: a.sprite, agent: a.controller.kind === "Agent", moving, name: a.name, hp: a.hpRatio, self: false, faded: a.faded });
     }
     if (this.self) {
       const moving = now - this.selfMovedAt < 120 ? this.selfMovedAt : null;
@@ -182,6 +184,7 @@ export class WorldCanvas {
       const h = this.hits.get(d.key);
       const shake = h && now - h.at < 360 ? [1, -1, 2, -2, 1, 0][Math.floor((now - h.at) / 60)] ?? 0 : 0;
       const x = Math.round(d.pos.x * TILE_PX) - ox + shake, y = Math.round(d.pos.y * TILE_PX) - oy;
+      bctx.globalAlpha = d.faded ? 0.35 : 1;
       bctx.fillStyle = d.agent ? "rgba(201,100,207,0.55)" : "rgba(242,140,40,0.55)";
       bctx.fillRect(x + 3, y + 14, 10, 2);
       bctx.fillRect(x + 4, y + 13, 8, 1);
@@ -198,6 +201,7 @@ export class WorldCanvas {
         bctx.fillRect(x + 3, y - 4, Math.round(10 * Math.max(0, Math.min(1, d.hp))), 1);
       }
     }
+    bctx.globalAlpha = 1;
     // 雾：可见格之外压暗，雾里不画角色（角色列表已由页面按可见格过滤）。
     const tx0 = Math.floor(ox / TILE_PX) - 1, ty0 = Math.floor(oy / TILE_PX) - 1;
     const tx1 = tx0 + Math.ceil(bw / TILE_PX) + 2, ty1 = ty0 + Math.ceil(bh / TILE_PX) + 2;
@@ -214,8 +218,10 @@ export class WorldCanvas {
     }
     for (const d of drawn) {
       if (!d.name) continue;
+      ctx.globalAlpha = d.faded ? 0.4 : 1;
       this.pill((d.pos.x * TILE_PX + 8 - ox) * scale, (d.pos.y * TILE_PX - oy - (d.hp !== null ? 10 : 6)) * scale, d.name, d.agent ? COLORS.agent : COLORS.human, dpr, false);
     }
+    ctx.globalAlpha = 1;
     // 伤害数字：从头顶上飘并淡出。
     for (const d of drawn) {
       const h = this.hits.get(d.key);
