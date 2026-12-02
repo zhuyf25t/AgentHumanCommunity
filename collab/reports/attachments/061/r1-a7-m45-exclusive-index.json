@@ -1,0 +1,385 @@
+{
+  "run": "exclusive-20261202113125279-13356",
+  "phase": "exclusive",
+  "candidate": "1033c10b5226202dfe3b6ae37adc2f2c16cb6b08",
+  "environment": [
+    {
+      "file": "r1-a7-m45-exclusive-environment.zip",
+      "bytes": 16886,
+      "sha256": "e6074f6cf53df7c7f570bf1f4812601b2a319dc54aeda2a77f375baf06cdc009",
+      "members": [
+        {
+          "path": "run.json",
+          "sha256": "1ac0936a4e8c282f9fcf2b289ab5a1e3b143c73e96d0b7e5579960e51de0673b"
+        },
+        {
+          "path": "summary.json",
+          "sha256": "f3870c7f5367742624427fa5c26589b13cb3692fc04a78f4d277000958aa3d35"
+        },
+        {
+          "path": "classpath.log",
+          "sha256": "13ea911d3a51cab3ef398b189b78fb9868d1ecbfa06c9dc30c33f68cb283e136"
+        },
+        {
+          "path": "server-args.txt",
+          "sha256": "77d3d72470eb1e98d2d5a9c2c0d737c8ec349620a54f208d793b3f431b077ef5"
+        },
+        {
+          "path": "git-before.json",
+          "sha256": "8bed36ac66116b9e08a76058166d5d36b9e29ba9e45d52066baf3143c9bd7616"
+        },
+        {
+          "path": "git-after.json",
+          "sha256": "8e22451f95eddf51f67f4d6c0c7c3b1e2ad78091a7bc303b26285cc91f70e0a5"
+        },
+        {
+          "path": "source-git-before.json",
+          "sha256": "1415496e11e3e058440790b8cad88b158f9de646c3ad1259d9414dfd1ad50fcc"
+        },
+        {
+          "path": "source-git-after.json",
+          "sha256": "f83b772263a664d851c5f2ef1f5f3d259086ae6e7af4ba81c524b839c822b44f"
+        },
+        {
+          "path": "world-host.jsonl",
+          "sha256": "042afd2e9f741721c59168274b1da439a7e15e453b11bbb4b39900b855e37093"
+        },
+        {
+          "path": "prepared.json",
+          "sha256": "14230260fd1353109ab70506a4ab7e67679bd38628fd5a2cc840aa2afee2da1c"
+        },
+        {
+          "path": "dependencies.log",
+          "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+        },
+        {
+          "path": "driver/061-a7-m45-exclusive.ps1",
+          "sha256": "682366ed5aa266f4916649154241c6bf85edcd0e6b3de084c78ba300d8733bbb"
+        },
+        {
+          "path": "driver/055-vite.cjs",
+          "sha256": "e26e0b4c690e6b7ad1fa969f87161962c42c8b060e7d0e6c9fda4d852192ae5a"
+        },
+        {
+          "path": "driver/058-reg-playwright.cjs",
+          "sha256": "9899c08777b862c071edce32b3627b471f05d5c78833f22a23366dd7fd45b0f2"
+        },
+        {
+          "path": "driver/build-env.ps1",
+          "sha256": "2100acae5a829c9f43f3f996085c625e235bd16846cda59083c6d18155d4d221"
+        }
+      ]
+    }
+  ],
+  "suites": {
+    "m45-owner-ask": {
+      "result": {
+        "sha": "1033c10b5226202dfe3b6ae37adc2f2c16cb6b08",
+        "spec": "m45-owner-ask",
+        "exitCode": 0,
+        "playwrightExitCode": 0,
+        "expectedTests": 1,
+        "elapsedSeconds": 139.45,
+        "database": "ahc_061_a7_20261202113125279_13356_0",
+        "backendPort": 18652,
+        "frontendPort": 19652,
+        "stats": {
+          "startTime": "2026-12-02T11:31:53.452Z",
+          "duration": 121182.54699999999,
+          "expected": 1,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0
+        },
+        "error": null
+      },
+      "attachments": [
+        {
+          "file": "r1-a7-m45-exclusive-owner-ask.zip",
+          "bytes": 18105,
+          "sha256": "20c181fdba5a2ced5a096baae12cc72afcd8c20e54c7961c7276677fa75ced33",
+          "members": [
+            {
+              "path": "backend.log",
+              "sha256": "7c658b75b950656271c13c87f9ad2bb6b43e936290e7d6e6f4abbb8dfba64ab6"
+            },
+            {
+              "path": "backend.stderr.log",
+              "sha256": "ee8420139174d702089cf6ff25d5ea8d6a53137de00eef752a55bff53dbf9eb2"
+            },
+            {
+              "path": "createdb.log",
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "path": "database-before.txt",
+              "sha256": "6d22d20de72e35cc6f7bfde73f38a1e769286f9c261ffb60764a5cb6b6842853"
+            },
+            {
+              "path": "git-after.json",
+              "sha256": "98cc0c95515c3c2746fdddf0baefe9d1b2b3424321ec6d1f030d2edcecbe9f3b"
+            },
+            {
+              "path": "git-before.json",
+              "sha256": "84a9128ee98ec4ca7973ea3fa0ed9175fe0d9854b6a943f105b77415b8163b47"
+            },
+            {
+              "path": "playwright.json",
+              "sha256": "bbe2fb7f6f962393d837e936825d71b58b306dd04aff3866ecb4d9c12ac3b2f2"
+            },
+            {
+              "path": "playwright.log",
+              "sha256": "11a6674bddcc755392a79269405087bfda24f214ec3f014113fd95c875e8af91"
+            },
+            {
+              "path": "result.json",
+              "sha256": "d898cd59dd5ca7f7f31bdb7026b6f662d47ee184b53103124722f47993ffe7da"
+            },
+            {
+              "path": "stop.log",
+              "sha256": "30d58b7209e463cff834872fc00b441ba2305086131bba855ad0351f2ee2261d"
+            },
+            {
+              "path": "vite.log",
+              "sha256": "fdcc756bf4d0c5053414212bc23cf5c8fd715394d2061be6699eebd821e0ee9d"
+            },
+            {
+              "path": "vite.stderr.log",
+              "sha256": "1b9abc77937466b41e856c743cff845129a1b03ee75abac14ab65cf97fa8a588"
+            },
+            {
+              "path": "evidence/r1-latency.json",
+              "sha256": "df83bee45ff955b6c12c6da3dbec4d92a634c4e373873665e191f77cbb65bbf4"
+            },
+            {
+              "path": "evidence/r1-relay.jsonl",
+              "sha256": "1cd9deb9d96b89a8871e74bd519581befb9e4a4bb6f876c2b15b032ba3c2194b"
+            },
+            {
+              "path": "playwright/.last-run.json",
+              "sha256": "91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903"
+            }
+          ]
+        }
+      ]
+    },
+    "m45-qa-world": {
+      "result": {
+        "sha": "1033c10b5226202dfe3b6ae37adc2f2c16cb6b08",
+        "spec": "m45-qa-world",
+        "exitCode": 1,
+        "playwrightExitCode": 1,
+        "expectedTests": 4,
+        "elapsedSeconds": 194.2,
+        "database": "ahc_061_a7_20261202113125279_13356_1",
+        "backendPort": 18654,
+        "frontendPort": 19654,
+        "stats": {
+          "startTime": "2026-12-02T11:34:11.523Z",
+          "duration": 177958.762,
+          "expected": 3,
+          "skipped": 0,
+          "unexpected": 1,
+          "flaky": 0
+        },
+        "error": null
+      },
+      "attachments": [
+        {
+          "file": "r1-a7-m45-exclusive-qa-world-a8-1366x768-collapsed.png",
+          "bytes": 114612,
+          "sha256": "974bf32006ebc3a70656cd214e3f2349b7ac8e2bc8b2556021962d6ebcba17f3",
+          "source": "evidence/a8-1366x768-collapsed.png"
+        },
+        {
+          "file": "r1-a7-m45-exclusive-qa-world-a8-1366x768-expanded.png",
+          "bytes": 259607,
+          "sha256": "f82711e0becd362ccd7c6ba9ba6799a0de5b7bcf487fa3f2787bcc0854dbddfb",
+          "source": "evidence/a8-1366x768-expanded.png"
+        },
+        {
+          "file": "r1-a7-m45-exclusive-qa-world-a8-2560x1440-collapsed.png",
+          "bytes": 141939,
+          "sha256": "74d2c95f05b188551187f3c71f065a7344ae4313d76da02d534c5fb1dfcaf3f8",
+          "source": "evidence/a8-2560x1440-collapsed.png"
+        },
+        {
+          "file": "r1-a7-m45-exclusive-qa-world-a8-2560x1440-expanded.png",
+          "bytes": 454387,
+          "sha256": "8a1947374262bd7328e3accf90f1161c7f88269f1387ab2b50593deb993c8a0e",
+          "source": "evidence/a8-2560x1440-expanded.png"
+        },
+        {
+          "file": "r1-a7-m45-exclusive-qa-world.zip",
+          "bytes": 273929,
+          "sha256": "b81930401a18d6c2e20c13a9f0a7d27e8c384ed28ea3d4fc8e9b27b806783dea",
+          "members": [
+            {
+              "path": "backend.log",
+              "sha256": "78202a85343bb57917855c51f54316f9cb81f608378ca372358de91a6916a9d2"
+            },
+            {
+              "path": "backend.stderr.log",
+              "sha256": "ee8420139174d702089cf6ff25d5ea8d6a53137de00eef752a55bff53dbf9eb2"
+            },
+            {
+              "path": "createdb.log",
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "path": "database-before.txt",
+              "sha256": "3aa16070af8b554c502c6e511559e67199e457a5f76513e3ac01d8e264bd0240"
+            },
+            {
+              "path": "git-after.json",
+              "sha256": "abeca9c61756c5c20ed792cee0a4ac15ed10e8ee8b0af40789ad952680bd7f42"
+            },
+            {
+              "path": "git-before.json",
+              "sha256": "ee1d46636d087d5ed6bf88a8befbf05033e19d29fc2c0b05aceb07a9d2761c89"
+            },
+            {
+              "path": "playwright.json",
+              "sha256": "58fee95781bf2f26a6860245ea2a0715214aea98e251d6514912586d36f29e50"
+            },
+            {
+              "path": "playwright.log",
+              "sha256": "92e02163ed59f93e7b0c4045b376c62bfd87d4eccde9cedacf1d1fd12500c19d"
+            },
+            {
+              "path": "result.json",
+              "sha256": "98b43e487567e6162a40c9c540f089d73daa21c3f611c48c3552f504a1de1cd9"
+            },
+            {
+              "path": "stop.log",
+              "sha256": "5dd65926775d58bb03dc1f57b7e3fb199cd140d30ff1e674090d17a4075324c1"
+            },
+            {
+              "path": "vite.log",
+              "sha256": "26f1a56dadaf44dbd472a0a1b317faabacbc98fef41ac64b064ddedf8e16c3d6"
+            },
+            {
+              "path": "vite.stderr.log",
+              "sha256": "710846d6b7ad78bfa11964c1c84a86f09ccb2c27e4986ff83db92f74770ef5d3"
+            },
+            {
+              "path": "evidence/a6-browser-correlation-audit.json",
+              "sha256": "c27a35f0332826afc4254cdaae7680d63e4afe2646fef3c9a97f3af8b68a71ed"
+            },
+            {
+              "path": "evidence/a6-wasd-frames.json",
+              "sha256": "a8a9651e05d3f2385171df0b7b6e759161409a51a13debda73f4733e87244a0f"
+            },
+            {
+              "path": "evidence/a7-click-routes.json",
+              "sha256": "fed999dd98c1c1090c72f58a0c621c28668cdd4d050072be9b25fe1b5fa0aa9e"
+            },
+            {
+              "path": "evidence/a8-1366x768-layout.json",
+              "sha256": "33ccc8d048d981e37ef692efa0ba93dd0536c3265ffb358835907aa5bde2d6b1"
+            },
+            {
+              "path": "evidence/a8-2560x1440-layout.json",
+              "sha256": "252290bd14e0f51d04d53d852c371821cb9c625f6db3b6fafc40d2773ac8b5c7"
+            },
+            {
+              "path": "playwright/.last-run.json",
+              "sha256": "c2143559d79087e4378184b1eede52cb272b0fb33135d070e8ac9c0c899124f1"
+            },
+            {
+              "path": "playwright/m45-qa-world-055-A6-·-10-i-d259e-domized-WASD-for-60-seconds/error-context.md",
+              "sha256": "bb55a253d77b0666f437ab18576f0b2ca108f76fbe41591b8bd465b035313023"
+            }
+          ]
+        }
+      ]
+    },
+    "m2-load": {
+      "result": {
+        "sha": "1033c10b5226202dfe3b6ae37adc2f2c16cb6b08",
+        "spec": "m2-load",
+        "exitCode": 0,
+        "playwrightExitCode": 0,
+        "expectedTests": 1,
+        "elapsedSeconds": 81.44,
+        "database": "ahc_061_a7_20261202113125279_13356_2",
+        "backendPort": 18655,
+        "frontendPort": 19655,
+        "stats": {
+          "startTime": "2026-12-02T11:37:21.198Z",
+          "duration": 70019.38100000001,
+          "expected": 1,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0
+        },
+        "error": null
+      },
+      "attachments": [
+        {
+          "file": "r1-a7-m45-exclusive-m2-load.zip",
+          "bytes": 10389,
+          "sha256": "2dc4000489edf923068f267fa1624598a34aeabeda8e12ea7ed50cfcb95fda20",
+          "members": [
+            {
+              "path": "backend.log",
+              "sha256": "32b81cfd21b8e2322a0b4ea0e4acb898e0e246d47524584c8b74acf32acf7a3e"
+            },
+            {
+              "path": "backend.stderr.log",
+              "sha256": "8bf8d6e5561ec0049ea655e3a9b8caa5cdf973bfbe59e26e6418acf565197e1b"
+            },
+            {
+              "path": "createdb.log",
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "path": "database-before.txt",
+              "sha256": "4edf9c879a1dc9128184988123079fa21b17102786a4418be75463c2fe5bc100"
+            },
+            {
+              "path": "git-after.json",
+              "sha256": "bd1dcb43ed89ac251d17fb8a1dc9def94952be22708ad6dc4f0ca98a4f3a84fe"
+            },
+            {
+              "path": "git-before.json",
+              "sha256": "691dbf024e4ed966d9d6d05f9a7bd8446b0e60316a764a1125adb964f4e872b6"
+            },
+            {
+              "path": "playwright.json",
+              "sha256": "074822ec725a57f317ef9fd43b9e2681b2b9704d4f914064d4afc0865e87ccb5"
+            },
+            {
+              "path": "playwright.log",
+              "sha256": "7662e281ff06a8d1f2427e9cb2b364169b2eda9b6cc3cfeeefc087aa9b565a8d"
+            },
+            {
+              "path": "result.json",
+              "sha256": "f3e7b0168cc38f826e39f14330d0733c3fc3a8f68c0114d47e336709ddfa9a33"
+            },
+            {
+              "path": "stop.log",
+              "sha256": "34a1489ed102fab8db6d6e9abc822e887ffa9b84b80d717bad80f0f5028a9a76"
+            },
+            {
+              "path": "vite.log",
+              "sha256": "aaec39b6b0b2271829df5171b63c52b135ddb0ab792e4a9f6c6526d2575559cf"
+            },
+            {
+              "path": "vite.stderr.log",
+              "sha256": "209772db0ef6aee2269577454a401587c5eb2b0fb52a9b21d426b2340ad04354"
+            },
+            {
+              "path": "evidence/r2-load-stats.json",
+              "sha256": "b33b2dcd821ebb233bd6aee87abab365294d9cbc0470b68964de1ed6f55d8c2e"
+            },
+            {
+              "path": "playwright/.last-run.json",
+              "sha256": "91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

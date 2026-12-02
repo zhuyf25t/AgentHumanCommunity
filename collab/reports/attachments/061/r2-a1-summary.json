@@ -1,0 +1,305 @@
+{
+  "passed": true,
+  "runs": [
+    {
+      "started": "2026-12-02T11:39:02.4328819+00:00",
+      "exitCode": 0,
+      "database": "ahc_061_a1_20261202113902256",
+      "port": 55461,
+      "checkout": "F:\\AgentHumanCommunity\\.scratch\\codex\\061-a1-checkout-local",
+      "expectedCommit": "1a23d94a0a2a9dfa670b2c1ff2d0c7f49923124a",
+      "standaloneSbt": true,
+      "gitBefore": {
+        "commit": "1a23d94a0a2a9dfa670b2c1ff2d0c7f49923124a",
+        "clean": true,
+        "porcelain": [],
+        "utc": "2026-12-02T11:39:02.8733201+00:00"
+      },
+      "databaseOid": 16384,
+      "initialUserTables": 0,
+      "verifyStarted": "2026-12-02T11:39:04.9547611+00:00",
+      "trackedGeneratedChanges": [],
+      "gitAfter": {
+        "commit": "1a23d94a0a2a9dfa670b2c1ff2d0c7f49923124a",
+        "clean": true,
+        "porcelain": [],
+        "utc": "2026-12-02T11:45:53.1116764+00:00"
+      },
+      "passed": true,
+      "finished": "2026-12-02T11:45:53.1192080+00:00",
+      "steps": [
+        {
+          "command": "backend> sbt test",
+          "seconds": 289.54,
+          "exitCode": 0
+        },
+        {
+          "command": "backend> sbt loadTest",
+          "seconds": 20.75,
+          "exitCode": 0
+        },
+        {
+          "command": "backend> sbt runMain ahc.ContractExport ../contract",
+          "seconds": 14.51,
+          "exitCode": 0
+        },
+        {
+          "command": "frontend> npm.cmd run gen:api",
+          "seconds": 10.22,
+          "exitCode": 0
+        },
+        {
+          "command": "frontend> npm.cmd run typecheck",
+          "seconds": 16.85,
+          "exitCode": 0
+        },
+        {
+          "command": "frontend> npm.cmd test",
+          "seconds": 5.84,
+          "exitCode": 0
+        },
+        {
+          "command": "frontend> npm.cmd run build",
+          "seconds": 4.62,
+          "exitCode": 0
+        },
+        {
+          "command": ".> node --test agent-skill/test/",
+          "seconds": 43.49,
+          "exitCode": 0
+        }
+      ],
+      "testCounts": {
+        "backend": {
+          "total": 385,
+          "failed": 0,
+          "errors": 0,
+          "passed": 385
+        },
+        "load": {
+          "total": 5,
+          "failed": 0,
+          "errors": 0,
+          "passed": 5
+        },
+        "frontendFiles": [
+          {
+            "passed": 22,
+            "total": 22
+          }
+        ],
+        "frontendTests": [
+          {
+            "passed": 243,
+            "total": 243
+          }
+        ],
+        "cli": {
+          "tests": 28,
+          "suites": 0,
+          "pass": 28,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      },
+      "allStepsPassed": true,
+      "evidence": "061-a1-verify-20261202113902256"
+    },
+    {
+      "started": "2026-12-02T11:45:53.6744078+00:00",
+      "exitCode": 0,
+      "database": "ahc_061_a1_20261202114553626",
+      "port": 55461,
+      "checkout": "F:\\AgentHumanCommunity\\.scratch\\codex\\061-a1-checkout-local",
+      "expectedCommit": "1a23d94a0a2a9dfa670b2c1ff2d0c7f49923124a",
+      "standaloneSbt": true,
+      "gitBefore": {
+        "commit": "1a23d94a0a2a9dfa670b2c1ff2d0c7f49923124a",
+        "clean": true,
+        "porcelain": [],
+        "utc": "2026-12-02T11:45:53.7754993+00:00"
+      },
+      "databaseOid": 28400,
+      "initialUserTables": 0,
+      "verifyStarted": "2026-12-02T11:45:54.5482607+00:00",
+      "trackedGeneratedChanges": [],
+      "gitAfter": {
+        "commit": "1a23d94a0a2a9dfa670b2c1ff2d0c7f49923124a",
+        "clean": true,
+        "porcelain": [],
+        "utc": "2026-12-02T11:51:52.7723636+00:00"
+      },
+      "passed": true,
+      "finished": "2026-12-02T11:51:52.7803376+00:00",
+      "steps": [
+        {
+          "command": "backend> sbt test",
+          "seconds": 253.09,
+          "exitCode": 0
+        },
+        {
+          "command": "backend> sbt loadTest",
+          "seconds": 17.08,
+          "exitCode": 0
+        },
+        {
+          "command": "backend> sbt runMain ahc.ContractExport ../contract",
+          "seconds": 11.67,
+          "exitCode": 0
+        },
+        {
+          "command": "frontend> npm.cmd run gen:api",
+          "seconds": 7.79,
+          "exitCode": 0
+        },
+        {
+          "command": "frontend> npm.cmd run typecheck",
+          "seconds": 15.23,
+          "exitCode": 0
+        },
+        {
+          "command": "frontend> npm.cmd test",
+          "seconds": 5.72,
+          "exitCode": 0
+        },
+        {
+          "command": "frontend> npm.cmd run build",
+          "seconds": 3.76,
+          "exitCode": 0
+        },
+        {
+          "command": ".> node --test agent-skill/test/",
+          "seconds": 42.78,
+          "exitCode": 0
+        }
+      ],
+      "testCounts": {
+        "backend": {
+          "total": 385,
+          "failed": 0,
+          "errors": 0,
+          "passed": 385
+        },
+        "load": {
+          "total": 5,
+          "failed": 0,
+          "errors": 0,
+          "passed": 5
+        },
+        "frontendFiles": [
+          {
+            "passed": 22,
+            "total": 22
+          }
+        ],
+        "frontendTests": [
+          {
+            "passed": 243,
+            "total": 243
+          }
+        ],
+        "cli": {
+          "tests": 28,
+          "suites": 0,
+          "pass": 28,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      },
+      "allStepsPassed": true,
+      "evidence": "061-a1-verify-20261202114553626"
+    }
+  ],
+  "candidateProductSha": "1a23d94a0a2a9dfa670b2c1ff2d0c7f49923124a",
+  "candidateVerifyGitBlob": "b0de85f5197f59b47eeaafa760a1aa9f6cf421df",
+  "postgres": [
+    {
+      "stage": "F:\\AgentHumanCommunity\\.scratch\\codex\\061-a1-postgres-20261202095718628",
+      "started": "2026-12-02T09:57:19.6800838+00:00",
+      "commit": "1a23d94a0a2a9dfa670b2c1ff2d0c7f49923124a",
+      "exitCode": 1,
+      "port": 55461,
+      "finishedBeforeDatabaseShutdown": "2026-12-02T11:17:29.3351460+00:00",
+      "postgresStopExitCode": 0,
+      "portReleased": true,
+      "finished": "2026-12-02T11:17:32.6967127+00:00"
+    },
+    {
+      "stage": "F:\\AgentHumanCommunity\\.scratch\\codex\\061-a1-postgres-20261202113853462",
+      "started": "2026-12-02T11:38:53.7548304+00:00",
+      "commit": "1a23d94a0a2a9dfa670b2c1ff2d0c7f49923124a",
+      "exitCode": 0,
+      "port": 55461,
+      "finishedBeforeDatabaseShutdown": "2026-12-02T11:51:53.1590315+00:00",
+      "postgresStopExitCode": 0,
+      "portReleased": true,
+      "finished": "2026-12-02T11:51:55.5980815+00:00"
+    }
+  ],
+  "fileSha256": {
+    "061-a1-pack.py": "9c5c2372648281033e9bd651a0e89a27de760a52931057f754fe6da5f31e5a7e",
+    "061-a1-postgres-20261202095718628/initdb.log": "f546b31eff137f8ad5e7a5bce12d3af6d7011369069b5883bc21f9c08715f6ec",
+    "061-a1-postgres-20261202095718628/postgres-identity.txt": "1c38e8ad303cb475e4c8aa2beb0405f9acd094e2f29229357b867d0021fd8507",
+    "061-a1-postgres-20261202095718628/postgres-start.log": "b77ad30cda1127c22f69f2343ff74539e64e6f803226cb19b05aad5bb2ab23bc",
+    "061-a1-postgres-20261202095718628/postgres-start.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "061-a1-postgres-20261202095718628/postgres-stop.log": "dee7dfd8ceacf2d71f71537b270e2bd76b1fbc56e836a8d0272f52d90f119f17",
+    "061-a1-postgres-20261202095718628/postgres.log": "b2479cfcdcb0d587d1aa60b1a7bfd458652d19226373d713910b9a17156024ef",
+    "061-a1-postgres-20261202095718628/result.json": "b6ea1dd5cca78f5ce7d48ec9f674727985160e532b2bf50108cb1210917ff243",
+    "061-a1-postgres-20261202095718628/verify-launch.log": "40ee39b15746fcd3eab57d9059e0eb1f03ced99d54d2b7ea41659cef1f3c6c24",
+    "061-a1-postgres-20261202113853462/initdb.log": "dc8b0e93924f90d05ad78c0ac4a66e1e0c090de03dede9d6060298a8728ad606",
+    "061-a1-postgres-20261202113853462/postgres-identity.txt": "c0e1e9e6534fa7cca9dc368240cf5416c47a51295d4a4113d94884f30c7bf303",
+    "061-a1-postgres-20261202113853462/postgres-start.log": "46038efb813fbca18a92272496901190638dea3f97b51f7af0daa1ca2eb13818",
+    "061-a1-postgres-20261202113853462/postgres-start.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "061-a1-postgres-20261202113853462/postgres-stop.log": "dee7dfd8ceacf2d71f71537b270e2bd76b1fbc56e836a8d0272f52d90f119f17",
+    "061-a1-postgres-20261202113853462/postgres.log": "be3bc2187294b09035aa30b7046848d8a0af1f4fa9e6605d40589717204d3347",
+    "061-a1-postgres-20261202113853462/result.json": "b17f512b7dc51fb9218c60e8e962c62840ed27deee0aa81a09286a5b6f6e7f65",
+    "061-a1-postgres-20261202113853462/verify-launch.log": "9bd00cc1b31f0abc1632f9bd752aec1f6d6822b6c38f794f1b298ccea36f58c7",
+    "061-a1-private-postgres.ps1": "c8296cc9a8608b5a783527cb30c514fa3b914a205a631d250ba8d34528d547e2",
+    "061-a1-publish.py": "ccf230f0b54e8de7638cc8bec89f28872a53fb639542e5241d6886cece77e835",
+    "061-a1-r2-build-lock-preflight.log": "d7974f7c2d0c583ff87f38906fbdb1e1bc20127c6d4d6d7a4791bf7f47d7ab01",
+    "061-a1-r2-diagnostics.json": "b183c833f3b7334b32c6336f9ceac58fdd0a2e2f8b717475cf3128ce42211b19",
+    "061-a1-run.ps1": "27bdb50c72c3c89d1691331c8146f86177237bad16cbb814b88432fe21e07232",
+    "061-a1-verify-20261202095753878/database-preflight.txt": "9592405c15c078a12e3bf1f7af4a42d223b607098bb3dc72874ac2ba8425c69a",
+    "061-a1-verify-20261202095753878/generated-after.json": "056c523fbc2e9f6f26bbb6f55e8440ce445b19c1dff9db9ee34c8ad7236483d7",
+    "061-a1-verify-20261202095753878/generated-before.json": "056c523fbc2e9f6f26bbb6f55e8440ce445b19c1dff9db9ee34c8ad7236483d7",
+    "061-a1-verify-20261202095753878/generated.diff": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "061-a1-verify-20261202095753878/git-after.json": "b7e6f99338195520fa06a5de58bd6432e4cbd0cbca72a948ecb2bd5bf68ed73e",
+    "061-a1-verify-20261202095753878/git-before.json": "6ac8fa4c61a4a8fc5a8d015f36fb4396b3a48d3b56f4e767d926df57501f8088",
+    "061-a1-verify-20261202095753878/result.json": "e550689a7f5b7603a8503161bab0513d89a59ab1b03e5be63aa8bea55d9876bf",
+    "061-a1-verify-20261202095753878/verify.log": "b6ced5cde40be091dd1451b07a2fc4a41fe0b638bf7c2c45c71dc7fa6539af91",
+    "061-a1-verify-20261202095753878/verify.stderr.log": "577dbfac6a433320a7d44b2b707e10fe21f63e4e43a7a7f509809ebcb8299214",
+    "061-a1-verify-20261202111111712/database-preflight.txt": "ba2ba618a60f9303af44fc94b30572a0d00ac8c77cc00d2f7c16a919570371c4",
+    "061-a1-verify-20261202111111712/generated-after.json": "056c523fbc2e9f6f26bbb6f55e8440ce445b19c1dff9db9ee34c8ad7236483d7",
+    "061-a1-verify-20261202111111712/generated-before.json": "056c523fbc2e9f6f26bbb6f55e8440ce445b19c1dff9db9ee34c8ad7236483d7",
+    "061-a1-verify-20261202111111712/generated.diff": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "061-a1-verify-20261202111111712/git-after.json": "ab338bdff3cac2628518e95b2353c0094e6952b1dc370f92000e8cb2eedc8c8d",
+    "061-a1-verify-20261202111111712/git-before.json": "2e86630e4fef58d8f6a59d6668a76be1161b918866c856f4ae5b520f703f1000",
+    "061-a1-verify-20261202111111712/result.json": "8c472e019c8a22eb415b7aa30b0ef8c89a966e55a625e7ff74d7f2554ba8d682",
+    "061-a1-verify-20261202111111712/verify.log": "0b67714b4868d00d7bf0eee110e8c74012420d1c9ac7b6eed0d7b201fea052c6",
+    "061-a1-verify-20261202111111712/verify.stderr.log": "1edab7234a90efb397394f597d00e6a55f67292d0dcec612b9ed21f5909483b5",
+    "061-a1-verify-20261202113902256/database-preflight.txt": "4b658bad768fc16d16094f0ca6ddb088ec2abdc04989c93b33c34c0e2c1fd902",
+    "061-a1-verify-20261202113902256/generated-after.json": "056c523fbc2e9f6f26bbb6f55e8440ce445b19c1dff9db9ee34c8ad7236483d7",
+    "061-a1-verify-20261202113902256/generated-before.json": "056c523fbc2e9f6f26bbb6f55e8440ce445b19c1dff9db9ee34c8ad7236483d7",
+    "061-a1-verify-20261202113902256/generated.diff": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "061-a1-verify-20261202113902256/git-after.json": "aff3b6410a6a8d0f39ca30221d7308b1bce6326036c6613a21227f70679d7b23",
+    "061-a1-verify-20261202113902256/git-before.json": "598cda0037eecf481fd520b78797dc9295fa4eb8158f1b8b5613adbaf927a60f",
+    "061-a1-verify-20261202113902256/result.json": "88d7b3fb8295c56df1df89a3be69b9a5a7ce9bc68cf4ff51bb30ce298cbedc83",
+    "061-a1-verify-20261202113902256/verify.log": "06a671b5ee380a8b8342dad65dc68c0b29d1386ed18495f156673b30802f58c5",
+    "061-a1-verify-20261202113902256/verify.stderr.log": "90aae2ad4385c08395bf481939b373a0b4456ba66e761ee28f05a752f2626e41",
+    "061-a1-verify-20261202114553626/database-preflight.txt": "c725593be5462d48c47bda0cb8c181defe208bf31caabff1b25e081e3e8ad758",
+    "061-a1-verify-20261202114553626/generated-after.json": "056c523fbc2e9f6f26bbb6f55e8440ce445b19c1dff9db9ee34c8ad7236483d7",
+    "061-a1-verify-20261202114553626/generated-before.json": "056c523fbc2e9f6f26bbb6f55e8440ce445b19c1dff9db9ee34c8ad7236483d7",
+    "061-a1-verify-20261202114553626/generated.diff": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "061-a1-verify-20261202114553626/git-after.json": "b08aaae8a17cade448d2012c5797588a5c8248373416555b155c88d9a45c5b87",
+    "061-a1-verify-20261202114553626/git-before.json": "58e46d9faf860b1750a289338394994edc60a1362e1ded827af18e33e2aeaaa4",
+    "061-a1-verify-20261202114553626/result.json": "b256838ca582271473038cb6f0ce5b58c1442389f361b47e71e230fc94bc2f73",
+    "061-a1-verify-20261202114553626/verify.log": "7526c3cbcf60848812983926a773139fac62f05f6fa6dbfdbff4c2f3ed949515",
+    "061-a1-verify-20261202114553626/verify.stderr.log": "90aae2ad4385c08395bf481939b373a0b4456ba66e761ee28f05a752f2626e41",
+    "061-verify.ps1": "ea44062a5a5c95729137e9b2d5ea00601dc518b0477584060fcf2f29cb50e317",
+    "candidate/scripts/verify.ps1": "8960e0dbde03a6b3a49169d375cbcf124938ee643fe96c0e16cb0eace82edea5"
+  }
+}
