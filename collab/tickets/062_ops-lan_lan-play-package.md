@@ -7,7 +7,7 @@
 | 里程碑 | **M5.1**（D-064） |
 | 层-模块 | ops-lan + be-infrastructure + sk |
 | 依赖 | **M5 已发布**（`main` / `m5`） |
-| 版本 | v1（2026-12-02） |
+| 版本 | **v1.1**（2026-12-02，D-065：冻结 `lan/info` 接口、前端构建参数、多设备验收移到 063） |
 
 ## 1. 用户要的体验（原话整理，D-064）
 
@@ -28,15 +28,16 @@
 | Agent 接入 | 服务器在 `/skill/` 下提供 `SKILL.md`、`ahc.mjs`、`tools.json` 的只读副本；「我的 Agent」页生成的提示词里，Skill 链接与服务器地址都写**浏览者当前访问用的地址**（朋友看到的就是 `http://192.168.x.x:8765`）。CLI 已接受 `http://` 服务器，无需改动；若有 https 限制须放开私有网段 |
 | 启动脚本 | `scripts/lan/start.ps1`（Windows）与 `scripts/lan/start.sh`（macOS / Linux）：检查 Java → 首次运行时构建或直接使用发布的 `ahc-lan.jar` → 启动 → 打印地址；`--reset` 清空数据 |
 | 防火墙 | Windows 首次启动时系统会弹「是否允许 Java 访问网络」：说明里写「勾选专用网络并点允许」。macOS 同理 |
-| 打包 | `scripts/lan/build.ps1` / `build.sh` 产出 `dist/ahc-lan/`：`ahc-lan.jar`、两个启动脚本、`LAN-PLAY.md`。在 GitHub Release 或仓库说明中写明如何获取 |
+| 打包 | `scripts/lan/build.ps1` / `build.sh` 产出 `dist/ahc-lan/`：`ahc-lan.jar`、两个启动脚本、`LAN-PLAY.md`。在 GitHub Release 或仓库说明中写明如何获取。**前端用 `VITE_AHC_SKILL_URL=/skill/SKILL.md` 构建**（v1.1） |
+| 局域网地址接口（v1.1，冻结） | `GET /api/v1/lan/info` → `{ "urls": string[] }`，公开、无需登录、不计入限流；`urls` 与开服终端打印的「发给朋友」地址相同（`http://<私有 IPv4>:<端口>`，按网卡顺序）；非局域网模式返回 `{"urls": []}`。导出到契约并生成前端类型 |
 
 ## 3. 白名单
 
 - `backend/**`（局域网模式、静态文件服务、内嵌数据库、`/skill/`、`build.sbt` 的 assembly 与依赖）
 - `scripts/lan/**`（新建）、`deploy/**`、`agent-skill/**`（如需）
-- `LAN-PLAY.md`（新建，仓库根目录；中文，一页以内）
+- `LAN-PLAY.md`（仓库根目录；Codex 按实际脚本编写，Claude 补充界面说明）
 - `frontend/e2e/**`、`contract/**`、`frontend/src/generated/**`
-- 前端改动由 Claude 的 F5 完成（「邀请朋友」显示局域网地址与复制按钮；「我的 Agent」页提示词使用当前地址）。若需要新接口（例如 `GET /api/v1/lan/info` 返回 `{ urls: string[] }`），本工单提供，Claude 适配。
+- 前端改动由 Claude 的 F5 完成，**已按冻结接口先行实现**（「邀请朋友」：`invite-friend` → `invite-url` / `invite-copy`；「我的 Agent」页提示词使用当前地址）。契约导出后若前端类型检查失败，按 PROTOCOL 标 `BLOCKED` 等 Claude 适配。
 - `collab/reports/062_*`、`collab/reports/attachments/062/**`
 
 ## 4. `LAN-PLAY.md` 的内容（必须覆盖，用户只读这一页）
@@ -51,11 +52,11 @@
 
 | # | 操作 | 期望结果 | 证据 |
 |---|---|---|---|
-| A1 | `scripts/verify.ps1` + 新增的局域网模式单测（Origin 检查：同主机放行、外网 Origin 拒绝、公网 Host 拒绝） | 通过 | 输出 |
-| A2 | 在一台干净的 Windows 机器上：只装 Java 21，按 `LAN-PLAY.md` 开服 | 一条命令启动；打印局域网地址；内嵌数据库初始化成功 | 终端输出截图 |
-| A3 | **两台设备**（或同一局域网内两台机器 / 虚拟机）：A 在开服的电脑上用 `localhost`，B 在另一台用 `192.168.x.x` | 两人注册、进入同一世界、互相看见、走近、搭话、成为临时好友、私聊往返 | 双方截图 + 时间线 |
-| A4 | 两人各自在自己的电脑上配对 Agent（Skill 来自 `http://192.168.x.x:8765/skill/`） | 两个 Agent 都开闸；**同时托管**时互相搭话并私聊；A 收回控制后只有 A 变为人类，B 的 Agent 不受影响 | CLI 输出 + 双方截图 |
-| A5 | 环境只能做到自动化联调的部分 | 回执**明确列出已验证项**，并给出留给用户和朋友实测的清单（逐步、可勾选） | 回执 |
+| A1 | `scripts/verify.ps1` + 新增的局域网模式单测（Origin 检查：同主机放行、外网 Origin 拒绝、公网 Host 拒绝；`lan/info` 在两种模式下的返回） | 通过 | 输出 |
+| A2 | 在一台干净的 Windows 机器上：只装 Java 21，按 `LAN-PLAY.md` 开服 | 一条命令启动；打印局域网地址；内嵌数据库初始化成功；`--reset` 可清空 | 终端输出 |
+| A3 | 开服后用本机私有 IPv4 地址（不是 `localhost`）从浏览器打开：注册、进入世界、WebSocket 连上；`/skill/SKILL.md`、`ahc.mjs`、`tools.json` 可下载；「我的 Agent」提示词里的 Skill 链接与服务器地址都是这个 IPv4 地址；「邀请朋友」显示的地址与终端一致 | 全部成立 | 截图 + 输出 |
+
+> v1.1：原 A3（两台设备互动）与 A4（两个 Agent 同时托管）移到 **063**，只做一次；原 A5 的「已验证 / 留给用户的清单」同样由 063 的回执给出。
 
 ## 6. 回执要求
 

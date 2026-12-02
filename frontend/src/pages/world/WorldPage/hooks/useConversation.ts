@@ -10,6 +10,7 @@ import { getSocialSnap } from "@/shared/stores/socialStore";
 import { chatWritability } from "../functions/circles";
 import { codePoints, mergeMessages, readTarget } from "../functions/chat";
 import { expireSession, isAccount, useVisiblePoll } from "./useSocialSync";
+import { newKey } from "@/shared/uuid";
 
 export type ConversationController = {
   draft: string; setDraft: (text: string) => void; send: () => void; sending: boolean;
@@ -148,7 +149,7 @@ export function useConversation(accountId: string | null, refresh: () => void): 
     const { inbox, relations } = getSocialSnap();
     const rules = getWorldInfoSnap()?.rules;
     if (!rules || !chatWritability(open, inbox, relations, getLiveWorldSnap().localPos, rules.circleRadius, Date.now(), accountId).writable) return;
-    if (editor.attempted?.text !== draft) editor.attempted = { text: draft, key: crypto.randomUUID() };
+    if (editor.attempted?.text !== draft) editor.attempted = { text: draft, key: newKey() };
     editor.sending = true;
     setSending({ kind: "submitting" });
     const sentAtMs = Date.now();

@@ -12,6 +12,7 @@ import { useSession } from "@/shared/stores/sessionStore";
 import { setSocial, useSocial } from "@/shared/stores/socialStore";
 import { useWorldInfo } from "@/shared/stores/worldStore";
 import { socialErrorText } from "../functions/social";
+import { newKey } from "@/shared/uuid";
 
 type Props = {
   accountId: string;
@@ -64,7 +65,7 @@ export function PlayerPopover({ accountId, at, avatar, selfTile, onClose }: Prop
     if (!rules) return;
     setBusy(true);
     const sentAt = Date.now();
-    const result = await socialClient.acquaint(accountId, crypto.randomUUID());
+    const result = await socialClient.acquaint(accountId, newKey());
     setBusy(false);
     if (result.kind === "succeeded") { recordSpend(rules.acquaintCost, sentAt); setNote("已搭话，等待对方回应（10 分钟内有效）"); }
     else setNote(socialErrorText(result.failure));
@@ -93,7 +94,7 @@ export function PlayerPopover({ accountId, at, avatar, selfTile, onClose }: Prop
   }
   async function invite(circleId: string, name: string) {
     setBusy(true);
-    const result = await socialClient.inviteToCircle(circleId, accountId, crypto.randomUUID());
+    const result = await socialClient.inviteToCircle(circleId, accountId, newKey());
     setBusy(false);
     setPicking(false);
     setNote(result.kind === "succeeded" ? `已邀请进圈「${name}」：对方接受后走进圈就会加入` : socialErrorText(result.failure));

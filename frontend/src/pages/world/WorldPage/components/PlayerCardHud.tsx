@@ -5,6 +5,7 @@ import { Link } from "react-router";
 import type { ActorKind, Controller, GameRules } from "@/infrastructure/contract";
 import { postEmpty } from "@/infrastructure/httpClient";
 import type { CommandState } from "@/shared/commandState";
+import { InviteFriend } from "@/shared/InviteFriend";
 import { SpriteFace } from "@/shared/SpriteFace";
 import { useCards } from "@/shared/stores/cardStore";
 import { setSession, type SessionState } from "@/shared/stores/sessionStore";
@@ -107,6 +108,7 @@ export function PlayerCardHud({ session, rules, delegation, controller, cooldown
               <Link to="/me/card" data-testid="hud-my-card">我的名片</Link>
               <Link to="/people" data-testid="hud-people">用户列表</Link>
               <Link to="/me/agent" data-testid="hud-my-agent">我的 Agent</Link>
+              <InviteFriend placement="world" />
             </nav>
           )}
         </div>

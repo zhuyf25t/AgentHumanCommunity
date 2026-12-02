@@ -11,6 +11,7 @@ import { palette } from "@/shared/theme";
 import { inviteExpiryMs } from "../functions/circles";
 import { socialErrorText, type Nearby } from "../functions/social";
 import { usePlayerNames } from "../hooks/usePlayerNames";
+import { newKey } from "@/shared/uuid";
 
 type Props = { open: boolean; nearby: readonly Nearby[]; onClose: () => void; refresh: () => void };
 type Action = { kind: "invite"; key: string } | { kind: "block" };
@@ -90,7 +91,7 @@ export function AcquaintPicker({ open, nearby, onClose, refresh }: Props) {
               </div>
               <div className="mt-2 flex flex-wrap gap-2">
                 <button type="button" data-testid="acquaint-send" className="pixel-button" disabled={busy || friend}
-                  onClick={() => void submit(id, { kind: "invite", key: retry ?? crypto.randomUUID() })}>
+                  onClick={() => void submit(id, { kind: "invite", key: retry ?? newKey() })}>
                   {friend ? "已是好友" : busy && attempt?.action.kind === "invite" ? "发送中…" : retry ? "重试搭话" : "搭话"}
                 </button>
                 <button type="button" data-testid="acquaint-block" className="pixel-button" disabled={busy}

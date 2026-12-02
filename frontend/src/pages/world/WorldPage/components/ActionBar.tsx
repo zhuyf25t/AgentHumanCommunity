@@ -6,6 +6,7 @@ import { delegationErrorText, toggleLabel, type DelegationView } from "../functi
 import type { Nearby } from "../functions/social";
 import { AcquaintPicker } from "./AcquaintPicker";
 import { CircleDrawDialog } from "./CircleDrawDialog";
+import { newKey } from "@/shared/uuid";
 
 type Props = {
   onOpenBigMap: () => void;
@@ -82,7 +83,7 @@ export function ActionBar({
         </button>
         <button type="button" data-testid="circle-draw" className="pixel-button" disabled={!!drawDisabled}
           title={drawDisabled} aria-haspopup="dialog" aria-expanded={!!drawKey}
-          onClick={() => { setOpen(false); setDrawKey(crypto.randomUUID()); }}>画圈</button>
+          onClick={() => { setOpen(false); setDrawKey(newKey()); }}>画圈</button>
         {drawKey && !drawDisabled && <CircleDrawDialog key={drawKey} requestKey={drawKey} refresh={refresh}
           onClose={() => setDrawKey(current => current === drawKey ? null : current)} />}
         <div ref={pickerAnchor}>

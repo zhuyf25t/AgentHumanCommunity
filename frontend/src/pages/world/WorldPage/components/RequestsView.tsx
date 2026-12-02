@@ -8,6 +8,7 @@ import { setSocial, useSocial } from "@/shared/stores/socialStore";
 import { inviteExpiryMs } from "../functions/circles";
 import { socialErrorText } from "../functions/social";
 import { usePlayerNames } from "../hooks/usePlayerNames";
+import { newKey } from "@/shared/uuid";
 
 const keyOf = (invite: Invitation) =>
   `${invite.from}/${invite.subject.kind}/${invite.subject.kind === "ToCircle" ? invite.subject.circle : ""}`;
@@ -84,7 +85,7 @@ export function RequestsView({ refresh }: { refresh: () => void }) {
   }
   async function greetBack(from: string) {
     setBusy(from);
-    const result = await socialClient.acquaint(from, crypto.randomUUID());
+    const result = await socialClient.acquaint(from, newKey());
     setBusy(null);
     setError(result.kind === "failed" ? socialErrorText(result.failure) : null);
     void load();

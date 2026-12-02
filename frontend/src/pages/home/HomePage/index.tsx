@@ -3,6 +3,7 @@
 // 圈聊在这里只读（发言需要人在圈里），私聊与永久群照常聊天。059 之后本页以 ?view=home 连接 WS，也算浏览器在场。
 import { useEffect } from "react";
 import { Link } from "react-router";
+import { InviteFriend } from "@/shared/InviteFriend";
 import { SpriteFace } from "@/shared/SpriteFace";
 import { ChatDock } from "@/pages/world/WorldPage/components/ChatDock";
 import { useLoadAsks } from "@/pages/world/WorldPage/components/AskCards";
@@ -100,6 +101,7 @@ export default function HomePage() {
             {item.to === "/me/agent" && asks.length > 0 && <span className="ml-auto rounded-full bg-mp-new px-1.5 text-[10px] leading-[18px] text-ground">{asks.length}</span>}
           </Link>
         ))}
+        <InviteFriend placement="home" />
         <div className="mt-auto grid gap-2 rounded-[12px] border border-line bg-[linear-gradient(160deg,rgb(87_199_122/0.18),rgb(79_163_255/0.12))] p-3 max-[760px]:mt-0 max-[760px]:border-0 max-[760px]:bg-none max-[760px]:p-0">
           <p className="m-0 text-xs text-muted max-[760px]:hidden">圈聊需要人在圈里。进入世界，走进圈就能发言。</p>
           <Link to="/" data-testid="home-enter-world" className="pixel-button !bg-human !font-bold !text-[#1d1206]">进入世界 →</Link>
