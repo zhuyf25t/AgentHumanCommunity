@@ -37,7 +37,11 @@ const readOnlyText: Record<Extract<Writability, { writable: false }>["reason"] |
   unknown: "暂时无法确认会话权限",
 };
 
-type Props = { accountId: string | null; conversation: ConversationController; refresh: () => void };
+type Props = {
+  accountId: string | null; conversation: ConversationController; refresh: () => void;
+  /** dock：世界页右侧可收起的面板；page：主页 /home 中铺满容器、始终展开（README §18.14）。 */
+  variant?: "dock" | "page";
+};
 
 /** 临时好友私聊顶部的升级进度（README §18.13，工单 057）：双方各满 3 条才能发起；只能本人确认。 */
 function PromoteBanner({ friend, pending, onDone }: { friend: Friendship; pending: boolean; onDone: () => void }) {
@@ -169,7 +173,8 @@ function MessageHistory({ messages, nameOf, accountId, canLoadEarlier, conversat
   );
 }
 
-export function ChatDock({ accountId, conversation, refresh }: Props) {
+export function ChatDock({ accountId, conversation, refresh, variant = "dock" }: Props) {
+  const page = variant === "page";
   const chat = useChat();
   const session = useSession();
   const myHandle = session.kind === "signedIn" ? session.actor.account.handle : null;
@@ -181,7 +186,7 @@ export function ChatDock({ accountId, conversation, refresh }: Props) {
   const { localPos, gate, self } = useLiveWorld();
   const delegation = delegationView(gate);
   const rules = useWorldInfo()?.rules;
-  const expanded = accountId !== null && chat.expanded;
+  const expanded = accountId !== null && (page || chat.expanded);
   const messages = (chat.open && chat.messages.get(chat.open)) || emptyMessages;
   const friends = new Map(relations?.friends.map((friend) => [friend.conversation, friend]));
   const circles = new Map(relations?.circles.map((circle) => [circle.conversation, circle]));
@@ -279,10 +284,11 @@ export function ChatDock({ accountId, conversation, refresh }: Props) {
 
   return (
     <section data-testid="chat-dock" aria-label="聊天" data-expanded={expanded}
-      className={expanded
+      className={page ? "flex h-full min-h-0 flex-col bg-panel-solid"
+        : expanded
         ? "absolute inset-y-0 right-0 z-20 flex max-w-full flex-col border-l border-line bg-panel-solid"
         : "pixel-panel absolute bottom-3 right-3 z-10 flex flex-col"}
-      style={expanded ? { width: DOCK_WIDTH_PX } : undefined}>
+      style={expanded && !page ? { width: DOCK_WIDTH_PX } : undefined}>
       <header className="flex shrink-0 items-center justify-between gap-2 px-3 py-2.5">
         <h2>
           <button type="button" className="flex items-center gap-2 text-sm font-bold" disabled={!accountId}
@@ -300,8 +306,13 @@ export function ChatDock({ accountId, conversation, refresh }: Props) {
               onClick={() => setDockView(view === "requests" ? "list" : "requests")}>
               {view === "requests" ? "会话" : <>请求{pendingInvites > 0 && <span className="rounded-full bg-hp px-1.5 text-[10px] leading-4 text-white">{pendingInvites}</span>}</>}
             </button>
-            <button type="button" aria-label="收起聊天" className="pixel-button text-xs"
-              onClick={() => setChat((state) => ({ ...state, expanded: false }))}>→</button>
+            {page
+              ? null
+              : <>
+                  <a href="/home" data-testid="chat-home" aria-label="我的社交主页" className="pixel-button text-xs">⌂</a>
+                  <button type="button" aria-label="收起聊天" className="pixel-button text-xs"
+                    onClick={() => setChat((state) => ({ ...state, expanded: false }))}>→</button>
+                </>}
           </span>
         ) : (
           <span className="flex gap-x-2 text-[11px] text-muted">
