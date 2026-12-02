@@ -1,0 +1,849 @@
+{
+  "origin": "http://127.0.0.1:18765",
+  "startedUtc": "2026-12-02T17:24:42.187Z",
+  "sizes": {
+    "1440x900": {
+      "player": {
+        "handle": "r2a5_e0fb71b26d",
+        "spawn": "(61, 35)"
+      },
+      "hint": {
+        "text": "滚轮缩放 · 拖动平移 · 点击选目的地 · Esc 关闭 · 缩放 1.00×",
+        "expected": "滚轮缩放 · 拖动平移 · 点击选目的地 · Esc 关闭 · 缩放 1.00×",
+        "pointerCoarse": false,
+        "passed": true
+      },
+      "exactWheel": [
+        {
+          "cursor": {
+            "x": 256,
+            "y": 95
+          },
+          "from": 1,
+          "to": 1.25,
+          "oldTile": {
+            "x": 2,
+            "y": 2
+          },
+          "newTile": {
+            "x": 12,
+            "y": 2
+          },
+          "preserved": false,
+          "axes": {
+            "x": {
+              "ideal": -121,
+              "best": 0,
+              "actual": 0,
+              "range": 0,
+              "residual": 0,
+              "clampRequired": true,
+              "tileCanStayAtIntegerScroll": false,
+              "integerTileInterval": null
+            },
+            "y": {
+              "ideal": 6.25,
+              "best": 6.25,
+              "actual": 6,
+              "range": 183,
+              "residual": -0.25,
+              "clampRequired": false,
+              "tileCanStayAtIntegerScroll": true,
+              "integerTileInterval": [
+                0,
+                11
+              ]
+            }
+          },
+          "before": {
+            "viewport": {
+              "x": 81,
+              "y": 70,
+              "width": 1278,
+              "height": 732
+            },
+            "surface": {
+              "x": 232,
+              "y": 70,
+              "width": 976,
+              "height": 732
+            },
+            "scroll": {
+              "x": 0,
+              "y": 0
+            },
+            "range": {
+              "x": 0,
+              "y": 0
+            },
+            "map": {
+              "width": 100,
+              "height": 75
+            },
+            "selected": null,
+            "me": {
+              "x": 826.234375,
+              "y": 410.46875,
+              "width": 12,
+              "height": 12
+            }
+          },
+          "after": {
+            "viewport": {
+              "x": 81,
+              "y": 70,
+              "width": 1268,
+              "height": 732
+            },
+            "surface": {
+              "x": 105,
+              "y": 64,
+              "width": 1220,
+              "height": 915
+            },
+            "scroll": {
+              "x": 0,
+              "y": 6
+            },
+            "range": {
+              "x": 0,
+              "y": 183
+            },
+            "map": {
+              "width": 100,
+              "height": 75
+            },
+            "selected": null,
+            "me": {
+              "x": 849.296875,
+              "y": 491.09375,
+              "width": 12,
+              "height": 12
+            }
+          }
+        },
+        {
+          "cursor": {
+            "x": 256,
+            "y": 95
+          },
+          "from": 1.25,
+          "to": 1.56,
+          "oldTile": {
+            "x": 12,
+            "y": 2
+          },
+          "newTile": {
+            "x": 12,
+            "y": 2
+          },
+          "preserved": true,
+          "axes": {
+            "x": {
+              "ideal": 11.17,
+              "best": 11.17,
+              "actual": 14,
+              "range": 236,
+              "residual": 2.83,
+              "clampRequired": false,
+              "tileCanStayAtIntegerScroll": true,
+              "integerTileInterval": [
+                6,
+                20
+              ]
+            },
+            "y": {
+              "ideal": 13.22,
+              "best": 13.22,
+              "actual": 14,
+              "range": 406,
+              "residual": 0.78,
+              "clampRequired": false,
+              "tileCanStayAtIntegerScroll": true,
+              "integerTileInterval": [
+                6,
+                20
+              ]
+            }
+          },
+          "before": {
+            "viewport": {
+              "x": 81,
+              "y": 70,
+              "width": 1268,
+              "height": 732
+            },
+            "surface": {
+              "x": 105,
+              "y": 64,
+              "width": 1220,
+              "height": 915
+            },
+            "scroll": {
+              "x": 0,
+              "y": 6
+            },
+            "range": {
+              "x": 0,
+              "y": 183
+            },
+            "map": {
+              "width": 100,
+              "height": 75
+            },
+            "selected": null,
+            "me": {
+              "x": 849.296875,
+              "y": 491.09375,
+              "width": 12,
+              "height": 12
+            }
+          },
+          "after": {
+            "viewport": {
+              "x": 81,
+              "y": 70,
+              "width": 1268,
+              "height": 722
+            },
+            "surface": {
+              "x": 67,
+              "y": 56,
+              "width": 1504.15625,
+              "height": 1128.109375
+            },
+            "scroll": {
+              "x": 14,
+              "y": 14
+            },
+            "range": {
+              "x": 236,
+              "y": 406
+            },
+            "map": {
+              "width": 100,
+              "height": 75
+            },
+            "selected": null,
+            "me": {
+              "x": 986.046875,
+              "y": 583.96875,
+              "width": 12,
+              "height": 12
+            }
+          }
+        }
+      ],
+      "zoomControls": {
+        "minimumDisabled": true,
+        "minusEnabled": true,
+        "minimumRestored": true,
+        "passed": true
+      },
+      "locate": {
+        "target": {
+          "x": 60,
+          "y": 35
+        },
+        "selection": "目的地：(60, 35)",
+        "located": {
+          "x": {
+            "delta": -11.19,
+            "actual": 542,
+            "max": 657,
+            "requiredScroll": 530.81,
+            "residual": 11.19
+          },
+          "y": {
+            "delta": -4.52,
+            "actual": 327,
+            "max": 722,
+            "requiredScroll": 322.48,
+            "residual": 4.52
+          },
+          "markerTile": {
+            "x": 60,
+            "y": 35
+          }
+        },
+        "passed": true
+      },
+      "recenter": {
+        "playerTile": {
+          "x": 61,
+          "y": 35
+        },
+        "firstCenter": {
+          "x": {
+            "delta": -19.89,
+            "actual": 1162,
+            "max": 1620,
+            "requiredScroll": 1142.11,
+            "residual": 19.89
+          },
+          "y": {
+            "delta": -8.77,
+            "actual": 673,
+            "max": 1444,
+            "requiredScroll": 664.23,
+            "residual": 8.77
+          },
+          "markerTile": {
+            "x": 61,
+            "y": 35
+          }
+        },
+        "displacedScroll": {
+          "x": 1077,
+          "y": 623
+        },
+        "secondCenter": {
+          "x": {
+            "delta": 0.11,
+            "actual": 1142,
+            "max": 1620,
+            "requiredScroll": 1142.11,
+            "residual": -0.11
+          },
+          "y": {
+            "delta": 0.23,
+            "actual": 664,
+            "max": 1444,
+            "requiredScroll": 664.23,
+            "residual": -0.23
+          },
+          "markerTile": {
+            "x": 61,
+            "y": 35
+          }
+        },
+        "passed": true
+      }
+    },
+    "1366x768": {
+      "player": {
+        "handle": "r2a5_e1ebe80c56",
+        "spawn": "(61, 34)"
+      },
+      "hint": {
+        "text": "滚轮缩放 · 拖动平移 · 点击选目的地 · Esc 关闭 · 缩放 1.00×",
+        "expected": "滚轮缩放 · 拖动平移 · 点击选目的地 · Esc 关闭 · 缩放 1.00×",
+        "pointerCoarse": false,
+        "passed": true
+      },
+      "exactWheel": [
+        {
+          "cursor": {
+            "x": 791,
+            "y": 306
+          },
+          "from": 1,
+          "to": 1.25,
+          "oldTile": {
+            "x": 63,
+            "y": 29
+          },
+          "newTile": {
+            "x": 61,
+            "y": 29
+          },
+          "preserved": false,
+          "axes": {
+            "x": {
+              "ideal": 22,
+              "best": 0,
+              "actual": 0,
+              "range": 0,
+              "residual": 0,
+              "clampRequired": true,
+              "tileCanStayAtIntegerScroll": false,
+              "integerTileInterval": null
+            },
+            "y": {
+              "ideal": 59,
+              "best": 59,
+              "actual": 59,
+              "range": 150,
+              "residual": 0,
+              "clampRequired": false,
+              "tileCanStayAtIntegerScroll": true,
+              "integerTileInterval": [
+                54,
+                63
+              ]
+            }
+          },
+          "before": {
+            "viewport": {
+              "x": 44,
+              "y": 70,
+              "width": 1278,
+              "height": 600
+            },
+            "surface": {
+              "x": 283,
+              "y": 70,
+              "width": 800,
+              "height": 600
+            },
+            "scroll": {
+              "x": 0,
+              "y": 0
+            },
+            "range": {
+              "x": 0,
+              "y": 0
+            },
+            "map": {
+              "width": 100,
+              "height": 75
+            },
+            "selected": null,
+            "me": {
+              "x": 769,
+              "y": 340,
+              "width": 12,
+              "height": 12
+            }
+          },
+          "after": {
+            "viewport": {
+              "x": 44,
+              "y": 70,
+              "width": 1268,
+              "height": 600
+            },
+            "surface": {
+              "x": 178,
+              "y": 11,
+              "width": 1000,
+              "height": 750
+            },
+            "scroll": {
+              "x": 0,
+              "y": 59
+            },
+            "range": {
+              "x": 0,
+              "y": 150
+            },
+            "map": {
+              "width": 100,
+              "height": 75
+            },
+            "selected": null,
+            "me": {
+              "x": 787,
+              "y": 350,
+              "width": 12,
+              "height": 12
+            }
+          }
+        },
+        {
+          "cursor": {
+            "x": 791,
+            "y": 306
+          },
+          "from": 1.25,
+          "to": 1.56,
+          "oldTile": {
+            "x": 61,
+            "y": 29
+          },
+          "newTile": {
+            "x": 59,
+            "y": 29
+          },
+          "preserved": false,
+          "axes": {
+            "x": {
+              "ideal": 28.25,
+              "best": 0,
+              "actual": 0,
+              "range": 0,
+              "residual": 0,
+              "clampRequired": true,
+              "tileCanStayAtIntegerScroll": false,
+              "integerTileInterval": null
+            },
+            "y": {
+              "ideal": 132.75,
+              "best": 132.75,
+              "actual": 133,
+              "range": 338,
+              "residual": 0.25,
+              "clampRequired": false,
+              "tileCanStayAtIntegerScroll": true,
+              "integerTileInterval": [
+                127,
+                138
+              ]
+            }
+          },
+          "before": {
+            "viewport": {
+              "x": 44,
+              "y": 70,
+              "width": 1268,
+              "height": 600
+            },
+            "surface": {
+              "x": 178,
+              "y": 11,
+              "width": 1000,
+              "height": 750
+            },
+            "scroll": {
+              "x": 0,
+              "y": 59
+            },
+            "range": {
+              "x": 0,
+              "y": 150
+            },
+            "map": {
+              "width": 100,
+              "height": 75
+            },
+            "selected": null,
+            "me": {
+              "x": 787,
+              "y": 350,
+              "width": 12,
+              "height": 12
+            }
+          },
+          "after": {
+            "viewport": {
+              "x": 44,
+              "y": 70,
+              "width": 1268,
+              "height": 600
+            },
+            "surface": {
+              "x": 53,
+              "y": -63,
+              "width": 1250,
+              "height": 937.5
+            },
+            "scroll": {
+              "x": 0,
+              "y": 133
+            },
+            "range": {
+              "x": 0,
+              "y": 338
+            },
+            "map": {
+              "width": 100,
+              "height": 75
+            },
+            "selected": null,
+            "me": {
+              "x": 815.75,
+              "y": 362.25,
+              "width": 12,
+              "height": 12
+            }
+          }
+        },
+        {
+          "cursor": {
+            "x": 791,
+            "y": 306
+          },
+          "from": 1.56,
+          "to": 1.95,
+          "oldTile": {
+            "x": 59,
+            "y": 29
+          },
+          "newTile": {
+            "x": 60,
+            "y": 30
+          },
+          "preserved": false,
+          "axes": {
+            "x": {
+              "ideal": 160.12,
+              "best": 160.12,
+              "actual": 176,
+              "range": 268,
+              "residual": 15.88,
+              "clampRequired": false,
+              "tileCanStayAtIntegerScroll": true,
+              "integerTileInterval": [
+                160,
+                174
+              ]
+            },
+            "y": {
+              "ideal": 217.56,
+              "best": 217.56,
+              "actual": 225,
+              "range": 562,
+              "residual": 7.44,
+              "clampRequired": false,
+              "tileCanStayAtIntegerScroll": true,
+              "integerTileInterval": [
+                210,
+                224
+              ]
+            }
+          },
+          "before": {
+            "viewport": {
+              "x": 44,
+              "y": 70,
+              "width": 1268,
+              "height": 600
+            },
+            "surface": {
+              "x": 53,
+              "y": -63,
+              "width": 1250,
+              "height": 937.5
+            },
+            "scroll": {
+              "x": 0,
+              "y": 133
+            },
+            "range": {
+              "x": 0,
+              "y": 338
+            },
+            "map": {
+              "width": 100,
+              "height": 75
+            },
+            "selected": null,
+            "me": {
+              "x": 815.75,
+              "y": 362.25,
+              "width": 12,
+              "height": 12
+            }
+          },
+          "after": {
+            "viewport": {
+              "x": 44,
+              "y": 70,
+              "width": 1268,
+              "height": 590
+            },
+            "surface": {
+              "x": -132,
+              "y": -155,
+              "width": 1536.453125,
+              "height": 1152.328125
+            },
+            "scroll": {
+              "x": 176,
+              "y": 225
+            },
+            "range": {
+              "x": 268,
+              "y": 562
+            },
+            "map": {
+              "width": 100,
+              "height": 75
+            },
+            "selected": null,
+            "me": {
+              "x": 806.90625,
+              "y": 369.0625,
+              "width": 12,
+              "height": 12
+            }
+          }
+        }
+      ],
+      "zoomControls": {
+        "minimumDisabled": true,
+        "minusEnabled": true,
+        "minimumRestored": true,
+        "passed": true
+      },
+      "locate": {
+        "target": {
+          "x": 60,
+          "y": 35
+        },
+        "selection": "目的地：(60, 35)",
+        "located": {
+          "x": {
+            "delta": 12.86,
+            "actual": 305,
+            "max": 305,
+            "requiredScroll": 317.86,
+            "residual": 0
+          },
+          "y": {
+            "delta": -4.48,
+            "actual": 268,
+            "max": 590,
+            "requiredScroll": 263.52,
+            "residual": 4.48
+          },
+          "markerTile": {
+            "x": 60,
+            "y": 35
+          }
+        },
+        "passed": true
+      },
+      "recenter": {
+        "playerTile": {
+          "x": 61,
+          "y": 34
+        },
+        "firstCenter": {
+          "x": {
+            "delta": -19.61,
+            "actual": 837,
+            "max": 1092,
+            "requiredScroll": 817.39,
+            "residual": 19.61
+          },
+          "y": {
+            "delta": -8.81,
+            "actual": 528,
+            "max": 1180,
+            "requiredScroll": 519.19,
+            "residual": 8.81
+          },
+          "markerTile": {
+            "x": 61,
+            "y": 34
+          }
+        },
+        "displacedScroll": {
+          "x": 752,
+          "y": 478
+        },
+        "secondCenter": {
+          "x": {
+            "delta": 0.39,
+            "actual": 817,
+            "max": 1092,
+            "requiredScroll": 817.39,
+            "residual": -0.39
+          },
+          "y": {
+            "delta": 0.19,
+            "actual": 519,
+            "max": 1180,
+            "requiredScroll": 519.19,
+            "residual": -0.19
+          },
+          "markerTile": {
+            "x": 61,
+            "y": 34
+          }
+        },
+        "passed": true
+      }
+    },
+    "390x844": {
+      "player": {
+        "handle": "r2a5_13bffc7c73",
+        "spawn": "(60, 35)"
+      },
+      "hint": {
+        "text": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 1.00×",
+        "expected": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 1.00×",
+        "pointerCoarse": true,
+        "passed": true
+      },
+      "zoomControls": {
+        "minimumDisabled": true,
+        "minusEnabled": true,
+        "minimumRestored": true,
+        "passed": true
+      },
+      "locate": {
+        "target": {
+          "x": 60,
+          "y": 35
+        },
+        "selection": "目的地：(60, 35)",
+        "located": {
+          "x": {
+            "delta": -0.25,
+            "actual": 253,
+            "max": 356,
+            "requiredScroll": 252.75,
+            "residual": 0.25
+          },
+          "y": {
+            "delta": -14.25,
+            "actual": 0,
+            "max": 0,
+            "requiredScroll": -14.25,
+            "residual": 0
+          },
+          "markerTile": {
+            "x": 60,
+            "y": 35
+          }
+        },
+        "passed": true
+      },
+      "recenter": {
+        "playerTile": {
+          "x": 60,
+          "y": 35
+        },
+        "firstCenter": {
+          "x": {
+            "delta": 0.13,
+            "actual": 468,
+            "max": 712,
+            "requiredScroll": 468.13,
+            "residual": -0.12
+          },
+          "y": {
+            "delta": 0.13,
+            "actual": 100,
+            "max": 243,
+            "requiredScroll": 100.13,
+            "residual": -0.12
+          },
+          "markerTile": {
+            "x": 60,
+            "y": 35
+          }
+        },
+        "displacedScroll": {
+          "x": 383,
+          "y": 50
+        },
+        "secondCenter": {
+          "x": {
+            "delta": 0.13,
+            "actual": 468,
+            "max": 712,
+            "requiredScroll": 468.13,
+            "residual": -0.12
+          },
+          "y": {
+            "delta": 0.13,
+            "actual": 100,
+            "max": 243,
+            "requiredScroll": 100.13,
+            "residual": -0.12
+          },
+          "markerTile": {
+            "x": 60,
+            "y": 35
+          }
+        },
+        "passed": true
+      }
+    }
+  },
+  "chromium": "149.0.7827.55",
+  "endedUtc": "2026-12-02T17:25:18.450Z"
+}

@@ -1,0 +1,22 @@
+{
+  "testedProduct": "1a412a3aae6dcdac850bcf0cac2d78a143601501",
+  "driverCommit": "9e0027d3bea9199b58e5c0ef8c72db6294e967b9",
+  "driverSha256": "e9f69be0291709249ab99bb7b041f9ac9df68c261615ceecc44be21f1cc1bd7e",
+  "supplementalDriverSha256": "6d009740824000e66e88745312f7c70a4fed201ea7c30442fa786bc3161a8588",
+  "packages": {
+    "@playwright/test": "1.65.1",
+    "playwright": "1.65.1",
+    "playwright-core": "1.65.1"
+  },
+  "statusBefore": [],
+  "origin": "http://127.0.0.1:18765",
+  "jarSha256": "c4353435164006af52850ca9baf0caa48bcac90e214dfde7590a9a66257269ff",
+  "instanceName": "instance-20261202172219671",
+  "freshPgdata": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-a5\\instance-20261202172219671\\.ahc-lan\\pgdata",
+  "originalT2RawProductLabel": "32712c3988877683cb698f9e99a32feeebc7e63e",
+  "startedUtc": "2026-12-02T17:22:45.0651847Z",
+  "originalExit": 1,
+  "supplementalExit": 0,
+  "statusAfter": [],
+  "endedUtc": "2026-12-02T17:25:18.9041564Z"
+}

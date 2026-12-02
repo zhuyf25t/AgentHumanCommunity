@@ -1,0 +1,356 @@
+[
+  {
+    "name": "r2-a4-1440x900-layout.json",
+    "bytes": 195661,
+    "sha256": "5165eef23c5035bfd19f887d73fb7cff16570ac910f8d73a9555003ef7b1c7b0"
+  },
+  {
+    "name": "r2-a4-1440x900-world-collapsed.png",
+    "bytes": 114208,
+    "sha256": "96fefdd2b60d9127455af233298356dfb9480c143962aa0a7ba1d1cd1d642302",
+    "size": [
+      1440,
+      900
+    ]
+  },
+  {
+    "name": "r2-a4-1440x900-world-expanded.png",
+    "bytes": 199761,
+    "sha256": "a1c73b10d11f21a4853e74fe20c297056ef0dba609cc8c432e39cfce2d4bad52",
+    "size": [
+      1440,
+      900
+    ]
+  },
+  {
+    "name": "r2-a4-1440x900-big-map-1x.png",
+    "bytes": 101003,
+    "sha256": "9c6edd66d8b503aa9e7346eb2d47ee88eb3f0fa53193fa9b8640443c2da6fd70",
+    "size": [
+      1440,
+      900
+    ]
+  },
+  {
+    "name": "r2-a4-1440x900-big-map-zoom-pan.png",
+    "bytes": 98965,
+    "sha256": "b1cbe933b38b83975dcb3ad8689c1274ab61117f19851b5e0e889df478ec20c5",
+    "size": [
+      1440,
+      900
+    ]
+  },
+  {
+    "name": "r2-a4-1440x900-player-card.png",
+    "bytes": 149425,
+    "sha256": "bc43144100e990017e3a3cfa401e1528118078e22cbc1d7623c3b79bb2eb4d1d",
+    "size": [
+      1440,
+      900
+    ]
+  },
+  {
+    "name": "r2-a4-1440x900-contacts.png",
+    "bytes": 156041,
+    "sha256": "c3a6cb6ec7e2338d56a2c2514cdbe1a5421095dda292f76244fa24d19e5ce0dc",
+    "size": [
+      1440,
+      900
+    ]
+  },
+  {
+    "name": "r2-a4-1440x900-requests.png",
+    "bytes": 165931,
+    "sha256": "ca121d6355ac93d3cc5e991572ea30598b5acbaaab451e5ba855019f136712d4",
+    "size": [
+      1440,
+      900
+    ]
+  },
+  {
+    "name": "r2-a4-1440x900-circle-dialog.png",
+    "bytes": 434584,
+    "sha256": "043cc0751d97a54b6323b6cf67a9a75733044e4305fbca426c0dcf1fc4bf25c5",
+    "size": [
+      1440,
+      900
+    ]
+  },
+  {
+    "name": "r2-a4-1440x900-home-direct.png",
+    "bytes": 104891,
+    "sha256": "e899524c14867adfc82ed26e41d20374adc7cece1403012dd44786cb54a7fd66",
+    "size": [
+      1440,
+      900
+    ]
+  },
+  {
+    "name": "r2-a4-1440x900-me-card.png",
+    "bytes": 120514,
+    "sha256": "9a6ce0cdd778d82317dcc3f2d003eb109a6b8a0a895897c2fc50967fa772dc9a",
+    "size": [
+      1440,
+      900
+    ]
+  },
+  {
+    "name": "r2-a4-1440x900-me-agent.png",
+    "bytes": 111842,
+    "sha256": "c920cf363f7207414fbbc56f80315ce97caef7815b3dfa2cc41886ea52d2f39c",
+    "size": [
+      1440,
+      900
+    ]
+  },
+  {
+    "name": "r2-a4-1440x900-people.png",
+    "bytes": 79258,
+    "sha256": "975032d7438d83fa1e35eae53bf8b32cd0787e50a44c2294f047d676111f2391",
+    "size": [
+      1440,
+      900
+    ]
+  },
+  {
+    "name": "r2-a4-1366x768-layout.json",
+    "bytes": 195287,
+    "sha256": "d7c715467ed131f0ba68002485a9ccf96674f680a1fd7c078d5ea0fa9783f6a7"
+  },
+  {
+    "name": "r2-a4-1366x768-world-collapsed.png",
+    "bytes": 114858,
+    "sha256": "740e8294a9011b96b732bcbd139e03035c6f5b6210c6628b8b7003b371597b56",
+    "size": [
+      1366,
+      768
+    ]
+  },
+  {
+    "name": "r2-a4-1366x768-world-expanded.png",
+    "bytes": 194950,
+    "sha256": "5f523cd5ced6401291c561778976ebf6f85061dc3d277c43196397a660ae2430",
+    "size": [
+      1366,
+      768
+    ]
+  },
+  {
+    "name": "r2-a4-1366x768-big-map-1x.png",
+    "bytes": 80959,
+    "sha256": "d9abeee10f5137ff0e95db8f38fc7d7103537e2a6cfff9dba852db7cd67ec489",
+    "size": [
+      1366,
+      768
+    ]
+  },
+  {
+    "name": "r2-a4-1366x768-big-map-zoom-pan.png",
+    "bytes": 79170,
+    "sha256": "2fd5c66381402da93c8d1cae71533df5d6917d0314a597e15d8ec5e0c4e5f0f4",
+    "size": [
+      1366,
+      768
+    ]
+  },
+  {
+    "name": "r2-a4-1366x768-player-card.png",
+    "bytes": 149244,
+    "sha256": "c7410c06ce8932fa9b458e1893e6dd7ad48a46aff54d498f5524dbcab4face6b",
+    "size": [
+      1366,
+      768
+    ]
+  },
+  {
+    "name": "r2-a4-1366x768-contacts.png",
+    "bytes": 153114,
+    "sha256": "ca35fbf289721d120d2e30f72fb3d86d85a00d6e0116fca957ac94d215b928b8",
+    "size": [
+      1366,
+      768
+    ]
+  },
+  {
+    "name": "r2-a4-1366x768-requests.png",
+    "bytes": 162602,
+    "sha256": "2f6286d79a26e3fd5cfe2a18a3ef071b2a87db46572c561b97bc87f560d2f140",
+    "size": [
+      1366,
+      768
+    ]
+  },
+  {
+    "name": "r2-a4-1366x768-circle-dialog.png",
+    "bytes": 379941,
+    "sha256": "e9da00bc0dd93a9d2aff6276bdd1fc8e2e14e56ae025df7d6b9af5080cd917b8",
+    "size": [
+      1366,
+      768
+    ]
+  },
+  {
+    "name": "r2-a4-1366x768-home-direct.png",
+    "bytes": 103425,
+    "sha256": "ab82366da9b452fba93ab07bddc101659fea8bb6e99c385778975fb6e9833c9b",
+    "size": [
+      1366,
+      768
+    ]
+  },
+  {
+    "name": "r2-a4-1366x768-me-card.png",
+    "bytes": 118924,
+    "sha256": "ff84afe61da6c204a8cf7a65822502e395effd5c70f9e26745d8b0619d84928e",
+    "size": [
+      1366,
+      768
+    ]
+  },
+  {
+    "name": "r2-a4-1366x768-me-agent.png",
+    "bytes": 110433,
+    "sha256": "70b3230b2ab9a6084a7095371273fb3c5e480d2db71d4b14e8ac0f7ad2ece20a",
+    "size": [
+      1366,
+      768
+    ]
+  },
+  {
+    "name": "r2-a4-1366x768-people.png",
+    "bytes": 121718,
+    "sha256": "3670f87c489e2bd7a1d2e4ddaecffc1626ab7cb7664f9955fc66f33c5f8a771d",
+    "size": [
+      1366,
+      768
+    ]
+  },
+  {
+    "name": "r2-a4-390x844-layout.json",
+    "bytes": 295009,
+    "sha256": "581480b15d8e3cc49123f83685cd16950ffdf2ac271eaae51c2399525e6204b1"
+  },
+  {
+    "name": "r2-a4-390x844-world-collapsed.png",
+    "bytes": 77040,
+    "sha256": "5f4e05f8739d31783f2a894ddc567cb56115a5ee873850e54c56ec4c75da61b9",
+    "size": [
+      390,
+      844
+    ]
+  },
+  {
+    "name": "r2-a4-390x844-world-expanded.png",
+    "bytes": 62728,
+    "sha256": "7b68095ef4c1488b495d8941cbe9c31dcbff87fad0878af371b6ab1359826703",
+    "size": [
+      390,
+      844
+    ]
+  },
+  {
+    "name": "r2-a4-390x844-big-map-1x.png",
+    "bytes": 43921,
+    "sha256": "600efb9fda639c6b9a75e324c63a530ade93829bc0fc6f01fe862002cd2f2201",
+    "size": [
+      390,
+      844
+    ]
+  },
+  {
+    "name": "r2-a4-390x844-big-map-zoom-pan.png",
+    "bytes": 43150,
+    "sha256": "933b33e3ee91352781659d7205b588230850d5637f6030e92e63f8fdacd092c2",
+    "size": [
+      390,
+      844
+    ]
+  },
+  {
+    "name": "r2-a4-390x844-player-card.png",
+    "bytes": 102597,
+    "sha256": "e6903d2be6e45bb0a3ec46ee5d5c505539e8d3e7c9011ee9402f3f6a899ea303",
+    "size": [
+      390,
+      844
+    ]
+  },
+  {
+    "name": "r2-a4-390x844-contacts.png",
+    "bytes": 25324,
+    "sha256": "f8f9b3d3320da43505f80de025c85af43c1b2cd98d247a80e9635c04bbb40761",
+    "size": [
+      390,
+      844
+    ]
+  },
+  {
+    "name": "r2-a4-390x844-requests.png",
+    "bytes": 21464,
+    "sha256": "132747b53d5483a1ad7e3d7d1d2f9347dcad83c5ccadc9fd93821ae12e2b1356",
+    "size": [
+      390,
+      844
+    ]
+  },
+  {
+    "name": "r2-a4-390x844-circle-dialog.png",
+    "bytes": 131516,
+    "sha256": "34e89b48a749bb30e0206d6726fe20082cbde9fd0d7a96c21bc39f6a8028d021",
+    "size": [
+      390,
+      844
+    ]
+  },
+  {
+    "name": "r2-a4-390x844-home-direct.png",
+    "bytes": 69513,
+    "sha256": "2c5ee4cacb26859d8c5e8608dabfb82699fb46afd99934c54b2da34cba7b360f",
+    "size": [
+      390,
+      844
+    ]
+  },
+  {
+    "name": "r2-a4-390x844-me-card.png",
+    "bytes": 56927,
+    "sha256": "5cbebdd9c5506d6fc0c3a409fb4777190f13dd6925b8f182337df2db5fe4c57a",
+    "size": [
+      390,
+      844
+    ]
+  },
+  {
+    "name": "r2-a4-390x844-me-agent.png",
+    "bytes": 82101,
+    "sha256": "2d3fedc813c2b2c7abe2574cd77de2e4ad51231d91d18b0650a5b0b4a7529844",
+    "size": [
+      390,
+      844
+    ]
+  },
+  {
+    "name": "r2-a4-390x844-people.png",
+    "bytes": 75234,
+    "sha256": "30c46540b2887639f509b0125efdd304adbbc49ffc3c9381c979a528eb97ce85",
+    "size": [
+      390,
+      844
+    ]
+  },
+  {
+    "name": "r2-a4-run.json",
+    "bytes": 336,
+    "sha256": "f846065d544dedbe7bec93dcfe820c9c48e4a589c77cf47198f41a2e8d1fed4c"
+  },
+  {
+    "name": "r2-a4-runtime.json",
+    "bytes": 688,
+    "sha256": "26536918c95d76f32a8cfcf0bdb6df605542a5296e03fafca4f8a19611b659b6"
+  },
+  {
+    "name": "r2-a4-browser.txt",
+    "bytes": 1365,
+    "sha256": "e732609eab71bf529094d163e22afc6259f64ab7b5bed0db109c05adf6365f3e"
+  }
+]

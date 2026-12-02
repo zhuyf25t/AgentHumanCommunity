@@ -1,0 +1,14 @@
+{
+  "origin": "http://localhost:18781",
+  "jar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-1a412a3a\\unpacked\\ahc-lan\\ahc-lan.jar",
+  "driver": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-r2-driver\\scripts\\qa\\065-a4-views.mjs",
+  "jarSha256": "c4353435164006af52850ca9baf0caa48bcac90e214dfde7590a9a66257269ff",
+  "driverSha256": "5d4e15aa4af0796fd3c7daeaa76d7756f41fcf871a6951e241dd8370abbcf676",
+  "driverCommit": "245d11e57f8f9fb4efa05a2611bae9d4e6c581a9",
+  "driverStatusBefore": [],
+  "startUtc": "2026-12-02T17:26:49.5521309+00:00",
+  "databaseStopExit": 0,
+  "driverStatusAfter": [],
+  "endUtc": "2026-12-02T17:28:21.0742547+00:00",
+  "exit": 0
+}

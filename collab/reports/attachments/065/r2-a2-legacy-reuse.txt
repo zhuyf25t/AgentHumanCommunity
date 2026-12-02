@@ -1,0 +1,16 @@
+065 A2 r2 沿用范围
+
+原受测产品 32712c3988877683cb698f9e99a32feeebc7e63e
+新受测产品 1a412a3aae6dcdac850bcf0cac2d78a143601501
+
+m1-auth.spec.ts 沿用 r1 的 4/4 和退出码 0
+两版 spec blob 都是 2592d660050ef512c18f79cf91c225c1a34772db。
+本次候选未改认证页面、鉴权或世界操作栏。用例使用 1440×900 浏览器，世界页改动限定在宽度不超过 640 像素时的通知和提示位置。
+原命令、账密流程及退出码在 r1-a2-legacy-m1-auth.zip。
+
+m1-ws.spec.ts 沿用 r1 的 5/5 和退出码 0
+两版 spec blob 都是 633fe5086d12035570be4353f158deace8146b99。
+两版 backend 树都是 4fb421c6177561e7524f88714cd71b3ea77e1083。此次提交未改浏览器 WebSocket 或相关世界连接逻辑。
+原命令、WS 结果及退出码在 r1-a2-legacy-m1-ws.zip。
+
+m4-acceptance.spec.ts 在新候选和此前冻结的驱动 3c38c3d6eb6b2e836d167126a30c06376b924cf9 中均为 blob 4a8445bbabacb075ef39ed6bc7200f8b49124b04。A5 经过此次更改的大图定位与通讯录流程，仍会重新执行。

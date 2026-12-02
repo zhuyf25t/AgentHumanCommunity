@@ -1,0 +1,4 @@
+1440x900 hint=true +/-=true locate=true recenter=true
+1366x768 hint=true +/-=true locate=true recenter=true
+390x844 hint=true +/-=true locate=true recenter=true
+exit=0

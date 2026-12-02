@@ -1,0 +1,1294 @@
+{
+  "beforeRuntime": {
+    "origin": "http://localhost:18778",
+    "jar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-32712c39\\unpacked\\ahc-lan\\ahc-lan.jar",
+    "driver": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-review-driver\\scripts\\qa\\065-a4-views.mjs",
+    "jarSha256": "5cfac2365cdc0bd8028e2dbdae7002e9f840fbb75b67b2d66689bfde481d847e",
+    "driverSha256": "63cdf6bd4e8c21c0327de2f33f310a50648618484eaf617a1652f24256b03562",
+    "driverCommit": "9e0027d3bea9199b58e5c0ef8c72db6294e967b9",
+    "driverStatusBefore": [],
+    "startUtc": "2026-12-02T16:42:18.4195133+00:00",
+    "databaseStopExit": 0,
+    "driverStatusAfter": [],
+    "endUtc": "2026-12-02T16:46:10.3514616+00:00",
+    "exit": 0
+  },
+  "originalRuntime": {
+    "origin": "http://localhost:18779",
+    "jar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-1a412a3a\\unpacked\\ahc-lan\\ahc-lan.jar",
+    "driver": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-review-driver\\scripts\\qa\\065-a4-views.mjs",
+    "jarSha256": "c4353435164006af52850ca9baf0caa48bcac90e214dfde7590a9a66257269ff",
+    "driverSha256": "63cdf6bd4e8c21c0327de2f33f310a50648618484eaf617a1652f24256b03562",
+    "driverCommit": "9e0027d3bea9199b58e5c0ef8c72db6294e967b9",
+    "driverStatusBefore": [],
+    "startUtc": "2026-12-02T17:22:51.0915879+00:00",
+    "databaseStopExit": 0,
+    "driverStatusAfter": [],
+    "endUtc": "2026-12-02T17:25:28.7459620+00:00",
+    "exit": 0
+  },
+  "currentRuntime": {
+    "origin": "http://localhost:18781",
+    "jar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-1a412a3a\\unpacked\\ahc-lan\\ahc-lan.jar",
+    "driver": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-r2-driver\\scripts\\qa\\065-a4-views.mjs",
+    "jarSha256": "c4353435164006af52850ca9baf0caa48bcac90e214dfde7590a9a66257269ff",
+    "driverSha256": "5d4e15aa4af0796fd3c7daeaa76d7756f41fcf871a6951e241dd8370abbcf676",
+    "driverCommit": "245d11e57f8f9fb4efa05a2611bae9d4e6c581a9",
+    "driverStatusBefore": [],
+    "startUtc": "2026-12-02T17:26:49.5521309+00:00",
+    "databaseStopExit": 0,
+    "driverStatusAfter": [],
+    "endUtc": "2026-12-02T17:28:21.0742547+00:00",
+    "exit": 0
+  },
+  "byViewport": {
+    "1440x900": {
+      "previousProduct": {
+        "world": {
+          "after": [
+            "chat-contacts-view"
+          ],
+          "messages": 5
+        },
+        "home": {
+          "after": [
+            "chat-contacts-view"
+          ],
+          "messages": 5
+        },
+        "rootOverflow": [],
+        "faults": []
+      },
+      "newProductWithOriginalDriver": {
+        "world": {
+          "after": [
+            "聊天记录"
+          ],
+          "messages": 5
+        },
+        "home": {
+          "after": [
+            "聊天记录",
+            "聊天会话"
+          ],
+          "messages": 5
+        },
+        "rootOverflow": [],
+        "faults": []
+      },
+      "newProductWithNewAssertions": {
+        "world": {
+          "after": [
+            "聊天记录"
+          ],
+          "messages": 5
+        },
+        "home": {
+          "after": [
+            "聊天记录",
+            "聊天会话"
+          ],
+          "messages": 5
+        },
+        "rootOverflow": [],
+        "faults": [],
+        "renamedCard": {
+          "previous": "星灯旅行者",
+          "current": "星灯守望者",
+          "saveStatus": 200,
+          "hud": "星灯守望者",
+          "author": "星灯守望者",
+          "body": "好，先记下集合位置。可以在世界里打开聊天，也能在社交主页继续聊。",
+          "documentStart": 1796232453307.1,
+          "documentAfter": 1796232453307.1
+        }
+      }
+    },
+    "1366x768": {
+      "previousProduct": {
+        "world": {
+          "after": [
+            "chat-contacts-view"
+          ],
+          "messages": 5
+        },
+        "home": {
+          "after": [
+            "chat-contacts-view"
+          ],
+          "messages": 5
+        },
+        "rootOverflow": [],
+        "faults": []
+      },
+      "newProductWithOriginalDriver": {
+        "world": {
+          "after": [
+            "聊天记录"
+          ],
+          "messages": 5
+        },
+        "home": {
+          "after": [
+            "聊天记录",
+            "聊天会话"
+          ],
+          "messages": 5
+        },
+        "rootOverflow": [],
+        "faults": []
+      },
+      "newProductWithNewAssertions": {
+        "world": {
+          "after": [
+            "聊天记录"
+          ],
+          "messages": 5
+        },
+        "home": {
+          "after": [
+            "聊天记录",
+            "聊天会话"
+          ],
+          "messages": 5
+        },
+        "rootOverflow": [],
+        "faults": []
+      }
+    },
+    "390x844": {
+      "previousProduct": {
+        "world": {
+          "after": [
+            "chat-contacts-view"
+          ],
+          "messages": 5
+        },
+        "home": {
+          "after": [
+            "chat-contacts-view"
+          ],
+          "messages": 5
+        },
+        "rootOverflow": [],
+        "faults": [],
+        "mobile": {
+          "bounds": {
+            "hud": [
+              12,
+              12,
+              268,
+              160.8
+            ],
+            "notice": [
+              51,
+              48,
+              288,
+              74
+            ],
+            "intersection": [
+              229,
+              74
+            ]
+          },
+          "hudHits": [
+            null,
+            "invitation-prompt",
+            null,
+            null,
+            "invitation-prompt",
+            null,
+            null,
+            "invitation-accept",
+            null
+          ],
+          "nav": {
+            "scroll": [
+              390,
+              782,
+              0
+            ],
+            "actions": [
+              {
+                "name": "home-nav-list",
+                "bounds": [
+                  8,
+                  8,
+                  72,
+                  36
+                ],
+                "hits": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "name": "home-nav-contacts",
+                "bounds": [
+                  84,
+                  8,
+                  86,
+                  36
+                ],
+                "hits": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "name": "home-nav-requests",
+                "bounds": [
+                  174,
+                  8,
+                  99.6,
+                  36
+                ],
+                "hits": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "name": "我的 Agent",
+                "bounds": [
+                  289.6,
+                  8,
+                  112.9,
+                  36
+                ],
+                "hits": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "name": "我的名片",
+                "bounds": [
+                  406.4,
+                  8,
+                  100,
+                  36
+                ],
+                "hits": [
+                  "outside viewport",
+                  "outside viewport",
+                  "outside viewport",
+                  "outside viewport",
+                  "outside viewport",
+                  "outside viewport",
+                  "outside viewport",
+                  "outside viewport",
+                  "outside viewport"
+                ]
+              },
+              {
+                "name": "用户列表",
+                "bounds": [
+                  510.4,
+                  8,
+                  100,
+                  36
+                ],
+                "hits": [
+                  "outside viewport",
+                  "outside viewport",
+                  "outside viewport",
+                  "outside viewport",
+                  "outside viewport",
+                  "outside viewport",
+                  "outside viewport",
+                  "outside viewport",
+                  "outside viewport"
+                ]
+              },
+              {
+                "name": "invite-friend",
+                "bounds": [
+                  614.4,
+                  8,
+                  58,
+                  36
+                ],
+                "hits": [
+                  "outside viewport",
+                  "outside viewport",
+                  "outside viewport",
+                  "outside viewport",
+                  "outside viewport",
+                  "outside viewport",
+                  "outside viewport",
+                  "outside viewport",
+                  "outside viewport"
+                ]
+              },
+              {
+                "name": "home-enter-world",
+                "bounds": [
+                  676.4,
+                  10,
+                  98,
+                  32
+                ],
+                "hits": [
+                  "outside viewport",
+                  "outside viewport",
+                  "outside viewport",
+                  "outside viewport",
+                  "outside viewport",
+                  "outside viewport",
+                  "outside viewport",
+                  "outside viewport",
+                  "outside viewport"
+                ]
+              }
+            ]
+          },
+          "invite": {
+            "status": "已复制",
+            "trigger": {
+              "x": 614.4375,
+              "y": 8,
+              "width": 58,
+              "height": 36
+            }
+          },
+          "walk": {
+            "point": {
+              "x": 165,
+              "y": 422,
+              "pixels": 30,
+              "target": "world-canvas"
+            },
+            "status": 200,
+            "target": {
+              "x": 59,
+              "y": 52
+            }
+          },
+          "mapPan": {
+            "input": {
+              "x": 223,
+              "y": 362,
+              "dx": 107,
+              "dy": 98
+            },
+            "before": [
+              367,
+              137
+            ],
+            "selectedBefore": "目的地：未选择",
+            "finger": {
+              "after": [
+                476,
+                237
+              ],
+              "selected": "目的地：未选择",
+              "events": [
+                {
+                  "type": "pointerdown",
+                  "pointerType": "touch",
+                  "trusted": true
+                },
+                {
+                  "type": "pointermove",
+                  "pointerType": "touch",
+                  "trusted": true
+                },
+                {
+                  "type": "pointercancel",
+                  "pointerType": "touch",
+                  "trusted": true
+                }
+              ]
+            },
+            "mouse": null
+          }
+        }
+      },
+      "newProductWithOriginalDriver": {
+        "world": {
+          "after": [
+            "聊天记录"
+          ],
+          "messages": 5
+        },
+        "home": {
+          "after": [
+            "聊天记录",
+            "聊天会话"
+          ],
+          "messages": 5
+        },
+        "rootOverflow": [],
+        "faults": [],
+        "mobile": {
+          "bounds": {
+            "hud": [
+              12,
+              12,
+              268,
+              160.8
+            ],
+            "notice": [
+              19.5,
+              196,
+              351,
+              74
+            ],
+            "intersection": [
+              260.5,
+              0
+            ]
+          },
+          "hudHits": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "nav": {
+            "scroll": [
+              390,
+              390,
+              0
+            ],
+            "actions": [
+              {
+                "name": "home-nav-list",
+                "bounds": [
+                  8,
+                  8,
+                  60,
+                  32
+                ],
+                "hits": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "name": "home-nav-contacts",
+                "bounds": [
+                  72,
+                  8,
+                  72,
+                  32
+                ],
+                "hits": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "name": "home-nav-requests",
+                "bounds": [
+                  148,
+                  8,
+                  83.6,
+                  32
+                ],
+                "hits": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "name": "我的 Agent",
+                "bounds": [
+                  235.6,
+                  8,
+                  95,
+                  32
+                ],
+                "hits": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "name": "我的名片",
+                "bounds": [
+                  8,
+                  44,
+                  84,
+                  32
+                ],
+                "hits": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "name": "用户列表",
+                "bounds": [
+                  96,
+                  44,
+                  84,
+                  32
+                ],
+                "hits": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "name": "invite-friend",
+                "bounds": [
+                  184,
+                  44,
+                  84,
+                  32
+                ],
+                "hits": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "name": "home-enter-world",
+                "bounds": [
+                  272,
+                  44,
+                  90,
+                  32
+                ],
+                "hits": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              }
+            ]
+          },
+          "invite": {
+            "status": "复制",
+            "trigger": {
+              "x": 184,
+              "y": 44,
+              "width": 84,
+              "height": 32
+            }
+          },
+          "walk": {
+            "point": {
+              "x": 165,
+              "y": 422,
+              "pixels": 30,
+              "target": "world-canvas"
+            },
+            "status": 200,
+            "target": {
+              "x": 59,
+              "y": 52
+            }
+          },
+          "mapPan": {
+            "input": {
+              "x": 223,
+              "y": 352,
+              "dx": 107,
+              "dy": 100
+            },
+            "before": [
+              367,
+              129
+            ],
+            "selectedBefore": "目的地：未选择",
+            "finger": {
+              "after": [
+                476,
+                231
+              ],
+              "selected": "目的地：未选择",
+              "events": [
+                {
+                  "type": "pointerdown",
+                  "pointerType": "touch",
+                  "trusted": true
+                },
+                {
+                  "type": "pointermove",
+                  "pointerType": "touch",
+                  "trusted": true
+                },
+                {
+                  "type": "pointercancel",
+                  "pointerType": "touch",
+                  "trusted": true
+                }
+              ]
+            },
+            "mouse": null
+          }
+        }
+      },
+      "newProductWithNewAssertions": {
+        "world": {
+          "after": [
+            "聊天记录"
+          ],
+          "messages": 5
+        },
+        "home": {
+          "after": [
+            "聊天记录",
+            "聊天会话"
+          ],
+          "messages": 5
+        },
+        "rootOverflow": [],
+        "faults": [],
+        "mobile": {
+          "bounds": {
+            "hud": [
+              12,
+              12,
+              268,
+              160.8
+            ],
+            "notice": [
+              19.5,
+              196,
+              351,
+              74
+            ],
+            "intersection": [
+              260.5,
+              0
+            ]
+          },
+          "hudHits": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "nav": {
+            "scroll": [
+              390,
+              390,
+              0
+            ],
+            "actions": [
+              {
+                "name": "home-nav-list",
+                "bounds": [
+                  8,
+                  8,
+                  60,
+                  32
+                ],
+                "hits": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "name": "home-nav-contacts",
+                "bounds": [
+                  72,
+                  8,
+                  72,
+                  32
+                ],
+                "hits": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "name": "home-nav-requests",
+                "bounds": [
+                  148,
+                  8,
+                  83.6,
+                  32
+                ],
+                "hits": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "name": "我的 Agent",
+                "bounds": [
+                  235.6,
+                  8,
+                  95,
+                  32
+                ],
+                "hits": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "name": "我的名片",
+                "bounds": [
+                  8,
+                  44,
+                  84,
+                  32
+                ],
+                "hits": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "name": "用户列表",
+                "bounds": [
+                  96,
+                  44,
+                  84,
+                  32
+                ],
+                "hits": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "name": "invite-friend",
+                "bounds": [
+                  184,
+                  44,
+                  84,
+                  32
+                ],
+                "hits": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "name": "home-enter-world",
+                "bounds": [
+                  272,
+                  44,
+                  90,
+                  32
+                ],
+                "hits": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              }
+            ]
+          },
+          "invite": {
+            "status": "复制",
+            "trigger": {
+              "x": 184,
+              "y": 44,
+              "width": 84,
+              "height": 32
+            }
+          },
+          "walk": {
+            "point": {
+              "x": 165,
+              "y": 422,
+              "pixels": 30,
+              "target": "world-canvas"
+            },
+            "status": 200,
+            "target": {
+              "x": 59,
+              "y": 52
+            }
+          },
+          "mapPan": {
+            "input": {
+              "x": 223,
+              "y": 352,
+              "dx": 107,
+              "dy": 100
+            },
+            "before": [
+              367,
+              129
+            ],
+            "selectedBefore": "目的地：未选择",
+            "finger": {
+              "after": [
+                476,
+                231
+              ],
+              "selected": "目的地：未选择",
+              "events": [
+                {
+                  "type": "pointerdown",
+                  "pointerType": "touch",
+                  "trusted": true
+                },
+                {
+                  "type": "pointermove",
+                  "pointerType": "touch",
+                  "trusted": true
+                },
+                {
+                  "type": "pointercancel",
+                  "pointerType": "touch",
+                  "trusted": true
+                }
+              ]
+            },
+            "mouse": null
+          },
+          "navigationActions": [
+            {
+              "name": "通讯录",
+              "input": {
+                "bounds": [
+                  72,
+                  8,
+                  72,
+                  32
+                ],
+                "point": [
+                  108,
+                  24
+                ],
+                "hit": true,
+                "viewport": [
+                  390,
+                  844
+                ],
+                "event": {
+                  "trusted": true,
+                  "pointer": "touch"
+                }
+              },
+              "path": "/home",
+              "before": [
+                390,
+                390,
+                0
+              ],
+              "after": [
+                390,
+                390,
+                0
+              ]
+            },
+            {
+              "name": "请求",
+              "input": {
+                "bounds": [
+                  148,
+                  8,
+                  83.5625,
+                  32
+                ],
+                "point": [
+                  189.78125,
+                  24
+                ],
+                "hit": true,
+                "viewport": [
+                  390,
+                  844
+                ],
+                "event": {
+                  "trusted": true,
+                  "pointer": "touch"
+                }
+              },
+              "path": "/home",
+              "before": [
+                390,
+                390,
+                0
+              ],
+              "after": [
+                390,
+                390,
+                0
+              ]
+            },
+            {
+              "name": "消息",
+              "input": {
+                "bounds": [
+                  8,
+                  8,
+                  60,
+                  32
+                ],
+                "point": [
+                  38,
+                  24
+                ],
+                "hit": true,
+                "viewport": [
+                  390,
+                  844
+                ],
+                "event": {
+                  "trusted": true,
+                  "pointer": "touch"
+                }
+              },
+              "path": "/home",
+              "before": [
+                390,
+                390,
+                0
+              ],
+              "after": [
+                390,
+                390,
+                0
+              ]
+            },
+            {
+              "name": "我的 Agent",
+              "input": {
+                "bounds": [
+                  235.5625,
+                  8,
+                  95.03125,
+                  32
+                ],
+                "point": [
+                  283.078125,
+                  24
+                ],
+                "hit": true,
+                "viewport": [
+                  390,
+                  844
+                ],
+                "event": {
+                  "trusted": true,
+                  "pointer": "touch"
+                }
+              },
+              "path": "/me/agent",
+              "before": [
+                390,
+                390,
+                0
+              ],
+              "after": [
+                390,
+                390,
+                0
+              ]
+            },
+            {
+              "name": "我的名片",
+              "input": {
+                "bounds": [
+                  8,
+                  44,
+                  84,
+                  32
+                ],
+                "point": [
+                  50,
+                  60
+                ],
+                "hit": true,
+                "viewport": [
+                  390,
+                  844
+                ],
+                "event": {
+                  "trusted": true,
+                  "pointer": "touch"
+                }
+              },
+              "path": "/me/card",
+              "before": [
+                390,
+                390,
+                0
+              ],
+              "after": [
+                390,
+                390,
+                0
+              ]
+            },
+            {
+              "name": "用户列表",
+              "input": {
+                "bounds": [
+                  96,
+                  44,
+                  84,
+                  32
+                ],
+                "point": [
+                  138,
+                  60
+                ],
+                "hit": true,
+                "viewport": [
+                  390,
+                  844
+                ],
+                "event": {
+                  "trusted": true,
+                  "pointer": "touch"
+                }
+              },
+              "path": "/people",
+              "before": [
+                390,
+                390,
+                0
+              ],
+              "after": [
+                390,
+                390,
+                0
+              ]
+            },
+            {
+              "name": "邀请朋友",
+              "input": {
+                "bounds": [
+                  184,
+                  44,
+                  84,
+                  32
+                ],
+                "point": [
+                  226,
+                  60
+                ],
+                "hit": true,
+                "viewport": [
+                  390,
+                  844
+                ],
+                "event": {
+                  "trusted": true,
+                  "pointer": "touch"
+                }
+              },
+              "path": "/people",
+              "before": [
+                390,
+                390,
+                0
+              ],
+              "after": [
+                390,
+                390,
+                0
+              ]
+            },
+            {
+              "name": "复制邀请地址",
+              "input": {
+                "bounds": [
+                  313,
+                  137,
+                  52,
+                  32
+                ],
+                "point": [
+                  339,
+                  153
+                ],
+                "hit": true,
+                "viewport": [
+                  390,
+                  844
+                ],
+                "event": {
+                  "trusted": true,
+                  "pointer": "touch"
+                }
+              },
+              "text": "已复制"
+            },
+            {
+              "name": "返回世界",
+              "input": {
+                "bounds": [
+                  272,
+                  44,
+                  90,
+                  32
+                ],
+                "point": [
+                  317,
+                  60
+                ],
+                "hit": true,
+                "viewport": [
+                  390,
+                  844
+                ],
+                "event": {
+                  "trusted": true,
+                  "pointer": "touch"
+                }
+              },
+              "path": "/",
+              "before": [
+                390,
+                390,
+                0
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
