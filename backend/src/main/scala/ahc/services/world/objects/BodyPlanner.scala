@@ -5,7 +5,7 @@ import ahc.shared.SharedTypes.Timestamp
 /** In-memory planning state. The world's ordinary movement queue executes every selected segment. */
 private[ahc] final case class BodyState(mode: BodyMode = BodyMode.Idle, visited: Vector[Tile] = Vector.empty,
                                         due: Option[Timestamp] = None, missingSince: Option[Timestamp] = None,
-                                        wanderingTo: Option[Tile] = None)
+                                        wanderingTo: Option[Tile] = None, crowdCenter: Option[(Double, Double)] = None)
 
 private[ahc] final case class BodyScene(people: Set[Tile], followed: Option[Tile], circle: Option[Tile],
                                         openCircles: Set[Tile], occupied: Set[Tile])
@@ -17,7 +17,7 @@ private[ahc] object BodyPlanner:
               now: Timestamp, rules: GameRules, seed: Int): BodyStep =
     val here = avatar.tile
     val visited = if previous.visited.lastOption.contains(here) then previous.visited else (previous.visited :+ here).takeRight(20)
-    val body = previous.copy(visited = visited)
+    val body = previous.copy(visited = visited, crowdCenter = previous.crowdCenter.filter(_ => scene.people.nonEmpty))
     val busy = avatar.stride.isDefined
     val ready = !body.due.exists(now.isBefore)
     val salt = seed ^ now.instant.toEpochMilli.hashCode
@@ -31,7 +31,7 @@ private[ahc] object BodyPlanner:
     def segment(choices: Iterable[Tile], wander: Boolean = false, reevaluate: Option[Timestamp] = None): BodyStep =
       choices.iterator.flatMap { target =>
         Movement.route(avatar, target, seen, scene.occupied, grid, rules).toOption.filter(_.nonEmpty).map { path =>
-          BodyStep(body.copy(due = reevaluate, missingSince = None, wanderingTo = Option.when(wander)(target)),
+          BodyStep(body.copy(due = reevaluate, missingSince = None, wanderingTo = Option.when(wander)(target), crowdCenter = None),
             Movement.follow(avatar, target, path, now, rules))
         }
       }.nextOption().getOrElse(pause(1))
@@ -52,8 +52,7 @@ private[ahc] object BodyPlanner:
             .sortBy(t => (-visited.iterator.map(_.distanceTo(t)).min, jitter(t), t.y, t.x))
           segment(choices, wander = true)
 
-    def mingle(nearest: Tile => Double, cx: Double, cy: Double): BodyStep =
-      val at = Timestamp.fromInstant(now.instant.plusMillis(1200L + Math.floorMod(jitter(here), 1301)))
+    def mingle(nearest: Tile => Double, cx: Double, cy: Double): AvatarState =
       val near = seen.filter(t => nearest(t) <= 4 && !scene.occupied(t)) + here
       def steps(t: Tile): Int = math.abs(here.x - t.x) + math.abs(here.y - t.y)
       val targets = near.iterator.filter { t =>
@@ -66,25 +65,30 @@ private[ahc] object BodyPlanner:
         targets.iterator.filter(area).flatMap { t =>
           PathFinder.find(grid, here, t, area, 3).map(path => Movement.follow(avatar, t, path, now, rules))
         }.nextOption()
-      val buffered = near.filter { t =>
-        val distance = nearest(t)
-        distance > 1 && distance <= 3
-      } + here
-      val next = routeWithin(buffered).orElse(routeWithin(near)).getOrElse(avatar)
-      BodyStep(body.copy(due = Some(at), wanderingTo = None), next)
+      val buffered = near.filter(t => nearest(t) > 1 && nearest(t) <= 3) + here
+      val clear = buffered.filter(t => nearest(t) >= 2) + here
+      routeWithin(clear).orElse(routeWithin(buffered)).orElse(routeWithin(near)).getOrElse(avatar)
 
     body.mode match
       case BodyMode.Idle => keep
       case BodyMode.Wander => wander()
       case BodyMode.SeekCrowd if scene.people.isEmpty => wander()
-      case BodyMode.SeekCrowd if !ready => keep
       case BodyMode.SeekCrowd =>
         def nearest(t: Tile) = scene.people.iterator.map(_.distanceTo(t)).min
-        val cx = scene.people.iterator.map(_.x.toDouble).sum / scene.people.size
-        val cy = scene.people.iterator.map(_.y.toDouble).sum / scene.people.size
+        def currentCenter = (scene.people.iterator.map(_.x.toDouble).sum / scene.people.size,
+          scene.people.iterator.map(_.y.toDouble).sum / scene.people.size)
         if nearest(here) <= 3 then
-          if busy then keep else mingle(nearest, cx, cy)
+          val refresh = body.crowdCenter.isEmpty || ready
+          val center = if refresh then currentCenter else body.crowdCenter.get
+          val nextBody = if refresh then
+            val interval = 1200L + Math.floorMod(jitter(here), 1301)
+            body.copy(due = Some(Timestamp.fromInstant(now.instant.plusMillis(interval))),
+              crowdCenter = Some(center), wanderingTo = None)
+          else body
+          BodyStep(nextBody, if busy then avatar else mingle(nearest, center._1, center._2))
+        else if !ready && (busy || body.crowdCenter.isEmpty) then keep
         else
+          val (cx, cy) = currentCenter
           val closestCircle = scene.openCircles.minByOption(c => (here.distanceTo(c), c.y, c.x))
           def attraction(t: Tile) =
             if closestCircle.exists(_.distanceTo(here) < math.hypot(cx - here.x, cy - here.y)) then closestCircle.get.distanceTo(t)

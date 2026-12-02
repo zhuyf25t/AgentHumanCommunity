@@ -51,31 +51,32 @@ class BodyPlannerSpec extends munit.FunSuite:
   test("SeekCrowd keeps choosing short unoccupied routes around the crowd and follows its moving center") {
     var sim = start(BodyMode.SeekCrowd, Tile(21, 20))
     var goals = Set.empty[Tile]
-    var intervals = Set.empty[Long]
-    var selections = 0
+    var refreshIntervals = Set.empty[Long]
+    var chained = 0
     for t <- 0 to 20000 by 100 do
       val cx = 22 + (t / 2400).min(6)
       val people = Set(Tile(cx, 19), Tile(cx, 20), Tile(cx, 21))
-      // Include a reserved, unoccupied-by-people tile in the scene as well.
       val taken = people + Tile(cx, 22)
       val before = sim
       sim = tick(before, t, empty.copy(people = people, occupied = taken))
-      if sim.body.due != before.body.due then
-        val goal = sim.avatar.target.get
-        val interval = sim.body.due.get.instant.toEpochMilli - t
-        assert(!taken(goal))
-        if interval != 3000 then
+      sim.body.crowdCenter.foreach { case (x, y) =>
+        if sim.body.due != before.body.due then
+          val interval = sim.body.due.get.instant.toEpochMilli - t
           assert(interval >= 1200 && interval <= 2500)
-          assert(goal != sim.avatar.tile)
-          val radius = goal.distanceTo(Tile(cx, 20))
-          assert(radius >= 1 && radius <= 4, s"$t goal=$goal center=$cx")
+          assertEquals((x, y), (cx.toDouble, 20.0))
+          refreshIntervals += interval
+        if sim.avatar.target != before.avatar.target then
+          val goal = sim.avatar.target.get
+          assert(!taken(goal) && goal != sim.avatar.tile)
+          val radius = math.hypot(goal.x - x, goal.y - y)
+          assert(radius >= 1 && radius <= 4)
           val route = sim.avatar.stride.map(_.to).toList ++ sim.avatar.path
           assert(route.nonEmpty && route.size <= 3)
           assert(route.forall(p => !taken(p) && people.exists(_.distanceTo(p) <= 4)))
-          intervals += interval
+          if sim.body.due == before.body.due then chained += 1
           goals += goal
-          selections += 1
-    assert(selections >= 6 && intervals.size > 1 && goals.size >= 4)
+      }
+    assert(chained >= 6 && refreshIntervals.size > 1 && goals.size >= 4)
     assert(sim.avatar.tile.distanceTo(Tile(28, 20)) <= 4)
   }
 
@@ -100,6 +101,9 @@ class BodyPlannerSpec extends munit.FunSuite:
     assertEquals(step.avatar.stride, None)
     assertEquals(step.avatar.target, None)
     assert(step.body.due.exists(_.instant.toEpochMilli >= 1200))
+    val open = tick(step, 100, scene.copy(occupied = scene.people))
+    assert(open.avatar.stride.isDefined)
+    assertEquals(open.body.due, step.body.due)
   }
 
   test("Follow stays near a moving player and emits lost once after ten continuous seconds without sight") {
