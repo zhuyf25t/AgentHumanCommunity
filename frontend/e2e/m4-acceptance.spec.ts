@@ -298,7 +298,9 @@ test.describe("043 人类浏览器验收", () => {
     if (await toggle.getAttribute("aria-expanded") !== "true") await toggle.click();
     const item = page.locator('[data-testid="conversation-item"][data-channel="InCircle"][data-conversation="' + circle.conversation + '"]');
     await item.click();
-    await expect(item).toHaveAttribute("aria-pressed", "true", waitUi);
+    const back = page.getByTestId("chat-back");
+    await expect(back).toBeVisible(waitUi);
+    await expect(back.locator("..").getByText(circle.name, { exact: true })).toBeVisible(waitUi);
   }
 
   async function sendHuman(page: Page, circle: Circle, account: string, body: string) {
@@ -537,9 +539,15 @@ test.describe("043 人类浏览器验收", () => {
           const drawn = page.locator(circleSelector("visible-circle", circle));
           await expect(drawn).toHaveAttribute("data-phase", "Settled", waitUi);
           await expect(drawn).toHaveAttribute("data-openness", "Closed", waitUi);
+          await page.bringToFront();
+          const toggle = page.getByTestId("chat-toggle");
+          if (await toggle.getAttribute("aria-expanded") !== "true") await toggle.click();
+          const contacts = page.getByTestId("chat-contacts");
+          if (await contacts.getAttribute("aria-pressed") !== "true") await contacts.click();
           const row = page.locator(circleSelector("circle-row", circle));
           await expect(row.getByTestId("circle-phase")).toHaveText("黄圈·不开放", waitUi);
           await expect(row.getByTestId("circle-members")).toHaveText("3", waitUi);
+          await contacts.click();
         }
         await worldShot(h2, shot("settled"));
         return circle;
