@@ -1,0 +1,29 @@
+{
+  "productSha": "32712c3988877683cb698f9e99a32feeebc7e63e",
+  "topology": "Windows 10 host with Ubuntu-24.04 WSL2 guest",
+  "addressTest": "Same-host HTTP and WebSocket 15/15 are recorded separately in r1-a6-run.json",
+  "wslRun": {
+    "hostPackageReady": true,
+    "driverExitCode": 1,
+    "port": 28767,
+    "ranApplicationAssertions": false,
+    "diagnostic": "WSL Chromium startup timed out: ",
+    "timeUtc": "2026-12-02T16:32:49.886Z"
+  },
+  "directChromiumProbe": {
+    "diagnostic": "Wsl/Service/CreateInstance/CreateVm/0x800705b4",
+    "exitCode": 1
+  },
+  "directTrueRecheck": {
+    "command": "wsl.exe --distribution Ubuntu-24.04 --exec /usr/bin/true",
+    "endedUtc": "2026-12-02T16:45:55.2789532Z",
+    "windowsProcessExitCode": -1,
+    "stdout": "由于超时时间已过，该操作返回。 \r\n错误代码: Wsl/Service/CreateInstance/CreateVm/0x800705b4",
+    "launchedCandidate": false,
+    "wrapperExitCode": 1,
+    "stderrBytes": 0,
+    "startedUtc": "2026-12-02T16:44:25.5136368Z"
+  },
+  "affectedScope": "Windows WSL VM creation and cross-system reachability",
+  "candidateChanges": []
+}

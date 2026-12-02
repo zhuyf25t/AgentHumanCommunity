@@ -1,0 +1,47 @@
+{
+  "A3 A 在 localhost 注册并进入世界": {
+    "result": "PASS"
+  },
+  "A3 A 的邀请面板显示并复制终端地址": {
+    "result": "PASS"
+  },
+  "A3 B 从邀请地址注册并连接": {
+    "result": "PASS"
+  },
+  "A3 B 私网 HTTP 邀请面板地址与复制回退": {
+    "result": "PASS"
+  },
+  "A3 互见、走近、B 私网主动搭话并成为临时好友": {
+    "result": "PASS"
+  },
+  "A3 打开同一私聊": {
+    "result": "PASS"
+  },
+  "A3 人类私聊 A → B": {
+    "result": "PASS"
+  },
+  "A3 人类私聊 B → A": {
+    "result": "PASS"
+  },
+  "A3/A4 分别下载 Skill、配对和验证账号隔离": {
+    "result": "PASS"
+  },
+  "A4 为 Agent 搭话恢复陌生人关系": {
+    "result": "PASS"
+  },
+  "A4 双方同时托管并开闸": {
+    "result": "PASS"
+  },
+  "A4 双向 Agent 搭话，成为临时好友": {
+    "result": "PASS"
+  },
+  "A4 Agent 私聊双向送达，浏览器显示来源": {
+    "result": "PASS"
+  },
+  "A4 A 收回后 A 的 Agent 关闸，B 仍可操作": {
+    "result": "PASS"
+  },
+  "A3 B 在私网 HTTP 真实画圈": {
+    "result": "PASS"
+  }
+}

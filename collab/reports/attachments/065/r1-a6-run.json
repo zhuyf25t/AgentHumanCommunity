@@ -1,0 +1,68 @@
+{
+  "productSha": "32712c3988877683cb698f9e99a32feeebc7e63e",
+  "runnerExitCode": 0,
+  "zipSha256": "73eb845f4c5d24b5705c2acce93d816cea26e08681181dedaaa86691faca056d",
+  "jarSha256": "5cfac2365cdc0bd8028e2dbdae7002e9f840fbb75b67b2d66689bfde481d847e",
+  "entrypointsInJar": {
+    "/assets/index-BrCETUi3.js": "a0e697ffaee772d8df07bbaa91c4cd9b79316de09ebc34d6c1c721a0176f4a52",
+    "/assets/index-DXFHAKAr.css": "8509f9e49baeb83f31be8475e355455bf3510f178e35784d8a79fe903f3c6a86"
+  },
+  "checksPassed": 15,
+  "checksTotal": 15,
+  "environment": {
+    "utc": "2026-12-02T16:40:14.631Z",
+    "event": "环境",
+    "productSha": "32712c3988877683cb698f9e99a32feeebc7e63e",
+    "driverSha256": "834c9c489143339e98704e4d31753f17ffa71ba4c5ca1ea91d5dc7a065e898dd",
+    "os": "Windows_NT 10.0.19044",
+    "node": "v24.11.1",
+    "chromium": "159.0.8154.6",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "topology": "同一 Windows 主机，两次启动独立 Chromium 进程，两套独立 AHC_HOME",
+    "origins": [
+      "http://localhost:28769",
+      "http://172.27.160.1:28769"
+    ],
+    "terminalUrls": [
+      "http://172.27.160.1:28769"
+    ],
+    "guest": null,
+    "ipv4Interfaces": [
+      {
+        "name": "vEthernet (WSL)",
+        "address": "172.27.160.1"
+      }
+    ]
+  },
+  "activeDriver": "062-two/accept-065-windows.cjs",
+  "browserErrors": [
+    {
+      "utc": "2026-12-02T16:43:25.344Z",
+      "event": "浏览器错误",
+      "role": "A",
+      "errors": []
+    },
+    {
+      "utc": "2026-12-02T16:43:25.345Z",
+      "event": "浏览器错误",
+      "role": "B",
+      "errors": []
+    }
+  ],
+  "driverSha256": {
+    "065-a6-lan/build.ps1": "789eb35ebbd40d2c71b1a315c669dc71c06c08a51ed1376d2e11ac6b13ba6c4f",
+    "065-a6-lan/run-original-062.ps1": "526ce83bdb33dbf442f8e69b988f610f19e17e53bc2f805e6deeb87a09412801",
+    "065-a6-lan/publish.py": "c4a8c6ca72f93f138a5e1c72ad5264e0ad1f76538ca168c6f9372a29cc3e2899",
+    "062-two/run-r2.ps1": "ae3076446caab7664834de7b06076ee4eae539a71e3365111f90394e63f940ba",
+    "062-two/accept-r2.cjs": "843e8f119590111b25486888d028306909bd1dd0fe7d81b233fcf0eeba13afaf",
+    "062-two/wsl-browser.cjs": "b1d1f4f2f1e8101dac3f2795192831869eb30933c065370389490e7dfe936885",
+    "062-two/wsl-pipe.cjs": "54e91897f7acf36268e3e4b9458a3f98678519c5f724de0492c87f18dd2dcde4",
+    "062-two/wsl-fontconfig.conf": "2b94046c6852a1c1615e941dac1c4a3f42b5fa313ca76517109fdd6ba9be3756",
+    "062-two/run-065-windows.ps1": "1da17c870b2243b3f26a2bd834233988d89bc46ce9b5e8563c359ec0cfec04a7",
+    "062-two/accept-065-windows.cjs": "834c9c489143339e98704e4d31753f17ffa71ba4c5ca1ea91d5dc7a065e898dd",
+    "build-env.ps1": "2100acae5a829c9f43f3f996085c625e235bd16846cda59083c6d18155d4d221"
+  }
+}

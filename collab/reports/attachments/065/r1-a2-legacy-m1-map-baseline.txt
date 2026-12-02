@@ -1,0 +1,18 @@
+M1 map oracle provenance for candidate 32712c3988877683cb698f9e99a32feeebc7e63e and review baseline 22b3015.
+Commit 22b30155957eee5a63c203d870a7de384cf41f4e
+frontend/e2e/m1-map.spec.ts d28044fce3b02e1f99331a47606782cbd7fcfb86
+frontend/src/art/terrain.ts f4fce2e2c41c19dad0557da60788ba209f9fa71d
+assets/map/m0-auditorium.tmj 73a34b4569e09ed9382db19cba5fc4cd77a08d69
+import { paintMinimap } from "@/art/terrain";
+export function TerrainPreview({ grid, testId }: { grid: TerrainGrid; testId: string }) {
+image.data.set(paintMinimap(grid).data);   // 与世界画布同一套配色（src/art）
+{grid !== null && <TerrainPreview grid={grid} testId="minimap-canvas" />}
+Commit 32712c3988877683cb698f9e99a32feeebc7e63e
+frontend/e2e/m1-map.spec.ts d28044fce3b02e1f99331a47606782cbd7fcfb86
+frontend/src/art/terrain.ts f4fce2e2c41c19dad0557da60788ba209f9fa71d
+assets/map/m0-auditorium.tmj 73a34b4569e09ed9382db19cba5fc4cd77a08d69
+import { paintMinimap } from "@/art/terrain";
+export function TerrainPreview({ grid, testId }: { grid: TerrainGrid; testId: string }) {
+image.data.set(paintMinimap(grid).data);   // 与世界画布同一套配色（src/art）
+{grid !== null && <TerrainPreview grid={grid} testId="minimap-canvas" />}
+Candidate production browser returned [160,97,80,255] for building and [124,195,107,255] for grass. The original test expected [181,101,90,255] and [143,207,107,255]. The unchanged deterministically generated mini-map and map-data blobs, called by both versions of TerrainPreview, explain the same mismatch in the pre-overhaul baseline.

@@ -1,0 +1,36 @@
+{
+  "commit": "32712c3988877683cb698f9e99a32feeebc7e63e",
+  "detached": true,
+  "statusBefore": [],
+  "statusAfter": [],
+  "zip": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-32712c39\\ahc-lan.zip",
+  "jar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-32712c39\\unpacked\\ahc-lan\\ahc-lan.jar",
+  "zipBytes": 243201370,
+  "zipSha256": "73eb845f4c5d24b5705c2acce93d816cea26e08681181dedaaa86691faca056d",
+  "files": [
+    {
+      "name": "ahc-lan.jar",
+      "bytes": 249326873,
+      "sha256": "5cfac2365cdc0bd8028e2dbdae7002e9f840fbb75b67b2d66689bfde481d847e"
+    },
+    {
+      "name": "LAN-PLAY.md",
+      "bytes": 2755,
+      "sha256": "1296b650367d8a083a6577be4c76d463c4545cae8b282e72e7e6eb99dc3ae1e9"
+    },
+    {
+      "name": "start.ps1",
+      "bytes": 1030,
+      "sha256": "f45dd3487c7c26b4ec95f68638483e01f8ea27eb05b2b7a67a0d767d5944106c"
+    },
+    {
+      "name": "start.sh",
+      "bytes": 657,
+      "sha256": "2ea1d8e7ba233147c2caea49c55ce4f4a8730d19d8ed3f2079df31392fcd3d4a"
+    }
+  ],
+  "buildExitCode": 0,
+  "launcherSource": "991665efc80253719b80c90d3a17dd28e26e9bda",
+  "buildStartUtc": "2026-12-02T16:16:37.8542231Z",
+  "buildEndUtc": "2026-12-02T16:19:34.4160065Z"
+}

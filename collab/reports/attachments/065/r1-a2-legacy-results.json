@@ -1,0 +1,1220 @@
+{
+  "productSha": "32712c3988877683cb698f9e99a32feeebc7e63e",
+  "originalSpecsEdited": [
+    "m4-acceptance.spec.ts"
+  ],
+  "cases": {
+    "diag-dev-replay": {
+      "evidence": [
+        "r1-a2-legacy-diag-dev-replay.zip"
+      ],
+      "attempts": [
+        {
+          "name": "diag-dev-replay",
+          "specPath": "frontend/e2e/diag-hidden-movement.spec.ts",
+          "expected": 1,
+          "filter": "A1/A2 replay",
+          "productSha": "32712c3988877683cb698f9e99a32feeebc7e63e",
+          "specBlob": "c26e94e8e78eb04feda3531c8e6bd4bc00fb2f5a",
+          "specSha256": "1db847c09bb27664f87100c628c0b12af72d7897d26d1c0cdc224a5a913e6a7a",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-checkout\\dist\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "5cfac2365cdc0bd8028e2dbdae7002e9f840fbb75b67b2d66689bfde481d847e",
+          "database": "ahc_065_legacy_20261202162429432_17",
+          "pgPort": 55579,
+          "apiPort": 19717,
+          "webPort": 19817,
+          "origin": "http://127.0.0.1:19817",
+          "mode": "dev",
+          "desktop": true,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T16:24:51.517Z",
+          "playwrightExitCode": null,
+          "exitCode": null,
+          "interruption": "Stopped this earlier five-lane test process because host contention invalidated timing and prevented isolated reruns.",
+          "attempt": "run-20261202162429432"
+        }
+      ]
+    },
+    "m0-world": {
+      "evidence": [
+        "r1-a2-legacy-m0-world.zip"
+      ],
+      "attempts": [
+        {
+          "name": "m0-world",
+          "specPath": "frontend/e2e/m0-world.spec.ts",
+          "expected": 1,
+          "productSha": "32712c3988877683cb698f9e99a32feeebc7e63e",
+          "specBlob": "4b1f743795a4a6f6357883880ff7794a8fdbe2fc",
+          "specSha256": "a80d440d4b748f1d0ec81cfb4ddd2fc7953aaf935252809f35b194ea1f4f3546",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-checkout\\dist\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "5cfac2365cdc0bd8028e2dbdae7002e9f840fbb75b67b2d66689bfde481d847e",
+          "database": "ahc_065_legacy_20261202162429432_1",
+          "pgPort": 55579,
+          "apiPort": 19701,
+          "webPort": 19801,
+          "origin": "http://127.0.0.1:19801",
+          "desktop": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T16:24:51.525Z",
+          "playwrightExitCode": 1,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T16:25:52.061Z",
+            "duration": 88704.148,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T16:27:24.875Z",
+          "exitCode": 1,
+          "attempt": "run-20261202162429432",
+          "tests": [
+            {
+              "title": "world status, minimap and big map use the live contract",
+              "line": 7,
+              "status": "unexpected",
+              "errors": [
+                "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m",
+                "Error: page.goto: Test timeout of 30000ms exceeded."
+              ],
+              "skipReason": []
+            }
+          ]
+        },
+        {
+          "name": "m0-world",
+          "specPath": "frontend/e2e/m0-world.spec.ts",
+          "expected": 1,
+          "productSha": "32712c3988877683cb698f9e99a32feeebc7e63e",
+          "specBlob": "4b1f743795a4a6f6357883880ff7794a8fdbe2fc",
+          "specSha256": "a80d440d4b748f1d0ec81cfb4ddd2fc7953aaf935252809f35b194ea1f4f3546",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-checkout\\dist\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "5cfac2365cdc0bd8028e2dbdae7002e9f840fbb75b67b2d66689bfde481d847e",
+          "database": "ahc_065_legacy_20261202163647996_1",
+          "pgPort": 55579,
+          "apiPort": 19701,
+          "webPort": 19801,
+          "origin": "http://127.0.0.1:19801",
+          "frontendMode": "Vite production preview",
+          "desktop": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T16:38:51.629Z",
+          "playwrightExitCode": 0,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T16:39:45.249Z",
+            "duration": 23983.264,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T16:40:09.582Z",
+          "exitCode": 0,
+          "attempt": "run-20261202163647996",
+          "tests": [
+            {
+              "title": "world status, minimap and big map use the live contract",
+              "line": 7,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "m1-auth": {
+      "evidence": [
+        "r1-a2-legacy-m1-auth.zip"
+      ],
+      "attempts": [
+        {
+          "name": "m1-auth",
+          "specPath": "frontend/e2e/m1-auth.spec.ts",
+          "expected": 4,
+          "productSha": "32712c3988877683cb698f9e99a32feeebc7e63e",
+          "specBlob": "2592d660050ef512c18f79cf91c225c1a34772db",
+          "specSha256": "03b7555d1e7f52f4742744dd00ecc01d5b6cf5f622ebde39ffb79a39cab89797",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-checkout\\dist\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "5cfac2365cdc0bd8028e2dbdae7002e9f840fbb75b67b2d66689bfde481d847e",
+          "database": "ahc_065_legacy_20261202162429432_2",
+          "pgPort": 55579,
+          "apiPort": 19702,
+          "webPort": 19802,
+          "origin": "http://127.0.0.1:19802",
+          "desktop": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T16:30:23.096Z",
+          "playwrightExitCode": 1,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T16:31:31.996Z",
+            "duration": 159412.15099999998,
+            "expected": 3,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T16:34:15.146Z",
+          "exitCode": 1,
+          "attempt": "run-20261202162429432",
+          "tests": [
+            {
+              "title": "F3–F5 匿名世界、注册、刷新、登出，以及使用原账号再次登录",
+              "line": 68,
+              "status": "unexpected",
+              "errors": [
+                "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m",
+                "Error: page.goto: Test timeout of 30000ms exceeded."
+              ],
+              "skipReason": []
+            },
+            {
+              "title": "F6 已注册账号输错密码时留在登录页并显示错误",
+              "line": 97,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            },
+            {
+              "title": "F7 新邮箱使用已占用的 handle 时显示冲突提示",
+              "line": 107,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            },
+            {
+              "title": "F8 大写 handle 只提示字段错误，改正后才发送注册请求",
+              "line": 117,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            }
+          ]
+        },
+        {
+          "name": "m1-auth",
+          "specPath": "frontend/e2e/m1-auth.spec.ts",
+          "expected": 4,
+          "productSha": "32712c3988877683cb698f9e99a32feeebc7e63e",
+          "specBlob": "2592d660050ef512c18f79cf91c225c1a34772db",
+          "specSha256": "03b7555d1e7f52f4742744dd00ecc01d5b6cf5f622ebde39ffb79a39cab89797",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-checkout\\dist\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "5cfac2365cdc0bd8028e2dbdae7002e9f840fbb75b67b2d66689bfde481d847e",
+          "database": "ahc_065_legacy_20261202163647996_2",
+          "pgPort": 55579,
+          "apiPort": 19702,
+          "webPort": 19802,
+          "origin": "http://127.0.0.1:19802",
+          "frontendMode": "Vite production preview",
+          "desktop": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T16:42:55.098Z",
+          "playwrightExitCode": 0,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T16:43:43.606Z",
+            "duration": 69786.269,
+            "expected": 4,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T16:44:55.498Z",
+          "exitCode": 0,
+          "attempt": "run-20261202163647996",
+          "tests": [
+            {
+              "title": "F3–F5 匿名世界、注册、刷新、登出，以及使用原账号再次登录",
+              "line": 68,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            },
+            {
+              "title": "F6 已注册账号输错密码时留在登录页并显示错误",
+              "line": 97,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            },
+            {
+              "title": "F7 新邮箱使用已占用的 handle 时显示冲突提示",
+              "line": 107,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            },
+            {
+              "title": "F8 大写 handle 只提示字段错误，改正后才发送注册请求",
+              "line": 117,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "m1-map": {
+      "evidence": [
+        "r1-a2-legacy-m1-map.zip"
+      ],
+      "attempts": [
+        {
+          "name": "m1-map",
+          "specPath": "frontend/e2e/m1-map.spec.ts",
+          "expected": 2,
+          "productSha": "32712c3988877683cb698f9e99a32feeebc7e63e",
+          "specBlob": "d28044fce3b02e1f99331a47606782cbd7fcfb86",
+          "specSha256": "19aab21505dc1649f3eb5e11c7d9e57d1b89d18eb48b0c14a3cd75b2b7a40dde",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-checkout\\dist\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "5cfac2365cdc0bd8028e2dbdae7002e9f840fbb75b67b2d66689bfde481d847e",
+          "database": "ahc_065_legacy_20261202162429432_3",
+          "pgPort": 55579,
+          "apiPort": 19703,
+          "webPort": 19803,
+          "origin": "http://127.0.0.1:19803",
+          "desktop": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T16:27:28.488Z",
+          "playwrightExitCode": 1,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T16:28:29.655Z",
+            "duration": 104843.732,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 2,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T16:30:20.582Z",
+          "exitCode": 1,
+          "attempt": "run-20261202162429432",
+          "tests": [
+            {
+              "title": "匹配的地图在世界、小地图和大地图显示真实地形及居中角色",
+              "line": 65,
+              "status": "unexpected",
+              "errors": [
+                "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m",
+                "Error: page.goto: Test timeout of 30000ms exceeded."
+              ],
+              "skipReason": []
+            },
+            {
+              "title": "地图版本不匹配时显示双方版本，坐标与大地图定位仍可用",
+              "line": 83,
+              "status": "unexpected",
+              "errors": [
+                "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m",
+                "Error: page.goto: Test timeout of 30000ms exceeded."
+              ],
+              "skipReason": []
+            }
+          ]
+        },
+        {
+          "name": "m1-map",
+          "specPath": "frontend/e2e/m1-map.spec.ts",
+          "expected": 2,
+          "productSha": "32712c3988877683cb698f9e99a32feeebc7e63e",
+          "specBlob": "d28044fce3b02e1f99331a47606782cbd7fcfb86",
+          "specSha256": "19aab21505dc1649f3eb5e11c7d9e57d1b89d18eb48b0c14a3cd75b2b7a40dde",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-checkout\\dist\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "5cfac2365cdc0bd8028e2dbdae7002e9f840fbb75b67b2d66689bfde481d847e",
+          "database": "ahc_065_legacy_20261202163647996_3",
+          "pgPort": 55579,
+          "apiPort": 19703,
+          "webPort": 19803,
+          "origin": "http://127.0.0.1:19803",
+          "frontendMode": "Vite production preview",
+          "desktop": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T16:40:09.917Z",
+          "playwrightExitCode": 1,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T16:41:13.374Z",
+            "duration": 100073.28700000001,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T16:42:54.042Z",
+          "exitCode": 1,
+          "attempt": "run-20261202163647996",
+          "tests": [
+            {
+              "title": "匹配的地图在世界、小地图和大地图显示真实地形及居中角色",
+              "line": 65,
+              "status": "unexpected",
+              "errors": [
+                "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m"
+              ],
+              "skipReason": []
+            },
+            {
+              "title": "地图版本不匹配时显示双方版本，坐标与大地图定位仍可用",
+              "line": 83,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "m1-presence": {
+      "evidence": [
+        "r1-a2-legacy-m1-presence.zip"
+      ],
+      "attempts": [
+        {
+          "name": "m1-presence",
+          "specPath": "frontend/e2e/m1-presence.spec.ts",
+          "expected": 3,
+          "productSha": "32712c3988877683cb698f9e99a32feeebc7e63e",
+          "specBlob": "2856c489d022e15f1fb27f8840f31a299938f80d",
+          "specSha256": "b033ea6f4dc25b697f99a0d8c698ff08b5d38f34260637f9b645c5cbd5af46fc",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-checkout\\dist\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "5cfac2365cdc0bd8028e2dbdae7002e9f840fbb75b67b2d66689bfde481d847e",
+          "database": "ahc_065_legacy_20261202162429432_7",
+          "pgPort": 55579,
+          "apiPort": 19707,
+          "webPort": 19807,
+          "origin": "http://127.0.0.1:19807",
+          "desktop": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T16:24:51.406Z",
+          "playwrightExitCode": 1,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T16:25:51.859Z",
+            "duration": 162438.864,
+            "expected": 0,
+            "skipped": 2,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T16:28:36.864Z",
+          "exitCode": 1,
+          "attempt": "run-20261202162429432",
+          "tests": [
+            {
+              "title": "P1 隐藏世界标签页至少六分钟，观察者每十秒仍见 A，并且无需重连",
+              "line": 271,
+              "status": "unexpected",
+              "errors": [
+                "\u001b[31m\"beforeAll\" hook timeout of 90000ms exceeded.\u001b[39m",
+                "Error: page.goto: Target page, context or browser has been closed"
+              ],
+              "skipReason": []
+            },
+            {
+              "title": "P2 关闭最后一个世界页，宽限期内仍在场，100 秒内离开并保持",
+              "line": 296,
+              "status": "skipped",
+              "errors": [],
+              "skipReason": [
+                "Playwright did not run this case after the earlier serial case or shared hook failed."
+              ]
+            },
+            {
+              "title": "P3 关闭后 30 秒重新入场，原位置保留且观察者持续 120 秒看到 A",
+              "line": 328,
+              "status": "skipped",
+              "errors": [],
+              "skipReason": [
+                "Playwright did not run this case after the earlier serial case or shared hook failed."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "m1-profile": {
+      "evidence": [
+        "r1-a2-legacy-m1-profile.zip"
+      ],
+      "attempts": [
+        {
+          "name": "m1-profile",
+          "specPath": "frontend/e2e/m1-profile.spec.ts",
+          "expected": 3,
+          "productSha": "32712c3988877683cb698f9e99a32feeebc7e63e",
+          "specBlob": "7a122746bc118361529c9edd1be9262af7167d01",
+          "specSha256": "1ef8041908517780fc0bdb57004ef5af01d27f0ded2492f4353cf9814dca9f52",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-checkout\\dist\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "5cfac2365cdc0bd8028e2dbdae7002e9f840fbb75b67b2d66689bfde481d847e",
+          "database": "ahc_065_legacy_20261202163647996_4",
+          "pgPort": 55579,
+          "apiPort": 19704,
+          "webPort": 19804,
+          "origin": "http://127.0.0.1:19804",
+          "frontendMode": "Vite production preview",
+          "desktop": false,
+          "unauthRate": "1000",
+          "startedUtc": "2026-12-02T16:44:56.430Z",
+          "playwrightExitCode": 0,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T16:45:45.294Z",
+            "duration": 103257.86,
+            "expected": 3,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T16:47:28.997Z",
+          "exitCode": 0,
+          "attempt": "run-20261202163647996",
+          "tests": [
+            {
+              "title": "C8、C9 匿名直达两个页面时提示登录，世界页隐藏名片和目录入口",
+              "line": 40,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            },
+            {
+              "title": "C3–C5、C9 登录后从世界打开名片，保存全部字段并刷新，拒绝九个标签",
+              "line": 53,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            },
+            {
+              "title": "C6、C7、C9 从世界浏览公开名片，使用服务端游标翻页并返回第一页",
+              "line": 96,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "m1-walk": {
+      "evidence": [
+        "r1-a2-legacy-m1-walk.zip"
+      ],
+      "attempts": [
+        {
+          "name": "m1-walk",
+          "specPath": "frontend/e2e/m1-walk.spec.ts",
+          "expected": 1,
+          "productSha": "32712c3988877683cb698f9e99a32feeebc7e63e",
+          "specBlob": "b2d7924e5f0b22d0c25d993f5d53a4083098b7a1",
+          "specSha256": "4f63000bc2cee46bdff0afd91f887221928ac04f99a3e6bc6c37248f34a8751d",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-checkout\\dist\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "5cfac2365cdc0bd8028e2dbdae7002e9f840fbb75b67b2d66689bfde481d847e",
+          "database": "ahc_065_legacy_20261202162429432_6",
+          "pgPort": 55579,
+          "apiPort": 19706,
+          "webPort": 19806,
+          "origin": "http://127.0.0.1:19806",
+          "desktop": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T16:34:16.452Z",
+          "playwrightExitCode": null,
+          "exitCode": null,
+          "interruption": "Stopped this earlier five-lane test process because host contention invalidated timing and prevented isolated reruns.",
+          "attempt": "run-20261202162429432"
+        },
+        {
+          "name": "m1-walk",
+          "specPath": "frontend/e2e/m1-walk.spec.ts",
+          "expected": 1,
+          "productSha": "32712c3988877683cb698f9e99a32feeebc7e63e",
+          "specBlob": "b2d7924e5f0b22d0c25d993f5d53a4083098b7a1",
+          "specSha256": "4f63000bc2cee46bdff0afd91f887221928ac04f99a3e6bc6c37248f34a8751d",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-checkout\\dist\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "5cfac2365cdc0bd8028e2dbdae7002e9f840fbb75b67b2d66689bfde481d847e",
+          "database": "ahc_065_legacy_20261202163647996_6",
+          "pgPort": 55579,
+          "apiPort": 19706,
+          "webPort": 19806,
+          "origin": "http://127.0.0.1:19806",
+          "frontendMode": "Vite production preview",
+          "desktop": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T16:47:29.459Z",
+          "playwrightExitCode": 1,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T16:48:09.676Z",
+            "duration": 52393.978,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T16:49:02.577Z",
+          "exitCode": 1,
+          "attempt": "run-20261202163647996",
+          "tests": [
+            {
+              "title": "A4 注册、连续行走、撞墙、穿越、标签页接管及双人视野",
+              "line": 187,
+              "status": "unexpected",
+              "errors": [
+                "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed"
+              ],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "m1-ws": {
+      "evidence": [
+        "r1-a2-legacy-m1-ws.zip"
+      ],
+      "attempts": [
+        {
+          "name": "m1-ws",
+          "specPath": "frontend/e2e/m1-ws.spec.ts",
+          "expected": 5,
+          "productSha": "32712c3988877683cb698f9e99a32feeebc7e63e",
+          "specBlob": "633fe5086d12035570be4353f158deace8146b99",
+          "specSha256": "e53679c6edbb7ba3938ff8c203ebb3ea326eb98f10f7e7172e381aa0f0045b5e",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-checkout\\dist\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "5cfac2365cdc0bd8028e2dbdae7002e9f840fbb75b67b2d66689bfde481d847e",
+          "database": "ahc_065_legacy_20261202162429432_5",
+          "pgPort": 55579,
+          "apiPort": 19705,
+          "webPort": 19805,
+          "origin": "http://127.0.0.1:19805",
+          "desktop": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T16:28:38.839Z",
+          "playwrightExitCode": null,
+          "exitCode": null,
+          "interruption": "Stopped this earlier five-lane test process because host contention invalidated timing and prevented isolated reruns.",
+          "attempt": "run-20261202162429432",
+          "tests": [
+            {
+              "title": "B1 匿名页的 WebSocket 握手失败且未收到任何帧",
+              "line": 146,
+              "status": "unexpected",
+              "errors": [
+                "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m",
+                "Error: page.goto: Target page, context or browser has been closed"
+              ],
+              "skipReason": []
+            },
+            {
+              "title": "B2 同账号的两个标签页接收初始角色并接管",
+              "line": 155,
+              "status": "unexpected",
+              "errors": [
+                "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m",
+                "Error: page.goto: Target page, context or browser has been closed"
+              ],
+              "skipReason": []
+            },
+            {
+              "title": "B3 在出生地附近的两个账号能看到对方的人类角色",
+              "line": 167,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            },
+            {
+              "title": "B4 宽限期内角色可见，真实 90 秒到期后收到 Gone 并从 Roster 消失",
+              "line": 188,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            },
+            {
+              "title": "B5 宽限内重新连接，原截止时间过后观察者仍未收到 Gone",
+              "line": 203,
+              "status": "unexpected",
+              "errors": [
+                "Error: worker process exited unexpectedly (code=1, signal=null)"
+              ],
+              "skipReason": []
+            }
+          ]
+        },
+        {
+          "name": "m1-ws",
+          "specPath": "frontend/e2e/m1-ws.spec.ts",
+          "expected": 5,
+          "productSha": "32712c3988877683cb698f9e99a32feeebc7e63e",
+          "specBlob": "633fe5086d12035570be4353f158deace8146b99",
+          "specSha256": "e53679c6edbb7ba3938ff8c203ebb3ea326eb98f10f7e7172e381aa0f0045b5e",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-checkout\\dist\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "5cfac2365cdc0bd8028e2dbdae7002e9f840fbb75b67b2d66689bfde481d847e",
+          "database": "ahc_065_legacy_20261202163647996_5",
+          "pgPort": 55579,
+          "apiPort": 19705,
+          "webPort": 19805,
+          "origin": "http://127.0.0.1:19805",
+          "frontendMode": "Vite production preview",
+          "desktop": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T16:49:02.946Z",
+          "playwrightExitCode": 0,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T16:49:49.691Z",
+            "duration": 233342.656,
+            "expected": 5,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T16:53:43.228Z",
+          "exitCode": 0,
+          "attempt": "run-20261202163647996",
+          "tests": [
+            {
+              "title": "B1 匿名页的 WebSocket 握手失败且未收到任何帧",
+              "line": 146,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            },
+            {
+              "title": "B2 同账号的两个标签页接收初始角色并接管",
+              "line": 155,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            },
+            {
+              "title": "B3 在出生地附近的两个账号能看到对方的人类角色",
+              "line": 167,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            },
+            {
+              "title": "B4 宽限期内角色可见，真实 90 秒到期后收到 Gone 并从 Roster 消失",
+              "line": 188,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            },
+            {
+              "title": "B5 宽限内重新连接，原截止时间过后观察者仍未收到 Gone",
+              "line": 203,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "m2-load": {
+      "evidence": [
+        "r1-a2-legacy-m2-load.zip"
+      ],
+      "attempts": [
+        {
+          "name": "m2-load",
+          "specPath": "frontend/e2e/m2-load.spec.ts",
+          "expected": 1,
+          "productSha": "32712c3988877683cb698f9e99a32feeebc7e63e",
+          "specBlob": "f582fb0b0d74dc3636d6f657fc6b9c44a5fe9e59",
+          "specSha256": "4dc10d7647aafa821247d9e63e0dc371c9ecfcf5e933d8d273fb9a7c8c4d9257",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-checkout\\dist\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "5cfac2365cdc0bd8028e2dbdae7002e9f840fbb75b67b2d66689bfde481d847e",
+          "database": "ahc_065_legacy_20261202162429432_8",
+          "pgPort": 55579,
+          "apiPort": 19708,
+          "webPort": 19808,
+          "origin": "http://127.0.0.1:19808",
+          "desktop": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T16:24:51.509Z",
+          "playwrightExitCode": 1,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T16:25:57.534Z",
+            "duration": 122076.70199999999,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T16:28:01.515Z",
+          "exitCode": 1,
+          "attempt": "run-20261202162429432",
+          "tests": [
+            {
+              "title": "A9 ten independent human Pilots send held random directions for 60 seconds",
+              "line": 17,
+              "status": "unexpected",
+              "errors": [
+                "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m"
+              ],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "m3-circles": {
+      "evidence": [
+        "r1-a2-legacy-m3-circles.zip"
+      ],
+      "attempts": [
+        {
+          "name": "m3-circles",
+          "specPath": "frontend/e2e/m3-circles.spec.ts",
+          "expected": 1,
+          "productSha": "32712c3988877683cb698f9e99a32feeebc7e63e",
+          "specBlob": "5a09e0a65ccf2441ef53894eadec8a0806f76720",
+          "specSha256": "98c4ec634e87179d3569287e5ab32d83f134503626bf1b1a0be87b4ca97a9414",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-checkout\\dist\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "5cfac2365cdc0bd8028e2dbdae7002e9f840fbb75b67b2d66689bfde481d847e",
+          "database": "ahc_065_legacy_20261202162429432_10",
+          "pgPort": 55579,
+          "apiPort": 19710,
+          "webPort": 19810,
+          "origin": "http://127.0.0.1:19810",
+          "desktop": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T16:35:17.325Z",
+          "playwrightExitCode": null,
+          "exitCode": null,
+          "interruption": "Stopped this earlier five-lane test process because host contention invalidated timing and prevented isolated reruns.",
+          "attempt": "run-20261202162429432"
+        }
+      ]
+    },
+    "m3-friends": {
+      "evidence": [
+        "r1-a2-legacy-m3-friends.zip"
+      ],
+      "attempts": [
+        {
+          "name": "m3-friends",
+          "specPath": "frontend/e2e/m3-friends.spec.ts",
+          "expected": 1,
+          "productSha": "32712c3988877683cb698f9e99a32feeebc7e63e",
+          "specBlob": "609b8194568e2851e2a397929c0646aa75839d46",
+          "specSha256": "d4562a1db181d95ea999732099b53181c6e86c7521abba7f33e6dcfd9ab43580",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-checkout\\dist\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "5cfac2365cdc0bd8028e2dbdae7002e9f840fbb75b67b2d66689bfde481d847e",
+          "database": "ahc_065_legacy_20261202162429432_11",
+          "pgPort": 55579,
+          "apiPort": 19711,
+          "webPort": 19811,
+          "origin": "http://127.0.0.1:19811",
+          "desktop": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T16:28:02.510Z",
+          "playwrightExitCode": 1,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T16:29:30.142Z",
+            "duration": 337666.803,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T16:35:13.597Z",
+          "exitCode": 1,
+          "attempt": "run-20261202162429432",
+          "tests": [
+            {
+              "title": "两名玩家搭话、好友、私聊、屏蔽与实际可见性轮询",
+              "line": 258,
+              "status": "unexpected",
+              "errors": [
+                "\u001b[31mTest timeout of 230000ms exceeded.\u001b[39m"
+              ],
+              "skipReason": []
+            }
+          ]
+        },
+        {
+          "name": "m3-friends",
+          "specPath": "frontend/e2e/m3-friends.spec.ts",
+          "expected": 1,
+          "productSha": "32712c3988877683cb698f9e99a32feeebc7e63e",
+          "specBlob": "609b8194568e2851e2a397929c0646aa75839d46",
+          "specSha256": "d4562a1db181d95ea999732099b53181c6e86c7521abba7f33e6dcfd9ab43580",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-checkout\\dist\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "5cfac2365cdc0bd8028e2dbdae7002e9f840fbb75b67b2d66689bfde481d847e",
+          "database": "ahc_065_legacy_20261202163647996_11",
+          "pgPort": 55579,
+          "apiPort": 19711,
+          "webPort": 19811,
+          "origin": "http://127.0.0.1:19811",
+          "frontendMode": "Vite production preview",
+          "desktop": false,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T16:53:43.443Z",
+          "playwrightExitCode": null,
+          "exitCode": null,
+          "interruption": "Stopped at suite boundary to reserve an idle workstation for the separate A1 verification. A committed result exists for every completed suite.",
+          "attempt": "run-20261202163647996"
+        }
+      ]
+    },
+    "m4-acceptance-a5": {
+      "evidence": [
+        "r1-a2-legacy-m4-acceptance-a5.zip"
+      ],
+      "attempts": [
+        {
+          "name": "m4-acceptance-a5",
+          "specPath": "frontend/e2e/m4-acceptance.spec.ts",
+          "expected": 1,
+          "filter": "@043-a5",
+          "productSha": "32712c3988877683cb698f9e99a32feeebc7e63e",
+          "specBlob": "2b504abe2390a34abebf304d8d741fadcf6a8e5d",
+          "specSha256": "c4019698d44df87ecc5831e7695c645463cf840d44d99512a3e1c1dd7fe0cb91",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-checkout\\dist\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "5cfac2365cdc0bd8028e2dbdae7002e9f840fbb75b67b2d66689bfde481d847e",
+          "database": "ahc_065_legacy_20261202162716289_22",
+          "pgPort": 55581,
+          "apiPort": 19722,
+          "webPort": 19822,
+          "origin": "http://127.0.0.1:19822",
+          "desktop": true,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T16:28:55.759Z",
+          "playwrightExitCode": null,
+          "playwrightSignal": null,
+          "finishedUtc": "2026-12-02T16:30:46.199Z",
+          "exitCode": 1,
+          "attempt": "run-20261202162716289",
+          "desktopLauncherExitCode": 1,
+          "testLaunchNote": "Native browser launcher exited before starting Playwright."
+        },
+        {
+          "name": "m4-acceptance-a5",
+          "specPath": "frontend/e2e/m4-acceptance.spec.ts",
+          "expected": 1,
+          "filter": "@043-a5",
+          "productSha": "32712c3988877683cb698f9e99a32feeebc7e63e",
+          "specBlob": "2b504abe2390a34abebf304d8d741fadcf6a8e5d",
+          "specSha256": "c4019698d44df87ecc5831e7695c645463cf840d44d99512a3e1c1dd7fe0cb91",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-checkout\\dist\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "5cfac2365cdc0bd8028e2dbdae7002e9f840fbb75b67b2d66689bfde481d847e",
+          "database": "ahc_065_legacy_20261202163126886_22",
+          "pgPort": 55581,
+          "apiPort": 19722,
+          "webPort": 19822,
+          "origin": "http://127.0.0.1:19822",
+          "desktop": true,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T16:34:52.229Z",
+          "playwrightExitCode": 1,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T16:36:54.251Z",
+            "duration": 243903.24899999998,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T16:41:00.268Z",
+          "exitCode": 1,
+          "attempt": "run-20261202163126886",
+          "tests": [
+            {
+              "title": "A5 真实独立 Codex 配对、进场、黄圈与圈聊 @043-a5",
+              "line": 314,
+              "status": "unexpected",
+              "errors": [
+                "Error: ④ H2 行走并画圈，H3 和 Agent 加入后凝固： 浏览器或 HTTP 检查未完成"
+              ],
+              "skipReason": []
+            }
+          ]
+        },
+        {
+          "name": "m4-acceptance-a5",
+          "specPath": "frontend/e2e/m4-acceptance.spec.ts",
+          "expected": 1,
+          "filter": "@043-a5",
+          "productSha": "32712c3988877683cb698f9e99a32feeebc7e63e",
+          "testDriverSha": "3c38c3d6eb6b2e836d167126a30c06376b924cf9",
+          "specBlob": "4a8445bbabacb075ef39ed6bc7200f8b49124b04",
+          "specSha256": "d07e281f7d8b8a9d4abcc86ea7017a306823673b080902dd2f3859942ef46465",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-checkout\\dist\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "5cfac2365cdc0bd8028e2dbdae7002e9f840fbb75b67b2d66689bfde481d847e",
+          "database": "ahc_065_legacy_20261202164620317_22",
+          "pgPort": 55581,
+          "apiPort": 19722,
+          "webPort": 19822,
+          "origin": "http://127.0.0.1:19822",
+          "frontendMode": "Vite development",
+          "desktop": true,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T16:47:34.594Z",
+          "playwrightExitCode": 0,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T16:48:35.058Z",
+            "duration": 226892.05000000002,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T16:52:22.746Z",
+          "exitCode": 0,
+          "attempt": "run-20261202164620317",
+          "tests": [
+            {
+              "title": "A5 真实独立 Codex 配对、进场、黄圈与圈聊 @043-a5",
+              "line": 316,
+              "status": "expected",
+              "errors": [],
+              "skipReason": []
+            }
+          ]
+        }
+      ]
+    },
+    "m4-acceptance-presence": {
+      "evidence": [
+        "r1-a2-legacy-m4-acceptance-presence.zip"
+      ],
+      "attempts": [
+        {
+          "name": "m4-acceptance-presence",
+          "specPath": "frontend/e2e/m4-acceptance.spec.ts",
+          "expected": 6,
+          "filter": "043 S0",
+          "productSha": "32712c3988877683cb698f9e99a32feeebc7e63e",
+          "specBlob": "2b504abe2390a34abebf304d8d741fadcf6a8e5d",
+          "specSha256": "c4019698d44df87ecc5831e7695c645463cf840d44d99512a3e1c1dd7fe0cb91",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-checkout\\dist\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "5cfac2365cdc0bd8028e2dbdae7002e9f840fbb75b67b2d66689bfde481d847e",
+          "database": "ahc_065_legacy_20261202162429432_16",
+          "pgPort": 55579,
+          "apiPort": 19716,
+          "webPort": 19816,
+          "origin": "http://127.0.0.1:19816",
+          "desktop": true,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T16:24:51.429Z",
+          "playwrightExitCode": 1,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T16:26:15.904Z",
+            "duration": 69978.83799999999,
+            "expected": 0,
+            "skipped": 5,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T16:27:30.537Z",
+          "exitCode": 1,
+          "attempt": "run-20261202162429432",
+          "tests": [
+            {
+              "title": "A6 P1 后台世界页六分钟，Agent 成功且角色在场",
+              "line": 1248,
+              "status": "unexpected",
+              "errors": [
+                "Error: Win32 独立桌面核验失败：null",
+                "Error: H1 有头 Chromium 未退出"
+              ],
+              "skipReason": []
+            },
+            {
+              "title": "A6 P2 关闭最后一页，90 秒后 Agent 阻断且离场",
+              "line": 1293,
+              "status": "skipped",
+              "errors": [],
+              "skipReason": [
+                "Playwright did not run this case after the earlier serial case or shared hook failed."
+              ]
+            },
+            {
+              "title": "A6 P3 60 秒内重开，Agent 与角色连续在场",
+              "line": 1331,
+              "status": "skipped",
+              "errors": [],
+              "skipReason": [
+                "Playwright did not run this case after the earlier serial case or shared hook failed."
+              ]
+            },
+            {
+              "title": "A7 CDP 离线三十秒，S0 无暂停且 H1 自动收到新 Welcome",
+              "line": 1363,
+              "status": "skipped",
+              "errors": [],
+              "skipReason": [
+                "Playwright did not run this case after the earlier serial case or shared hook failed."
+              ]
+            },
+            {
+              "title": "A8 正在移动与挂起观察时接管，Pilot 键盘可移动并恢复 Agent",
+              "line": 1474,
+              "status": "skipped",
+              "errors": [],
+              "skipReason": [
+                "Playwright did not run this case after the earlier serial case or shared hook failed."
+              ]
+            },
+            {
+              "title": "A9 S0 静默六十秒，离场后回到保存的位置格",
+              "line": 1565,
+              "status": "skipped",
+              "errors": [],
+              "skipReason": [
+                "Playwright did not run this case after the earlier serial case or shared hook failed."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "m4-pairing": {
+      "evidence": [
+        "r1-a2-legacy-m4-pairing.zip"
+      ],
+      "attempts": [
+        {
+          "name": "m4-pairing",
+          "specPath": "frontend/e2e/m4-pairing.spec.ts",
+          "expected": 1,
+          "productSha": "32712c3988877683cb698f9e99a32feeebc7e63e",
+          "specBlob": "792127addd4a89bfe93681b30a9dfa9fc186c553",
+          "specSha256": "7e261abb91a107528f69803b89d3b91e8921d6915eba86da76783c76a44736ab",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-checkout\\dist\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "5cfac2365cdc0bd8028e2dbdae7002e9f840fbb75b67b2d66689bfde481d847e",
+          "database": "ahc_065_legacy_20261202162449994_13",
+          "pgPort": 55580,
+          "apiPort": 19713,
+          "webPort": 19813,
+          "origin": "http://127.0.0.1:19813",
+          "desktop": true,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T16:25:51.309Z",
+          "playwrightExitCode": null,
+          "playwrightSignal": null,
+          "finishedUtc": "2026-12-02T16:27:09.538Z",
+          "exitCode": 1,
+          "attempt": "run-20261202162449994",
+          "desktopLauncherExitCode": 1,
+          "testLaunchNote": "Native browser launcher exited before starting Playwright."
+        },
+        {
+          "name": "m4-pairing",
+          "specPath": "frontend/e2e/m4-pairing.spec.ts",
+          "expected": 1,
+          "productSha": "32712c3988877683cb698f9e99a32feeebc7e63e",
+          "specBlob": "792127addd4a89bfe93681b30a9dfa9fc186c553",
+          "specSha256": "7e261abb91a107528f69803b89d3b91e8921d6915eba86da76783c76a44736ab",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-checkout\\dist\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "5cfac2365cdc0bd8028e2dbdae7002e9f840fbb75b67b2d66689bfde481d847e",
+          "database": "ahc_065_legacy_20261202163126886_13",
+          "pgPort": 55581,
+          "apiPort": 19713,
+          "webPort": 19813,
+          "origin": "http://127.0.0.1:19813",
+          "desktop": true,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T16:41:01.139Z",
+          "playwrightExitCode": 1,
+          "playwrightSignal": null,
+          "stats": {
+            "startTime": "2026-12-02T16:42:33.805Z",
+            "duration": 53164.314,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "reportErrors": [],
+          "finishedUtc": "2026-12-02T16:43:30.765Z",
+          "exitCode": 1,
+          "attempt": "run-20261202163126886",
+          "tests": [
+            {
+              "title": "我的 Agent：配对提示、独立凭证、自动检测、吊销、刷新、过期与取消替换",
+              "line": 103,
+              "status": "unexpected",
+              "errors": [
+                "Error: ② 注册后从世界进入：浏览器或 HTTP 操作未完成"
+              ],
+              "skipReason": []
+            }
+          ]
+        },
+        {
+          "name": "m4-pairing",
+          "specPath": "frontend/e2e/m4-pairing.spec.ts",
+          "expected": 1,
+          "productSha": "32712c3988877683cb698f9e99a32feeebc7e63e",
+          "testDriverSha": "32712c3988877683cb698f9e99a32feeebc7e63e",
+          "specBlob": "792127addd4a89bfe93681b30a9dfa9fc186c553",
+          "specSha256": "7e261abb91a107528f69803b89d3b91e8921d6915eba86da76783c76a44736ab",
+          "backendJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-checkout\\dist\\ahc-lan\\ahc-lan.jar",
+          "jarHash": "5cfac2365cdc0bd8028e2dbdae7002e9f840fbb75b67b2d66689bfde481d847e",
+          "database": "ahc_065_legacy_20261202165319319_13",
+          "pgPort": 55581,
+          "apiPort": 19713,
+          "webPort": 19813,
+          "origin": "http://127.0.0.1:19813",
+          "frontendMode": "Vite production preview",
+          "desktop": true,
+          "unauthRate": "default",
+          "startedUtc": "2026-12-02T16:53:41.537Z",
+          "playwrightExitCode": null,
+          "exitCode": null,
+          "interruption": "Stopped at suite boundary to reserve an idle workstation for the separate A1 verification. A committed result exists for every completed suite.",
+          "attempt": "run-20261202165319319"
+        }
+      ]
+    }
+  },
+  "hostEvidence": "r1-a2-legacy-host-provenance.zip",
+  "driverSources": "r1-a2-legacy-driver-sources.zip",
+  "currentDriverFileSha256": {
+    "run.mjs": "27507703edd1b0d525deba687529310d4de70a392f3a4e2dbe05bdbd62367665",
+    "vite.mjs": "47914a23889d461dc986506d0b979a9d9cde5e4f55a0b14677d96ac8054eaae2",
+    "playwright.cjs": "647e32ea226ac0e49e0cc9fa17cb1d4f238f1602763533c6ed9a23ea1802b5c9",
+    "private-desktop.ps1": "8d71555d86ab2311577a0a6e80a064551032c88d94779183c43a8648d205e793",
+    "PrivateWindowStation.cs": "95ef572c78203f4ccfa14d4974ee109bec5178235f07733e8ef10847af829c87",
+    "pack-evidence.py": "504d0e57e3ab711eb2942989b39ddb0c1907d51ffb2d4df54300b59698d98ffb",
+    "prewarm.mjs": "ed8dc0815c5875c21baac0938e4604bcae1edb2c674c79f81fc30fb4c1c4d3db",
+    "failed-steps.cjs": "2b2ad269ceca7689862432d756bee3a6eb93fc9fa9b806bb07d50c82b03713aa",
+    "coordination.mjs": "ff2fadc49eb921eb536914f864b65004d99f1afeb0dc7b3b9932368ea071bc54",
+    "Desktop.cs": "98251df5a39df1e28704db56f4fa97cd5de7bc61b7d6d6ba710344f6ebfb3e1b",
+    "OwnedJob.cs": "82777e05519d89034f13575f7223117ebe1af4424787002358e532ba0ba29f4f"
+  },
+  "runsWithoutSummary": [
+    "run-20261202161726328",
+    "run-20261202161846702",
+    "run-20261202162050002",
+    "run-20261202162429432",
+    "run-20261202163647996",
+    "run-20261202165319319"
+  ]
+}
