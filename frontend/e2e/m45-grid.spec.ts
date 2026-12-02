@@ -215,9 +215,15 @@ for (const [width, height] of [[1366, 768], [2560, 1440]] as const) {
     expect(await scroll()).toEqual({ x: 0, y: 0, w: width, h: height });
     const canvas = await page.getByTestId("world-canvas").boundingBox();
     if (!canvas) throw new Error("canvas not ready");
+    // The prototype fits the full 25 × 15 view at one uniform scale; widescreen adds fogged edges.
     const tilePx = Math.min(width / 25, height / 15);
-    expect(Math.abs(canvas.width / tilePx - 25)).toBeLessThan(0.05);
-    expect(Math.abs(canvas.height / tilePx - 15)).toBeLessThan(0.05);
+    const columns = canvas.width / tilePx;
+    const rows = canvas.height / tilePx;
+    expect(canvas.width).toBeCloseTo(width, 0);
+    expect(canvas.height).toBeCloseTo(height, 0);
+    expect(columns).toBeGreaterThanOrEqual(25 - 0.05);
+    expect(rows).toBeGreaterThanOrEqual(15 - 0.05);
+    expect(Math.min(Math.abs(columns - 25), Math.abs(rows - 15))).toBeLessThan(0.05);
     await page.screenshot({ path: pathFor(info, "viewport-" + width + ".png") });
     await page.keyboard.press("m");
     const viewport = page.getByTestId("big-map-viewport"), surface = page.getByTestId("big-map-surface");
