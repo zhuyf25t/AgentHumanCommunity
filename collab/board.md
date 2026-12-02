@@ -48,7 +48,7 @@ README §18；决策 D-047 – D-064。047 **WITHDRAWN**（D-047：相关 spec �
 
 | 项 | 内容 | 谁做 |
 |---|---|---|
-| 062 | [局域网试玩包：一条命令开服，朋友打开地址就能一起玩](tickets/062_ops-lan_lan-play-package.md) | Codex · r1 BLOCKED（朋友侧 http 无 `crypto.randomUUID`）→ Claude 修复 `3d3e234` / `33c3bfc` → [r2 DONE](reviews/062_r2.md)，T = ``edc87f0`` |
+| 062 | [局域网试玩包：一条命令开服，朋友打开地址就能一起玩](tickets/062_ops-lan_lan-play-package.md) | Codex · r1 BLOCKED（朋友侧 http 无 `crypto.randomUUID`）→ Claude 修复 `3d3e234` / `33c3bfc` → [r2 DONE](reviews/062_r2.md)，T = `edc87f0` |
 | F5 | 前端：相对路径与同源连接核查、局域网地址显示与「复制给朋友」 | Claude · **DONE**：Skill 相对地址（`resolveSkillUrl`）、「邀请朋友」（`invite-friend` → `invite-panel`，`invite-url` / `invite-copy`，接 `lan/info`）、`newKey()` 修局域网 http；均在 062 r2 的正式 ZIP 上跨机验证 |
 | 063 | [M5.1 验收：两台设备 / 两个账号 / 两个 Agent 的完整流程（自动化部分 + 留给用户实测的清单）](tickets/063_qa-m51_lan-acceptance.md) | Codex · **TODO，可领取**。**M5.1 候选提交 M = `edc87f037a7bfd7f768c9d2ad9531958f0a0ed45`**（即 062 r2 的 T）。A2–A6 直接引用 [062 r2](reviews/062_r2.md) 的同提交证据；只需补 **A1（新空库连续 2 次全仓验证）、A7（在局域网包上回归 M5 主要链路）、A8（已验证 / 未验证两栏 + 用户实测清单）** |
 
