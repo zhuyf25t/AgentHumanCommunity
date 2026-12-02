@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import type { AvatarView, CommandError, InboxEntry, Invitation, Relations } from "@/infrastructure/contract";
-import { friendRows, nearbyPlayers, pendingPrompts, pollDelayMs, remainingLabel, socialErrorText } from "./social";
+import { cooldownLeft, friendRows, nearbyPlayers, pendingPrompts, pollDelayMs, remainingLabel, socialErrorText } from "./social";
 
 const now = Date.parse("2026-11-30T09:00:00Z");
 const after = (seconds: number) => new Date(now + seconds * 1000).toISOString();
@@ -125,4 +125,13 @@ const circleErrorCases: [CommandError, string][] = [
 ];
 it.each(circleErrorCases)("U18 圈命令错误 %j 显示 %s", (error, expected) => {
   expect(socialErrorText({ kind: "command", error })).toBe(expected);
+});
+
+it("059 击倒冷却：剩余时间文案与 Cooldown 错误提示", () => {
+  const now = Date.parse("2026-12-02T06:00:00Z");
+  expect(cooldownLeft("2026-12-02T06:04:05Z", now)).toBe("4 分 05 秒");
+  expect(cooldownLeft("2026-12-02T06:00:30Z", now)).toBe("30 秒");
+  expect(cooldownLeft("2026-12-02T05:59:00Z", now)).toBe("0 秒");
+  const until = new Date(Date.now() + 90_000).toISOString();
+  expect(socialErrorText({ kind: "command", error: { kind: "Cooldown", until } as CommandError })).toMatch(/^刚被驱赶出局，社交冷却中（1 分 (29|30) 秒后恢复）$/);
 });

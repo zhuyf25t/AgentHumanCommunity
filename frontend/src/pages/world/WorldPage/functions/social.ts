@@ -71,6 +71,12 @@ const conflictMessages = new Map([
   ["idempotencyKey", "请求冲突，请重试"],
 ]);
 
+/** 击倒后的社交冷却（059）剩余时间，如「4 分 05 秒」「30 秒」。 */
+export function cooldownLeft(until: string, nowMs: number): string {
+  const sec = Math.max(0, Math.ceil((Date.parse(until) - nowMs) / 1000));
+  return sec >= 60 ? `${Math.floor(sec / 60)} 分 ${String(sec % 60).padStart(2, "0")} 秒` : `${sec} 秒`;
+}
+
 export function socialErrorText(failure: Failure): string {
   if (failure.kind === "transport") return fallbackMessage;
   const error = failure.error;
@@ -97,6 +103,7 @@ export function socialErrorText(failure: Failure): string {
       return error.what === "invitation" ? "邀请已过期" : fallbackMessage;
     case "RateLimited": return "操作太频繁，请稍后再试";
     case "Invalid": return error.reason;
+    case "Cooldown": return `刚被驱赶出局，社交冷却中（${cooldownLeft(error.until, Date.now())}后恢复）`;
     default: return fallbackMessage;
   }
 }

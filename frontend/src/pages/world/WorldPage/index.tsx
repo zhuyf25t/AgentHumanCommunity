@@ -153,7 +153,8 @@ export default function WorldPage() {
           <PlayerPopover key={picked.id} accountId={picked.id} at={picked.at} avatar={others.get(picked.id)}
             selfTile={self?.avatar.tile ?? null} onClose={closePicked} />
         )}
-        <PlayerCardHud session={session} rules={worldInfo?.rules ?? null} delegation={mode} controller={avatar?.controller ?? null} />
+        <PlayerCardHud session={session} rules={worldInfo?.rules ?? null} delegation={mode} controller={avatar?.controller ?? null}
+          cooldownUntil={self?.socialCooldownUntil ?? null} />
         <MinimapCorner grid={terrain.grid} map={map} you={tile} onOpen={toggle} />
         <ActionBar onOpenBigMap={toggle} signedIn={accountId !== null} role={role}
           inWorld={connection.kind === "live" && localPos !== null} nearby={nearby} refresh={refresh}

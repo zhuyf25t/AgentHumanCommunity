@@ -1,6 +1,6 @@
 // 左上角玩家卡片：头像、名字、HP、MP、模式（README §11.1）。
 // 未登录时预览满 MP；在线角色从最近一次状态估算回复与消耗。
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { ActorKind, Controller, GameRules } from "@/infrastructure/contract";
 import { postEmpty } from "@/infrastructure/httpClient";
@@ -9,6 +9,7 @@ import { SpriteFace } from "@/shared/SpriteFace";
 import { useCards } from "@/shared/stores/cardStore";
 import { setSession, type SessionState } from "@/shared/stores/sessionStore";
 import { avatarLook } from "../functions/delegation";
+import { cooldownLeft } from "../functions/social";
 import { useMpEstimate } from "../hooks/useMpEstimate";
 
 type Props = {
@@ -16,7 +17,23 @@ type Props = {
   rules: GameRules | null;
   delegation: ActorKind;
   controller: Controller | null;
+  /** 击倒后的社交冷却（059）：期间不能搭话、画圈、邀请、发消息，移动不受限。 */
+  cooldownUntil?: string | null;
 };
+
+function CooldownLine({ until }: { until: string }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  if (Date.parse(until) <= now) return null;
+  return (
+    <p data-testid="hud-cooldown" role="status" className="m-0 rounded-[7px] bg-hp/15 px-1.5 py-0.5 text-hp">
+      被驱赶出局 · 社交冷却 {cooldownLeft(until, now)}（仍可走动）
+    </p>
+  );
+}
 
 function sessionLabel(session: SessionState): string {
   switch (session.kind) {
@@ -29,7 +46,7 @@ function sessionLabel(session: SessionState): string {
   }
 }
 
-export function PlayerCardHud({ session, rules, delegation, controller }: Props) {
+export function PlayerCardHud({ session, rules, delegation, controller, cooldownUntil }: Props) {
   const hpMax = rules?.hpMax ?? 0;
   const hp = controller?.kind === "Agent" ? controller.hp : null;
   const hpRatio = controller && avatarLook(controller, hpMax).hpRatio;
@@ -82,6 +99,7 @@ export function PlayerCardHud({ session, rules, delegation, controller }: Props)
         )}
       </div>
       <div className="mt-1 space-y-0.5 text-xs">
+        {cooldownUntil && <CooldownLine until={cooldownUntil} />}
         <div className="flex justify-between gap-1">
           {hp === null && <p data-testid="hp-immune">HP 不可攻击</p>}
           {session.kind === "signedIn" && (

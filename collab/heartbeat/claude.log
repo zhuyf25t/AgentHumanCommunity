@@ -190,3 +190,4 @@
 2026-12-02T05:12:17Z | claude | trigger=scheduled | local=2026-12-02T00:12:17-05:00 | 058 r2 仍 DOING；F4：名片气泡加 Agent 的 HP 条、驱赶（按 059 冻结端点 POST world/repel，repelRadius 内）与屏蔽 / 解除屏蔽
 2026-12-02T05:28:56Z | claude | trigger=scheduled | local=2026-12-02T00:28:56-05:00 | 评审 058 r2 DONE（T=090d880）；059 可领取；看板 F4 同步
 2026-12-02T05:53:47Z | claude | trigger=scheduled | local=2026-12-02T00:53:47-05:00 | 059 r1 DOING（契约 7acbd16，前端 tsc 无需适配）；前端接 059：主页以 /ws?view=home 连接（Monitor，计入在场，实时社交事件），Repelled → 画布受击效果（抖动、闪红、飘伤害数字）
+2026-12-02T06:12:13Z | claude | trigger=scheduled | local=2026-12-02T01:12:13-05:00 | 059 r1 仍 DOING；前端：Cooldown 错误文案、HUD 击倒冷却倒计时（hud-cooldown，来自 SelfStatus.socialCooldownUntil），/dev/world?cooldown 预览

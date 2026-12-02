@@ -20,6 +20,9 @@ import { setCards } from "@/shared/stores/cardStore";
 import { setCircles } from "@/shared/stores/circleStore";
 import { devCards, devChat, devCircles, devPeople, devRules, devSelf } from "./fixtures";
 
+/** /dev/world?cooldown：预览击倒后的社交冷却（059），从打开页面起 4 分钟。 */
+const devCooldownUntil = new Date(Date.now() + 4 * 60_000).toISOString();
+
 const STEP_MS = 250;
 const DIRS: Readonly<Record<Facing, readonly [number, number]>> = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0] };
 const KEYS: Readonly<Record<string, Facing>> = { KeyW: "N", ArrowUp: "N", KeyS: "S", ArrowDown: "S", KeyA: "W", ArrowLeft: "W", KeyD: "E", ArrowRight: "E" };
@@ -158,7 +161,8 @@ export default function DevWorld() {
       {picked && <PlayerPopover key={picked.id} accountId={picked.id} at={picked.at} avatar={others.get(picked.id)}
         selfTile={self?.tile ?? null} onClose={() => setPicked(null)} />}
       <PlayerCardHud session={{ kind: "signedIn", actor: { account: { id: devSelf.id, email: "dev@example.org", handle: devSelf.handle }, via: "Human" } }}
-        rules={devRules} delegation="Human" controller={{ kind: "Human" }} />
+        rules={devRules} delegation="Human" controller={{ kind: "Human" }}
+        cooldownUntil={new URLSearchParams(location.search).has("cooldown") ? devCooldownUntil : null} />
       <MinimapCorner map={info.map} grid={grid} you={self?.tile ?? null} onOpen={() => undefined} />
       <ActionBar onOpenBigMap={() => undefined} signedIn inWorld role="Pilot" nearby={[]} refresh={() => undefined}
         delegation={null} delegationCommand={{ kind: "idle" }} onToggleDelegation={() => undefined} />
