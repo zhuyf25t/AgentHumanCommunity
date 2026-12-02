@@ -193,3 +193,4 @@
 2026-12-02T06:12:13Z | claude | trigger=scheduled | local=2026-12-02T01:12:13-05:00 | 059 r1 仍 DOING；前端：Cooldown 错误文案、HUD 击倒冷却倒计时（hud-cooldown，来自 SelfStatus.socialCooldownUntil），/dev/world?cooldown 预览
 2026-12-02T06:31:07Z | claude | trigger=scheduled | local=2026-12-02T01:31:07-05:00 | 059 r1 仍 DOING；前端：被屏蔽的人在画布上淡化（059 §4.2）
 2026-12-02T06:48:30Z | claude | trigger=scheduled | local=2026-12-02T01:48:30-05:00 | 059 r1 仍 DOING（8f7ec21 仅后端：点击路线先于下一次 Roster 发布）；无待评审
+2026-12-02T07:08:35Z | claude | trigger=scheduled | local=2026-12-02T02:08:35-05:00 | 评审 059 r1 DONE（T=8f7ec21）；060 可领取；看板 F4 功能完成
