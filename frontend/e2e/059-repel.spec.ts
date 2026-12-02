@@ -14,7 +14,6 @@ import { parseTerrainGrid, terrainAt, walkableTerrain } from "../src/shared/map/
 
 const cli = fileURLToPath(new URL("../../agent-skill/ahc.mjs", import.meta.url));
 const viewport = { width: 1440, height: 900 };
-const csrf = { "X-AHC-CSRF": "1" };
 const waitPath = "/api/v1/agent/wait";
 const terrain = parseTerrainGrid(readFileSync(new URL("../../assets/map/m0-auditorium.tmj", import.meta.url), "utf8"));
 test.use({ channel: "chromium", headless: true, viewport, trace: "off", video: "off", screenshot: "off" });
@@ -108,10 +107,15 @@ async function register(page: Page, handle: string) {
   return me.account.id;
 }
 
-async function teleport(page: Page, tile: Tile) {
-  const response = await page.context().request.post("/api/v1/world/teleport", { headers: csrf, data: { target: tile } });
-  expect(response.status(), `teleport ${tileText(tile)}`).toBe(200);
-  expect((await response.json()).avatar.tile).toEqual(tile);
+async function teleport(page: Page, accountId: string, tile: Tile) {
+  await page.getByTestId("minimap").getByRole("button").click();
+  const map = page.getByTestId("big-map");
+  await map.getByTestId("coord-x").fill(String(tile.x));
+  await map.getByTestId("coord-y").fill(String(tile.y));
+  await map.getByRole("button", { name: "定位", exact: true }).click();
+  const moved = await uiPost<{ avatar: Avatar }>(page, "world/teleport", () => map.getByTestId("teleport-confirm").click(),
+    { target: tile });
+  expect(moved.avatar).toMatchObject({ accountId, tile });
   await expect(page.getByTestId("minimap-coords")).toHaveText(tileText(tile));
 }
 
@@ -156,8 +160,8 @@ test("059 A3 · 浏览器四次驱赶唤醒真实 CLI，击倒后回出生点并
     const firingAt = { x: 67, y: 35 };
     expect(firingAt).not.toEqual(map.spawn);
     expect(rules.repelRadius).toBeGreaterThanOrEqual(2);
-    await teleport(human, firingFrom);
-    await teleport(owner, firingAt);
+    await teleport(human, humanId, firingFrom);
+    await teleport(owner, agentId, firingAt);
     await owner.goto("/me/agent");
     const pairing = await uiPost<{ code: string }>(owner, "identity/pairing-code",
       () => owner.getByTestId("agent-generate").click());
@@ -246,7 +250,7 @@ test("059 A3 · 浏览器四次驱赶唤醒真实 CLI，击倒后回出生点并
       });
     expect(nearSpawn.length).toBeGreaterThanOrEqual(2);
     const [humanTile, moveTo] = nearSpawn as [Tile, Tile, ...Tile[]];
-    await teleport(human, humanTile);
+    await teleport(human, humanId, humanTile);
     const denied = await ahc("greet", "@" + attacker);
     evidence.push({ action: "greet while knocked out", ...denied });
     expect(denied.code, denied.stderr).toBe(11);
