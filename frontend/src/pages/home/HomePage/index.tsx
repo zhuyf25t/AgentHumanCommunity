@@ -3,8 +3,7 @@
 // 圈聊在这里只读（发言需要人在圈里），私聊与永久群照常聊天。059 之后本页以 ?view=home 连接 WS，也算浏览器在场。
 import { useEffect } from "react";
 import { Link } from "react-router";
-import { toCanvas } from "@/art/canvas";
-import { spritePixels } from "@/art/sprites";
+import { SpriteFace } from "@/shared/SpriteFace";
 import { ChatDock } from "@/pages/world/WorldPage/components/ChatDock";
 import { useLoadAsks } from "@/pages/world/WorldPage/components/AskCards";
 import { useConversation } from "@/pages/world/WorldPage/hooks/useConversation";
@@ -30,12 +29,7 @@ const LINKS: ReadonlyArray<{ to: string; label: string; icon: string }> = [
   { to: "/people", label: "用户列表", icon: "@" },
 ];
 
-function Face({ sprite }: { sprite: Parameters<typeof spritePixels>[0] }) {
-  return (
-    <canvas width={16} height={16} className="h-9 w-9 shrink-0 rounded-[9px] bg-raise [image-rendering:pixelated]"
-      ref={(el) => { const ctx = el?.getContext("2d"); if (ctx) { ctx.clearRect(0, 0, 16, 16); ctx.drawImage(toCanvas(spritePixels(sprite, "S", 0)), 0, 0); } }} />
-  );
-}
+const Face = SpriteFace;
 
 export default function HomePage() {
   useLoadSession();

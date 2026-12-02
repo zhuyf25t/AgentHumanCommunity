@@ -5,6 +5,8 @@ import { Link } from "react-router";
 import type { ActorKind, Controller, GameRules } from "@/infrastructure/contract";
 import { postEmpty } from "@/infrastructure/httpClient";
 import type { CommandState } from "@/shared/commandState";
+import { SpriteFace } from "@/shared/SpriteFace";
+import { useCards } from "@/shared/stores/cardStore";
 import { setSession, type SessionState } from "@/shared/stores/sessionStore";
 import { avatarLook } from "../functions/delegation";
 import { useMpEstimate } from "../hooks/useMpEstimate";
@@ -36,6 +38,10 @@ export function PlayerCardHud({ session, rules, delegation, controller }: Props)
   const mp = session.kind === "signedIn" ? (controller ? estimate : null) : mpMax;
   const mpPercent = mp !== null && mpMax > 0 ? 100 * Math.min(1, Math.max(0, mp / mpMax)) : 0;
   const [logout, setLogout] = useState<CommandState<null>>({ kind: "idle" });
+  const accountId = session.kind === "signedIn" ? session.actor.account.id : null;
+  const cards = useCards();   // 自己的名片由 WorldViewport 加载（含 self）
+  const mine = accountId ? cards.get(accountId) : undefined;
+  const sprite = mine?.kind === "known" ? mine.card.face.sprite : null;
 
   async function signOut() {
     setLogout({ kind: "submitting" });
@@ -47,7 +53,9 @@ export function PlayerCardHud({ session, rules, delegation, controller }: Props)
   return (
     <section data-testid="player-card" className="pixel-panel absolute left-3 top-3 w-60 p-2">
       <div className="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-2">
-        <div className="row-span-2 h-10 w-10 border-2 border-ink bg-paper-deep" aria-label="像素头像" />
+        {sprite
+          ? <SpriteFace sprite={sprite} className="row-span-2 h-10 w-10 rounded-[9px]" />
+          : <div className="row-span-2 h-10 w-10 rounded-[9px] bg-raise" aria-label="像素头像" />}
         <div data-testid="session-label" className="col-span-2 break-all text-sm leading-4">{sessionLabel(session)}</div>
         <div data-testid="mode-label" data-delegation={delegation}
           className={delegation === "Agent" ? "text-xs text-agent" : "text-xs text-human"}>
