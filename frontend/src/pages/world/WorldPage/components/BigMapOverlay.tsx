@@ -62,6 +62,8 @@ export function BigMapOverlay({ map, rules, grid, you, zoom, selected, onSelect,
   }, []);
 
   // ── 视口尺寸：缩放 1× 时整张地图正好装进视口（contain）。
+  //    视口隐藏原生滚动条（平移靠拖动 / 触控板）：滚动条出现会让视口变窄变矮、地图再缩一次，
+  //    锚点与「定位」「回到我」就会偏（065 r2 A5）。隐藏后视口尺寸在各缩放档位都不变。
   const viewport = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<{ w: number; h: number } | null>(null);
   useLayoutEffect(() => {
@@ -225,7 +227,7 @@ export function BigMapOverlay({ map, rules, grid, you, zoom, selected, onSelect,
         </header>
 
         <div ref={viewport} data-testid="big-map-viewport" onPointerDown={onPointerDown}
-          className={`relative min-h-0 flex-1 overflow-auto bg-ground [scrollbar-width:thin] ${dragging ? "cursor-grabbing" : "cursor-grab"}`}>
+          className={`relative min-h-0 flex-1 overflow-auto bg-ground [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${dragging ? "cursor-grabbing" : "cursor-grab"}`}>
           <div className="grid place-items-center" style={{ width: contentW || "100%", height: contentH || "100%" }}>
             <div data-testid="big-map-surface" onClick={onSurfaceClick}
               className={`map-surface relative shadow-[0_0_0_1px_var(--color-line)] ${dragging ? "" : "cursor-crosshair"}`}
@@ -266,7 +268,7 @@ export function BigMapOverlay({ map, rules, grid, you, zoom, selected, onSelect,
                 inputMode="numeric" value={yText} onChange={(e) => setYText(e.target.value)} />
             </label>
             <button type="button" className="pixel-button" disabled={typed === null || pending}
-              onClick={() => { if (typed !== null) { choose(typed); centerOn(typed, Math.max(zoom, 2)); } }}>
+              onClick={() => { if (typed !== null) { choose(typed); centerOn(typed, Math.max(zoom, 3)); } }}>
               定位
             </button>
             <span data-testid="selected-label" className="ml-1">
