@@ -15,6 +15,9 @@ val munitCEVersion    = "2.0.0"
 val doobieVersion     = "1.0.0-RC8"
 val flywayVersion     = "11.20.3"
 val jdbcVersion       = "42.7.15"
+val pgBinaryGroup     = "io.zonky.test.postgres"
+val pgBinaryVersion   = "16.16.0"
+lazy val lanResources = taskKey[File]("Stage the built frontend, map and Agent skill for the LAN jar")
 
 lazy val LoadTests = config("loadTests") extend Test
 val excludeLoad = Tests.Argument(TestFrameworks.MUnit, "--exclude-tags=Load")
@@ -33,6 +36,7 @@ lazy val root = (project in file("."))
       "org.flywaydb"                   % "flyway-core"         % flywayVersion,
       "org.flywaydb"                   % "flyway-database-postgresql" % flywayVersion,
       "org.postgresql"                 % "postgresql"          % jdbcVersion,
+      ("io.zonky.test"                 % "embedded-postgres"   % "2.2.3").excludeAll(ExclusionRule(organization = pgBinaryGroup)),
       "org.typelevel"                 %% "cats-effect"         % catsEffectVersion,
       "org.http4s"                    %% "http4s-ember-server" % http4sVersion,
       "com.softwaremill.sttp.tapir"   %% "tapir-core"          % tapirVersion,
@@ -47,6 +51,31 @@ lazy val root = (project in file("."))
       "org.scalameta"                 %% "munit"               % munitVersion   % Test,
       "org.typelevel"                 %% "munit-cats-effect"   % munitCEVersion % Test
     ),
+    libraryDependencies ++= Seq("windows-amd64", "darwin-amd64", "darwin-arm64v8",
+      "linux-amd64", "linux-arm64v8", "linux-amd64-alpine").map(platform =>
+      pgBinaryGroup % s"embedded-postgres-binaries-$platform" % pgBinaryVersion % Runtime),
+    lanResources := {
+      val repo = baseDirectory.value.getParentFile
+      val web = repo / "frontend" / "dist"
+      require((web / "index.html").isFile, "Build the frontend with scripts/lan/build before assembly")
+      val stage = target.value / "lan-resources"
+      IO.delete(stage)
+      IO.copyDirectory(web, stage / "lan" / "web")
+      IO.copyFile(baseDirectory.value / "src" / "assembly" / "logback.xml", stage / "logback.xml")
+      IO.copyFile(repo / "assets" / "map" / "m0-auditorium.tmj", stage / "lan" / "map.tmj")
+      Seq("SKILL.md", "ahc.mjs", "tools.json").foreach { name =>
+        IO.copyFile(repo / "agent-skill" / name, stage / "lan" / "skill" / name)
+      }
+      stage
+    },
+    assembly / mainClass := Some("ahc.LanMain"),
+    assembly / assemblyJarName := "ahc-lan.jar",
+    assembly / fullClasspath := (Runtime / fullClasspath).value :+ Attributed.blank(lanResources.value),
+    assembly / assemblyMergeStrategy := {
+      case path if path.endsWith("module-info.class") => MergeStrategy.discard
+      case path => MergeStrategy.defaultMergeStrategy(path)
+    },
+    Compile / run / mainClass := Some("ahc.Main"),
     Compile / run / fork := true,
     // These suites exercise a real PostgreSQL instance and wall-clock gateway deadlines.
     Test / parallelExecution := false,

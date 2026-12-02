@@ -101,3 +101,10 @@ object MapLoader: // [FROZEN]
     IO.blocking(Files.readString(path, StandardCharsets.UTF_8)).flatMap { text =>
       IO.fromEither(parse(text).leftMap(reason => new IllegalArgumentException(reason)))
     }
+
+  def bundled: IO[LoadedMap] =
+    IO.blocking {
+      val stream = Option(getClass.getResourceAsStream("/lan/map.tmj")).getOrElse(
+        throw IllegalStateException("试玩包缺少地图，请重新构建 ahc-lan.jar"))
+      scala.util.Using.resource(stream)(in => new String(in.readAllBytes(), StandardCharsets.UTF_8))
+    }.flatMap(text => IO.fromEither(parse(text).leftMap(reason => new IllegalArgumentException(reason))))

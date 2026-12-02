@@ -134,6 +134,7 @@ export * from './invited';
 export * from './invitedKind';
 export * from './join';
 export * from './joinKind';
+export * from './lanInfo';
 export * from './leave';
 export * from './leaveKind';
 export * from './left';

@@ -1,6 +1,6 @@
 package ahc
 
-import ahc.infrastructure.{ApiRouter, AppConfig, Auth, Database, HttpServer, MapLoader, RateLimiter, RateLimits}
+import ahc.infrastructure.{ApiRouter, AppConfig, Auth, Database, HttpServer, LanDatabase, LanHttp, MapLoader, RateLimiter, RateLimits}
 import ahc.services.agent.api.AgentApi
 import ahc.services.chat.api.{ChatApi, ConversationAccess}
 import ahc.services.chat.objects.{AccessMode, ConversationKind}
@@ -15,6 +15,7 @@ import ahc.services.world.api.WorldApi
 import ahc.shared.CommandError
 import ahc.shared.SharedTypes.Timestamp
 import cats.effect.{Deferred, IO, IOApp, Resource}
+import cats.syntax.all.*
 import doobie.Transactor
 import fs2.Stream
 import scala.concurrent.duration.*
@@ -43,11 +44,13 @@ object Main extends IOApp.Simple:
       _ <- ready.complete(social.access)
     yield (chat, social)
 
-  val run: IO[Unit] =
+  val run: IO[Unit] = AppConfig.load.flatMap(config => serve(config, reset = false))
+
+  private[ahc] def serve(config: AppConfig, reset: Boolean): IO[Unit] =
     val server = for
-      config <- Resource.eval(AppConfig.load)
-      map <- Resource.eval(MapLoader.load(config.mapPath))
-      xa <- Database.resource(config.db)
+      map <- Resource.eval(if config.lan then MapLoader.bundled else MapLoader.load(config.mapPath))
+      db <- if config.lan then LanDatabase.resource(reset) else Resource.pure[IO, ahc.infrastructure.DbConfig](config.db)
+      xa <- Database.resource(db)
       bus <- EventBus.live
       world <- Resource.make(WorldApi.live(map, xa))(_.snapshotAll)
       snapshots = Stream.awakeEvery[IO](30.seconds).evalMap { _ =>
@@ -79,8 +82,16 @@ object Main extends IOApp.Simple:
         limiter.prune *> logRateStats
       }.compile.drain
       _ <- Resource.make(rateLimitMaintenance.start)(_.cancel)
-      app = ApiRouter.httpApp(Auth.live(identity, gateway, limiter), identity, profile, world, gateway, chat, social, agent,
-        config.cookieSecure, config.publicOrigin, limiter)
+      app = ApiRouter.configured(Auth.live(identity, gateway, limiter), identity, profile, world, gateway, chat, social, agent,
+        config.cookieSecure, config.publicOrigin, limiter, Option.when(config.lan)(config.port.value))
       http <- HttpServer.resource(config, app)
+      _ <- Resource.eval(IO.whenA(config.lan) {
+        LanHttp.addresses(config.port.value).flatMap { info =>
+          IO.println(s"本机打开：http://localhost:${config.port.value}") *>
+            info.urls.traverse_(url => IO.println(s"把这个地址发给朋友：$url")) *>
+            IO.whenA(info.urls.isEmpty)(IO.println("未找到私有 IPv4 地址，请连接同一 Wi-Fi 后重启试玩服。")) *>
+            IO.println("按 Ctrl+C 关服。")
+        }
+      })
     yield http
     server.useForever

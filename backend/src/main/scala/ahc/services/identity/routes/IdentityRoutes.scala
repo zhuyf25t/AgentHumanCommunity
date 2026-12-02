@@ -85,21 +85,22 @@ object IdentityRoutes:
 
   val endpoints: List[AnyEndpoint] = List(me, register, login, logout, pairingCode, pair, revokeAgent, agentLink)
 
-  private def sessionCookie(value: String, maxAge: Long, secure: Boolean): CookieValueWithMeta =
-    CookieValueWithMeta.unsafeApply(value, path = Some("/"), maxAge = Some(maxAge),
-      httpOnly = true, secure = secure, sameSite = Some(Cookie.SameSite.Strict))
+  def serverEndpoints(auth: Auth, identity: IdentityApi, cookieSecure: Boolean,
+      lanMode: Boolean = false): List[ServerEndpoint[Any, IO]] =
+    def sessionCookie(value: String, maxAge: Long): CookieValueWithMeta =
+      CookieValueWithMeta.unsafeApply(value, path = Some("/"), maxAge = Some(maxAge), httpOnly = true,
+        secure = cookieSecure && !lanMode, sameSite = Some(if lanMode then Cookie.SameSite.Lax else Cookie.SameSite.Strict))
 
-  def serverEndpoints(auth: Auth, identity: IdentityApi, cookieSecure: Boolean): List[ServerEndpoint[Any, IO]] =
     def withSession(result: (SessionToken, Actor)): (CookieValueWithMeta, Actor) =
       val (token, actor) = result
-      (sessionCookie(token.value, 30L * 24 * 60 * 60, cookieSecure), actor)
+      (sessionCookie(token.value, 30L * 24 * 60 * 60), actor)
 
     List(
       me.serverSecurityLogic(auth.identify).serverLogicSuccess(actor => _ => IO.pure(actor)),
       register.serverLogic(req => identity.register(req).map(_.map(withSession))),
       login.serverLogic(req => identity.login(req).map(_.map(withSession))),
       logout.serverLogicSuccess { token =>
-        token.fold(IO.unit)(identity.logout).as(sessionCookie("", 0, cookieSecure))
+        token.fold(IO.unit)(identity.logout).as(sessionCookie("", 0))
       },
       pairingCode.serverSecurityLogic(Auth.humanOnly(auth)).serverLogicSuccess(actor => _ => identity.issuePairingCode(actor)),
       pair.serverLogic(identity.pair),

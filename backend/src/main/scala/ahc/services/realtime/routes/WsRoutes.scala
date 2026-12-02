@@ -1,6 +1,6 @@
 package ahc.services.realtime.routes
 
-import ahc.infrastructure.Auth
+import ahc.infrastructure.{Auth, LanHttp}
 import ahc.services.identity.api.IdentityApi
 import ahc.services.identity.objects.ActorKind
 import ahc.services.identity.objects.IdentityTypes.{AccountId, SessionToken}
@@ -47,11 +47,13 @@ object WsRoutes:
     IO.pure(Response[IO](status).withEntity(error.asJson.noSpaces)
       .withContentType(`Content-Type`(MediaType.application.json)))
 
-  def routes(identity: IdentityApi, gateway: Gateway, publicOrigin: String, builder: WebSocketBuilder2[IO]): HttpRoutes[IO] =
+  def routes(identity: IdentityApi, gateway: Gateway, publicOrigin: String, builder: WebSocketBuilder2[IO],
+      lanMode: Boolean = false): HttpRoutes[IO] =
     HttpRoutes.of[IO] {
       case request if request.method == Method.GET && request.pathInfo == wsPath =>
         val origin = request.headers.get(CIString("Origin")).map(_.toList.map(_.value))
-        if !origin.contains(List(publicOrigin)) then reject(Status.Forbidden, CommandError.Forbidden("origin"))
+        val allowed = if lanMode then LanHttp.validOrigin(request, required = true) else origin.contains(List(publicOrigin))
+        if !allowed then reject(Status.Forbidden, CommandError.Forbidden("origin"))
         else if request.headers.get(CIString("Authorization")).nonEmpty then reject(Status.Unauthorized, CommandError.Unauthenticated)
         else
           request.cookies.filter(_.name == Auth.sessionCookie) match

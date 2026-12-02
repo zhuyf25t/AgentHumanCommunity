@@ -4482,3 +4482,11 @@ export const postApiV1AgentAsksAnswerDefaultResponse = zod.union([zod.object({
 }),zod.object({
   "kind": zod.enum(['Unauthenticated'])
 })])
+
+
+/**
+ * @summary 查询可分享的局域网地址
+ */
+export const getApiV1LanInfo200Response = zod.object({
+  "urls": zod.array(zod.string())
+})

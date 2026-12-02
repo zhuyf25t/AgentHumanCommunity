@@ -3384,6 +3384,27 @@
           }
         ]
       }
+    },
+    "/api/v1/lan/info" : {
+      "get" : {
+        "tags" : [
+          "lan"
+        ],
+        "summary" : "查询可分享的局域网地址",
+        "operationId" : "getApiV1LanInfo",
+        "responses" : {
+          "200" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LanInfo"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components" : {
@@ -5363,6 +5384,21 @@
           "kind" : {
             "type" : "string",
             "const" : "Join"
+          }
+        }
+      },
+      "LanInfo" : {
+        "title" : "LanInfo",
+        "type" : "object",
+        "required" : [
+          "urls"
+        ],
+        "properties" : {
+          "urls" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         }
       },

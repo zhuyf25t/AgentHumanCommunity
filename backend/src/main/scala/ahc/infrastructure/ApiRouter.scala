@@ -34,7 +34,7 @@ object ApiRouter:
   /** 所有对外端点的定义（不含逻辑），ContractExport 由此生成契约。 */
   val endpoints: List[AnyEndpoint] =
     IdentityRoutes.endpoints ++ WorldRoutes.endpoints ++ ProfileRoutes.endpoints ++ ChatRoutes.endpoints ++
-      SocialRoutes.endpoints ++ AgentRoutes.endpoints
+      SocialRoutes.endpoints ++ AgentRoutes.endpoints :+ LanHttp.info
 
   // 在收到清单请求时生成正文，端点定义本身不依赖清单。
   private lazy val toolsBody: String = ContractExport.renderTools(ContractExport.toolsDocument)
@@ -66,16 +66,24 @@ object ApiRouter:
   def httpApp(auth: Auth, identity: IdentityApi, profile: ProfileApi, world: WorldApi, gateway: Gateway, chat: ChatApi,
       social: SocialApi, agent: AgentApi, cookieSecure: Boolean, publicOrigin: String,
       limiter: RateLimiter = RateLimiter.unlimited): WebSocketBuilder2[IO] => HttpApp[IO] = // [FROZEN]
+    configured(auth, identity, profile, world, gateway, chat, social, agent, cookieSecure, publicOrigin, limiter, None)
+
+  private[ahc] def configured(auth: Auth, identity: IdentityApi, profile: ProfileApi, world: WorldApi,
+      gateway: Gateway, chat: ChatApi, social: SocialApi, agent: AgentApi, cookieSecure: Boolean,
+      publicOrigin: String, limiter: RateLimiter, lanPort: Option[Int]): WebSocketBuilder2[IO] => HttpApp[IO] =
     val options = Http4sServerOptions.customiseInterceptors[IO]
       .decodeFailureHandler(decodeFailures)
       // Tapir 的缺省解码日志可带原始请求体、Cookie 或解析异常。
       .serverLog(None)
       .options
     val routes = Http4sServerInterpreter[IO](options)
-      .toRoutes(IdentityRoutes.serverEndpoints(auth, identity, cookieSecure) ++
+      .toRoutes(IdentityRoutes.serverEndpoints(auth, identity, cookieSecure, lanMode = lanPort.nonEmpty) ++
         WorldRoutes.serverEndpoints(auth, world, gateway) ++ ProfileRoutes.serverEndpoints(auth, profile) ++
         ChatRoutes.serverEndpoints(auth, chat) ++ SocialRoutes.serverEndpoints(auth, social) ++
-        AgentRoutes.serverEndpoints(auth, gateway, IO(toolsBody), agent))
-    builder => RateLimit.unauthenticated(limiter)(
-      Csrf((WsRoutes.routes(identity, gateway, publicOrigin, builder) <+> routes).orNotFound)
-    )
+        AgentRoutes.serverEndpoints(auth, gateway, IO(toolsBody), agent) :+
+        LanHttp.info.serverLogicSuccess[IO](_ => lanPort.fold(IO.pure(LanInfo(Nil)))(LanHttp.addresses)))
+    builder =>
+      val api = WsRoutes.routes(identity, gateway, publicOrigin, builder, lanMode = lanPort.nonEmpty) <+> routes
+      val all = if lanPort.isDefined then api <+> LanHttp.assets else api
+      val app = RateLimit.unauthenticated(limiter)(Csrf(all.orNotFound))
+      if lanPort.isDefined then LanHttp.guard(app) else app
