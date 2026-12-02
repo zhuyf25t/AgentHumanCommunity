@@ -104,7 +104,14 @@ export const serverFrameResponse = zod.union([zod.object({
   "conversation": zod.string().uuid(),
   "name": zod.string(),
   "owner": zod.string().uuid(),
-  "members": zod.array(zod.string().uuid())
+  "members": zod.array(zod.string().uuid()),
+  "phase": zod.union([zod.object({
+  "kind": zod.enum(['Active'])
+}),zod.object({
+  "deadline": zod.string().datetime({}),
+  "needed": zod.number().int(),
+  "kind": zod.enum(['Voting'])
+})])
 }),
   "kind": zod.enum(['GroupChanged'])
 }),zod.object({

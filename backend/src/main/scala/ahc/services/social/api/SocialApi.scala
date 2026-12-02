@@ -8,7 +8,7 @@ import ahc.services.identity.objects.IdentityTypes.AccountId
 import ahc.services.profile.api.ProfileApi
 import ahc.services.social.objects.*
 import ahc.services.social.objects.SocialTypes.*
-import ahc.services.social.tables.SocialTables
+import ahc.services.social.tables.{GroupTables, SocialTables}
 import ahc.services.world.api.WorldApi
 import ahc.services.world.objects.{BodyMode, GameRules, ShortRef, Tile}
 import ahc.shared.{CommandError, KeyedLocks}
@@ -27,6 +27,10 @@ import java.util.UUID
 import scala.concurrent.duration.*
 
 trait SocialApi: // [FROZEN]
+  def saveAsGroup(actor: Actor, req: SaveAsGroupRequest): IO[Either[CommandError, Group]]
+  def respondGroup(actor: Actor, req: GroupRespondRequest): IO[Either[CommandError, Group]]
+  def inviteGroup(actor: Actor, req: GroupInviteRequest): IO[Either[CommandError, Invitation]]
+  def leaveGroup(actor: Actor, req: GroupRequest): IO[Either[CommandError, Unit]]
   def requests(actor: Actor): IO[Requests]
   def dismissMissed(actor: Actor, request: DismissMissedRequest): IO[Unit]
   def inviteCircle(actor: Actor, request: CircleInviteRequest): IO[Either[CommandError, Invitation]]
@@ -68,6 +72,11 @@ object SocialApi:
       extends SocialApi:
     private type Result[A] = EitherT[IO, CommandError, A]
     private val profiles = ProfileApi.live(xa)
+    private val groups = new PermanentGroups(xa, chat, events, clock)
+    def saveAsGroup(actor: Actor, req: SaveAsGroupRequest) = groups.save(actor, req)
+    def respondGroup(actor: Actor, req: GroupRespondRequest) = groups.respond(actor, req)
+    def inviteGroup(actor: Actor, req: GroupInviteRequest) = groups.invite(actor, req)
+    def leaveGroup(actor: Actor, req: GroupRequest) = groups.leave(actor, req)
     private val rules = GameRules.default
     private def tempExpiry(at: Timestamp): Timestamp = at.plusSeconds(3600L * rules.tempFriendTtlHours)
 
@@ -595,6 +604,7 @@ object SocialApi:
             yield ()
           } }
         }
+        _ <- groups.sweep(now)
         recipients <- SocialTables.inboxWork(now).transact(xa)
         _ <- recipients.traverse_(refresh(_, now))
         _ <- SocialTables.clearOld(now).transact(xa)
@@ -626,7 +636,14 @@ object SocialApi:
 
       override private[ahc] def chargeWithNotification(actor: Actor, conversation: ConversationId): IO[Either[CommandError, IO[Unit]]] =
         val account = actor.account.id
-        world.spend(account, rules.messageCost).map(_.map(_ => selfChanged(account)))
+        world.spend(account, rules.messageCost).flatMap {
+          case Left(CommandError.Conflict("notInWorld")) =>
+            GroupTables.isActiveChat(conversation).transact(xa).flatMap {
+              case true => world.spendGroupMessage(account, rules.messageCost).map(_.map(_ => selfChanged(account)))
+              case false => IO.pure(Left(notInWorld))
+            }
+          case result => IO.pure(result.map(_ => selfChanged(account)))
+        }
 
       def posted(conversation: ConversationId, author: AccountId, at: Timestamp): IO[Unit] =
         SocialTables.extend(conversation, author, tempExpiry(at)).transact(xa)
@@ -639,4 +656,7 @@ object SocialApi:
         (for
           direct <- SocialTables.readable(me)
           circles <- SocialTables.readableCircles(me)
-        yield direct.map(c => (c, ConversationKind.Direct)) ++ circles).transact(xa)
+          groups <- GroupTables.forMember(me)
+        yield direct.map(c => (c, ConversationKind.Direct)) ++ circles ++ groups.collect {
+          case g if g.phase == GroupPhase.Active => (g.conversation, ConversationKind.InGroup(g.id))
+        }).transact(xa)

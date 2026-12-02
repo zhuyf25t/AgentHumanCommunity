@@ -764,7 +764,8 @@
         "conversation",
         "name",
         "owner",
-        "members"
+        "members",
+        "phase"
       ],
       "properties" : {
         "id" : {
@@ -788,6 +789,63 @@
             "type" : "string",
             "format" : "uuid"
           }
+        },
+        "phase" : {
+          "$ref" : "#/$defs/GroupPhase"
+        }
+      }
+    },
+    "GroupPhase" : {
+      "title" : "GroupPhase",
+      "oneOf" : [
+        {
+          "$ref" : "#/$defs/Active"
+        },
+        {
+          "$ref" : "#/$defs/Voting"
+        }
+      ],
+      "discriminator" : {
+        "propertyName" : "kind",
+        "mapping" : {
+          "Active" : "#/$defs/Active",
+          "Voting" : "#/$defs/Voting"
+        }
+      }
+    },
+    "Active" : {
+      "title" : "Active",
+      "type" : "object",
+      "required" : [
+        "kind"
+      ],
+      "properties" : {
+        "kind" : {
+          "type" : "string",
+          "const" : "Active"
+        }
+      }
+    },
+    "Voting" : {
+      "title" : "Voting",
+      "type" : "object",
+      "required" : [
+        "deadline",
+        "needed",
+        "kind"
+      ],
+      "properties" : {
+        "deadline" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "needed" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "kind" : {
+          "type" : "string",
+          "const" : "Voting"
         }
       }
     },

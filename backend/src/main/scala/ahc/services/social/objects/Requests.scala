@@ -1,7 +1,7 @@
 package ahc.services.social.objects
 
 import ahc.services.identity.objects.IdentityTypes.AccountId
-import ahc.services.social.objects.SocialTypes.{ChannelName, CircleId}
+import ahc.services.social.objects.SocialTypes.{ChannelName, CircleId, GroupId}
 import ahc.shared.JsonConventions.given
 import ahc.shared.SharedTypes.{IdempotencyKey, Timestamp}
 import io.circe.Codec
@@ -20,5 +20,9 @@ final case class OtherRequest(other: AccountId) derives Codec.AsObject, Schema /
 final case class CircleCreateRequest(name: ChannelName, key: IdempotencyKey) derives Codec.AsObject, Schema // [FROZEN]
 final case class CircleRespondRequest(circle: CircleId, accept: Boolean) derives Codec.AsObject, Schema // [FROZEN]
 final case class CircleRequest(circle: CircleId) derives Codec.AsObject, Schema // [FROZEN]
+final case class SaveAsGroupRequest(circle: CircleId, name: ChannelName) derives Codec.AsObject, Schema
+final case class GroupRespondRequest(group: GroupId, accept: Boolean) derives Codec.AsObject, Schema
+final case class GroupInviteRequest(group: GroupId, to: AccountId) derives Codec.AsObject, Schema
+final case class GroupRequest(group: GroupId) derives Codec.AsObject, Schema
 final case class CircleRenameRequest(circle: CircleId, name: ChannelName) derives Codec.AsObject, Schema // [FROZEN]
 final case class CircleOpennessRequest(circle: CircleId, openness: Openness) derives Codec.AsObject, Schema // [FROZEN]

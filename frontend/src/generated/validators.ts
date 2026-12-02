@@ -1594,6 +1594,366 @@ export const getApiV1ChatInboxDefaultResponse = zod.union([zod.object({
 
 
 /**
+ * 请携带 X-AHC-CSRF: 1。仅人类圈主可在黄圈发起，成员有 24 小时亲手选择。
+ * @summary 发起永久群表决
+ */
+export const postApiV1SocialCircleSaveAsGroupBody = zod.object({
+  "circle": zod.string().uuid(),
+  "name": zod.string()
+})
+
+
+export const postApiV1SocialCircleSaveAsGroup200Response = zod.object({
+  "id": zod.string().uuid(),
+  "conversation": zod.string().uuid(),
+  "name": zod.string(),
+  "owner": zod.string().uuid(),
+  "members": zod.array(zod.string().uuid()),
+  "phase": zod.union([zod.object({
+  "kind": zod.enum(['Active'])
+}),zod.object({
+  "deadline": zod.string().datetime({}),
+  "needed": zod.number().int(),
+  "kind": zod.enum(['Voting'])
+})])
+})
+
+
+export const postApiV1SocialCircleSaveAsGroup400Response = zod.union([zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Conflict'])
+}),zod.object({
+  "until": zod.string().datetime({}),
+  "kind": zod.enum(['Cooldown'])
+}),zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Forbidden'])
+}),zod.object({
+  "field": zod.string(),
+  "reason": zod.string(),
+  "kind": zod.enum(['Invalid'])
+}),zod.object({
+  "required": zod.number(),
+  "current": zod.number(),
+  "kind": zod.enum(['NotEnoughMp'])
+}),zod.object({
+  "what": zod.string(),
+  "kind": zod.enum(['NotFound'])
+}),zod.object({
+  "maxDistance": zod.number(),
+  "kind": zod.enum(['OutOfRange'])
+}),zod.object({
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])),
+  "kind": zod.enum(['Paused'])
+}),zod.object({
+  "retryAfterMs": zod.number().int(),
+  "kind": zod.enum(['RateLimited'])
+}),zod.object({
+  "kind": zod.enum(['Unauthenticated'])
+})])
+
+
+export const postApiV1SocialCircleSaveAsGroupDefaultResponse = zod.union([zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Conflict'])
+}),zod.object({
+  "until": zod.string().datetime({}),
+  "kind": zod.enum(['Cooldown'])
+}),zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Forbidden'])
+}),zod.object({
+  "field": zod.string(),
+  "reason": zod.string(),
+  "kind": zod.enum(['Invalid'])
+}),zod.object({
+  "required": zod.number(),
+  "current": zod.number(),
+  "kind": zod.enum(['NotEnoughMp'])
+}),zod.object({
+  "what": zod.string(),
+  "kind": zod.enum(['NotFound'])
+}),zod.object({
+  "maxDistance": zod.number(),
+  "kind": zod.enum(['OutOfRange'])
+}),zod.object({
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])),
+  "kind": zod.enum(['Paused'])
+}),zod.object({
+  "retryAfterMs": zod.number().int(),
+  "kind": zod.enum(['RateLimited'])
+}),zod.object({
+  "kind": zod.enum(['Unauthenticated'])
+})])
+
+
+/**
+ * 请携带 X-AHC-CSRF: 1。接受后加入，拒绝后关闭邀请。
+ * @summary 本人回应永久群表决或邀请
+ */
+export const postApiV1SocialGroupRespondBody = zod.object({
+  "group": zod.string().uuid(),
+  "accept": zod.boolean()
+})
+
+
+export const postApiV1SocialGroupRespond200Response = zod.object({
+  "id": zod.string().uuid(),
+  "conversation": zod.string().uuid(),
+  "name": zod.string(),
+  "owner": zod.string().uuid(),
+  "members": zod.array(zod.string().uuid()),
+  "phase": zod.union([zod.object({
+  "kind": zod.enum(['Active'])
+}),zod.object({
+  "deadline": zod.string().datetime({}),
+  "needed": zod.number().int(),
+  "kind": zod.enum(['Voting'])
+})])
+})
+
+
+export const postApiV1SocialGroupRespond400Response = zod.union([zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Conflict'])
+}),zod.object({
+  "until": zod.string().datetime({}),
+  "kind": zod.enum(['Cooldown'])
+}),zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Forbidden'])
+}),zod.object({
+  "field": zod.string(),
+  "reason": zod.string(),
+  "kind": zod.enum(['Invalid'])
+}),zod.object({
+  "required": zod.number(),
+  "current": zod.number(),
+  "kind": zod.enum(['NotEnoughMp'])
+}),zod.object({
+  "what": zod.string(),
+  "kind": zod.enum(['NotFound'])
+}),zod.object({
+  "maxDistance": zod.number(),
+  "kind": zod.enum(['OutOfRange'])
+}),zod.object({
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])),
+  "kind": zod.enum(['Paused'])
+}),zod.object({
+  "retryAfterMs": zod.number().int(),
+  "kind": zod.enum(['RateLimited'])
+}),zod.object({
+  "kind": zod.enum(['Unauthenticated'])
+})])
+
+
+export const postApiV1SocialGroupRespondDefaultResponse = zod.union([zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Conflict'])
+}),zod.object({
+  "until": zod.string().datetime({}),
+  "kind": zod.enum(['Cooldown'])
+}),zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Forbidden'])
+}),zod.object({
+  "field": zod.string(),
+  "reason": zod.string(),
+  "kind": zod.enum(['Invalid'])
+}),zod.object({
+  "required": zod.number(),
+  "current": zod.number(),
+  "kind": zod.enum(['NotEnoughMp'])
+}),zod.object({
+  "what": zod.string(),
+  "kind": zod.enum(['NotFound'])
+}),zod.object({
+  "maxDistance": zod.number(),
+  "kind": zod.enum(['OutOfRange'])
+}),zod.object({
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])),
+  "kind": zod.enum(['Paused'])
+}),zod.object({
+  "retryAfterMs": zod.number().int(),
+  "kind": zod.enum(['RateLimited'])
+}),zod.object({
+  "kind": zod.enum(['Unauthenticated'])
+})])
+
+
+/**
+ * 请携带 X-AHC-CSRF: 1。仅限已成立且未满 50 人的群。
+ * @summary 群主邀请永久好友
+ */
+export const postApiV1SocialGroupInviteBody = zod.object({
+  "group": zod.string().uuid(),
+  "to": zod.string().uuid()
+})
+
+export const postApiV1SocialGroupInvite200Response = zod.object({
+  "from": zod.string().uuid(),
+  "to": zod.string().uuid(),
+  "subject": zod.union([zod.object({
+  "kind": zod.enum(['Acquaint'])
+}),zod.object({
+  "kind": zod.enum(['Promote'])
+}),zod.object({
+  "circle": zod.string().uuid(),
+  "kind": zod.enum(['ToCircle'])
+}),zod.object({
+  "group": zod.string().uuid(),
+  "kind": zod.enum(['ToGroup'])
+})]),
+  "expiresAt": zod.string().datetime({}).optional()
+})
+
+
+export const postApiV1SocialGroupInvite400Response = zod.union([zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Conflict'])
+}),zod.object({
+  "until": zod.string().datetime({}),
+  "kind": zod.enum(['Cooldown'])
+}),zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Forbidden'])
+}),zod.object({
+  "field": zod.string(),
+  "reason": zod.string(),
+  "kind": zod.enum(['Invalid'])
+}),zod.object({
+  "required": zod.number(),
+  "current": zod.number(),
+  "kind": zod.enum(['NotEnoughMp'])
+}),zod.object({
+  "what": zod.string(),
+  "kind": zod.enum(['NotFound'])
+}),zod.object({
+  "maxDistance": zod.number(),
+  "kind": zod.enum(['OutOfRange'])
+}),zod.object({
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])),
+  "kind": zod.enum(['Paused'])
+}),zod.object({
+  "retryAfterMs": zod.number().int(),
+  "kind": zod.enum(['RateLimited'])
+}),zod.object({
+  "kind": zod.enum(['Unauthenticated'])
+})])
+
+
+export const postApiV1SocialGroupInviteDefaultResponse = zod.union([zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Conflict'])
+}),zod.object({
+  "until": zod.string().datetime({}),
+  "kind": zod.enum(['Cooldown'])
+}),zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Forbidden'])
+}),zod.object({
+  "field": zod.string(),
+  "reason": zod.string(),
+  "kind": zod.enum(['Invalid'])
+}),zod.object({
+  "required": zod.number(),
+  "current": zod.number(),
+  "kind": zod.enum(['NotEnoughMp'])
+}),zod.object({
+  "what": zod.string(),
+  "kind": zod.enum(['NotFound'])
+}),zod.object({
+  "maxDistance": zod.number(),
+  "kind": zod.enum(['OutOfRange'])
+}),zod.object({
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])),
+  "kind": zod.enum(['Paused'])
+}),zod.object({
+  "retryAfterMs": zod.number().int(),
+  "kind": zod.enum(['RateLimited'])
+}),zod.object({
+  "kind": zod.enum(['Unauthenticated'])
+})])
+
+
+/**
+ * 请携带 X-AHC-CSRF: 1。群主离开时由最早加入的成员继任。
+ * @summary 退出永久群
+ */
+export const postApiV1SocialGroupLeaveBody = zod.object({
+  "group": zod.string().uuid()
+})
+
+
+export const postApiV1SocialGroupLeave400Response = zod.union([zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Conflict'])
+}),zod.object({
+  "until": zod.string().datetime({}),
+  "kind": zod.enum(['Cooldown'])
+}),zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Forbidden'])
+}),zod.object({
+  "field": zod.string(),
+  "reason": zod.string(),
+  "kind": zod.enum(['Invalid'])
+}),zod.object({
+  "required": zod.number(),
+  "current": zod.number(),
+  "kind": zod.enum(['NotEnoughMp'])
+}),zod.object({
+  "what": zod.string(),
+  "kind": zod.enum(['NotFound'])
+}),zod.object({
+  "maxDistance": zod.number(),
+  "kind": zod.enum(['OutOfRange'])
+}),zod.object({
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])),
+  "kind": zod.enum(['Paused'])
+}),zod.object({
+  "retryAfterMs": zod.number().int(),
+  "kind": zod.enum(['RateLimited'])
+}),zod.object({
+  "kind": zod.enum(['Unauthenticated'])
+})])
+
+
+export const postApiV1SocialGroupLeaveDefaultResponse = zod.union([zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Conflict'])
+}),zod.object({
+  "until": zod.string().datetime({}),
+  "kind": zod.enum(['Cooldown'])
+}),zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Forbidden'])
+}),zod.object({
+  "field": zod.string(),
+  "reason": zod.string(),
+  "kind": zod.enum(['Invalid'])
+}),zod.object({
+  "required": zod.number(),
+  "current": zod.number(),
+  "kind": zod.enum(['NotEnoughMp'])
+}),zod.object({
+  "what": zod.string(),
+  "kind": zod.enum(['NotFound'])
+}),zod.object({
+  "maxDistance": zod.number(),
+  "kind": zod.enum(['OutOfRange'])
+}),zod.object({
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])),
+  "kind": zod.enum(['Paused'])
+}),zod.object({
+  "retryAfterMs": zod.number().int(),
+  "kind": zod.enum(['RateLimited'])
+}),zod.object({
+  "kind": zod.enum(['Unauthenticated'])
+})])
+
+
+/**
  * 人类收件箱按到达顺序列出待处理请求，另列排队数与七天内错过的请求。
  * @summary 查看待处理与错过的请求
  */
@@ -1941,7 +2301,14 @@ export const getApiV1SocialRelations200Response = zod.object({
   "conversation": zod.string().uuid(),
   "name": zod.string(),
   "owner": zod.string().uuid(),
-  "members": zod.array(zod.string().uuid())
+  "members": zod.array(zod.string().uuid()),
+  "phase": zod.union([zod.object({
+  "kind": zod.enum(['Active'])
+}),zod.object({
+  "deadline": zod.string().datetime({}),
+  "needed": zod.number().int(),
+  "kind": zod.enum(['Voting'])
+})])
 })),
   "incoming": zod.array(zod.object({
   "from": zod.string().uuid(),
@@ -2301,7 +2668,14 @@ export const postApiV1SocialFriendRespond200Response = zod.object({
   "conversation": zod.string().uuid(),
   "name": zod.string(),
   "owner": zod.string().uuid(),
-  "members": zod.array(zod.string().uuid())
+  "members": zod.array(zod.string().uuid()),
+  "phase": zod.union([zod.object({
+  "kind": zod.enum(['Active'])
+}),zod.object({
+  "deadline": zod.string().datetime({}),
+  "needed": zod.number().int(),
+  "kind": zod.enum(['Voting'])
+})])
 })),
   "incoming": zod.array(zod.object({
   "from": zod.string().uuid(),

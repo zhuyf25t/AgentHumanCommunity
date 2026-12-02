@@ -51,6 +51,9 @@ final case class GameRules( // [FROZEN]
 ) derives Codec.AsObject, Schema
 
 object GameRules:
+  val groupVoteHours = 24
+  val groupMemberLimit = 50
+
   val default: GameRules = GameRules( // [FROZEN] 字段；数值可在调参工单中修改
     mpMax = Mp(100),
     mpRegenPerSec = 4.0,

@@ -38,6 +38,8 @@ trait WorldApi: // [FROZEN]
   def snapshotAll: IO[Unit]
   def avatars: IO[List[AvatarView]] // [FROZEN]
   def spend(account: AccountId, cost: Mp): IO[Either[CommandError, SelfStatus]] // [FROZEN]
+  private[ahc] def spendGroupMessage(account: AccountId, cost: Mp): IO[Either[CommandError, Unit]] =
+    spend(account, cost).map(_.void)
   def delegation(account: AccountId): IO[ActorKind] // [FROZEN]
   def setDelegation(account: AccountId, delegation: ActorKind): IO[Unit] // [FROZEN]
   def agentSeen(account: AccountId): IO[Unit] // [FROZEN]
@@ -385,20 +387,35 @@ object WorldApi:
       yield ()
 
       def spend(account: AccountId, cost: Mp): IO[Either[CommandError, SelfStatus]] = locks.withKey(account) {
+        clock.flatMap(now => spendOnline(account, cost, now))
+      }
+
+      override private[ahc] def spendGroupMessage(account: AccountId, cost: Mp): IO[Either[CommandError, Unit]] = locks.withKey(account) {
         clock.flatMap { now =>
-          online.modify { current =>
-            current.get(account) match
-              case None => (current, Left(notInWorld))
-              case Some(previous) =>
-                val avatar = settled(previous, now)
-                Vitals.spend(avatar.state.mp, cost) match
-                  case Left(error) => (current, Left(error))
-                  case Right(balance) =>
-                    val next = avatar.copy(state = avatar.state.copy(mp = balance))
-                    (current.updated(account, next), Right(status(account, next)))
+          spendOnline(account, cost, now).flatMap {
+            case Left(`notInWorld`) =>
+              WorldTables.loadOrCreate(account, map.meta.spawn, now, rules).flatMap { (tile, mp, _, since, _) =>
+                val balance = Vitals.spend(Vitals.regenMp(mp, since, now, rules), cost)
+                balance.traverse_(left => WorldTables.save(account, AvatarState(tile, Facing.S, left, now, tile), None))
+                  .as(balance.void)
+              }.transact(xa)
+            case result => IO.pure(result.void)
           }
         }
       }
+
+      private def spendOnline(account: AccountId, cost: Mp, now: Timestamp): IO[Either[CommandError, SelfStatus]] =
+        online.modify { current =>
+          current.get(account) match
+            case None => (current, Left(notInWorld))
+            case Some(previous) =>
+              val avatar = settled(previous, now)
+              Vitals.spend(avatar.state.mp, cost) match
+                case Left(error) => (current, Left(error))
+                case Right(balance) =>
+                  val next = avatar.copy(state = avatar.state.copy(mp = balance))
+                  (current.updated(account, next), Right(status(account, next)))
+        }
 
       // Called under the account lock before a leave or mode change. Drop pending snapshots
       // and prevent new captures while the transaction owns the persisted avatar state.

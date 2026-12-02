@@ -140,6 +140,215 @@ class CircleSpec extends CatsEffectSuite:
   private def scenario(title: String)(run: Scene => IO[Unit]): Unit =
     test(title) { db().gate.permit.use(_ => scene.flatMap(run)) }
 
+  private def vote(s: Scene, group: Group, player: Actor, accept: Boolean = true) =
+    s.social.respondGroup(player, GroupRespondRequest(group.id, accept))
+
+  private def found(s: Scene, circle: Circle) =
+    s.social.saveAsGroup(s.a, SaveAsGroupRequest(circle.id, unnamed)).map(ok)
+
+  private def addFourth(s: Scene, circle: Circle): IO[Unit] =
+    s.openness(s.a, circle, Openness.Open).map(ok) *> s.move(s.d, nearby) *> s.join(s.d, circle).map(ok).void
+
+  private def activeGroup(s: Scene): IO[Group] =
+    for
+      circle <- s.settled
+      group <- found(s, circle)
+      _ <- s.at(121) *> vote(s, group, s.b).map(ok)
+      active <- vote(s, group, s.c).map(ok) // Same clock instant as B; ownership still follows admission order.
+    yield active
+
+  scenario("G1 only the human owner of a settled circle may start one ballot; votes require human credentials") { s =>
+    for
+      circle <- s.create()
+      req = SaveAsGroupRequest(circle.id, unnamed)
+      early <- s.social.saveAsGroup(s.a, req)
+      _ <- s.accept(s.b, circle).map(ok) *> s.accept(s.c, circle).map(ok)
+      _ <- s.at(120) *> s.social.sweepCircles
+      other <- s.social.saveAsGroup(s.b, req)
+      agent <- s.social.saveAsGroup(s.a.copy(via = ActorKind.Agent), req)
+      startResults <- List.fill(2)(s.social.saveAsGroup(s.a, req)).parSequence
+      group = startResults.flatMap(_.toOption).head
+      denied <- vote(s, group, s.b.copy(via = ActorKind.Agent))
+      unauthorized <- vote(s, group, s.d)
+      before <- s.chat.history(s.a, group.conversation, None, 10)
+      inbox <- s.social.requests(s.b)
+      notices <- s.messages(circle)
+    yield
+      assertEquals(early, Left(CommandError.Conflict("notSettled")))
+      assertEquals(other, Left(CommandError.Forbidden("circleOwner")))
+      assertEquals(agent, Left(CommandError.Forbidden("humanOnly")))
+      assertEquals(startResults.count(_.isRight), 1)
+      assert(startResults.contains(Left(CommandError.Conflict("votePending"))))
+      assertEquals(group.members, List(s.a.account.id))
+      assertEquals(group.phase, GroupPhase.Voting(start.plusSeconds(86520), 3))
+      assertEquals(denied, Left(CommandError.Forbidden("humanOnly")))
+      assertEquals(unauthorized, Left(CommandError.NotFound("invitation")))
+      assert(before.isLeft)
+      assertEquals(inbox.pending.find(_.subject == InvitationSubject.ToGroup(group.id)).flatMap(_.expiresAt), Some(start.plusSeconds(86520)))
+      assertEquals(notices.count(_.contains("24 小时")), 1)
+  }
+
+  scenario("G2 even at quorum a ballot waits for the last answer, activates once, and grants only members remote chat") { s =>
+    for
+      circle <- s.settled
+      _ <- addFourth(s, circle)
+      group <- found(s, circle)
+      _ <- vote(s, group, s.b).map(ok)
+      earlier <- vote(s, group, s.c).map(ok)
+      last <- vote(s, group, s.d, false).map(ok)
+      replay <- vote(s, group, s.d, false)
+      _ <- s.social.sweepCircles
+      _ <- s.move(s.a, far)
+      text = MessageBody.parse("异地群聊").toOption.get
+      sent <- s.chat.send(s.a, SendRequest(group.conversation, text, key()))
+      refused <- s.chat.send(s.d, SendRequest(group.conversation, text, key()))
+      inbox <- s.chat.inbox(s.c)
+      history <- s.chat.history(s.c, group.conversation, None, 10).map(ok)
+      notices <- s.messages(circle)
+    yield
+      assert(earlier.phase.isInstanceOf[GroupPhase.Voting])
+      assertEquals(last.phase, GroupPhase.Active)
+      assertEquals(last.members.toSet, Set(s.a, s.b, s.c).map(_.account.id))
+      assert(replay.isLeft)
+      assert(sent.isRight && refused.isLeft)
+      assert(inbox.exists(_.channel == ConversationKind.InGroup(group.id)))
+      assertEquals(history.count(_.body.value == s"永久群「${unnamed.value}」成立"), 1)
+      assertEquals(notices.count(_.endsWith("成立")), 1)
+  }
+
+  scenario("G3 exact deadline settles accepted members, archives missing votes and never admits a late response") { s =>
+    for
+      circle <- s.settled
+      _ <- addFourth(s, circle)
+      group <- found(s, circle)
+      _ <- List(s.b, s.c).traverse_(p => vote(s, group, p).map(ok))
+      _ <- s.at(86520)
+      late <- vote(s, group, s.d)
+      _ <- s.social.sweepCircles *> s.social.sweepCircles
+      current <- s.social.relations(s.a)
+      missed <- s.social.requests(s.d)
+    yield
+      assert(late.isLeft)
+      assertEquals(current.groups.map(_.phase), List(GroupPhase.Active))
+      assertEquals(current.groups.head.members.toSet, Set(s.a, s.b, s.c).map(_.account.id))
+      assert(missed.missed.exists(_.invitation.subject == InvitationSubject.ToGroup(group.id)))
+  }
+
+  scenario("G4 insufficient votes discard the group and its chat, close invitations and allow a fresh vote") { s =>
+    for
+      circle <- s.settled
+      original <- found(s, circle)
+      _ <- vote(s, original, s.b).map(ok) *> vote(s, original, s.c, false).map(ok)
+      relations <- s.social.relations(s.a)
+      history <- s.chat.history(s.a, original.conversation, None, 10)
+      second <- found(s, circle)
+      _ <- s.at(86520) *> s.social.sweepCircles
+      notices <- s.messages(circle)
+      remaining <- s.social.requests(s.b)
+    yield
+      assertEquals(relations.groups, Nil)
+      assert(history.isLeft)
+      assertNotEquals(original.id, second.id)
+      assertEquals(notices.count(_.contains("人数不足")), 2)
+      assert(!remaining.pending.exists(_.subject == InvitationSubject.ToGroup(second.id)))
+  }
+
+  scenario("G5 only the active human owner can invite a permanent friend; acceptance, transfer and final leave") { s =>
+    for
+      group <- activeGroup(s)
+      req = GroupInviteRequest(group.id, s.d.account.id)
+      unauthorized <- s.social.inviteGroup(s.b, req)
+      agent <- s.social.inviteGroup(s.a.copy(via = ActorKind.Agent), req)
+      stranger <- s.social.inviteGroup(s.a, req)
+      _ <- s.move(s.d, center)
+      _ <- s.social.acquaint(s.a, AcquaintRequest(s.d.account.id, key())).map(ok)
+      _ <- s.social.respond(s.d, RespondRequest(s.a.account.id, InvitationSubject.Acquaint, true)).map(ok)
+      temporary <- s.social.inviteGroup(s.a, req)
+      _ <- ahc.services.social.tables.SocialTables.promote(s.a.account.id, s.d.account.id).transact(db().xa)
+      sent <- s.social.inviteGroup(s.a, req).map(ok)
+      _ <- vote(s, group, s.d, false).map(ok)
+      _ <- s.social.inviteGroup(s.a, req).map(ok)
+      accepted <- s.at(123) *> vote(s, group, s.d).map(ok)
+      _ <- s.social.leaveGroup(s.a, GroupRequest(group.id)).map(ok)
+      after <- s.social.relations(s.b)
+      _ <- List(s.b, s.c, s.d).traverse_(p => s.social.leaveGroup(p, GroupRequest(group.id)).map(ok))
+      last <- s.social.relations(s.d)
+    yield
+      assertEquals(unauthorized, Left(CommandError.Forbidden("groupOwner")))
+      assertEquals(agent, Left(CommandError.Forbidden("humanOnly")))
+      assertEquals(stranger, Left(CommandError.Forbidden("permanentFriend")))
+      assertEquals(temporary, stranger)
+      assertEquals(sent.subject, InvitationSubject.ToGroup(group.id))
+      assertEquals(accepted.members.size, 4)
+      assertEquals(after.groups.head.owner, s.b.account.id)
+      assertEquals(last.groups, Nil)
+  }
+
+  scenario("G6 a full group refuses new invitations and cannot overbook the final seat") { s =>
+    for
+      group <- activeGroup(s)
+      _ <- List(s.d, s.people(4)).traverse_ { p =>
+        s.move(p, center) *> s.social.acquaint(s.a, AcquaintRequest(p.account.id, key())).map(ok) *>
+          s.social.respond(p, RespondRequest(s.a.account.id, InvitationSubject.Acquaint, true)).map(ok) *>
+          ahc.services.social.tables.SocialTables.promote(s.a.account.id, p.account.id).transact(db().xa)
+      }
+      _ <- sql"""WITH added AS (
+                INSERT INTO accounts(id,email,handle,password_hash,created_at)
+                SELECT gen_random_uuid(), 'full' || i || '@example.invalid', 'full' || i, 'unused', now()
+                FROM generate_series(1,46) i RETURNING id)
+                INSERT INTO group_members(group_id,account_id,joined_at) SELECT ${group.id.value},id,now() FROM added""".update.run.transact(db().xa)
+      _ <- List(s.d, s.people(4)).traverse_(p => s.social.inviteGroup(s.a, GroupInviteRequest(group.id, p.account.id)).map(ok))
+      results <- List(s.d, s.people(4)).parTraverse(p => vote(s, group, p))
+      current <- s.social.relations(s.a)
+      full <- s.social.inviteGroup(s.a, GroupInviteRequest(group.id, s.people(5).account.id))
+    yield
+      assertEquals(results.count(_.isRight), 1)
+      assert(results.contains(Left(CommandError.Conflict("groupFull"))))
+      assertEquals(current.groups.head.members.size, 50)
+      assertEquals(full, Left(CommandError.Conflict("groupFull")))
+  }
+
+  scenario("G7 a group member at home sends without entering the world and retains the exact MP charge on rejoin") { s =>
+    for
+      group <- activeGroup(s)
+      map <- ahc.infrastructure.MapLoader.load(java.nio.file.Path.of("../assets/map/m0-auditorium.tmj"))
+      world <- ahc.services.world.api.WorldApi.live(map, db().xa, s.time.get)
+      internal = ChatApi.live(db().xa, ConversationAccess.denyAll, s.time.get)
+      social <- SocialApi.live(db().xa, internal, world, s.time.get)
+      chat = ChatApi.live(db().xa, social.access, s.time.get)
+      request = SendRequest(group.conversation, MessageBody.parse("从主页发言").toOption.get, key())
+      message <- chat.send(s.b, request).map(ok)
+      replay <- chat.send(s.b, request).map(ok)
+      stillOutside <- world.selfStatus(s.b.account.id)
+      returned <- world.enter(s.b.account.id)
+    yield
+      assertEquals(replay, message)
+      assertEquals(stillOutside, None)
+      assertEquals(returned.mp, GameRules.default.mpMax - GameRules.default.messageCost)
+  }
+
+  scenario("G8 a queued vote retains the same 24-hour deadline when its inbox slot becomes available") { s =>
+    for
+      circle <- s.settled
+      _ <- sql"""INSERT INTO invitations(from_id,to_id,subject,subject_id,queued)
+                 SELECT ${s.a.account.id.value},${s.b.account.id.value},'circle',gen_random_uuid(),false
+                 FROM generate_series(1,20)""".update.run.transact(db().xa)
+      group <- found(s, circle)
+      queued <- s.social.requests(s.b)
+      hidden <- vote(s, group, s.b)
+      _ <- sql"""DELETE FROM invitations WHERE arrival_seq = (SELECT min(arrival_seq) FROM invitations
+                 WHERE to_id = ${s.b.account.id.value} AND subject = 'circle')""".update.run.transact(db().xa)
+      activated <- s.at(80000) *> s.social.requests(s.b)
+      result <- vote(s, group, s.b).map(ok)
+    yield
+      assertEquals(queued.queued, 1)
+      assert(!queued.pending.exists(_.subject == InvitationSubject.ToGroup(group.id)))
+      assert(hidden.isLeft)
+      assertEquals(activated.pending.find(_.subject == InvitationSubject.ToGroup(group.id)).flatMap(_.expiresAt),
+        Some(start.plusSeconds(86520)))
+      assert(result.members.contains(s.b.account.id))
+  }
+
   scenario("K1 creation charges 15 MP and invites only unblocked players inside the circle") { s =>
     for
       _ <- s.move(s.a, Tile(50, 37))

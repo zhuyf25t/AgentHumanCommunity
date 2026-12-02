@@ -7,6 +7,8 @@
 
 export * from './acquaint';
 export * from './acquaintKind';
+export * from './active';
+export * from './activeKind';
 export * from './actorKind';
 export * from './agent';
 export * from './agentGate';
@@ -49,6 +51,7 @@ export * from './goneKind';
 export * from './group';
 export * from './groupChanged';
 export * from './groupChangedKind';
+export * from './groupPhase';
 export * from './human';
 export * from './humanKind';
 export * from './invitation';
@@ -99,6 +102,8 @@ export * from './toCircle';
 export * from './toCircleKind';
 export * from './toGroup';
 export * from './toGroupKind';
+export * from './voting';
+export * from './votingKind';
 export * from './walk';
 export * from './walkKind';
 export * from './welcome';

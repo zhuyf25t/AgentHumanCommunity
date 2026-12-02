@@ -4,6 +4,7 @@
  * AgentHumanCommunity API
  * OpenAPI spec version: v1
  */
+import type { GroupPhase } from './groupPhase';
 
 export interface Group {
   id: string;
@@ -11,4 +12,5 @@ export interface Group {
   name: string;
   owner: string;
   members: string[];
+  phase: GroupPhase;
 }

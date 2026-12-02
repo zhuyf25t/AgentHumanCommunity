@@ -5,7 +5,7 @@ import ahc.services.chat.objects.{AccessMode, ConversationKind}
 import ahc.services.chat.objects.ChatTypes.ConversationId
 import ahc.services.identity.objects.IdentityTypes.AccountId
 import ahc.services.social.objects.*
-import ahc.services.social.objects.SocialTypes.{ChannelName, CircleId}
+import ahc.services.social.objects.SocialTypes.{ChannelName, CircleId, GroupId}
 import ahc.services.world.objects.{GameRules, Tile}
 import ahc.shared.SharedTypes.{IdempotencyKey, Timestamp}
 import cats.syntax.all.*
@@ -66,13 +66,14 @@ private[social] object SocialTables:
     case _ => throw IllegalArgumentException("Not a friendship invitation")
 
   private val invitations = fr"""SELECT from_id, to_id, subject, subject_id, expires_at FROM invitations
-                                 WHERE subject IN ('acquaint', 'promote', 'circle')"""
-  private given Read[Invitation] = Read[(AccountId, AccountId, String, Option[CircleId], Option[Timestamp])].map {
+                                 WHERE subject IN ('acquaint', 'promote', 'circle', 'group')"""
+  private given Read[Invitation] = Read[(AccountId, AccountId, String, Option[UUID], Option[Timestamp])].map {
     (from, to, name, id, expiresAt) =>
       val subject = (name, id) match
         case ("acquaint", None)     => InvitationSubject.Acquaint
         case ("promote", None)      => InvitationSubject.Promote
-        case ("circle", Some(circle)) => InvitationSubject.ToCircle(circle)
+        case ("circle", Some(id))   => InvitationSubject.ToCircle(CircleId(id))
+        case ("group", Some(id))    => InvitationSubject.ToGroup(GroupId(id))
         case _ => throw IllegalStateException(s"Invalid invitation subject in database: $name")
       Invitation(from, to, subject, expiresAt)
   }
@@ -114,7 +115,7 @@ private[social] object SocialTables:
                         WHERE to_id = ${id.value} AND NOT queued)
                ), admitted AS (
                  UPDATE invitations i SET queued = false, expires_at = CASE WHEN subject IN ('acquaint','promote')
-                   THEN ${utc(now.plusSeconds(rules.inviteTtlSec))}::timestamptz END
+                   THEN ${utc(now.plusSeconds(rules.inviteTtlSec))}::timestamptz ELSE i.expires_at END
                  FROM next WHERE i.arrival_seq = next.arrival_seq RETURNING i.*
                ) SELECT from_id,to_id,subject,subject_id,expires_at FROM admitted ORDER BY arrival_seq""".query[Invitation].to[List]
     yield delivered
@@ -122,11 +123,12 @@ private[social] object SocialTables:
   def saveInvite(inv: Invitation, key: Option[IdempotencyKey], now: Timestamp): ConnectionIO[(Invitation, List[Invitation])] =
     val (kind, target) = inv.subject match
       case InvitationSubject.ToCircle(id) => ("circle", Some(id.value))
+      case InvitationSubject.ToGroup(id) => ("group", Some(id.value))
       case other => (subjectName(other), None)
     for
       _ <- lockInbox(inv.to)
-      _ <- sql"""INSERT INTO invitations(from_id,to_id,subject,subject_id,idempotency_key,queued)
-                 VALUES (${inv.from.value},${inv.to.value},$kind,$target,${key.map(_.value)},true)""".update.run
+      _ <- sql"""INSERT INTO invitations(from_id,to_id,subject,subject_id,idempotency_key,queued,expires_at)
+                 VALUES (${inv.from.value},${inv.to.value},$kind,$target,${key.map(_.value)},true,${inv.expiresAt.map(utc)})""".update.run
       delivered <- refreshInbox(inv.to, now)
     yield (delivered.find(i => i.from == inv.from && i.subject == inv.subject).getOrElse(inv), delivered)
 
@@ -135,6 +137,9 @@ private[social] object SocialTables:
           HAVING bool_or(expires_at <= ${utc(now)}) OR
                  (bool_or(queued) AND count(*) FILTER (WHERE NOT queued) < ${GameRules.default.pendingRequestCap})
           ORDER BY to_id""".query[AccountId].to[List]
+
+  def archiveExpiredGroup(id: GroupId, now: Timestamp): ConnectionIO[Unit] =
+    archive(fr"subject = 'group' AND subject_id = ${id.value} AND expires_at <= ${utc(now)}", fr"expires_at")
 
   def clearOld(now: Timestamp): ConnectionIO[Unit] =
     sql"DELETE FROM missed_requests WHERE expired_at <= ${utc(now.plusSeconds(-86400L * GameRules.default.missedKeepDays))}".update.run *>
@@ -294,13 +299,14 @@ private[social] object SocialTables:
                        FROM friendships WHERE (a = ${me.value} OR b = ${me.value}) AND (expires_at IS NULL OR expires_at > ${utc(now)})
                        ORDER BY 1""".query[(AccountId, ConversationId, Option[Timestamp])].to[List]
       friends <- friendships(me, rows)
+      groups <- GroupTables.forMember(me)
       circles <- (circleRows ++ fr"""WHERE c.phase <> 'dissolved' AND EXISTS
                                      (SELECT 1 FROM circle_members m WHERE m.circle_id = c.id AND m.account_id = ${me.value})
                                      ORDER BY c.created_at, c.id""").query[(Circle, Timestamp)].to[List]
       invites <- (invitations ++ fr"""AND (to_id = ${me.value} OR from_id = ${me.value}) AND NOT queued AND (expires_at IS NULL OR expires_at > ${utc(now)})
                                       ORDER BY arrival_seq""").query[Invitation].to[List]
       blocks <- sql"SELECT blocked_id FROM blocks WHERE blocker_id = ${me.value} ORDER BY blocked_id".query[AccountId].to[List]
-    yield Relations(friends, circles.map(_._1), Nil,
+    yield Relations(friends, circles.map(_._1), groups,
       invites.filter(_.to == me), invites.filter(_.from == me), blocks)
 
   def allowed(me: AccountId, c: ConversationId, mode: AccessMode, now: Timestamp): ConnectionIO[Boolean] =
@@ -310,7 +316,9 @@ private[social] object SocialTables:
                                    AND NOT EXISTS (SELECT 1 FROM blocks WHERE
                                      (blocker_id = f.a AND blocked_id = f.b) OR (blocker_id = f.b AND blocked_id = f.a))"""
     (fr"""SELECT EXISTS (SELECT 1 FROM friendships f WHERE conversation_id = ${c.value}
-          AND (a = ${me.value} OR b = ${me.value})""" ++ writable ++ fr")").query[Boolean].unique
+          AND (a = ${me.value} OR b = ${me.value})""" ++ writable ++ fr"""
+          UNION ALL SELECT 1 FROM groups g JOIN group_members m ON m.group_id = g.id
+          WHERE g.conversation_id = ${c.value} AND g.vote_deadline IS NULL AND m.account_id = ${me.value})""").query[Boolean].unique
 
   def readable(me: AccountId): ConnectionIO[List[ConversationId]] =
     sql"SELECT conversation_id FROM friendships WHERE a = ${me.value} OR b = ${me.value} ORDER BY conversation_id"
@@ -327,4 +335,7 @@ private[social] object SocialTables:
           UNION
           SELECT m.account_id FROM circles c JOIN circle_members m ON m.circle_id = c.id
             WHERE c.conversation_id = ${c.value}
+          UNION
+          SELECT m.account_id FROM groups g JOIN group_members m ON m.group_id = g.id
+            WHERE g.conversation_id = ${c.value} AND g.vote_deadline IS NULL
           ORDER BY account_id""".query[AccountId].to[List]

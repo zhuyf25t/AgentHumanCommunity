@@ -23,6 +23,7 @@ enum ConversationCategory: // [FROZEN]
 trait ChatApi: // [FROZEN]
   def createConversation(category: ConversationCategory): IO[ConversationId]
   def postSystem(conversation: ConversationId, body: MessageBody): IO[Message]
+  private[ahc] def publishPosted(message: Message): IO[Unit]
   def send(actor: Actor, request: SendRequest): IO[Either[CommandError, Message]]
   def history(actor: Actor, conversation: ConversationId, before: Option[MessageSeq], limit: Int): IO[Either[CommandError, List[Message]]]
   def markRead(actor: Actor, request: ReadRequest): IO[Either[CommandError, Unit]]
@@ -32,6 +33,17 @@ trait ChatApi: // [FROZEN]
   def lastMessageAt(conversations: List[ConversationId]): IO[Map[ConversationId, Timestamp]] // [FROZEN]
 
 object ChatApi:
+  // Group membership and its announcements commit together, including the message sequence and hash.
+  private[ahc] def createGroupConversation(id: ConversationId, now: Timestamp): ConnectionIO[Unit] =
+    ChatTables.create(id, ConversationCategory.Group, now)
+
+  private[ahc] def groupAnnouncement(id: ConversationId, text: String, now: Timestamp): ConnectionIO[Message] =
+    for
+      body <- MessageBody.parse(text).leftMap(reason => IllegalArgumentException(reason)).liftTo[ConnectionIO]
+      result <- ChatTables.append(id, Author.System, body, None, now.pure[ConnectionIO])
+      message <- result.leftMap(error => IllegalStateException(s"群系统消息写入失败：$error")).liftTo[ConnectionIO]
+    yield message
+
   /** 一次读取这些私聊里各玩家的发言数；系统消息没有 author_id。 */
   private[ahc] def playerMessageCounts(conversations: List[ConversationId]): ConnectionIO[Map[(ConversationId, AccountId), Int]] =
     if conversations.isEmpty then Map.empty[(ConversationId, AccountId), Int].pure[ConnectionIO]
@@ -61,7 +73,7 @@ object ChatApi:
     private def logPublishFailure(error: Throwable): IO[Unit] =
       IO.println(s"聊天事件发布失败（${error.getClass.getSimpleName}）").attempt.void
 
-    private def publishPosted(message: Message): IO[Unit] =
+    private[ahc] def publishPosted(message: Message): IO[Unit] =
       if events eq ChatEvents.noop then IO.unit
       else IO.defer(access.audience(message.conversation)).flatMap(events.posted(message, _)).handleErrorWith(logPublishFailure)
 

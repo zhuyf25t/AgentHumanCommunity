@@ -20,13 +20,18 @@ final case class Friendship(other: AccountId, conversation: ConversationId, tier
     derives Codec.AsObject,
       Schema
 
+enum GroupPhase derives ConfiguredCodec, Schema:
+  case Voting(deadline: Timestamp, needed: Int)
+  case Active
+
 /** 永久群：由 Settled 圈结成，不依赖地理位置。 */
 final case class Group( // [FROZEN]
     id: GroupId,
     conversation: ConversationId,
     name: ChannelName,
     owner: AccountId,
-    members: List[AccountId]
+    members: List[AccountId],
+    phase: GroupPhase
 ) derives Codec.AsObject, Schema
 
 /** 邀请的主题。四种邀请的生命周期完全相同（发出 → 等待 → 接受/拒绝/过期），只有主题不同。 */

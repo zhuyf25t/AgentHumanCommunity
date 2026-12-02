@@ -1340,6 +1340,287 @@
         ]
       }
     },
+    "/api/v1/social/circle/save-as-group" : {
+      "post" : {
+        "tags" : [
+          "social"
+        ],
+        "summary" : "发起永久群表决",
+        "description" : "请携带 X-AHC-CSRF: 1。仅人类圈主可在黄圈发起，成员有 24 小时亲手选择。",
+        "operationId" : "postApiV1SocialCircleSave-as-group",
+        "parameters" : [
+          {
+            "name" : "ahc_session",
+            "in" : "cookie",
+            "required" : false,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveAsGroupRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Group"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          }
+        },
+        "security" : [
+          {
+            "sessionCookie" : [
+            ]
+          },
+          {
+            "agentBearer" : [
+            ]
+          }
+        ]
+      }
+    },
+    "/api/v1/social/group/respond" : {
+      "post" : {
+        "tags" : [
+          "social"
+        ],
+        "summary" : "本人回应永久群表决或邀请",
+        "description" : "请携带 X-AHC-CSRF: 1。接受后加入，拒绝后关闭邀请。",
+        "operationId" : "postApiV1SocialGroupRespond",
+        "parameters" : [
+          {
+            "name" : "ahc_session",
+            "in" : "cookie",
+            "required" : false,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GroupRespondRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Group"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          }
+        },
+        "security" : [
+          {
+            "sessionCookie" : [
+            ]
+          },
+          {
+            "agentBearer" : [
+            ]
+          }
+        ]
+      }
+    },
+    "/api/v1/social/group/invite" : {
+      "post" : {
+        "tags" : [
+          "social"
+        ],
+        "summary" : "群主邀请永久好友",
+        "description" : "请携带 X-AHC-CSRF: 1。仅限已成立且未满 50 人的群。",
+        "operationId" : "postApiV1SocialGroupInvite",
+        "parameters" : [
+          {
+            "name" : "ahc_session",
+            "in" : "cookie",
+            "required" : false,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GroupInviteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Invitation"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          }
+        },
+        "security" : [
+          {
+            "sessionCookie" : [
+            ]
+          },
+          {
+            "agentBearer" : [
+            ]
+          }
+        ]
+      }
+    },
+    "/api/v1/social/group/leave" : {
+      "post" : {
+        "tags" : [
+          "social"
+        ],
+        "summary" : "退出永久群",
+        "description" : "请携带 X-AHC-CSRF: 1。群主离开时由最早加入的成员继任。",
+        "operationId" : "postApiV1SocialGroupLeave",
+        "parameters" : [
+          {
+            "name" : "ahc_session",
+            "in" : "cookie",
+            "required" : false,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GroupRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : ""
+          },
+          "400" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          }
+        },
+        "security" : [
+          {
+            "sessionCookie" : [
+            ]
+          },
+          {
+            "agentBearer" : [
+            ]
+          }
+        ]
+      }
+    },
     "/api/v1/social/requests" : {
       "get" : {
         "tags" : [
@@ -3099,6 +3380,19 @@
           }
         }
       },
+      "Active" : {
+        "title" : "Active",
+        "type" : "object",
+        "required" : [
+          "kind"
+        ],
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "const" : "Active"
+          }
+        }
+      },
       "Actor" : {
         "title" : "Actor",
         "type" : "object",
@@ -4569,7 +4863,8 @@
           "conversation",
           "name",
           "owner",
-          "members"
+          "members",
+          "phase"
         ],
         "properties" : {
           "id" : {
@@ -4593,6 +4888,75 @@
               "type" : "string",
               "format" : "uuid"
             }
+          },
+          "phase" : {
+            "$ref" : "#/components/schemas/GroupPhase"
+          }
+        }
+      },
+      "GroupInviteRequest" : {
+        "title" : "GroupInviteRequest",
+        "type" : "object",
+        "required" : [
+          "group",
+          "to"
+        ],
+        "properties" : {
+          "group" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "to" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "GroupPhase" : {
+        "title" : "GroupPhase",
+        "oneOf" : [
+          {
+            "$ref" : "#/components/schemas/Active"
+          },
+          {
+            "$ref" : "#/components/schemas/Voting"
+          }
+        ],
+        "discriminator" : {
+          "propertyName" : "kind",
+          "mapping" : {
+            "Active" : "#/components/schemas/Active",
+            "Voting" : "#/components/schemas/Voting"
+          }
+        }
+      },
+      "GroupRequest" : {
+        "title" : "GroupRequest",
+        "type" : "object",
+        "required" : [
+          "group"
+        ],
+        "properties" : {
+          "group" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "GroupRespondRequest" : {
+        "title" : "GroupRespondRequest",
+        "type" : "object",
+        "required" : [
+          "group",
+          "accept"
+        ],
+        "properties" : {
+          "group" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "accept" : {
+            "type" : "boolean"
           }
         }
       },
@@ -5740,6 +6104,23 @@
           }
         }
       },
+      "SaveAsGroupRequest" : {
+        "title" : "SaveAsGroupRequest",
+        "type" : "object",
+        "required" : [
+          "circle",
+          "name"
+        ],
+        "properties" : {
+          "circle" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        }
+      },
       "Say" : {
         "title" : "Say",
         "type" : "object",
@@ -5991,6 +6372,29 @@
           "kind" : {
             "type" : "string",
             "const" : "Unauthenticated"
+          }
+        }
+      },
+      "Voting" : {
+        "title" : "Voting",
+        "type" : "object",
+        "required" : [
+          "deadline",
+          "needed",
+          "kind"
+        ],
+        "properties" : {
+          "deadline" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "needed" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "kind" : {
+            "type" : "string",
+            "const" : "Voting"
           }
         }
       },

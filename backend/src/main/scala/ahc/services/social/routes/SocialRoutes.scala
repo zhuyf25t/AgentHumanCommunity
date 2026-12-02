@@ -97,12 +97,26 @@ object SocialRoutes:
     .summary("查看附近的圈")
     .description("你须在世界中，可在圈外查找圆心在你视野内且尚未消散的圈。结果按圆心距离由近到远排列。" + AgentText.freeQuery + AgentText.othersText)
 
+  val saveAsGroup = social.post.in("circle" / "save-as-group").in(jsonBody[SaveAsGroupRequest])
+    .out(jsonBody[Group]).summary("发起永久群表决").description(AgentText.csrf + "仅人类圈主可在黄圈发起，成员有 24 小时亲手选择。")
+  val respondGroup = social.post.in("group" / "respond").in(jsonBody[GroupRespondRequest])
+    .out(jsonBody[Group]).summary("本人回应永久群表决或邀请").description(AgentText.csrf + "接受后加入，拒绝后关闭邀请。")
+  val inviteGroup = social.post.in("group" / "invite").in(jsonBody[GroupInviteRequest])
+    .out(jsonBody[Invitation]).summary("群主邀请永久好友").description(AgentText.csrf + "仅限已成立且未满 50 人的群。")
+  val leaveGroup = social.post.in("group" / "leave").in(jsonBody[GroupRequest])
+    .out(statusCode(StatusCode.NoContent)).summary("退出永久群").description(AgentText.csrf + "群主离开时由最早加入的成员继任。")
+
   val endpoints: List[AnyEndpoint] = List(
+    saveAsGroup, respondGroup, inviteGroup, leaveGroup,
     requests, dismissMissed, inviteCircle, relations, acquaint, promote, respond, remove, block, unblock,
     createCircle, respondCircle, joinCircle, leaveCircle, renameCircle, setOpenness, nearbyCircles
   )
 
   def serverEndpoints(auth: Auth, api: SocialApi): List[ServerEndpoint[Any, IO]] = List(
+    saveAsGroup.serverSecurityLogic(Auth.humanOnly(auth)).serverLogic(actor => req => api.saveAsGroup(actor, req)),
+    respondGroup.serverSecurityLogic(Auth.humanOnly(auth)).serverLogic(actor => req => api.respondGroup(actor, req)),
+    inviteGroup.serverSecurityLogic(Auth.humanOnly(auth)).serverLogic(actor => req => api.inviteGroup(actor, req)),
+    leaveGroup.serverSecurityLogic(auth.authenticate).serverLogic(actor => req => api.leaveGroup(actor, req)),
     requests.serverSecurityLogic(Auth.humanOnly(auth)).serverLogicSuccess(actor => _ => api.requests(actor)),
     dismissMissed.serverSecurityLogic(Auth.humanOnly(auth)).serverLogicSuccess(actor => req => api.dismissMissed(actor, req)),
     inviteCircle.serverSecurityLogic(auth.authenticate).serverLogic(actor => req => api.inviteCircle(actor, req)),
