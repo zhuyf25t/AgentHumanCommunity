@@ -60,9 +60,17 @@ private[ahc] object BodyPlanner:
         val radius = math.hypot(t.x - cx, t.y - cy)
         t != here && steps(t) <= 3 && radius >= 1 && radius <= 4 && grid.isWalkable(t)
       }.toVector.sortBy(t => (-steps(t), visited.contains(t), jitter(t), t.y, t.x))
-      val next = targets.iterator.flatMap { t =>
-        PathFinder.find(grid, here, t, near, 3).map(path => Movement.follow(avatar, t, path, now, rules))
-      }.nextOption().getOrElse(avatar)
+      // A neighboring player can move a tile before the next decision. Prefer a route
+      // with a one-tile margin on both the personal space and the outer distance limit.
+      def routeWithin(area: Set[Tile]): Option[AvatarState] =
+        targets.iterator.filter(area).flatMap { t =>
+          PathFinder.find(grid, here, t, area, 3).map(path => Movement.follow(avatar, t, path, now, rules))
+        }.nextOption()
+      val buffered = near.filter { t =>
+        val distance = nearest(t)
+        distance > 1 && distance <= 3
+      } + here
+      val next = routeWithin(buffered).orElse(routeWithin(near)).getOrElse(avatar)
       BodyStep(body.copy(due = Some(at), wanderingTo = None), next)
 
     body.mode match

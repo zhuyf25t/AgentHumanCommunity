@@ -79,6 +79,19 @@ class BodyPlannerSpec extends munit.FunSuite:
     assert(sim.avatar.tile.distanceTo(Tile(28, 20)) <= 4)
   }
 
+  test("SeekCrowd leaves a one-step margin for a neighbor who moves before the next decision") {
+    val player = Tile(22, 20)
+    val scene = empty.copy(people = Set(player), occupied = Set(player))
+    val initial = start(BodyMode.SeekCrowd, Tile(24, 20))
+    for ms <- 0 to 1500 by 100 do
+      val sim = tick(initial, ms, scene)
+      val route = sim.avatar.stride.map(_.to).toList ++ sim.avatar.path
+      assert(route.nonEmpty)
+      for t <- route do
+        assert(t.distanceTo(player) > 1)
+        for direction <- Facing.values do assert(t.distanceTo(player.next(direction)) <= 4)
+  }
+
   test("SeekCrowd stays in place when no visible unoccupied short route exists") {
     val here = Tile(20, 20)
     val neighbors = Facing.values.iterator.map(here.next).toSet
