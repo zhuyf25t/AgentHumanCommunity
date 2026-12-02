@@ -87,6 +87,40 @@ async function connect(context: BrowserContext, label: string, path: "/ws" | "/w
   };
 }
 
+test("059 A4 打开产品主页建立 Monitor 连接，进入世界后释放主页连接", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL });
+  try {
+    await register(context);
+    const page = await context.newPage();
+    const welcomes: { path: string; role: string; pages: number }[] = [];
+    let homeClosed = false;
+    page.on("websocket", socket => {
+      const url = new URL(socket.url());
+      if (url.pathname !== "/ws") return;
+      const path = url.pathname + url.search;
+      socket.on("close", () => { if (path === "/ws?view=home") homeClosed = true; });
+      socket.on("framereceived", ({ payload }) => {
+        if (typeof payload !== "string") return;
+        const frame = ServerFrameSchema.parse(JSON.parse(payload));
+        if (frame.kind === "Welcome") welcomes.push({ path, role: frame.role, pages: frame.gate.presence.worldPages });
+      });
+    });
+    await page.goto("/home");
+    await expect(page.getByTestId("home-page")).toBeVisible();
+    await expect.poll(() => welcomes, { timeout: 15_000 }).toContainEqual({ path: "/ws?view=home", role: "Monitor", pages: 1 });
+    await page.getByTestId("home-enter-world").click();
+    await expect.poll(() => homeClosed).toBe(true);
+    await expect.poll(() => welcomes.some(w => w.path === "/ws" && w.role === "Pilot")).toBe(true);
+    await expect.poll(async () => {
+      const gate = await context.request.post(api + "world/delegation", { headers: csrf, data: { delegation: "Human" } });
+      return getApiV1AgentGate200Response.parse(await gate.json()).presence.worldPages;
+    }).toBe(1);
+    console.log("059 A4 product /home: Welcome Monitor, worldPages=1; clicked 进入世界: home closed, Welcome Pilot, worldPages=1");
+  } finally {
+    await context.close();
+  }
+});
+
 test("059 A4 主页维持闸门、世界页接管、最后主页关闭后真实 90 秒离场", async ({ browser, playwright, baseURL }, info) => {
   test.setTimeout(130_000);
   const origin = process.env.AHC_059_A4_ORIGIN ?? baseURL;
