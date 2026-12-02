@@ -148,6 +148,15 @@ export function BigMapOverlay({ map, rules, grid, you, zoom, selected, onSelect,
     else { anchor.current = a; onZoom(nextZoomValue); }
   }
 
+  // 手机（视口窄于 640 px）：1× 全图每格只有约 3.5 px，手指点不准；打开时直接放大到 3× 并对准自己（065 r2 §6）。
+  const openedNarrow = useRef(false);
+  useEffect(() => {
+    if (openedNarrow.current || !box || !you || box.w >= 640) return;
+    openedNarrow.current = true;
+    centerOn(you, Math.max(zoomRef.current, 3));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 只在第一次量到视口尺寸时执行一次
+  }, [box, you]);
+
   // ── 拖动平移：移动超过 4 px 才算拖动；拖动后的那次 click 不选点。
   const drag = useRef<{ x: number; y: number; left: number; top: number; moved: boolean } | null>(null);
   const [dragging, setDragging] = useState(false);
