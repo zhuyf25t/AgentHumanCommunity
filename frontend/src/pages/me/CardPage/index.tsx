@@ -7,6 +7,7 @@ import { HubLayout, HubPage } from "@/pages/hub/HubLayout";
 import { useLoadSession } from "@/pages/world/WorldPage/hooks/useLoadSession";
 import type { CommandState, Failure } from "@/shared/commandState";
 import { SpriteFace } from "@/shared/SpriteFace";
+import { setCards } from "@/shared/stores/cardStore";
 import { useSession } from "@/shared/stores/sessionStore";
 import { checkCard, parseTags, spriteLabels, type CardErrors, type CardFields } from "../functions/cardForm";
 
@@ -48,7 +49,7 @@ function CardPreview({ handle, face }: { handle: string; face: CardFields }) {
             <p className="m-0 text-xs text-muted">@{handle} · {spriteLabels[face.sprite]}</p>
           </div>
         </header>
-        <p className="m-0 text-sm text-muted">{face.bio.trim() || "还没有简介。"}</p>
+        <p className="m-0 text-sm text-muted [overflow-wrap:anywhere]">{face.bio.trim() || "还没有简介。"}</p>
         {face.tags.length > 0 && (
           <div className="flex flex-wrap gap-1">
             {face.tags.map((tag) => <span key={tag} className="rounded-[6px] bg-raise px-1.5 text-xs text-muted">{tag}</span>)}
@@ -108,6 +109,8 @@ function CardEditor({ card }: { card: PlayerCard }) {
     const result = await sendJson("PUT", "/api/v1/profile/card", parsed.data, PlayerCardSchema);
     pending.current = false;
     setSaved(result);
+    // 同步名片缓存：侧栏、HUD、聊天里的名字和形象立刻更新，不用刷新页面（065 r1）。
+    if (result.kind === "succeeded") setCards((prev) => new Map(prev).set(result.result.accountId, { kind: "known", card: result.result }));
   }
 
   return (

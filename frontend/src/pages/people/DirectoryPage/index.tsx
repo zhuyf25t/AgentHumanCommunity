@@ -33,12 +33,12 @@ function PlayerList({ me }: { me: string }) {
       )}
       {page?.data.cards.length === 0 && <p className="pixel-panel m-0 p-4 text-sm text-muted">这一页还没有玩家名片。</p>}
       {page && page.data.cards.length > 0 && (
-        <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-3 p-0" aria-label="玩家名片" aria-busy={loading}>
+        <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))] gap-3 p-0" aria-label="玩家名片" aria-busy={loading}>
           {page.data.cards.map(({ accountId, handle, face }) => {
             const self = accountId === me;
             return (
               <li key={accountId} data-testid="directory-card"
-                className={`grid content-start gap-2.5 rounded-[14px] border bg-panel-solid p-4 ${self ? "border-human/50" : "border-line"}`}>
+                className={`grid min-w-0 content-start gap-2.5 rounded-[14px] border bg-panel-solid p-4 [overflow-wrap:anywhere] ${self ? "border-human/50" : "border-line"}`}>
                 <div className="flex items-center gap-3">
                   <SpriteFace sprite={face.sprite} className="h-12 w-12 rounded-[10px]" />
                   <div className="min-w-0 flex-1">

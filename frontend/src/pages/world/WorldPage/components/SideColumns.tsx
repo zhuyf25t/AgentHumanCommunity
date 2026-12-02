@@ -3,6 +3,7 @@ import { socialClient } from "@/infrastructure/socialClient";
 import type { CommandState, Outcome } from "@/shared/commandState";
 import { useCards, type CardEntry } from "@/shared/stores/cardStore";
 import { setChat } from "@/shared/stores/chatStore";
+import { setDockView } from "@/shared/stores/dockViewStore";
 import { getSessionSnap, setSession, useSession } from "@/shared/stores/sessionStore";
 import { setSocial, useSocial } from "@/shared/stores/socialStore";
 import { friendRows, remainingLabel, socialErrorText, type FriendRow } from "../functions/social";
@@ -11,6 +12,12 @@ import { useCircleClock } from "./CircleBanner";
 import { useCircleCommand } from "./CircleDrawDialog";
 import { usePlayerNames } from "../hooks/usePlayerNames";
 import { SpriteFace } from "@/shared/SpriteFace";
+
+/** 从通讯录打开会话：同时切回「消息」视图，直接看到目标线程（065 r1）。 */
+function openThread(conversation: string) {
+  setChat((chat) => ({ ...chat, expanded: true, open: conversation }));
+  setDockView("list");
+}
 
 const heading = "m-0 mb-1 flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-muted";
 
@@ -86,7 +93,7 @@ function FriendItem({ row, label, now, refresh }: { row: FriendRow; label: RowLa
       <div className="flex items-center gap-1 pr-1">
         <button type="button" title={label.handle}
           className="flex min-w-0 flex-1 items-center gap-2 px-1.5 py-1.5 text-left"
-          onClick={() => setChat((chat) => ({ ...chat, expanded: true, open: row.conversation }))}>
+          onClick={() => openThread(row.conversation)}>
           {label.sprite ? <SpriteFace sprite={label.sprite} className="h-7 w-7 rounded-[7px]" /> : <span className="h-7 w-7 shrink-0 rounded-[7px] bg-raise" aria-hidden="true" />}
           <span className="min-w-0 truncate text-sm">{label.name}</span>
           {row.expiresAt && <span data-testid="friend-remaining" className="shrink-0 rounded-full bg-raise px-1.5 text-[10px] leading-4 text-muted" title="临时好友在最后一条消息后 24 小时过期">{remainingLabel(row.expiresAt, now)}</span>}
@@ -195,7 +202,7 @@ function CircleItem({ row, now, refresh }: { row: CircleRow; now: number; refres
     <li data-testid="circle-row" data-circle={circle.id} data-phase={circle.phase.kind} className="rounded-[9px] px-1.5 py-1.5 hover:bg-raise">
       <div className="flex items-start gap-1">
         <button type="button" className="min-w-0 flex-1 text-left"
-          onClick={() => setChat(chat => ({ ...chat, expanded: true, open: circle.conversation }))}>
+          onClick={() => openThread(circle.conversation)}>
           <span className="flex items-center gap-1.5">
             <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />
             <strong className="break-all text-sm">{circle.name}</strong>
@@ -293,7 +300,7 @@ export function ChannelColumn({ top, refresh, embedded = false }: { top: number;
             return (
               <li key={group.id} data-testid="group-row" data-group={group.id}>
                 <button type="button" className="flex w-full items-center gap-2 rounded-[9px] px-1.5 py-1.5 text-left hover:bg-raise"
-                  onClick={() => setChat(chat => ({ ...chat, expanded: true, open: group.conversation }))}>
+                  onClick={() => openThread(group.conversation)}>
                   <span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-[7px] bg-mp-new text-xs font-bold text-ground">{group.name.slice(0, 1)}</span>
                   <span className="grid min-w-0 flex-1">
                     <strong className="truncate text-sm">{group.name}</strong>

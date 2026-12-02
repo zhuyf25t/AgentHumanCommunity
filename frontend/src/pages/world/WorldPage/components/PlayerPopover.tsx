@@ -115,7 +115,7 @@ export function PlayerPopover({ accountId, at, avatar, selfTile, onClose }: Prop
           </p>
         </div>
       </header>
-      {card?.face.bio && <p className="m-0 text-[13px] text-muted">{card.face.bio}</p>}
+      {card?.face.bio && <p className="m-0 text-[13px] text-muted [overflow-wrap:anywhere]">{card.face.bio}</p>}
       {hp !== null && rules && (
         <div data-testid="popover-hp" className="flex items-center gap-1.5 text-xs">
           <span className="w-6 text-muted">HP</span>

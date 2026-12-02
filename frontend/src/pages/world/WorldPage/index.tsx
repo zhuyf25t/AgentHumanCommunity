@@ -162,7 +162,8 @@ export default function WorldPage() {
         <ActionBar onOpenBigMap={toggle} signedIn={accountId !== null} role={role}
           inWorld={connection.kind === "live" && localPos !== null} nearby={nearby} refresh={refresh}
           delegation={delegation} delegationCommand={delegationCommand} onToggleDelegation={toggleDelegation} />
-        <div className="pointer-events-none absolute left-1/2 top-12 z-10 grid w-72 max-w-[90%] -translate-x-1/2 gap-2">
+        {/* 通知与提示：手机上 HUD 占满顶部，改放在 HUD 下方（065 r1）。 */}
+        <div className="pointer-events-none absolute left-1/2 top-12 z-10 grid w-72 max-w-[90%] -translate-x-1/2 gap-2 max-[640px]:top-[196px] max-[640px]:w-[calc(100%-24px)]">
           <GateBanner view={delegation} />
           <InvitationPrompts refresh={refresh} />
           <CircleBanner refresh={refresh} />

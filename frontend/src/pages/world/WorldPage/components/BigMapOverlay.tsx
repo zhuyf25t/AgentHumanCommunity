@@ -8,6 +8,7 @@ import { tileCenter } from "@/shared/map/camera";
 import { terrainAt, walkableTerrain, type TerrainGrid } from "@/shared/map/tiledMap";
 import { setLiveWorld, useLiveWorld } from "@/shared/stores/liveWorldStore";
 import { useSocial } from "@/shared/stores/socialStore";
+import { useMediaQuery } from "@/shared/useMediaQuery";
 import { circleStyle } from "../functions/circles";
 import { fractionToTile, nextZoom, parseTileInput, tileToFraction, zoomLimits } from "../functions/mapProjection";
 import { teleportCost } from "../functions/pilot";
@@ -45,6 +46,7 @@ export function BigMapOverlay({ map, rules, grid, you, zoom, selected, onSelect,
   const typed = parseTileInput(xText, yText, map);
   const { connection, localPos, self } = useLiveWorld();
   const { relations } = useSocial();
+  const touch = useMediaQuery("(pointer: coarse)");   // 触屏：没有滚轮和 Esc（065 r1）
   const cost = localPos && selected ? teleportCost(localPos, selected, rules) : null;
   const terrain = grid && selected ? terrainAt(grid, selected) : null;
   const walkable = terrain !== null && walkableTerrain[terrain];
@@ -76,23 +78,36 @@ export function BigMapOverlay({ map, rules, grid, you, zoom, selected, onSelect,
   const surfaceW = baseW * zoom, surfaceH = surfaceW / aspect;
   const contentW = box ? Math.max(surfaceW, box.w) : 0, contentH = box ? Math.max(surfaceH, box.h) : 0;
 
-  // ── 以鼠标为中心缩放：记下鼠标下的内容比例，缩放后把它放回鼠标下面。
+  // ── 以鼠标为中心缩放：锚点按「实际绘制的地图表面」计算——表面比视口小时在该轴上居中，
+  //    居中留白 (ox, oy) 必须算进去（065 r1 A5：之前按整块滚动内容算，放大后指针下的格会漂一格）。
+  const geometry = (z: number) => {
+    const sw = baseW * z, sh = sw / aspect;
+    return { sw, sh, ox: box ? Math.max(0, (box.w - sw) / 2) : 0, oy: box ? Math.max(0, (box.h - sh) / 2) : 0 };
+  };
   const anchor = useRef<Anchor | null>(null);
   const zoomRef = useRef(zoom);
   zoomRef.current = zoom;
   function zoomAround(next: number, mx: number, my: number) {
     const element = viewport.current;
-    if (!element || next === zoomRef.current || contentW === 0) return;
-    anchor.current = { ax: (element.scrollLeft + mx) / contentW, ay: (element.scrollTop + my) / contentH, mx, my };
+    if (!element || next === zoomRef.current || baseW === 0) return;
+    const g = geometry(zoomRef.current);
+    anchor.current = { ax: (element.scrollLeft + mx - g.ox) / g.sw, ay: (element.scrollTop + my - g.oy) / g.sh, mx, my };
     onZoom(next);
   }
+  function applyAnchor(a: Anchor, z: number) {
+    const element = viewport.current;
+    if (!element) return;
+    const g = geometry(z);
+    element.scrollLeft = a.ax * g.sw + g.ox - a.mx;
+    element.scrollTop = a.ay * g.sh + g.oy - a.my;
+  }
   useLayoutEffect(() => {
-    const element = viewport.current, a = anchor.current;
-    if (!element || !a) return;
+    const a = anchor.current;
+    if (!a) return;
     anchor.current = null;
-    element.scrollLeft = a.ax * contentW - a.mx;
-    element.scrollTop = a.ay * contentH - a.my;
-  }, [contentW, contentH]);
+    applyAnchor(a, zoom);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 只在缩放倍数变化后放回锚点
+  }, [zoom]);
   const wheelState = useRef({ zoomAround });
   wheelState.current.zoomAround = zoomAround;
   useEffect(() => {
@@ -109,16 +124,11 @@ export function BigMapOverlay({ map, rules, grid, you, zoom, selected, onSelect,
   }, []);
 
   function centerOn(tile: Tile, nextZoomValue: number) {
-    const element = viewport.current;
-    if (!element || !box) return;
-    const w = Math.max(baseW * nextZoomValue, box.w), h = Math.max((baseW * nextZoomValue) / aspect, box.h);
+    if (!box) return;
     const { fx, fy } = tileToFraction(tile, map);
-    anchor.current = { ax: fx, ay: fy, mx: box.w / 2, my: box.h / 2 };
-    if (nextZoomValue === zoomRef.current) {
-      anchor.current = null;
-      element.scrollLeft = fx * w - box.w / 2;
-      element.scrollTop = fy * h - box.h / 2;
-    } else onZoom(nextZoomValue);
+    const a = { ax: fx, ay: fy, mx: box.w / 2, my: box.h / 2 };
+    if (nextZoomValue === zoomRef.current) applyAnchor(a, nextZoomValue);
+    else { anchor.current = a; onZoom(nextZoomValue); }
   }
 
   // ── 拖动平移：移动超过 4 px 才算拖动；拖动后的那次 click 不选点。
@@ -200,7 +210,9 @@ export function BigMapOverlay({ map, rules, grid, you, zoom, selected, onSelect,
         className="pixel-panel flex h-full max-h-[880px] w-full max-w-[1280px] flex-col overflow-hidden !bg-panel-solid">
         <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-4 py-2.5">
           <h2 className="m-0 text-base font-bold">大地图</h2>
-          <span className="text-xs text-muted">滚轮缩放 · 拖动平移 · 点击选目的地 · Esc 关闭 · 缩放 {zoom.toFixed(2)}×</span>
+          <span className="text-xs text-muted">
+            {touch ? "拖动平移 · 点按选目的地 · 用 +/− 缩放" : "滚轮缩放 · 拖动平移 · 点击选目的地 · Esc 关闭"} · 缩放 {zoom.toFixed(2)}×
+          </span>
           <div className="ml-auto flex items-center gap-1.5">
             <button type="button" className="pixel-button !min-h-8 !w-8 !px-0" aria-label="缩小" disabled={zoom <= zoomLimits.min}
               onClick={() => box && zoomAround(nextZoom(zoom, 1), box.w / 2, box.h / 2)}>−</button>

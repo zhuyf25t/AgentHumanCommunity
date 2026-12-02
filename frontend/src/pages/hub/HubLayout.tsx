@@ -25,7 +25,7 @@ const PAGES: ReadonlyArray<{ section: HubSection; to: string; label: string; ico
   { section: "people", to: "/people", label: "用户列表", icon: "people" },
 ];
 
-const item = "flex h-9 shrink-0 items-center gap-2.5 rounded-[9px] px-2.5 text-left text-sm text-muted hover:bg-raise hover:text-text "
+const item = "flex h-9 shrink-0 items-center gap-2.5 rounded-[9px] px-2.5 text-left text-sm text-muted hover:bg-raise hover:text-text max-md:h-8 max-md:gap-1.5 max-md:px-2 max-md:text-xs "
   + "aria-[current=page]:bg-raise aria-[current=page]:text-text aria-[current=page]:shadow-[inset_2px_0_0_var(--color-human)]";
 
 function Badge({ count, tone = "hp" }: { count: number; tone?: "hp" | "mp" }) {
@@ -57,7 +57,7 @@ export function HubLayout({ active, title, children, onHomeView }: Props) {
 
   return (
     <div data-testid="hub" className="grid h-full grid-cols-[224px_minmax(0,1fr)] bg-ground max-md:grid-cols-1 max-md:grid-rows-[auto_minmax(0,1fr)]">
-      <nav aria-label="主导航" className="flex min-h-0 flex-col gap-1 border-r border-line bg-panel-solid p-3 max-md:flex-row max-md:items-center max-md:overflow-x-auto max-md:border-b max-md:border-r-0 max-md:p-2">
+      <nav aria-label="主导航" className="flex min-h-0 flex-col gap-1 border-r border-line bg-panel-solid p-3 max-md:flex-row max-md:flex-wrap max-md:items-center max-md:border-b max-md:border-r-0 max-md:p-2">
         <div className="mb-2 flex items-center gap-2.5 rounded-[12px] bg-raise p-2.5 max-md:hidden">
           <SpriteFace sprite={myCard?.face.sprite ?? "Scholar"} className="h-10 w-10 rounded-[10px]" />
           <div className="min-w-0">
@@ -78,7 +78,7 @@ export function HubLayout({ active, title, children, onHomeView }: Props) {
                 <PixelIcon name={entry.icon} />{entry.label}<Badge count={badge} />
               </Link>;
         })}
-        {accountId && <div className="my-1.5 h-px bg-line max-md:mx-1 max-md:my-0 max-md:h-5 max-md:w-px" aria-hidden="true" />}
+        {accountId && <div className="my-1.5 h-px bg-line max-md:hidden" aria-hidden="true" />}
         {accountId && PAGES.map((entry) => (
           <Link key={entry.to} to={entry.to} aria-current={active === entry.section ? "page" : undefined} className={item}>
             <PixelIcon name={entry.icon} />{entry.label}
@@ -86,9 +86,9 @@ export function HubLayout({ active, title, children, onHomeView }: Props) {
           </Link>
         ))}
         {accountId && <InviteFriend placement="home" />}
-        <div className="mt-auto grid gap-2 rounded-[12px] border border-line bg-[linear-gradient(160deg,rgb(87_199_122/0.16),rgb(79_163_255/0.10))] p-3 max-md:ml-auto max-md:mt-0 max-md:border-0 max-md:bg-none max-md:p-0">
+        <div className="mt-auto grid gap-2 rounded-[12px] border border-line bg-[linear-gradient(160deg,rgb(87_199_122/0.16),rgb(79_163_255/0.10))] p-3 max-md:mt-0 max-md:border-0 max-md:bg-none max-md:p-0">
           <p className="m-0 text-xs text-muted max-md:hidden">圈聊需要人在圈里。进入世界，走进圈就能发言。</p>
-          <Link to="/" data-testid="home-enter-world" className="pixel-button !bg-human !font-bold !text-[#1d1206] max-md:!min-h-8">
+          <Link to="/" data-testid="home-enter-world" className="pixel-button !bg-human !font-bold !text-[#1d1206] max-md:!min-h-8 max-md:!px-2.5 max-md:!text-xs">
             <PixelIcon name="world" />返回世界
           </Link>
         </div>
@@ -103,7 +103,7 @@ export function HubPage({ title, subtitle, aside, children, testId, wide = false
   title: string; subtitle?: ReactNode; aside?: ReactNode; children: ReactNode; testId?: string; wide?: boolean;
 }) {
   return (
-    <main data-testid={testId} className={`mx-auto grid w-full gap-5 px-6 py-7 max-md:px-4 max-md:py-5 ${wide ? "max-w-6xl" : "max-w-4xl"}`}>
+    <main data-testid={testId} className={`mx-auto grid w-full min-w-0 grid-cols-[minmax(0,1fr)] gap-5 px-6 py-7 max-md:px-4 max-md:py-5 ${wide ? "max-w-6xl" : "max-w-4xl"}`}>
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <h1 className="m-0 text-2xl font-bold">{title}</h1>
