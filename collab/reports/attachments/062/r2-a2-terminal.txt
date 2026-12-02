@@ -1,0 +1,101 @@
+工单 062 R2 A2 · Windows 试玩包同机验收记录
+
+环境为 Windows 10 Enterprise LTSC 2021（内部版本 19044）宿主机。将发布包放进独立目录；启动进程的 PATH 仅提供 Windows 系统路径和 JBR OpenJDK 21.0.10。HOME、Java user.home 及 TEMP 指向工作区内隔离目录。宿主机已有其他软件，未验证全新 Windows 机器或虚拟机。
+
+同机使用环回与 vEthernet (WSL) 私有 IPv4，未验证另一设备的 Wi-Fi 访问。启动与重启均原样使用说明中的 Windows PowerShell 命令和默认端口 8765。重置仅追加 `--reset`。独立查询同一 Java 21 枚举的活跃网卡，并与终端和接口返回逐项比对。
+
+Codex 命令沙箱的受限令牌使 PostgreSQL 的 pg_ctl 报 `could not create restricted token: error code 87`。以下验收经工具批准在命令沙箱外以当前 Windows 用户运行，仍使用上述隔离目录与 PATH。
+
+取证方式为 Windows PowerShell 实际 stdout/stderr 和验收程序的探针输出。Windows ConPTY 在后台发送 Ctrl+C，从未接管桌面。文字按原有 UTF-8 或 CP936 解码后统一存为 UTF-8。PNG 是同一终端实录的无头渲染。
+
+Source SHA: edc87f037a7bfd7f768c9d2ad9531958f0a0ed45
+ahc-lan.zip SHA-256: e637486f77f333922c07fb5f354e592dbd6564ac0eef53927db0d18da6146df4
+ahc-lan.jar SHA-256: 9f369e46b667c93eabe4a201eafa83a5ca7cf7bfd3c226bcf968b6aeb1f39466
+start.ps1 SHA-256: f45dd3487c7c26b4ec95f68638483e01f8ea27eb05b2b7a67a0d767d5944106c
+start.sh SHA-256: 2ea1d8e7ba233147c2caea49c55ce4f4a8730d19d8ed3f2079df31392fcd3d4a
+LAN-PLAY.md SHA-256: 1296b650367d8a083a6577be4c76d463c4545cae8b282e72e7e6eb99dc3ae1e9
+Windows host build: 19044. Isolated package, PATH, profile and temporary directory.
+Launch package: F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T132056780304Z\package
+Isolated home: F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T132056780304Z\home
+Packaged LAN-PLAY.md includes the exact Windows startup command, invite and Skill instructions, and --reset.
+Windows PowerShell 5.1.19041.6691
+Get-Command java: D:\IntelliJ IDEA 2025.3.4\jbr\bin\java.exe
+Get-Command node: absent
+Get-Command npm: absent
+Get-Command sbt: absent
+Get-Command psql: absent
+Get-Command pg_ctl: absent
+    java.version = 21.0.10
+    os.arch = amd64
+    user.home = F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T132056780304Z\home
+openjdk version "21.0.10" 2026-01-20
+PowerShell home: F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T132056780304Z\home
+
+[first start]
+PS F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T132056780304Z\package> powershell -NoProfile -ExecutionPolicy Bypass -File .\start.ps1
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T132056780304Z\home
+SLF4J(I): Connected with provider of type [ch.qos.logback.classic.spi.LogbackServiceProvider]
+内嵌 PostgreSQL 已就绪，数据目录：F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T132056780304Z\home\.ahc-lan\pgdata
+本机打开：http://localhost:8765
+把这个地址发给朋友：http://172.27.160.1:8765
+按 Ctrl+C 关服。
+GET http://127.0.0.1:8765/api/v1/lan/info -> 200, private IPv4 URLs: ['http://172.27.160.1:8765']
+Embedded PostgreSQL PG_VERSION=16 in isolated home.
+Console and LAN API matched independent Java active-interface enumeration: {'http://172.27.160.1:8765': 'Hyper-V Virtual Ethernet Adapter'}
+Only one eligible RFC 1918 address was present. Relative order between addresses was not exercised.
+JDBC read-only: Flyway successful versioned migration rows = 4; citext extension installed = true; 'A'::citext = 'a'::citext = true; accounts.email type = citext
+GET http://127.0.0.1:8765/ -> 200, text/html, 429 bytes
+GET http://localhost:8765/ -> 200, text/html, 429 bytes
+GET http://127.0.0.1:8765/register -> 200, text/html, 429 bytes
+GET http://127.0.0.1:8765/assets/index-Cg6fVV7J.js -> 200, application/javascript, 678838 bytes
+Served JavaScript contains the F5 invite controls and the relative /skill/SKILL.md URL.
+GET http://127.0.0.1:8765/api/v1/world/info -> 200, application/json, 871 bytes
+GET http://127.0.0.1:8765/skill/SKILL.md -> 200, text/markdown, 12330 bytes
+SKILL.md HTTP SHA-256: 27ad30988fb0f859d51923c954fb3c4962494c610b6d114fbbb63028b8e10c59
+GET http://127.0.0.1:8765/skill/ahc.mjs -> 200, application/javascript, 42870 bytes
+ahc.mjs HTTP SHA-256: 3f2ce495a8e246882d673664f9f1c3a05318007b4aa372e193ff2e951b7b480d
+GET http://127.0.0.1:8765/skill/tools.json -> 200, application/json, 43891 bytes
+tools.json HTTP SHA-256: f369cdac93dd8998e9be8719e293481f4502924d7302270143c3d2c23afbdeca
+GET http://172.27.160.1:8765/ -> 200, text/html, 429 bytes
+POST http://127.0.0.1:8765/api/v1/identity/register -> 200
+Harness sent Ctrl+C through Windows ConPTY.
+Windows PowerShell exit code: 1. TCP 127.0.0.1:8765 is closed.
+Embedded PostgreSQL loopback TCP 60219 and postmaster.pid: closed and removed.
+
+[restart]
+PS F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T132056780304Z\package> powershell -NoProfile -ExecutionPolicy Bypass -File .\start.ps1
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T132056780304Z\home
+SLF4J(I): Connected with provider of type [ch.qos.logback.classic.spi.LogbackServiceProvider]
+内嵌 PostgreSQL 已就绪，数据目录：F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T132056780304Z\home\.ahc-lan\pgdata
+本机打开：http://localhost:8765
+把这个地址发给朋友：http://172.27.160.1:8765
+按 Ctrl+C 关服。
+GET http://127.0.0.1:8765/api/v1/lan/info -> 200, private IPv4 URLs: ['http://172.27.160.1:8765']
+Embedded PostgreSQL PG_VERSION=16 in isolated home.
+Console and LAN API matched independent Java active-interface enumeration: {'http://172.27.160.1:8765': 'Hyper-V Virtual Ethernet Adapter'}
+Only one eligible RFC 1918 address was present. Relative order between addresses was not exercised.
+POST http://127.0.0.1:8765/api/v1/identity/login -> 200
+Same account ID after restart.
+Harness sent Ctrl+C through Windows ConPTY.
+Windows PowerShell exit code: 1. TCP 127.0.0.1:8765 is closed.
+Embedded PostgreSQL loopback TCP 60464 and postmaster.pid: closed and removed.
+
+[reset]
+PS F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T132056780304Z\package> powershell -NoProfile -ExecutionPolicy Bypass -File .\start.ps1 --reset
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T132056780304Z\home
+SLF4J(I): Connected with provider of type [ch.qos.logback.classic.spi.LogbackServiceProvider]
+内嵌 PostgreSQL 已就绪，数据目录：F:\AgentHumanCommunity\.scratch\codex\062-launch\accept-20261202T132056780304Z\home\.ahc-lan\pgdata
+本机打开：http://localhost:8765
+把这个地址发给朋友：http://172.27.160.1:8765
+按 Ctrl+C 关服。
+GET http://127.0.0.1:8765/api/v1/lan/info -> 200, private IPv4 URLs: ['http://172.27.160.1:8765']
+Embedded PostgreSQL PG_VERSION=16 in isolated home.
+Console and LAN API matched independent Java active-interface enumeration: {'http://172.27.160.1:8765': 'Hyper-V Virtual Ethernet Adapter'}
+Only one eligible RFC 1918 address was present. Relative order between addresses was not exercised.
+POST http://127.0.0.1:8765/api/v1/identity/login -> 401
+POST http://127.0.0.1:8765/api/v1/identity/register -> 200
+Prior login was rejected after reset. The same email registered with a new account ID.
+Harness sent Ctrl+C through Windows ConPTY.
+Windows PowerShell exit code: 1. TCP 127.0.0.1:8765 is closed.
+Embedded PostgreSQL loopback TCP 60662 and postmaster.pid: closed and removed.
+A2 isolated Windows runtime checks completed.
