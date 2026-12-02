@@ -1,0 +1,138 @@
+{
+  "milestone": "061 A7",
+  "candidate": "1033c10b5226202dfe3b6ae37adc2f2c16cb6b08",
+  "playwright": {
+    "startTime": "2026-12-02T09:47:15.227Z",
+    "duration": 347866.414,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0,
+    "exitCode": 0,
+    "runExitCode": 0,
+    "test": "frontend/e2e/m45-qa-model.spec.ts"
+  },
+  "setup": {
+    "player": "本次 Codex 模型，在读到候选 CLI wait 后决定搭话、请示和回复",
+    "participants": "本机合成账号与 Playwright 主人选择",
+    "browser": "Chromium 159.0.8154.6 headless",
+    "origin": "http://127.0.0.1:19670",
+    "ports": [
+      18670,
+      19670
+    ],
+    "databaseBefore": {
+      "database": "ahc_061_a7_model_20261202094616280_26768",
+      "port": 55431,
+      "serverVersion": 160013,
+      "oid": 768891,
+      "userSchemas": 0,
+      "userRelations": 0
+    },
+    "checkoutCleanBefore": true,
+    "checkoutCleanAfter": true,
+    "playerHomeRemoved": true,
+    "ownerTile": {
+      "x": 53,
+      "y": 26
+    },
+    "hidden": {
+      "x": 54,
+      "y": 29
+    },
+    "inside": {
+      "x": 54,
+      "y": 28
+    }
+  },
+  "a4": {
+    "count": 10,
+    "successfulGreetings": 10,
+    "medianWaitToGreetMs": 8235.5,
+    "medianStepToGreetMs": 11908,
+    "minWaitToGreetMs": 6938,
+    "maxWaitToGreetMs": 12294,
+    "medianThresholdMs": 15000,
+    "matchedEvents": [
+      {
+        "eventNumber": 4,
+        "handle": "@guest_74c94ca1",
+        "greetingReturnedAt": 1796204941386
+      },
+      {
+        "eventNumber": 6,
+        "handle": "@guest_10576b82",
+        "greetingReturnedAt": 1796204969181
+      },
+      {
+        "eventNumber": 8,
+        "handle": "@guest_4047de87",
+        "greetingReturnedAt": 1796204992308
+      },
+      {
+        "eventNumber": 10,
+        "handle": "@guest_fbe041b8",
+        "greetingReturnedAt": 1796205011128
+      },
+      {
+        "eventNumber": 12,
+        "handle": "@guest_c1f189df",
+        "greetingReturnedAt": 1796205030002
+      },
+      {
+        "eventNumber": 14,
+        "handle": "@guest_57385274",
+        "greetingReturnedAt": 1796205050393
+      },
+      {
+        "eventNumber": 16,
+        "handle": "@guest_7bc795d0",
+        "greetingReturnedAt": 1796205078832
+      },
+      {
+        "eventNumber": 18,
+        "handle": "@guest_6785004a",
+        "greetingReturnedAt": 1796205104082
+      },
+      {
+        "eventNumber": 20,
+        "handle": "@guest_7f9f396d",
+        "greetingReturnedAt": 1796205126659
+      },
+      {
+        "eventNumber": 22,
+        "handle": "@guest_42fab014",
+        "greetingReturnedAt": 1796205150685
+      }
+    ]
+  },
+  "a9": {
+    "proposer": "@companion_01dfbafa",
+    "inviteEvent": 24,
+    "inviteWaitReturnedAt": 1796205160545,
+    "askReference": "a1972e69",
+    "askInvokedAt": 1796205167209,
+    "askReturnedAt": 1796205168152,
+    "question": "排练伙伴 @companion_01dfbafa 邀你成为永久好友。你想现在亲自处理这份邀请吗？",
+    "options": [
+      "我来处理",
+      "稍后再说"
+    ],
+    "choice": "稍后再说",
+    "choiceIndex": 1,
+    "choiceClickedAt": 1796205168726,
+    "answerEvent": 25,
+    "answerWaitReturnedAt": 1796205169251,
+    "sayInvokedAt": 1796205176541,
+    "sayReturnedAt": 1796205180752,
+    "humanReceivedAt": 1796205181130,
+    "body": "谢谢你发来永久好友邀请！主人想稍后再考虑，会亲自处理这份邀请。",
+    "friendship": "Temporary"
+  },
+  "firstAttempt": {
+    "exitCode": 1,
+    "playwrightStarted": false,
+    "failure": "Vite 启动 esbuild 子进程时返回 spawn EPERM",
+    "recovery": "仅停止首轮专属 JVM，用支持本机子进程的方式和新空库复跑同一候选"
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "passed": false,
+  "runs": [
+    {
+      "started": "2026-12-02T09:34:49.9424446+00:00",
+      "exitCode": 1,
+      "database": "ahc_061_a1_20261202093449872",
+      "port": 55461,
+      "checkout": "F:\\AgentHumanCommunity\\.scratch\\codex\\061-a1-checkout-local",
+      "expectedCommit": "1033c10b5226202dfe3b6ae37adc2f2c16cb6b08",
+      "standaloneSbt": true,
+      "gitBefore": {
+        "commit": "1033c10b5226202dfe3b6ae37adc2f2c16cb6b08",
+        "clean": true,
+        "porcelain": [],
+        "utc": "2026-12-02T09:34:50.1333089+00:00"
+      },
+      "databaseOid": 16384,
+      "initialUserTables": 0,
+      "verifyStarted": "2026-12-02T09:34:52.1617283+00:00",
+      "trackedGeneratedChanges": [],
+      "gitAfter": {
+        "commit": "1033c10b5226202dfe3b6ae37adc2f2c16cb6b08",
+        "clean": true,
+        "porcelain": [],
+        "utc": "2026-12-02T09:54:47.5867852+00:00"
+      },
+      "passed": false,
+      "finished": "2026-12-02T09:54:47.6020863+00:00",
+      "steps": [
+        {
+          "command": "backend> sbt test",
+          "seconds": 1190.64,
+          "exitCode": 1
+        }
+      ],
+      "testCounts": {
+        "backend": null,
+        "load": null,
+        "frontendFiles": [],
+        "frontendTests": [],
+        "cli": {}
+      },
+      "allStepsPassed": false,
+      "evidence": "061-a1-verify-20261202093449872"
+    },
+    {
+      "started": "2026-12-02T09:54:50.1956950+00:00",
+      "exitCode": 1,
+      "database": "ahc_061_a1_20261202095449994",
+      "port": 55461,
+      "checkout": "F:\\AgentHumanCommunity\\.scratch\\codex\\061-a1-checkout-local",
+      "expectedCommit": "1033c10b5226202dfe3b6ae37adc2f2c16cb6b08",
+      "standaloneSbt": true,
+      "gitBefore": {
+        "commit": "1033c10b5226202dfe3b6ae37adc2f2c16cb6b08",
+        "clean": true,
+        "porcelain": [],
+        "utc": "2026-12-02T09:54:50.6848297+00:00"
+      },
+      "databaseOid": 27703,
+      "initialUserTables": 0,
+      "verifyStarted": "2026-12-02T09:54:55.0492596+00:00",
+      "trackedGeneratedChanges": [],
+      "gitAfter": {
+        "commit": "1033c10b5226202dfe3b6ae37adc2f2c16cb6b08",
+        "clean": true,
+        "porcelain": [],
+        "utc": "2026-12-02T09:55:54.3640591+00:00"
+      },
+      "passed": false,
+      "finished": "2026-12-02T09:55:54.3747326+00:00",
+      "steps": [],
+      "testCounts": {
+        "backend": null,
+        "load": null,
+        "frontendFiles": [],
+        "frontendTests": [],
+        "cli": {}
+      },
+      "allStepsPassed": false,
+      "evidence": "061-a1-verify-20261202095449994"
+    }
+  ],
+  "postgres": [
+    {
+      "stage": "F:\\AgentHumanCommunity\\.scratch\\codex\\061-a1-postgres-20261202093437708",
+      "started": "2026-12-02T09:34:38.1659388+00:00",
+      "commit": "1033c10b5226202dfe3b6ae37adc2f2c16cb6b08",
+      "exitCode": 1,
+      "port": 55461,
+      "finishedBeforeDatabaseShutdown": "2026-12-02T09:55:56.0026551+00:00",
+      "postgresStopExitCode": 0,
+      "portReleased": true,
+      "finished": "2026-12-02T09:55:57.1586035+00:00"
+    }
+  ],
+  "fileSha256": {
+    "061-a1-pack.py": "b2d6942687988245542f5e767fa03b9ea82d1d858c5efb8fd117f5f1b8217fb0",
+    "061-a1-postgres-20261202093437708/initdb.log": "59275ae7bf0690d20238e15df593ef4743362837c72267e2b8410806b4904c41",
+    "061-a1-postgres-20261202093437708/postgres-identity.txt": "4ca6f1f85afbd1be9963b3c5fd6647eb5c6946fada583bdcc14de991cadb2f87",
+    "061-a1-postgres-20261202093437708/postgres-start.log": "46038efb813fbca18a92272496901190638dea3f97b51f7af0daa1ca2eb13818",
+    "061-a1-postgres-20261202093437708/postgres-start.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "061-a1-postgres-20261202093437708/postgres-stop.log": "3589d2bd01f8295cc7c9ec3f5e07625fcd347ccb6f33f2d80edafe5f5217c1fb",
+    "061-a1-postgres-20261202093437708/postgres.log": "537fc72ba42c35074853a75fcbeffa2002a319f9466cab59a0c899fe6c9786f7",
+    "061-a1-postgres-20261202093437708/result.json": "1c4ea3481ef0e9dfc20183f1a729a26cdead076f56075846e7bb4b30d6fe30ae",
+    "061-a1-postgres-20261202093437708/verify-launch.log": "42fecdac834599143bc68eb520bfa5b2e9addc2736cb5d03493c266f13bf5779",
+    "061-a1-private-postgres.ps1": "c8296cc9a8608b5a783527cb30c514fa3b914a205a631d250ba8d34528d547e2",
+    "061-a1-publish.py": "bf3f63d9a51b6a144156ddfef637452eee219bb220402b6e3bbfd9143288d83e",
+    "061-a1-run.ps1": "27bdb50c72c3c89d1691331c8146f86177237bad16cbb814b88432fe21e07232",
+    "061-a1-verify-20261202093449872/database-preflight.txt": "3528cfe4f697171dce4a3eb07daeabc6904dbe5515009c7b05d227d0b65c922b",
+    "061-a1-verify-20261202093449872/generated-after.json": "056c523fbc2e9f6f26bbb6f55e8440ce445b19c1dff9db9ee34c8ad7236483d7",
+    "061-a1-verify-20261202093449872/generated-before.json": "056c523fbc2e9f6f26bbb6f55e8440ce445b19c1dff9db9ee34c8ad7236483d7",
+    "061-a1-verify-20261202093449872/generated.diff": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "061-a1-verify-20261202093449872/git-after.json": "91be4ac4938e1220b3616a74f30940ba89fce423ecffa1a382f1c2de3c86ea4f",
+    "061-a1-verify-20261202093449872/git-before.json": "5bb68b88993b537d0c6656a33552b618706f8ebf39f9e9504e07ed99931b1bbe",
+    "061-a1-verify-20261202093449872/result.json": "8b073c43e8897cf58ff73e84efd5e6953c3752ac1e578d65de8e4c6dc4e17eda",
+    "061-a1-verify-20261202093449872/verify.log": "49fff93fc6ce6de21d0ca8240a39723bbd42681bc125d2b287db3f7d83d1997b",
+    "061-a1-verify-20261202093449872/verify.stderr.log": "577dbfac6a433320a7d44b2b707e10fe21f63e4e43a7a7f509809ebcb8299214",
+    "061-a1-verify-20261202095449994/database-preflight.txt": "13d6f66ff4116f5ee041fb9bf88649af190cadad7123b218b77b3b711fa942bb",
+    "061-a1-verify-20261202095449994/generated-after.json": "056c523fbc2e9f6f26bbb6f55e8440ce445b19c1dff9db9ee34c8ad7236483d7",
+    "061-a1-verify-20261202095449994/generated-before.json": "056c523fbc2e9f6f26bbb6f55e8440ce445b19c1dff9db9ee34c8ad7236483d7",
+    "061-a1-verify-20261202095449994/generated.diff": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "061-a1-verify-20261202095449994/git-after.json": "a12cce77540d2bc0fec4e9e56fb01d784f5c9f65df2c3e8c4618d4566fc9c716",
+    "061-a1-verify-20261202095449994/git-before.json": "7fb2f05bfa9e0fe320c0c7ba339bb32f1cbf5b8dd43997f46c5cad3581b7d98d",
+    "061-a1-verify-20261202095449994/result.json": "b77ac0679f91838b48f7ebdd7211d6006e2a61dc4c1264d21b5d7ddefe7d2142",
+    "061-a1-verify-20261202095449994/superseded.json": "b1de95069baa11478f6f67fede573958e65b04e22c09590b1cdd2cd7423aa967",
+    "061-a1-verify-20261202095449994/verify.log": "92057186fd666acb0b1f84e75e59cfdbdb6e1ccf33ddee9d3017c2c4daa953db",
+    "061-a1-verify-20261202095449994/verify.stderr.log": "577dbfac6a433320a7d44b2b707e10fe21f63e4e43a7a7f509809ebcb8299214",
+    "061-verify.ps1": "ea44062a5a5c95729137e9b2d5ea00601dc518b0477584060fcf2f29cb50e317"
+  }
+}

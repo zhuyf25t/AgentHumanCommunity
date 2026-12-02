@@ -1,0 +1,92 @@
+[
+  {
+    "handle": "guest_74c94ca1",
+    "stepAt": 1796204913402,
+    "visibleAt": 1796204914114,
+    "waitReturnedAt": 1796204925973,
+    "greetInvokedAt": 1796204938267,
+    "elapsedMs": 12294,
+    "stepToGreetingMs": 24865
+  },
+  {
+    "handle": "guest_10576b82",
+    "stepAt": 1796204954433,
+    "visibleAt": 1796204954988,
+    "waitReturnedAt": 1796204959134,
+    "greetInvokedAt": 1796204967310,
+    "elapsedMs": 8176,
+    "stepToGreetingMs": 12877
+  },
+  {
+    "handle": "guest_4047de87",
+    "stepAt": 1796204980175,
+    "visibleAt": 1796204980591,
+    "waitReturnedAt": 1796204983752,
+    "greetInvokedAt": 1796204991184,
+    "elapsedMs": 7432,
+    "stepToGreetingMs": 11009
+  },
+  {
+    "handle": "guest_fbe041b8",
+    "stepAt": 1796205000523,
+    "visibleAt": 1796205001381,
+    "waitReturnedAt": 1796205002827,
+    "greetInvokedAt": 1796205009765,
+    "elapsedMs": 6938,
+    "stepToGreetingMs": 9242
+  },
+  {
+    "handle": "guest_c1f189df",
+    "stepAt": 1796205019756,
+    "visibleAt": 1796205020200,
+    "waitReturnedAt": 1796205021828,
+    "greetInvokedAt": 1796205028862,
+    "elapsedMs": 7034,
+    "stepToGreetingMs": 9106
+  },
+  {
+    "handle": "guest_57385274",
+    "stepAt": 1796205038425,
+    "visibleAt": 1796205039305,
+    "waitReturnedAt": 1796205040745,
+    "greetInvokedAt": 1796205049040,
+    "elapsedMs": 8295,
+    "stepToGreetingMs": 10615
+  },
+  {
+    "handle": "guest_7bc795d0",
+    "stepAt": 1796205059472,
+    "visibleAt": 1796205060077,
+    "waitReturnedAt": 1796205066242,
+    "greetInvokedAt": 1796205077165,
+    "elapsedMs": 10923,
+    "stepToGreetingMs": 17693
+  },
+  {
+    "handle": "guest_6785004a",
+    "stepAt": 1796205087481,
+    "visibleAt": 1796205087993,
+    "waitReturnedAt": 1796205090198,
+    "greetInvokedAt": 1796205101333,
+    "elapsedMs": 11135,
+    "stepToGreetingMs": 13852
+  },
+  {
+    "handle": "guest_7f9f396d",
+    "stepAt": 1796205113992,
+    "visibleAt": 1796205114456,
+    "waitReturnedAt": 1796205118217,
+    "greetInvokedAt": 1796205125160,
+    "elapsedMs": 6943,
+    "stepToGreetingMs": 11168
+  },
+  {
+    "handle": "guest_42fab014",
+    "stepAt": 1796205135442,
+    "visibleAt": 1796205135994,
+    "waitReturnedAt": 1796205138896,
+    "greetInvokedAt": 1796205148090,
+    "elapsedMs": 9194,
+    "stepToGreetingMs": 12648
+  }
+]
