@@ -1,0 +1,149 @@
+{
+  "check": "A2",
+  "result": {
+    "status": "BLOCKED",
+    "conversation": "4adcaa42-f777-4af3-b93f-78dd3d80a503",
+    "progressViews": [
+      {
+        "role": "A",
+        "page": "http://127.0.0.1:19621/",
+        "banner": "可以成为永久好友了 · 两人都要亲手确认（Agent 不能代替）\n发起永久好友申请",
+        "displaysBothCounts": false,
+        "backendProgress": {
+          "mine": 3,
+          "theirs": 3,
+          "needed": 3
+        }
+      },
+      {
+        "role": "B",
+        "page": "http://127.0.0.1:19621/",
+        "banner": "可以成为永久好友了 · 两人都要亲手确认（Agent 不能代替）\n发起永久好友申请",
+        "displaysBothCounts": false,
+        "backendProgress": {
+          "mine": 3,
+          "theirs": 3,
+          "needed": 3
+        }
+      }
+    ],
+    "finding": "两边后台进度都为 3/3，顶部达标后将数字换成「可以成为永久好友了」。申请、收件箱接受与双方永久好友通讯录通过。",
+    "accounts": [
+      {
+        "role": "A",
+        "handle": "a2_a_4d7a98",
+        "id": "9706b91b-cf8e-4e24-af78-0c44d9af1dad"
+      },
+      {
+        "role": "B",
+        "handle": "a2_b_4d7a98",
+        "id": "3809d3a8-5fa0-4543-9951-d03017d1a634"
+      }
+    ]
+  },
+  "product": "1033c10b5226202dfe3b6ae37adc2f2c16cb6b08",
+  "drivers": [
+    {
+      "file": "relations-ui.spec.cjs",
+      "sha256": "21C1497E6E92EB40538EF235291161AA882DA3BF79ADAC26978E0A0A9FBB0B0F"
+    },
+    {
+      "file": "playwright.config.cjs",
+      "sha256": "0CEB82E4C08EA73A2F32F0BD6893785634FB4A71B1DBA08D257FC4F328A14D81"
+    },
+    {
+      "file": "vite.cjs",
+      "sha256": "3184D83B967AED6A79DC76DF4D561BC98CC869C5A785BA67FD091FB8402BD0F4"
+    },
+    {
+      "file": "run.ps1",
+      "sha256": "070A93F0418B1E0CD7FABA22FC33D278529CB933B98190D70492448BDC737A3E"
+    }
+  ],
+  "run": "run-20261202093712374-29096",
+  "raw": {
+    "file": "r1-a2-raw.zip",
+    "bytes": 13892,
+    "sha256": "5833a8069504bec95ca8021a62d85a27cf1166ff28d26d958c5730ea96c8e80f"
+  },
+  "files": [
+    "browser.json",
+    "browser-events.ndjson",
+    "result.json",
+    "playwright.log",
+    "launcher-result.json",
+    "database-before.txt",
+    "world-info.json",
+    "verified-runtime.json",
+    "server-args.txt",
+    "vite.log",
+    "vite.stderr.log",
+    "backend.stderr.log"
+  ],
+  "images": [
+    {
+      "file": "r1-a2-before-A.png",
+      "bytes": 175237,
+      "sha256": "133ceb0ac3b2d3a4a1369ea4374a74bab06a64e6a1ffec3d1c7b62a2c1abc077",
+      "width": 1440,
+      "height": 900,
+      "original": "01-最后一条发出前的私聊进度-A.png"
+    },
+    {
+      "file": "r1-a2-before-B.png",
+      "bytes": 175754,
+      "sha256": "3173688974fdc2af0f11bc04bedd59bd16c10ce914b5bf0dbd68d84594a5c556",
+      "width": 1440,
+      "height": 900,
+      "original": "01-最后一条发出前的私聊进度-B.png"
+    },
+    {
+      "file": "r1-a2-ready-A.png",
+      "bytes": 186287,
+      "sha256": "8f4cba0c7b89622ba4816df009986a8ba3141d51ab6bca1bd5a2b468668d9451",
+      "width": 1440,
+      "height": 900,
+      "original": "02-双方发满三条后的私聊顶部-A.png"
+    },
+    {
+      "file": "r1-a2-ready-B.png",
+      "bytes": 186699,
+      "sha256": "d9181892e2f122f2ca542d45039e5b015a242a940baed158ed77e4651bcd044e",
+      "width": 1440,
+      "height": 900,
+      "original": "02-双方发满三条后的私聊顶部-B.png"
+    },
+    {
+      "file": "r1-a2-request-A.png",
+      "bytes": 180460,
+      "sha256": "be089ddbd5a60bac31a0d558878a16f4188d7a7318425e7d1606f0299f5720e1",
+      "width": 1440,
+      "height": 900,
+      "original": "03-发送永久好友申请-A.png"
+    },
+    {
+      "file": "r1-a2-inbox-B.png",
+      "bytes": 161113,
+      "sha256": "272754bd44c314703c6539558a784aa073c323865264c348ed21e30918c621e5",
+      "width": 1440,
+      "height": 900,
+      "original": "04-请求收件箱中的永久好友申请-B.png"
+    },
+    {
+      "file": "r1-a2-contacts-A.png",
+      "bytes": 143052,
+      "sha256": "70cf9d72422c2ac6b3e94fe67828866cf4a996032fba661c9c6cb23ccbbb1c10",
+      "width": 1440,
+      "height": 900,
+      "original": "05-通讯录的永久好友-A.png"
+    },
+    {
+      "file": "r1-a2-contacts-B.png",
+      "bytes": 143703,
+      "sha256": "99eeb10111e9a61ea6907b7138ec27b4cca6f08ec4e31816b495ebfbe8e25ca7",
+      "width": 1440,
+      "height": 900,
+      "original": "05-通讯录的永久好友-B.png"
+    }
+  ]
+}

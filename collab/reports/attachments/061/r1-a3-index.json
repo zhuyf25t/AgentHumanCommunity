@@ -1,0 +1,177 @@
+{
+  "check": "A3",
+  "result": {
+    "status": "PASS",
+    "circle": "28e0e6ec-a29e-47c7-8d8f-5fc42be358a9",
+    "group": {
+      "id": "d48e1423-af91-489d-a7b7-b4104903a5f5",
+      "conversation": "b61f2fda-8aa9-44e3-a5a3-111287f475e0",
+      "name": "跨端永久群df124c",
+      "owner": "b1b62678-3d7d-4550-8d89-5b96fe4f2c19",
+      "members": [
+        "b1b62678-3d7d-4550-8d89-5b96fe4f2c19",
+        "6faba774-a3e2-4992-a0b8-3501251a07bb",
+        "ab950adf-ba73-476d-8fd2-43f162eb8b0f"
+      ],
+      "phase": {
+        "kind": "Active"
+      }
+    },
+    "messages": [
+      {
+        "conversation": "b61f2fda-8aa9-44e3-a5a3-111287f475e0",
+        "seq": 2,
+        "author": {
+          "id": "6faba774-a3e2-4992-a0b8-3501251a07bb",
+          "via": "Human",
+          "kind": "Player"
+        },
+        "body": "来自主页 df124c",
+        "flags": [],
+        "sentAt": "2026-12-02T09:38:49.044Z",
+        "hash": "740f7dbe3a4901d7fdb36c73c52bb83bbbd8ec2ef8ab44c96017cf3af25ff05b"
+      },
+      {
+        "conversation": "b61f2fda-8aa9-44e3-a5a3-111287f475e0",
+        "seq": 3,
+        "author": {
+          "id": "ab950adf-ba73-476d-8fd2-43f162eb8b0f",
+          "via": "Human",
+          "kind": "Player"
+        },
+        "body": "来自世界 df124c",
+        "flags": [],
+        "sentAt": "2026-12-02T09:38:50.812Z",
+        "hash": "bfcbb16979435e2dc15c6e32415e19329c40cfa7a4e5eb8d58ce6dc08ae6a6db"
+      }
+    ],
+    "finding": "圈主发起，三位成员在请求收件箱各自投票，三人成群。主页与世界分别发送并实时收到另一端消息。",
+    "accounts": [
+      {
+        "role": "A",
+        "handle": "a3_a_df124c",
+        "id": "b1b62678-3d7d-4550-8d89-5b96fe4f2c19"
+      },
+      {
+        "role": "B",
+        "handle": "a3_b_df124c",
+        "id": "6faba774-a3e2-4992-a0b8-3501251a07bb"
+      },
+      {
+        "role": "C",
+        "handle": "a3_c_df124c",
+        "id": "ab950adf-ba73-476d-8fd2-43f162eb8b0f"
+      },
+      {
+        "role": "D",
+        "handle": "a3_d_df124c",
+        "id": "b951049f-6573-4dbd-9728-cafb90367529"
+      }
+    ]
+  },
+  "product": "1033c10b5226202dfe3b6ae37adc2f2c16cb6b08",
+  "drivers": [
+    {
+      "file": "relations-ui.spec.cjs",
+      "sha256": "1938608998F95C568F2E9ECBC094CB5D918AD87A3611F7537061F7BA9C485BA2"
+    },
+    {
+      "file": "playwright.config.cjs",
+      "sha256": "0CEB82E4C08EA73A2F32F0BD6893785634FB4A71B1DBA08D257FC4F328A14D81"
+    },
+    {
+      "file": "vite.cjs",
+      "sha256": "3184D83B967AED6A79DC76DF4D561BC98CC869C5A785BA67FD091FB8402BD0F4"
+    },
+    {
+      "file": "run.ps1",
+      "sha256": "070A93F0418B1E0CD7FABA22FC33D278529CB933B98190D70492448BDC737A3E"
+    }
+  ],
+  "run": "run-20261202093518332-14724",
+  "raw": {
+    "file": "r1-a3-raw.zip",
+    "bytes": 17972,
+    "sha256": "521de2f8b377dea857710fd6984f829fd939ead350d195424fdd3adc1032df36"
+  },
+  "files": [
+    "browser.json",
+    "browser-events.ndjson",
+    "result.json",
+    "playwright.log",
+    "launcher-result.json",
+    "database-before.txt",
+    "world-info.json",
+    "verified-runtime.json",
+    "server-args.txt",
+    "vite.log",
+    "vite.stderr.log",
+    "backend.stderr.log"
+  ],
+  "images": [
+    {
+      "file": "r1-a3-settled-A.png",
+      "bytes": 169406,
+      "sha256": "a2e603866ff69024c9dff8669c2c70fce557a44adb2f406efe1bc58a4155a857",
+      "width": 1440,
+      "height": 900,
+      "original": "01-四人黄圈-A.png"
+    },
+    {
+      "file": "r1-a3-start-vote-A.png",
+      "bytes": 185720,
+      "sha256": "823d7fe049d63ba2c923f04b4f28379ad06a19913dcb953640a1a17708159199",
+      "width": 1440,
+      "height": 900,
+      "original": "02-圈主发起表决前-A.png"
+    },
+    {
+      "file": "r1-a3-ballot-B.png",
+      "bytes": 170495,
+      "sha256": "759427381d1020ddf51248f891844cf4161dac6d0035aa866ac231ec4542417b",
+      "width": 1440,
+      "height": 900,
+      "original": "03-成员请求收件箱表决-B.png"
+    },
+    {
+      "file": "r1-a3-ballot-C.png",
+      "bytes": 166711,
+      "sha256": "6491d18f70fb7cd3ff6e1cf9f7198fbb8a3769c9df89ab63f38e080c281341dd",
+      "width": 1440,
+      "height": 900,
+      "original": "03-成员请求收件箱表决-C.png"
+    },
+    {
+      "file": "r1-a3-ballot-D.png",
+      "bytes": 166546,
+      "sha256": "bd3281ace68e1212aef4a9191c9c2f6283b825e9ef5b81f66634dea8214d1d36",
+      "width": 1440,
+      "height": 900,
+      "original": "03-成员请求收件箱表决-D.png"
+    },
+    {
+      "file": "r1-a3-world-received-C.png",
+      "bytes": 167889,
+      "sha256": "cc58d3c45753965fb42a963d7169439bbba2b75a4442d9c02332b237937d6765",
+      "width": 1440,
+      "height": 900,
+      "original": "04-世界收到主页发言-C.png"
+    },
+    {
+      "file": "r1-a3-home-received-B.png",
+      "bytes": 60986,
+      "sha256": "bb96a98e5137afddc7d018c66bc229e26ec646716fd66c2cb42c150f6682c3eb",
+      "width": 1440,
+      "height": 900,
+      "original": "05-主页收到世界发言-B.png"
+    },
+    {
+      "file": "r1-a3-world-chat-C.png",
+      "bytes": 172168,
+      "sha256": "c11bda4d5788516fd9e5f3d4bb133cb76ab720089c15e9947a77f8906b456634",
+      "width": 1440,
+      "height": 900,
+      "original": "06-世界群聊双向记录-C.png"
+    }
+  ]
+}
