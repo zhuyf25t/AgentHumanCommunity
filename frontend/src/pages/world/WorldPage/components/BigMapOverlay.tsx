@@ -100,8 +100,16 @@ export function BigMapOverlay({ map, rules, grid, you, zoom, selected, onSelect,
     const element = viewport.current;
     if (!element) return;
     const g = geometry(z);
-    element.scrollLeft = a.ax * g.sw + g.ox - a.mx;
-    element.scrollTop = a.ay * g.sh + g.oy - a.my;
+    // 浏览器把滚动位置取成整数 px。理想值落在两个整数之间时，选能让指针下仍是原来那一格的那个
+    // （065 r3：理想 7.5 被取成 8 会跨过格界）；两个都不行时取最近的。
+    const pick = (ideal: number, fraction: number, size: number, offset: number, pointer: number, cells: number) => {
+      const cell = Math.floor(fraction * cells);
+      const keeps = (s: number) => Math.floor(((s + pointer - offset) / size) * cells) === cell;
+      const candidates = [Math.floor(ideal), Math.ceil(ideal)].sort((p, q) => Math.abs(p - ideal) - Math.abs(q - ideal));
+      return candidates.find(keeps) ?? candidates[0]!;
+    };
+    element.scrollLeft = pick(a.ax * g.sw + g.ox - a.mx, a.ax, g.sw, g.ox, a.mx, map.width);
+    element.scrollTop = pick(a.ay * g.sh + g.oy - a.my, a.ay, g.sh, g.oy, a.my, map.height);
   }
   useLayoutEffect(() => {
     const a = anchor.current;
@@ -118,6 +126,13 @@ export function BigMapOverlay({ map, rules, grid, you, zoom, selected, onSelect,
     function onWheel(event: WheelEvent) {
       event.preventDefault();
       event.stopPropagation();
+      // 横向为主的滚动（触控板左右滑、横向滚轮）：平移，倍率不变；纵向滚轮才以指针为中心缩放（065 r3）。
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
+        element!.scrollLeft += event.deltaX;
+        element!.scrollTop += event.deltaY;
+        return;
+      }
+      if (event.deltaY === 0) return;
       const rect = element!.getBoundingClientRect();
       wheelState.current.zoomAround(nextZoom(zoomRef.current, event.deltaY), event.clientX - rect.left, event.clientY - rect.top);
     }
