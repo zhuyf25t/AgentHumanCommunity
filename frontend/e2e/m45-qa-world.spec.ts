@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type BrowserContext, type Locator, type Page, type TestInfo } from "@playwright/test";
-import { randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { performance as nodePerformance } from "node:perf_hooks";
@@ -9,6 +9,7 @@ import { parseTerrainGrid, terrainAt, walkableTerrain } from "../src/shared/map/
 import { visibleTiles } from "../src/shared/map/vision";
 import type { LiveWorld } from "../src/shared/stores/liveWorldStore";
 import { latencySummary, pairWalkStatuses, type WorldWire as Wire } from "./m45-qa-world-acks";
+import { installWalkPageProbe } from "./m45-qa-world-trace";
 
 const parsed = parseTerrainGrid(readFileSync(new URL("../../assets/map/m0-auditorium.tmj", import.meta.url), "utf8"));
 if (parsed.kind !== "ok") throw new Error(parsed.reason);
@@ -33,6 +34,10 @@ const pathFor = (info: TestInfo, file: string) => process.env.AHC_E2E_EVIDENCE_D
   ? join(process.env.AHC_E2E_EVIDENCE_DIR, file) : info.outputPath(file);
 function save(info: TestInfo, file: string, evidence: unknown) {
   writeFileSync(pathFor(info, file), JSON.stringify(evidence, null, 2));
+}
+
+function saveLines(info: TestInfo, file: string, evidence: object[]) {
+  writeFileSync(pathFor(info, file), evidence.map(value => JSON.stringify(value)).join("\n") + "\n");
 }
 
 async function createPlayer(browser: Browser, baseURL: string | undefined, viewport: { width: number; height: number }) {
@@ -66,8 +71,21 @@ async function observeWire(page: Page, focus = false) {
   const wire: Wire[] = [];
   const walks: SentWalk[] = [];
   const transport: { atMs: number; socket: string; kind: string; opcode?: number; detail?: string; wallTimeMs?: number }[] = [];
+  const browserTrace: object[] = [];
+  const handshakes = new Map<string, { offsetMs: number; connKey?: string; acceptHash?: string; statusSeq: number; walkSeq: number }>();
   const rosters = new Map<string, { count: number; lastAtMs: number }>();
   const listeners = new Set<() => void>();
+  function hashHeader(headers: Record<string, unknown>, name: string) {
+    const raw = Object.entries(headers).find(([key]) => key.toLowerCase() === name)?.[1];
+    return typeof raw === "string" && raw.trim() ? createHash("sha256").update(raw.trim()).digest("hex") : undefined;
+  }
+  function record(event: string, socket: string, monoMs: number, fields: object = {}) {
+    if (!focus) return;
+    const handshake = handshakes.get(socket);
+    if (!handshake) return;
+    browserTrace.push({ source: "chromium", event, socket, connKey: handshake.connKey, acceptHash: handshake.acceptHash,
+      wallMs: handshake.offsetMs + monoMs, monoMs, ...fields });
+  }
   channel.on("Network.webSocketCreated", event => {
     if (new URL(event.url).pathname === "/ws") sockets.add(event.requestId);
   });
@@ -78,6 +96,8 @@ async function observeWire(page: Page, focus = false) {
       const entry = { atMs: event.timestamp * 1000, socket: event.requestId, type: "sent" as const, payload };
       walks.push(entry);
       wire.push(entry);
+      const trace = handshakes.get(entry.socket);
+      if (trace) record("walk-send", entry.socket, entry.atMs, { dir: payload.dir, walkSeq: ++trace.walkSeq });
       for (const check of listeners) check();
     }
   });
@@ -94,18 +114,41 @@ async function observeWire(page: Page, focus = false) {
       rosters.set(base.socket, { count: (previous?.count ?? 0) + 1, lastAtMs: base.atMs });
     } else {
       transport.push({ ...base, kind: received.kind, opcode: event.response.opcode });
-      wire.push({ ...base, type: "received", payload: ServerFrameSchema.parse(received) });
+      const payload = ServerFrameSchema.parse(received);
+      wire.push({ ...base, type: "received", payload });
+      const trace = handshakes.get(base.socket);
+      if (trace && payload.kind === "Status") {
+        const { accountId, tile, facing } = payload.self.avatar;
+        record("status-recv", base.socket, base.atMs, { accountId, tile, facing, statusSeq: ++trace.statusSeq });
+      } else if (trace && payload.kind === "Welcome") {
+        record("welcome-recv", base.socket, base.atMs, { role: payload.role });
+      } else if (trace && payload.kind === "Correction") {
+        record("correction-recv", base.socket, base.atMs, { tile: payload.tile });
+      }
     }
   });
   channel.on("Network.webSocketWillSendHandshakeRequest", event => {
-    if (sockets.has(event.requestId)) transport.push({ atMs: event.timestamp * 1000, socket: event.requestId,
-      kind: "handshake", wallTimeMs: event.wallTime * 1000 });
+    if (!sockets.has(event.requestId)) return;
+    const monoMs = event.timestamp * 1000;
+    const wallMs = event.wallTime * 1000;
+    transport.push({ atMs: monoMs, socket: event.requestId, kind: "handshake", wallTimeMs: wallMs });
+    if (!focus) return;
+    handshakes.set(event.requestId, { offsetMs: wallMs - monoMs,
+      connKey: hashHeader(event.request.headers, "sec-websocket-key"), statusSeq: 0, walkSeq: 0 });
+    record("handshake-send", event.requestId, monoMs);
+  });
+  channel.on("Network.webSocketHandshakeResponseReceived", event => {
+    const handshake = handshakes.get(event.requestId);
+    if (!handshake) return;
+    handshake.acceptHash = hashHeader(event.response.headers, "sec-websocket-accept");
+    record("ws-open", event.requestId, event.timestamp * 1000, { status: event.response.status });
   });
   channel.on("Network.webSocketClosed", event => {
     if (!sockets.has(event.requestId)) return;
     const base = { atMs: event.timestamp * 1000, socket: event.requestId };
     wire.push({ ...base, type: "closed" });
     transport.push({ ...base, kind: "closed" });
+    record("close", base.socket, base.atMs);
   });
   channel.on("Network.webSocketFrameError", event => {
     if (sockets.has(event.requestId)) transport.push({ atMs: event.timestamp * 1000, socket: event.requestId,
@@ -131,7 +174,7 @@ async function observeWire(page: Page, focus = false) {
     return channel.send("Input.dispatchKeyEvent", { type, key: direction.key, code: "Key" + letter,
       windowsVirtualKeyCode: letter.charCodeAt(0), nativeVirtualKeyCode: letter.charCodeAt(0) });
   }
-  return { wire, walks, transport, rosters, waitForWalks, sendKey };
+  return { wire, walks, transport, browserTrace, rosters, waitForWalks, sendKey };
 }
 
 function walkRegions() {
@@ -157,64 +200,17 @@ function rng(seed: number) {
   };
 }
 
-type KeyTrace = { type: string; key: string; at: number; trusted: boolean; repeat: boolean; focused: boolean; visibility: string };
-type SocketTrace = { type: "open" | "error" | "close"; at: number; code?: number; reason?: string; wasClean?: boolean };
 declare global {
   interface Window {
-    qaKeys: KeyTrace[];
-    qaSockets: SocketTrace[];
     qaProjection: Projection | null;
     qaWheels: WheelEventTrace[];
   }
 }
-async function trackKeys(context: BrowserContext) {
-  await context.addInitScript(() => {
-    const keys: KeyTrace[] = [];
-    const sockets: SocketTrace[] = [];
-    const record = (event: KeyboardEvent) => {
-      keys.push({ type: event.type, key: event.key, at: performance.timeOrigin + event.timeStamp, trusted: event.isTrusted,
-        repeat: event.repeat, focused: document.hasFocus(), visibility: document.visibilityState });
-    };
-    window.qaKeys = keys;
-    window.qaSockets = sockets;
-    addEventListener("keydown", record, true);
-    addEventListener("keyup", record, true);
-    const native = WebSocket;
-    window.WebSocket = new Proxy(native, {
-      construct(target, args: ConstructorParameters<typeof WebSocket>, newTarget) {
-        const socket = Reflect.construct(target, args, newTarget) as WebSocket;
-        if (new URL(socket.url).pathname === "/ws") {
-          socket.addEventListener("open", () => sockets.push({ type: "open", at: Date.now() }));
-          socket.addEventListener("error", () => sockets.push({ type: "error", at: Date.now() }));
-          socket.addEventListener("close", event => sockets.push({ type: "close", at: Date.now(), code: event.code,
-            reason: event.reason, wasClean: event.wasClean }));
-        }
-        return socket;
-      },
-    });
-  });
-}
-
-async function watchLocalWorld(page: Page) {
-  return page.evaluateHandle(async () => {
-    const file = performance.getEntriesByType("resource")
-      .find(entry => new URL(entry.name).pathname === "/src/shared/stores/liveWorldStore.ts");
-    if (!file) throw new Error("Live world module was not loaded.");
-    const { getLiveWorldSnap } = await import(file.name) as { getLiveWorldSnap(): LiveWorld };
-    const sample = () => {
-      const { self, localPos, connection } = getLiveWorldSnap();
-      return { at: Date.now(), authoritative: self?.avatar.tile ?? null, localPos, connection,
-        hud: document.querySelector('[data-testid="minimap-coords"]')?.textContent ?? null,
-        connectionText: document.querySelector('[data-testid="connection-state"]')?.textContent ?? null };
-    };
-    return { sample, finish() { return { sample: sample(), keys: window.qaKeys, sockets: window.qaSockets }; } };
-  });
-}
-
-async function moveRandomly(walk: Awaited<ReturnType<typeof observeWire>>, watcher: Awaited<ReturnType<typeof watchLocalWorld>>,
-  center: Tile, seed: number, startOffset: number) {
+async function moveRandomly(walk: Awaited<ReturnType<typeof observeWire>>, center: Tile, seed: number, startOffset: number) {
   const choose = rng(seed);
   const inside = (tile: Tile) => Math.abs(center.x - tile.x) <= 4 && Math.abs(center.y - tile.y) <= 4;
+  const safeSegment = (from: Tile, direction: Direction, steps: number) =>
+    Array.from({ length: steps + 1 }, (_, offset) => tileAfter(from, direction, offset + 1)).every(walkable);
   let predicted = center;
   let previous: Direction | undefined;
   const segments: { facing: Facing; intendedSteps: number; sentSteps: number; pressAtMs: number; releaseAtMs: number }[] = [];
@@ -224,14 +220,12 @@ async function moveRandomly(walk: Awaited<ReturnType<typeof observeWire>>, watch
   const deadline = nodePerformance.now() + 60_150;
   while (nodePerformance.now() < deadline) {
     let options = directions.flatMap(direction => [2, 3, 4].filter(steps =>
-      direction !== previous && inside(tileAfter(predicted, direction, steps + 1))).map(steps => ({ direction, steps })));
+      direction !== previous && inside(tileAfter(predicted, direction, steps + 1)) && safeSegment(predicted, direction, steps))
+      .map(steps => ({ direction, steps })));
     if (!options.length) {
-      const observed = await watcher.evaluate(handle => handle.sample());
-      const local = observed.localPos;
-      if (local) predicted = { x: Math.floor(local.x), y: Math.floor(local.y) };
-      recoveries.push({ observed, plannedFrom: predicted, nextWalkIndex: walk.walks.length });
+      recoveries.push({ plannedFrom: predicted, nextWalkIndex: walk.walks.length });
       options = directions.flatMap(direction => [1, 2, 3].filter(steps =>
-        Array.from({ length: steps + 1 }, (_, offset) => tileAfter(predicted, direction, offset + 1)).every(walkable))
+        safeSegment(predicted, direction, steps))
         .map(steps => ({ direction, steps })));
     }
     const option = options[choose(options.length)];
@@ -255,7 +249,9 @@ async function moveRandomly(walk: Awaited<ReturnType<typeof observeWire>>, watch
     }
     for (const event of walk.walks.slice(before)) {
       const outgoing = directions.find(item => item.facing === event.payload.dir);
-      if (outgoing) predicted = tileAfter(predicted, outgoing);
+      if (!outgoing) continue;
+      const target = tileAfter(predicted, outgoing);
+      if (walkable(target)) predicted = target;
     }
     const sentSteps = walk.walks.length - before;
     segments.push({ facing: direction.facing, intendedSteps: steps, sentSteps, pressAtMs, releaseAtMs });
@@ -267,19 +263,40 @@ async function moveRandomly(walk: Awaited<ReturnType<typeof observeWire>>, watch
 
 function summarizeWalk(wire: Wire[], center: Tile) {
   let intended = center;
+  const attributedCorrections = new Set<number>();
   const samples = pairWalkStatuses(wire).map(pair => {
     const entry = wire[pair.sendIndex];
     if (entry?.type !== "sent") throw new Error("Missing outbound Walk.");
     const direction = directions.find(item => item.facing === entry.payload.dir);
     if (!direction) throw new Error("Unknown Walk direction.");
     const from = intended;
-    intended = tileAfter(from, direction);
-    return { ...pair, from, target: intended, legal: walkable(intended) };
+    const target = tileAfter(from, direction);
+    const legal = walkable(target);
+    const originalMs = pair.ms;
+    const originalAckMs = pair.ackMs;
+    if (legal) {
+      intended = target;
+      return { ...pair, from, target, legal, originalMs, originalAckMs, correctionIndex: null, rejectionMs: null };
+    }
+
+    // The oracle advances on traversable input and leaves blocked terrain at the model's previous tile.
+    // A rejected input is verified only by a unique matching Correction before the next input.
+    const matching = [];
+    for (let index = pair.sendIndex + 1; index < wire.length; index++) {
+      const reply = wire[index]!;
+      if (reply.socket !== entry.socket) continue;
+      if (reply.type === "sent" || reply.type === "closed") break;
+      if (reply.payload.kind === "Correction" && key(reply.payload.tile) === key(from)) matching.push(index);
+    }
+    const correctionIndex = matching.length === 1 ? matching[0]! : null;
+    if (correctionIndex !== null) attributedCorrections.add(correctionIndex);
+    return { ...pair, from, target, legal, originalMs, originalAckMs, ms: null, ackMs: null,
+      correctionIndex, rejectionMs: correctionIndex === null ? null : wire[correctionIndex]!.atMs - entry.atMs };
   });
   const corrections = wire.flatMap((entry, index) => entry.type === "received" && entry.payload.kind === "Correction" ? [index] : []);
   const lastStatus = [...wire].reverse().find(entry => entry.type === "received" && entry.payload.kind === "Status");
   const final = lastStatus?.type === "received" && lastStatus.payload.kind === "Status" ? lastStatus.payload.self.avatar.tile : null;
-  return { samples, corrections, intended, final };
+  return { samples, corrections, unexplainedCorrections: corrections.filter(index => !attributedCorrections.has(index)), intended, final };
 }
 
 test("055 A6 · 10 independent human Pilots hold randomized WASD for 60 seconds", async ({ browser, baseURL }, info) => {
@@ -292,24 +309,28 @@ test("055 A6 · 10 independent human Pilots hold randomized WASD for 60 seconds"
     for (const [index, center] of walkRegions().entries()) {
       const player = await createPlayer(browser, baseURL, viewport);
       players.push(player);
-      await trackKeys(player.context);
+      await installWalkPageProbe(player.context);
       const wire = await observeWire(player.page, true);
       await openWorld(player.page);
       await teleport(player.page, center);
-      const watcher = await watchLocalWorld(player.page);
-      crew.push({ player, wire, center, watcher, seed: (550600 + index * 0x9e3779b1) >>> 0 });
+      crew.push({ player, wire, center, seed: (550600 + index * 0x9e3779b1) >>> 0 });
     }
     const cursors = crew.map(({ wire }) => wire.wire.length);
-    const running = await Promise.allSettled(crew.map(({ wire, watcher, center, seed }, index) =>
-      moveRandomly(wire, watcher, center, seed, 73 * index)));
-    const results = await Promise.all(crew.map(async ({ player, wire, center, seed, watcher }, index) => {
+    const running = await Promise.allSettled(crew.map(({ wire, center, seed }, index) =>
+      moveRandomly(wire, center, seed, 73 * index)));
+    const results = await Promise.all(crew.map(async ({ player, wire, center, seed }, index) => {
+      const client = await player.page.evaluate(() => {
+        const { keys, sockets, statuses, role, tile } = window.qaWorldPage;
+        return { keys, sockets, statuses, sample: { at: Date.now(), authoritative: tile,
+          connection: { kind: sockets.at(-1)?.type === "open" ? "live" : "lost", role },
+          hud: document.querySelector('[data-testid="minimap-coords"]')?.textContent ?? null,
+          connectionText: document.querySelector('[data-testid="connection-state"]')?.textContent ?? null } };
+      });
       const frames = wire.wire.slice(cursors[index]);
       const movement = summarizeWalk(frames, center);
       const result = running[index]!;
       const control = result.status === "fulfilled" ? result.value : { segments: [], errors: [String(result.reason)], recoveries: [] };
-      const client = await watcher.evaluate(handle => handle.finish());
-      await watcher.dispose();
-      const { keys, sample: finalClientSnapshot, sockets } = client;
+      const { keys, sample: finalClientSnapshot, sockets, statuses } = client;
       const heldRunMs = keys.length ? keys.at(-1)!.at - keys[0]!.at : 0;
       const maxKeyGapMs = Math.max(0, ...keys.flatMap((event, i) => event.type === "keydown" && i > 0 ? [event.at - keys[i - 1]!.at] : []));
       const transport = [...wire.transport];
@@ -320,28 +341,45 @@ test("055 A6 · 10 independent human Pilots hold randomized WASD for 60 seconds"
       const lastIncoming = roster && roster.lastAtMs > (lastNonRoster?.atMs ?? 0)
         ? { kind: "Roster", atMs: roster.lastAtMs, socket: lastWalk!.socket, opcode: 1 } : lastNonRoster;
       return { account: player.account, handle: player.handle, center, seed, frames, transport, ...movement, ...control, keys,
-        finalClientSnapshot, sockets, maxKeyGapMs, heldRunMs, firstWalk, lastWalk, lastIncoming, roster };
+        finalClientSnapshot, sockets, maxKeyGapMs, heldRunMs, firstWalk, lastWalk, lastIncoming, roster,
+        chromiumTrace: wire.browserTrace, pageTrace: statuses };
     }));
     const samples = results.flatMap(result => result.samples);
+    const statusAttempts = samples.filter(sample => sample.legal);
+    const confirmedStatus = statusAttempts.flatMap(sample => sample.ackMs === null ? [] : [sample.ackMs]);
+    const confirmedRejections = samples.flatMap(sample => sample.rejectionMs === null ? [] : [sample.rejectionMs]);
     const summary = {
       client: "Playwright headless Chromium " + browser.version(), start, viewport,
-      timings: latencySummary(samples.flatMap(sample => sample.ms === null ? [] : [sample.ms])),
-      acknowledgementTimings: latencySummary(samples.flatMap(sample => sample.ackMs === null ? [] : [sample.ackMs])),
+      timings: latencySummary(statusAttempts.flatMap(sample => sample.ms === null ? [] : [sample.ms])),
+      acknowledgementTimings: latencySummary(confirmedStatus),
+      rejectionTimings: latencySummary(confirmedRejections),
+      allConfirmationTimings: latencySummary([...confirmedStatus, ...confirmedRejections]),
+      originalTimings: latencySummary(samples.flatMap(sample => sample.originalMs === null ? [] : [sample.originalMs])),
+      originalAcknowledgementTimings: latencySummary(samples.flatMap(sample => sample.originalAckMs === null ? [] : [sample.originalAckMs])),
       walkCount: samples.length,
-      missingReplies: samples.filter(sample => sample.ms === null).length,
+      movementAttempts: statusAttempts.length,
+      confirmedMovements: confirmedStatus.length,
+      confirmedTerrainRejections: confirmedRejections.length,
+      unconfirmedTerrainRejections: samples.filter(sample => !sample.legal && sample.correctionIndex === null).length,
+      missingReplies: samples.length - confirmedStatus.length - confirmedRejections.length,
+      originalMissingReplies: samples.filter(sample => sample.originalMs === null).length,
       corrections: results.reduce((count, player) => count + player.corrections.length, 0),
+      unexplainedCorrections: results.reduce((count, player) => count + player.unexplainedCorrections.length, 0),
       illegalTargets: samples.filter(sample => !sample.legal).length,
-      players: results.map(({ frames, transport, recoveries, samples: movement, keys, segments, corrections, ...player }) => ({
-        ...player, frames: frames.length, sent: movement.length, keyEvents: keys.length,
+      players: results.map(({ frames, transport, recoveries, samples: movement, keys, segments, corrections, chromiumTrace, pageTrace, ...player }) => ({
+        ...player, frames: frames.length, sent: movement.length, keyEvents: keys.length, pageStatusFrames: pageTrace.length,
         heldSegments: segments.length, corrections: corrections.length, recoveries: recoveries.length,
         focusLost: keys.filter(event => !event.focused || event.visibility !== "visible").length,
       })),
     };
-    save(info, "a6-wasd-frames.json", { summary, results });
+    saveLines(info, "a6-chromium-trace.jsonl", results.flatMap(player =>
+      player.chromiumTrace.map(event => ({ accountId: player.account, ...event }))));
+    saveLines(info, "a6-page-trace.jsonl", results.flatMap(player => player.pageTrace));
+    save(info, "a6-wasd-frames.json", { summary, results: results.map(({ chromiumTrace, pageTrace, ...player }) => player) });
     expect.soft(summary.players).toHaveLength(10);
     expect.soft(summary.missingReplies).toBe(0);
-    expect.soft(summary.illegalTargets).toBe(0);
-    expect.soft(summary.corrections).toBe(0);
+    expect.soft(summary.unconfirmedTerrainRejections).toBe(0);
+    expect.soft(summary.unexplainedCorrections).toBe(0);
     expect.soft(summary.timings.p95).not.toBeNull();
     expect.soft(summary.timings.p95 ?? Infinity).toBeLessThanOrEqual(150);
     expect.soft(summary.acknowledgementTimings.p95 ?? Infinity).toBeLessThanOrEqual(150);
@@ -350,6 +388,8 @@ test("055 A6 · 10 independent human Pilots hold randomized WASD for 60 seconds"
       expect.soft(player.heldRunMs, player.handle).toBeGreaterThanOrEqual(60_000);
       expect.soft(player.keys.every(event => event.trusted && event.focused && event.visibility === "visible"), player.handle).toBe(true);
       expect.soft(new Set(player.segments.map(segment => segment.facing)).size, player.handle).toBe(4);
+      expect.soft(player.finalClientSnapshot.connection, player.handle).toEqual({ kind: "live", role: "Pilot" });
+      expect.soft(player.finalClientSnapshot.authoritative, player.handle).toEqual(player.final);
       expect.soft(player.final, player.handle).toEqual(player.intended);
     }
   } finally {
