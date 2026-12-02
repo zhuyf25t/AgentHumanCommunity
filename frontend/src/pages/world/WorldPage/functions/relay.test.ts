@@ -192,13 +192,20 @@ it("U7 迟到 seq 可以补齐历史，收件箱最新消息与未读不会倒�
   expect(posted(late, fifth).inbox[0]?.unread).toBe(5);
 });
 
-it("U8 忽略未知事件、GroupChanged 和全部 World 事件", () => {
-  const group = { id: "group", conversation: "chat-group", name: "组", owner: "me", members: ["me"], phase: { kind: "Active" as const } };
+it("U8b GroupChanged：与我有关时重新读取关系，无关时不动", () => {
+  const mine = { id: "group", conversation: "chat-group", name: "组", owner: "me", members: ["me"], phase: { kind: "Active" as const } };
+  const other = { ...mine, id: "other", owner: "peer", members: ["peer"] };
+  const input = state();
+  expect(applyRelay(input, { kind: "Social", event: { kind: "GroupChanged", group: mine } }, "me").refresh.social).toBe(true);
+  expect(applyRelay(state({ relations: null }), { kind: "Social", event: { kind: "GroupChanged", group: other } }, "me").refresh.social).toBe(true);
+  expectUnchanged(input, applyRelay(input, { kind: "Social", event: { kind: "GroupChanged", group: other } }, "me"));
+});
+
+it("U8 忽略未知事件和全部 World 事件", () => {
   const events: Event[] = [
     { kind: "Unknown" } as unknown as Event,
     { kind: "Social", event: { kind: "Unknown" } } as unknown as Event,
     { kind: "Chat", event: { kind: "Unknown" } } as unknown as Event,
-    { kind: "Social", event: { kind: "GroupChanged", group } },
     { kind: "World", event: { kind: "ControlChanged", account: "me", controller: { kind: "Human" } } },
     {
       kind: "World",

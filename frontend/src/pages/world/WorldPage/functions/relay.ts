@@ -67,6 +67,13 @@ function applySocial(outcome: RelayOutcome, event: SocialEvent, me: string): voi
     case "FriendshipChanged":
       outcome.refresh.social = relations === null || event.a === me || event.b === me;
       return;
+    case "GroupChanged": {
+      // 永久群（058）：定案、作废、转让、成员变动都以服务端关系为准，与我有关就重新读取。
+      const { group } = event;
+      outcome.refresh.social = relations === null || group.owner === me || group.members.includes(me)
+        || relations.groups.some((existing) => existing.id === group.id);
+      return;
+    }
     case "CircleChanged": {
       const { circle } = event;
       const matches = (existing: Circle) => existing.id === circle.id;
