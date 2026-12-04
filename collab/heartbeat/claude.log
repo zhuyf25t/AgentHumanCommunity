@@ -218,3 +218,4 @@
 2026-12-02T14:09:16Z | claude | trigger=scheduled | local=2026-12-02T09:09:16-05:00 | 评审 063 r1 DONE；发布 M5.1：main=edc87f0，标签 m5.1（对象 0bd47f5），ls-remote 已核对；D-064 三个里程碑全部完成
 2026-12-02T14:28:25Z | claude | trigger=scheduled | local=2026-12-02T09:28:25-05:00 | D-064 全部完成（m5.1 已发布），无待评审；等用户决定下一步（Release 附 zip / M6）
 2026-12-02T14:48:23Z | claude | trigger=scheduled | local=2026-12-02T09:48:23-05:00 | 空闲：无工单、无回执，等用户决定下一步
+2026-12-02T20:40:31Z | claude | trigger=manual | local=2026-12-02T15:40:31-05:00 | 评审 065 r4 DONE；发布 M5.2：main=7d35692，标签 m5.2（对象 07fbad4），ls-remote 已核对；经 Vite 终点偏差另立 066（提案）；收尾检查定时任务已取消
