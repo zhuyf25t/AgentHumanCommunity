@@ -1,0 +1,43 @@
+Candidate 7d356927863a03298bfd72d4e62c5532009f5483
+Clean detached checkout before and after: git status --porcelain returned no output.
+tsc --noEmit exit 0
+vitest run src --minWorkers 1 --maxWorkers 1 exit 0
+Vitest UTC 2026-12-02T19:59:35.5420292Z to 2026-12-02T20:00:47.5253337Z
+
+Two startup attempts before the final run: sandbox spawn EPERM; worker min/max conflict with only --maxWorkers 1. Neither attempt collected a test.
+
+
+ RUN  v2.1.9 <repo>/.scratch/codex/065-rev4-front-checks/frontend
+
+ ✓ src/pages/world/WorldPage/functions/relay.test.ts (11 tests) 40ms
+ ✓ src/pages/world/WorldPage/functions/circles.test.ts (19 tests) 31ms
+ ✓ src/pages/world/WorldPage/functions/social.test.ts (43 tests) 78ms
+ ✓ src/art/art.test.ts (21 tests) 1201ms
+   ✓ terrain > leaves no transparent pixels inside the map 381ms
+   ✓ terrain > paints the real campus map 677ms
+ ✓ src/pages/world/WorldPage/functions/liveReducer.test.ts (8 tests) 15ms
+ ✓ src/shared/map/tiledMap.test.ts (4 tests) 37ms
+ ✓ src/pages/world/WorldPage/functions/delegation.test.ts (5 tests) 25ms
+ ✓ src/pages/me/functions/agentPage.test.ts (14 tests) 26ms
+ ✓ src/infrastructure/contract.test.ts (4 tests) 27ms
+ ✓ src/infrastructure/wsFrames.test.ts (23 tests) 87ms
+ ✓ src/pages/auth/functions/authForm.test.ts (28 tests) 35ms
+ ✓ src/pages/me/functions/cardForm.test.ts (13 tests) 30ms
+ ✓ src/pages/world/WorldPage/functions/chat.test.ts (5 tests) 18ms
+ ✓ src/pages/world/WorldPage/functions/pilot.test.ts (12 tests) 20ms
+ ✓ src/pages/world/WorldPage/functions/promptBurst.test.ts (5 tests) 15ms
+ ✓ src/shared/lan.test.ts (2 tests) 12ms
+ ✓ src/pages/world/WorldPage/functions/mapProjection.test.ts (10 tests) 18ms
+ ✓ src/shared/stores/askStore.test.ts (2 tests) 23ms
+ ✓ src/shared/map/terrainPixels.test.ts (1 test) 22ms
+ ✓ src/shared/uuid.test.ts (2 tests) 23ms
+ ✓ src/pages/world/WorldPage/functions/bigMapState.test.ts (2 tests) 8ms
+ ✓ src/shared/stores/mpStore.test.ts (2 tests) 10ms
+ ✓ src/shared/map/vision.test.ts (10 tests) 9ms
+ ✓ src/shared/config.test.ts (1 test) 7ms
+ ✓ src/shared/map/camera.test.ts (1 test) 7ms
+
+ Test Files  25 passed (25)
+      Tests  248 passed (248)
+   Start at  03:59:43
+   Duration  63.56s (transform 5.48s, setup 0ms, collect 9.49s, tests 1.82s, environment 22ms, prepare 17.60s)

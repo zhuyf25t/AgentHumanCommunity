@@ -1,0 +1,61 @@
+{
+  "commit": "7d356927863a03298bfd72d4e62c5532009f5483",
+  "detached": true,
+  "statusBefore": [],
+  "statusAfterOfficialBuild": [
+    "?? dist/ahc-lan.zip",
+    "?? dist/ahc-lan/LAN-PLAY.md",
+    "?? dist/ahc-lan/ahc-lan.jar",
+    "?? dist/ahc-lan/start.ps1",
+    "?? dist/ahc-lan/start.sh"
+  ],
+  "statusAfter": [],
+  "buildExitCode": 0,
+  "checkout": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-rev4-package-checkout",
+  "officialOriginalZip": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-rev4-package-checkout\\dist\\ahc-lan.zip",
+  "assemblyJar": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-rev4-package-checkout\\backend\\target\\scala-3.3.4\\ahc-lan.jar",
+  "zip": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-7d356927\\ahc-lan.zip",
+  "jar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-7d356927\\unpacked\\ahc-lan\\ahc-lan.jar",
+  "zipBytes": 243202760,
+  "zipSha256": "305770b9c63faf1f88d2755e2142295b20a89161c1fa231527137c69ee41ae28",
+  "files": [
+    {
+      "bytes": 249328079,
+      "sha256": "3d7bd06bcffaba097f9ff82f0a541b62e58880e7a60a2a548d99b2e73b7cdc65",
+      "name": "ahc-lan.jar"
+    },
+    {
+      "bytes": 2755,
+      "sha256": "1296b650367d8a083a6577be4c76d463c4545cae8b282e72e7e6eb99dc3ae1e9",
+      "name": "LAN-PLAY.md"
+    },
+    {
+      "bytes": 1030,
+      "sha256": "f45dd3487c7c26b4ec95f68638483e01f8ea27eb05b2b7a67a0d767d5944106c",
+      "name": "start.ps1"
+    },
+    {
+      "bytes": 657,
+      "sha256": "2ea1d8e7ba233147c2caea49c55ce4f4a8730d19d8ed3f2079df31392fcd3d4a",
+      "name": "start.sh"
+    }
+  ],
+  "stableZipAndJarReadOnly": true,
+  "entrypointsInJar": {
+    "/assets/index-DGYVJOTP.js": "57ddba36c246430a45966f93aaa8afeb8a8d3dee9e3b95a2e7678af08e94ec40",
+    "/assets/index-t9AoS_Qn.css": "550d26bbcc22f342ef26d2754156359aa5010fd396ced0f878d7ac524810dac2"
+  },
+  "freshViteJsEntry": "/assets/index-DGYVJOTP.js",
+  "launcherSource": "991665efc80253719b80c90d3a17dd28e26e9bda",
+  "dependencyLockBlob": "fba18a42422fd7776daf9ac28e83c3c417a3bc0a",
+  "backendTree": "4fb421c6177561e7524f88714cd71b3ea77e1083",
+  "buildLogStartedUtc": "2026-12-02T19:54:20.9080098Z",
+  "officialZipCompletedUtc": "2026-12-02T19:55:32.9758323Z",
+  "sealedUtc": "2026-12-02T19:55:42.2798355Z",
+  "reusedBackendCacheFrom": "88fa3031577c73002a1cbe15104307bbab615936",
+  "scalaCompilationRan": false,
+  "previousViteJsEntry": {
+    "name": "/assets/index-Dh5ZaZH_.js",
+    "sha256": "4893c6df47fd6888141d3119e6070be1159893ea10139f81f00f8f8f87d51386"
+  }
+}

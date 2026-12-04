@@ -1,0 +1,24 @@
+{
+  "origin": "http://localhost:18782",
+  "jar": "F:\\AgentHumanCommunity\\.scratch\\codex\\062-package-7d356927\\unpacked\\ahc-lan\\ahc-lan.jar",
+  "driver": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-a4\\rev4-views-run.mjs",
+  "jarSha256": "3d7bd06bcffaba097f9ff82f0a541b62e58880e7a60a2a548d99b2e73b7cdc65",
+  "driverSha256": "13999f9f841312f10192d7b7572f989dca12eebb890d5671df588d7530c4d707",
+  "driverCommit": "25b14731b2298ddd95a6c277f11ecd31d87998b3",
+  "driverStatusBefore": [
+    "?? collab/reports/attachments/065/rev4-build-baseline.json",
+    "?? collab/reports/attachments/065/rev4-build-candidate.json"
+  ],
+  "startUtc": "2026-12-02T19:57:00.3188336+00:00",
+  "databaseStopExit": 0,
+  "driverStatusAfter": [
+    " M collab/reports/065_r4.md",
+    " M scripts/qa/065rev4-map-firstframe.mjs",
+    "?? collab/reports/attachments/065/rev4-build-backend-comparison.json",
+    "?? collab/reports/attachments/065/rev4-build-baseline.json",
+    "?? collab/reports/attachments/065/rev4-build-candidate.json",
+    "?? collab/reports/attachments/065/rev4-views-driver-sources.zip"
+  ],
+  "endUtc": "2026-12-02T20:00:01.2147944+00:00",
+  "exit": 0
+}

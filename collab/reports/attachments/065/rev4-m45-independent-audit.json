@@ -1,0 +1,495 @@
+{
+  "A": {
+    "counts": {
+      "shortHolds": 0,
+      "untrustedOrUnfocusedKeys": 0,
+      "walks": 2247,
+      "geometricallyLegalWalks": 2247,
+      "finalPositionDisagreements": 9,
+      "confirmedMovements": 1240,
+      "confirmedTerrainRejections": 0,
+      "missingConfirmations": 1007,
+      "strictCoverageDenominator": 2247,
+      "nonMeasuredViteObserverErrors": 3,
+      "jvmStatuses": 2156,
+      "cdpStatuses": 2156,
+      "pageStatuses": 2156,
+      "viteStatuses": 2156,
+      "connectionsWithUnequalStatusTotals": 0,
+      "joinedStatuses": 2156,
+      "jvmVsCdpTrailing": 0,
+      "viteVsCdpTrailing": 0,
+      "cdpVsCdpTrailing": 0,
+      "pageVsCdpTrailing": 0,
+      "joinedInsideWalkWindow": 2143,
+      "acksWithoutAllStages": 0,
+      "ackJVMSubmittedBeforeWalk": 3,
+      "ackJVMSubmittedAfterCDPReceive": 0
+    },
+    "latencies": {
+      "timings": {
+        "count": 1240,
+        "p95": 152.2979999780655,
+        "min": 4.53600001335144,
+        "max": 310.7639999985695
+      },
+      "acknowledgementTimings": {
+        "count": 1240,
+        "p95": 169.50500002503395,
+        "min": 4.53600001335144,
+        "max": 310.7639999985695
+      },
+      "originalAcknowledgementTimings": {
+        "count": 1240,
+        "p95": 169.50500002503395,
+        "min": 4.53600001335144,
+        "max": 310.7639999985695
+      },
+      "rejectionTimings": {
+        "count": 0,
+        "p95": null,
+        "min": null,
+        "max": null
+      },
+      "allConfirmationTimings": {
+        "count": 1240,
+        "p95": 169.50500002503395,
+        "min": 4.53600001335144,
+        "max": 310.7639999985695
+      }
+    },
+    "minimumHoldMs": 60162.099853515625,
+    "maximumHoldMs": 60201.300048828125,
+    "coverage": {
+      "confirmedMovementsOverWalksLessConfirmedRejections": 0.5518469069870939,
+      "confirmedMovementsOverMappedLegalWalks": 0.5518469069870939
+    },
+    "browser": "Playwright headless Chromium 159.0.8154.6",
+    "viewport": {
+      "width": 500,
+      "height": 300
+    },
+    "product": "edc87f037a7bfd7f768c9d2ad9531958f0a0ed45",
+    "playwrightExit": 1,
+    "reportedInfrastructureError": false,
+    "stageLatencies": {
+      "jvmSubmitToWriteCompletion": {
+        "count": 2143,
+        "p95": 5.396484375,
+        "min": 0.029296875,
+        "max": 8547.06689453125,
+        "beforeByOver1Ms": 0
+      },
+      "jvmSubmitToChromiumReceive": {
+        "count": 2143,
+        "p95": 141.930419921875,
+        "min": 0.250732421875,
+        "max": 1144.2822265625,
+        "beforeByOver1Ms": 0
+      },
+      "jvmCompletionToChromiumReceive": {
+        "count": 2143,
+        "p95": 141.63037109375,
+        "min": -8529.5654296875,
+        "max": 1144.2041015625,
+        "beforeByOver1Ms": 76
+      },
+      "chromiumReceiveToPageHandled": {
+        "count": 2143,
+        "p95": 0.73193359375,
+        "min": 0.000244140625,
+        "max": 12.535888671875,
+        "beforeByOver1Ms": 0
+      },
+      "pageSynchronousHandler": {
+        "count": 2143,
+        "p95": 0.699999988079071,
+        "min": 0.09999999403953552,
+        "max": 12.400000005960464,
+        "beforeByOver1Ms": 0
+      },
+      "jvmSubmitToViteWrite": {
+        "count": 2143,
+        "p95": 0.95947265625,
+        "min": -0.6923828125,
+        "max": 98.322021484375,
+        "beforeByOver1Ms": 0
+      },
+      "jvmCompletionToViteWrite": {
+        "count": 2143,
+        "p95": -0.034912109375,
+        "min": -8546.556396484375,
+        "max": 98.27587890625,
+        "beforeByOver1Ms": 574
+      },
+      "viteWriteToChromiumReceive": {
+        "count": 2143,
+        "p95": 142.31298828125,
+        "min": 0.939208984375,
+        "max": 1095.652099609375,
+        "beforeByOver1Ms": 0
+      }
+    },
+    "jvmShutdownTrailerPresent": true,
+    "walkToSelectedJvmSubmit": {
+      "count": 1237,
+      "p95": 51.509765625,
+      "min": 1.213623046875,
+      "max": 271.71044921875
+    },
+    "walkToChromiumOnOrderedSubset": {
+      "count": 1237,
+      "p95": 169.1560000181198,
+      "min": 4.53600001335144,
+      "max": 310.7639999985695
+    }
+  },
+  "B": {
+    "counts": {
+      "shortHolds": 0,
+      "untrustedOrUnfocusedKeys": 0,
+      "walks": 2405,
+      "geometricallyLegalWalks": 2404,
+      "finalPositionDisagreements": 2,
+      "confirmedMovements": 2400,
+      "confirmedTerrainRejections": 0,
+      "missingConfirmations": 5,
+      "strictCoverageDenominator": 2405,
+      "nonMeasuredViteObserverErrors": 0,
+      "jvmStatuses": 4347,
+      "cdpStatuses": 4347,
+      "pageStatuses": 4347,
+      "viteStatuses": 4347,
+      "connectionsWithUnequalStatusTotals": 0,
+      "joinedStatuses": 4347,
+      "jvmVsCdpTrailing": 0,
+      "viteVsCdpTrailing": 0,
+      "cdpVsCdpTrailing": 0,
+      "pageVsCdpTrailing": 0,
+      "joinedInsideWalkWindow": 4307,
+      "acksWithoutAllStages": 0,
+      "ackJVMSubmittedBeforeWalk": 4,
+      "ackJVMSubmittedAfterCDPReceive": 0
+    },
+    "latencies": {
+      "timings": {
+        "count": 2400,
+        "p95": 69.52400001883507,
+        "min": 1.850000023841858,
+        "max": 225.65999999642372
+      },
+      "acknowledgementTimings": {
+        "count": 2400,
+        "p95": 82.9980000257492,
+        "min": 1.850000023841858,
+        "max": 612.58599999547
+      },
+      "originalAcknowledgementTimings": {
+        "count": 2401,
+        "p95": 82.9980000257492,
+        "min": 1.850000023841858,
+        "max": 612.58599999547
+      },
+      "rejectionTimings": {
+        "count": 0,
+        "p95": null,
+        "min": null,
+        "max": null
+      },
+      "allConfirmationTimings": {
+        "count": 2400,
+        "p95": 82.9980000257492,
+        "min": 1.850000023841858,
+        "max": 612.58599999547
+      }
+    },
+    "minimumHoldMs": 60161.800048828125,
+    "maximumHoldMs": 60189.0,
+    "coverage": {
+      "confirmedMovementsOverWalksLessConfirmedRejections": 0.997920997920998,
+      "confirmedMovementsOverMappedLegalWalks": 0.9983361064891847
+    },
+    "browser": "Playwright headless Chromium 159.0.8154.6",
+    "viewport": {
+      "width": 500,
+      "height": 300
+    },
+    "product": "7d356927863a03298bfd72d4e62c5532009f5483",
+    "playwrightExit": 1,
+    "reportedInfrastructureError": false,
+    "stageLatencies": {
+      "jvmSubmitToWriteCompletion": {
+        "count": 4307,
+        "p95": 9.137939453125,
+        "min": 0.03076171875,
+        "max": 63.86279296875,
+        "beforeByOver1Ms": 0
+      },
+      "jvmSubmitToChromiumReceive": {
+        "count": 4307,
+        "p95": 27.784423828125,
+        "min": 0.252685546875,
+        "max": 139.17578125,
+        "beforeByOver1Ms": 0
+      },
+      "jvmCompletionToChromiumReceive": {
+        "count": 4307,
+        "p95": 26.0263671875,
+        "min": -57.4443359375,
+        "max": 123.672607421875,
+        "beforeByOver1Ms": 288
+      },
+      "chromiumReceiveToPageHandled": {
+        "count": 4307,
+        "p95": 0.803955078125,
+        "min": 0.10595703125,
+        "max": 43.25390625,
+        "beforeByOver1Ms": 0
+      },
+      "pageSynchronousHandler": {
+        "count": 4307,
+        "p95": 0.7000000178813934,
+        "min": 0.09999999403953552,
+        "max": 43.29999998211861,
+        "beforeByOver1Ms": 0
+      },
+      "jvmSubmitToViteWrite": {
+        "count": 4307,
+        "p95": 1.864990234375,
+        "min": -0.4755859375,
+        "max": 54.74267578125,
+        "beforeByOver1Ms": 0
+      },
+      "jvmCompletionToViteWrite": {
+        "count": 4307,
+        "p95": 0.39404296875,
+        "min": -62.072509765625,
+        "max": 54.654052734375,
+        "beforeByOver1Ms": 936
+      },
+      "viteWriteToChromiumReceive": {
+        "count": 4307,
+        "p95": 26.103515625,
+        "min": 0.700927734375,
+        "max": 124.753662109375,
+        "beforeByOver1Ms": 0
+      }
+    },
+    "jvmShutdownTrailerPresent": true,
+    "walkToSelectedJvmSubmit": {
+      "count": 2396,
+      "p95": 63.044677734375,
+      "min": 1.15625,
+      "max": 607.468017578125
+    },
+    "walkToChromiumOnOrderedSubset": {
+      "count": 2396,
+      "p95": 82.9980000257492,
+      "min": 1.850000023841858,
+      "max": 612.58599999547
+    }
+  },
+  "C": {
+    "measured": false,
+    "product": "7d356927863a03298bfd72d4e62c5532009f5483",
+    "playwrightExit": null,
+    "reportedInfrastructureError": true
+  },
+  "environment": {
+    "driver": "aa546a83663e5d678c18f5c418d609599a81e082",
+    "sameRunner": true,
+    "processorCount": 12,
+    "controlledLauncherBindingCount": 4,
+    "hostListenerSnapshotCount": 3,
+    "nodeVersion": "v24.11.1",
+    "AtoBGapSeconds": 0.014652,
+    "phases": {
+      "A": {
+        "databaseName": "ahc_065_v11_a_9692",
+        "databaseSettings": [
+          "160013",
+          "100",
+          "128MB",
+          "on",
+          "on"
+        ],
+        "assembly": "ahc.Main with Vite",
+        "startedUtc": "2026-12-02T20:12:23.0012702Z",
+        "endedUtc": "2026-12-02T20:15:07.0412336Z",
+        "product": "edc87f037a7bfd7f768c9d2ad9531958f0a0ed45",
+        "playwrightExit": 1
+      },
+      "B": {
+        "databaseName": "ahc_065_v11_b_9692",
+        "databaseSettings": [
+          "160013",
+          "100",
+          "128MB",
+          "on",
+          "on"
+        ],
+        "assembly": "ahc.Main with Vite",
+        "startedUtc": "2026-12-02T20:15:07.0558854Z",
+        "endedUtc": "2026-12-02T20:17:16.0870275Z",
+        "product": "7d356927863a03298bfd72d4e62c5532009f5483",
+        "playwrightExit": 1
+      },
+      "C": {
+        "assembly": "sealed LAN JAR; startup exited before browser ran",
+        "product": "7d356927863a03298bfd72d4e62c5532009f5483",
+        "playwrightExit": null,
+        "startedUtc": "2026-12-02T20:17:16.0969862Z",
+        "endedUtc": "2026-12-02T20:17:30.2703964Z"
+      }
+    }
+  },
+  "BMinusAConfirmedP95Ms": -86.50699999928474,
+  "alignerCrosscheck": {
+    "matched": true,
+    "mismatches": [],
+    "reportedCoverageErrors": {
+      "A": [],
+      "B": [],
+      "C": [
+        "ENOENT: no such file or directory, open 'F:\\AgentHumanCommunity\\.scratch\\codex\\065-rev4-m45\\run-20261202201215395-9692\\C\\evidence\\a6-wasd-frames.json'"
+      ]
+    }
+  },
+  "C-retry": {
+    "counts": {
+      "shortHolds": 0,
+      "untrustedOrUnfocusedKeys": 0,
+      "walks": 2411,
+      "geometricallyLegalWalks": 2411,
+      "finalPositionDisagreements": 0,
+      "confirmedMovements": 2411,
+      "confirmedTerrainRejections": 0,
+      "missingConfirmations": 0,
+      "strictCoverageDenominator": 2411,
+      "nonMeasuredViteObserverErrors": 0,
+      "jvmStatuses": 4693,
+      "cdpStatuses": 4693,
+      "pageStatuses": 4693,
+      "connectionsWithUnequalStatusTotals": 0,
+      "joinedStatuses": 4693,
+      "jvmVsCdpTrailing": 0,
+      "cdpVsCdpTrailing": 0,
+      "pageVsCdpTrailing": 0,
+      "joinedInsideWalkWindow": 4653,
+      "acksWithoutAllStages": 0,
+      "ackJVMSubmittedBeforeWalk": 3,
+      "ackJVMSubmittedAfterCDPReceive": 0
+    },
+    "latencies": {
+      "timings": {
+        "count": 2411,
+        "p95": 23.59799998998642,
+        "min": 0.47699999809265137,
+        "max": 222.66799998283386
+      },
+      "acknowledgementTimings": {
+        "count": 2411,
+        "p95": 45.64800000190735,
+        "min": 1.0259999632835388,
+        "max": 239.43099999427795
+      },
+      "originalAcknowledgementTimings": {
+        "count": 2411,
+        "p95": 45.64800000190735,
+        "min": 1.0259999632835388,
+        "max": 239.43099999427795
+      },
+      "rejectionTimings": {
+        "count": 0,
+        "p95": null,
+        "min": null,
+        "max": null
+      },
+      "allConfirmationTimings": {
+        "count": 2411,
+        "p95": 45.64800000190735,
+        "min": 1.0259999632835388,
+        "max": 239.43099999427795
+      }
+    },
+    "minimumHoldMs": 60160.10009765625,
+    "maximumHoldMs": 60173.0,
+    "coverage": {
+      "confirmedMovementsOverWalksLessConfirmedRejections": 1.0,
+      "confirmedMovementsOverMappedLegalWalks": 1.0
+    },
+    "browser": "Playwright headless Chromium 159.0.8154.6",
+    "viewport": {
+      "width": 500,
+      "height": 300
+    },
+    "product": "7d356927863a03298bfd72d4e62c5532009f5483",
+    "playwrightExit": 0,
+    "reportedInfrastructureError": false,
+    "stageLatencies": {
+      "jvmSubmitToWriteCompletion": {
+        "count": 4653,
+        "p95": 1.81396484375,
+        "min": 0.024169921875,
+        "max": 161.63671875,
+        "beforeByOver1Ms": 0
+      },
+      "jvmSubmitToChromiumReceive": {
+        "count": 4653,
+        "p95": 4.772705078125,
+        "min": 0.926025390625,
+        "max": 215.681884765625,
+        "beforeByOver1Ms": 0
+      },
+      "jvmCompletionToChromiumReceive": {
+        "count": 4653,
+        "p95": 3.66748046875,
+        "min": -160.470947265625,
+        "max": 205.85107421875,
+        "beforeByOver1Ms": 112
+      },
+      "chromiumReceiveToPageHandled": {
+        "count": 4653,
+        "p95": 0.658935546875,
+        "min": -0.092041015625,
+        "max": 5.65087890625,
+        "beforeByOver1Ms": 0
+      },
+      "pageSynchronousHandler": {
+        "count": 4653,
+        "p95": 0.5999999940395355,
+        "min": 0,
+        "max": 5.5999999940395355,
+        "beforeByOver1Ms": 0
+      }
+    },
+    "jvmShutdownTrailerPresent": true,
+    "walkToSelectedJvmSubmit": {
+      "count": 2408,
+      "p95": 28.310546875,
+      "min": 0.294189453125,
+      "max": 238.173828125
+    },
+    "walkToChromiumOnOrderedSubset": {
+      "count": 2408,
+      "p95": 45.64800000190735,
+      "min": 1.2629999816417694,
+      "max": 239.43099999427795
+    },
+    "environment": {
+      "assembly": "sealed LAN JAR direct, embedded PostgreSQL",
+      "embeddedPgMajor": "16",
+      "frontendEntrypoint": "/assets/index-DGYVJOTP.js",
+      "frontendEntrypointSha256": "57ddba36c246430a45966f93aaa8afeb8a8d3dee9e3b95a2e7678af08e94ec40",
+      "frozenDriver": "aa546a83663e5d678c18f5c418d609599a81e082",
+      "startedUtc": "2026-12-02T20:24:06.1361516Z",
+      "endedUtc": "2026-12-02T20:26:20.8353301Z"
+    },
+    "alignerCrosscheck": {
+      "matched": true,
+      "mismatches": [],
+      "reportedCoverageErrors": []
+    }
+  },
+  "integrityErrors": []
+}

@@ -1,0 +1,1366 @@
+{
+  "product": "7d356927863a03298bfd72d4e62c5532009f5483",
+  "origin": "http://127.0.0.1:18765",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "startedUtc": "2026-12-02T20:01:01.516Z",
+  "opens": [
+    {
+      "label": "initial",
+      "target": {
+        "x": 61,
+        "y": 35
+      },
+      "brackets": [
+        {
+          "number": 1,
+          "hasDamage": true,
+          "screenshot": "rev4-map-frame-initial-1.png",
+          "frames": [
+            {
+              "frameTime": 1450.2,
+              "overlay": false,
+              "innerWidth": 390,
+              "innerHeight": 844
+            }
+          ]
+        },
+        {
+          "number": 2,
+          "hasDamage": true,
+          "screenshot": "rev4-map-frame-initial-2.png",
+          "frames": [
+            {
+              "frameTime": 1572.9,
+              "overlay": true,
+              "innerWidth": 390,
+              "innerHeight": 844,
+              "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+              "delta": {
+                "x": -0.1875,
+                "y": 0.125
+              },
+              "tile": {
+                "x": 61,
+                "y": 35
+              },
+              "terrain": {
+                "width": 1068,
+                "height": 801,
+                "pixelsPerTile": 10.68
+              },
+              "scroll": {
+                "x": 479,
+                "y": 100
+              }
+            }
+          ]
+        },
+        {
+          "number": 3,
+          "hasDamage": true,
+          "screenshot": "rev4-map-frame-initial-3.png",
+          "frames": [
+            {
+              "frameTime": 1700.2,
+              "overlay": true,
+              "innerWidth": 390,
+              "innerHeight": 844,
+              "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+              "delta": {
+                "x": -0.1875,
+                "y": 0.125
+              },
+              "tile": {
+                "x": 61,
+                "y": 35
+              },
+              "terrain": {
+                "width": 1068,
+                "height": 801,
+                "pixelsPerTile": 10.68
+              },
+              "scroll": {
+                "x": 479,
+                "y": 100
+              }
+            }
+          ]
+        },
+        {
+          "number": 4,
+          "hasDamage": true,
+          "frames": [
+            {
+              "frameTime": 1822.5,
+              "overlay": true,
+              "innerWidth": 390,
+              "innerHeight": 844,
+              "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+              "delta": {
+                "x": -0.1875,
+                "y": 0.125
+              },
+              "tile": {
+                "x": 61,
+                "y": 35
+              },
+              "terrain": {
+                "width": 1068,
+                "height": 801,
+                "pixelsPerTile": 10.68
+              },
+              "scroll": {
+                "x": 479,
+                "y": 100
+              }
+            }
+          ]
+        },
+        {
+          "number": 5,
+          "hasDamage": true,
+          "frames": [
+            {
+              "frameTime": 1926.2,
+              "overlay": true,
+              "innerWidth": 390,
+              "innerHeight": 844,
+              "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+              "delta": {
+                "x": -0.1875,
+                "y": 0.125
+              },
+              "tile": {
+                "x": 61,
+                "y": 35
+              },
+              "terrain": {
+                "width": 1068,
+                "height": 801,
+                "pixelsPerTile": 10.68
+              },
+              "scroll": {
+                "x": 479,
+                "y": 100
+              }
+            }
+          ]
+        },
+        {
+          "number": 6,
+          "hasDamage": true,
+          "frames": [
+            {
+              "frameTime": 2039.5,
+              "overlay": true,
+              "innerWidth": 390,
+              "innerHeight": 844,
+              "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+              "delta": {
+                "x": -0.1875,
+                "y": 0.125
+              },
+              "tile": {
+                "x": 61,
+                "y": 35
+              },
+              "terrain": {
+                "width": 1068,
+                "height": 801,
+                "pixelsPerTile": 10.68
+              },
+              "scroll": {
+                "x": 479,
+                "y": 100
+              }
+            }
+          ]
+        },
+        {
+          "number": 7,
+          "hasDamage": true,
+          "frames": [
+            {
+              "frameTime": 2171,
+              "overlay": true,
+              "innerWidth": 390,
+              "innerHeight": 844,
+              "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+              "delta": {
+                "x": -0.1875,
+                "y": 0.125
+              },
+              "tile": {
+                "x": 61,
+                "y": 35
+              },
+              "terrain": {
+                "width": 1068,
+                "height": 801,
+                "pixelsPerTile": 10.68
+              },
+              "scroll": {
+                "x": 479,
+                "y": 100
+              }
+            }
+          ]
+        },
+        {
+          "number": 8,
+          "hasDamage": true,
+          "frames": [
+            {
+              "frameTime": 2289.8,
+              "overlay": true,
+              "innerWidth": 390,
+              "innerHeight": 844,
+              "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+              "delta": {
+                "x": -0.1875,
+                "y": 0.125
+              },
+              "tile": {
+                "x": 61,
+                "y": 35
+              },
+              "terrain": {
+                "width": 1068,
+                "height": 801,
+                "pixelsPerTile": 10.68
+              },
+              "scroll": {
+                "x": 479,
+                "y": 100
+              }
+            }
+          ]
+        }
+      ],
+      "firstDrawWithMap": {
+        "number": 2,
+        "screenshot": "rev4-map-frame-initial-2.png",
+        "sample": {
+          "frameTime": 1572.9,
+          "overlay": true,
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+          "delta": {
+            "x": -0.1875,
+            "y": 0.125
+          },
+          "tile": {
+            "x": 61,
+            "y": 35
+          },
+          "terrain": {
+            "width": 1068,
+            "height": 801,
+            "pixelsPerTile": 10.68
+          },
+          "scroll": {
+            "x": 479,
+            "y": 100
+          }
+        }
+      },
+      "clicks": [
+        {
+          "trusted": true,
+          "pointerType": "touch",
+          "time": 1444.300000011921
+        }
+      ],
+      "frames": [
+        {
+          "frameTime": 1450.2,
+          "overlay": false,
+          "innerWidth": 390,
+          "innerHeight": 844
+        },
+        {
+          "frameTime": 1572.9,
+          "overlay": true,
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+          "delta": {
+            "x": -0.1875,
+            "y": 0.125
+          },
+          "tile": {
+            "x": 61,
+            "y": 35
+          },
+          "terrain": {
+            "width": 1068,
+            "height": 801,
+            "pixelsPerTile": 10.68
+          },
+          "scroll": {
+            "x": 479,
+            "y": 100
+          }
+        },
+        {
+          "frameTime": 1700.2,
+          "overlay": true,
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+          "delta": {
+            "x": -0.1875,
+            "y": 0.125
+          },
+          "tile": {
+            "x": 61,
+            "y": 35
+          },
+          "terrain": {
+            "width": 1068,
+            "height": 801,
+            "pixelsPerTile": 10.68
+          },
+          "scroll": {
+            "x": 479,
+            "y": 100
+          }
+        },
+        {
+          "frameTime": 1822.5,
+          "overlay": true,
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+          "delta": {
+            "x": -0.1875,
+            "y": 0.125
+          },
+          "tile": {
+            "x": 61,
+            "y": 35
+          },
+          "terrain": {
+            "width": 1068,
+            "height": 801,
+            "pixelsPerTile": 10.68
+          },
+          "scroll": {
+            "x": 479,
+            "y": 100
+          }
+        },
+        {
+          "frameTime": 1926.2,
+          "overlay": true,
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+          "delta": {
+            "x": -0.1875,
+            "y": 0.125
+          },
+          "tile": {
+            "x": 61,
+            "y": 35
+          },
+          "terrain": {
+            "width": 1068,
+            "height": 801,
+            "pixelsPerTile": 10.68
+          },
+          "scroll": {
+            "x": 479,
+            "y": 100
+          }
+        },
+        {
+          "frameTime": 2039.5,
+          "overlay": true,
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+          "delta": {
+            "x": -0.1875,
+            "y": 0.125
+          },
+          "tile": {
+            "x": 61,
+            "y": 35
+          },
+          "terrain": {
+            "width": 1068,
+            "height": 801,
+            "pixelsPerTile": 10.68
+          },
+          "scroll": {
+            "x": 479,
+            "y": 100
+          }
+        },
+        {
+          "frameTime": 2171,
+          "overlay": true,
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+          "delta": {
+            "x": -0.1875,
+            "y": 0.125
+          },
+          "tile": {
+            "x": 61,
+            "y": 35
+          },
+          "terrain": {
+            "width": 1068,
+            "height": 801,
+            "pixelsPerTile": 10.68
+          },
+          "scroll": {
+            "x": 479,
+            "y": 100
+          }
+        },
+        {
+          "frameTime": 2289.8,
+          "overlay": true,
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+          "delta": {
+            "x": -0.1875,
+            "y": 0.125
+          },
+          "tile": {
+            "x": 61,
+            "y": 35
+          },
+          "terrain": {
+            "width": 1068,
+            "height": 801,
+            "pixelsPerTile": 10.68
+          },
+          "scroll": {
+            "x": 479,
+            "y": 100
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "label": "reopened",
+      "target": {
+        "x": 61,
+        "y": 35
+      },
+      "brackets": [
+        {
+          "number": 1,
+          "hasDamage": true,
+          "screenshot": "rev4-map-frame-reopened-1.png",
+          "frames": [
+            {
+              "frameTime": 3154.4,
+              "overlay": false,
+              "innerWidth": 390,
+              "innerHeight": 844
+            }
+          ]
+        },
+        {
+          "number": 2,
+          "hasDamage": true,
+          "screenshot": "rev4-map-frame-reopened-2.png",
+          "frames": [
+            {
+              "frameTime": 3249.5,
+              "overlay": true,
+              "innerWidth": 390,
+              "innerHeight": 844,
+              "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+              "delta": {
+                "x": -0.1875,
+                "y": 0.125
+              },
+              "tile": {
+                "x": 61,
+                "y": 35
+              },
+              "terrain": {
+                "width": 1068,
+                "height": 801,
+                "pixelsPerTile": 10.68
+              },
+              "scroll": {
+                "x": 479,
+                "y": 100
+              }
+            }
+          ]
+        },
+        {
+          "number": 3,
+          "hasDamage": true,
+          "screenshot": "rev4-map-frame-reopened-3.png",
+          "frames": [
+            {
+              "frameTime": 3366.3,
+              "overlay": true,
+              "innerWidth": 390,
+              "innerHeight": 844,
+              "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+              "delta": {
+                "x": -0.1875,
+                "y": 0.125
+              },
+              "tile": {
+                "x": 61,
+                "y": 35
+              },
+              "terrain": {
+                "width": 1068,
+                "height": 801,
+                "pixelsPerTile": 10.68
+              },
+              "scroll": {
+                "x": 479,
+                "y": 100
+              }
+            }
+          ]
+        },
+        {
+          "number": 4,
+          "hasDamage": true,
+          "frames": [
+            {
+              "frameTime": 3491.3,
+              "overlay": true,
+              "innerWidth": 390,
+              "innerHeight": 844,
+              "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+              "delta": {
+                "x": -0.1875,
+                "y": 0.125
+              },
+              "tile": {
+                "x": 61,
+                "y": 35
+              },
+              "terrain": {
+                "width": 1068,
+                "height": 801,
+                "pixelsPerTile": 10.68
+              },
+              "scroll": {
+                "x": 479,
+                "y": 100
+              }
+            }
+          ]
+        },
+        {
+          "number": 5,
+          "hasDamage": true,
+          "frames": [
+            {
+              "frameTime": 3597.2,
+              "overlay": true,
+              "innerWidth": 390,
+              "innerHeight": 844,
+              "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+              "delta": {
+                "x": -0.1875,
+                "y": 0.125
+              },
+              "tile": {
+                "x": 61,
+                "y": 35
+              },
+              "terrain": {
+                "width": 1068,
+                "height": 801,
+                "pixelsPerTile": 10.68
+              },
+              "scroll": {
+                "x": 479,
+                "y": 100
+              }
+            }
+          ]
+        },
+        {
+          "number": 6,
+          "hasDamage": true,
+          "frames": [
+            {
+              "frameTime": 3696,
+              "overlay": true,
+              "innerWidth": 390,
+              "innerHeight": 844,
+              "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+              "delta": {
+                "x": -0.1875,
+                "y": 0.125
+              },
+              "tile": {
+                "x": 61,
+                "y": 35
+              },
+              "terrain": {
+                "width": 1068,
+                "height": 801,
+                "pixelsPerTile": 10.68
+              },
+              "scroll": {
+                "x": 479,
+                "y": 100
+              }
+            }
+          ]
+        },
+        {
+          "number": 7,
+          "hasDamage": true,
+          "frames": [
+            {
+              "frameTime": 3796.7,
+              "overlay": true,
+              "innerWidth": 390,
+              "innerHeight": 844,
+              "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+              "delta": {
+                "x": -0.1875,
+                "y": 0.125
+              },
+              "tile": {
+                "x": 61,
+                "y": 35
+              },
+              "terrain": {
+                "width": 1068,
+                "height": 801,
+                "pixelsPerTile": 10.68
+              },
+              "scroll": {
+                "x": 479,
+                "y": 100
+              }
+            }
+          ]
+        },
+        {
+          "number": 8,
+          "hasDamage": true,
+          "frames": [
+            {
+              "frameTime": 3897.9,
+              "overlay": true,
+              "innerWidth": 390,
+              "innerHeight": 844,
+              "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+              "delta": {
+                "x": -0.1875,
+                "y": 0.125
+              },
+              "tile": {
+                "x": 61,
+                "y": 35
+              },
+              "terrain": {
+                "width": 1068,
+                "height": 801,
+                "pixelsPerTile": 10.68
+              },
+              "scroll": {
+                "x": 479,
+                "y": 100
+              }
+            }
+          ]
+        }
+      ],
+      "firstDrawWithMap": {
+        "number": 2,
+        "screenshot": "rev4-map-frame-reopened-2.png",
+        "sample": {
+          "frameTime": 3249.5,
+          "overlay": true,
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+          "delta": {
+            "x": -0.1875,
+            "y": 0.125
+          },
+          "tile": {
+            "x": 61,
+            "y": 35
+          },
+          "terrain": {
+            "width": 1068,
+            "height": 801,
+            "pixelsPerTile": 10.68
+          },
+          "scroll": {
+            "x": 479,
+            "y": 100
+          }
+        }
+      },
+      "clicks": [
+        {
+          "trusted": true,
+          "pointerType": "touch",
+          "time": 3152.2000000178814
+        }
+      ],
+      "frames": [
+        {
+          "frameTime": 3154.4,
+          "overlay": false,
+          "innerWidth": 390,
+          "innerHeight": 844
+        },
+        {
+          "frameTime": 3249.5,
+          "overlay": true,
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+          "delta": {
+            "x": -0.1875,
+            "y": 0.125
+          },
+          "tile": {
+            "x": 61,
+            "y": 35
+          },
+          "terrain": {
+            "width": 1068,
+            "height": 801,
+            "pixelsPerTile": 10.68
+          },
+          "scroll": {
+            "x": 479,
+            "y": 100
+          }
+        },
+        {
+          "frameTime": 3366.3,
+          "overlay": true,
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+          "delta": {
+            "x": -0.1875,
+            "y": 0.125
+          },
+          "tile": {
+            "x": 61,
+            "y": 35
+          },
+          "terrain": {
+            "width": 1068,
+            "height": 801,
+            "pixelsPerTile": 10.68
+          },
+          "scroll": {
+            "x": 479,
+            "y": 100
+          }
+        },
+        {
+          "frameTime": 3491.3,
+          "overlay": true,
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+          "delta": {
+            "x": -0.1875,
+            "y": 0.125
+          },
+          "tile": {
+            "x": 61,
+            "y": 35
+          },
+          "terrain": {
+            "width": 1068,
+            "height": 801,
+            "pixelsPerTile": 10.68
+          },
+          "scroll": {
+            "x": 479,
+            "y": 100
+          }
+        },
+        {
+          "frameTime": 3597.2,
+          "overlay": true,
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+          "delta": {
+            "x": -0.1875,
+            "y": 0.125
+          },
+          "tile": {
+            "x": 61,
+            "y": 35
+          },
+          "terrain": {
+            "width": 1068,
+            "height": 801,
+            "pixelsPerTile": 10.68
+          },
+          "scroll": {
+            "x": 479,
+            "y": 100
+          }
+        },
+        {
+          "frameTime": 3696,
+          "overlay": true,
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+          "delta": {
+            "x": -0.1875,
+            "y": 0.125
+          },
+          "tile": {
+            "x": 61,
+            "y": 35
+          },
+          "terrain": {
+            "width": 1068,
+            "height": 801,
+            "pixelsPerTile": 10.68
+          },
+          "scroll": {
+            "x": 479,
+            "y": 100
+          }
+        },
+        {
+          "frameTime": 3796.7,
+          "overlay": true,
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+          "delta": {
+            "x": -0.1875,
+            "y": 0.125
+          },
+          "tile": {
+            "x": 61,
+            "y": 35
+          },
+          "terrain": {
+            "width": 1068,
+            "height": 801,
+            "pixelsPerTile": 10.68
+          },
+          "scroll": {
+            "x": 479,
+            "y": 100
+          }
+        },
+        {
+          "frameTime": 3897.9,
+          "overlay": true,
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+          "delta": {
+            "x": -0.1875,
+            "y": 0.125
+          },
+          "tile": {
+            "x": 61,
+            "y": 35
+          },
+          "terrain": {
+            "width": 1068,
+            "height": 801,
+            "pixelsPerTile": 10.68
+          },
+          "scroll": {
+            "x": 479,
+            "y": 100
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "label": "arrived",
+      "target": {
+        "x": 62,
+        "y": 35
+      },
+      "brackets": [
+        {
+          "number": 1,
+          "hasDamage": true,
+          "screenshot": "rev4-map-frame-arrived-1.png",
+          "frames": [
+            {
+              "frameTime": 4667.2,
+              "overlay": false,
+              "innerWidth": 390,
+              "innerHeight": 844
+            }
+          ]
+        },
+        {
+          "number": 2,
+          "hasDamage": true,
+          "screenshot": "rev4-map-frame-arrived-2.png",
+          "frames": [
+            {
+              "frameTime": 4766.8,
+              "overlay": true,
+              "innerWidth": 390,
+              "innerHeight": 844,
+              "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+              "delta": {
+                "x": 0.5,
+                "y": 0.125
+              },
+              "tile": {
+                "x": 62,
+                "y": 35
+              },
+              "terrain": {
+                "width": 1068,
+                "height": 801,
+                "pixelsPerTile": 10.68
+              },
+              "scroll": {
+                "x": 489,
+                "y": 100
+              }
+            }
+          ]
+        },
+        {
+          "number": 3,
+          "hasDamage": true,
+          "screenshot": "rev4-map-frame-arrived-3.png",
+          "frames": [
+            {
+              "frameTime": 4891.3,
+              "overlay": true,
+              "innerWidth": 390,
+              "innerHeight": 844,
+              "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+              "delta": {
+                "x": 0.5,
+                "y": 0.125
+              },
+              "tile": {
+                "x": 62,
+                "y": 35
+              },
+              "terrain": {
+                "width": 1068,
+                "height": 801,
+                "pixelsPerTile": 10.68
+              },
+              "scroll": {
+                "x": 489,
+                "y": 100
+              }
+            }
+          ]
+        },
+        {
+          "number": 4,
+          "hasDamage": true,
+          "frames": [
+            {
+              "frameTime": 4997.3,
+              "overlay": true,
+              "innerWidth": 390,
+              "innerHeight": 844,
+              "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+              "delta": {
+                "x": 0.5,
+                "y": 0.125
+              },
+              "tile": {
+                "x": 62,
+                "y": 35
+              },
+              "terrain": {
+                "width": 1068,
+                "height": 801,
+                "pixelsPerTile": 10.68
+              },
+              "scroll": {
+                "x": 489,
+                "y": 100
+              }
+            }
+          ]
+        },
+        {
+          "number": 5,
+          "hasDamage": true,
+          "frames": [
+            {
+              "frameTime": 5108.4,
+              "overlay": true,
+              "innerWidth": 390,
+              "innerHeight": 844,
+              "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+              "delta": {
+                "x": 0.5,
+                "y": 0.125
+              },
+              "tile": {
+                "x": 62,
+                "y": 35
+              },
+              "terrain": {
+                "width": 1068,
+                "height": 801,
+                "pixelsPerTile": 10.68
+              },
+              "scroll": {
+                "x": 489,
+                "y": 100
+              }
+            }
+          ]
+        },
+        {
+          "number": 6,
+          "hasDamage": true,
+          "frames": [
+            {
+              "frameTime": 5216.6,
+              "overlay": true,
+              "innerWidth": 390,
+              "innerHeight": 844,
+              "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+              "delta": {
+                "x": 0.5,
+                "y": 0.125
+              },
+              "tile": {
+                "x": 62,
+                "y": 35
+              },
+              "terrain": {
+                "width": 1068,
+                "height": 801,
+                "pixelsPerTile": 10.68
+              },
+              "scroll": {
+                "x": 489,
+                "y": 100
+              }
+            }
+          ]
+        },
+        {
+          "number": 7,
+          "hasDamage": true,
+          "frames": [
+            {
+              "frameTime": 5326.9,
+              "overlay": true,
+              "innerWidth": 390,
+              "innerHeight": 844,
+              "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+              "delta": {
+                "x": 0.5,
+                "y": 0.125
+              },
+              "tile": {
+                "x": 62,
+                "y": 35
+              },
+              "terrain": {
+                "width": 1068,
+                "height": 801,
+                "pixelsPerTile": 10.68
+              },
+              "scroll": {
+                "x": 489,
+                "y": 100
+              }
+            }
+          ]
+        },
+        {
+          "number": 8,
+          "hasDamage": true,
+          "frames": [
+            {
+              "frameTime": 5436.6,
+              "overlay": true,
+              "innerWidth": 390,
+              "innerHeight": 844,
+              "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+              "delta": {
+                "x": 0.5,
+                "y": 0.125
+              },
+              "tile": {
+                "x": 62,
+                "y": 35
+              },
+              "terrain": {
+                "width": 1068,
+                "height": 801,
+                "pixelsPerTile": 10.68
+              },
+              "scroll": {
+                "x": 489,
+                "y": 100
+              }
+            }
+          ]
+        }
+      ],
+      "firstDrawWithMap": {
+        "number": 2,
+        "screenshot": "rev4-map-frame-arrived-2.png",
+        "sample": {
+          "frameTime": 4766.8,
+          "overlay": true,
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+          "delta": {
+            "x": 0.5,
+            "y": 0.125
+          },
+          "tile": {
+            "x": 62,
+            "y": 35
+          },
+          "terrain": {
+            "width": 1068,
+            "height": 801,
+            "pixelsPerTile": 10.68
+          },
+          "scroll": {
+            "x": 489,
+            "y": 100
+          }
+        }
+      },
+      "clicks": [
+        {
+          "trusted": true,
+          "pointerType": "touch",
+          "time": 4665.0999999940395
+        }
+      ],
+      "frames": [
+        {
+          "frameTime": 4667.2,
+          "overlay": false,
+          "innerWidth": 390,
+          "innerHeight": 844
+        },
+        {
+          "frameTime": 4766.8,
+          "overlay": true,
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+          "delta": {
+            "x": 0.5,
+            "y": 0.125
+          },
+          "tile": {
+            "x": 62,
+            "y": 35
+          },
+          "terrain": {
+            "width": 1068,
+            "height": 801,
+            "pixelsPerTile": 10.68
+          },
+          "scroll": {
+            "x": 489,
+            "y": 100
+          }
+        },
+        {
+          "frameTime": 4891.3,
+          "overlay": true,
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+          "delta": {
+            "x": 0.5,
+            "y": 0.125
+          },
+          "tile": {
+            "x": 62,
+            "y": 35
+          },
+          "terrain": {
+            "width": 1068,
+            "height": 801,
+            "pixelsPerTile": 10.68
+          },
+          "scroll": {
+            "x": 489,
+            "y": 100
+          }
+        },
+        {
+          "frameTime": 4997.3,
+          "overlay": true,
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+          "delta": {
+            "x": 0.5,
+            "y": 0.125
+          },
+          "tile": {
+            "x": 62,
+            "y": 35
+          },
+          "terrain": {
+            "width": 1068,
+            "height": 801,
+            "pixelsPerTile": 10.68
+          },
+          "scroll": {
+            "x": 489,
+            "y": 100
+          }
+        },
+        {
+          "frameTime": 5108.4,
+          "overlay": true,
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+          "delta": {
+            "x": 0.5,
+            "y": 0.125
+          },
+          "tile": {
+            "x": 62,
+            "y": 35
+          },
+          "terrain": {
+            "width": 1068,
+            "height": 801,
+            "pixelsPerTile": 10.68
+          },
+          "scroll": {
+            "x": 489,
+            "y": 100
+          }
+        },
+        {
+          "frameTime": 5216.6,
+          "overlay": true,
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+          "delta": {
+            "x": 0.5,
+            "y": 0.125
+          },
+          "tile": {
+            "x": 62,
+            "y": 35
+          },
+          "terrain": {
+            "width": 1068,
+            "height": 801,
+            "pixelsPerTile": 10.68
+          },
+          "scroll": {
+            "x": 489,
+            "y": 100
+          }
+        },
+        {
+          "frameTime": 5326.9,
+          "overlay": true,
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+          "delta": {
+            "x": 0.5,
+            "y": 0.125
+          },
+          "tile": {
+            "x": 62,
+            "y": 35
+          },
+          "terrain": {
+            "width": 1068,
+            "height": 801,
+            "pixelsPerTile": 10.68
+          },
+          "scroll": {
+            "x": 489,
+            "y": 100
+          }
+        },
+        {
+          "frameTime": 5436.6,
+          "overlay": true,
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "title": "拖动平移 · 点按选目的地 · 用 +/− 缩放 · 缩放 3.00×",
+          "delta": {
+            "x": 0.5,
+            "y": 0.125
+          },
+          "tile": {
+            "x": 62,
+            "y": 35
+          },
+          "terrain": {
+            "width": 1068,
+            "height": 801,
+            "pixelsPerTile": 10.68
+          },
+          "scroll": {
+            "x": 489,
+            "y": 100
+          }
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "chromium": "149.0.7827.55",
+  "player": {
+    "handle": "rev4m_09c4115650",
+    "spawn": {
+      "x": 61,
+      "y": 35
+    }
+  },
+  "teleport": {
+    "status": 200,
+    "tile": {
+      "x": 62,
+      "y": 35
+    }
+  },
+  "passed": true,
+  "endedUtc": "2026-12-02T20:01:10.993Z"
+}

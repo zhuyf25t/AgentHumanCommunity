@@ -1,0 +1,72 @@
+{
+  "product": "7d356927863a03298bfd72d4e62c5532009f5483",
+  "pid": 34748,
+  "origin": "http://127.0.0.1:18765",
+  "jar": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-rev4-package-checkout\\backend\\target\\scala-3.3.4\\ahc-lan.jar",
+  "java": "C:\\Program Files\\Eclipse Adoptium\\jdk-25.0.2.10-hotspot\\bin\\java.exe",
+  "arguments": [
+    "\"-Duser.home=F:\\AgentHumanCommunity\\.scratch\\codex\\065-a5\\instance-20261202195633341\"",
+    "-jar",
+    "\"F:\\AgentHumanCommunity\\.scratch\\codex\\065-rev4-package-checkout\\backend\\target\\scala-3.3.4\\ahc-lan.jar\"",
+    "--port",
+    "18765"
+  ],
+  "database": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-a5\\instance-20261202195633341\\.ahc-lan\\pgdata",
+  "stdout": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-a5\\instance-20261202195633341\\backend.log",
+  "stderr": "F:\\AgentHumanCommunity\\.scratch\\codex\\065-a5\\instance-20261202195633341\\backend.stderr.log",
+  "startedUtc": "2026-12-02T19:56:33.4680882Z",
+  "indexStatus": 200,
+  "worldInfoStatus": 200,
+  "frontendEntrypoint": "/assets/index-DGYVJOTP.js",
+  "worldInfo": {
+    "map": {
+      "version": "m0-auditorium-20261129",
+      "width": 100,
+      "height": 75,
+      "tileSize": 16,
+      "spawn": {
+        "x": 61,
+        "y": 35
+      },
+      "attribution": "© OpenStreetMap contributors (ODbL)"
+    },
+    "rules": {
+      "mpMax": 100.0,
+      "mpRegenPerSec": 4.0,
+      "mpPerTileWalked": 0.5,
+      "teleportBaseCost": 20.0,
+      "teleportCostPerTile": 0.1,
+      "teleportMaxCost": 60.0,
+      "circleCreateCost": 15.0,
+      "acquaintCost": 8.0,
+      "messageCost": 1.0,
+      "repelCost": 10.0,
+      "hpMax": 100,
+      "hpRegenPerMin": 6,
+      "repelDamage": 25,
+      "knockoutCooldownSec": 300,
+      "visionRadius": 10,
+      "interactRadius": 4.0,
+      "repelRadius": 3.0,
+      "circleRadius": 4.0,
+      "walkSpeedTilesPerSec": 4.0,
+      "moveMaxSteps": 40,
+      "inviteTtlSec": 600,
+      "missedKeepDays": 7,
+      "pendingRequestCap": 20,
+      "formingSec": 90,
+      "settleQuorum": 3,
+      "scatterGraceSec": 30,
+      "settledIdleExpireHours": 72,
+      "tempFriendTtlHours": 24,
+      "wsPingSec": 20,
+      "connectionTimeoutSec": 45,
+      "presenceGraceSec": 90,
+      "agentTimeoutSec": 60,
+      "observeMaxWaitSec": 25,
+      "promoteMinMessagesEach": 3
+    }
+  },
+  "jarSha256": "3d7bd06bcffaba097f9ff82f0a541b62e58880e7a60a2a548d99b2e73b7cdc65",
+  "readyUtc": "2026-12-02T19:57:23.4573726Z"
+}

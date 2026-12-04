@@ -1,0 +1,233 @@
+{
+  "passed": false,
+  "productCommit": "7d356927863a03298bfd72d4e62c5532009f5483",
+  "testDriverCommit": "703933d3f77ba079bf8a687bfae979d81d745e82",
+  "backendJarSha256": "3d7bd06bcffaba097f9ff82f0a541b62e58880e7a60a2a548d99b2e73b7cdc65",
+  "cleanProductAndDriverBeforeAndAfter": true,
+  "databaseStop": {
+    "code": 0,
+    "port": 55589,
+    "utc": "2026-12-02T20:04:23.798Z"
+  },
+  "portRelease": {
+    "utc": "2026-12-02T20:04:24.1250132Z",
+    "checkedPorts": [
+      55589,
+      22110,
+      22111,
+      22123,
+      22124,
+      22210,
+      22211,
+      22223,
+      22224
+    ],
+    "remainingListeners": []
+  },
+  "cases": [
+    {
+      "case": "m3-circles",
+      "result": {
+        "name": "m3-circles",
+        "specPath": "frontend/e2e/m3-circles.spec.ts",
+        "expected": 1,
+        "productSha": "7d356927863a03298bfd72d4e62c5532009f5483",
+        "testDriverSha": "703933d3f77ba079bf8a687bfae979d81d745e82",
+        "specBlob": "5a09e0a65ccf2441ef53894eadec8a0806f76720",
+        "specSha256": "98c4ec634e87179d3569287e5ab32d83f134503626bf1b1a0be87b4ca97a9414",
+        "backendJar": "<WORKSPACE>\\.scratch\\codex\\065-rev4-package-checkout\\backend\\target\\scala-3.3.4\\ahc-lan.jar",
+        "jarHash": "3d7bd06bcffaba097f9ff82f0a541b62e58880e7a60a2a548d99b2e73b7cdc65",
+        "backendJarBuildCommit": "7d356927863a03298bfd72d4e62c5532009f5483",
+        "database": "ahc_065_rev4_social_20261202195626179_10",
+        "pgPort": 55589,
+        "apiPort": 22110,
+        "webPort": 22210,
+        "origin": "http://127.0.0.1:22210",
+        "frontendMode": "Vite development",
+        "desktop": false,
+        "browserMode": "Chromium headless",
+        "usesBrowserSourceModules": true,
+        "unauthRate": "default",
+        "startedUtc": "2026-12-02T19:56:52.855Z",
+        "playwrightExitCode": 1,
+        "prewarm": {
+          "exe": "D:\\Nodejs\\node.exe",
+          "args": [
+            "<WORKSPACE>\\.scratch\\codex\\065-rev4-social\\prewarm.mjs"
+          ],
+          "exitCode": 0
+        },
+        "playwrightSignal": null,
+        "stats": {
+          "startTime": "2026-12-02T19:57:34.145Z",
+          "duration": 80233.274,
+          "expected": 0,
+          "skipped": 0,
+          "unexpected": 1,
+          "flaky": 0
+        },
+        "reportErrors": [],
+        "finishedUtc": "2026-12-02T19:58:55.112Z",
+        "exitCode": 1
+      },
+      "databasePreflight": "ahc_065_rev4_social_20261202195626179_10|55589|16.13|0",
+      "archives": [
+        {
+          "file": "rev4-social-m3-circles.zip",
+          "bytes": 15353,
+          "sha256": "e893ea0e51276d19f395050efb3b81aafd477dbe605cf7d3cd56a038931db856"
+        }
+      ],
+      "passed": false
+    },
+    {
+      "case": "m3-friends",
+      "result": {
+        "name": "m3-friends",
+        "specPath": "frontend/e2e/m3-friends.spec.ts",
+        "expected": 1,
+        "productSha": "7d356927863a03298bfd72d4e62c5532009f5483",
+        "testDriverSha": "703933d3f77ba079bf8a687bfae979d81d745e82",
+        "specBlob": "609b8194568e2851e2a397929c0646aa75839d46",
+        "specSha256": "d4562a1db181d95ea999732099b53181c6e86c7521abba7f33e6dcfd9ab43580",
+        "backendJar": "<WORKSPACE>\\.scratch\\codex\\065-rev4-package-checkout\\backend\\target\\scala-3.3.4\\ahc-lan.jar",
+        "jarHash": "3d7bd06bcffaba097f9ff82f0a541b62e58880e7a60a2a548d99b2e73b7cdc65",
+        "backendJarBuildCommit": "7d356927863a03298bfd72d4e62c5532009f5483",
+        "database": "ahc_065_rev4_social_20261202195626179_11",
+        "pgPort": 55589,
+        "apiPort": 22111,
+        "webPort": 22211,
+        "origin": "http://127.0.0.1:22211",
+        "frontendMode": "Vite production preview",
+        "desktop": false,
+        "browserMode": "Chromium headless",
+        "usesBrowserSourceModules": false,
+        "unauthRate": "default",
+        "startedUtc": "2026-12-02T19:58:55.420Z",
+        "playwrightExitCode": 0,
+        "playwrightSignal": null,
+        "stats": {
+          "startTime": "2026-12-02T19:59:26.240Z",
+          "duration": 89921.602,
+          "expected": 1,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0
+        },
+        "reportErrors": [],
+        "finishedUtc": "2026-12-02T20:00:56.281Z",
+        "exitCode": 0
+      },
+      "databasePreflight": "ahc_065_rev4_social_20261202195626179_11|55589|16.13|0",
+      "archives": [
+        {
+          "file": "rev4-social-m3-friends.zip",
+          "bytes": 933914,
+          "sha256": "7809ec5ec6becff85aae079f54c840688922b0d5cd2c208f69f753d2787477cc"
+        },
+        {
+          "file": "rev4-social-m3-friends-2.zip",
+          "bytes": 108092,
+          "sha256": "74cead4a083442fd44563fd4cef5a7fc3b42193fd2007cdd7d64d68e97b4edfb"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "m45-circle-invite",
+      "result": {
+        "name": "m45-circle-invite",
+        "specPath": "frontend/e2e/m45-circle-invite.spec.ts",
+        "expected": 1,
+        "productSha": "7d356927863a03298bfd72d4e62c5532009f5483",
+        "testDriverSha": "703933d3f77ba079bf8a687bfae979d81d745e82",
+        "specBlob": "37850ed430f76c85f0ad611f5b0c50636a35b0d7",
+        "specSha256": "bace52fca61048e4a28d851000c713cbec0d853fb9480f44d8d8b41892c9e91b",
+        "backendJar": "<WORKSPACE>\\.scratch\\codex\\065-rev4-package-checkout\\backend\\target\\scala-3.3.4\\ahc-lan.jar",
+        "jarHash": "3d7bd06bcffaba097f9ff82f0a541b62e58880e7a60a2a548d99b2e73b7cdc65",
+        "backendJarBuildCommit": "7d356927863a03298bfd72d4e62c5532009f5483",
+        "database": "ahc_065_rev4_social_20261202195626179_23",
+        "pgPort": 55589,
+        "apiPort": 22123,
+        "webPort": 22223,
+        "origin": "http://127.0.0.1:22223",
+        "frontendMode": "Vite production preview",
+        "desktop": false,
+        "browserMode": "Chromium headless",
+        "usesBrowserSourceModules": false,
+        "unauthRate": "default",
+        "startedUtc": "2026-12-02T20:00:56.380Z",
+        "playwrightExitCode": 0,
+        "playwrightSignal": null,
+        "stats": {
+          "startTime": "2026-12-02T20:01:13.641Z",
+          "duration": 120246.782,
+          "expected": 1,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0
+        },
+        "reportErrors": [],
+        "finishedUtc": "2026-12-02T20:03:14.019Z",
+        "exitCode": 0
+      },
+      "databasePreflight": "ahc_065_rev4_social_20261202195626179_23|55589|16.13|0",
+      "archives": [
+        {
+          "file": "rev4-social-m45-circle-invite.zip",
+          "bytes": 7251,
+          "sha256": "e20541dbc148120e94af36f0a957db0e6ac52d8802db900ff969045f273bfb03"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "m45-owner-ask",
+      "result": {
+        "name": "m45-owner-ask",
+        "specPath": "frontend/e2e/m45-owner-ask.spec.ts",
+        "expected": 1,
+        "productSha": "7d356927863a03298bfd72d4e62c5532009f5483",
+        "testDriverSha": "703933d3f77ba079bf8a687bfae979d81d745e82",
+        "specBlob": "0073b9c38ff7c0b3f63be2e884b03454ccce9e9e",
+        "specSha256": "03d28c7f3dcab87474d5d5b4465f2713db2cf5d4dbf9023ba83cf6dd88fcd87c",
+        "backendJar": "<WORKSPACE>\\.scratch\\codex\\065-rev4-package-checkout\\backend\\target\\scala-3.3.4\\ahc-lan.jar",
+        "jarHash": "3d7bd06bcffaba097f9ff82f0a541b62e58880e7a60a2a548d99b2e73b7cdc65",
+        "backendJarBuildCommit": "7d356927863a03298bfd72d4e62c5532009f5483",
+        "database": "ahc_065_rev4_social_20261202195626179_24",
+        "pgPort": 55589,
+        "apiPort": 22124,
+        "webPort": 22224,
+        "origin": "http://127.0.0.1:22224",
+        "frontendMode": "Vite production preview",
+        "desktop": false,
+        "browserMode": "Chromium headless",
+        "usesBrowserSourceModules": false,
+        "unauthRate": "default",
+        "startedUtc": "2026-12-02T20:03:14.135Z",
+        "playwrightExitCode": 1,
+        "playwrightSignal": null,
+        "stats": {
+          "startTime": "2026-12-02T20:03:33.881Z",
+          "duration": 45780.589,
+          "expected": 0,
+          "skipped": 0,
+          "unexpected": 1,
+          "flaky": 0
+        },
+        "reportErrors": [],
+        "finishedUtc": "2026-12-02T20:04:19.843Z",
+        "exitCode": 1
+      },
+      "databasePreflight": "ahc_065_rev4_social_20261202195626179_24|55589|16.13|0",
+      "archives": [
+        {
+          "file": "rev4-social-m45-owner-ask.zip",
+          "bytes": 12649,
+          "sha256": "3b06d394aa6c9daa45119eb07255601a18761d6f9805e6abc092c02f81dc2279"
+        }
+      ],
+      "passed": false
+    }
+  ]
+}

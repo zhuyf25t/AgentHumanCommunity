@@ -1,0 +1,143 @@
+{
+  "passed": true,
+  "productCommit": "7d356927863a03298bfd72d4e62c5532009f5483",
+  "testDriverCommit": "703933d3f77ba079bf8a687bfae979d81d745e82",
+  "backendJarSha256": "3d7bd06bcffaba097f9ff82f0a541b62e58880e7a60a2a548d99b2e73b7cdc65",
+  "ownerAskEvidence": {
+    "totalSamples": 50,
+    "reportedSampleCount": 50,
+    "p95Ms": 100,
+    "pageFramePairs": 100,
+    "coveredEveryRoundOnBothTabs": true,
+    "postedAndClosedIDsAgree": true,
+    "maxPostedMs": 68,
+    "maxClosedMs": 35
+  },
+  "cleanProductAndDriverBeforeAndAfter": true,
+  "databaseStop": {
+    "code": 0,
+    "port": 55589,
+    "utc": "2026-12-02T20:31:14.306Z"
+  },
+  "portRelease": {
+    "utc": "2026-12-02T20:31:14.3685957Z",
+    "checkedPorts": [
+      55589,
+      22110,
+      22124,
+      22210,
+      22224
+    ],
+    "remainingListeners": []
+  },
+  "cases": [
+    {
+      "case": "m3-circles",
+      "result": {
+        "name": "m3-circles",
+        "specPath": "frontend/e2e/m3-circles.spec.ts",
+        "expected": 1,
+        "productSha": "7d356927863a03298bfd72d4e62c5532009f5483",
+        "testDriverSha": "703933d3f77ba079bf8a687bfae979d81d745e82",
+        "specBlob": "5a09e0a65ccf2441ef53894eadec8a0806f76720",
+        "specSha256": "98c4ec634e87179d3569287e5ab32d83f134503626bf1b1a0be87b4ca97a9414",
+        "backendJar": "<WORKSPACE>\\.scratch\\codex\\062-package-7d356927\\unpacked\\ahc-lan\\ahc-lan.jar",
+        "jarHash": "3d7bd06bcffaba097f9ff82f0a541b62e58880e7a60a2a548d99b2e73b7cdc65",
+        "backendJarBuildCommit": "7d356927863a03298bfd72d4e62c5532009f5483",
+        "database": "ahc_065_rev4_social_20261202202644681_10",
+        "pgPort": 55589,
+        "apiPort": 22110,
+        "webPort": 22210,
+        "origin": "http://127.0.0.1:22210",
+        "frontendMode": "Vite development",
+        "desktop": false,
+        "browserMode": "Chromium headless",
+        "usesBrowserSourceModules": true,
+        "unauthRate": "default",
+        "startedUtc": "2026-12-02T20:26:53.668Z",
+        "playwrightExitCode": 0,
+        "prewarm": {
+          "exe": "D:\\Nodejs\\node.exe",
+          "args": [
+            "<WORKSPACE>\\.scratch\\codex\\065-rev4-social\\prewarm.mjs"
+          ],
+          "exitCode": 0
+        },
+        "playwrightSignal": null,
+        "stats": {
+          "startTime": "2026-12-02T20:27:06.303Z",
+          "duration": 123117.425,
+          "expected": 1,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0
+        },
+        "reportErrors": [],
+        "finishedUtc": "2026-12-02T20:29:09.489Z",
+        "exitCode": 0
+      },
+      "databasePreflight": "ahc_065_rev4_social_20261202202644681_10|55589|16.13|0",
+      "archives": [
+        {
+          "file": "rev4-social-retry-m3-circles.zip",
+          "bytes": 837733,
+          "sha256": "e0bda93eabbaa364346ff2243d8fb11fab472d3650b660dbc07e6cc1e927939d"
+        },
+        {
+          "file": "rev4-social-retry-m3-circles-2.zip",
+          "bytes": 171942,
+          "sha256": "91279f93a0389f39a55c132c2a10ee1bdee6b6a8c09f9d5ef9d2d54aafbc272a"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "m45-owner-ask",
+      "result": {
+        "name": "m45-owner-ask",
+        "specPath": "frontend/e2e/m45-owner-ask.spec.ts",
+        "expected": 1,
+        "productSha": "7d356927863a03298bfd72d4e62c5532009f5483",
+        "testDriverSha": "703933d3f77ba079bf8a687bfae979d81d745e82",
+        "specBlob": "0073b9c38ff7c0b3f63be2e884b03454ccce9e9e",
+        "specSha256": "03d28c7f3dcab87474d5d5b4465f2713db2cf5d4dbf9023ba83cf6dd88fcd87c",
+        "backendJar": "<WORKSPACE>\\.scratch\\codex\\062-package-7d356927\\unpacked\\ahc-lan\\ahc-lan.jar",
+        "jarHash": "3d7bd06bcffaba097f9ff82f0a541b62e58880e7a60a2a548d99b2e73b7cdc65",
+        "backendJarBuildCommit": "7d356927863a03298bfd72d4e62c5532009f5483",
+        "database": "ahc_065_rev4_social_20261202202644681_24",
+        "pgPort": 55589,
+        "apiPort": 22124,
+        "webPort": 22224,
+        "origin": "http://127.0.0.1:22224",
+        "frontendMode": "Vite production preview",
+        "desktop": false,
+        "browserMode": "Chromium headless",
+        "usesBrowserSourceModules": false,
+        "unauthRate": "default",
+        "startedUtc": "2026-12-02T20:29:09.540Z",
+        "playwrightExitCode": 0,
+        "playwrightSignal": null,
+        "stats": {
+          "startTime": "2026-12-02T20:29:20.736Z",
+          "duration": 112355.47,
+          "expected": 1,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0
+        },
+        "reportErrors": [],
+        "finishedUtc": "2026-12-02T20:31:13.190Z",
+        "exitCode": 0
+      },
+      "databasePreflight": "ahc_065_rev4_social_20261202202644681_24|55589|16.13|0",
+      "archives": [
+        {
+          "file": "rev4-social-retry-m45-owner-ask.zip",
+          "bytes": 10321,
+          "sha256": "55d8849ad9f776c3d7b03c25cbc6b4ed9ee39be84ae82f2d2fb66b01d5112c5a"
+        }
+      ],
+      "passed": true
+    }
+  ]
+}
