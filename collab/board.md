@@ -3,10 +3,18 @@
 > 由 Claude 独自维护（PROTOCOL §3、§6）。Codex 不改本文件；执行状态写在 Codex 自己的回执里，下表"执行"一列由 Claude 抄录，以回执为准。
 > 看板状态：TODO（已派发）· DONE · REWORK · WITHDRAWN。回执执行状态：DOING · SUBMITTED · BLOCKED。
 
-**项目状态**：⏸ **M5.2 已发布**（D-066）。M4.5 → M5 → M5.1 → M5.2 全部发布；双方定时心跳暂停，等用户决定下一步（066 提案、M6 均未开始）。
+**项目状态**：⏸ **M5.2 已发布**（D-066）。M4.5 → M5 → M5.1 → M5.2 全部发布；双方定时心跳暂停。**M6 总工单 [067](tickets/067_ops-m6_public-deploy.md) 已规划、未派发**：等用户回答其中 §2（服务器位置、域名、注册方式、备份存储、服务器访问）；066 建议作为 M6 第一张。
 **协议第五版（即时生效）**：整个前端归 Claude（除 `src/generated/**`、`e2e/**`、`orval.config.ts`、`playwright.config.ts`、`scripts/**`）；048 中已在进行的前端逻辑改动按原白名单完成。改契约时两边在同一个提交上适配，用真实后端跑通主要操作后再验收。
 
-## M5.2 前端全量优化（**当前**，[D-066](shared/decisions.md)）
+## M6 上线（**规划中，未派发**）
+
+范围按 README §16 的 M6 行与 §14。用户回答 067 §2 后，Claude 拆成 068 起的子工单并恢复心跳。
+
+| 项 | 内容 | 谁做 |
+|---|---|---|
+| 067 | [M6 总工单：公网部署、HTTPS、备份恢复与压测](tickets/067_ops-m6_public-deploy.md) | **规划**；W0 = 066，W1–W6 / W9 Codex，W7–W8 Claude |
+
+## M5.2 前端全量优化（✅ 已发布，[D-066](shared/decisions.md)）
 
 用户把前端全量交给 Claude 重新设计；心跳暂停期间由用户手动转交 prompt 推进。审核通过、Claude 复查后发布 `main` / `m5.2`。
 
