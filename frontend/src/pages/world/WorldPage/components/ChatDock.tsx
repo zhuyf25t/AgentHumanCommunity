@@ -166,7 +166,9 @@ function RowButton({ row, active, nameOf, spriteOf, mention, onOpen }: {
 
 /** 对方的 Agent 平均要几秒到几十秒才能回复（模型在思考）。最后一条是我发的、对方由 Agent 托管时，
  *  显示「正在想」，让人知道消息已经送到、不是石沉大海。超过 THINK_MAX_S 秒不再显示。 */
-const THINK_MAX_S = 180;
+// 实测：模型「满载」时 Codex 会静默等约 6 分钟再重试，所以提示保留 7 分钟。
+const THINK_MAX_S = 420;
+const THINK_SLOW_S = 60;
 function AgentThinking({ since }: { since: number }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -183,7 +185,9 @@ function AgentThinking({ since }: { since: number }) {
           <i key={delay} className="block h-1.5 w-1.5 animate-pulse rounded-full bg-agent" style={{ animationDelay: `${delay}ms` }} />
         ))}
       </span>
-      对方的 Agent 正在想怎么回{seconds >= 20 ? ` · 已等 ${seconds} 秒` : "…"}
+      {seconds >= THINK_SLOW_S
+        ? `对方的 Agent 那边的模型有点忙，可能要几分钟 · 已等 ${Math.floor(seconds / 60)} 分 ${seconds % 60} 秒`
+        : `对方的 Agent 正在想怎么回${seconds >= 20 ? ` · 已等 ${seconds} 秒` : "…"}`}
     </li>
   );
 }

@@ -8,6 +8,7 @@ import type { Pos } from "@/shared/map/camera";
 import type { TerrainGrid } from "@/shared/map/tiledMap";
 import type { CircleStyle } from "@/pages/world/WorldPage/functions/circles";
 import { bubbleLines, bubbleMs } from "@/shared/stores/speechStore";
+import { clockHour, skyAt, type Sky } from "@/shared/map/daylight";
 
 export const VIEW_TILES = { width: 25, height: 15 } as const;
 const STEP_MS = 250;
@@ -47,8 +48,15 @@ export class WorldCanvas {
   private readonly hits = new Map<string, { at: number; damage: number }>();
   private readonly bubbles = new Map<string, { lines: string[]; agent: boolean; at: number; ms: number }>();
   private view = { scale: 1, ox: 0, oy: 0, bw: 0, bh: 0, dpr: 1 };
+  private readonly shade = document.createElement("canvas");
+  private sky: { at: number; value: Sky } | null = null;
   private frame = 0;
   private destroyed = false;
+  // 按需重绘：状态变了、有动画在播、或水面换帧（每 650ms）时才画。静止时每秒不到 2 帧，省电也不抢 CPU。
+  private dirty = true;
+  private animUntil = 0;
+  private lastWater = -1;
+  private animate(ms: number): void { this.animUntil = Math.max(this.animUntil, performance.now() + ms); }
 
   private constructor(private readonly host: HTMLElement) {
     this.canvas = document.createElement("canvas");
@@ -77,11 +85,12 @@ export class WorldCanvas {
   setTerrain(grid: TerrainGrid): void {
     const ids = labelBuildings(grid);
     this.maps = [toCanvas(paintTerrain(grid, 0, ids)), toCanvas(paintTerrain(grid, 1, ids))];
+    this.dirty = true;
   }
 
-  setVision(_grid: TerrainGrid, visible: ReadonlySet<string>): void { this.visible = visible; }
+  setVision(_grid: TerrainGrid, visible: ReadonlySet<string>): void { this.visible = visible; this.dirty = true; }
 
-  setCircles(circles: ReadonlyArray<CircleShape>): void { this.circles = circles; }
+  setCircles(circles: ReadonlyArray<CircleShape>): void { this.circles = circles; this.dirty = true; }
 
   setAvatars(avatars: ReadonlyArray<AvatarLook>): void {
     const now = performance.now(), seen = new Set<string>();
@@ -94,16 +103,22 @@ export class WorldCanvas {
       const from = this.tweenPos(old, now);
       const far = Math.abs(from.x - target.x) + Math.abs(from.y - target.y) > 1.5;   // 穿越或重连：直接到位
       this.tweens.set(a.accountId, far ? { from: target, to: target, start: now - STEP_MS } : { from, to: target, start: now });
+      if (!far) this.animate(STEP_MS + 20);
     }
     for (const id of [...this.tweens.keys()]) if (!seen.has(id)) this.tweens.delete(id);
     this.avatars = avatars;
+    this.dirty = true;
   }
 
   setCamera(center: Pos, self: SelfLook): void {
-    if (center.x !== this.center.x || center.y !== this.center.y) this.selfMovedAt = performance.now();
+    if (center.x !== this.center.x || center.y !== this.center.y) {
+      this.selfMovedAt = performance.now();
+      this.animate(140);
+    }
     this.lastCenter = this.center;
     this.center = center;
     this.self = self;
+    this.dirty = true;
     this.canvas.setAttribute("aria-label", self ? "世界地图，你位于画布中央" : "世界地图");
   }
 
@@ -114,15 +129,18 @@ export class WorldCanvas {
     return { x: Math.floor(ax / TILE_PX), y: Math.floor(ay / TILE_PX) };
   }
 
-  flashRejected(tile: Tile): void { this.flash = { tile, at: performance.now() }; }
+  flashRejected(tile: Tile): void { this.flash = { tile, at: performance.now() }; this.animate(480); }
 
   /** 被驱赶（059）：角色左右抖动并飘出伤害数字；key 是 accountId，自己用 "self"。 */
-  hit(key: string, damage: number): void { this.hits.set(key, { at: performance.now(), damage }); }
+  hit(key: string, damage: number): void { this.hits.set(key, { at: performance.now(), damage }); this.animate(HIT_MS + 40); }
 
   /** 头顶气泡：同一个人的新话替换旧话；key 是 accountId，自己用 "self"。 */
   say(key: string, text: string, agent: boolean): void {
     const lines = bubbleLines(text);
-    if (lines.length) this.bubbles.set(key, { lines, agent, at: performance.now(), ms: bubbleMs(text) });
+    if (!lines.length) return;
+    const ms = bubbleMs(text);
+    this.bubbles.set(key, { lines, agent, at: performance.now(), ms });
+    this.animate(ms + 40);
   }
 
   destroy(): void {
@@ -143,6 +161,7 @@ export class WorldCanvas {
     this.buf.width = bw;
     this.buf.height = bh;
     this.view = { ...this.view, scale, bw, bh, dpr };
+    this.dirty = true;
   }
 
   private tweenPos(t: Tween, now: number): Pos {
@@ -152,7 +171,12 @@ export class WorldCanvas {
 
   private readonly loop = (now: number) => {
     if (this.destroyed) return;
-    this.draw(now);
+    const water = Math.floor(now / WATER_MS) % 2;
+    if (this.dirty || now < this.animUntil || water !== this.lastWater) {
+      this.dirty = false;
+      this.lastWater = water;
+      this.draw(now);
+    }
     this.frame = requestAnimationFrame(this.loop);
   };
 
@@ -213,6 +237,7 @@ export class WorldCanvas {
       }
     }
     bctx.globalAlpha = 1;
+    this.nightfall(now, drawn.map(d => ({ x: Math.round(d.pos.x * TILE_PX) - ox + 8, y: Math.round(d.pos.y * TILE_PX) - oy + 8, self: d.self })));
     // 雾：可见格之外压暗，雾里不画角色（角色列表已由页面按可见格过滤）。
     const tx0 = Math.floor(ox / TILE_PX) - 1, ty0 = Math.floor(oy / TILE_PX) - 1;
     const tx1 = tx0 + Math.ceil(bw / TILE_PX) + 2, ty1 = ty0 + Math.ceil(bh / TILE_PX) + 2;
@@ -258,6 +283,53 @@ export class WorldCanvas {
       ctx.fillStyle = COLORS.hp;
       ctx.fillText(`−${h.damage}`, tx, ty);
       ctx.globalAlpha = 1;
+    }
+  }
+
+  /** 当前天色（每 30 秒按本地时钟重算一次）。 */
+  currentSky(now: number = performance.now()): Sky {
+    if (!this.sky || now - this.sky.at > 30_000) this.sky = { at: now, value: skyAt(clockHour()) };
+    return this.sky.value;
+  }
+
+  // 昼夜：天色画在单独一层上，再在每个人脚下挖出一圈「灯笼光」，夜里看得清身边的人。
+  private nightfall(now: number, lights: ReadonlyArray<{ x: number; y: number; self: boolean }>): void {
+    const sky = this.currentSky(now), { bw, bh } = this.view;
+    if (sky.a <= 0.005 || bw === 0 || bh === 0) return;
+    const shade = this.shade;
+    if (shade.width !== bw || shade.height !== bh) { shade.width = bw; shade.height = bh; }
+    const sctx = shade.getContext("2d");
+    if (!sctx) return;
+    sctx.globalCompositeOperation = "source-over";
+    sctx.clearRect(0, 0, bw, bh);
+    sctx.fillStyle = `rgba(${sky.r},${sky.g},${sky.b},${sky.a})`;
+    sctx.fillRect(0, 0, bw, bh);
+    if (sky.lamp > 0) {
+      sctx.globalCompositeOperation = "destination-out";
+      for (const l of lights) {
+        // 自己的灯最亮最大；别人的灯弱一些，几个人挤在一起时也不会比自己脚下还亮。
+        const r = l.self ? 46 : 24, peak = (l.self ? 0.9 : 0.5) * sky.lamp;
+        const g = sctx.createRadialGradient(l.x, l.y, 2, l.x, l.y, r);
+        g.addColorStop(0, `rgba(0,0,0,${peak})`);
+        g.addColorStop(0.6, `rgba(0,0,0,${peak / 2})`);
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        sctx.fillStyle = g;
+        sctx.fillRect(l.x - r, l.y - r, r * 2, r * 2);
+      }
+    }
+    this.bctx.drawImage(shade, 0, 0);
+    if (sky.lamp > 0) {   // 暖色光晕
+      const bctx = this.bctx;
+      bctx.globalCompositeOperation = "lighter";
+      for (const l of lights) {
+        const r = l.self ? 30 : 14;
+        const g = bctx.createRadialGradient(l.x, l.y, 1, l.x, l.y, r);
+        g.addColorStop(0, `rgba(255,180,90,${(l.self ? 0.16 : 0.08) * sky.lamp})`);
+        g.addColorStop(1, "rgba(255,180,90,0)");
+        bctx.fillStyle = g;
+        bctx.fillRect(l.x - r, l.y - r, r * 2, r * 2);
+      }
+      bctx.globalCompositeOperation = "source-over";
     }
   }
 

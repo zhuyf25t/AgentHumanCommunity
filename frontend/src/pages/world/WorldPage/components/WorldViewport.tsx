@@ -13,6 +13,7 @@ import { useCards } from "@/shared/stores/cardStore";
 import { useCircles } from "@/shared/stores/circleStore";
 import { onHit } from "@/shared/stores/hitStore";
 import { onSpeech } from "@/shared/stores/speechStore";
+import { clockHour, skyAt } from "@/shared/map/daylight";
 import { useSocial } from "@/shared/stores/socialStore";
 import { useWorldInfo } from "@/shared/stores/worldStore";
 import { circleCenter, circleStyle, phaseLabel } from "../functions/circles";
@@ -44,6 +45,18 @@ function statusText(load: CommandState<WorldInfo>): string {
     case "failed":
       return load.failure.kind === "command" ? `世界信息读取失败：${load.failure.error.kind}` : `世界信息读取失败：${load.failure.message}`;
   }
+}
+
+const SKY_MARK: Record<string, string> = { 深夜: "🌙", 夜晚: "🌙", 入夜: "🌆", 傍晚: "🌇", 清晨: "🌅", 上午: "☀️", 中午: "☀️", 下午: "🌤️" };
+
+/** 状态栏里的时段（与画布的昼夜天色同源，每分钟刷新）。 */
+function SkyLabel() {
+  const [label, setLabel] = useState(() => skyAt(clockHour()).label);
+  useEffect(() => {
+    const timer = setInterval(() => setLabel(skyAt(clockHour()).label), 60_000);
+    return () => clearInterval(timer);
+  }, []);
+  return <span data-testid="sky-label">{SKY_MARK[label] ?? ""} {label} ·</span>;
 }
 
 function MapError({ reason }: { reason: string }) {
@@ -219,6 +232,7 @@ export function WorldViewport({ load, grid, error, you, self, previewSelf, other
         {connection.kind !== "idle" && (
           <span aria-hidden="true" className={`h-2 w-2 rounded-full ${connection.kind === "live" ? "bg-forming" : connection.kind === "lost" ? "bg-danger" : "bg-settled"}`} />
         )}
+        <SkyLabel />
         <span>{statusText(load)}</span>
         {monitorAway && <>{" · "}<span data-testid="monitor-away">角色不在世界中</span></>}
         {connection.kind !== "idle" && (
