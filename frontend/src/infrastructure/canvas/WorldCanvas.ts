@@ -8,6 +8,7 @@ import type { Pos } from "@/shared/map/camera";
 import type { TerrainGrid } from "@/shared/map/tiledMap";
 import type { CircleStyle } from "@/pages/world/WorldPage/functions/circles";
 import { bubbleLines, bubbleMs } from "@/shared/stores/speechStore";
+import { bubbleLeft, tailBase, type Rect } from "./bubbleLayout";
 import { clockHour, skyAt, type Sky } from "@/shared/map/daylight";
 
 export const VIEW_TILES = { width: 25, height: 15 } as const;
@@ -254,24 +255,42 @@ export class WorldCanvas {
     }
     // 名字牌：正上方一格有人时改挂在脚下，免得盖住上面那个人（人一多、Agent 往人堆里走时很常见）。
     const occupied = new Set(drawn.map(d => `${Math.round(d.pos.x)},${Math.round(d.pos.y)}`));
+    const pills: Rect[] = [];
+    const nameBelow = new Set<string>();
     for (const d of drawn) {
-      if (!d.name) continue;
-      ctx.globalAlpha = d.faded ? 0.4 : 1;
       const tx = Math.round(d.pos.x), ty = Math.round(d.pos.y);
       const below = occupied.has(`${tx},${ty - 1}`) && !occupied.has(`${tx},${ty + 1}`);
+      if (below) nameBelow.add(d.key);
+      if (!d.name) continue;
+      ctx.globalAlpha = d.faded ? 0.4 : 1;
       const y = below ? d.pos.y * TILE_PX - oy + TILE_PX + 5 : d.pos.y * TILE_PX - oy - (d.hp !== null ? 10 : 6);
-      this.pill((d.pos.x * TILE_PX + 8 - ox) * scale, y * scale, d.name, d.agent ? COLORS.agent : COLORS.human, dpr, false);
+      pills.push(this.pill((d.pos.x * TILE_PX + 8 - ox) * scale, y * scale, d.name, d.agent ? COLORS.agent : COLORS.human, dpr, false));
     }
     ctx.globalAlpha = 1;
     // 头顶气泡：画在名字上方；视野外的人不在 drawn 里，自然不画。最后 400ms 淡出。
+    // 正上方挡着别人时侧放（bubbleLayout），免得两个人面对面聊天时互相盖住。
     for (const [key, b] of this.bubbles) if (now - b.at > b.ms) this.bubbles.delete(key);
+    const sprites = drawn.map(d => {
+      const sx = Math.round(d.pos.x * TILE_PX) - ox, sy = Math.round(d.pos.y * TILE_PX) - oy;
+      return { key: d.key, rect: { l: (sx + 2) * scale, t: (sy - (d.hp !== null ? 5 : 2)) * scale, r: (sx + 14) * scale, b: (sy + 14) * scale } };
+    });
+    const placed: Rect[] = [];
     for (const d of drawn) {
       const b = this.bubbles.get(d.key);
       if (!b) continue;
       const pop = Math.min(1, (now - b.at) / 140);
       ctx.globalAlpha = Math.min(1, (b.ms - (now - b.at)) / 400) * (d.faded ? 0.4 : 1);
-      const nameY = (d.pos.y * TILE_PX - oy - (d.hp !== null ? 10 : 6)) * scale;
-      this.bubble((d.pos.x * TILE_PX + 8 - ox) * scale, nameY - 14 * dpr - (1 - pop) * 4 * dpr, b.lines, b.agent, dpr);
+      const x = (d.pos.x * TILE_PX + 8 - ox) * scale, lift = (1 - pop) * 4 * dpr;
+      const { w, h, tail } = this.bubbleSize(b.lines, dpr);
+      // 名字牌挂在脚下时（正上方有人），气泡也跟着挂在名字下面、尾巴朝上，免得尾巴指到上面那个人。
+      const under = nameBelow.has(d.key);
+      const nameY = (under ? d.pos.y * TILE_PX - oy + TILE_PX + 5 : d.pos.y * TILE_PX - oy - (d.hp !== null ? 10 : 6)) * scale;
+      const tip = under ? nameY + 14 * dpr + lift : nameY - 14 * dpr - lift;
+      const top = Math.round(under ? tip + tail : tip - tail - h);
+      const hard = sprites.filter(s => s.key !== d.key).map(s => s.rect);
+      const left = Math.round(bubbleLeft(x, top, top + h, w, 8 * scale + 4 * dpr, hard, [...pills, ...placed], bw * scale));
+      placed.push({ l: left, t: top, r: left + w, b: top + h });
+      this.bubble(x, tip, top, left, w, h, b.lines, b.agent, dpr);
     }
     ctx.globalAlpha = 1;
     // 伤害数字：从头顶上飘并淡出。
@@ -355,32 +374,40 @@ export class WorldCanvas {
   }
 
   /** 像素风气泡：浅底深字、方角带 1px 描边，底部一个小尾巴指向说话人；Agent 说的话描边用紫色。 */
-  private bubble(x: number, bottom: number, lines: string[], agent: boolean, dpr: number): void {
-    const ctx = this.ctx, lineH = 16 * dpr, padX = 8 * dpr, padY = 5 * dpr, tail = 5 * dpr;
+  private bubbleSize(lines: string[], dpr: number): { w: number; h: number; tail: number } {
+    const ctx = this.ctx;
     ctx.font = `500 ${12 * dpr}px "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif`;
-    const w = Math.max(...lines.map((l) => ctx.measureText(l).width)) + padX * 2;
-    const h = lines.length * lineH + padY * 2;
-    const left = Math.round(x - w / 2), top = Math.round(bottom - tail - h);
-    const edge = agent ? COLORS.agent : "#2a3641";
-    ctx.fillStyle = edge;
+    const w = Math.round(Math.max(...lines.map((l) => ctx.measureText(l).width)) + 16 * dpr);
+    return { w, h: lines.length * 16 * dpr + 10 * dpr, tail: 5 * dpr };
+  }
+
+  /** 像素风气泡：浅底深字、方角带 1px 描边，一个小尾巴指向说话人（tip 在身体下方或上方；侧放时尾巴斜着指回去）；
+   *  Agent 说的话描边用紫色。 */
+  private bubble(x: number, tip: number, top: number, left: number, w: number, h: number, lines: string[], agent: boolean, dpr: number): void {
+    const ctx = this.ctx, lineH = 16 * dpr, padY = 5 * dpr, tail = 5 * dpr;
+    const base = tailBase(x, left, w, tail + 3 * dpr);
+    const down = tip > top, edge = down ? top + h : top, s = down ? 1 : -1;   // 尾巴从哪条边伸出、朝哪个方向
+    ctx.font = `500 ${12 * dpr}px "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif`;
+    ctx.fillStyle = agent ? COLORS.agent : "#2a3641";
     ctx.fillRect(left - dpr, top - dpr, w + 2 * dpr, h + 2 * dpr);
     ctx.beginPath();
-    ctx.moveTo(x - tail - dpr, top + h);
-    ctx.lineTo(x, top + h + tail + dpr);
-    ctx.lineTo(x + tail + dpr, top + h);
+    ctx.moveTo(base - tail - dpr, edge);
+    ctx.lineTo(x, tip + s * dpr);
+    ctx.lineTo(base + tail + dpr, edge);
     ctx.fill();
     ctx.fillStyle = "#f4f1e8";
     ctx.fillRect(left, top, w, h);
     ctx.beginPath();
-    ctx.moveTo(x - tail, top + h - dpr);
-    ctx.lineTo(x, top + h + tail - dpr);
-    ctx.lineTo(x + tail, top + h - dpr);
+    ctx.moveTo(base - tail, edge - s * dpr);
+    ctx.lineTo(x, tip - s * dpr);
+    ctx.lineTo(base + tail, edge - s * dpr);
     ctx.fill();
     ctx.fillStyle = "#1d232b";
-    lines.forEach((line, i) => ctx.fillText(line, x, top + padY + lineH * (i + 0.5) + 0.5 * dpr));
+    const mid = left + w / 2;
+    lines.forEach((line, i) => ctx.fillText(line, mid, top + padY + lineH * (i + 0.5) + 0.5 * dpr));
   }
 
-  private pill(x: number, y: number, text: string, color: string, dpr: number, strong: boolean): void {
+  private pill(x: number, y: number, text: string, color: string, dpr: number, strong: boolean): Rect {
     const ctx = this.ctx;
     ctx.font = `${strong ? 700 : 500} ${12 * dpr}px "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif`;
     const w = ctx.measureText(text).width + 18 * dpr, h = 20 * dpr;
@@ -394,6 +421,7 @@ export class WorldCanvas {
     ctx.fill();
     ctx.fillStyle = strong ? color : COLORS.text;
     ctx.fillText(text, x + 4 * dpr, y + 0.5 * dpr);
+    return { l: x - w / 2, t: y - h / 2, r: x + w / 2, b: y + h / 2 };
   }
 }
 

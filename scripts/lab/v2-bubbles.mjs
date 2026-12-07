@@ -24,6 +24,18 @@ try {
   await sleep(700)
   await a.page.screenshot({ path: join(run.dir, 'a-sees-both.png') })
   await run.log('shots', { conv: !!conv })
+  // r17：上下紧挨着（青禾正上方一格是林晓的头顶）时各说一句：林晓的名字和气泡应挂到脚下，青禾的气泡不盖住林晓。
+  await sleep(6000)   // 等上一批气泡消失
+  const col = { x: 61, y: 36 }
+  for (const [h, dy] of [[a, 0], [b, -1]]) await h.teleport(col.x, col.y + dy).catch(e => run.log('teleport.fail', { e: e.message }))
+  await sleep(1500)
+  await b.send(conv, '我在你正上面～')
+  await sleep(300)
+  await a.send(conv, '看到了，气泡别挡住我')
+  await sleep(700)
+  await a.page.screenshot({ path: join(run.dir, 'stacked-a.png') })
+  await b.page.screenshot({ path: join(run.dir, 'stacked-b.png') })
+  await run.log('stacked', {})
 } catch (e) {
   await run.log('error', { error: String(e.stack ?? e).slice(0, 600) })
 } finally {
