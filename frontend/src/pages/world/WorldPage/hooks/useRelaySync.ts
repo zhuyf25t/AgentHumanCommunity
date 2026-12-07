@@ -4,6 +4,7 @@ import { addAsk, removeAsk } from "@/shared/stores/askStore";
 import { getChatSnap, setChat } from "@/shared/stores/chatStore";
 import { getCirclesSnap, setCircles } from "@/shared/stores/circleStore";
 import { emitHit } from "@/shared/stores/hitStore";
+import { emitSpeech } from "@/shared/stores/speechStore";
 import { getSocialSnap, setSocial } from "@/shared/stores/socialStore";
 import { applyRelay, type RelayRefresh } from "../functions/relay";
 import { isAccount } from "./useSocialSync";
@@ -37,6 +38,11 @@ export function useRelaySync(
     if (event.kind === "AskClosed") { removeAsk(event.id); return; }
     // 驱赶（059）：能看见目标的页面收到；画布据此播放受击效果。
     if (event.kind === "World" && event.event.kind === "Repelled") { emitHit(event.event.target, event.event.by); return; }
+    // 头顶气泡：我在受众里的玩家发言（含我自己的 Agent 替我说的话）。画布只给视野内的人画。
+    if (event.kind === "Chat" && event.event.kind === "Posted" && event.event.audience.includes(accountId)) {
+      const { author, body } = event.event.message;
+      if (author.kind === "Player") emitSpeech({ author: author.id, text: body, viaAgent: author.via === "Agent" });
+    }
     const social = getSocialSnap();
     const chat = getChatSnap();
     const circles = getCirclesSnap();

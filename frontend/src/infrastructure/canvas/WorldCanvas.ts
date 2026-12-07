@@ -7,6 +7,7 @@ import { labelBuildings, paintTerrain, TILE_PX } from "@/art/terrain";
 import type { Pos } from "@/shared/map/camera";
 import type { TerrainGrid } from "@/shared/map/tiledMap";
 import type { CircleStyle } from "@/pages/world/WorldPage/functions/circles";
+import { bubbleLines, bubbleMs } from "@/shared/stores/speechStore";
 
 export const VIEW_TILES = { width: 25, height: 15 } as const;
 const STEP_MS = 250;
@@ -44,6 +45,7 @@ export class WorldCanvas {
   private self: SelfLook = null;
   private flash: { tile: Tile; at: number } | null = null;
   private readonly hits = new Map<string, { at: number; damage: number }>();
+  private readonly bubbles = new Map<string, { lines: string[]; agent: boolean; at: number; ms: number }>();
   private view = { scale: 1, ox: 0, oy: 0, bw: 0, bh: 0, dpr: 1 };
   private frame = 0;
   private destroyed = false;
@@ -116,6 +118,12 @@ export class WorldCanvas {
 
   /** 被驱赶（059）：角色左右抖动并飘出伤害数字；key 是 accountId，自己用 "self"。 */
   hit(key: string, damage: number): void { this.hits.set(key, { at: performance.now(), damage }); }
+
+  /** 头顶气泡：同一个人的新话替换旧话；key 是 accountId，自己用 "self"。 */
+  say(key: string, text: string, agent: boolean): void {
+    const lines = bubbleLines(text);
+    if (lines.length) this.bubbles.set(key, { lines, agent, at: performance.now(), ms: bubbleMs(text) });
+  }
 
   destroy(): void {
     this.destroyed = true;
@@ -225,6 +233,17 @@ export class WorldCanvas {
       this.pill((d.pos.x * TILE_PX + 8 - ox) * scale, (d.pos.y * TILE_PX - oy - (d.hp !== null ? 10 : 6)) * scale, d.name, d.agent ? COLORS.agent : COLORS.human, dpr, false);
     }
     ctx.globalAlpha = 1;
+    // 头顶气泡：画在名字上方；视野外的人不在 drawn 里，自然不画。最后 400ms 淡出。
+    for (const [key, b] of this.bubbles) if (now - b.at > b.ms) this.bubbles.delete(key);
+    for (const d of drawn) {
+      const b = this.bubbles.get(d.key);
+      if (!b) continue;
+      const pop = Math.min(1, (now - b.at) / 140);
+      ctx.globalAlpha = Math.min(1, (b.ms - (now - b.at)) / 400) * (d.faded ? 0.4 : 1);
+      const nameY = (d.pos.y * TILE_PX - oy - (d.hp !== null ? 10 : 6)) * scale;
+      this.bubble((d.pos.x * TILE_PX + 8 - ox) * scale, nameY - 14 * dpr - (1 - pop) * 4 * dpr, b.lines, b.agent, dpr);
+    }
+    ctx.globalAlpha = 1;
     // 伤害数字：从头顶上飘并淡出。
     for (const d of drawn) {
       const h = this.hits.get(d.key);
@@ -256,6 +275,32 @@ export class WorldCanvas {
         }
       }
     }
+  }
+
+  /** 像素风气泡：浅底深字、方角带 1px 描边，底部一个小尾巴指向说话人；Agent 说的话描边用紫色。 */
+  private bubble(x: number, bottom: number, lines: string[], agent: boolean, dpr: number): void {
+    const ctx = this.ctx, lineH = 16 * dpr, padX = 8 * dpr, padY = 5 * dpr, tail = 5 * dpr;
+    ctx.font = `500 ${12 * dpr}px "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif`;
+    const w = Math.max(...lines.map((l) => ctx.measureText(l).width)) + padX * 2;
+    const h = lines.length * lineH + padY * 2;
+    const left = Math.round(x - w / 2), top = Math.round(bottom - tail - h);
+    const edge = agent ? COLORS.agent : "#2a3641";
+    ctx.fillStyle = edge;
+    ctx.fillRect(left - dpr, top - dpr, w + 2 * dpr, h + 2 * dpr);
+    ctx.beginPath();
+    ctx.moveTo(x - tail - dpr, top + h);
+    ctx.lineTo(x, top + h + tail + dpr);
+    ctx.lineTo(x + tail + dpr, top + h);
+    ctx.fill();
+    ctx.fillStyle = "#f4f1e8";
+    ctx.fillRect(left, top, w, h);
+    ctx.beginPath();
+    ctx.moveTo(x - tail, top + h - dpr);
+    ctx.lineTo(x, top + h + tail - dpr);
+    ctx.lineTo(x + tail, top + h - dpr);
+    ctx.fill();
+    ctx.fillStyle = "#1d232b";
+    lines.forEach((line, i) => ctx.fillText(line, x, top + padY + lineH * (i + 0.5) + 0.5 * dpr));
   }
 
   private pill(x: number, y: number, text: string, color: string, dpr: number, strong: boolean): void {

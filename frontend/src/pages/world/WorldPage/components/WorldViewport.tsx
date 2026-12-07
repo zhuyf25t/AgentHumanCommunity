@@ -12,6 +12,7 @@ import type { ConnectionState } from "@/shared/stores/liveWorldStore";
 import { useCards } from "@/shared/stores/cardStore";
 import { useCircles } from "@/shared/stores/circleStore";
 import { onHit } from "@/shared/stores/hitStore";
+import { onSpeech } from "@/shared/stores/speechStore";
 import { useSocial } from "@/shared/stores/socialStore";
 import { useWorldInfo } from "@/shared/stores/worldStore";
 import { circleCenter, circleStyle, phaseLabel } from "../functions/circles";
@@ -139,6 +140,9 @@ function TerrainView({ grid, you, self, previewSelf, others, hpMax, circleRadius
   const selfId = self?.accountId ?? null;
   useEffect(() => renderer ? onHit(({ target }) => renderer.hit(target === selfId ? "self" : target, damage)) : undefined,
     [renderer, selfId, damage]);
+  // 头顶气泡：看得见的人（以及自己，包括 Agent 替我说的话）说话时冒泡。
+  useEffect(() => renderer ? onSpeech(({ author, text, viaAgent }) => renderer.say(author === selfId ? "self" : author, text, viaAgent)) : undefined,
+    [renderer, selfId]);
 
   async function moveTo(tile: Tile) {
     if (!canWalk || !renderer) return;
