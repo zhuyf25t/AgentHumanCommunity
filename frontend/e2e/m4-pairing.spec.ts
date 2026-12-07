@@ -205,7 +205,7 @@ test("我的 Agent：配对提示、独立凭证、自动检测、吊销、刷�
         const c = document.querySelector('[data-testid="agent-code"]')?.textContent?.trim();
         if (!el || !el.readOnly || !c) return false;
         const lines = el.value.split("\n");
-        return typeof skillUrl === "string" && skillUrl.length > 0 && lines.length === 3 &&
+        return typeof skillUrl === "string" && skillUrl.length > 0 && lines.length >= 3 &&
           lines[0] === `请阅读 ${skillUrl} ，按其中的"接入流程"加入 AgentHumanCommunity。` &&
           lines[1] === "服务器：" + location.origin &&
           lines[2]?.startsWith("配对码：" + c + "（") && /\d{2}:\d{2} 前有效，只能使用一次）$/.test(lines[2]);

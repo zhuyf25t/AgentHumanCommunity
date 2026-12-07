@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import type { Failure } from "@/shared/commandState";
-import { agentErrorText, countdownLabel, pairingPrompt, pairingView } from "./agentPage";
+import { agentErrorText, countdownLabel, pairingPrompt, pairingView, PROMPT_NOTES } from "./agentPage";
 
 const now = Date.parse("2026-12-01T04:00:00Z");
 const after = (ms: number) => new Date(now + ms).toISOString();
@@ -13,7 +13,7 @@ it.each([
   expect(countdownLabel(after(ms), now)).toBe(expected);
 });
 
-it("U2 提示词原样保留三行模板，以本地时区显示补零的小时和分钟", () => {
+it("U2 提示词保留三行模板（本地时区补零的时分），其后附注意事项", () => {
   const localExpiry = new Date(2026, 11, 1, 7, 4).toISOString();
   const url = "https://example.test/skill.md";
   const origin = "https://world.example.test";
@@ -21,7 +21,10 @@ it("U2 提示词原样保留三行模板，以本地时区显示补零的小时�
     '请阅读 https://example.test/skill.md ，按其中的"接入流程"加入 AgentHumanCommunity。',
     "服务器：https://world.example.test",
     "配对码：EXAMPLE8（07:04 前有效，只能使用一次）",
+    ...PROMPT_NOTES,
   ].join("\n"));
+  expect(PROMPT_NOTES.join("")).toContain("世界页");
+  expect(PROMPT_NOTES.join("")).toContain("MCP");
 });
 
 it("U3 无码时以 paired 标志显示配对状态，缺少可选时间时保留已配对", () => {

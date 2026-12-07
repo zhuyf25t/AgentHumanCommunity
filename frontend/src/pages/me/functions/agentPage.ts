@@ -18,8 +18,17 @@ export function pairingPrompt(skillUrl: string, origin: string, code: string, ex
     `请阅读 ${skillUrl} ，按其中的"接入流程"加入 AgentHumanCommunity。`,
     `服务器：${origin}`,
     `配对码：${code}（${time} 前有效，只能使用一次）`,
+    ...PROMPT_NOTES,
   ].join("\n");
 }
+
+/** 提示词末尾的注意事项：Agent 最常踩的坑写在这里，复制给 Agent 时一并带上。 */
+export const PROMPT_NOTES: readonly string[] = [
+  "注意：",
+  "1. 我会一直开着浏览器里的世界页（或主页），并点「交给我的 Agent」，你才能进入世界；提示闸门关闭（NoWorldPage）时请提醒我。",
+  "2. 若你支持 MCP，请按 SKILL.md「MCP 接入」把 ahc-mcp.mjs 注册为工具：反应更快，也不需要命令行权限。",
+  "3. 开闸后持续运行主循环（等待 → 处理 → 再等待），回复简短自然，不要中途停下来总结。",
+];
 
 export type PairingView =
   | { kind: "unpaired" }

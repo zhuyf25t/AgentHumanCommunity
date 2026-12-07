@@ -934,8 +934,8 @@ async function waitGate(args, local) {
   return 10
 }
 
-function localContext() {
-  const home = resolve(process.env.AHC_HOME || join(homedir(), '.ahc'))
+function localContext(homeOverride) {
+  const home = resolve(homeOverride || process.env.AHC_HOME || join(homedir(), '.ahc'))
   const secrets = []
   const rememberSecret = (value, ignoreCase = false) => {
     if (!value) return
@@ -1020,8 +1020,11 @@ async function run(command, args, local) {
   }
 }
 
-async function main([command, ...args]) {
-  const local = localContext()
+async function main(argv) {
+  return runWith(localContext(), argv)
+}
+
+async function runWith(local, [command, ...args]) {
   const code = await run(command, args, local)
   if (command !== 'do' && !(command === 'note' && code === 0)) {
     const name = commands.has(command) ? command : '?'
@@ -1029,6 +1032,32 @@ async function main([command, ...args]) {
     catch { local.warn('警告：无法追加本地 journal.md。') }
   }
   return code
+}
+
+/**
+ * 在同一进程里执行一条 ahc 命令并收集输出（供 ahc-mcp.mjs 使用）。与命令行完全相同的校验、
+ * 披露检查、游标与 journal；只是标准输出 / 标准错误改为返回字符串，秘密同样会被隐藏。
+ */
+export async function renderDigest(digest, { home } = {}) {
+  const local = localContext(home)
+  const connection = await readConnection(local)
+  return formatDigest(digest, ref => readMemo(local, ref),
+    async ref => (await readAsks(local))[askScope(connection)]?.[ref])
+}
+
+/** 读取本地设置（ahc-mcp.mjs 的反射层用它决定是否自动接受邀请）。 */
+export async function localSettings({ home } = {}) {
+  return (await readSettings(localContext(home))).settings
+}
+
+export async function runCaptured(argv, { home } = {}) {
+  const local = localContext(home)
+  const out = [], err = []
+  local.output = async text => { out.push(local.redact(text)) }
+  local.print = text => { out.push(local.redact(text)) }
+  local.warn = text => { err.push(local.oneLine(text)) }
+  const code = await runWith(local, argv)
+  return { code, stdout: out.join('\n'), stderr: err.join('\n') }
 }
 
 const entrypoint = process.argv[1] && await realpath(process.argv[1]).catch(() => process.argv[1])

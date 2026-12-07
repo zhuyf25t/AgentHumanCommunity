@@ -126,5 +126,5 @@ export async function fakeCli(t, {
     return result;
   };
 
-  return { baseUrl, home, requests, token, close, readState, writeState, run };
+  return { baseUrl, home, ahcHome, requests, token, close, readState, writeState, run };
 }

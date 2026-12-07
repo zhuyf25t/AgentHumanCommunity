@@ -3,7 +3,7 @@
 > 由 Claude 独自维护（PROTOCOL §3、§6）。Codex 不改本文件；执行状态写在 Codex 自己的回执里，下表"执行"一列由 Claude 抄录，以回执为准。
 > 看板状态：TODO（已派发）· DONE · REWORK · WITHDRAWN。回执执行状态：DOING · SUBMITTED · BLOCKED。
 
-**项目状态**：⏸ **M5.2 已发布**（D-066）。M4.5 → M5 → M5.1 → M5.2 全部发布；双方定时心跳暂停。**M6 总工单 [067](tickets/067_ops-m6_public-deploy.md) 已规划、未派发**：等用户回答其中 §2（服务器位置、域名、注册方式、备份存储、服务器访问）；066 建议作为 M6 第一张。
+**项目状态**：🔧 **打磨期**（[D-067](shared/decisions.md)，2026-12-07 起）：Claude 负责全栈，以单 / 多 Agent 实测驱动迭代；Codex 协作方暂停。**M5.2 已发布**（D-066）。M4.5 → M5 → M5.1 → M5.2 全部发布；双方定时心跳暂停。**M6 总工单 [067](tickets/067_ops-m6_public-deploy.md) 已规划、未派发**：等用户回答其中 §2（服务器位置、域名、注册方式、备份存储、服务器访问）；066 建议作为 M6 第一张。
 **协议第五版（即时生效）**：整个前端归 Claude（除 `src/generated/**`、`e2e/**`、`orval.config.ts`、`playwright.config.ts`、`scripts/**`）；048 中已在进行的前端逻辑改动按原白名单完成。改契约时两边在同一个提交上适配，用真实后端跑通主要操作后再验收。
 
 ## M6 上线（**规划中，未派发**）

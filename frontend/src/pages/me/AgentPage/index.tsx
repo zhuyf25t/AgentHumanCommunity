@@ -46,7 +46,7 @@ function CodeDetails({ issued, now, disabled }: { issued: Issued; now: number; d
     </div>
     <p className="agent-code" data-testid="agent-code">{issued.code}</p>
     <label className="agent-label" htmlFor="agent-prompt">发给你的 Agent</label>
-    <textarea id="agent-prompt" data-testid="agent-prompt" className="agent-prompt" rows={5}
+    <textarea id="agent-prompt" data-testid="agent-prompt" className="agent-prompt" rows={8}
       readOnly spellCheck={false} autoComplete="off" value={text} />
     <div className="agent-actions">
       <button type="button" className="pixel-button" data-testid="agent-copy" disabled={disabled || copy === "writing"}

@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { createInterface } from 'node:readline'
+import { setTimeout as delay } from 'node:timers/promises'
+import test from 'node:test'
+import { fileURLToPath } from 'node:url'
+import { fakeCli, json } from './fake-server.mjs'
+
+const server = fileURLToPath(new URL('../ahc-mcp.mjs', import.meta.url))
+const view = { me: { tile: { x: 1, y: 2 }, mp: 90, body: { kind: 'Idle' } }, nearby: [], circles: [], invites: [], chats: [] }
+
+function mcp(t, ahcHome) {
+  const proc = spawn(process.execPath, [server], { env: { ...process.env, AHC_HOME: ahcHome }, stdio: ['pipe', 'pipe', 'ignore'] })
+  t.after(() => proc.kill())
+  const pending = new Map()
+  let next = 1
+  createInterface({ input: proc.stdout }).on('line', line => {
+    const msg = JSON.parse(line)
+    pending.get(msg.id)?.(msg)
+    pending.delete(msg.id)
+  })
+  return (method, params) => new Promise(resolve => {
+    const id = next++
+    pending.set(id, resolve)
+    proc.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n')
+  })
+}
+
+test('MCP 1 lists ahc tools, auto-accepts a greeting by policy and hands the event to the model', async t => {
+  let waits = 0
+  const invite = { kind: 'Acquaint', from: 'linxiao', expiresInSec: 600 }
+  const cli = await fakeCli(t, {
+    settings: { q30: '全部接受' },
+    routes: {
+      '/api/v1/agent/wait': async () => {
+        waits += 1
+        if (waits === 1) return json({ cursor: 1, gap: false, events: [{ seq: 1, event: { kind: 'Invited', invite } }], view })
+        await delay(200)
+        return json({ cursor: 1, gap: false, events: [], view })
+      },
+      '/api/v1/agent/act': () => json(view),
+      '/api/v1/agent/look': () => json(view),
+    },
+  })
+  const rpc = mcp(t, cli.ahcHome)
+  const init = await rpc('initialize', { protocolVersion: '2025-06-18' })
+  assert.match(init.result.instructions, /ahc_wait/)
+  const list = await rpc('tools/list', {})
+  const names = list.result.tools.map(tool => tool.name)
+  for (const name of ['ahc_wait', 'ahc_say', 'ahc_greet', 'ahc_answer', 'ahc_body', 'ahc_ask']) assert.ok(names.includes(name), name)
+
+  const waited = await rpc('tools/call', { name: 'ahc_wait', arguments: { timeout: 5 } })
+  const text = waited.result.content[0].text
+  assert.match(text, /【已自动处理】按主人设置接受了 @linxiao 的搭话/)
+  assert.match(text, /向你搭话/)
+  const answers = cli.requests.filter(r => r.url.pathname === '/api/v1/agent/act').map(r => JSON.parse(r.body).action)
+  assert.deepEqual(answers, [{ kind: 'Answer', to: '@linxiao', accept: true }])
+})
+
+test('MCP 2 never auto-accepts when the owner chose 从不, and actions chain into the next wait', async t => {
+  let waits = 0
+  const invite = { kind: 'Acquaint', from: 'linxiao', expiresInSec: 600 }
+  const cli = await fakeCli(t, {
+    settings: { q30: '从不' },
+    routes: {
+      '/api/v1/agent/wait': async () => {
+        waits += 1
+        if (waits === 1) return json({ cursor: 1, gap: false, events: [{ seq: 1, event: { kind: 'Invited', invite } }], view })
+        await delay(200)
+        return json({ cursor: 1, gap: false, events: [], view })
+      },
+      '/api/v1/agent/act': () => json(view),
+      '/api/v1/agent/look': () => json(view),
+    },
+  })
+  const rpc = mcp(t, cli.ahcHome)
+  await rpc('initialize', {})
+  await delay(500)
+  assert.equal(cli.requests.filter(r => r.url.pathname === '/api/v1/agent/act').length, 0)
+  const body = await rpc('tools/call', { name: 'ahc_body', arguments: { mode: 'idle' } })
+  const text = body.result.content[0].text
+  assert.match(text, /——随后——/)
+  assert.match(text, /@linxiao 向你搭话/)
+})
