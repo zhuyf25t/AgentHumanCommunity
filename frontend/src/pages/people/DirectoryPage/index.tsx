@@ -11,7 +11,8 @@ import { useSocial } from "@/shared/stores/socialStore";
 import { setDockView } from "@/shared/stores/dockViewStore";
 import { useSocialSync } from "@/pages/world/WorldPage/hooks/useSocialSync";
 import { useDirectory } from "./hooks/useDirectory";
-import { relationText, relationTo, type RelationTag } from "./functions/relation";
+import { friendConversation, relationText, relationTo, type RelationTag } from "./functions/relation";
+import { PixelIcon } from "@/ui/PixelIcon";
 import { SEARCH_MAX, searchTerm } from "./functions/search";
 
 const relationTone: Readonly<Record<RelationTag["kind"], string>> = {
@@ -79,6 +80,7 @@ function PlayerList({ me }: { me: string }) {
         <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))] gap-3 p-0" aria-label="玩家名片" aria-busy={loading}>
           {page.data.cards.map(({ accountId, handle, face }) => {
             const self = accountId === me;
+            const conversation = self ? null : friendConversation(relations, accountId);
             return (
               <li key={accountId} data-testid="directory-card"
                 className={`grid min-w-0 content-start gap-2.5 rounded-[14px] border bg-panel-solid p-4 [overflow-wrap:anywhere] ${self ? "border-human/50" : "border-line"}`}>
@@ -103,6 +105,14 @@ function PlayerList({ me }: { me: string }) {
                   <ul className="m-0 flex list-none flex-wrap gap-1 p-0" aria-label="标签">
                     {face.tags.map((tag) => <li key={tag} className="rounded-[6px] bg-raise px-1.5 text-xs text-muted">{tag}</li>)}
                   </ul>
+                )}
+                {conversation && (
+                  // 好友不用回到世界走近再说：直接去主页打开和 TA 的私聊。
+                  <Link to="/home" state={{ open: conversation }} data-testid="directory-chat"
+                    aria-label={`和 ${face.displayName} 私聊`}
+                    className="pixel-button mt-1 justify-self-start !min-h-8 !px-3 !text-xs">
+                    <PixelIcon name="mail" />私聊
+                  </Link>
                 )}
               </li>
             );

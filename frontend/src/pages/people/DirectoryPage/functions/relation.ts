@@ -27,3 +27,9 @@ export function relationTo(relations: Relations | null | undefined, accountId: s
   if (relations.outgoing.some(i => i.to === accountId && personal(i.subject))) return { kind: "outgoing" };
   return null;
 }
+
+/** 好友的私聊会话（名片上的「私聊」直达）；不是好友或已屏蔽时为 null。 */
+export function friendConversation(relations: Relations | null | undefined, accountId: string): string | null {
+  if (!relations || relations.blocked.includes(accountId)) return null;
+  return relations.friends.find(f => f.other === accountId)?.conversation ?? null;
+}

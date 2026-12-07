@@ -20,6 +20,9 @@ try {
   await c.acquaint(v.id)
   await sleep(500)
   await v.page.goto(`${BASE}/people`, { waitUntil: 'domcontentloaded' })
+  // 测试台跑多了以后 aa 开头的人很多，本轮四个人不一定都在第一页：用本轮的 tag 搜出来（D-069）。
+  await v.page.getByTestId('directory-search').fill(tag)
+  await v.page.getByText(`「${tag}」`).waitFor({ timeout: 15000 })
   await v.page.getByTestId('directory-relation').first().waitFor({ timeout: 15000 })
   await sleep(600)
   await v.page.setViewportSize({ width: 1280, height: 800 })
@@ -40,6 +43,16 @@ try {
   await v.page.getByTestId('directory-empty').waitFor({ timeout: 15000 })
   await v.page.screenshot({ path: join(run.dir, 'people-search-empty.png') })
   await run.log('search', { found })
+  // r18：好友名片上的「私聊」直达主页里和 TA 的会话。
+  await v.page.getByTestId('directory-search').fill(tag)
+  await v.page.getByTestId('directory-chat').first().waitFor({ timeout: 15000 })
+  const chats = await v.page.getByTestId('directory-chat').count()
+  await v.page.screenshot({ path: join(run.dir, 'people-chat-button.png') })
+  await v.page.getByTestId('directory-chat').first().click()
+  await v.page.getByTestId('chat-input').waitFor({ timeout: 15000 })
+  await sleep(600)
+  await v.page.screenshot({ path: join(run.dir, 'people-chat-open.png') })
+  await run.log('chat', { buttons: chats, url: v.page.url().replace(/^https?:\/\/[^/]+/, '') })
 } catch (e) {
   await run.log('error', { error: String(e.stack ?? e).slice(0, 600) })
 } finally {

@@ -2,7 +2,7 @@
 // 消息、通讯录、请求复用聊天面板（page 形态，宽屏左右分栏）；我的 Agent、名片、用户列表在同一条导航里。
 // 圈聊在这里只读（发言需要人在圈里），私聊与永久群照常聊天。059 之后本页以 ?view=home 连接 WS，也算浏览器在场。
 import { useEffect } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { HubLayout } from "@/pages/hub/HubLayout";
 import { ChatDock } from "@/pages/world/WorldPage/components/ChatDock";
 import { useLoadAsks } from "@/pages/world/WorldPage/components/AskCards";
@@ -33,6 +33,15 @@ export default function HomePage() {
 
   // 会话历史与已读上报要求聊天处于展开状态（useConversation）；主页始终展开。
   useEffect(() => { setChat((state) => ({ ...state, expanded: true })); }, []);
+  // 从别的页面直达某个会话（如用户列表上好友名片的「私聊」）：经路由 state 传入，
+  // 因为离开上一页时 useSocialSync 会清空聊天状态。
+  const location = useLocation();
+  const openConversation = (location.state as { open?: unknown } | null)?.open;
+  useEffect(() => {
+    if (typeof openConversation !== "string") return;
+    setChat((state) => ({ ...state, expanded: true, open: openConversation }));
+    setDockView("list");
+  }, [openConversation, location.key]);
   useEffect(() => { if (accountId !== null) refresh(); }, [accountId, refresh]);
 
   if (session.kind === "anonymous") {
