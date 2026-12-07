@@ -7,10 +7,33 @@ import { useLoadSession } from "@/pages/world/WorldPage/hooks/useLoadSession";
 import { SpriteFace } from "@/shared/SpriteFace";
 import { AboutBlock, CampusLine, TitleBadge } from "@/shared/CampusBadges";
 import { useSession } from "@/shared/stores/sessionStore";
+import { useSocial } from "@/shared/stores/socialStore";
+import { setDockView } from "@/shared/stores/dockViewStore";
+import { useSocialSync } from "@/pages/world/WorldPage/hooks/useSocialSync";
 import { useDirectory } from "./hooks/useDirectory";
+import { relationText, relationTo, type RelationTag } from "./functions/relation";
+
+const relationTone: Readonly<Record<RelationTag["kind"], string>> = {
+  permanent: "bg-mp-new/15 text-mp-new",
+  temporary: "bg-human/15 text-human",
+  incoming: "bg-hp/15 text-hp",
+  outgoing: "bg-raise text-muted",
+  blocked: "bg-raise text-muted line-through",
+};
+
+function RelationChip({ tag }: { tag: RelationTag | null }) {
+  if (!tag) return null;
+  const chip = <span data-testid="directory-relation" data-kind={tag.kind}
+    className={`shrink-0 rounded-full px-2 text-[11px] leading-5 ${relationTone[tag.kind]}`}>{relationText[tag.kind]}</span>;
+  // 待我处理：点一下去主页的「请求」分区。
+  return tag.kind === "incoming"
+    ? <Link to="/home" onClick={() => setDockView("requests")} className="shrink-0 no-underline">{chip}</Link>
+    : chip;
+}
 
 function PlayerList({ me }: { me: string }) {
   const { page, loading, failed, next, first, retry } = useDirectory();
+  const { relations } = useSocial();
 
   return (
     <>
@@ -46,7 +69,9 @@ function PlayerList({ me }: { me: string }) {
                     <h2 className="m-0 truncate text-base font-bold">{face.displayName}</h2>
                     <p className="directory-handle m-0 truncate text-xs text-muted">@{handle}</p>
                   </div>
-                  {self && <span className="shrink-0 rounded-full bg-human/15 px-2 text-[11px] leading-5 text-human">这是你</span>}
+                  {self
+                    ? <span className="shrink-0 rounded-full bg-human/15 px-2 text-[11px] leading-5 text-human">这是你</span>
+                    : <RelationChip tag={relationTo(relations, accountId)} />}
                 </div>
                 <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                   <TitleBadge face={face} />
@@ -73,6 +98,8 @@ export default function DirectoryPage() {
   const session = useSession();
   const initialSession = useRef(session);
   useLoadSession();
+  // 名片上的关系标记与左侧导航的「请求」角标都要用到好友关系；直接打开本页时也要读一次。
+  useSocialSync(session.kind === "signedIn" ? session.actor.account.id : null);
 
   return (
     <HubLayout active="people" title="用户列表">
