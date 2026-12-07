@@ -173,13 +173,20 @@ export class Agent {
     const slash = p => p.replace(/\\/g, '/')
     const args = [CODEX_JS, 'exec', '--skip-git-repo-check', '--ephemeral', '--json', '-C', this.home,
       '-c', 'approval_policy="never"', '-s', 'read-only']
+    // Codex 0.174：开着 deferred_tool_world_state 时，任何带 MCP 工具的请求都会被拒并误报
+    // 「Selected model is at capacity」，随后静默重试约 6 分钟。实测关掉即恢复（2026-12-07）。
+    if (mcp) args.push('--disable', 'deferred_tool_world_state')
     if (mcp) args.push(
       '-c', `mcp_servers.ahc.command="${slash(process.execPath)}"`,
       '-c', `mcp_servers.ahc.args=["${slash(join(this.home, 'ahc-mcp.mjs'))}"]`,
       '-c', `mcp_servers.ahc.env={AHC_HOME="${slash(this.home)}",AHC_MCP_LOG="${slash(join(this.run.dir, this.name + '.mcp.log'))}"}`,
-      '-c', 'mcp_servers.ahc.tool_timeout_sec=90')
+      '-c', 'mcp_servers.ahc.tool_timeout_sec=90',
+      // 只预先批准本游戏自己的 MCP 工具（它们只用这个 Agent 的凭证访问游戏服务器）；shell 沙箱仍是只读。
+      '-c', 'mcp_servers.ahc.default_tools_approval_mode="approve"')
     if (model) args.push('-m', model)
     if (effort) args.push('-c', `model_reasoning_effort="${effort}"`)
+    // 诊断用：AHC_CODEX_ARGS='["--disable","incremental_tools"]' 追加任意 codex 参数。
+    if (process.env.AHC_CODEX_ARGS) args.push(...JSON.parse(process.env.AHC_CODEX_ARGS))
     // 提示词放在参数里、stdin 忽略：Windows 上经 codex.js 转发的 stdin 管道收不到 EOF，会一直卡在 turn.started。
     args.push(prompt)
     const raw = createWriteStream(join(this.run.dir, `${this.name}.codex.jsonl`))

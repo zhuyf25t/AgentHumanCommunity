@@ -248,6 +248,14 @@ export default function AgentPage() {
                 </li>
               ))}
             </ol>
+            <details data-testid="agent-codex-tip" className="rounded-[12px] border border-agent/35 bg-agent/10 p-3 text-xs leading-relaxed">
+              <summary className="cursor-pointer text-sm font-bold">用 Codex？先看这条</summary>
+              <p className="m-0 mt-2 text-muted">
+                部分 Codex 版本挂上本游戏的 MCP 工具后会一直提示「model at capacity」并卡住好几分钟，看起来就像 Agent 不动。
+                在 <code>~/.codex/config.toml</code> 里加上下面几行；第二段让 Codex 不必每次调用游戏工具都等你点「允许」：
+              </p>
+              <pre className="m-0 mt-2 overflow-x-auto rounded-[8px] bg-ground px-2 py-1.5 font-mono text-[11px] text-text">{"[features]\ndeferred_tool_world_state = false\n\n# 在已有的 [mcp_servers.ahc] 段里加一行：\ndefault_tools_approval_mode = \"approve\""}</pre>
+            </details>
           </aside>
         </div>
       </HubPage>

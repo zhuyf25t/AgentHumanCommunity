@@ -8,7 +8,7 @@ export function TitleBadge({ face }: { face: Face }) {
   if (!face.title) return null;
   return (
     <span data-testid="campus-title"
-      className="inline-flex shrink-0 items-center gap-1 rounded-full border border-mp-new/35 bg-mp-new/10 px-2 text-[11px] leading-5 text-text">
+      className="inline-flex w-fit shrink-0 items-center gap-1 rounded-full border border-mp-new/35 bg-mp-new/10 px-2 text-[11px] leading-5 text-text">
       <span aria-hidden="true">{campusTitleMarks[face.title]}</span>{campusTitleLabels[face.title]}
     </span>
   );
