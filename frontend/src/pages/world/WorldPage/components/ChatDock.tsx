@@ -15,7 +15,7 @@ import { getLiveWorldSnap, useLiveWorldSelect } from "@/shared/stores/liveWorldS
 import { useWorldInfo } from "@/shared/stores/worldStore";
 import { useSocial } from "@/shared/stores/socialStore";
 import { palette } from "@/shared/theme";
-import { authorLabel, codePoints, riskNotes, thinkingSince } from "../functions/chat";
+import { authorLabel, codePoints, riskNotes, systemText, thinkingSince } from "../functions/chat";
 import { chatWritability, type Writability } from "../functions/circles";
 import { agentAwayFromWorld, delegationView } from "../functions/delegation";
 import { socialErrorText } from "../functions/social";
@@ -124,15 +124,16 @@ function timeLabel(iso: string, nowMs: number): string {
   return new Date(iso).toLocaleDateString("zh-CN", { month: "numeric", day: "numeric" });
 }
 
-function RowButton({ row, active, nameOf, spriteOf, mention, onOpen }: {
-  row: Row; active: boolean; nameOf: (id: string) => string; spriteOf: (id: string) => Sprite | null; mention: boolean; onOpen: () => void;
+function RowButton({ row, active, nameOf, systemOf, spriteOf, mention, onOpen }: {
+  row: Row; active: boolean; nameOf: (id: string) => string; systemOf: (body: string) => string;
+  spriteOf: (id: string) => Sprite | null; mention: boolean; onOpen: () => void;
 }) {
   const { entry, peer, expired, circleName } = row;
   const direct = entry.channel.kind === "Direct";
   const title = circleName !== undefined ? circleName : peer ? nameOf(peer) : "已过期的私聊";
   const kind = direct ? (expired ? "已过期" : "私聊") : entry.channel.kind === "InCircle" ? "圈" : "群";
   const last = entry.last;
-  const preview = last ? (last.author.kind === "System" ? last.body : `${last.author.kind === "Player" ? nameOf(last.author.id) : ""}：${last.body}`) : "还没有消息";
+  const preview = last ? (last.author.kind === "System" ? systemOf(last.body) : `${last.author.kind === "Player" ? nameOf(last.author.id) : ""}：${last.body}`) : "还没有消息";
   const color = direct ? "var(--color-human)" : entry.channel.kind === "InCircle" ? "var(--color-settled)" : "var(--color-mp-new)";
   const sprite = direct && peer ? spriteOf(peer) : null;
   return (
@@ -192,9 +193,10 @@ function AgentThinking({ since }: { since: number }) {
   );
 }
 
-function MessageHistory({ messages, nameOf, accountId, canLoadEarlier, conversation, thinking }: {
+function MessageHistory({ messages, nameOf, systemOf, accountId, canLoadEarlier, conversation, thinking }: {
   messages: readonly Message[];
   nameOf: (id: string) => string;
+  systemOf: (body: string) => string;
   accountId: string;
   canLoadEarlier: boolean;
   conversation: ConversationController;
@@ -238,7 +240,8 @@ function MessageHistory({ messages, nameOf, accountId, canLoadEarlier, conversat
               <li key={message.seq} data-testid="message" data-seq={message.seq}
                 className="max-w-[92%] self-center rounded-full bg-raise px-3 py-1 text-center text-xs text-muted [overflow-wrap:anywhere]">
                 <span data-testid="message-label" style={{ color: label.color }}>{label.text}</span>
-                {" · "}<p data-testid="message-body" className="m-0 inline whitespace-pre-wrap">{message.body}</p>
+                {" · "}<p data-testid="message-body" data-raw={message.body} className="m-0 inline whitespace-pre-wrap">
+                  {author.kind === "System" ? systemOf(message.body) : message.body}</p>
                 {notes.length > 0 && <span data-testid="message-risk" style={{ color: palette.system }}> · {notes.join(" · ")}</span>}
               </li>
             );
@@ -328,6 +331,14 @@ function ChatDockView({ accountId, conversation, refresh, variant = "dock" }: Pr
     const cached = cards.get(id);
     return cached?.kind === "known" ? cached.card.face.displayName : cached?.kind === "loading" ? "…" : id.slice(0, 8);
   }
+  // 系统消息里的 handle → 「你」/ 显示名（只认已加载的名片；私聊对方的名片总是会加载）。
+  function systemOf(body: string): string {
+    return systemText(body, (handle) => {
+      if (handle === myHandle) return "你";
+      for (const entry of cards.values()) if (entry.kind === "known" && entry.card.handle === handle) return entry.card.face.displayName;
+      return null;
+    });
+  }
   function spriteOf(id: string): Sprite | null {
     const cached = cards.get(id);
     return cached?.kind === "known" ? cached.card.face.sprite : null;
@@ -394,7 +405,7 @@ function ChatDockView({ accountId, conversation, refresh, variant = "dock" }: Pr
   const threadTitle = selected?.circleName ?? (selected?.peer ? nameOf(selected.peer) : friend ? nameOf(friend.other) : circle?.name ?? "会话");
   const openRow = (id: string) => setChat((state) => ({ ...state, open: id, expanded: true }));
   const rowButton = (row: Row) => (
-    <RowButton key={row.entry.conversation} row={row} active={row.entry.conversation === chat.open} nameOf={nameOf} spriteOf={spriteOf}
+    <RowButton key={row.entry.conversation} row={row} active={row.entry.conversation === chat.open} nameOf={nameOf} systemOf={systemOf} spriteOf={spriteOf}
       mention={mentionOf(row.entry)} onOpen={() => openRow(row.entry.conversation)} />
   );
 
@@ -442,7 +453,7 @@ function ChatDockView({ accountId, conversation, refresh, variant = "dock" }: Pr
           permanentFriends={(relations?.friends ?? []).filter((f) => f.tier.kind === "Permanent").map((f) => f.other)} />
       )}
       <MessageHistory key={chat.open} messages={readable ? messages : emptyMessages}
-        accountId={accountId} nameOf={nameOf} conversation={conversation} thinking={readable ? thinking : undefined}
+        accountId={accountId} nameOf={nameOf} systemOf={systemOf} conversation={conversation} thinking={readable ? thinking : undefined}
         canLoadEarlier={readable && (messages[0]?.seq ?? 0) > 1 && !chat.reachedStart.has(chat.open)} />
       <div className="shrink-0 border-t border-line px-3 py-2.5">
         {reason && (

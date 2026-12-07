@@ -1,7 +1,20 @@
 import { expect, it } from "vitest";
 import type { Message } from "@/infrastructure/contract";
 import { palette } from "@/shared/theme";
-import { authorLabel, codePoints, mergeMessages, readTarget, riskNotes, thinkingSince } from "./chat";
+import { authorLabel, codePoints, mergeMessages, readTarget, riskNotes, systemText, thinkingSince } from "./chat";
+
+it("U10 系统消息里的 handle 换成「你」/ 显示名；认不出的保留并留空格；其他文字不动", () => {
+  const names: Record<string, string> = { me_1: "你", lin_2: "林晓" };
+  const label = (h: string) => names[h] ?? null;
+  expect(systemText("lin_2 与 me_1 成为临时好友", label)).toBe("你和林晓成为临时好友");
+  expect(systemText("me_1 与 lin_2 成为永久好友", label)).toBe("你和林晓成为永久好友");
+  expect(systemText("lin_2 与 zz_9 成为临时好友", label)).toBe("林晓和 zz_9 成为临时好友");
+  expect(systemText("lin_2 画了一个圈「读书会」", label)).toBe("林晓画了一个圈「读书会」");
+  expect(systemText("me_1 加入了圈", label)).toBe("你加入了圈");
+  expect(systemText("zz_9 离开了圈", label)).toBe("zz_9 离开了圈");
+  expect(systemText("lin_2 把圈改名为「夜跑」", label)).toBe("林晓把圈改名为「夜跑」");
+  expect(systemText("圈已消散", label)).toBe("圈已消散");
+});
 
 it("U7 消息作者标签和颜色由人类、Agent、系统身份决定", () => {
   expect(authorLabel({ kind: "Player", id: "p", via: "Human" })).toEqual({ text: "人类", color: "#F28C28" });

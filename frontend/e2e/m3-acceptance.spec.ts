@@ -254,7 +254,8 @@ async function runChatChecks(a: Player, b: Player, c: Player, circle: Circle, ev
     }));
     const first = rows.first();
     await expect(first).toHaveAttribute("data-seq", "1", within(deadline));
-    await expect(first.getByTestId("message-body")).toHaveText(systemBody, within(deadline));
+    // r19：系统消息显示时把 handle 换成「你」/ 显示名；服务端原文保留在 data-raw。
+    await expect(first.getByTestId("message-body")).toHaveAttribute("data-raw", systemBody, within(deadline));
     await expect(first.getByTestId("message-label")).toHaveText("系统", within(deadline));
     const labels = await rows.evaluateAll(items => items.map(item => {
       const label = item.querySelector('[data-testid="message-label"]')!;

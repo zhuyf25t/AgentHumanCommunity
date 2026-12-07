@@ -380,7 +380,9 @@ test("四人画圈、凝固、开放加入、圈聊与离圈只读", async ({ br
         const first = p.page.getByTestId("message").first();
         await expect(first).toHaveAttribute("data-seq", "1");
         await expect(first.getByTestId("message-label")).toHaveText("系统");
-        await expect(first.getByTestId("message-body")).toHaveText(a.handle + " 画了一个圈「测试圈」");
+        // r19：服务端原文在 data-raw；显示时自己的 handle 换成「你」。
+        await expect(first.getByTestId("message-body")).toHaveAttribute("data-raw", a.handle + " 画了一个圈「测试圈」");
+        if (p === a) await expect(first.getByTestId("message-body")).toHaveText("你画了一个圈「测试圈」");
       }
       const start = await send(b, "大家好");
       await Promise.all([a, c, d].map(p => humanMessage(p, "大家好", start + 5000)));
