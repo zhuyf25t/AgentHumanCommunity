@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import type { Message } from "@/infrastructure/contract";
 import { palette } from "@/shared/theme";
-import { authorLabel, codePoints, mergeMessages, readTarget, riskNotes } from "./chat";
+import { authorLabel, codePoints, mergeMessages, readTarget, riskNotes, thinkingSince } from "./chat";
 
 it("U7 消息作者标签和颜色由人类、Agent、系统身份决定", () => {
   expect(authorLabel({ kind: "Player", id: "p", via: "Human" })).toEqual({ text: "人类", color: "#F28C28" });
@@ -42,4 +42,16 @@ it("U9 仅在已加载最大 seq 超过已读位置时上报，空列表不上�
   expect(readTarget(messages, 10)).toBeNull();
   expect(readTarget([], null)).toBeNull();
   expect(readTarget([], 2)).toBeNull();
+});
+
+it("U9b 私聊里我刚发、对方由 Agent 托管时显示「正在想」", () => {
+  const said = (seq: number, id: string, via: "Human" | "Agent"): Message =>
+    ({ ...message(seq, "x"), author: { kind: "Player", id, via }, sentAt: `2026-11-30T09:00:0${seq}Z` });
+  const mineLast = [said(1, "peer", "Agent"), said(2, "me", "Human")];
+  expect(thinkingSince(mineLast, "me", "peer", "Agent")).toBe(Date.parse("2026-11-30T09:00:02Z"));
+  expect(thinkingSince(mineLast, "me", "peer", "Human")).toBeUndefined();
+  expect(thinkingSince(mineLast, "me", "peer", null)).toBe(Date.parse("2026-11-30T09:00:02Z"));
+  expect(thinkingSince([said(1, "peer", "Human"), said(2, "me", "Human")], "me", "peer", null)).toBeUndefined();
+  expect(thinkingSince([said(1, "me", "Human"), said(2, "peer", "Agent")], "me", "peer", "Agent")).toBeUndefined();
+  expect(thinkingSince(mineLast, "me", undefined, "Agent")).toBeUndefined();
 });

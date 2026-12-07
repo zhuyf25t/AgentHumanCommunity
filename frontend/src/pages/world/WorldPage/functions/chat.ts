@@ -38,3 +38,20 @@ export function readTarget(messages: readonly Message[], lastReported: number | 
   }
   return latest === lastReported ? null : latest;
 }
+
+/** 私聊里最后一条是我发的、对方由 Agent 托管时，返回我那条消息的时间（用来显示「对方的 Agent 正在想」）。
+ *  对方是否由 Agent 托管：优先看世界里的实时控制者；看不到对方（null）时看对方最近一条消息。 */
+export function thinkingSince(messages: readonly Message[], me: string, peer: string | undefined,
+  peerController: "Agent" | "Human" | null): number | undefined {
+  if (!peer) return undefined;
+  const last = messages.at(-1);
+  if (!last || last.author.kind !== "Player" || last.author.id !== me) return undefined;
+  let viaAgent = peerController === "Agent";
+  if (peerController === null) {
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const author = messages[i]!.author;
+      if (author.kind === "Player" && author.id === peer) { viaAgent = author.via === "Agent"; break; }
+    }
+  }
+  return viaAgent ? Date.parse(last.sentAt) : undefined;
+}

@@ -1,4 +1,4 @@
-import { memo, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Friendship, Group, InboxEntry, Message, Sprite } from "@/infrastructure/contract";
 import { SpriteFace } from "@/shared/SpriteFace";
 import { PixelIcon } from "@/ui/PixelIcon";
@@ -15,7 +15,7 @@ import { getLiveWorldSnap, useLiveWorldSelect } from "@/shared/stores/liveWorldS
 import { useWorldInfo } from "@/shared/stores/worldStore";
 import { useSocial } from "@/shared/stores/socialStore";
 import { palette } from "@/shared/theme";
-import { authorLabel, codePoints, riskNotes } from "../functions/chat";
+import { authorLabel, codePoints, riskNotes, thinkingSince } from "../functions/chat";
 import { chatWritability, type Writability } from "../functions/circles";
 import { agentAwayFromWorld, delegationView } from "../functions/delegation";
 import { socialErrorText } from "../functions/social";
@@ -164,12 +164,37 @@ function RowButton({ row, active, nameOf, spriteOf, mention, onOpen }: {
   );
 }
 
-function MessageHistory({ messages, nameOf, accountId, canLoadEarlier, conversation }: {
+/** 对方的 Agent 平均要几秒到几十秒才能回复（模型在思考）。最后一条是我发的、对方由 Agent 托管时，
+ *  显示「正在想」，让人知道消息已经送到、不是石沉大海。超过 THINK_MAX_S 秒不再显示。 */
+const THINK_MAX_S = 180;
+function AgentThinking({ since }: { since: number }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const seconds = Math.max(0, Math.floor((now - since) / 1000));
+  if (seconds > THINK_MAX_S) return null;
+  return (
+    <li data-testid="agent-thinking" aria-live="polite"
+      className="flex items-center gap-2 self-start rounded-[14px] rounded-tl-[4px] bg-raise px-3 py-1.5 text-xs text-muted shadow-[inset_2px_0_0_var(--color-agent)]">
+      <span aria-hidden="true" className="flex gap-0.5">
+        {[0, 160, 320].map((delay) => (
+          <i key={delay} className="block h-1.5 w-1.5 animate-pulse rounded-full bg-agent" style={{ animationDelay: `${delay}ms` }} />
+        ))}
+      </span>
+      对方的 Agent 正在想怎么回{seconds >= 20 ? ` · 已等 ${seconds} 秒` : "…"}
+    </li>
+  );
+}
+
+function MessageHistory({ messages, nameOf, accountId, canLoadEarlier, conversation, thinking }: {
   messages: readonly Message[];
   nameOf: (id: string) => string;
   accountId: string;
   canLoadEarlier: boolean;
   conversation: ConversationController;
+  thinking?: number;
 }) {
   const scroll = useRef<HTMLDivElement>(null);
   const previous = useRef<{ first: number | undefined; height: number } | null>(null);
@@ -230,6 +255,7 @@ function MessageHistory({ messages, nameOf, accountId, canLoadEarlier, conversat
             </li>
           );
         })}
+        {thinking !== undefined && <AgentThinking key={thinking} since={thinking} />}
       </ol>
     </div>
   );
@@ -314,6 +340,9 @@ function ChatDockView({ accountId, conversation, refresh, variant = "dock" }: Pr
     if (chat.open && channel) lastChannel.current = { id: chat.open, kind: channel };
   }, [chat.open, channel]);
   const direct = (channel ?? (lastChannel.current?.id === chat.open ? lastChannel.current?.kind : undefined)) === "Direct";
+  const peerId = direct ? (friend?.other ?? selected?.peer) : undefined;
+  const peerController = useLiveWorldSelect((state) => (peerId ? state.others.get(peerId)?.controller.kind ?? null : null));
+  const thinking = direct && accountId ? thinkingSince(messages, accountId, peerId, peerController) : undefined;
   const access = chat.open && rules
     ? chatWritability(chat.open, inbox, relations, localPos, rules.circleRadius, Date.now(), accountId)
     : { writable: false, reason: "unknown" } as const;
@@ -409,7 +438,7 @@ function ChatDockView({ accountId, conversation, refresh, variant = "dock" }: Pr
           permanentFriends={(relations?.friends ?? []).filter((f) => f.tier.kind === "Permanent").map((f) => f.other)} />
       )}
       <MessageHistory key={chat.open} messages={readable ? messages : emptyMessages}
-        accountId={accountId} nameOf={nameOf} conversation={conversation}
+        accountId={accountId} nameOf={nameOf} conversation={conversation} thinking={readable ? thinking : undefined}
         canLoadEarlier={readable && (messages[0]?.seq ?? 0) > 1 && !chat.reachedStart.has(chat.open)} />
       <div className="shrink-0 border-t border-line px-3 py-2.5">
         {reason && (

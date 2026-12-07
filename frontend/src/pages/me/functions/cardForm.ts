@@ -3,15 +3,16 @@ import type { Sprite } from "@/infrastructure/contract";
 export type CardFields = { displayName: string; sprite: Sprite; bio: string; tags: string[] };
 export type CardErrors = Partial<Record<"displayName" | "bio" | "tags", string>>;
 
+/** 像素形象（皮肤）的名字：只描述长相，带一点校园梗；和「我是谁」无关，身份写在简介和标签里。 */
 export const spriteLabels: Readonly<Record<Sprite, string>> = {
-  Scholar: "学者",
-  Runner: "跑者",
-  Painter: "画家",
-  Coder: "程序员",
-  Musician: "乐手",
-  Gardener: "园丁",
-  Cyclist: "骑行者",
-  Dreamer: "做梦的人",
+  Scholar: "眼镜学霸",
+  Runner: "晨跑达人",
+  Painter: "美院画手",
+  Coder: "熬夜码农",
+  Musician: "乐队主唱",
+  Gardener: "草帽农学生",
+  Cyclist: "骑车赶早八",
+  Dreamer: "睡不醒星人",
 };
 
 // ProfileTypes 使用 Java String.trim()，只去掉两端不大于 U+0020 的字符。

@@ -118,8 +118,8 @@ test("C6、C7、C9 从世界浏览公开名片，使用服务端游标翻页并�
   const cards = page.getByTestId("directory-card");
   const firstCard = await cards.first().innerText();
   const fields = new Map([
-    [viewer, ["湖边写生", "画家", "速写"]],
-    [peer, ["午间跑者", "跑者", "跑步"]],
+    [viewer, ["湖边写生", "美院画手", "速写"]],
+    [peer, ["午间跑者", "晨跑达人", "跑步"]],
   ]);
   const ownHandles = new Set(registered);
   const seen: string[] = [];

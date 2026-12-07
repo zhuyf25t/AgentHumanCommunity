@@ -63,7 +63,7 @@ lazy val root = (project in file("."))
       IO.copyDirectory(web, stage / "lan" / "web")
       IO.copyFile(baseDirectory.value / "src" / "assembly" / "logback.xml", stage / "logback.xml")
       IO.copyFile(repo / "assets" / "map" / "m0-auditorium.tmj", stage / "lan" / "map.tmj")
-      Seq("SKILL.md", "ahc.mjs", "tools.json").foreach { name =>
+      Seq("SKILL.md", "ahc.mjs", "ahc-mcp.mjs", "tools.json").foreach { name =>
         IO.copyFile(repo / "agent-skill" / name, stage / "lan" / "skill" / name)
       }
       stage
