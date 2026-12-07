@@ -3,6 +3,9 @@ import { promptMode } from "../functions/promptBurst";
 import type { Invitation } from "@/infrastructure/contract";
 import { socialClient } from "@/infrastructure/socialClient";
 import { useCards } from "@/shared/stores/cardStore";
+import { TitleBadge } from "@/shared/CampusBadges";
+import { SpriteFace } from "@/shared/SpriteFace";
+import { useLiveWorldSelect } from "@/shared/stores/liveWorldStore";
 import { useCircles } from "@/shared/stores/circleStore";
 import { setSocial, useSocial } from "@/shared/stores/socialStore";
 import { setChat } from "@/shared/stores/chatStore";
@@ -18,6 +21,17 @@ function invitationKey(invite: Invitation) {
 }
 
 export const InvitationPrompts = memo(InvitationPromptsView);
+
+/** 发起人此刻由 Agent 操控（在视野内时可知）时标出来：Agent 代发的请求要让人一眼看出来。
+ *  人类操控时不标「本人」：Agent 也能在人类操控期间调用社交接口，无法据此断定是本人。 */
+function SenderChip({ from }: { from: string }) {
+  const agent = useLiveWorldSelect(state => state.others.get(from)?.controller.kind === "Agent");
+  if (!agent) return null;
+  return (
+    <span data-testid="invitation-sender" data-kind="Agent"
+      className="inline-flex w-fit items-center gap-1 rounded-full bg-agent/15 px-1.5 text-[11px] leading-5 text-agent">🤖 此刻由 TA 的 Agent 操控</span>
+  );
+}
 
 function InvitationPromptsView({ refresh }: { refresh: () => void }) {
   const { relations } = useSocial();
@@ -62,7 +76,8 @@ function InvitationPromptsView({ refresh }: { refresh: () => void }) {
       {visible.map((invite) => {
         const key = invitationKey(invite);
         const entry = cards.get(invite.from);
-        const name = entry?.kind === "known" ? entry.card.face.displayName : invite.from.slice(0, 8);
+        const face = entry?.kind === "known" ? entry.card.face : null;
+        const name = face ? face.displayName : invite.from.slice(0, 8);
         const circleId = invite.subject.kind === "ToCircle" ? invite.subject.circle : undefined;
         const circle = circleId && nearby.find(item => item.id === circleId);
         const text = invite.subject.kind === "ToCircle"
@@ -74,10 +89,21 @@ function InvitationPromptsView({ refresh }: { refresh: () => void }) {
         return (
           <article key={key} data-testid="invitation-prompt" data-from={invite.from} data-subject={invite.subject.kind} data-circle={circleId}
             className="pixel-panel pointer-events-auto p-2 text-xs">
-            <p className="break-words"><strong>{name}</strong> {text}</p>
+            <div className="flex items-start gap-2">
+              {face
+                ? <SpriteFace sprite={face.sprite} className="h-9 w-9 shrink-0 rounded-[9px]" />
+                : <span className="h-9 w-9 shrink-0 rounded-[9px] bg-raise" aria-hidden="true" />}
+              <div className="grid min-w-0 gap-1">
+                <p className="m-0 break-words"><strong>{name}</strong> {text}</p>
+                <span className="flex flex-wrap items-center gap-1">
+                  {face && <TitleBadge face={face} />}
+                  <SenderChip from={invite.from} />
+                </span>
+              </div>
+            </div>
             <div className="mt-2 flex items-center gap-2">
-              <span data-testid="invitation-countdown" className="mr-auto tabular-nums">{remaining}</span>
-              <button type="button" data-testid="invitation-accept" className="pixel-button" disabled={busy}
+              <span data-testid="invitation-countdown" className="mr-auto tabular-nums text-muted">{remaining}</span>
+              <button type="button" data-testid="invitation-accept" className="pixel-button !bg-human !font-bold !text-[#1d1206]" disabled={busy}
                 onClick={() => respond(invite, true)}>接受</button>
               <button type="button" data-testid="invitation-decline" className="pixel-button" disabled={busy}
                 onClick={() => respond(invite, false)}>拒绝</button>
