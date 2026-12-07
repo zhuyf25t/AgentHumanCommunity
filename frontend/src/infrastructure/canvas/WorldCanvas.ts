@@ -252,10 +252,15 @@ export class WorldCanvas {
       if (!c.label || !this.visible.has(`${Math.floor(c.cx)},${Math.floor(c.cy)}`)) continue;
       this.pill((c.cx * TILE_PX - ox) * scale, (c.cy * TILE_PX - oy - c.radius * TILE_PX - 6) * scale, c.label, c.style.color, dpr, true);
     }
+    // 名字牌：正上方一格有人时改挂在脚下，免得盖住上面那个人（人一多、Agent 往人堆里走时很常见）。
+    const occupied = new Set(drawn.map(d => `${Math.round(d.pos.x)},${Math.round(d.pos.y)}`));
     for (const d of drawn) {
       if (!d.name) continue;
       ctx.globalAlpha = d.faded ? 0.4 : 1;
-      this.pill((d.pos.x * TILE_PX + 8 - ox) * scale, (d.pos.y * TILE_PX - oy - (d.hp !== null ? 10 : 6)) * scale, d.name, d.agent ? COLORS.agent : COLORS.human, dpr, false);
+      const tx = Math.round(d.pos.x), ty = Math.round(d.pos.y);
+      const below = occupied.has(`${tx},${ty - 1}`) && !occupied.has(`${tx},${ty + 1}`);
+      const y = below ? d.pos.y * TILE_PX - oy + TILE_PX + 5 : d.pos.y * TILE_PX - oy - (d.hp !== null ? 10 : 6);
+      this.pill((d.pos.x * TILE_PX + 8 - ox) * scale, y * scale, d.name, d.agent ? COLORS.agent : COLORS.human, dpr, false);
     }
     ctx.globalAlpha = 1;
     // 头顶气泡：画在名字上方；视野外的人不在 drawn 里，自然不画。最后 400ms 淡出。
