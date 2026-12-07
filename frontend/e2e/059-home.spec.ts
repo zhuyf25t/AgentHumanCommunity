@@ -108,6 +108,16 @@ test("059 A4 打开产品主页建立 Monitor 连接，进入世界后释放主�
     await page.goto("/home");
     await expect(page.getByTestId("home-page")).toBeVisible();
     await expect.poll(() => welcomes, { timeout: 15_000 }).toContainEqual({ path: "/ws?view=home", role: "Monitor", pages: 1 });
+    // r16：托管期间主页导航底部显示托管状态；这里没有配对 Agent，应提示「还没上线」；收回后消失。
+    // （Agent 在线时显示位置与 HP，由 scripts/lab/v8-home-agent.mjs 实测。）
+    const delegate = async (delegation: "Human" | "Agent") =>
+      expect((await context.request.post(api + "world/delegation", { headers: csrf, data: { delegation } })).status()).toBe(200);
+    await expect(page.getByTestId("hub-agent-live")).toHaveCount(0);
+    await delegate("Agent");
+    await expect(page.getByTestId("hub-agent-live")).toHaveAttribute("data-state", "offline");
+    await expect(page.getByTestId("hub-agent-live")).toContainText("还没上线");
+    await delegate("Human");
+    await expect(page.getByTestId("hub-agent-live")).toHaveCount(0);
     await page.getByTestId("home-enter-world").click();
     await expect.poll(() => homeClosed).toBe(true);
     await expect.poll(() => welcomes.some(w => w.path === "/ws" && w.role === "Pilot")).toBe(true);

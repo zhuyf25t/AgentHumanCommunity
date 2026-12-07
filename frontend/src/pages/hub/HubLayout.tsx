@@ -7,6 +7,7 @@ import { InviteFriend } from "@/shared/InviteFriend";
 import { SpriteFace } from "@/shared/SpriteFace";
 import { useAsks } from "@/shared/stores/askStore";
 import { useCards } from "@/shared/stores/cardStore";
+import { useLiveWorldSelect } from "@/shared/stores/liveWorldStore";
 import { setDockView, type DockView } from "@/shared/stores/dockViewStore";
 import { useSession } from "@/shared/stores/sessionStore";
 import { useSocial } from "@/shared/stores/socialStore";
@@ -33,6 +34,28 @@ function Badge({ count, tone = "hp" }: { count: number; tone?: "hp" | "mp" }) {
   return <span className={`ml-auto rounded-full px-1.5 text-[10px] leading-[18px] ${tone === "hp" ? "bg-hp text-white" : "bg-mp-new text-ground"}`}>{count}</span>;
 }
 
+/** 托管状态（闸门的 delegation 决定是否显示）：Agent 在线时给出位置与 HP，随世界帧实时更新；
+ *  没连上时提醒主人去启动它。单独订阅，导航其余部分不跟着逐步重渲染。 */
+function AgentOnDuty() {
+  const gate = useLiveWorldSelect((state) => state.gate);
+  const avatar = useLiveWorldSelect((state) => state.self?.avatar ?? null);
+  if (gate?.presence.delegation !== "Agent") return null;
+  const offline = gate.blockers.includes("AgentOffline");
+  const where = avatar?.controller.kind === "Agent" ? `在 (${avatar.tile.x}, ${avatar.tile.y}) 附近 · HP ${avatar.controller.hp}` : null;
+  return (
+    <div data-testid="hub-agent-live" data-state={offline ? "offline" : "active"} className="grid gap-0.5 text-xs">
+      <span className={`flex items-center gap-1.5 font-bold ${offline ? "text-muted" : "text-[#e39be7]"}`}>
+        <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${offline ? "bg-muted" : "bg-agent motion-safe:animate-pulse"}`} />
+        <span className="max-md:hidden">{offline ? "已交给 Agent · 它还没上线" : "Agent 正在代你社交"}</span>
+        <span className="md:hidden">{offline ? "Agent 未上线" : "Agent 托管中"}</span>
+      </span>
+      {offline
+        ? <span className="text-muted max-md:hidden">在你的电脑上启动它（例如 Codex），它会接着替你社交。</span>
+        : where && <span data-testid="hub-agent-where" className="text-muted max-md:hidden">{where}</span>}
+    </div>
+  );
+}
+
 type Props = {
   active: HubSection;
   /** 页面标题（浏览器标签）。 */
@@ -53,6 +76,8 @@ export function HubLayout({ active, title, children, onHomeView }: Props) {
   const { relations, inbox } = useSocial();
   const unread = inbox.filter((entry) => entry.channel.kind === "Direct").reduce((sum, entry) => sum + entry.unread, 0);
   const pending = relations?.incoming.length ?? 0;
+  // 只有主页连着世界（059）；托管中就在导航底部告诉主人：Agent 正在替你在场。
+  const onDuty = useLiveWorldSelect((state) => state.gate?.presence.delegation === "Agent");
   useEffect(() => { document.title = `${title} · 人机共栖`; }, [title]);
 
   return (
@@ -86,8 +111,12 @@ export function HubLayout({ active, title, children, onHomeView }: Props) {
           </Link>
         ))}
         {accountId && <InviteFriend placement="home" />}
-        <div className="mt-auto grid gap-2 rounded-[12px] border border-line bg-[linear-gradient(160deg,rgb(87_199_122/0.16),rgb(79_163_255/0.10))] p-3 max-md:mt-0 max-md:border-0 max-md:bg-none max-md:p-0">
-          <p className="m-0 text-xs text-muted max-md:hidden">圈聊需要人在圈里。进入世界，走进圈就能发言。</p>
+        <div className={`mt-auto grid gap-2 rounded-[12px] border p-3 max-md:mt-0 max-md:flex max-md:items-center max-md:border-0 max-md:bg-none max-md:p-0 ${onDuty
+          ? "border-agent/40 bg-[linear-gradient(160deg,rgb(201_100_207/0.20),rgb(79_163_255/0.08))]"
+          : "border-line bg-[linear-gradient(160deg,rgb(87_199_122/0.16),rgb(79_163_255/0.10))]"}`}>
+          {onDuty
+            ? <AgentOnDuty />
+            : <p className="m-0 text-xs text-muted max-md:hidden">圈聊需要人在圈里。进入世界，走进圈就能发言。</p>}
           <Link to="/" data-testid="home-enter-world" className="pixel-button !bg-human !font-bold !text-[#1d1206] max-md:!min-h-8 max-md:!px-2.5 max-md:!text-xs">
             <PixelIcon name="world" />返回世界
           </Link>
