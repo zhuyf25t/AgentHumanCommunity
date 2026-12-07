@@ -136,7 +136,7 @@ export async function until(fn, { timeoutMs = 120000, everyMs = 500 } = {}) {
 export class Agent {
   constructor(run, name, home) {
     this.run = run; this.name = name; this.home = home
-    this.proc = undefined; this.usage = []; this.commands = []; this.messages = []
+    this.proc = undefined; this.usage = []; this.commands = []; this.messages = []; this.stalls = []
   }
 
   async prepare({ card, settings, items = [] }) {
@@ -191,10 +191,20 @@ export class Agent {
     args.push(prompt)
     const raw = createWriteStream(join(this.run.dir, `${this.name}.codex.jsonl`))
     const err = createWriteStream(join(this.run.dir, `${this.name}.codex.stderr.txt`))
+    // RUST_LOG=warn：上游「模型满载」的重试只在 warn 级别打印；不开就只看到一个静默卡住的回合。
     this.proc = spawn(process.execPath, args, {
-      cwd: this.home, env: { ...process.env, AHC_HOME: this.home }, stdio: ['ignore', 'pipe', 'pipe'],
+      cwd: this.home, env: { ...process.env, AHC_HOME: this.home, RUST_LOG: process.env.RUST_LOG ?? 'warn' },
+      stdio: ['ignore', 'pipe', 'pipe'],
     })
     this.proc.stderr.pipe(err)
+    this.stalls = []
+    this.proc.stderr.on('data', chunk => {
+      for (const m of chunk.toString('utf8').matchAll(/retrying sampling request \((\d+)\/\d+ in ([\d.]+)s\).*?sampling_error=([^\r\n]*)/g)) {
+        const stall = { retry: Number(m[1]), waitS: Math.round(Number(m[2])), error: m[3].slice(0, 120) }
+        this.stalls.push(stall)
+        this.run.log('codex.stall', { agent: this.name, ...stall })
+      }
+    })
     let buf = ''
     this.proc.stdout.on('data', chunk => {
       raw.write(chunk)

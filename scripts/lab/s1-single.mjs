@@ -83,6 +83,8 @@ try {
   result.tokens = tokens
   result.commands = (agent?.commands ?? []).filter(c => c.phase === 'start').length
   result.dmStats = stats(result.dm.map(d => d.ms))
+  // 上游满载重试：有它时 dm 超时不是我们的问题。
+  result.stalls = agent?.stalls ?? []
   await writeFile(join(run.dir, 'result.json'), JSON.stringify(result, null, 2))
   console.log(JSON.stringify(result, null, 2))
   await browser.close()
