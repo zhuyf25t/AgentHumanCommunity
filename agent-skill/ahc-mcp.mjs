@@ -5,6 +5,7 @@
 // 反射层（不等模型）：本进程在后台持续长轮询事件，所以
 //   · 模型思考再久，Agent 也保持在线（不会因 AgentOffline 被移出世界）；
 //   · 有人搭话 / 邀请进圈时，按主人设置（settings.json 的 autoAccept 或第 30 题）立刻接受；
+//   · 开闸后身体还在原地时，按主人设置（autoBody，默认 crowd）先走起来，不等模型的第一回合；
 //   · ahc_wait 直接取走已缓冲的事件，事件一到就返回。
 // 用法：在 Agent 的 MCP 配置里加入 `node <skill 目录>/ahc-mcp.mjs`，环境变量 AHC_HOME 指向本地数据目录。
 import { runCaptured, renderDigest, localSettings } from './ahc.mjs'
@@ -41,6 +42,31 @@ async function policy() {
 
 const friendTies = new Set(['TempFriend', 'Friend'])
 
+/** 进世界后的默认身体模式（settings.json 的 autoBody：crowd | wander | off，默认 crowd）。 */
+async function autoBody() {
+  try {
+    const value = String((await localSettings({ home })).autoBody ?? 'crowd')
+    return ['crowd', 'wander'].includes(value) ? value : null
+  } catch { return 'crowd' }
+}
+
+// 每次开闸只自动起步一次：模型之后改成 idle 也不会被反射层覆盖。
+let movedThisGate = false
+async function startMoving(view) {
+  if (movedThisGate || !view?.me) return
+  movedThisGate = true
+  if (view.me.body?.kind !== 'Idle') return
+  const mode = await autoBody()
+  if (!mode) return
+  const t = Date.now()
+  const r = await runCaptured(['body', mode], { home })
+  trace(`reflex body ${mode} code=${r.code} ${Date.now() - t}ms`)
+  if (r.code === 0) {
+    // 不单独唤醒 ahc_wait：这条说明随下一批事件（或等待超时）一起交给模型。
+    reflexNotes.push(`【已自动处理】刚进入世界，先替你开始「${mode === 'crowd' ? '找人群' : '漫步'}」，主人能马上看到你在走动；想换模式就用 ahc_body。`)
+  }
+}
+
 async function reflex(digest) {
   const mode = await policy()
   if (mode === 'never') return
@@ -72,6 +98,7 @@ async function pump() {
       let digest
       try { digest = JSON.parse(r.stdout) } catch { digest = undefined }
       gateNote = null
+      await startMoving(digest?.view)
       if (digest && (digest.events?.length || digest.gap)) {
         trace(`pump ${digest.events.length} events ${Date.now() - t}ms`)
         await reflex(digest)
@@ -81,6 +108,7 @@ async function pump() {
       continue
     }
     if (r.code === 2 && /pending/u.test(r.stdout + r.stderr)) { await sleep(500); continue }
+    if (r.code === 10) movedThisGate = false
     gateNote = r.code === 10
       ? '闸门关闭：主人需要一直开着世界页或主页，并在浏览器里点「交给我的 Agent」。恢复后会自动继续。'
       : r.code === 11 ? '请求过快，稍后自动重试。'
@@ -95,7 +123,8 @@ async function pump() {
 
 /** 取走缓冲的事件并渲染成文字；没有事件时最多等 timeoutSec 秒。 */
 async function takeEvents(timeoutSec = 25) {
-  if (!inbox.length && !reflexNotes.length) {
+  // 只为真正的事件提前返回；反射层的说明随事件一起交出（接受邀请的说明总是和那条邀请同时入队）。
+  if (!inbox.length) {
     await Promise.race([new Promise(r => { wake = r }), sleep(timeoutSec * 1000)])
     wake = null
   }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { checkCard, parseTags, type CardFields } from "./cardForm";
+import { campusLine } from "@/shared/campus";
+import { ABOUT_MAX, checkCard, parseTags, readCampus, type CardFields } from "./cardForm";
 
 const card: CardFields = { displayName: "同学", sprite: "Scholar", bio: "", tags: [] };
 
@@ -47,5 +48,33 @@ describe("C2 标签输入", () => {
   });
   it("接受中文逗号，保留重复项供校验", () => {
     expect(parseTags("园艺，跑步\t园艺")).toEqual(["园艺", "跑步", "园艺"]);
+  });
+});
+
+describe("C3 校园身份（D-068）", () => {
+  const form = (entries: Record<string, string>) => {
+    const data = new FormData();
+    for (const [name, value] of Object.entries(entries)) data.set(name, value);
+    return data;
+  };
+  it("空选项与空白文字都省略，不发给后端", () => {
+    expect(readCampus(form({ title: "", grade: "", college: "  ", about: "\n" }))).toEqual({});
+  });
+  it("读出称号、年级、学院与介绍，并去掉首尾空白", () => {
+    expect(readCampus(form({ title: "NightOwl", grade: "Year3", college: " 建筑学院 ", about: " 找画画搭子 " })))
+      .toEqual({ title: "NightOwl", grade: "Year3", college: "建筑学院", about: "找画画搭子" });
+  });
+  it("忽略不认识的枚举值", () => {
+    expect(readCampus(form({ title: "Wizard", grade: "Year9" }))).toEqual({});
+  });
+  it("学院 20 码点、介绍 500 码点为上限", () => {
+    expect(checkCard({ ...card, college: "🌱".repeat(20), about: "书".repeat(ABOUT_MAX) })).toEqual({});
+    expect(checkCard({ ...card, college: "🌱".repeat(21) }).college).toBeDefined();
+    expect(checkCard({ ...card, about: "书".repeat(ABOUT_MAX + 1) }).about).toBeDefined();
+  });
+  it("「学院 · 年级」一行，缺一项就只显示另一项", () => {
+    expect(campusLine({ college: "计算机学院", grade: "Year1" })).toBe("计算机学院 · 大一");
+    expect(campusLine({ grade: "Alumni" })).toBe("校友");
+    expect(campusLine({})).toBe("");
   });
 });

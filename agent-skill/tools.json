@@ -968,6 +968,24 @@
         }
       }
     },
+    "CampusTitle" : {
+      "title" : "CampusTitle",
+      "type" : "string",
+      "enum" : [
+        "ClubLead",
+        "CourtRegular",
+        "Drifter",
+        "EarlyEight",
+        "ExamBound",
+        "Foodie",
+        "Grinder",
+        "LabWorker",
+        "LibraryNail",
+        "Newcomer",
+        "NightOwl",
+        "WeekendTripper"
+      ]
+    },
     "CardFace" : {
       "title" : "CardFace",
       "type" : "object",
@@ -992,6 +1010,18 @@
           "items" : {
             "type" : "string"
           }
+        },
+        "title" : {
+          "$ref" : "#/$defs/CampusTitle"
+        },
+        "college" : {
+          "type" : "string"
+        },
+        "grade" : {
+          "$ref" : "#/$defs/Grade"
+        },
+        "about" : {
+          "type" : "string"
         }
       }
     },
@@ -1438,6 +1468,20 @@
         }
       }
     },
+    "Grade" : {
+      "title" : "Grade",
+      "type" : "string",
+      "enum" : [
+        "Alumni",
+        "Doctor",
+        "Master",
+        "Staff",
+        "Year1",
+        "Year2",
+        "Year3",
+        "Year4"
+      ]
+    },
     "Greet" : {
       "title" : "Greet",
       "type" : "object",
@@ -1796,6 +1840,15 @@
           "items" : {
             "type" : "string"
           }
+        },
+        "title" : {
+          "$ref" : "#/$defs/CampusTitle"
+        },
+        "college" : {
+          "type" : "string"
+        },
+        "grade" : {
+          "$ref" : "#/$defs/Grade"
         }
       }
     },

@@ -80,7 +80,8 @@ private[agent] final class AgentReadModel(world: WorldApi, social: SocialApi, ch
           case Controller.Human => ActorKind.Human
           case Controller.Agent(_) => ActorKind.Agent
         NearbyBrief(c.handle, c.face.displayName, via, math.round(tile.distanceTo(a.tile)).toInt,
-          Dir8.between(tile, a.tile), tie(a.accountId, rel), c.face.bio, c.face.tags)
+          Dir8.between(tile, a.tile), tie(a.accountId, rel), c.face.bio, c.face.tags,
+          c.face.title, c.face.college, c.face.grade)
       })))
       circles <- visibleCircles(actor, rel)
       rooms = circles.sortBy(c => (tile.distanceTo(c.center), c.id.value)).take(6).flatMap { c =>

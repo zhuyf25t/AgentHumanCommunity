@@ -53,8 +53,33 @@ test('MCP 1 lists ahc tools, auto-accepts a greeting by policy and hands the eve
   const text = waited.result.content[0].text
   assert.match(text, /【已自动处理】按主人设置接受了 @linxiao 的搭话/)
   assert.match(text, /向你搭话/)
-  const answers = cli.requests.filter(r => r.url.pathname === '/api/v1/agent/act').map(r => JSON.parse(r.body).action)
+  const answers = acts(cli).filter(a => a.kind === 'Answer')
   assert.deepEqual(answers, [{ kind: 'Answer', to: '@linxiao', accept: true }])
+})
+
+function acts(cli) {
+  return cli.requests.filter(r => r.url.pathname === '/api/v1/agent/act').map(r => JSON.parse(r.body).action)
+}
+
+test('MCP 3 starts walking once when the gate opens with an idle body, unless the owner turned it off', async t => {
+  for (const [autoBody, expected] of [[undefined, [{ kind: 'Body', mode: { kind: 'SeekCrowd' } }]], ['off', []]]) {
+    const cli = await fakeCli(t, {
+      settings: autoBody ? { autoBody } : {},
+      routes: {
+        '/api/v1/agent/wait': async () => { await delay(100); return json({ cursor: 1, gap: false, events: [], view }) },
+        '/api/v1/agent/act': () => json(view),
+        '/api/v1/agent/look': () => json(view),
+      },
+    })
+    const rpc = mcp(t, cli.ahcHome)
+    await rpc('initialize', {})
+    await delay(900)   // 多轮 wait：仍只起步一次
+    assert.deepEqual(acts(cli).filter(a => a.kind === 'Body'), expected, `autoBody=${autoBody}`)
+    if (expected.length) {
+      const waited = await rpc('tools/call', { name: 'ahc_wait', arguments: { timeout: 1 } })
+      assert.match(waited.result.content[0].text, /【已自动处理】刚进入世界，先替你开始「找人群」/)
+    }
+  }
 })
 
 test('MCP 2 never auto-accepts when the owner chose 从不, and actions chain into the next wait', async t => {
@@ -76,7 +101,7 @@ test('MCP 2 never auto-accepts when the owner chose 从不, and actions chain in
   const rpc = mcp(t, cli.ahcHome)
   await rpc('initialize', {})
   await delay(500)
-  assert.equal(cli.requests.filter(r => r.url.pathname === '/api/v1/agent/act').length, 0)
+  assert.equal(acts(cli).filter(a => a.kind === 'Answer').length, 0)
   const body = await rpc('tools/call', { name: 'ahc_body', arguments: { mode: 'idle' } })
   const text = body.result.content[0].text
   assert.match(text, /——随后——/)

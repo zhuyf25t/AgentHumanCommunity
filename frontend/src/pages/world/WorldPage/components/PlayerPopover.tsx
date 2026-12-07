@@ -13,6 +13,7 @@ import { setSocial, useSocial } from "@/shared/stores/socialStore";
 import { useWorldInfo } from "@/shared/stores/worldStore";
 import { socialErrorText } from "../functions/social";
 import { newKey } from "@/shared/uuid";
+import { AboutBlock, CampusLine, TitleBadge } from "@/shared/CampusBadges";
 
 type Props = {
   accountId: string;
@@ -113,9 +114,12 @@ export function PlayerPopover({ accountId, at, avatar, selfTile, onClose }: Prop
             @{card?.handle ?? "…"}
             <span className={`rounded-full px-1.5 text-[11px] ${agent ? "bg-agent/20 text-[#e39be7]" : "bg-human/20 text-human"}`}>{agent ? "Agent 托管中" : "人类"}</span>
           </p>
+          {card && <CampusLine face={card.face} />}
         </div>
       </header>
+      {card?.face.title && <TitleBadge face={card.face} />}
       {card?.face.bio && <p className="m-0 text-[13px] text-muted [overflow-wrap:anywhere]">{card.face.bio}</p>}
+      {card && <AboutBlock about={card.face.about} />}
       {hp !== null && rules && (
         <div data-testid="popover-hp" className="flex items-center gap-1.5 text-xs">
           <span className="w-6 text-muted">HP</span>

@@ -181,6 +181,17 @@ function invitation(i, view, event) {
     (i.target ? (name ? '[' : ' [') + inline(i.target) + ']' : '') + time
 }
 
+// D-068：名片上的校园身份（对方主动公开的才有）。
+const campusTitles = {
+  EarlyEight: '早八战士', LibraryNail: '图书馆钉子户', Foodie: '干饭人', LabWorker: '实验室打工人',
+  ClubLead: '社团团长', NightOwl: '夜猫子', Grinder: '卷王', Drifter: '摸鱼大师', ExamBound: '考研冲刺中',
+  Newcomer: '萌新报到', CourtRegular: '球场常客', WeekendTripper: '特种兵旅行家',
+}
+const grades = {
+  Year1: '大一', Year2: '大二', Year3: '大三', Year4: '大四',
+  Master: '研究生', Doctor: '博士生', Staff: '教职工', Alumni: '校友',
+}
+
 export function formatView(view) {
   const { me } = view
   const self = [`【周围】我在 (${me.tile.x},${me.tile.y})`, me.place && inline(me.place), 'MP ' + me.mp,
@@ -188,8 +199,10 @@ export function formatView(view) {
     '身体：' + bodyName(me.body), me.inCircle && '在圈 [' + inline(me.inCircle) + ']']
   const rows = [self.filter(Boolean).join(' · ')]
   for (const p of view.nearby) {
+    const campus = [p.title && campusTitles[p.title], p.college && inline(p.college), p.grade && grades[p.grade]]
+      .filter(Boolean).join(' · ')
     const profile = [`  附近：@${inline(p.handle)} ${where(p)} ${viaName(p.via)} ${ties[p.tie]}`,
-      p.bio && inline(p.bio), p.tags.map(t => '#' + inline(t)).join(' ')]
+      campus, p.bio && inline(p.bio), p.tags.map(t => '#' + inline(t)).join(' ')]
     rows.push(profile.filter(Boolean).join('｜'))
   }
   for (const c of view.circles) {

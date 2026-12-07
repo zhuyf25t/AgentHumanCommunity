@@ -504,7 +504,8 @@ class ContractToolsSpec extends CatsEffectSuite:
           obj.add("paths", Json.fromJsonObject(existing))
         }
 
-        // Byte-order-sensitive digest of the 062 OpenAPI excluding the public tool manifest and descriptive wording.
-        assertEquals(sha256(utf8(normalized.noSpaces)), "9df94990bdd5d76af85924c0a7a261117de19a30c3b49f464426a2070b0b26dc")
+        // Byte-order-sensitive digest of the OpenAPI excluding the public tool manifest and descriptive wording.
+        // Baseline 062; re-pinned by D-068 (optional campus fields on CardFace and NearbyBrief).
+        assertEquals(sha256(utf8(normalized.noSpaces)), "bd8c0c4341a72458af4fc2a278461cf40811ac5a850097d8bf531c53a3f89f1f")
     }
   }

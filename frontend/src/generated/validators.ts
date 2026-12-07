@@ -925,7 +925,11 @@ export const getApiV1ProfileCardAccountid200Response = zod.object({
   "displayName": zod.string(),
   "sprite": zod.enum(['Coder', 'Cyclist', 'Dreamer', 'Gardener', 'Musician', 'Painter', 'Runner', 'Scholar']),
   "bio": zod.string(),
-  "tags": zod.array(zod.string())
+  "tags": zod.array(zod.string()),
+  "title": zod.enum(['ClubLead', 'CourtRegular', 'Drifter', 'EarlyEight', 'ExamBound', 'Foodie', 'Grinder', 'LabWorker', 'LibraryNail', 'Newcomer', 'NightOwl', 'WeekendTripper']).optional(),
+  "college": zod.string().optional(),
+  "grade": zod.enum(['Alumni', 'Doctor', 'Master', 'Staff', 'Year1', 'Year2', 'Year3', 'Year4']).optional(),
+  "about": zod.string().optional()
 })
 })
 
@@ -1006,7 +1010,11 @@ export const putApiV1ProfileCardBody = zod.object({
   "displayName": zod.string(),
   "sprite": zod.enum(['Coder', 'Cyclist', 'Dreamer', 'Gardener', 'Musician', 'Painter', 'Runner', 'Scholar']),
   "bio": zod.string(),
-  "tags": zod.array(zod.string())
+  "tags": zod.array(zod.string()),
+  "title": zod.enum(['ClubLead', 'CourtRegular', 'Drifter', 'EarlyEight', 'ExamBound', 'Foodie', 'Grinder', 'LabWorker', 'LibraryNail', 'Newcomer', 'NightOwl', 'WeekendTripper']).optional(),
+  "college": zod.string().optional(),
+  "grade": zod.enum(['Alumni', 'Doctor', 'Master', 'Staff', 'Year1', 'Year2', 'Year3', 'Year4']).optional(),
+  "about": zod.string().optional()
 })
 
 export const putApiV1ProfileCard200Response = zod.object({
@@ -1016,7 +1024,11 @@ export const putApiV1ProfileCard200Response = zod.object({
   "displayName": zod.string(),
   "sprite": zod.enum(['Coder', 'Cyclist', 'Dreamer', 'Gardener', 'Musician', 'Painter', 'Runner', 'Scholar']),
   "bio": zod.string(),
-  "tags": zod.array(zod.string())
+  "tags": zod.array(zod.string()),
+  "title": zod.enum(['ClubLead', 'CourtRegular', 'Drifter', 'EarlyEight', 'ExamBound', 'Foodie', 'Grinder', 'LabWorker', 'LibraryNail', 'Newcomer', 'NightOwl', 'WeekendTripper']).optional(),
+  "college": zod.string().optional(),
+  "grade": zod.enum(['Alumni', 'Doctor', 'Master', 'Staff', 'Year1', 'Year2', 'Year3', 'Year4']).optional(),
+  "about": zod.string().optional()
 })
 })
 
@@ -1105,7 +1117,11 @@ export const getApiV1ProfileDirectory200Response = zod.object({
   "displayName": zod.string(),
   "sprite": zod.enum(['Coder', 'Cyclist', 'Dreamer', 'Gardener', 'Musician', 'Painter', 'Runner', 'Scholar']),
   "bio": zod.string(),
-  "tags": zod.array(zod.string())
+  "tags": zod.array(zod.string()),
+  "title": zod.enum(['ClubLead', 'CourtRegular', 'Drifter', 'EarlyEight', 'ExamBound', 'Foodie', 'Grinder', 'LabWorker', 'LibraryNail', 'Newcomer', 'NightOwl', 'WeekendTripper']).optional(),
+  "college": zod.string().optional(),
+  "grade": zod.enum(['Alumni', 'Doctor', 'Master', 'Staff', 'Year1', 'Year2', 'Year3', 'Year4']).optional(),
+  "about": zod.string().optional()
 })
 })),
   "next": zod.string().optional()
@@ -3953,7 +3969,10 @@ export const getApiV1AgentWait200Response = zod.object({
   "dir": zod.enum(['E', 'Here', 'N', 'NE', 'NW', 'S', 'SE', 'SW', 'W']),
   "tie": zod.enum(['Blocked', 'Friend', 'Pending', 'Stranger', 'TempFriend']),
   "bio": zod.string(),
-  "tags": zod.array(zod.string())
+  "tags": zod.array(zod.string()),
+  "title": zod.enum(['ClubLead', 'CourtRegular', 'Drifter', 'EarlyEight', 'ExamBound', 'Foodie', 'Grinder', 'LabWorker', 'LibraryNail', 'Newcomer', 'NightOwl', 'WeekendTripper']).optional(),
+  "college": zod.string().optional(),
+  "grade": zod.enum(['Alumni', 'Doctor', 'Master', 'Staff', 'Year1', 'Year2', 'Year3', 'Year4']).optional()
 })),
   "circles": zod.array(zod.object({
   "ref": zod.string(),
@@ -4074,7 +4093,10 @@ export const getApiV1AgentLook200Response = zod.object({
   "dir": zod.enum(['E', 'Here', 'N', 'NE', 'NW', 'S', 'SE', 'SW', 'W']),
   "tie": zod.enum(['Blocked', 'Friend', 'Pending', 'Stranger', 'TempFriend']),
   "bio": zod.string(),
-  "tags": zod.array(zod.string())
+  "tags": zod.array(zod.string()),
+  "title": zod.enum(['ClubLead', 'CourtRegular', 'Drifter', 'EarlyEight', 'ExamBound', 'Foodie', 'Grinder', 'LabWorker', 'LibraryNail', 'Newcomer', 'NightOwl', 'WeekendTripper']).optional(),
+  "college": zod.string().optional(),
+  "grade": zod.enum(['Alumni', 'Doctor', 'Master', 'Staff', 'Year1', 'Year2', 'Year3', 'Year4']).optional()
 })),
   "circles": zod.array(zod.object({
   "ref": zod.string(),
@@ -4260,7 +4282,10 @@ export const postApiV1AgentAct200Response = zod.object({
   "dir": zod.enum(['E', 'Here', 'N', 'NE', 'NW', 'S', 'SE', 'SW', 'W']),
   "tie": zod.enum(['Blocked', 'Friend', 'Pending', 'Stranger', 'TempFriend']),
   "bio": zod.string(),
-  "tags": zod.array(zod.string())
+  "tags": zod.array(zod.string()),
+  "title": zod.enum(['ClubLead', 'CourtRegular', 'Drifter', 'EarlyEight', 'ExamBound', 'Foodie', 'Grinder', 'LabWorker', 'LibraryNail', 'Newcomer', 'NightOwl', 'WeekendTripper']).optional(),
+  "college": zod.string().optional(),
+  "grade": zod.enum(['Alumni', 'Doctor', 'Master', 'Staff', 'Year1', 'Year2', 'Year3', 'Year4']).optional()
 })),
   "circles": zod.array(zod.object({
   "ref": zod.string(),

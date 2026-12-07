@@ -4,6 +4,7 @@ import ahc.services.chat.objects.ChatTypes.{MessageBody, MessageSeq}
 import ahc.services.chat.objects.RiskFlag
 import ahc.services.identity.objects.ActorKind
 import ahc.services.identity.objects.IdentityTypes.Handle
+import ahc.services.profile.objects.{CampusTitle, CampusTypes, Grade}
 import ahc.services.profile.objects.ProfileTypes.{CardBio, DisplayName, InterestTag}
 import ahc.services.social.objects.SocialTypes.ChannelName
 import ahc.services.world.objects.{BodyMode, ShortRef, Tile}
@@ -41,7 +42,10 @@ object InviteKind:
 final case class MeBrief(tile: Tile, place: Option[String], mp: Int, hp: Option[Int],
                          cooldownSec: Option[Int], body: BodyMode, inCircle: Option[ShortRef]) derives Codec.AsObject, Schema
 final case class NearbyBrief(handle: Handle, name: DisplayName, via: ActorKind, dist: Int, dir: Dir8,
-                             tie: Tie, bio: CardBio, tags: List[InterestTag]) derives Codec.AsObject, Schema
+                             tie: Tie, bio: CardBio, tags: List[InterestTag],
+                             // D-068：对方主动公开的校园身份，给 Agent 找话题用。
+                             title: Option[CampusTitle] = None, college: Option[CampusTypes.College] = None,
+                             grade: Option[Grade] = None) derives Codec.AsObject, Schema
 final case class CircleBrief(ref: ShortRef, name: ChannelName, stage: CircleStage, members: Int,
                              dist: Int, dir: Dir8, mine: Boolean) derives Codec.AsObject, Schema
 enum ChatPlace derives ConfiguredCodec, Schema:

@@ -9,7 +9,9 @@ import type { CommandState, Failure } from "@/shared/commandState";
 import { SpriteFace } from "@/shared/SpriteFace";
 import { setCards } from "@/shared/stores/cardStore";
 import { useSession } from "@/shared/stores/sessionStore";
-import { checkCard, parseTags, spriteLabels, type CardErrors, type CardFields } from "../functions/cardForm";
+import { ABOUT_MAX, checkCard, parseTags, readCampus, spriteLabels, type CardErrors, type CardFields } from "../functions/cardForm";
+import { CAMPUS_TITLES, GRADES, campusTitleLabels, campusTitleMarks, gradeLabels } from "@/shared/campus";
+import { AboutBlock, CampusLine, TitleBadge } from "@/shared/CampusBadges";
 
 const SPRITES = Object.keys(spriteLabels) as Sprite[];
 const field = "block w-full rounded-[10px] border border-line bg-ground px-3 py-2 text-sm text-text placeholder:text-muted/70 focus:border-mp-new/60 focus:outline-none aria-[invalid=true]:border-danger";
@@ -44,12 +46,15 @@ function CardPreview({ handle, face }: { handle: string; face: CardFields }) {
       <div className="grid gap-3 rounded-[14px] border border-line bg-panel-solid p-4 shadow-[0_10px_40px_rgb(0_0_0/0.35)]">
         <header className="flex items-center gap-3">
           <SpriteFace sprite={face.sprite} className="h-16 w-16 rounded-[12px]" />
-          <div className="min-w-0">
+          <div className="grid min-w-0 gap-0.5">
             <h3 className="m-0 truncate text-lg font-bold">{face.displayName.trim() || "（未填写）"}</h3>
             <p className="m-0 text-xs text-muted">@{handle} · {spriteLabels[face.sprite]}</p>
+            <CampusLine face={face} />
           </div>
         </header>
+        <TitleBadge face={face} />
         <p className="m-0 text-sm text-muted [overflow-wrap:anywhere]">{face.bio.trim() || "还没有简介。"}</p>
+        <AboutBlock about={face.about?.trim()} open />
         {face.tags.length > 0 && (
           <div className="flex flex-wrap gap-1">
             {face.tags.map((tag) => <span key={tag} className="rounded-[6px] bg-raise px-1.5 text-xs text-muted">{tag}</span>)}
@@ -70,7 +75,7 @@ function CardEditor({ card }: { card: PlayerCard }) {
 
   function edited(event: FormEvent<HTMLFormElement>) {
     const target = event.target as HTMLInputElement | HTMLTextAreaElement;
-    if (target.name === "displayName" || target.name === "bio" || target.name === "tags") {
+    if (target.name === "displayName" || target.name === "bio" || target.name === "tags" || target.name === "college" || target.name === "about") {
       if (errors[target.name]) setErrors((previous) => ({ ...previous, [target.name]: undefined }));
     }
     if (saved.kind === "succeeded" || saved.kind === "failed") setSaved({ kind: "idle" });
@@ -78,6 +83,7 @@ function CardEditor({ card }: { card: PlayerCard }) {
     setPreview({
       displayName: String(values.get("displayName") ?? ""), sprite: (values.get("sprite") as Sprite | null) ?? face.sprite,
       bio: String(values.get("bio") ?? ""), tags: parseTags(String(values.get("tags") ?? "")),
+      ...readCampus(values), about: String(values.get("about") ?? ""),
     });
   }
 
@@ -90,6 +96,7 @@ function CardEditor({ card }: { card: PlayerCard }) {
     const parsed = CardFaceSchema.safeParse({
       displayName: values.get("displayName"), sprite: values.get("sprite"), bio: values.get("bio"),
       tags: tagsText === face.tags.join(", ") ? face.tags : parseTags(tagsText),
+      ...readCampus(values),
     });
     if (!parsed.success) {
       setSaved({ kind: "failed", failure: { kind: "command", error: { kind: "Invalid", field: "body", reason: "格式不符" } } });
@@ -153,6 +160,42 @@ function CardEditor({ card }: { card: PlayerCard }) {
             <p className="m-0 mt-1 text-xs text-muted" id="card-tags-help">用逗号或空格分隔，每个标签最多 12 字。</p>
             <FieldError field="tags" errors={errors} />
           </div>
+          <fieldset className="m-0 grid min-w-0 gap-3 rounded-[12px] border border-line p-3 pt-1">
+            <legend className={`${label} px-1`}>校园身份 <small className="font-normal text-muted">都可以不填；不填就不显示</small></legend>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className={label} htmlFor="card-title">校园称号</label>
+                <select className={field} id="card-title" data-testid="card-title" name="title" defaultValue={face.title ?? ""}>
+                  <option value="">不显示</option>
+                  {CAMPUS_TITLES.map((title) => <option key={title} value={title}>{campusTitleMarks[title]} {campusTitleLabels[title]}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className={label} htmlFor="card-grade">年级 / 身份</label>
+                <select className={field} id="card-grade" data-testid="card-grade" name="grade" defaultValue={face.grade ?? ""}>
+                  <option value="">不显示</option>
+                  {GRADES.map((grade) => <option key={grade} value={grade}>{gradeLabels[grade]}</option>)}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label className={label} htmlFor="card-college">学院 / 专业 <small className="font-normal text-muted">最多 20 字</small></label>
+              <input className={field} id="card-college" data-testid="card-college" name="college" defaultValue={face.college ?? ""}
+                placeholder="比如：建筑学院 · 城乡规划" aria-invalid={Boolean(errors.college)}
+                aria-describedby={errors.college ? "card-field-error-college" : undefined} />
+              <FieldError field="college" errors={errors} />
+            </div>
+            <div>
+              <label className={label} htmlFor="card-about">更多自我介绍 <small className="font-normal text-muted">
+                最多 {ABOUT_MAX} 字 · {Array.from(preview.about ?? "").length}/{ABOUT_MAX}</small></label>
+              <textarea className={`${field} resize-y`} id="card-about" data-testid="card-about" name="about" rows={4}
+                placeholder={"想让别人（和别人的 Agent）知道的事：\n在忙什么、想认识什么样的人、找搭子做什么……"}
+                defaultValue={face.about ?? ""} aria-invalid={Boolean(errors.about)}
+                aria-describedby={errors.about ? "card-field-error-about" : undefined} />
+              <FieldError field="about" errors={errors} />
+              <p className="m-0 mt-1 text-xs text-muted">走近你的人点开名片能看到；对方的 Agent 也会读到，用来找话题。</p>
+            </div>
+          </fieldset>
           <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
             <button type="submit" data-testid="card-save" className="pixel-button !min-h-10 !bg-human !px-5 !font-bold !text-[#1d1206]">
               {saved.kind === "submitting" ? "保存中…" : "保存名片"}

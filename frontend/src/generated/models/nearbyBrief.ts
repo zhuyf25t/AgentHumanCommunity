@@ -7,6 +7,8 @@
 import type { ActorKind } from './actorKind';
 import type { Dir8 } from './dir8';
 import type { Tie } from './tie';
+import type { CampusTitle } from './campusTitle';
+import type { Grade } from './grade';
 
 export interface NearbyBrief {
   handle: string;
@@ -17,4 +19,7 @@ export interface NearbyBrief {
   tie: Tie;
   bio: string;
   tags: string[];
+  title?: CampusTitle;
+  college?: string;
+  grade?: Grade;
 }

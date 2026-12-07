@@ -5,10 +5,16 @@
  * OpenAPI spec version: v1
  */
 import type { Sprite } from './sprite';
+import type { CampusTitle } from './campusTitle';
+import type { Grade } from './grade';
 
 export interface CardFace {
   displayName: string;
   sprite: Sprite;
   bio: string;
   tags: string[];
+  title?: CampusTitle;
+  college?: string;
+  grade?: Grade;
+  about?: string;
 }

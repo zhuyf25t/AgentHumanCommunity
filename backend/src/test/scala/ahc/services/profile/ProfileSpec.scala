@@ -254,6 +254,31 @@ class ProfileSpec extends CatsEffectSuite:
       assert(page1.contains(card(members.head, face("abcdefghijklmnop", "Scholar", ""))))
   }
 
+  test("P11 campus identity (D-068) round-trips, is cleared when omitted, and rejects bad values") {
+    val owner = members(11)
+    val campus = face("校园").deepMerge(Json.obj(
+      "title" -> Json.fromString("NightOwl"), "college" -> Json.fromString("建筑学院 · 城乡规划"),
+      "grade" -> Json.fromString("Year3"), "about" -> Json.fromString("周末在大礼堂附近画速写，想找搭子。")))
+    for
+      auth <- session(owner)
+      saved <- put(auth, campus)
+      read <- get(owner, auth)
+      cleared <- put(auth, face("校园"))
+      readAgain <- get(owner, auth)
+      _ <- List(
+        campus.deepMerge(Json.obj("title" -> Json.fromString("Wizard"))),
+        campus.deepMerge(Json.obj("grade" -> Json.fromString("Year9"))),
+        campus.deepMerge(Json.obj("college" -> Json.fromString(""))),
+        campus.deepMerge(Json.obj("college" -> Json.fromString("x" * 21))),
+        campus.deepMerge(Json.obj("about" -> Json.fromString("书" * 501)))
+      ).traverse_(body => put(auth, body).map(invalid(_, Some("body"))))
+    yield
+      assertEquals(saved.success, card(owner, campus))
+      assertEquals(read.success, saved.success)
+      assertEquals(cleared.success, card(owner, face("校园")))
+      assertEquals(readAgain.success, cleared.success)
+  }
+
   test("P10 malformed after handle returns Invalid") {
     session(members(10)).flatMap(auth => request(Method.GET, "directory?after=Bad", Some(auth)).map(reply => invalid(reply)))
   }

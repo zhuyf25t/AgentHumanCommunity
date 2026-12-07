@@ -14,12 +14,18 @@ enum Sprite derives ConfiguredEnumCodec: // [FROZEN]
 object Sprite:
   given Schema[Sprite] = Schema.derivedEnumeration[Sprite].defaultStringBased
 
-/** 名片中用户可编辑的部分（`PUT profile/card` 的输入）。名片上只有用户主动公开的内容。 */
-final case class CardFace( // [FROZEN]
+/** 名片中用户可编辑的部分（`PUT profile/card` 的输入）。名片上只有用户主动公开的内容。
+  * D-068：只增不改——追加四个可选的校园身份字段；缺省即不公开，旧客户端不受影响。
+  */
+final case class CardFace( // [FROZEN] 只增不改
     displayName: DisplayName,
     sprite: Sprite,
     bio: CardBio,
-    tags: List[InterestTag]
+    tags: List[InterestTag],
+    title: Option[CampusTitle] = None,
+    college: Option[CampusTypes.College] = None,
+    grade: Option[Grade] = None,
+    about: Option[CampusTypes.CardAbout] = None
 ) derives Codec.AsObject, Schema
 
 object CardFace:

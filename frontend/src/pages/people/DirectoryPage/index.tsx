@@ -5,6 +5,7 @@ import { spriteLabels } from "@/pages/me/functions/cardForm";
 import { HubLayout, HubPage } from "@/pages/hub/HubLayout";
 import { useLoadSession } from "@/pages/world/WorldPage/hooks/useLoadSession";
 import { SpriteFace } from "@/shared/SpriteFace";
+import { AboutBlock, CampusLine, TitleBadge } from "@/shared/CampusBadges";
 import { useSession } from "@/shared/stores/sessionStore";
 import { useDirectory } from "./hooks/useDirectory";
 
@@ -47,8 +48,13 @@ function PlayerList({ me }: { me: string }) {
                   </div>
                   {self && <span className="shrink-0 rounded-full bg-human/15 px-2 text-[11px] leading-5 text-human">这是你</span>}
                 </div>
-                <p className="m-0 text-xs text-muted">{spriteLabels[face.sprite]}</p>
+                <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                  <TitleBadge face={face} />
+                  <span className="text-xs text-muted">{spriteLabels[face.sprite]}</span>
+                </div>
+                <CampusLine face={face} />
                 {face.bio && <p className="m-0 text-sm">{face.bio}</p>}
+                <AboutBlock about={face.about} />
                 {face.tags.length > 0 && (
                   <ul className="m-0 flex list-none flex-wrap gap-1 p-0" aria-label="标签">
                     {face.tags.map((tag) => <li key={tag} className="rounded-[6px] bg-raise px-1.5 text-xs text-muted">{tag}</li>)}

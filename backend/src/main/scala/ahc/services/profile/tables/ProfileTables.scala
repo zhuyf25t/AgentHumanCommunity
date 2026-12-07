@@ -20,15 +20,25 @@ private[profile] object ProfileTables:
   private given cats.Show[Array[String]] = cats.Show.show(_ => "名片标签数组")
   private given Get[List[InterestTag]] = Get[Array[String]].temap(_.toList.traverse(InterestTag.parse))
 
-  private given Read[CardFace] =
-    Read[(DisplayName, Sprite, CardBio, List[InterestTag])].map(CardFace.apply.tupled)
+  private given Get[CampusTitle] = Get[String].temap(name =>
+    CampusTitle.values.find(_.toString == name).toRight("未知的校园称号"))
+  private given Get[Grade] = Get[String].temap(name =>
+    Grade.values.find(_.toString == name).toRight("未知的年级"))
+  private given Get[CampusTypes.College] = Get[String].temap(CampusTypes.College.parse)
+  private given Get[CampusTypes.CardAbout] = Get[String].temap(CampusTypes.CardAbout.parse)
+
+  private type Base = (Option[DisplayName], Option[Sprite], Option[CardBio], Option[List[InterestTag]])
+  private type Campus = (Option[CampusTitle], Option[CampusTypes.College], Option[Grade], Option[CampusTypes.CardAbout])
+
+  // LEFT JOIN：没有名片行时四个基础列都为空，用默认名片；校园列本身可空（D-068）。
   private given Read[PlayerCard] =
-    Read[(AccountId, Handle, Option[CardFace])].map { (id, handle, face) =>
+    Read[(AccountId, Handle, Base, Campus)].map { case (id, handle, (name, sprite, bio, tags), (title, college, grade, about)) =>
+      val face = (name, sprite, bio, tags).mapN((n, s, b, t) => CardFace(n, s, b, t, title, college, grade, about))
       PlayerCard(id, handle, face.getOrElse(CardRules.defaultFace(handle)))
     }
 
   private val cards =
-    fr"""SELECT a.id, a.handle, c.display_name, c.sprite, c.bio, c.tags
+    fr"""SELECT a.id, a.handle, c.display_name, c.sprite, c.bio, c.tags, c.campus_title, c.college, c.grade, c.about
          FROM accounts a LEFT JOIN player_cards c ON c.account_id = a.id"""
 
   def cardOf(id: AccountId): ConnectionIO[Option[PlayerCard]] =
@@ -36,11 +46,18 @@ private[profile] object ProfileTables:
 
   def upsert(id: AccountId, face: CardFace): ConnectionIO[Unit] =
     val tags = face.tags.map(_.value).toArray
-    sql"""INSERT INTO player_cards (account_id, display_name, sprite, bio, tags, updated_at)
-          VALUES (${id.value}, ${face.displayName.value}, ${face.sprite.toString}, ${face.bio.value}, $tags, now())
+    val title = face.title.map(_.toString)
+    val college = face.college.map(_.value)
+    val grade = face.grade.map(_.toString)
+    val about = face.about.map(_.value)
+    sql"""INSERT INTO player_cards (account_id, display_name, sprite, bio, tags, campus_title, college, grade, about, updated_at)
+          VALUES (${id.value}, ${face.displayName.value}, ${face.sprite.toString}, ${face.bio.value}, $tags,
+                  $title, $college, $grade, $about, now())
           ON CONFLICT (account_id) DO UPDATE SET
             display_name = EXCLUDED.display_name, sprite = EXCLUDED.sprite,
-            bio = EXCLUDED.bio, tags = EXCLUDED.tags, updated_at = EXCLUDED.updated_at""".update.run.void
+            bio = EXCLUDED.bio, tags = EXCLUDED.tags,
+            campus_title = EXCLUDED.campus_title, college = EXCLUDED.college,
+            grade = EXCLUDED.grade, about = EXCLUDED.about, updated_at = EXCLUDED.updated_at""".update.run.void
 
   def directory(after: Option[Handle]): ConnectionIO[List[PlayerCard]] =
     val filter = after.fold(Fragment.empty)(handle => fr"""WHERE a.handle COLLATE "C" > ${handle.value}""")

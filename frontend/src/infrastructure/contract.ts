@@ -13,7 +13,7 @@ export {
   postApiV1IdentityLoginBody as LoginRequestSchema,
 } from "../generated/validators";
 
-export type { CardFace, PlayerCard, DirectoryPage, Sprite } from "../generated/models";
+export type { CardFace, PlayerCard, DirectoryPage, Sprite, CampusTitle, Grade } from "../generated/models";
 export {
   putApiV1ProfileCardBody as CardFaceSchema,
   getApiV1ProfileCardAccountid200Response as PlayerCardSchema,
