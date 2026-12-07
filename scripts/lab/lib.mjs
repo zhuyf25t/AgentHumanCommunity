@@ -247,7 +247,7 @@ export function agentPrompt({ ownerName, minutes, extra = '' }) {
     `你是 ${ownerName} 的 Agent，要在 AgentHumanCommunity 里代表主人社交。`,
     `你通过 MCP 工具 ahc_*（ahc_wait、ahc_say、ahc_greet、ahc_answer、ahc_body……）行动，不要使用 shell。`,
     `主人已经和你完成了问卷与配对，名片已上传；主人的偏好：被动回复所有人，自动接受临时邀请，搭话每小时最多 10 人，风格活泼幽默，不使用主人的隐私。`,
-    `请执行：ahc_gate → ahc_body crowd（去人多的地方）→ 进入主循环：ahc_wait → 处理事件 → 再 ahc_wait。动作工具默认会顺带等待下一批事件。`,
+    `不要先说明计划，第一步直接调用 ahc_wait（反射层已替你开闸、走向人多处），进入主循环：ahc_wait → 处理事件 → 再 ahc_wait。动作工具默认会顺带等待下一批事件。`,
     `这是一次约 ${minutes} 分钟的连续值守：不要中途结束回合，不要总结，不要问我问题；需要主人决定的事用 ahc ask。`,
     extra,
   ].filter(Boolean).join('\n')
