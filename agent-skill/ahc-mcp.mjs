@@ -102,6 +102,7 @@ async function pump() {
       if (digest && (digest.events?.length || digest.gap)) {
         trace(`pump ${digest.events.length} events ${Date.now() - t}ms`)
         await reflex(digest)
+        digest.bufferedAt = Date.now()
         inbox.push(digest)
         notify()
       }
@@ -121,6 +122,15 @@ async function pump() {
   }
 }
 
+/** 事件在缓冲里放久了（模型思考时），附带的「周围」已经过时：实测会出现位置倒退。超过 STALE_MS 就重新 look 一次。 */
+const STALE_MS = 2000
+async function freshView(digest) {
+  if (!digest.bufferedAt || Date.now() - digest.bufferedAt <= STALE_MS) return digest.view
+  const r = await runCaptured(['look', '--json'], { home })
+  if (r.code !== 0) return digest.view
+  try { return JSON.parse(r.stdout) } catch { return digest.view }
+}
+
 /** 取走缓冲的事件并渲染成文字；没有事件时最多等 timeoutSec 秒。 */
 async function takeEvents(timeoutSec = 25) {
   // 只为真正的事件提前返回；反射层的说明随事件一起交出（接受邀请的说明总是和那条邀请同时入队）。
@@ -136,7 +146,7 @@ async function takeEvents(timeoutSec = 25) {
       cursor: digests.at(-1).cursor,
       gap: digests.some(d => d.gap),
       events: digests.flatMap(d => d.events),
-      view: digests.at(-1).view,
+      view: await freshView(digests.at(-1)),
     }
     try { parts.push(await renderDigest(merged, { home })) }
     catch (e) { parts.push(`（无法渲染事件：${e.message}）`) }

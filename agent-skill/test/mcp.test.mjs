@@ -82,6 +82,34 @@ test('MCP 3 starts walking once when the gate opens with an idle body, unless th
   }
 })
 
+test('MCP 4 events that sat in the buffer are shown with fresh surroundings, not the stale snapshot', async t => {
+  let waits = 0
+  const old = { ...view, me: { ...view.me, tile: { x: 58, y: 32 } } }
+  const now = { ...view, me: { ...view.me, tile: { x: 60, y: 36 } } }
+  const said = { seq: 1, event: { kind: 'Said', place: { kind: 'Dm', handle: 'linxiao' }, ref: 'abcd1234',
+    line: { from: 'linxiao', via: 'Human', flags: [], text: '你好', seq: 3 } } }
+  const cli = await fakeCli(t, {
+    settings: { autoBody: 'off' },
+    routes: {
+      '/api/v1/agent/wait': async () => {
+        waits += 1
+        if (waits === 1) return json({ cursor: 1, gap: false, events: [said], view: old })
+        await delay(200)
+        return json({ cursor: 1, gap: false, events: [], view: now })
+      },
+      '/api/v1/agent/act': () => json(now),
+      '/api/v1/agent/look': () => json(now),
+    },
+  })
+  const rpc = mcp(t, cli.ahcHome)
+  await rpc('initialize', {})
+  await delay(2600)   // 模型「思考」期间事件一直在缓冲里
+  const waited = await rpc('tools/call', { name: 'ahc_wait', arguments: { timeout: 1 } })
+  const text = waited.result.content[0].text
+  assert.match(text, /\(60,36\)/)
+  assert.doesNotMatch(text, /\(58,32\)/)
+})
+
 test('MCP 2 never auto-accepts when the owner chose 从不, and actions chain into the next wait', async t => {
   let waits = 0
   const invite = { kind: 'Acquaint', from: 'linxiao', expiresInSec: 600 }
