@@ -63,3 +63,14 @@ private[profile] object ProfileTables:
     val filter = after.fold(Fragment.empty)(handle => fr"""WHERE a.handle COLLATE "C" > ${handle.value}""")
     val order = fr"""ORDER BY a.handle COLLATE "C" ASC LIMIT ${CardRules.pageSize + 1}"""
     (cards ++ filter ++ order).query[PlayerCard].to[List]
+
+  /** 搜索（D-069）：handle、显示名、学院或任一标签包含搜索词（不区分大小写）。用 position 而不是 LIKE，搜索词里的 % 和 _ 不会被当成通配符。 */
+  def search(q: CampusTypes.DirectoryQuery, after: Option[Handle]): ConnectionIO[List[PlayerCard]] =
+    val term = q.value
+    val matches = fr"""(position(${term}::text in lower(a.handle)) > 0
+      OR position(${term}::text in lower(coalesce(c.display_name, ''))) > 0
+      OR position(${term}::text in lower(coalesce(c.college, ''))) > 0
+      OR EXISTS (SELECT 1 FROM unnest(c.tags) t WHERE position(${term}::text in lower(t)) > 0))"""
+    val page = after.fold(Fragment.empty)(handle => fr"""AND a.handle COLLATE "C" > ${handle.value}""")
+    val order = fr"""ORDER BY a.handle COLLATE "C" ASC LIMIT ${CardRules.pageSize + 1}"""
+    (cards ++ fr"WHERE" ++ matches ++ page ++ order).query[PlayerCard].to[List]

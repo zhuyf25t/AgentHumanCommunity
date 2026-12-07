@@ -1,5 +1,5 @@
 // 用户列表（M5.2 重做）：并入统一框架；每张名片用真正的像素形象，自己那张标出来。
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { spriteLabels } from "@/pages/me/functions/cardForm";
 import { HubLayout, HubPage } from "@/pages/hub/HubLayout";
@@ -12,6 +12,7 @@ import { setDockView } from "@/shared/stores/dockViewStore";
 import { useSocialSync } from "@/pages/world/WorldPage/hooks/useSocialSync";
 import { useDirectory } from "./hooks/useDirectory";
 import { relationText, relationTo, type RelationTag } from "./functions/relation";
+import { SEARCH_MAX, searchTerm } from "./functions/search";
 
 const relationTone: Readonly<Record<RelationTag["kind"], string>> = {
   permanent: "bg-mp-new/15 text-mp-new",
@@ -32,14 +33,28 @@ function RelationChip({ tag }: { tag: RelationTag | null }) {
 }
 
 function PlayerList({ me }: { me: string }) {
-  const { page, loading, failed, next, first, retry } = useDirectory();
+  const [raw, setRaw] = useState("");
+  const [typed, setTyped] = useState("");
+  useEffect(() => {
+    const timer = window.setTimeout(() => setTyped(raw), 300);
+    return () => window.clearTimeout(timer);
+  }, [raw]);
+  const term = searchTerm(typed);
+  const { page, loading, failed, next, first, retry } = useDirectory(term.kind === "ok" ? term.q : undefined);
   const { relations } = useSocial();
 
   return (
     <>
+      <label className="flex items-center gap-2 rounded-[12px] border border-line bg-panel-solid px-3 py-2 focus-within:border-mp-new">
+        <span aria-hidden="true" className="text-muted">🔍</span>
+        <input data-testid="directory-search" type="search" value={raw} onChange={event => setRaw(event.target.value)}
+          placeholder="搜名字、@handle、学院或标签" aria-label="搜索用户"
+          className="min-w-0 flex-1 bg-transparent text-sm text-text !outline-none placeholder:text-muted" />
+      </label>
+      {term.kind === "tooLong" && <p role="alert" className="m-0 text-xs text-danger">搜索词最多 {SEARCH_MAX} 个字。</p>}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
         <p aria-live="polite" className="m-0 text-sm text-muted">
-          {page && `第 ${page.number} 页 · 本页 ${page.data.cards.length} 位玩家`}
+          {page && (page.q ? `「${page.q}」· ` : "") + `第 ${page.number} 页 · 本页 ${page.data.cards.length} 位玩家`}
           {loading && (page ? " · 加载中…" : "正在加载名片…")}
         </p>
         <nav aria-label="用户列表分页" className="flex gap-2">
@@ -55,7 +70,11 @@ function PlayerList({ me }: { me: string }) {
           <button className="pixel-button" type="button" onClick={retry}>重试</button>
         </div>
       )}
-      {page?.data.cards.length === 0 && <p className="pixel-panel m-0 p-4 text-sm text-muted">这一页还没有玩家名片。</p>}
+      {page?.data.cards.length === 0 && (
+        <p data-testid="directory-empty" className="pixel-panel m-0 p-4 text-sm text-muted">
+          {page.q ? `没有找到和「${page.q}」相关的人。换个关键词试试，比如学院或兴趣标签。` : "这一页还没有玩家名片。"}
+        </p>
+      )}
       {page && page.data.cards.length > 0 && (
         <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))] gap-3 p-0" aria-label="玩家名片" aria-busy={loading}>
           {page.data.cards.map(({ accountId, handle, face }) => {

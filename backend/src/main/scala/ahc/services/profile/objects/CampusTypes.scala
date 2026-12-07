@@ -43,6 +43,16 @@ object CampusTypes:
     given Codec[College]  = JsonConventions.stringCodec(parse, _.value)
     given Schema[College] = Schema.schemaForString
 
+  opaque type DirectoryQuery = String // 用户列表搜索词：去掉首尾空白后 1–20 字，统一小写
+  object DirectoryQuery:
+    def parse(raw: String): Either[String, DirectoryQuery] =
+      val trimmed = raw.trim
+      Either.cond(trimmed.nonEmpty && trimmed.codePointCount(0, trimmed.length) <= 20,
+        trimmed.toLowerCase(java.util.Locale.ROOT), "搜索词须为 1–20 字")
+    extension (q: DirectoryQuery) def value: String = q
+    given sttp.tapir.Codec[String, DirectoryQuery, sttp.tapir.CodecFormat.TextPlain] =
+      sttp.tapir.Codec.string.mapDecode(raw => sttp.tapir.DecodeResult.fromEitherString(raw, parse(raw)))(_.value)
+
   opaque type CardAbout = String // 主页上的长介绍，1–500 字
   object CardAbout:
     val maxLength = 500

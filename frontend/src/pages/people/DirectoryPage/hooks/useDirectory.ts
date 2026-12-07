@@ -2,22 +2,28 @@ import { useEffect, useState } from "react";
 import { DirectoryPageSchema, type DirectoryPage } from "@/infrastructure/contract";
 import { getJson } from "@/infrastructure/httpClient";
 import { setSession } from "@/shared/stores/sessionStore";
+import { directoryQuery } from "../functions/search";
 
-type PageRequest = { number: number; after?: string };
-type LoadedPage = { number: number; data: DirectoryPage };
+type PageRequest = { number: number; after?: string; q?: string };
+type LoadedPage = { number: number; q?: string; data: DirectoryPage };
 
-export function useDirectory() {
-  const [request, setRequest] = useState<PageRequest>({ number: 1 });
+/** q：已校验的搜索词（undefined = 不搜）。换搜索词时回到第一页。 */
+export function useDirectory(q?: string) {
+  const [request, setRequest] = useState<PageRequest>({ number: 1, q });
   const [page, setPage] = useState<LoadedPage>();
   const [phase, setPhase] = useState<"loading" | "ready" | "failed">("loading");
 
   useEffect(() => {
+    setRequest(current => current.q === q ? current : { number: 1, q });
+  }, [q]);
+
+  useEffect(() => {
     let active = true;
-    const query = request.after ? `?after=${encodeURIComponent(request.after)}` : "";
-    void getJson(`/api/v1/profile/directory${query}`, DirectoryPageSchema).then((outcome) => {
+    setPhase("loading");
+    void getJson(`/api/v1/profile/directory${directoryQuery(request.after, request.q)}`, DirectoryPageSchema).then((outcome) => {
       if (!active) return;
       if (outcome.kind === "succeeded") {
-        setPage({ number: request.number, data: outcome.result });
+        setPage({ number: request.number, q: request.q, data: outcome.result });
         setPhase("ready");
       } else if (outcome.failure.kind === "command" && outcome.failure.error.kind === "Unauthenticated") {
         setSession({ kind: "anonymous" });
@@ -29,8 +35,7 @@ export function useDirectory() {
   }, [request]);
 
   function load(number: number, after?: string) {
-    setPhase("loading");
-    setRequest({ number, after });
+    setRequest({ number, after, q: request.q });
   }
 
   return {
@@ -39,6 +44,6 @@ export function useDirectory() {
     failed: phase === "failed",
     next: () => { if (page?.data.next) load(page.number + 1, page.data.next); },
     first: () => load(1),
-    retry: () => load(request.number, request.after),
+    retry: () => setRequest({ ...request }),
   };
 }

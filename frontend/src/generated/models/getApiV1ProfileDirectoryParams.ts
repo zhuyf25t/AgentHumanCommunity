@@ -7,4 +7,8 @@
 
 export type GetApiV1ProfileDirectoryParams = {
 after?: string;
+/**
+ * 可选搜索词（1–20 字，不区分大小写）：只返回 handle、显示名、学院或标签包含它的名片。
+ */
+q?: string;
 };

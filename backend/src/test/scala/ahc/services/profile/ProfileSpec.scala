@@ -279,6 +279,43 @@ class ProfileSpec extends CatsEffectSuite:
       assertEquals(readAgain.success, cleared.success)
   }
 
+  test("P12 directory search (D-069) matches handle, name, college and tags case-insensitively, pages with q, no wildcards") {
+    val band = members(12)   // user13
+    val named = members(13)  // user14
+    def handles(reply: Reply): List[String] =
+      reply.success.hcursor.get[List[Json]]("cards").getOrElse(fail("missing cards"))
+        .map(_.hcursor.get[String]("handle").getOrElse(fail("missing handle")))
+    def search(auth: Header.Raw, q: String, after: Option[String] = None): IO[Reply] =
+      val encoded = java.net.URLEncoder.encode(q, "UTF-8")
+      request(Method.GET, s"directory?q=$encoded" + after.fold("")(a => s"&after=$a"), Some(auth))
+    for
+      auth <- session(band)
+      _ <- put(auth, face("小满", tags = List("乐队")).deepMerge(Json.obj("college" -> Json.fromString("音乐学院"))))
+      other <- session(named)
+      _ <- put(other, face("Lin Xiao"))
+      byTag <- search(auth, "乐队")
+      byCollege <- search(auth, " 音乐 ")
+      byName <- search(auth, "LIN")
+      byHandle <- search(auth, "user2")
+      wildcard <- search(auth, "%")
+      first <- search(auth, "USER")
+      cursor = first.success.hcursor.get[String]("next").getOrElse(fail("missing next"))
+      second <- search(auth, "user", Some(cursor))
+      blank <- search(auth, "  ")
+      long <- search(auth, "x" * 21)
+    yield
+      assertEquals(handles(byTag), List("user13"))
+      assertEquals(handles(byCollege), List("user13"))
+      assertEquals(handles(byName), List("user14"))
+      assertEquals(handles(byHandle), (20 to 25).map(n => s"user$n").toList)
+      assertEquals(handles(wildcard), Nil)
+      assertEquals(handles(first).size, 20)
+      assertEquals(handles(first) ++ handles(second), members.tail.map(_.handle).sorted.toList)
+      assert(!second.success.hcursor.downField("next").succeeded, "last search page must omit next")
+      invalid(blank)
+      invalid(long)
+  }
+
   test("P10 malformed after handle returns Invalid") {
     session(members(10)).flatMap(auth => request(Method.GET, "directory?after=Bad", Some(auth)).map(reply => invalid(reply)))
   }

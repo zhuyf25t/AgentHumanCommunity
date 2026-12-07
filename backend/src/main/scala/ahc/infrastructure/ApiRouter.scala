@@ -51,6 +51,7 @@ object ApiRouter:
         case ProfileRoutes.accountIdInput if ctx.failure != DecodeResult.Missing =>
           invalid("accountId", "账号标识必须是 UUID。")
         case ProfileRoutes.afterInput => invalid("after", "分页游标须为合法的 handle。")
+        case ProfileRoutes.queryInput => invalid("q", "搜索词须为 1–20 字。")
         case ChatRoutes.conversationInput => invalid("conversation", "须提供会话的 UUID。")
         case ChatRoutes.beforeInput => invalid("before", "分页序号须为整数。")
         case ChatRoutes.limitInput => invalid("limit", "页大小须为 1 至 50 的整数。")
