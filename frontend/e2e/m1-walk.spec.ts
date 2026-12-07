@@ -289,8 +289,13 @@ test("A4 注册、连续行走、撞墙、穿越、标签页接管及双人视�
   const mpBefore = Number((await page.getByTestId("mp-value").innerText()).split("/")[0]);
   stages.ok("穿越前 MP 已读取");
   const landed = await teleport(page, 51, 59, stages.ok, Math.ceil(exactCost));
-  const mpAfter = Math.floor(landed.mp);
-  await expect(page.getByTestId("mp-value")).toHaveText(`${mpAfter}/${rules.mpMax}`);
+  const mpAfter = Math.floor(landed.mp), landedAt = Date.now();
+  // MP 按 mpRegenPerSec 持续回复：HUD 读到时可能已经回了一两点，按经过的时间放宽上界（原先要求恰好等于时偶发失败）。
+  await expect.poll(async () => {
+    const [hud, max] = (await page.getByTestId("mp-value").innerText()).split("/").map(Number);
+    const slack = Math.ceil((Date.now() - landedAt) / 1000 * rules.mpRegenPerSec) + 1;
+    return max === rules.mpMax && hud! >= mpAfter && hud! <= Math.min(rules.mpMax, mpAfter + slack);
+  }, { intervals: [25, 50, 100] }).toBe(true);
   expect(Math.abs((mpBefore - mpAfter) - Math.ceil(exactCost))).toBeLessThanOrEqual(1);
   note(`Teleport (51,59): calculated=${exactCost.toFixed(4)}, shown=${Math.ceil(exactCost)}, HUD MP=${mpBefore}→${mpAfter}, server MP=${landed.mp}`);
   await shot(page, "teleport");
