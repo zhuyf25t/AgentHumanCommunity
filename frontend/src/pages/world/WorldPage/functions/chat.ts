@@ -40,28 +40,31 @@ export function readTarget(messages: readonly Message[], lastReported: number | 
 }
 
 // 系统消息由服务端用 handle 写成（「a 与 b 成为临时好友」「a 加入了圈」……，[FROZEN] 不改）。
-// 显示时把 handle 换成「你」或对方的显示名；认不出的 handle 原样保留（两侧留空格，免得和中文粘在一起）。
+// 显示时把 handle 换成「你」或对方的显示名；认不出的 handle 原样保留。
+// 西文名（handle、英文显示名）与中文相邻时留一个空格，免得「circ_1画了一个圈」粘在一起。
 const pairNotice = /^(\S+) 与 (\S+) (成为.+)$/;
 const oneNotice = /^(\S+) ((?:画了一个圈|加入了圈|离开了圈|把圈改名为).*)$/;
+const latin = /[A-Za-z0-9_]/;
+
+function joinMixed(pieces: readonly string[]): string {
+  return pieces.reduce((out, piece) => {
+    const left = out.at(-1), right = piece[0];
+    const gap = left !== undefined && right !== undefined && latin.test(left) !== latin.test(right);
+    return out + (gap ? " " : "") + piece;
+  }, "");
+}
 
 /** @param label handle → 「你」/ 显示名；不认识返回 null */
 export function systemText(body: string, label: (handle: string) => string | null): string {
-  const part = (handle: string) => {
-    const name = label(handle);
-    return name === null ? { text: handle, raw: true } : { text: name, raw: false };
-  };
-  const join = (pieces: { text: string; raw: boolean }[]) => pieces.reduce((out, p, i) => {
-    const prev = pieces[i - 1];
-    return out + (i > 0 && (p.raw || prev!.raw) ? " " : "") + p.text;
-  }, "");
+  const name = (handle: string) => label(handle) ?? handle;
   const pair = body.match(pairNotice);
   if (pair) {
-    let [a, b] = [part(pair[1]!), part(pair[2]!)];
-    if (b.text === "你" && !b.raw) [a, b] = [b, a];   // 「你和 TA」读起来更自然
-    return join([a, { text: "和", raw: false }, b, { text: pair[3]!, raw: false }]);
+    let [a, b] = [name(pair[1]!), name(pair[2]!)];
+    if (b === "你" && label(pair[2]!) !== null) [a, b] = [b, a];   // 「你和 TA」读起来更自然
+    return joinMixed([a, "和", b, pair[3]!]);
   }
   const one = body.match(oneNotice);
-  if (one) return join([part(one[1]!), { text: one[2]!, raw: false }]);
+  if (one) return joinMixed([name(one[1]!), one[2]!]);
   return body;
 }
 

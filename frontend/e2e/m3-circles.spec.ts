@@ -90,6 +90,9 @@ async function player(browser: Browser, role: Role, origin: string, evidence: Ev
       if (frame.kind === "Relay" && frame.event.kind === "Social" && frame.event.event.kind === "CircleChanged") {
         wire.changedCircles.add(frame.event.event.circle.id);
       }
+      if (frame.kind === "Relay" && frame.event.kind === "Chat") {
+        evidence.event(Date.now(), role, "Chat", undefined, undefined, frame.event.event.message.body);
+      }
       if (frame.kind !== "Status") return;
       const status = { at: Date.now(), pos: frame.self.avatar.tile, mp: frame.self.mp, account: frame.self.avatar.accountId };
       wire.statuses.push(status);
@@ -144,7 +147,9 @@ async function ledgerReading(p: Player) {
   }, rules);
 }
 
-async function walk(p: Player, key: "a" | "d", evidence: Evidence) {
+/** 按住方向键走一段。默认按 2.5 秒；给了 into 就一直按到本地坐标（小地图坐标）进入 into 圈内再松开——
+ *  机器忙时页面会卡顿、Walk 帧挤在一起，固定时长走不回原处（r20 查明），按位置松键则与快慢无关。 */
+async function walk(p: Player, key: "a" | "d", evidence: Evidence, into?: { center: { x: number; y: number }; radius: number }) {
   const { page } = p;
   await page.bringToFront();
   await expect.poll(() => page.evaluate(() => document.visibilityState)).toBe("visible");
@@ -155,7 +160,13 @@ async function walk(p: Player, key: "a" | "d", evidence: Evidence) {
   const start = Date.now();
   evidence.event(ledger.at, p.role, "pre_walk_ledger", before.pos, undefined, JSON.stringify(ledger));
   await page.keyboard.down(key);
-  try { await delay(2500); } finally { await page.keyboard.up(key); }
+  try {
+    if (!into) await delay(2500);
+    else await page.waitForFunction(({ center, radius }) => {
+      const m = /^\((\d+), (\d+)\)$/.exec(document.querySelector('[data-testid="minimap-coords"]')?.textContent ?? "");
+      return m !== null && Math.hypot(Number(m[1]) - center.x, Number(m[2]) - center.y) <= radius;
+    }, into, { polling: "raf", timeout: 10_000 });
+  } finally { await page.keyboard.up(key); }
   const releasedAt = Date.now();
   await expect.poll(() => p.wire.statuses.length).toBeGreaterThan(cursor);
   const moved = () => p.wire.statuses.slice(cursor).find(status => distance(before.pos, status.pos) > 0);
@@ -361,11 +372,13 @@ test("四人画圈、凝固、开放加入、圈聊与离圈只读", async ({ br
     await evidence.stage(a, "⑥ D 返回并加入", async notes => {
       await expect(marker(d)).toHaveCount(0);
       expect(inside(d)).toBe(false);
-      const movement = await walk(d, "a", evidence);
+      // 走到圈内留一格余量（与服务端 BodyPlanner 的 radius - 1 一致），松键后的最后一步也不会出圈。
+      const movement = await walk(d, "a", evidence, { center: center(), radius: d.wire.rules!.circleRadius - 1 });
       notes.push(movement.details);
       const returned = movement.releasedAt;
       await expect(banner(d)).toHaveAttribute("data-kind", "joinable", within(returned + 4000));
-      expect(inside(d)).toBe(true);
+      // 横幅按本地位置判断，服务端 Status 在忙时会晚几秒（r20 实测约 3 秒）。
+      await expect.poll(() => inside(d), within(returned + 8000)).toBe(true);
       await expect(marker(d)).toHaveCount(0);
       await shot(d, evidence, "join");
       await banner(d).getByTestId("circle-join").click();
@@ -385,7 +398,15 @@ test("四人画圈、凝固、开放加入、圈聊与离圈只读", async ({ br
         if (p === a) await expect(first.getByTestId("message-body")).toHaveText("你画了一个圈「测试圈」");
       }
       const start = await send(b, "大家好");
-      await Promise.all([a, c, d].map(p => humanMessage(p, "大家好", start + 5000)));
+      await Promise.all([a, c, d].map(p => humanMessage(p, "大家好", start + 5000)
+        .catch(async (error: Error) => {
+          const asked = Date.now();
+          const dom = await p.page.evaluate(() => ({
+            bodies: Array.from(document.querySelectorAll('[data-testid="message"]')).map(m => m.textContent?.slice(0, 40)),
+            open: document.querySelector('[data-testid="chat-dock"]')?.textContent?.slice(0, 80),
+          })).catch((e: Error) => e.message);
+          throw new Error(`${p.role} 没看到“大家好”（页面 ${Date.now() - asked}ms 回应：${JSON.stringify(dom)}）：${error.message}`);
+        })));
       notes.push(`A/C/D 均看到“大家好”与人类标签，${Date.now() - start}ms`);
       await humanMessage(b, "大家好", Date.now() + 5000);
       await shot(b, evidence, "circle-chat");

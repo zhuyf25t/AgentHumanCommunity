@@ -16,6 +16,15 @@ it("U10 系统消息里的 handle 换成「你」/ 显示名；认不出的保�
   expect(systemText("圈已消散", label)).toBe("圈已消散");
 });
 
+it("U11 西文显示名与中文相邻时留空格，中文之间不留", () => {
+  const names: Record<string, string> = { me_1: "你", al_3: "Alice", lin_2: "林晓" };
+  const label = (h: string) => names[h] ?? null;
+  expect(systemText("al_3 画了一个圈「读书会」", label)).toBe("Alice 画了一个圈「读书会」");
+  expect(systemText("al_3 与 me_1 成为临时好友", label)).toBe("你和 Alice 成为临时好友");
+  expect(systemText("al_3 与 lin_2 成为永久好友", label)).toBe("Alice 和林晓成为永久好友");
+  expect(systemText("al_3 与 zz_9 成为临时好友", label)).toBe("Alice 和 zz_9 成为临时好友");
+});
+
 it("U7 消息作者标签和颜色由人类、Agent、系统身份决定", () => {
   expect(authorLabel({ kind: "Player", id: "p", via: "Human" })).toEqual({ text: "人类", color: "#F28C28" });
   expect(authorLabel({ kind: "Player", id: "p", via: "Agent" })).toEqual({ text: "Agent", color: "#C964CF" });

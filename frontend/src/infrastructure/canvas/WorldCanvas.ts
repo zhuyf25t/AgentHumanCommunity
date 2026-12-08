@@ -15,6 +15,8 @@ export const VIEW_TILES = { width: 25, height: 15 } as const;
 const STEP_MS = 250;
 const WATER_MS = 650;
 const HIT_MS = 900;
+const BUBBLE_POP_MS = 140;
+const BUBBLE_FADE_MS = 400;
 const PORTRAIT_TILES = 13;
 const COLORS = { ground: "#0e151c", fog: "rgba(12,18,30,0.58)", human: "#f28c28", agent: "#c964cf", text: "#eef3f6", hp: "#e8604c", reject: "#ff6b5e" } as const;
 
@@ -141,7 +143,17 @@ export class WorldCanvas {
     if (!lines.length) return;
     const ms = bubbleMs(text);
     this.bubbles.set(key, { lines, agent, at: performance.now(), ms });
-    this.animate(ms + 40);
+    this.dirty = true;
+  }
+
+  /** 气泡只有弹出和淡出两段在动；中间几秒是静止的，不必每帧重画整个世界（r21：4 个页面同时 60fps 重绘会把 2 核机器拖慢好几秒）。
+   *  过期的气泡也算一次，让下一帧把它删掉。 */
+  private bubbleMoving(now: number): boolean {
+    for (const b of this.bubbles.values()) {
+      const age = now - b.at;
+      if (age < BUBBLE_POP_MS + 40 || age > b.ms - BUBBLE_FADE_MS) return true;   // +40：保证弹出完成后再画一帧定格
+    }
+    return false;
   }
 
   destroy(): void {
@@ -173,7 +185,7 @@ export class WorldCanvas {
   private readonly loop = (now: number) => {
     if (this.destroyed) return;
     const water = Math.floor(now / WATER_MS) % 2;
-    if (this.dirty || now < this.animUntil || water !== this.lastWater) {
+    if (this.dirty || now < this.animUntil || water !== this.lastWater || this.bubbleMoving(now)) {
       this.dirty = false;
       this.lastWater = water;
       this.draw(now);
@@ -278,8 +290,8 @@ export class WorldCanvas {
     for (const d of drawn) {
       const b = this.bubbles.get(d.key);
       if (!b) continue;
-      const pop = Math.min(1, (now - b.at) / 140);
-      ctx.globalAlpha = Math.min(1, (b.ms - (now - b.at)) / 400) * (d.faded ? 0.4 : 1);
+      const pop = Math.min(1, (now - b.at) / BUBBLE_POP_MS);
+      ctx.globalAlpha = Math.min(1, (b.ms - (now - b.at)) / BUBBLE_FADE_MS) * (d.faded ? 0.4 : 1);
       const x = (d.pos.x * TILE_PX + 8 - ox) * scale, lift = (1 - pop) * 4 * dpr;
       const { w, h, tail } = this.bubbleSize(b.lines, dpr);
       // 名字牌挂在脚下时（正上方有人），气泡也跟着挂在名字下面、尾巴朝上，免得尾巴指到上面那个人。

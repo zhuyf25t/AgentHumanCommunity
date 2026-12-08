@@ -202,11 +202,13 @@ function TerrainView({ grid, you, self, previewSelf, others, hpMax, circleRadius
       <ul data-testid="visible-avatars" className="sr-only" aria-label="视野内的角色">
         {renderer && !renderError && (self ? [self, ...avatars] : avatars).map(({ accountId, controller }) => {
           const own = accountId === self?.accountId;
+          // 读屏用：和画布头顶一样念显示名；名片还没取到时念「某位同学」，不念账号 ID。
+          const name = own ? "你" : looks.find(l => l.accountId === accountId)?.name || "某位同学";
           return (
             <li key={accountId} data-testid="visible-avatar" data-account={accountId}
               data-controller={controller.kind} data-hp={controller.kind === "Agent" ? controller.hp : ""}
               data-self={own}>
-              {own ? "你" : accountId} · {controller.kind === "Agent" ? `Agent · HP ${controller.hp}` : "人类"}
+              {name} ·{controller.kind === "Agent" ? `Agent · HP ${controller.hp}` : "人类"}
             </li>
           );
         })}
