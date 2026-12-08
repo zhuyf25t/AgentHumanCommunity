@@ -219,7 +219,8 @@ test("A4 注册、连续行走、撞墙、穿越、标签页接管及双人视�
   stages.ok("密码已填写");
   await page.getByTestId("auth-submit").click();
   stages.ok("注册表单已提交");
-  await expect(page.getByTestId("connection-state")).toHaveText("已连接");
+  // m1-walk 常在 fresh-world 重启后第一个跑：JVM 和 Vite 都是冷的，首连可能超过 5 秒（同 m3-acceptance）。
+  await expect(page.getByTestId("connection-state")).toHaveText("已连接", { timeout: 30_000 });
   stages.ok("玩家 A 已连接");
   await expect(page.getByTestId("minimap-coords")).toHaveText("(61, 35)");
   await expect(page.getByTestId("world-canvas")).toBeVisible();

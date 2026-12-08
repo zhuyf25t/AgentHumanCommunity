@@ -160,8 +160,8 @@ function CardEditor({ card }: { card: PlayerCard }) {
             <p className="m-0 mt-1 text-xs text-muted" id="card-tags-help">用逗号或空格分隔，每个标签最多 12 字。</p>
             <FieldError field="tags" errors={errors} />
           </div>
-          <fieldset className="m-0 grid min-w-0 gap-3 rounded-[12px] border border-line p-3 pt-1">
-            <legend className={`${label} px-1`}>校园身份 <small className="font-normal text-muted">都可以不填；不填就不显示</small></legend>
+          <fieldset className="m-0 grid min-w-0 gap-3 border-0 p-0">
+            <legend className={label}>校园身份 <small className="font-normal text-muted">都可以不填；不填就不显示</small></legend>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label className={label} htmlFor="card-title">校园称号</label>
