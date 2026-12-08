@@ -505,7 +505,8 @@ class ContractToolsSpec extends CatsEffectSuite:
         }
 
         // Byte-order-sensitive digest of the OpenAPI excluding the public tool manifest and descriptive wording.
-        // Baseline 062; re-pinned by D-068 (optional campus fields on CardFace and NearbyBrief).
-        assertEquals(sha256(utf8(normalized.noSpaces)), "80b6bc862a88142a7551e212c61f4ad0e30f0abd8a2be7b797c9b1f7bd7f59f5")
+        // Baseline 062; re-pinned by D-068 (optional campus fields on CardFace and NearbyBrief),
+        // and by D-067 r32 (POST /chat/clear with ClearRequest/ClearResult; GroupPhase.Dissolved).
+        assertEquals(sha256(utf8(normalized.noSpaces)), "2689a31ca2466cc345d9182cc90528afce067b7fb3d66b42adc22d6954d1735b")
     }
   }

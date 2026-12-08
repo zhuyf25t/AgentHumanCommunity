@@ -2,7 +2,7 @@ package ahc.services.chat.routes
 
 import ahc.infrastructure.Auth
 import ahc.services.chat.api.ChatApi
-import ahc.services.chat.objects.{ChainVerdict, InboxEntry, Message, ReadRequest, SendRequest}
+import ahc.services.chat.objects.{ChainVerdict, ClearRequest, ClearResult, InboxEntry, Message, ReadRequest, SendRequest}
 import ahc.services.chat.objects.ChatTypes.*
 import ahc.shared.ApiJson.*
 import ahc.shared.{AgentText, CommandError}
@@ -61,7 +61,13 @@ object ChatRoutes:
     .summary("读取会话收件箱")
     .description("列出你能读取的会话，按最后一条消息的发送时间倒序排列，空会话排在末尾。未读数也计入你自己发送的消息。" + AgentText.freeQuery + AgentText.othersText)
 
-  val endpoints: List[AnyEndpoint] = List(send, history, read, verify, inbox)
+  val clear = chat.post.in("clear")
+    .in(jsonBody[ClearRequest])
+    .out(jsonBody[ClearResult])
+    .summary("清空聊天记录（仅自己）")
+    .description(AgentText.csrf + "你须拥有会话的阅读权限。把序号不超过 upTo 的消息从你自己的历史与收件箱中隐去，并标记为已读；其他成员看到的记录和消息链都不变。只前进不后退，免费。清空点之后没有新消息的会话不再出现在收件箱里。")
+
+  val endpoints: List[AnyEndpoint] = List(send, history, read, verify, inbox, clear)
 
   def serverEndpoints(auth: Auth, api: ChatApi): List[ServerEndpoint[Any, IO]] = List(
     inbox.serverSecurityLogic(auth.authenticate).serverLogicSuccess(actor => _ => api.inbox(actor)),
@@ -70,6 +76,7 @@ object ChatRoutes:
       api.history(actor, conversation, before, limit)
     },
     read.serverSecurityLogic(auth.authenticate).serverLogic(actor => request => api.markRead(actor, request)),
+    clear.serverSecurityLogic(auth.authenticate).serverLogic(actor => request => api.clear(actor, request)),
     verify.serverSecurityLogic(auth.authenticate).serverLogic { actor => (conversation, fromSeq, fromHash) =>
       (fromSeq, fromHash) match
         case (None, None) => api.verify(actor, conversation, None)

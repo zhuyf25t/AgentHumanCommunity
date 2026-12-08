@@ -9,7 +9,7 @@ import scala.util.Using
 
 class MigrationSpec extends CatsEffectSuite:
   private val expectedTables = Set("accounts", "human_sessions", "agent_links", "pairing_codes", "player_cards",
-    "avatars", "conversations", "messages", "conversation_reads", "friendships", "invitations",
+    "avatars", "conversations", "messages", "conversation_reads", "conversation_clears", "friendships", "invitations",
     "circles", "circle_members", "groups", "group_members", "blocks", "circle_arrivals", "social_invite_receipts", "missed_requests")
 
   test("Migrated schema contains all tables and enforces circle, message, friendship and invitation invariants") {

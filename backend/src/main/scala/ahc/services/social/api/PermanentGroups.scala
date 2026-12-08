@@ -57,7 +57,7 @@ private[social] final class PermanentGroups(xa: Transactor[IO], chat: ChatApi, e
   // The caller holds the group row lock. A queued invitation still counts as an unanswered ballot.
   private def settle(group: Group, now: Timestamp, others: List[AccountId]): ConnectionIO[Change[Group]] =
     group.phase match
-      case GroupPhase.Active => Change(group, changed(group, others)).pure[ConnectionIO]
+      case GroupPhase.Active | GroupPhase.Dissolved => Change(group, changed(group, others)).pure[ConnectionIO]
       case GroupPhase.Voting(deadline, needed) =>
         GroupTables.pending(group.id).flatMap { pending =>
           val recipients = pending.map(_._1.to)
@@ -119,6 +119,7 @@ private[social] final class PermanentGroups(xa: Transactor[IO], chat: ChatApi, e
     clock.flatMap { now => run(for
       group <- locked(req.group)
       _ <- require(group.owner == actor.account.id, CommandError.Forbidden("groupOwner"))
+      _ <- require(group.phase != GroupPhase.Dissolved, CommandError.Conflict("groupDissolved"))
       _ <- require(group.phase == GroupPhase.Active, CommandError.Conflict("groupVoting"))
       _ <- require(!group.members.contains(req.to), CommandError.Conflict("alreadyMember"))
       _ <- require(group.members.size < memberLimit, CommandError.Conflict("groupFull"))
@@ -134,9 +135,10 @@ private[social] final class PermanentGroups(xa: Transactor[IO], chat: ChatApi, e
     val me = actor.account.id
     clock.flatMap { now => run(for
       group <- locked(req.group)
+      _ <- require(group.phase != GroupPhase.Dissolved, CommandError.Conflict("groupDissolved"))
       _ <- require(group.phase match
         case GroupPhase.Voting(deadline, _) => now.isBefore(deadline)
-        case GroupPhase.Active => true, CommandError.Conflict("voteExpired"))
+        case _ => true, CommandError.Conflict("voteExpired"))
       pending <- EitherT.liftF(GroupTables.pending(group.id))
       inv <- EitherT.fromOption[ConnectionIO](pending.collectFirst { case (i, false) if i.to == me => i },
         CommandError.NotFound("invitation"): CommandError)
@@ -152,23 +154,31 @@ private[social] final class PermanentGroups(xa: Transactor[IO], chat: ChatApi, e
     val me = actor.account.id
     clock.flatMap { now => run(for
       group <- locked(req.group)
-      _ <- require(group.phase == GroupPhase.Active, CommandError.Conflict("groupVoting"))
+      _ <- require(!group.phase.isInstanceOf[GroupPhase.Voting], CommandError.Conflict("groupVoting"))
       _ <- require(group.members.contains(me), CommandError.Forbidden("groupMember"))
       _ <- EitherT.liftF(GroupTables.leave(group.id, me))
       remaining = group.members.filterNot(_ == me)
-      // Invitations from the departing owner do not authorize admission by the successor.
-      pending <- EitherT.liftF(if me == group.owner then GroupTables.pending(group.id) else List.empty[(Invitation, Boolean)].pure[ConnectionIO])
+      // 主人反馈 2026-12-08：退到不足成群人数（3 人）就自动解散，剩下的人保留只读记录，直到各自删除（= 退出已解散的群）。
+      quorum = GameRules.default.settleQuorum
+      dissolving = group.phase == GroupPhase.Active && remaining.nonEmpty && remaining.size < quorum
+      // Invitations from the departing owner do not authorize admission by the successor; a dissolved group admits nobody.
+      pending <- EitherT.liftF(if me == group.owner || dissolving then GroupTables.pending(group.id)
+                               else List.empty[(Invitation, Boolean)].pure[ConnectionIO])
       _ <- EitherT.liftF(pending.traverse_((inv, _) => GroupTables.close(group.id, inv.to)))
       owner = remaining.headOption.filter(_ => me == group.owner).getOrElse(group.owner)
       _ <- EitherT.liftF(if remaining.isEmpty then GroupTables.delete(group)
                         else GroupTables.owner(group.id, owner).whenA(me == group.owner))
-    yield Change((), pending.traverse_((i, _) => closed(i, false) *> refresh(i.to, now)) *>
-      changed(group.copy(owner = owner, members = remaining), me :: pending.map(_._1.to)))) }
+      _ <- EitherT.liftF(GroupTables.dissolve(group.id, now).whenA(dissolving))
+      notice <- EitherT.liftF(if dissolving then announce(group.conversation, s"成员不足 $quorum 人，群已解散；记录仍可查看", now)
+                              else IO.unit.pure[ConnectionIO])
+      phase = if dissolving then GroupPhase.Dissolved else group.phase
+    yield Change((), notice *> pending.traverse_((i, _) => closed(i, false) *> refresh(i.to, now)) *>
+      changed(group.copy(owner = owner, members = remaining, phase = phase), me :: pending.map(_._1.to)))) }
 
   def sweep(now: Timestamp): IO[Unit] =
     GroupTables.due(now).transact(xa).flatMap(_.traverse_ { id =>
       IO.uncancelable { _ => GroupTables.lock(id).flatMap {
-        case Some(g) if g.phase != GroupPhase.Active => settle(g, now, Nil).map(_.afterCommit)
+        case Some(g) if g.phase.isInstanceOf[GroupPhase.Voting] => settle(g, now, Nil).map(_.afterCommit)
         case _ => IO.unit.pure[ConnectionIO]
       }.transact(xa).flatten }
     })

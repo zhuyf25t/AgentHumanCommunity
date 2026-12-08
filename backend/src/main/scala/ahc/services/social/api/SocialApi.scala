@@ -670,5 +670,5 @@ object SocialApi:
           circles <- SocialTables.readableCircles(me)
           groups <- GroupTables.forMember(me)
         yield direct.map(c => (c, ConversationKind.Direct)) ++ circles ++ groups.collect {
-          case g if g.phase == GroupPhase.Active => (g.conversation, ConversationKind.InGroup(g.id))
+          case g if g.phase == GroupPhase.Active || g.phase == GroupPhase.Dissolved => (g.conversation, ConversationKind.InGroup(g.id))
         }).transact(xa)

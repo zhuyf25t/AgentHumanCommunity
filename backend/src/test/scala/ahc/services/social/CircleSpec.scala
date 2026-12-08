@@ -349,6 +349,71 @@ class CircleSpec extends CatsEffectSuite:
       assert(result.members.contains(s.b.account.id))
   }
 
+  scenario("G9 leaving down to two members dissolves the group read-only; each survivor deletes it by leaving, the last removes the chat") { s =>
+    def text(t: String) = MessageBody.parse(t).fold(e => fail(e), identity)
+    for
+      group <- activeGroup(s)
+      _ <- s.chat.send(s.b, SendRequest(group.conversation, text("散伙前的话"), key())).map(ok)
+      _ <- s.social.leaveGroup(s.c, GroupRequest(group.id)).map(ok)
+      kept <- s.social.relations(s.a)
+      history <- s.chat.history(s.a, group.conversation, None, 50).map(ok)
+      write <- s.chat.send(s.a, SendRequest(group.conversation, text("还能说吗"), key()))
+      leaver <- s.chat.history(s.c, group.conversation, None, 50)
+      invite <- s.social.inviteGroup(s.a, GroupInviteRequest(group.id, s.d.account.id))
+      inbox <- s.chat.inbox(s.a)
+      _ <- s.social.leaveGroup(s.a, GroupRequest(group.id)).map(ok)
+      gone <- s.social.relations(s.a)
+      other <- s.social.relations(s.b)
+      _ <- s.social.leaveGroup(s.b, GroupRequest(group.id)).map(ok)
+      left <- sql"SELECT count(*) FROM conversations WHERE id = ${group.conversation.value}".query[Long].unique.transact(db().xa)
+    yield
+      assertEquals(kept.groups.map(_.phase), List(GroupPhase.Dissolved))
+      assertEquals(kept.groups.head.members.toSet, Set(s.a, s.b).map(_.account.id))
+      assert(history.exists(_.body.value == "散伙前的话"))
+      assert(history.exists(_.body.value.contains("群已解散")))
+      assertEquals(write, Left(CommandError.Forbidden("conversation")))
+      assert(leaver.isLeft)
+      assertEquals(invite, Left(CommandError.Conflict("groupDissolved")))
+      assert(inbox.exists(_.conversation == group.conversation))
+      assertEquals(gone.groups, Nil)
+      assertEquals(other.groups.map(_.phase), List(GroupPhase.Dissolved))
+      assertEquals(left, 0L)
+  }
+
+  scenario("H1 clearing history hides it only for the clearer, survives until new messages, and removes a dissolved circle from the inbox") { s =>
+    for
+      circle <- s.settled
+      first <- s.say(s.a, circle, "清空前一").map(ok)
+      second <- s.say(s.b, circle, "清空前二").map(ok)
+      stranger <- s.chat.clear(s.d, ClearRequest(circle.conversation, second.seq))
+      cleared <- s.chat.clear(s.a, ClearRequest(circle.conversation, second.seq)).map(ok)
+      mine <- s.history(s.a, circle).map(ok)
+      theirs <- s.history(s.b, circle).map(ok)
+      hidden <- s.chat.inbox(s.a)
+      backwards <- s.chat.clear(s.a, ClearRequest(circle.conversation, first.seq)).map(ok)
+      _ <- s.say(s.b, circle, "清空后").map(ok)
+      after <- s.history(s.a, circle).map(ok)
+      shown <- s.chat.inbox(s.a)
+      // 闲置消散的效果：成员仍在、阶段变为 dissolved。
+      _ <- sql"UPDATE circles SET phase = 'dissolved', deadline = NULL, openness = NULL WHERE id = ${circle.id.value}"
+        .update.run.transact(db().xa)
+      dissolved <- s.phase(circle)
+      tail <- s.history(s.a, circle).map(ok)
+      _ <- s.chat.clear(s.a, ClearRequest(circle.conversation, tail.head.seq)).map(ok)
+      removed <- s.chat.inbox(s.a)
+    yield
+      assertEquals(stranger, Left(CommandError.Forbidden("conversation")))
+      assertEquals(cleared.clearedTo, second.seq)
+      assertEquals(mine, Nil)
+      assert(theirs.exists(_.body.value == "清空前一"))
+      assert(!hidden.exists(_.conversation == circle.conversation))
+      assertEquals(backwards.clearedTo, second.seq)
+      assertEquals(after.map(_.body.value), List("清空后"))
+      assertEquals(shown.find(_.conversation == circle.conversation).map(_.unread), Some(1))
+      assertEquals(dissolved, "dissolved")
+      assert(!removed.exists(_.conversation == circle.conversation))
+  }
+
   scenario("K1 creation charges 15 MP and invites only unblocked players inside the circle") { s =>
     for
       _ <- s.move(s.a, Tile(50, 37))

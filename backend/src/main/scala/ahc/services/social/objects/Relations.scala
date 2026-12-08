@@ -23,6 +23,8 @@ final case class Friendship(other: AccountId, conversation: ConversationId, tier
 enum GroupPhase derives ConfiguredCodec, Schema:
   case Voting(deadline: Timestamp, needed: Int)
   case Active
+  /** 退到 2 人及以下自动解散：剩下的人只能读历史，可以各自删除记录（= 退出）。 */
+  case Dissolved
 
 /** 永久群：由 Settled 圈结成，不依赖地理位置。 */
 final case class Group( // [FROZEN]

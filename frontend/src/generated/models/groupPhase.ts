@@ -5,6 +5,7 @@
  * OpenAPI spec version: v1
  */
 import type { Active } from './active';
+import type { Dissolved } from './dissolved';
 import type { Voting } from './voting';
 
-export type GroupPhase = Active | Voting;
+export type GroupPhase = Active | Dissolved | Voting;

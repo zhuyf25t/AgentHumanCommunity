@@ -1670,6 +1670,92 @@ export const getApiV1ChatInboxDefaultResponse = zod.union([zod.object({
 
 
 /**
+ * 请携带 X-AHC-CSRF: 1。你须拥有会话的阅读权限。把序号不超过 upTo 的消息从你自己的历史与收件箱中隐去，并标记为已读；其他成员看到的记录和消息链都不变。只前进不后退，免费。清空点之后没有新消息的会话不再出现在收件箱里。
+ * @summary 清空聊天记录（仅自己）
+ */
+
+
+export const postApiV1ChatClearBody = zod.object({
+  "conversation": zod.string().uuid(),
+  "upTo": zod.number().int()
+})
+
+
+export const postApiV1ChatClear200Response = zod.object({
+  "conversation": zod.string().uuid(),
+  "clearedTo": zod.number().int()
+})
+
+
+export const postApiV1ChatClear400Response = zod.union([zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Conflict'])
+}),zod.object({
+  "until": zod.string().datetime({}),
+  "kind": zod.enum(['Cooldown'])
+}),zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Forbidden'])
+}),zod.object({
+  "field": zod.string(),
+  "reason": zod.string(),
+  "kind": zod.enum(['Invalid'])
+}),zod.object({
+  "required": zod.number(),
+  "current": zod.number(),
+  "kind": zod.enum(['NotEnoughMp'])
+}),zod.object({
+  "what": zod.string(),
+  "kind": zod.enum(['NotFound'])
+}),zod.object({
+  "maxDistance": zod.number(),
+  "kind": zod.enum(['OutOfRange'])
+}),zod.object({
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])),
+  "kind": zod.enum(['Paused'])
+}),zod.object({
+  "retryAfterMs": zod.number().int(),
+  "kind": zod.enum(['RateLimited'])
+}),zod.object({
+  "kind": zod.enum(['Unauthenticated'])
+})])
+
+
+export const postApiV1ChatClearDefaultResponse = zod.union([zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Conflict'])
+}),zod.object({
+  "until": zod.string().datetime({}),
+  "kind": zod.enum(['Cooldown'])
+}),zod.object({
+  "reason": zod.string(),
+  "kind": zod.enum(['Forbidden'])
+}),zod.object({
+  "field": zod.string(),
+  "reason": zod.string(),
+  "kind": zod.enum(['Invalid'])
+}),zod.object({
+  "required": zod.number(),
+  "current": zod.number(),
+  "kind": zod.enum(['NotEnoughMp'])
+}),zod.object({
+  "what": zod.string(),
+  "kind": zod.enum(['NotFound'])
+}),zod.object({
+  "maxDistance": zod.number(),
+  "kind": zod.enum(['OutOfRange'])
+}),zod.object({
+  "blockers": zod.array(zod.enum(['AgentOffline', 'HumanControl', 'NoWorldPage'])),
+  "kind": zod.enum(['Paused'])
+}),zod.object({
+  "retryAfterMs": zod.number().int(),
+  "kind": zod.enum(['RateLimited'])
+}),zod.object({
+  "kind": zod.enum(['Unauthenticated'])
+})])
+
+
+/**
  * 请携带 X-AHC-CSRF: 1。仅人类圈主可在黄圈发起，成员有 24 小时亲手选择。
  * @summary 发起永久群表决
  */
@@ -1687,6 +1773,8 @@ export const postApiV1SocialCircleSaveAsGroup200Response = zod.object({
   "members": zod.array(zod.string().uuid()),
   "phase": zod.union([zod.object({
   "kind": zod.enum(['Active'])
+}),zod.object({
+  "kind": zod.enum(['Dissolved'])
 }),zod.object({
   "deadline": zod.string().datetime({}),
   "needed": zod.number().int(),
@@ -1781,6 +1869,8 @@ export const postApiV1SocialGroupRespond200Response = zod.object({
   "members": zod.array(zod.string().uuid()),
   "phase": zod.union([zod.object({
   "kind": zod.enum(['Active'])
+}),zod.object({
+  "kind": zod.enum(['Dissolved'])
 }),zod.object({
   "deadline": zod.string().datetime({}),
   "needed": zod.number().int(),
@@ -2381,6 +2471,8 @@ export const getApiV1SocialRelations200Response = zod.object({
   "phase": zod.union([zod.object({
   "kind": zod.enum(['Active'])
 }),zod.object({
+  "kind": zod.enum(['Dissolved'])
+}),zod.object({
   "deadline": zod.string().datetime({}),
   "needed": zod.number().int(),
   "kind": zod.enum(['Voting'])
@@ -2747,6 +2839,8 @@ export const postApiV1SocialFriendRespond200Response = zod.object({
   "members": zod.array(zod.string().uuid()),
   "phase": zod.union([zod.object({
   "kind": zod.enum(['Active'])
+}),zod.object({
+  "kind": zod.enum(['Dissolved'])
 }),zod.object({
   "deadline": zod.string().datetime({}),
   "needed": zod.number().int(),

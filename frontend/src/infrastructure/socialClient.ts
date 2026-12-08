@@ -6,6 +6,7 @@ import {
   type AcquaintRequest, type InboxEntry, type Invitation, type Message, type OtherRequest, type PromoteRequest,
   type ReadRequest, type Relations, type RespondRequest, type SendRequest,
   RequestsSchema, type Requests, GroupSchema, type Group,
+  ClearResultSchema, type ClearRequest, type ClearResult,
 } from "@/infrastructure/contract";
 import { getJson, sendJson, sendJsonNoContent } from "@/infrastructure/httpClient";
 import type { Outcome } from "@/shared/commandState";
@@ -97,6 +98,16 @@ export const socialClient = {
 
   markRead(conversation: string, upTo: number): Promise<Outcome<null>> {
     return sendJsonNoContent(`${chat}/read`, { conversation, upTo } satisfies ReadRequest);
+  },
+
+  /** 只对自己清空到 upTo；对方 / 其他成员的记录不变。清空后没有新消息的会话不再出现在消息列表。 */
+  clearHistory(conversation: string, upTo: number): Promise<Outcome<ClearResult>> {
+    return sendJson("POST", `${chat}/clear`, { conversation, upTo } satisfies ClearRequest, ClearResultSchema);
+  },
+
+  /** 退出永久群；退到不足 3 人时群自动解散。对已解散的群，这一步就是「删除群聊记录」。 */
+  leaveGroup(group: string): Promise<Outcome<null>> {
+    return sendJsonNoContent(`${social}/group/leave`, { group });
   },
 
   async createCircle(name: string, key: string): Promise<Outcome<Circle>> {

@@ -139,6 +139,10 @@ it("永久群（058）：已加入的 Active 群不看位置可发言；表决�
   expect(chatWritability("g-chat", [], relations, null, 4, now, "me")).toEqual({ writable: true });
   expect(chatWritability("g-chat", [], relations, null, 4, now, "stranger")).toEqual({ writable: false, reason: "notMember" });
   expect(chatWritability("v-chat", [], relations, null, 4, now, "me")).toEqual({ writable: false, reason: "voting" });
+  // 退到 2 人及以下自动解散：剩下的人只读（主人反馈 2026-12-08）。
+  const gone = { ...active, id: "d", conversation: "d-chat", phase: { kind: "Dissolved" as const } };
+  expect(chatWritability("d-chat", [], { ...noRelations, groups: [gone] }, null, 4, now, "me"))
+    .toEqual({ writable: false, reason: "groupDissolved" });
 });
 
 it("U17 MP 根据基准时间恢复再扣除支出，保留小数并限制到上下界", () => {

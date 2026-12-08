@@ -108,6 +108,8 @@ export const serverFrameResponse = zod.union([zod.object({
   "phase": zod.union([zod.object({
   "kind": zod.enum(['Active'])
 }),zod.object({
+  "kind": zod.enum(['Dissolved'])
+}),zod.object({
   "deadline": zod.string().datetime({}),
   "needed": zod.number().int(),
   "kind": zod.enum(['Voting'])

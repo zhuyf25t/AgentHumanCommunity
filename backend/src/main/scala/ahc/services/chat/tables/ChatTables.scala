@@ -95,10 +95,24 @@ private[chat] object ChatTables:
       }
     }
 
-  def history(c: ConversationId, before: Option[MessageSeq], limit: Int): ConnectionIO[List[Message]] =
+  /** 本人清空过的位置：序号 ≤ 它的消息对本人不再出现（其他成员不受影响）。 */
+  private def clearedBy(account: AccountId, c: Fragment): Fragment =
+    fr"""COALESCE((SELECT cleared_seq FROM conversation_clears
+                   WHERE account_id = ${account.value} AND conversation_id = """ ++ c ++ fr"), 0)"
+
+  def history(account: AccountId, c: ConversationId, before: Option[MessageSeq], limit: Int): ConnectionIO[List[Message]] =
     val cursor = before.fold(Fragment.empty)(seq => fr"AND seq < ${seq.value}")
-    (messages ++ fr"WHERE conversation_id = ${c.value}" ++ cursor ++ fr"ORDER BY seq DESC LIMIT $limit")
-      .query[Stored].to[List].map(_.map(_.message))
+    (messages ++ fr"WHERE conversation_id = ${c.value} AND seq >" ++ clearedBy(account, fr"${c.value}") ++ cursor ++
+      fr"ORDER BY seq DESC LIMIT $limit").query[Stored].to[List].map(_.map(_.message))
+
+  /** 清空到 upTo（不超过当前最新序号）；只前进不后退。返回实际清空到的序号。 */
+  def clear(account: AccountId, c: ConversationId, upTo: MessageSeq): ConnectionIO[MessageSeq] =
+    sql"""INSERT INTO conversation_clears (account_id, conversation_id, cleared_seq)
+          SELECT ${account.value}, ${c.value}, LEAST(${upTo.value}, COALESCE(MAX(seq), 0)) FROM messages
+          WHERE conversation_id = ${c.value}
+          ON CONFLICT (account_id, conversation_id) DO UPDATE
+          SET cleared_seq = GREATEST(conversation_clears.cleared_seq, EXCLUDED.cleared_seq)
+          RETURNING cleared_seq""".query[Long].unique.map(MessageSeq(_))
 
   def markRead(id: AccountId, c: ConversationId, upTo: MessageSeq): ConnectionIO[Unit] =
     sql"""INSERT INTO conversation_reads (account_id, conversation_id, last_read_seq)
@@ -129,14 +143,17 @@ private[chat] object ChatTables:
     else
       val channels = readable.toMap
       val ids = channels.keysIterator.map(_.value).toArray
-      val rows = fr"""SELECT c.id, LEAST(2147483647, GREATEST(0, COALESCE(last.seq, 0) - COALESCE(r.last_read_seq, 0)))::int,
+      // 清空过的会话：清空点之后没有新消息就不出现在列表里（好友、圈、群仍在通讯录；已消散的圈就此消失）。
+      val rows = fr"""SELECT c.id, LEAST(2147483647, GREATEST(0, COALESCE(last.seq, 0)
+                               - GREATEST(COALESCE(r.last_read_seq, 0), COALESCE(k.cleared_seq, 0))))::int,
                              last.*
                       FROM conversations c
                       LEFT JOIN conversation_reads r ON r.conversation_id = c.id AND r.account_id = ${account.value}
+                      LEFT JOIN conversation_clears k ON k.conversation_id = c.id AND k.account_id = ${account.value}
                       LEFT JOIN LATERAL (""" ++ messages ++ fr"""
                         WHERE conversation_id = c.id ORDER BY seq DESC LIMIT 1
                       ) last ON true
-                      WHERE c.id = ANY($ids)
+                      WHERE c.id = ANY($ids) AND (k.cleared_seq IS NULL OR last.seq > k.cleared_seq)
                       ORDER BY last.sent_at DESC NULLS LAST, c.id"""
       rows.query[(UUID, Int, Option[Stored])].to[List].map(_.map { (id, unread, last) =>
         val c = ConversationId(id)

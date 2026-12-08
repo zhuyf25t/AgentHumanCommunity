@@ -802,6 +802,9 @@
           "$ref" : "#/$defs/Active"
         },
         {
+          "$ref" : "#/$defs/Dissolved"
+        },
+        {
           "$ref" : "#/$defs/Voting"
         }
       ],
@@ -809,6 +812,7 @@
         "propertyName" : "kind",
         "mapping" : {
           "Active" : "#/$defs/Active",
+          "Dissolved" : "#/$defs/Dissolved",
           "Voting" : "#/$defs/Voting"
         }
       }

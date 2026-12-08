@@ -1421,6 +1421,78 @@
         ]
       }
     },
+    "/api/v1/chat/clear" : {
+      "post" : {
+        "tags" : [
+          "chat"
+        ],
+        "summary" : "清空聊天记录（仅自己）",
+        "description" : "请携带 X-AHC-CSRF: 1。你须拥有会话的阅读权限。把序号不超过 upTo 的消息从你自己的历史与收件箱中隐去，并标记为已读；其他成员看到的记录和消息链都不变。只前进不后退，免费。清空点之后没有新消息的会话不再出现在收件箱里。",
+        "operationId" : "postApiV1ChatClear",
+        "parameters" : [
+          {
+            "name" : "ahc_session",
+            "in" : "cookie",
+            "required" : false,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ClearRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClearResult"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandError"
+                }
+              }
+            }
+          }
+        },
+        "security" : [
+          {
+            "sessionCookie" : [
+            ]
+          },
+          {
+            "agentBearer" : [
+            ]
+          }
+        ]
+      }
+    },
     "/api/v1/social/circle/save-as-group" : {
       "post" : {
         "tags" : [
@@ -4362,6 +4434,42 @@
           "Proposed"
         ]
       },
+      "ClearRequest" : {
+        "title" : "ClearRequest",
+        "type" : "object",
+        "required" : [
+          "conversation",
+          "upTo"
+        ],
+        "properties" : {
+          "conversation" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "upTo" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "ClearResult" : {
+        "title" : "ClearResult",
+        "type" : "object",
+        "required" : [
+          "conversation",
+          "clearedTo"
+        ],
+        "properties" : {
+          "conversation" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "clearedTo" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "CommandError" : {
         "title" : "CommandError",
         "oneOf" : [
@@ -5069,6 +5177,9 @@
             "$ref" : "#/components/schemas/Active"
           },
           {
+            "$ref" : "#/components/schemas/Dissolved"
+          },
+          {
             "$ref" : "#/components/schemas/Voting"
           }
         ],
@@ -5076,6 +5187,7 @@
           "propertyName" : "kind",
           "mapping" : {
             "Active" : "#/components/schemas/Active",
+            "Dissolved" : "#/components/schemas/Dissolved",
             "Voting" : "#/components/schemas/Voting"
           }
         }

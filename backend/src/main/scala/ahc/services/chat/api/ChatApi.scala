@@ -28,6 +28,8 @@ trait ChatApi: // [FROZEN]
   def history(actor: Actor, conversation: ConversationId, before: Option[MessageSeq], limit: Int): IO[Either[CommandError, List[Message]]]
   def markRead(actor: Actor, request: ReadRequest): IO[Either[CommandError, Unit]]
   def verify(actor: Actor, conversation: ConversationId, from: Option[(MessageSeq, ChainHash)]): IO[Either[CommandError, ChainVerdict]]
+  /** 只对本人清空到 upTo（主人反馈 2026-12-08）；消息链本身不变。 */
+  def clear(actor: Actor, request: ClearRequest): IO[Either[CommandError, ClearResult]]
 
   def inbox(actor: Actor): IO[List[InboxEntry]] // [FROZEN]
   def lastMessageAt(conversations: List[ConversationId]): IO[Map[ConversationId, Timestamp]] // [FROZEN]
@@ -149,7 +151,16 @@ object ChatApi:
       authorized(actor, conversation, AccessMode.Read) {
         if limit < 1 || limit > 50 then IO.pure(Left(CommandError.Invalid("limit", "每页须为 1–50 条")))
         else if before.exists(_.value < 0) then IO.pure(Left(CommandError.Invalid("before", "序号不能为负")))
-        else ChatTables.history(conversation, before, limit).transact(xa).map(Right(_))
+        else ChatTables.history(actor.account.id, conversation, before, limit).transact(xa).map(Right(_))
+      }
+
+    def clear(actor: Actor, request: ClearRequest): IO[Either[CommandError, ClearResult]] =
+      authorized(actor, request.conversation, AccessMode.Read) {
+        if request.upTo.value < 0 then IO.pure(Left(CommandError.Invalid("upTo", "序号不能为负")))
+        else
+          (ChatTables.clear(actor.account.id, request.conversation, request.upTo) <*
+            ChatTables.markRead(actor.account.id, request.conversation, request.upTo))
+            .transact(xa).map(seq => Right(ClearResult(request.conversation, seq)))
       }
 
     def markRead(actor: Actor, request: ReadRequest): IO[Either[CommandError, Unit]] =

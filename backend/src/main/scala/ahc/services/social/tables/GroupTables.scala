@@ -14,12 +14,13 @@ import java.util.UUID
 
 private[social] object GroupTables:
   private def utc(time: Timestamp) = time.instant.atOffset(ZoneOffset.UTC)
-  private val rows = fr"""SELECT g.id, g.conversation_id, g.owner_id, g.name, g.vote_deadline, g.vote_needed,
+  private val rows = fr"""SELECT g.id, g.conversation_id, g.owner_id, g.name, g.vote_deadline, g.vote_needed, g.dissolved_at IS NOT NULL,
       ARRAY(SELECT account_id FROM group_members WHERE group_id = g.id ORDER BY joined_at, join_seq)
       FROM groups g"""
-  private given Read[Group] = Read[(UUID, UUID, UUID, String, Option[OffsetDateTime], Option[Int], Array[UUID])].map {
-    (id, conversation, owner, name, deadline, needed, members) =>
-      val phase = deadline.fold[GroupPhase](GroupPhase.Active)(d => GroupPhase.Voting(Timestamp.fromInstant(d.toInstant), needed.get))
+  private given Read[Group] = Read[(UUID, UUID, UUID, String, Option[OffsetDateTime], Option[Int], Boolean, Array[UUID])].map {
+    (id, conversation, owner, name, deadline, needed, dissolved, members) =>
+      val phase = if dissolved then GroupPhase.Dissolved
+        else deadline.fold[GroupPhase](GroupPhase.Active)(d => GroupPhase.Voting(Timestamp.fromInstant(d.toInstant), needed.get))
       Group(GroupId(id), ConversationId(conversation), ChannelName.parse(name).fold(e => throw IllegalStateException(e), identity),
         AccountId(owner), members.toList.map(AccountId.apply), phase)
   }
@@ -64,6 +65,9 @@ private[social] object GroupTables:
   def activate(id: GroupId): ConnectionIO[Unit] =
     sql"UPDATE groups SET vote_deadline = NULL, vote_needed = NULL WHERE id = ${id.value}".update.run.void
 
+  def dissolve(id: GroupId, now: Timestamp): ConnectionIO[Unit] =
+    sql"UPDATE groups SET dissolved_at = ${utc(now)} WHERE id = ${id.value}".update.run.void
+
   def delete(group: Group): ConnectionIO[Unit] =
     sql"DELETE FROM conversations WHERE id = ${group.conversation.value}".update.run.void
 
@@ -78,4 +82,5 @@ private[social] object GroupTables:
     sql"DELETE FROM invitations WHERE subject = 'group' AND subject_id = ${id.value} AND to_id = ${to.value}".update.run.void
 
   def isActiveChat(id: ConversationId): ConnectionIO[Boolean] =
-    sql"SELECT EXISTS (SELECT 1 FROM groups WHERE conversation_id = ${id.value} AND vote_deadline IS NULL)".query[Boolean].unique
+    sql"""SELECT EXISTS (SELECT 1 FROM groups WHERE conversation_id = ${id.value}
+          AND vote_deadline IS NULL AND dissolved_at IS NULL)""".query[Boolean].unique

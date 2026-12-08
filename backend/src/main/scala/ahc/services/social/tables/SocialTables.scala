@@ -310,15 +310,17 @@ private[social] object SocialTables:
       invites.filter(_.to == me), invites.filter(_.from == me), blocks)
 
   def allowed(me: AccountId, c: ConversationId, mode: AccessMode, now: Timestamp): ConnectionIO[Boolean] =
-    val writable = mode match
-      case AccessMode.Read => Fragment.empty
-      case AccessMode.Write => fr"""AND (expires_at IS NULL OR expires_at > ${utc(now)})
+    val (writable, liveGroup) = mode match
+      case AccessMode.Read => (Fragment.empty, Fragment.empty)
+      case AccessMode.Write => (fr"""AND (expires_at IS NULL OR expires_at > ${utc(now)})
                                    AND NOT EXISTS (SELECT 1 FROM blocks WHERE
-                                     (blocker_id = f.a AND blocked_id = f.b) OR (blocker_id = f.b AND blocked_id = f.a))"""
+                                     (blocker_id = f.a AND blocked_id = f.b) OR (blocker_id = f.b AND blocked_id = f.a))""",
+                                fr"AND g.dissolved_at IS NULL")
     (fr"""SELECT EXISTS (SELECT 1 FROM friendships f WHERE conversation_id = ${c.value}
           AND (a = ${me.value} OR b = ${me.value})""" ++ writable ++ fr"""
           UNION ALL SELECT 1 FROM groups g JOIN group_members m ON m.group_id = g.id
-          WHERE g.conversation_id = ${c.value} AND g.vote_deadline IS NULL AND m.account_id = ${me.value})""").query[Boolean].unique
+          WHERE g.conversation_id = ${c.value} AND g.vote_deadline IS NULL AND m.account_id = ${me.value}""" ++ liveGroup ++ fr")")
+      .query[Boolean].unique
 
   def readable(me: AccountId): ConnectionIO[List[ConversationId]] =
     sql"SELECT conversation_id FROM friendships WHERE a = ${me.value} OR b = ${me.value} ORDER BY conversation_id"

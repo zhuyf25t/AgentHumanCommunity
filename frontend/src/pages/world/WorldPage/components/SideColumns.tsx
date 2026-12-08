@@ -12,6 +12,8 @@ import { useCircleClock } from "./CircleBanner";
 import { useCircleCommand } from "./CircleDrawDialog";
 import { usePlayerNames } from "../hooks/usePlayerNames";
 import { SpriteFace } from "@/shared/SpriteFace";
+import type { Group } from "@/infrastructure/contract";
+import { clearConversation } from "../hooks/clearHistory";
 
 /** 从通讯录打开会话：留在通讯录这一页里打开，返回时回到通讯录（主人反馈 2026-12-08，取代 065 r1 的切回消息页）。 */
 function openThread(conversation: string) {
@@ -66,8 +68,10 @@ function useFriendCommand(refresh: () => void) {
 }
 
 type RowLabel = ReturnType<typeof playerLabel>;
-type DestructiveAction = "remove" | "block";
-const actionLabels = { remove: "删除好友", block: "屏蔽" } as const;
+type DestructiveAction = "remove" | "block" | "clear";
+const actionLabels = { remove: "删除好友", block: "屏蔽", clear: "清空聊天记录" } as const;
+/** 清空只对自己生效（主人反馈 2026-12-08）；确认时要说清楚，免得以为对方那边也没了。 */
+const clearNote = "只清空你这边，对方仍能看到；之后的新消息照常显示。";
 const menuButton = "pixel-button w-full text-left";
 
 function FriendItem({ row, label, now, refresh, active }: { row: FriendRow; label: RowLabel; now: number; refresh: () => void; active: boolean }) {
@@ -111,10 +115,12 @@ function FriendItem({ row, label, now, refresh, active }: { row: FriendRow; labe
         <div className="mx-1.5 mb-1.5 grid gap-1">
           {confirm ? (
             <>
-              <p className="m-0">确定{actionLabels[confirm]}「{label.name}」吗？</p>
+              <p className="m-0">{confirm === "clear" ? `清空与「${label.name}」的聊天记录吗？` : `确定${actionLabels[confirm]}「${label.name}」吗？`}</p>
+              {confirm === "clear" && <p className="m-0 text-muted">{clearNote}</p>}
               <div className="flex gap-1">
                 <button type="button" data-testid="confirm-ok" className="pixel-button" disabled={busy}
-                  onClick={() => void run(() => socialClient[confirm](row.accountId), () => setMenuOpen(false))}>确认</button>
+                  onClick={() => void run(() => confirm === "clear" ? clearConversation(row.conversation) : socialClient[confirm](row.accountId),
+                    () => setMenuOpen(false))}>确认</button>
                 <button type="button" data-testid="confirm-cancel" className="pixel-button" disabled={busy}
                   onClick={() => setConfirm(null)}>取消</button>
               </div>
@@ -123,6 +129,7 @@ function FriendItem({ row, label, now, refresh, active }: { row: FriendRow; labe
             <>
               {row.tier === "temporary" && <button type="button" data-testid="friend-promote" className={menuButton}
                 disabled={busy || row.promotePending} onClick={promote}>{row.promotePending ? "等待对方确认" : "升级为永久"}</button>}
+              <button type="button" data-testid="friend-clear" className={menuButton} disabled={busy} onClick={() => setConfirm("clear")}>清空聊天记录</button>
               <button type="button" data-testid="friend-remove" className={menuButton} disabled={busy} onClick={() => setConfirm("remove")}>删除好友</button>
               <button type="button" data-testid="friend-block" className={menuButton} disabled={busy} onClick={() => setConfirm("block")}>屏蔽</button>
             </>
@@ -187,7 +194,22 @@ export function FriendColumn({ refresh, embedded = false }: { refresh: () => voi
   );
 }
 
-type CircleMenu = "closed" | "menu" | "rename" | "leave" | "group";
+type CircleMenu = "closed" | "menu" | "rename" | "leave" | "group" | "clear";
+
+function ConfirmBlock({ text, note, ok, busy, onOk, onCancel }: {
+  text: string; note?: string; ok: string; busy: boolean; onOk: () => void; onCancel: () => void;
+}) {
+  return (
+    <div className="mt-2 grid gap-1.5">
+      <p className="m-0">{text}</p>
+      {note && <p className="m-0 text-muted">{note}</p>}
+      <div className="flex gap-1">
+        <button type="button" data-testid="confirm-ok" className="pixel-button" disabled={busy} onClick={onOk}>{ok}</button>
+        <button type="button" data-testid="confirm-cancel" className="pixel-button" disabled={busy} onClick={onCancel}>取消</button>
+      </div>
+    </div>
+  );
+}
 
 function CircleItem({ row, now, refresh, active }: { row: CircleRow; now: number; refresh: () => void; active: boolean }) {
   const { circle, unread, isCreator } = row;
@@ -234,9 +256,14 @@ function CircleItem({ row, now, refresh, active }: { row: CircleRow; now: number
         {isCreator && circle.phase.kind === "Settled" &&
           <button type="button" data-testid="circle-save-as-group" className={menuButton} disabled={busy}
             onClick={() => changeMode("group")}>保存为永久群…</button>}
+        <button type="button" data-testid="circle-clear" className={menuButton} disabled={busy}
+          onClick={() => changeMode("clear")}>清空聊天记录</button>
         <button type="button" data-testid="circle-leave" className={menuButton} disabled={busy}
           onClick={() => changeMode("leave")}>离开圈</button>
       </div>}
+      {mode === "clear" && <ConfirmBlock text={`清空圈「${circle.name}」的聊天记录吗？`} note="只清空你这边，圈里其他人仍能看到。"
+        ok="确认清空" busy={busy} onCancel={() => changeMode("menu")}
+        onOk={() => void run(() => clearConversation(circle.conversation), () => setMode("closed"))} />}
       {mode === "rename" && <form className="mt-2 grid gap-1.5" onSubmit={event => {
         event.preventDefault();
         if (!error && !busy) void run(() => socialClient.renameCircle(circle.id, draft.trim()), () => setMode("closed"));
@@ -283,6 +310,63 @@ function CircleItem({ row, now, refresh, active }: { row: CircleRow; now: number
   );
 }
 
+type GroupMenu = "closed" | "menu" | "clear" | "leave";
+
+/** 永久群一行：清空聊天记录 / 退出群；已解散的群只剩「删除群聊记录」（= 退出，主人反馈 2026-12-08）。 */
+function GroupItem({ group, me, unread, active, refresh }: { group: Group; me: string | null; unread: number; active: boolean; refresh: () => void }) {
+  const [mode, setMode] = useState<GroupMenu>("closed");
+  const { command, run, clear } = useCircleCommand(refresh);
+  const busy = command.kind === "submitting";
+  const dissolved = group.phase.kind === "Dissolved";
+  const left = group.members.length - 1;
+  function changeMode(next: GroupMenu) { clear(); setMode(next); }
+  const status = group.phase.kind === "Voting" ? "表决中" : dissolved ? "已解散 · 只能查看" : `${group.members.length} 人`;
+  return (
+    <li data-testid="group-row" data-group={group.id} data-phase={group.phase.kind} aria-current={active || undefined}
+      className={`rounded-[9px] hover:bg-raise ${active ? "bg-raise" : ""}`}>
+      <div className="flex items-center gap-1 pr-1">
+        <button type="button" data-testid="group-open" className="flex min-w-0 flex-1 items-center gap-2 px-1.5 py-1.5 text-left"
+          onClick={() => openThread(group.conversation)}>
+          <span aria-hidden="true" className={`grid h-7 w-7 shrink-0 place-items-center rounded-[7px] text-xs font-bold text-ground ${dissolved ? "bg-muted" : "bg-mp-new"}`}>{group.name.slice(0, 1)}</span>
+          <span className="grid min-w-0 flex-1">
+            <strong className="truncate text-sm">{group.name}</strong>
+            <small data-testid="group-status" className="text-muted">
+              {status}{me && group.owner === me && !dissolved ? " · 我是群主" : ""}
+            </small>
+          </span>
+          {unread > 0 && <span className="shrink-0 h-2 w-2 rounded-full bg-muted" aria-label={`未读 ${unread} 条`} />}
+        </button>
+        {group.phase.kind !== "Voting" && <button type="button" data-testid="group-menu" aria-expanded={mode !== "closed"} aria-label={group.name + "的群操作"}
+          className="shrink-0 rounded-[6px] px-1.5 font-bold text-muted hover:bg-raise-2 hover:text-text" disabled={busy}
+          onClick={() => changeMode(mode === "closed" ? "menu" : "closed")}>⋯</button>}
+      </div>
+      <div className="mx-1.5">
+        {mode === "menu" && <div className="mb-1.5 grid gap-1">
+          {dissolved ? (
+            <button type="button" data-testid="group-delete" className={menuButton} disabled={busy} onClick={() => changeMode("leave")}>删除群聊记录</button>
+          ) : (<>
+            <button type="button" data-testid="group-clear" className={menuButton} disabled={busy} onClick={() => changeMode("clear")}>清空聊天记录</button>
+            <button type="button" data-testid="group-leave" className={menuButton} disabled={busy} onClick={() => changeMode("leave")}>退出群</button>
+          </>)}
+        </div>}
+        {mode === "clear" && <ConfirmBlock text={`清空群「${group.name}」的聊天记录吗？`} note="只清空你这边，群里其他人仍能看到；群还留在通讯录里。"
+          ok="确认清空" busy={busy} onCancel={() => changeMode("menu")}
+          onOk={() => void run(() => clearConversation(group.conversation), () => setMode("closed"))} />}
+        {mode === "leave" && <ConfirmBlock
+          text={dissolved ? `删除群「${group.name}」的聊天记录吗？` : `确定退出群「${group.name}」吗？`}
+          note={dissolved ? "删除后这个群从你的通讯录消失，无法恢复；其他人仍能查看。"
+            : left < 3 ? `退出后群里只剩 ${left} 人，群会自动解散；剩下的人仍能查看记录。` : "退出后你将看不到这个群的记录。"}
+          ok={dissolved ? "确认删除" : "确认退出"} busy={busy} onCancel={() => changeMode("menu")}
+          onOk={() => void run(() => socialClient.leaveGroup(group.id), () => {
+            setMode("closed");
+            setChat((chat) => (chat.open === group.conversation ? { ...chat, open: null } : chat));
+          })} />}
+        {mode !== "closed" && command.kind === "failed" && <p role="alert" className="mb-1.5">{socialErrorText(command.failure)}</p>}
+      </div>
+    </li>
+  );
+}
+
 export function ChannelColumn({ top, refresh, embedded = false }: { top: number; refresh: () => void; embedded?: boolean }) {
   const { relations, inbox } = useSocial();
   const session = useSession();
@@ -302,26 +386,10 @@ export function ChannelColumn({ top, refresh, embedded = false }: { top: number;
       {groups.length > 0 ? <section data-testid="group-section" className="mb-1">
         <h3 className={heading}><Dot color="var(--color-mp-new)" />永久（群）· {groups.length}</h3>
         <ul className="m-0 grid list-none gap-0.5 p-0">
-          {groups.map((group) => {
-            const unread = inbox.find((entry) => entry.conversation === group.conversation)?.unread ?? 0;
-            return (
-              <li key={group.id} data-testid="group-row" data-group={group.id}>
-                <button type="button" aria-current={group.conversation === open || undefined}
-                  className={`flex w-full items-center gap-2 rounded-[9px] px-1.5 py-1.5 text-left hover:bg-raise ${group.conversation === open ? "bg-raise" : ""}`}
-                  onClick={() => openThread(group.conversation)}>
-                  <span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-[7px] bg-mp-new text-xs font-bold text-ground">{group.name.slice(0, 1)}</span>
-                  <span className="grid min-w-0 flex-1">
-                    <strong className="truncate text-sm">{group.name}</strong>
-                    <small className="text-muted">
-                      {group.phase.kind === "Voting" ? "表决中" : `${group.members.length} 人`}
-                      {me && group.owner === me ? " · 我是群主" : ""}
-                    </small>
-                  </span>
-                  {unread > 0 && <span className="shrink-0 h-2 w-2 rounded-full bg-muted" aria-label={`未读 ${unread} 条`} />}
-                </button>
-              </li>
-            );
-          })}
+          {groups.map((group) => (
+            <GroupItem key={group.id} group={group} me={me} refresh={refresh} active={group.conversation === open}
+              unread={inbox.find((entry) => entry.conversation === group.conversation)?.unread ?? 0} />
+          ))}
         </ul>
       </section> : <Section title="永久（群）" color="var(--color-mp-new)" empty="圈主可以把黄圈保存为永久群。" />}
     </aside>

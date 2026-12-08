@@ -23,6 +23,7 @@ import { chatWritability, type Writability } from "../functions/circles";
 import { agentAwayFromWorld, delegationView } from "../functions/delegation";
 import { socialErrorText } from "../functions/social";
 import type { ConversationController } from "../hooks/useConversation";
+import { deleteConversation } from "../hooks/clearHistory";
 import { usePlayerNames } from "../hooks/usePlayerNames";
 
 const emptyMessages: readonly Message[] = [];
@@ -31,11 +32,36 @@ const readOnlyText: Record<Extract<Writability, { writable: false }>["reason"] |
   agentAway: "角色由 Agent 托管且不在世界中；切回人类即可发言",
   outOfCircle: "回到圈内才能发言",
   dissolved: "圈已消散，只能查看记录",
+  groupDissolved: "群已解散，只能查看记录",
   voting: "永久群还在表决中，成立后才能发言",
   notMember: "你已不在这个圈",
   expiredFriend: "好友关系已失效，再次搭话后可继续聊天",
   unknown: "暂时无法确认会话权限",
 };
+
+/** 已消散的圈 / 已解散的群：删除自己的这段记录（主人反馈 2026-12-08）。群 = 退出已解散的群；圈 = 清空后从消息列表消失。 */
+function DeleteHistory({ conversation, group, onDone }: { conversation: string; group: string | undefined; onDone: () => void }) {
+  const [step, setStep] = useState<"idle" | "confirm" | "busy">("idle");
+  const [failed, setFailed] = useState<string | null>(null);
+  async function remove() {
+    setStep("busy");
+    const outcome = group ? await socialClient.leaveGroup(group) : await deleteConversation(conversation);
+    if (outcome.kind === "failed") { setFailed(socialErrorText(outcome.failure)); setStep("confirm"); return; }
+    setChat((chat) => (chat.open === conversation ? { ...chat, open: null } : chat));
+    onDone();
+  }
+  if (step === "idle") {
+    return <button type="button" data-testid="chat-delete-history" className="ml-2 underline hover:text-text" onClick={() => setStep("confirm")}>删除这段记录</button>;
+  }
+  return (
+    <span className="mt-1 flex flex-wrap items-center gap-1.5">
+      <span>只删除你这边，无法恢复。</span>
+      <button type="button" data-testid="chat-delete-confirm" className="pixel-button" disabled={step === "busy"} onClick={() => void remove()}>确认删除</button>
+      <button type="button" className="pixel-button" disabled={step === "busy"} onClick={() => { setStep("idle"); setFailed(null); }}>取消</button>
+      {failed && <span role="alert" className="text-danger">{failed}</span>}
+    </span>
+  );
+}
 
 type Props = {
   accountId: string | null; conversation: ConversationController; refresh: () => void;
@@ -87,7 +113,7 @@ function GroupBanner({ group, me, permanentFriends, nameOf, onDone }: {
       </div>
     );
   }
-  if (group.owner !== me) return null;
+  if (group.owner !== me || group.phase.kind === "Dissolved") return null;   // 已解散的群不能再拉人
   const candidates = permanentFriends.filter((id) => !group.members.includes(id));
   async function invite(to: string) {
     const result = await socialClient.inviteToGroup(group.id, to);
@@ -352,7 +378,8 @@ function ChatDockView({ accountId, conversation, refresh, variant = "dock" }: Pr
   const selected = rows.find(({ entry }) => entry.conversation === chat.open);
   const friend = chat.open ? friends.get(chat.open) : undefined;
   const circle = chat.open ? circles.get(chat.open) : undefined;
-  const readable = !!(selected || friend || circle);
+  // 清空后没有新消息的会话不在收件箱里，但好友、圈、群仍可打开（主人反馈 2026-12-08）。
+  const readable = !!(selected || friend || circle || (chat.open && groups.has(chat.open)));
   const channel = selected?.entry.channel.kind ?? (circle ? "InCircle" : friend ? "Direct" : undefined);
   // 退出圈或删除好友后，两份列表都可能移除当前项，仍需区分两种只读提示。
   const lastChannel = useRef<{ id: string; kind: string } | null>(null);
@@ -470,6 +497,9 @@ function ChatDockView({ accountId, conversation, refresh, variant = "dock" }: Pr
             <span data-testid={denied || dissolved || serverText === readOnlyText[reason] ? "chat-error" : undefined}>
               {readOnlyText[reason]}
             </span>
+            {(reason === "dissolved" || reason === "groupDissolved") && chat.open && (
+              <DeleteHistory conversation={chat.open} group={groups.get(chat.open)?.id} onDone={refresh} />
+            )}
           </p>
         )}
         {serverText && !denied && !dissolved && (!reason || readOnlyText[reason] !== serverText) && (

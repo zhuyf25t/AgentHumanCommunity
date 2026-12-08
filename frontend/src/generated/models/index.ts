@@ -59,6 +59,8 @@ export * from './circleRenameRequest';
 export * from './circleRequest';
 export * from './circleRespondRequest';
 export * from './circleStage';
+export * from './clearRequest';
+export * from './clearResult';
 export * from './commandError';
 export * from './conflict';
 export * from './conflictKind';

@@ -75,6 +75,9 @@ export type { Group, GroupPhase } from "../generated/models";
 export {
   postApiV1SocialCircleSaveAsGroup200Response as GroupSchema,
 } from "../generated/validators";
+// 清空聊天记录（主人反馈 2026-12-08）：只对自己生效。
+export type { ClearRequest, ClearResult } from "../generated/models";
+export { postApiV1ChatClear200Response as ClearResultSchema } from "../generated/validators";
 
 // 请示主人（054）与请求收件箱（056）。
 export type { OwnerAsk, AskAnswerRequest, Requests, MissedRequest } from "../generated/models";
