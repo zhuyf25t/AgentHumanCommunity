@@ -46,7 +46,7 @@ const pairNotice = /^(\S+) 与 (\S+) (成为.+)$/;
 const oneNotice = /^(\S+) ((?:画了一个圈|加入了圈|离开了圈|把圈改名为).*)$/;
 const latin = /[A-Za-z0-9_]/;
 
-function joinMixed(pieces: readonly string[]): string {
+export function joinMixed(pieces: readonly string[]): string {
   return pieces.reduce((out, piece) => {
     const left = out.at(-1), right = piece[0];
     const gap = left !== undefined && right !== undefined && latin.test(left) !== latin.test(right);

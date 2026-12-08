@@ -1,6 +1,6 @@
 // 世界之外的统一框架（M5.2）：「我的社交」主页、我的 Agent、我的名片、用户列表共用同一条左侧导航（手机上是顶部横条）。
 // 主页的三个分区（消息 / 通讯录 / 请求）在主页内切换；在其他页面点它们会回到主页并打开对应分区。
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { usePlayerNames } from "@/pages/world/WorldPage/hooks/usePlayerNames";
 import { InviteFriend } from "@/shared/InviteFriend";
@@ -12,6 +12,8 @@ import { setDockView, type DockView } from "@/shared/stores/dockViewStore";
 import { useSession } from "@/shared/stores/sessionStore";
 import { useSocial } from "@/shared/stores/socialStore";
 import { PixelIcon, type PixelIconName } from "@/ui/PixelIcon";
+import { joinMixed } from "@/pages/world/WorldPage/functions/chat";
+import { agentLatest, agoLabel } from "./functions/agentLatest";
 
 export type HubSection = DockView | "agent" | "card" | "people";
 
@@ -36,12 +38,25 @@ function Badge({ count, tone = "hp" }: { count: number; tone?: "hp" | "mp" }) {
 
 /** 托管状态（闸门的 delegation 决定是否显示）：Agent 在线时给出位置与 HP，随世界帧实时更新；
  *  没连上时提醒主人去启动它。单独订阅，导航其余部分不跟着逐步重渲染。 */
-function AgentOnDuty() {
+function AgentOnDuty({ me }: { me: string }) {
   const gate = useLiveWorldSelect((state) => state.gate);
   const avatar = useLiveWorldSelect((state) => state.self?.avatar ?? null);
+  const { inbox, relations } = useSocial();
+  const latest = agentLatest(inbox, relations, me);
+  usePlayerNames(latest?.peer ? [latest.peer] : []);
+  const cards = useCards();
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
   if (gate?.presence.delegation !== "Agent") return null;
   const offline = gate.blockers.includes("AgentOffline");
   const where = avatar?.controller.kind === "Agent" ? `在 (${avatar.tile.x}, ${avatar.tile.y}) 附近 · HP ${avatar.controller.hp}` : null;
+  const ago = latest && agoLabel(latest.sentAt, now);
+  const peerCard = latest?.peer ? cards.get(latest.peer) : undefined;
+  const to = latest?.place ? ["在「" + latest.place + "」"] : peerCard?.kind === "known" ? ["对", peerCard.card.face.displayName] : ["在私聊里"];
+  const heading = ago ? joinMixed([ago, "替你", ...to, "说"]) : "";
   return (
     <div data-testid="hub-agent-live" data-state={offline ? "offline" : "active"} className="grid gap-0.5 text-xs">
       <span className={`flex items-center gap-1.5 font-bold ${offline ? "text-muted" : "text-[#e39be7]"}`}>
@@ -52,6 +67,14 @@ function AgentOnDuty() {
       {offline
         ? <span className="text-muted max-md:hidden">在你的电脑上启动它（例如 Codex），它会接着替你社交。</span>
         : where && <span data-testid="hub-agent-where" className="text-muted max-md:hidden">{where}</span>}
+      {latest && ago && (
+        // 主人最想知道的：它刚刚替我说了什么。点一下打开那个会话。
+        <Link to="/home" state={{ open: latest.conversation }} data-testid="hub-agent-latest"
+          className="mt-1 grid gap-0.5 rounded-[8px] bg-ground/40 px-2 py-1.5 text-muted no-underline hover:text-text max-md:hidden">
+          <span className="text-[11px]">{heading}</span>
+          <span className="line-clamp-2 text-text [overflow-wrap:anywhere]">「{latest.body}」</span>
+        </Link>
+      )}
     </div>
   );
 }
@@ -115,7 +138,7 @@ export function HubLayout({ active, title, children, onHomeView }: Props) {
           ? "border-agent/40 bg-[linear-gradient(160deg,rgb(201_100_207/0.20),rgb(79_163_255/0.08))]"
           : "border-line bg-[linear-gradient(160deg,rgb(87_199_122/0.16),rgb(79_163_255/0.10))]"}`}>
           {onDuty
-            ? <AgentOnDuty />
+            ? accountId && <AgentOnDuty me={accountId} />
             : <p className="m-0 text-xs text-muted max-md:hidden">圈聊需要人在圈里。进入世界，走进圈就能发言。</p>}
           <Link to="/" data-testid="home-enter-world" className="pixel-button !bg-human !font-bold !text-[#1d1206] max-md:!min-h-8 max-md:!px-2.5 max-md:!text-xs">
             <PixelIcon name="world" />返回世界
