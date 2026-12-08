@@ -15,6 +15,13 @@ const linkPath = "/api/v1/identity/agent";
 type Issued = PairingCodeIssued & { issuedAtMs: number; wasPaired: boolean };
 type Panel = { link: AgentLink | null; issued: Issued | null; notice: "expired" | "paired" | null };
 const emptyPanel: Panel = { link: null, issued: null, notice: null };
+// 站内切到世界页再回来时，还在有效期内的码照常显示（主人反馈：码「消失」了，不知道还能不能用）。
+// 只放在内存里：刷新、关闭页面即清空，浏览器仍不保存配对码。
+let remembered: { accountId: string; issued: Issued } | null = null;
+function rememberedPanel(accountId: string): Panel {
+  const issued = remembered?.accountId === accountId ? remembered.issued : null;
+  return issued && Date.parse(issued.expiresAt) > Date.now() ? { ...emptyPanel, issued } : emptyPanel;
+}
 
 function CodeDetails({ issued, now, disabled }: { issued: Issued; now: number; disabled: boolean }) {
   const [copy, setCopy] = useState<"idle" | "writing" | "copied" | "manual">("idle");
@@ -58,7 +65,11 @@ function CodeDetails({ issued, now, disabled }: { issued: Issued; now: number; d
 }
 
 function PairingControls({ accountId }: { accountId: string }) {
-  const [panel, setPanel] = useState<Panel>(emptyPanel);
+  const [panel, setPanel] = useState<Panel>(() => rememberedPanel(accountId));
+  useEffect(() => {
+    if (panel.issued) remembered = { accountId, issued: panel.issued };
+    else if (remembered?.accountId === accountId) remembered = null;
+  }, [accountId, panel.issued]);
   const [command, setCommand] = useState<CommandState<null>>({ kind: "idle" });
   const [confirm, setConfirm] = useState<"replace" | "revoke" | null>(null);
   const [, tick] = useState(0);
@@ -233,7 +244,9 @@ export default function AgentPage() {
             {session.kind === "signedIn" && (session.actor.via === "Human"
               ? <PairingControls key={session.actor.account.id} accountId={session.actor.account.id} />
               : <p className="agent-session agent-failure" role="alert" data-testid="agent-error">只能在浏览器中操作</p>)}
-            <p className="agent-footnote">配对码只能使用一次，10 分钟有效。再次生成会使上一个码失效。一个账号只能有一个 Agent。浏览器不会保存配对码或 Agent 凭证。</p>
+            <p className="agent-footnote">配对码只能使用一次，10 分钟有效；Agent 拿到码会先配对、再陪你做问卷，问卷不占这 10 分钟。
+              站内切换页面时码会保留；刷新或关闭页面后不再显示，但在有效期内仍可使用，拿不准就重新生成（旧码立即作废）。
+              一个账号只能有一个 Agent。浏览器不会保存配对码或 Agent 凭证。</p>
           </section>
           <aside aria-label="接入步骤" className="grid gap-3">
             <h2 className="m-0 text-xs font-medium tracking-wide text-muted">三步接入</h2>

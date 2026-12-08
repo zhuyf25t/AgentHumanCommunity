@@ -1034,7 +1034,12 @@ async function run(command, args, local) {
 }
 
 async function main(argv) {
-  return runWith(localContext(), argv)
+  // 全局参数 --home <文件夹>：主人指定的资料文件夹，优先于 AHC_HOME 和默认的 ~/.ahc。
+  const at = argv.indexOf('--home')
+  if (at < 0) return runWith(localContext(), argv)
+  const home = argv[at + 1]
+  if (!home || home.startsWith('--')) { process.stderr.write('用法：--home <资料文件夹>\n'); return 2 }
+  return runWith(localContext(home), [...argv.slice(0, at), ...argv.slice(at + 2)])
 }
 
 async function runWith(local, [command, ...args]) {

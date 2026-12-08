@@ -340,6 +340,22 @@ test("T16 pairing into two AHC_HOME directories keeps credentials isolated", asy
   }
 });
 
+test("T16b --home puts credentials in the owner's folder instead of AHC_HOME", async (t) => {
+  const token = makeToken();
+  const code = "hjkl2345";
+  markPairingSecrets(token, code);
+  const cli = await scenario(t, {
+    cache: null,
+    token: null,
+    routes: { [pairingPath]: json({ token }), [identityPath]: json({ via: "Agent" }) },
+  });
+  const folder = join(cli.home, "我的 Agent 资料");
+  assert.equal((await cli.run(["pair", code, "--home", folder, "--server", cli.baseUrl])).code, 0);
+  assert.equal(await readFile(join(folder, "token"), "utf8"), token);
+  await assert.rejects(access(join(cli.ahcHome, "token")), { code: "ENOENT" });
+  assert.equal((await cli.run(["look", "--home"])).code, 2);
+});
+
 test("T17 journal records exactly three metadata lines without request or response bodies", async (t) => {
   const sendReply = { body: "消息响应正文也不应写进日志" };
   const replies = [json(sendReply), json(paused, 423)];
@@ -364,7 +380,7 @@ test("T17 journal records exactly three metadata lines without request or respon
 });
 
 test("T18 audit every stdout, stderr, and journal snapshot from T1 through T17", () => {
-  const expectedIds = Array.from({ length: 17 }, (_, index) => "T" + (index + 1));
+  const expectedIds = Array.from({ length: 17 }, (_, index) => "T" + (index + 1)).flatMap(id => id === "T16" ? [id, "T16b"] : [id]);
   assert.deepEqual([...captured.keys()], expectedIds);
   assert.ok(secretValues.size >= expectedIds.length, "expected the credentials and pairing codes from T1–T17");
   for (const [id, snapshots] of captured) {
