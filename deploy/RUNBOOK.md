@@ -1,0 +1,140 @@
+# RUNBOOK · 线上服务器的日常操作（M6 W6）
+
+每一步都是可以照抄的命令。约定：
+
+- 服务器：腾讯云轻量应用服务器（香港），Ubuntu 24.04，登录用户 `ubuntu`，只允许 SSH 密钥登录。
+- 部署目录：`/srv/ahc`。里面有 `docker-compose.prod.yml`、`Caddyfile`、`.env`（秘密，只在服务器上）、`releases/`（每次发布的 jar）、`backups/`（数据库备份）、`current-tag` / `previous-tag`（现在和上一个版本的提交号）。
+- 下文 `<IP>` 是服务器公网 IP，`<域名>` 是 `.env` 里的 `AHC_DOMAIN`。
+- 在 `/srv/ahc` 里，`dc` 是下面这个命令的简写（第一次登录时执行一次 `echo "alias dc='docker compose -f /srv/ahc/docker-compose.prod.yml'" >> ~/.bashrc && . ~/.bashrc`）：
+  ```bash
+  docker compose -f /srv/ahc/docker-compose.prod.yml
+  ```
+  `dc` 需要知道版本号：`export AHC_IMAGE_TAG=$(cat /srv/ahc/current-tag)`（也可以写进 `~/.bashrc`）。
+
+## 0. 三个容器是什么
+
+| 容器 | 作用 | 对外 |
+|---|---|---|
+| `caddy` | HTTPS 证书（自动申请、自动续期）、http 跳 https、反向代理、安全头 | 80、443 |
+| `backend` | 游戏服务器（Java），网页和 Agent Skill 文件也由它提供 | 不对外 |
+| `postgres` | 数据库，数据在 Docker 卷 `ahc_pgdata` 里 | 不对外，只在内部网络 |
+
+## 1. 首次开服
+
+前提：所有者已按 [OWNER-SERVER-SETUP.md](OWNER-SERVER-SETUP.md) 买好服务器、域名，DNS 的 A 记录指向 `<IP>`，云控制台防火墙开了 22 / 80 / 443，部署公钥已加进服务器。
+
+1. **在开发机上**把部署文件传上去（只传脚本，不发布）：
+   ```powershell
+   scp -i $HOME\.ssh\ahc_deploy deploy\server-bootstrap.sh ubuntu@<IP>:/tmp/
+   ```
+2. **在服务器上**初始化（装 Docker、防火墙、只允许密钥登录、fail2ban、自动安全更新、交换分区、建 `/srv/ahc`）：
+   ```bash
+   sudo bash /tmp/server-bootstrap.sh
+   exit
+   ```
+   重新 `ssh` 登录一次（docker 用户组生效）。
+3. **在开发机上**第一次推送（会上传 `deploy/` 的全部文件和 jar；这一次因为还没有 `.env`，最后一步会提示缺少 `.env` 并停下）：
+   ```powershell
+   powershell -File scripts\deploy\push.ps1 -Server ubuntu@<IP>
+   ```
+4. **在服务器上**填 `.env`（数据库密码在服务器上生成，不经过聊天）：
+   ```bash
+   cd /srv/ahc
+   cp .env.prod.example .env && chmod 600 .env
+   sed -i "s/^AHC_DB_PASSWORD=.*/AHC_DB_PASSWORD=$(openssl rand -hex 24)/" .env
+   nano .env        # 把 AHC_DOMAIN 改成 <域名>；有对象存储就填 AHC_BACKUP_S3_*
+   ```
+5. **发布**：在开发机上再运行一次第 3 步的命令（或在服务器上 `bash deploy.sh <提交号>`，提交号是 `releases/` 里的目录名）。看到「发布成功」后浏览器打开 `https://<域名>`。
+6. **每天自动备份**（北京时间 12:17，即 UTC 04:17）：
+   ```bash
+   (crontab -l 2>/dev/null; echo '17 4 * * * cd /srv/ahc && bash backup.sh >> backups/backup.log 2>&1') | crontab -
+   bash /srv/ahc/backup.sh first        # 立刻备份一次，确认能用
+   cat /srv/ahc/backups/last-status     # 应该是 ok ...
+   ```
+7. **外部可用性探测（可选）**：在 UptimeRobot 一类免费服务里加一个 HTTP 监控，地址 `https://<域名>/api/v1/health`，间隔 5 分钟。
+
+## 2. 发布新版本
+
+开发机上，代码已提交：
+
+```powershell
+powershell -File scripts\deploy\push.ps1 -Server ubuntu@<IP>
+```
+
+脚本会：构建 jar → 上传 → 服务器上发布前备份 → 换新版本 → 检查健康 → **失败自动换回上一个版本**。玩家会断线几秒，浏览器会自动重连。
+
+只改了部署文件（`Caddyfile`、`docker-compose.prod.yml`）而 jar 没变时，加 `-SkipBuild`。
+
+## 3. 回滚
+
+**自动回滚**已经包含在发布里。手动回到上一个版本：
+
+```bash
+cd /srv/ahc && bash deploy.sh "$(cat previous-tag)"
+```
+
+如果新版本带了数据库迁移（`backend/src/main/resources/db/migration/` 里多了 `V*.sql`），旧版本可能读不了新结构。这时用发布前的备份恢复（见第 5 节），备份文件名是 `backups/ahc-<时间>-before-<新提交号>.dump`。
+
+## 4. 查看状态与日志
+
+```bash
+cd /srv/ahc && export AHC_IMAGE_TAG=$(cat current-tag)
+dc ps                                  # 三个容器都应该是 Up (healthy)
+curl -s https://<域名>/api/v1/health   # {"ok":true}
+dc logs --tail 100 backend             # 游戏服务器日志
+dc logs --tail 50 caddy                # 证书与访问日志
+cat backups/last-status                # 最近一次备份
+df -h / && free -h                     # 磁盘与内存
+docker stats --no-stream               # 每个容器的 CPU / 内存
+```
+
+日志按大小自动轮转（每个容器最多 5 × 20 MB），不会塞满磁盘。
+
+## 5. 从备份恢复
+
+```bash
+cd /srv/ahc
+ls -lt backups/*.dump | head          # 选一个备份
+bash restore.sh backups/ahc-20261208T041700Z.dump
+```
+
+脚本会再三确认（输入 `yes`），先做一份「恢复前」备份，再覆盖数据库并重启游戏服务器。
+
+备份只在对象存储里时，先下载回来：在 COS 控制台下载 `db/` 下的文件，用 `scp` 传到服务器的 `/srv/ahc/backups/`。
+
+## 6. 重启
+
+```bash
+cd /srv/ahc && export AHC_IMAGE_TAG=$(cat current-tag)
+dc restart backend      # 只重启游戏服务器（玩家断线几秒）
+dc up -d                # 容器被停掉后重新拉起
+sudo reboot             # 整台机器重启；Docker 开机自启，三个容器会自己起来
+```
+
+## 7. 换服务器
+
+1. 旧服务器上：`bash /srv/ahc/backup.sh move`，把最新的 `.dump` 用 `scp` 下载到本地。
+2. 新服务器按第 1 节做 1–5 步（`.env` 里数据库密码可以重新生成）。
+3. 把 `.dump` 传到新服务器的 `/srv/ahc/backups/`，运行 `bash restore.sh backups/<文件>`。
+4. 域名的 A 记录改成新 IP（几分钟到几小时生效）。Caddy 会在新机器上自动申请证书。
+5. 确认新服务器正常后再退掉旧服务器。
+
+## 8. 轮换秘密
+
+- **数据库密码**：
+  ```bash
+  cd /srv/ahc && export AHC_IMAGE_TAG=$(cat current-tag)
+  NEW=$(openssl rand -hex 24)
+  dc exec -T postgres psql -U ahc -d ahc -c "ALTER USER ahc PASSWORD '$NEW';"
+  sed -i "s/^AHC_DB_PASSWORD=.*/AHC_DB_PASSWORD=$NEW/" .env
+  dc up -d backend
+  ```
+- **对象存储密钥**：在腾讯云 CAM 给子用户新建密钥 → 改 `.env` 的 `AHC_BACKUP_S3_*` → `bash backup.sh` 试一次 → 删掉旧密钥。
+- **部署 SSH 密钥**：在 `~/.ssh/authorized_keys` 里删掉对应的那一行。
+
+## 9. 被刷或被攻击时
+
+- 注册 / 登录 / 配对按 IP 每分钟 `AHC_RATE_UNAUTH_PER_MIN` 次（默认 30），超了返回 429；日志里搜 `AHC_RATE_LIMIT_STATS` 看拒绝次数。
+- 已登录玩家和 Agent 各有令牌桶限流，刷消息会被 429。
+- 某个 IP 一直在刷：`sudo ufw insert 1 deny from <那个IP>`。
+- 流量大到服务器扛不住（DDoS）：轻量服务器自带基础防护；更大的攻击需要在前面加 CDN，见 guide/06 §6.8。

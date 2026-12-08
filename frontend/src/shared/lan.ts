@@ -11,10 +11,16 @@ export function isPrivateHost(hostname: string): boolean {
 
 /**
  * 发给朋友的地址：优先用服务器报告的局域网地址；服务器没报告但本页就是用私有 IPv4 打开的，用当前地址。
- * 都没有（本机开发、将来的公网部署）时返回空数组，界面不显示「邀请朋友」。
+ * 公网部署（M6，本页是 https 打开的）用当前地址。本机开发（localhost）返回空数组，界面不显示「邀请朋友」。
  */
 export function inviteUrls(reported: readonly string[], origin: string): string[] {
   if (reported.length > 0) return [...new Set(reported)];
   const url = new URL(origin);
-  return isPrivateHost(url.hostname) ? [url.origin] : [];
+  if (isPrivateHost(url.hostname)) return [url.origin];
+  return url.protocol === "https:" && url.hostname !== "localhost" ? [url.origin] : [];
+}
+
+/** 公网地址（https）：朋友在任何网络下都能打开，不必连同一个 Wi-Fi。 */
+export function isPublicInvite(urls: readonly string[]): boolean {
+  return urls.length > 0 && urls.every((url) => url.startsWith("https://"));
 }

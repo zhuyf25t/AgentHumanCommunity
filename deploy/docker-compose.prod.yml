@@ -1,0 +1,83 @@
+# 生产编排（M6 W1）。在服务器的 /srv/ahc 目录里运行：
+#   AHC_IMAGE_TAG=<提交号> docker compose -f docker-compose.prod.yml up -d
+# 一般不手敲，用 deploy.sh（发布）和 RUNBOOK.md 里的命令。
+#
+# 三个容器：
+#   caddy    —— 唯一对公网开放（80/443）。自动申请 HTTPS 证书，反向代理到 backend（含 WebSocket），加安全头。
+#   backend  —— 游戏服务器（jar 内含前端页面）。不对公网开放端口，只有 caddy 能连到它。
+#   postgres —— 数据库。只在内部网络里，公网与 caddy 都连不到。
+# 秘密（数据库密码等）只在同目录的 .env 里，见 .env.prod.example；.env 不进仓库。
+
+name: ahc
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ahc
+      POSTGRES_USER: ahc
+      POSTGRES_PASSWORD: ${AHC_DB_PASSWORD:?在 .env 里设置 AHC_DB_PASSWORD}
+    command: ["postgres", "-c", "shared_buffers=256MB", "-c", "max_connections=60", "-c", "log_min_duration_statement=1000"]
+    shm_size: 128mb
+    mem_limit: 768m
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ahc -d ahc"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    logging: &logging
+      driver: json-file
+      options: { max-size: "20m", max-file: "5" }
+
+  backend:
+    image: ahc-backend:${AHC_IMAGE_TAG:?用 deploy.sh 发布，或先 export AHC_IMAGE_TAG=<提交号>}
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      AHC_HTTP_HOST: 0.0.0.0
+      AHC_HTTP_PORT: "8080"
+      AHC_PUBLIC_ORIGIN: https://${AHC_DOMAIN:?在 .env 里设置 AHC_DOMAIN}
+      AHC_COOKIE_SECURE: "true"
+      AHC_TRUST_PROXY: "true"
+      AHC_SERVE_WEB: "true"
+      AHC_MAP_PATH: bundled
+      AHC_DB_URL: jdbc:postgresql://postgres:5432/ahc
+      AHC_DB_USER: ahc
+      AHC_DB_PASSWORD: ${AHC_DB_PASSWORD}
+      AHC_RATE_UNAUTH_PER_MIN: ${AHC_RATE_UNAUTH_PER_MIN:-30}
+    mem_limit: 1536m
+    networks: [internal, edge]
+    logging: *logging
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [backend]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      AHC_DOMAIN: ${AHC_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    mem_limit: 256m
+    networks: [edge]
+    logging: *logging
+
+networks:
+  # internal: true —— 这个网络里的容器连不到外网，外网也连不进来。
+  internal: { internal: true }
+  edge: {}
+
+volumes:
+  pgdata: {}
+  caddy_data: {}
+  caddy_config: {}

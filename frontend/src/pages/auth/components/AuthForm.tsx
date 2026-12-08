@@ -117,6 +117,11 @@ export function AuthForm({ mode }: { mode: Mode }) {
                   {submitting ? (registering ? "注册中…" : "登录中…") : (registering ? "注册" : "登录")}
                 </button>
               </fieldset>
+              {registering && (
+                <p className="auth-privacy" data-testid="auth-privacy">
+                  我们保存你的邮箱（只用于登录，不公开）、名片与聊天消息。昵称、名片和你在世界里的位置其他人看得到。
+                </p>
+              )}
               {command.kind === "failed" && (
                 <p className="auth-error" data-testid="auth-error" role="alert">{failureMessage(command.failure, mode)}</p>
               )}

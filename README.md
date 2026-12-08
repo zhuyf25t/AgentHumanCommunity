@@ -1205,12 +1205,16 @@ loop {
 
 ### 14.2 线上
 
-- **一台云服务器**：2 vCPU / 4GB / Ubuntu 24.04 起步。
-- **域名**：若服务器在中国大陆，域名需要 **ICP 备案**（周期通常 1–3 周，需提前办理）；在境外则无需备案。
-- `deploy/docker-compose.prod.yml`：`caddy`（TLS + 托管前端构建产物 + 反代）、`backend`（Temurin JRE 镜像）、`postgres`（数据卷持久化）。
-- **配置只通过环境变量**（`AppConfig` 是唯一读取处）：`AHC_DB_URL`、`AHC_DB_USER`、`AHC_DB_PASSWORD`、`AHC_HTTP_PORT`、`AHC_PUBLIC_ORIGIN`、`AHC_COOKIE_SECURE`、`AHC_MAP_PATH`。本地与线上的差异**只在这些变量里**。
-- **备份**：每日 `pg_dump` 到对象存储，保留 14 天；`RUNBOOK.md` 写明恢复步骤并至少演练一次。
-- **发布**：v1 手动 `deploy.sh`（构建镜像 → 上传 → `compose up -d` → 健康检查 `GET /api/v1/health`）；稳定后再接 CI。
+（M6 实际方案，2026-12-08；操作步骤见 [deploy/RUNBOOK.md](deploy/RUNBOOK.md)，所有者租服务器见 [deploy/OWNER-SERVER-SETUP.md](deploy/OWNER-SERVER-SETUP.md)，原理见 [guide/06](guide/06-network-and-launch.md)。）
+
+- **一台云服务器**：腾讯云轻量应用服务器**香港** 2 vCPU / 4GB / Ubuntu 24.04（所有者决定 Q4，境外免备案）。
+- **同一份产物**：线上与局域网包都用 `scripts/lan/build` 构建的 `ahc-lan.jar`（前端页面、Skill 文件、地图都打在里面）。jar 在开发机构建，服务器上不编译。
+- `deploy/docker-compose.prod.yml`：`caddy`（自动 HTTPS、http 跳 https、反代含 WebSocket、安全头与 CSP，唯一对外开 80/443）、`backend`（`deploy/backend.Dockerfile`：Temurin 21 JRE，非 root，内存上限 1.5 GB，健康检查）、`postgres:16`（数据卷持久化，只在 `internal: true` 的内部网络里）。
+- **配置只通过环境变量**（`AppConfig` 是唯一读取处）：`AHC_DB_URL`、`AHC_DB_USER`、`AHC_DB_PASSWORD`、`AHC_HTTP_HOST`、`AHC_HTTP_PORT`、`AHC_PUBLIC_ORIGIN`、`AHC_COOKIE_SECURE`、`AHC_MAP_PATH`（`bundled` = 用 jar 里的地图）、`AHC_RATE_UNAUTH_PER_MIN`，以及 M6 新增的 `AHC_TRUST_PROXY`（限流取 Caddy 写的 `X-Forwarded-For` 最右项，且只信来自内网的请求）、`AHC_SERVE_WEB`（后端提供网页）。秘密只在服务器的 `/srv/ahc/.env`。
+- **健康检查**：`GET /api/v1/health`，数据库连得上 200，否则 503（不进契约）。
+- **备份**：`deploy/backup.sh` 每天 `pg_dump -Fc`，本地与对象存储各保留 14 天；`deploy/restore.sh` 恢复。
+- **发布**：开发机 `scripts/deploy/push.ps1` → 服务器 `deploy/deploy.sh`：发布前备份 → 换镜像 → 健康检查 → 失败自动回到上一个版本。稳定后再接 CI。
+- **服务器加固**：`deploy/server-bootstrap.sh`（ufw 只开 22/80/443、SSH 只允许密钥、fail2ban、自动安全更新、2 GB 交换分区）；过期会话与配对码每小时清理。
 
 ### 14.3 容量估算
 
@@ -1273,7 +1277,7 @@ Claude 派发（看板 TODO）→ Codex 领取（回执 DOING）→ Codex 在受
 | **M4 Agent 入场** | 配对、托管切换、Agent 闸门（`agentLastSeen`、`Paused` 拦截、`agent/gate`）、observe（含 `ack`）/move-to、遭遇记录、`tools.json`、`ahc.mjs`、SKILL.md、问卷、RiskFlag、本地披露检查 | 一个真实的 Codex 通过 Skill 进入世界并和人类在圈里聊天；以"Agent 暂停 / 恢复"为观测点，在真实浏览器中重跑三个在场场景，外加短暂断网与人类接管 |
 | **M4.5 体验重构** | 按格移动 + 点击寻路、视线视野；Agent 身体模式、`agent/wait`·`look`·`act`、精简工具清单、新 SKILL.md；前端视觉重做（Claude 编写视觉层，Codex 接线）、模拟模式；请示（§18） | §18.6 的体验指标全部达标；M1–M4 的回归检查仍通过 |
 | **M5 永久关系与平衡** | 永久好友、群、驱赶与 HP、屏蔽、数值调参（驱赶与 HP **不推迟**，D-047） | 规则测试全部通过；一次 10 人以上的试玩 |
-| **M6 上线** | 服务器、域名（备案）、HTTPS、备份、限流压测、RUNBOOK | 公网地址可访问；备份恢复演练完成 |
+| **M6 上线** | 香港服务器（免备案）、域名、HTTPS、Docker 编排、备份恢复、发布与自动回滚、限流（含代理后的真实 IP）、RUNBOOK、Walk 逐步序号（066）（工单 067） | 发布 `m6` 时：仓库内全部测试与移动 e2e 通过，jar 以生产配置在本地跑通（Docker 编排在服务器首次部署时验证）；上线后（所有者租好服务器）：公网地址可访问、多网络试玩、备份恢复演练完成（067 §4） |
 
 ---
 

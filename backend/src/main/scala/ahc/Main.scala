@@ -48,7 +48,7 @@ object Main extends IOApp.Simple:
 
   private[ahc] def serve(config: AppConfig, reset: Boolean): IO[Unit] =
     val server = for
-      map <- Resource.eval(if config.lan then MapLoader.bundled else MapLoader.load(config.mapPath))
+      map <- Resource.eval(if config.lan || config.mapBundled then MapLoader.bundled else MapLoader.load(config.mapPath))
       db <- if config.lan then LanDatabase.resource(reset) else Resource.pure[IO, ahc.infrastructure.DbConfig](config.db)
       xa <- Database.resource(db)
       bus <- EventBus.live
@@ -75,15 +75,24 @@ object Main extends IOApp.Simple:
       _ <- agent.listen
       limits = RateLimits.default
       monitoredLimiter <- Resource.eval(RateLimiter.monitored(
-        limits.copy(unauthenticated = limits.unauthenticated.copy(rate = config.rateUnauthPerMin.toDouble / 60.0))))
+        // 桶容量至少等于每分钟次数：同一出口 IP（宿舍、校园网）的人可以一起注册登录，平均速率仍受限。
+        limits.copy(unauthenticated = limits.unauthenticated.copy(rate = config.rateUnauthPerMin.toDouble / 60.0,
+          burst = math.max(limits.unauthenticated.burst, config.rateUnauthPerMin)))))
       (limiter, logRateStats) = monitoredLimiter
       _ <- Resource.make(logRateStats)(_ => logRateStats)
       rateLimitMaintenance = Stream.awakeEvery[IO](60.seconds).evalMap { _ =>
         limiter.prune *> logRateStats
       }.compile.drain
       _ <- Resource.make(rateLimitMaintenance.start)(_.cancel)
+      prune = Stream.awakeEvery[IO](1.hour).evalMap { _ =>
+        IdentityApi.pruneExpired(xa).void.handleErrorWith(error =>
+          IO.println(s"过期会话清理失败，将在下一轮重试（${error.getClass.getSimpleName}）"))
+      }.compile.drain
+      _ <- Resource.make(prune.start)(_.cancel)
+      health = { import doobie.implicits.*; sql"SELECT 1".query[Int].unique.transact(xa).map(_ == 1) }
       app = ApiRouter.configured(Auth.live(identity, gateway, limiter), identity, profile, world, gateway, chat, social, agent,
-        config.cookieSecure, config.publicOrigin, limiter, Option.when(config.lan)(config.port.value))
+        config.cookieSecure, config.publicOrigin, limiter, Option.when(config.lan)(config.port.value),
+        serveWeb = config.serveWeb, trustProxy = config.trustProxy, health = health)
       http <- HttpServer.resource(config, app)
       _ <- Resource.eval(IO.whenA(config.lan) {
         LanHttp.addresses(config.port.value).flatMap { info =>

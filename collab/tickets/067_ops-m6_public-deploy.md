@@ -62,7 +62,14 @@
 ## 进度
 
 - 2026-12-08：m5.3 发布（`main` = `m5.3` = `982308b`）。实验机负载下 m2-load A9、m45-qa-world A6/A7 卡在时间阈值：10 个浏览器在 2 核上、步长 250ms 与发送周期 250ms 相等，Walk 在一步之内挤到一起时 `queued` 被覆盖。W0 要让每个 Walk 都有明确的确认。下一步：W0。
-- 等所有者回答：Q3（注册方式）；Agent 凭证能否删好友、屏蔽、退群、改群名（humanOnly）。
+- 2026-12-08（所有者：加紧，m6 先发，再写一步步的租服务器手册；24 小时内用 Codex 开 NPC 大规模测试）：
+  - **W0 完成**（066）：Walk/Correction/Status 带 seq；服务器排队上限 2 → 4（负载下浏览器计时器一次补发 3 个 Walk，排 2 个会误判刷帧）。m2-load 10 人 × 240 步：全员 `accepted + wall = sent`、0 unexplained、0 unmatched Correction（之前 158 个错误）；剩下的只有实验机上的确认延迟（p95 270–350ms，阈值 150ms），与 m5.3 判定相同，属环境。m1-walk 2 秒走 8 格、0 Correction。别人的角色改为「带余量的追赶」（`chase.ts`），包晚到 70ms 内不停顿。
+  - **W2 完成**：`AHC_TRUST_PROXY`（限流取 `X-Forwarded-For` 最右项，只信内网来源）、`AHC_SERVE_WEB`、`AHC_MAP_PATH=bundled`、Secure Cookie 要求 https Origin；`GET /api/v1/health`；每小时清理过期会话与配对码。
+  - **W1/W3/W4/W6 完成**（Claude 代做，D-067）：`backend.Dockerfile`、`docker-compose.prod.yml`、`Caddyfile`、`.env.prod.example`、`server-bootstrap.sh`、`backup.sh`、`restore.sh`、`deploy.sh`（发布前备份、健康检查、自动回滚）、`scripts/deploy/push.ps1`、`RUNBOOK.md`。实验机没有 Docker：编排与 Caddy 在服务器首次部署时验证。
+  - **W7/W8 完成**：公网「邀请朋友」显示 https 地址；注册页隐私说明；README §14/§16、`PLAY-ONLINE.md`、guide/06、所有者手册（含 Codex NPC 压测 `scripts/lab/npc-swarm.mjs`）。
+  - Q3 先按 A（开放注册 + 按 IP 限流，生产默认每分钟 30 次）发布，被刷再加邀请码。Q12：部署公钥 `deploy/claude-deploy.pub`。
+  - 剩余（服务器到手后）：W5 压测、W9 验收（§4），在真实服务器上做。
+- 等所有者回答：Agent 凭证能否删好友、屏蔽、退群、改群名（humanOnly）。
 
 ## 5. 不在 M6
 

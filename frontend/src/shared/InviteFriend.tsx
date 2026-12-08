@@ -1,8 +1,8 @@
-// 「邀请朋友」（M5.1，D-065）：显示发给同一 Wi-Fi 朋友的地址，一键复制。没有可分享的局域网地址时不显示。
+// 「邀请朋友」（M5.1，D-065；M6 加公网）：显示发给朋友的地址，一键复制。局域网包显示局域网地址，公网部署显示 https 地址；本机开发不显示。
 import { useEffect, useRef, useState } from "react";
 import { getJson } from "@/infrastructure/httpClient";
 import { PixelIcon } from "@/ui/PixelIcon";
-import { inviteUrls, LanInfoSchema } from "./lan";
+import { inviteUrls, isPublicInvite, LanInfoSchema } from "./lan";
 
 function useInviteUrls(): string[] {
   const [reported, setReported] = useState<string[]>([]);
@@ -55,6 +55,7 @@ export function InviteFriend({ placement }: { placement: "world" | "home" }) {
   }, [open]);
   if (urls.length === 0) return null;
   const home = placement === "home";
+  const online = isPublicInvite(urls);
   return (
     <div ref={box} className="relative">
       <button type="button" data-testid="invite-friend" aria-expanded={open} onClick={() => setOpen((v) => !v)}
@@ -66,9 +67,11 @@ export function InviteFriend({ placement }: { placement: "world" | "home" }) {
       {open && (
         <div role="dialog" aria-label="邀请朋友" data-testid="invite-panel"
           className={`absolute z-40 grid w-[280px] gap-2 rounded-[12px] border border-line bg-panel-solid p-3 text-xs shadow-[0_10px_40px_rgb(0_0_0/0.5)] ${home ? "bottom-full left-0 mb-2 max-md:fixed max-md:inset-x-3 max-md:bottom-auto max-md:top-24 max-md:mb-0 max-md:w-auto" : "left-0 top-full mt-2"}`}>
-          <b className="text-sm text-text">把这个地址发给同一 Wi-Fi 的朋友</b>
+          <b className="text-sm text-text">{online ? "把这个地址发给朋友" : "把这个地址发给同一 Wi-Fi 的朋友"}</b>
           {urls.map((url) => <UrlRow key={url} url={url} />)}
-          <p className="m-0 text-muted">朋友用浏览器打开、注册一个账号，就能和你进入同一个世界。打不开时，看看开服电脑的防火墙是否允许了「专用网络」。</p>
+          <p className="m-0 text-muted">{online
+            ? "朋友在任何网络下（手机流量也可以）用浏览器打开、注册一个账号，就能和你进入同一个世界。"
+            : "朋友用浏览器打开、注册一个账号，就能和你进入同一个世界。打不开时，看看开服电脑的防火墙是否允许了「专用网络」。"}</p>
         </div>
       )}
     </div>

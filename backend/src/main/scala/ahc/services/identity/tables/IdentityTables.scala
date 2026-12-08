@@ -35,6 +35,13 @@ private[identity] object IdentityTables:
     sql"""SELECT id, email::text, handle, password_hash
           FROM accounts WHERE email = ${email.value}::public.citext""".query[(Account, String)].option
 
+  /** 删掉过期的登录会话与配对码（M6）：查询本来就带 `expires_at > now()`，删除只是不让表无限长。 */
+  def pruneExpired: ConnectionIO[Int] =
+    for
+      sessions <- sql"DELETE FROM human_sessions WHERE expires_at <= now()".update.run
+      codes <- sql"DELETE FROM pairing_codes WHERE expires_at <= now()".update.run
+    yield sessions + codes
+
   def addSession(id: AccountId, tokenHash: Array[Byte]): ConnectionIO[Unit] =
     sql"""INSERT INTO human_sessions (token_hash, account_id, expires_at)
           VALUES ($tokenHash, ${id.value}, now() + interval '720 hours')""".update.run.void

@@ -33,6 +33,9 @@ object IdentityApi:
       case error: SQLException if error.getSQLState == "23505" => retryHashCollision(action)
     }
 
+  /** 定时清理过期会话与配对码，返回删除的行数（Main 每小时调用一次）。 */
+  def pruneExpired(xa: Transactor[IO]): IO[Int] = IdentityTables.pruneExpired.transact(xa)
+
   def live(xa: Transactor[IO]): IdentityApi = new IdentityApi: // [FROZEN]
     def register(request: RegisterRequest): IO[Either[CommandError, (SessionToken, Actor)]] =
       for

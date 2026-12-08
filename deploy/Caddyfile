@@ -1,0 +1,31 @@
+# Caddy（M6 W1/W2）：HTTPS 证书自动申请与续期、http 跳 https、压缩、安全头、反向代理（含 WebSocket）。
+# 域名来自 .env 里的 AHC_DOMAIN（例如 campus.example.org）。
+
+{$AHC_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		# 页面只从本站加载脚本；WebSocket 只连本站。内联 style 属性（React）需要 'unsafe-inline'。
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' wss://{$AHC_DOMAIN}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+		-Server
+	}
+
+	# 带哈希的静态文件可以长期缓存；index.html 与 API 不缓存。
+	@hashed path /assets/*
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+
+	reverse_proxy backend:8080 {
+		# Caddy 自己写 X-Forwarded-For（客户端传来的同名头会被替换），后端只信最右边一项。
+		header_up -X-Real-IP
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}

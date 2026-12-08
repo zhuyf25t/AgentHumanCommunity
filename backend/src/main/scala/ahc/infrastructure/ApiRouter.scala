@@ -64,6 +64,16 @@ object ApiRouter:
         case AgentRoutes.limitInput => invalid("limit", "每页须为 1–20 条。")
         case _ => fallback(ctx)
 
+  /** 部署健康检查（M6 W4）：`GET /api/v1/health`，数据库连得上返回 200，否则 503。不进契约，前端不用。 */
+  private def healthRoute(health: IO[Boolean]): org.http4s.HttpRoutes[IO] =
+    import org.http4s.{Method, Response, Status}
+    org.http4s.HttpRoutes.of[IO] {
+      case req if req.method == Method.GET && req.pathInfo.segments.map(_.decoded()).toList == List("api", "v1", "health") =>
+        health.handleError(_ => false).timeoutTo(scala.concurrent.duration.DurationInt(3).seconds, IO.pure(false))
+          .map(ok => Response[IO](if ok then Status.Ok else Status.ServiceUnavailable)
+            .withEntity(if ok then """{"ok":true}""" else """{"ok":false}"""))
+    }
+
   def httpApp(auth: Auth, identity: IdentityApi, profile: ProfileApi, world: WorldApi, gateway: Gateway, chat: ChatApi,
       social: SocialApi, agent: AgentApi, cookieSecure: Boolean, publicOrigin: String,
       limiter: RateLimiter = RateLimiter.unlimited): WebSocketBuilder2[IO] => HttpApp[IO] = // [FROZEN]
@@ -71,7 +81,8 @@ object ApiRouter:
 
   private[ahc] def configured(auth: Auth, identity: IdentityApi, profile: ProfileApi, world: WorldApi,
       gateway: Gateway, chat: ChatApi, social: SocialApi, agent: AgentApi, cookieSecure: Boolean,
-      publicOrigin: String, limiter: RateLimiter, lanPort: Option[Int]): WebSocketBuilder2[IO] => HttpApp[IO] =
+      publicOrigin: String, limiter: RateLimiter, lanPort: Option[Int], serveWeb: Boolean = false,
+      trustProxy: Boolean = false, health: IO[Boolean] = IO.pure(true)): WebSocketBuilder2[IO] => HttpApp[IO] =
     val options = Http4sServerOptions.customiseInterceptors[IO]
       .decodeFailureHandler(decodeFailures)
       // Tapir 的缺省解码日志可带原始请求体、Cookie 或解析异常。
@@ -84,7 +95,7 @@ object ApiRouter:
         AgentRoutes.serverEndpoints(auth, gateway, IO(toolsBody), agent) :+
         LanHttp.info.serverLogicSuccess[IO](_ => lanPort.fold(IO.pure(LanInfo(Nil)))(LanHttp.addresses)))
     builder =>
-      val api = WsRoutes.routes(identity, gateway, publicOrigin, builder, lanMode = lanPort.nonEmpty) <+> routes
-      val all = if lanPort.isDefined then api <+> LanHttp.assets else api
-      val app = RateLimit.unauthenticated(limiter)(Csrf(all.orNotFound))
+      val api = healthRoute(health) <+> WsRoutes.routes(identity, gateway, publicOrigin, builder, lanMode = lanPort.nonEmpty) <+> routes
+      val all = if lanPort.isDefined || serveWeb then api <+> LanHttp.assets else api
+      val app = RateLimit.unauthenticated(limiter, trustProxy)(Csrf(all.orNotFound))
       if lanPort.isDefined then LanHttp.guard(app) else app

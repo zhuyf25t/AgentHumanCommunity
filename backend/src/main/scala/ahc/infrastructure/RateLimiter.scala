@@ -156,7 +156,29 @@ object RateLimiter:
         }
       }
 
-/** 在 CSRF 与请求解码前对未登录端点按连接对端 IP 限流。 */
+/** 限流用的客户端地址（M6 W2）。
+  *
+  * 不信代理时取连接对端。信代理（`AHC_TRUST_PROXY=true`，后端在 Caddy 后面）时，只有对端是回环或私有地址
+  * 才读 `X-Forwarded-For`，并取**最右边**一项：那是 Caddy 亲眼看到的地址，左边的项客户端可以随便写。
+  */
+object ClientIp:
+  private def internal(host: String): Boolean =
+    com.comcast.ip4s.IpAddress.fromString(host).exists { ip =>
+      val address = ip.toInetAddress
+      address.isLoopbackAddress || address.isSiteLocalAddress || address.isLinkLocalAddress ||
+        ip.fold(_ => false, v6 => (v6.toBytes(0) & 0xfe) == 0xfc) // IPv6 ULA fc00::/7
+    }
+
+  def of(request: org.http4s.Request[IO], trustProxy: Boolean): String =
+    val peer = request.remote.map(_.host.toString)
+    val forwarded =
+      if !trustProxy || !peer.exists(internal) then None
+      else request.headers.get(org.typelevel.ci.CIString("X-Forwarded-For"))
+        .flatMap(_.toList.lastOption).flatMap(_.value.split(',').lastOption).map(_.trim)
+        .filter(value => com.comcast.ip4s.IpAddress.fromString(value).isDefined)
+    forwarded.orElse(peer).getOrElse(RateLimiter.unknownAddress)
+
+/** 在 CSRF 与请求解码前对未登录端点按客户端 IP 限流。 */
 object RateLimit:
   private val publicPostPaths = Set(
     List("api", "v1", "identity", "register"),
@@ -169,9 +191,12 @@ object RateLimit:
     val segments = path.renderString.dropWhile(_ == '/').split("/").iterator.map(Uri.decode(_)).toList
     publicPostPaths.contains(segments)
 
-  def unauthenticated(limiter: RateLimiter)(app: HttpApp[IO]): HttpApp[IO] = Kleisli { request => // [FROZEN]
+  def unauthenticated(limiter: RateLimiter)(app: HttpApp[IO]): HttpApp[IO] = // [FROZEN]
+    unauthenticated(limiter, trustProxy = false)(app)
+
+  def unauthenticated(limiter: RateLimiter, trustProxy: Boolean)(app: HttpApp[IO]): HttpApp[IO] = Kleisli { request =>
     if request.method == Method.POST && matches(request.pathInfo) then
-      val ip = request.remote.fold(RateLimiter.unknownAddress)(_.host.toString)
+      val ip = ClientIp.of(request, trustProxy)
       limiter.take(RateKey.Ip(ip)).flatMap {
         case Right(_) => app.run(request)
         case Left(error) =>

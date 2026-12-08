@@ -5,6 +5,7 @@
 .env
 .env.*
 !.env.example
+!.env.prod.example
 
 # —— 构建与运行产物 ——
 backend/target/

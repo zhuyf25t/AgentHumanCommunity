@@ -107,8 +107,8 @@ Cookie 的几个属性各管一件事：
 
 **我们要做的，按性价比排序**：
 
-1. **给 Walk 和 Correction 加序号**（约半天）。现在服务器发 Correction 时，客户端分不清这是在纠正哪一步，网络抖一下就会“被拉回去又走过来”，也就是“橡皮筋”。加序号后，客户端只重放序号之后的输入，拉回去的感觉基本会消失。
-2. **别人的角色改成指数平滑，或者带缓冲的插值**（约半天）。固定 250ms 补间对抖动很敏感：包晚到 50ms，就会先停一下再冲一下。
+1. ✅ **给 Walk 和 Correction 加序号**（066，2026-12-08 完成）。原来服务器发 Correction 时，客户端分不清这是在纠正哪一步，网络一抖就会“被拉回去又走过来”，也就是“橡皮筋”。现在 Walk 带 `seq`，客户端只重放回滚点之后的输入；服务器的排队也从“只留最后一个”改成按顺序最多排 4 个（约一秒的输入），抖动或浏览器卡顿时不再吞掉输入。排 2 个不够：实验机上 10 个浏览器同时走，计时器会一次补发 3 个 Walk。
+2. ✅ **别人的角色改成带余量的追赶**（M6，[chase.ts](../frontend/src/infrastructure/canvas/chase.ts)）。固定 250ms 补间对抖动很敏感：包晚到 50ms，就会先停一下再冲一下。纯指数平滑会让每一步“开头冲、结尾拖”，所以用的是：速度 = 1 + 0.4 ×（剩余距离 − 0.75）格/步，限制在 0.6–3 之间——平时落后约 0.75 格，速度只在 ±20% 之间起伏，包晚到 70ms 内也不停顿。
 3. **服务器放得离玩家近**（见 6.7）。北京到香港通常 30–60ms，到美国 200ms 以上。
 4. 名单改发增量，必要时改二进制（1–2 天）。人少时收益不大，到几百人同屏再做。
 5. （可选的大改）像它那样让客户端对自己的位置说了算，服务器只做合理性检查：速度、可行走格子。最丝滑，但要重新设计 world 模块的权威模型。社交游戏可以考虑，**建议上线后看实际体验再决定**。
@@ -154,14 +154,13 @@ Cookie 的几个属性各管一件事：
 
 1. **买域名**：阿里云（万网）、腾讯云 DNSPod、Cloudflare Registrar、Namecheap 都可以。在国内厂商买需要实名认证，一般 1 天内完成。**服务器在香港时，域名本身不需要 ICP 备案**。
 2. **加一条 DNS 记录**：`A  ahc.你的域名.com → 服务器公网 IP`。几分钟到几小时后全球生效。
-3. **HTTPS**：Caddy 发现自己配了这个域名，会自动向 Let's Encrypt 申请证书并定期续期，什么都不用做。整个 Caddyfile 大约 5 行：
+3. **HTTPS**：Caddy 发现自己配了这个域名，会自动向 Let's Encrypt 申请证书并定期续期，什么都不用做。实际用的是 [deploy/Caddyfile](../deploy/Caddyfile)，核心只有两行：
    ```
-   ahc.example.com {
-     handle /api/* { reverse_proxy 127.0.0.1:8080 }
-     handle /ws    { reverse_proxy 127.0.0.1:8080 }
-     handle { root * /srv/ahc/web; try_files {path} /index.html; file_server }
+   {$AHC_DOMAIN} {
+     reverse_proxy backend:8080     # 网页、/api、/ws 全交给后端；WebSocket 自动支持
    }
    ```
+   其余几行是压缩、安全头（HSTS、CSP 等）和静态文件缓存。网页不用 Caddy 托管：前端打在 jar 里由后端提供，与局域网包是同一份产物。
 4. **要不要套 Cloudflare 代理（“橙色云朵”）**：它能挡 DDoS、隐藏源站 IP，但**免费版在中国大陆没有节点**，大陆用户会绕到海外，延迟反而变高。pkusimulator 的做法是 Cloudflare 加腾讯 EdgeOne 镜像。**建议先只用 DNS（“灰色云朵”）**，被攻击了再开代理。
 
 ---
@@ -180,14 +179,16 @@ ssh -i ~/.ssh/ahc_ed25519 ubuntu@服务器IP
 3. 防火墙只开放 22、80、443。云厂商控制台里的“安全组”也要同样设置。
 4. 打开自动安全更新（Ubuntu 的 `unattended-upgrades`）。
 
-部署形态建议**先用最简单的一种**：
-- 系统：Ubuntu 24.04。
-- PostgreSQL 16：用 apt 安装，**只监听 127.0.0.1**，外网连不进来。
-- 后端：`sbt assembly` 打出一个 jar，用 systemd 托管，崩溃了自动重启。
-- 前端：`npm run build` 产出静态文件，放到 `/srv/ahc/web`，由 Caddy 提供。
-- 发布脚本：本机构建，`scp` 上传，重启服务。我可以写成一条命令 `scripts/deploy/release.ps1`。
+这四件事写成了一个脚本 [deploy/server-bootstrap.sh](../deploy/server-bootstrap.sh)，`sudo bash` 跑一次即可（它还会装 Docker、fail2ban 和 2GB 交换分区）。
 
-Docker 也可以，但对现在的规模来说多了一层需要理解的东西。等你熟悉以后再迁也不迟。
+**实际采用的部署形态（M6）：Docker Compose，三个容器**（[deploy/docker-compose.prod.yml](../deploy/docker-compose.prod.yml)）：
+- `caddy`：唯一对外开 80/443 的容器。
+- `backend`：Temurin 21 JRE 跑 `ahc-lan.jar`（网页、Skill 文件、地图都在 jar 里）。jar 在开发机上构建，服务器不装 sbt / Node。
+- `postgres:16`：放在 `internal: true` 的内部网络里，公网和 Caddy 都连不到它。
+
+本章初稿建议的是“apt 装 PostgreSQL + systemd 跑 jar”。改用 Docker 的理由：数据库版本钉死在镜像里，换服务器时 `restore.sh` 一条命令就能在新机器上复原；回滚只是换回上一个镜像标签；服务器上要装的东西只剩 Docker 一样。代价是多一层概念，所以日常操作都写成了可照抄的命令，见 [deploy/RUNBOOK.md](../deploy/RUNBOOK.md)。
+
+发布：开发机上一条命令 `scripts/deploy/push.ps1 -Server ubuntu@IP`（构建 → 上传 → 服务器上 `deploy.sh`：发布前备份 → 换镜像 → 健康检查 → 失败自动回滚）。
 
 ---
 
@@ -195,14 +196,14 @@ Docker 也可以，但对现在的规模来说多了一层需要理解的东西�
 
 | # | 改什么 | 为什么 | 工作量 |
 |---|---|---|---|
-| 1 | 限流从 `X-Forwarded-For` 取真实 IP，只信任本机代理 | 见 6.4，否则全站共用每分钟 10 次登录 | 小 |
-| 2 | 生产配置：`AHC_PUBLIC_ORIGIN=https://域名`、`AHC_COOKIE_SECURE=true`、`AHC_HTTP_HOST=127.0.0.1`、强数据库密码、`AHC_MAP_PATH` | 见 6.2、6.3 | 小 |
-| 3 | `deploy/` 补齐：Caddyfile、systemd 单元、`.env` 模板、发布脚本、备份脚本 | 现在只有开发用的 docker-compose | 中 |
-| 4 | 定期清理过期的 `human_sessions` 和 `pairing_codes` | 现在从不删除（第 3 章 review 点） | 小 |
+| 1 ✅ | 限流从 `X-Forwarded-For` 取真实 IP，只信任内网来的代理（`AHC_TRUST_PROXY`，[RateLimiter.scala](../backend/src/main/scala/ahc/infrastructure/RateLimiter.scala) 的 `ClientIp`：取最右一项） | 见 6.4，否则全站共用每分钟 10 次登录 | 小 |
+| 2 ✅ | 生产配置：`AHC_PUBLIC_ORIGIN=https://域名`、`AHC_COOKIE_SECURE=true`（且 Origin 必须是 https，否则启动报错）、强数据库密码（服务器上 `openssl rand` 生成）、`AHC_MAP_PATH=bundled`、`AHC_SERVE_WEB=true` | 见 6.2、6.3 | 小 |
+| 3 ✅ | `deploy/` 补齐：Dockerfile、compose、Caddyfile、`.env.prod.example`、`deploy.sh`、`backup.sh`、`restore.sh`、`server-bootstrap.sh`、`RUNBOOK.md` | 原来只有开发用的 docker-compose | 中 |
+| 4 ✅ | 每小时清理过期的 `human_sessions` 和 `pairing_codes` | 原来从不删除（第 3 章 review 点） | 小 |
 | 5 | 决定 Agent 凭证能不能直接调用删好友、屏蔽、退群、改群名 | 第 2.4 章 review 点：现在可以 | 小（加 `humanOnly`） |
 | 6 | 内测期加**邀请码注册** | 现在注册不需要邮箱验证，也没有验证码，公网上容易被批量注册 | 小到中 |
-| 7 | Walk/Correction 加序号，别人的角色改成平滑插值 | 6.6，丝滑度 | 1 天 |
-| 8 | 日志和监控：后端日志进 journald，外加一个免费的可用性监控（如 UptimeRobot） | 挂了要第一时间知道 | 小 |
+| 7 ✅ | Walk/Correction 加序号；别人的角色改成带余量的追赶 | 6.6，丝滑度 | 1 天 |
+| 8 ✅ | 日志和监控：容器日志按大小轮转，`GET /api/v1/health` 给外部可用性监控（如 UptimeRobot）用 | 挂了要第一时间知道 | 小 |
 | 9 | 聊天内容：举报入口和管理员删除 | 面向公众的聊天服务，内容责任在运营者 | 中 |
 
 1–5 是硬性要求；6、8 强烈建议；7、9 可以内测时边跑边做。**合计 3–5 天工作量。**

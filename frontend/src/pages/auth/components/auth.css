@@ -67,5 +67,6 @@
 }
 .auth-submit.pixel-button:hover { background: #f6a04a; }
 .auth-error { margin-top: 15px; border-left: 3px solid var(--color-danger); padding: 7px 10px; background: rgb(255 107 94 / 0.12); font-size: 14px; border-radius: 6px; }
+.auth-privacy { margin: 12px 0 0; font-size: 12px; line-height: 1.5; color: var(--color-muted); }
 .auth-switch { border-top: 1px solid var(--color-line); margin-top: 22px; padding-top: 15px; text-align: center; font-size: 14px; color: var(--color-muted); }
 .auth-switch a { font-weight: 700; color: var(--color-text); text-decoration: underline; text-underline-offset: 3px; }

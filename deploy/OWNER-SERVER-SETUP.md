@@ -1,15 +1,36 @@
-# 所有者手册：租香港服务器、买域名、交接给 Claude
+# 所有者手册：从零到上线
 
 > 写给项目所有者本人，按顺序做。每一步都写了**在哪里点、填什么、做完怎么确认**。
-> 预计 1–2 小时（不含域名实名审核，那一步通常要等几小时到 1 天）。
-> 背景见 [guide/06-network-and-launch.md](../guide/06-network-and-launch.md) §6.7–6.9；总工单见 [collab/tickets/067](../collab/tickets/067_ops-m6_public-deploy.md)。
+> 你要亲手做的只有 A、B 两部分（约 1–2 小时，另加域名实名审核，一般几小时到 1 天）。C 部分由 Claude 远程完成，D、E 是开服后的试玩和压测。
+> 原理见 [guide/06-network-and-launch.md](../guide/06-network-and-launch.md)；日常操作见 [RUNBOOK.md](RUNBOOK.md)；总工单见 [collab/tickets/067](../collab/tickets/067_ops-m6_public-deploy.md)。
 >
 > **给辅导这份流程的 Codex**：
-> - 你的角色是讲解和答疑，云控制台由所有者本人操作。
-> - 不要索要、也不要让所有者粘贴：账号密码、短信验证码、SSH 私钥（`ahc_hk` 那个**不带** `.pub` 的文件）、云 API 密钥（SecretId/SecretKey）。
+> - 你的角色是讲解和答疑，云控制台由所有者本人操作。一次只带一步，等所有者说“好了”并核对“确认”一栏再往下走。
+> - 不要索要、也不要让所有者粘贴：账号密码、短信验证码、SSH 私钥（`ahc_hk` 那个**不带** `.pub` 的文件）、云 API 密钥（SecretId / SecretKey）、数据库密码。
 > - 页面和本文不一致时，以云厂商当前页面为准，并把差异记下来，事后告诉 Claude，用来更新本文。
+> - 本文的命令分两种：`powershell` 代码块在所有者自己的 Windows 电脑上运行；`bash` 代码块在 SSH 登录服务器之后运行。
 
 ---
+
+## 先弄清 6 个概念（5 分钟）
+
+| 概念 | 一句话 | 在我们这里 |
+|---|---|---|
+| 服务器 | 一台放在机房、24 小时开着、有公网 IP 的电脑 | 腾讯云香港，2 核 4GB，Ubuntu 24.04 |
+| SSH | 在你电脑上远程打开服务器的命令行 | `ssh -i 密钥 ubuntu@IP` |
+| 密钥 | 一对文件：私钥像钥匙，只在你手里；公钥像锁，可以装到任何服务器上 | **我们只用密钥，不用密码**。给 Claude 权限 = 把 Claude 的公钥装到服务器上；收回权限 = 删掉那一行。所以你不需要、也不应该把密码发给任何人 |
+| 端口与防火墙 | 服务器上每个服务占一个“门牌号”；防火墙决定哪些门对外开 | 只开 22（SSH）、80（HTTP，只用来跳转和申请证书）、443（HTTPS 网页 + WebSocket） |
+| Docker | 把程序连同它需要的运行环境装进一个“集装箱”（容器），在哪台机器上跑都一样 | 3 个容器：`caddy`（相当于常说的 nginx，但会自动申请 HTTPS 证书）、`backend`（游戏服务器）、`postgres`（数据库） |
+| 域名与 DNS | 域名是好记的名字；DNS 的 A 记录把名字指向服务器 IP | `campus.你的域名.com → 服务器 IP` |
+
+**更新版本不是“删掉原来的项目再重新放”**。每次发布都是一个新的 Docker 镜像，旧镜像留着：
+- 新版本启动后先做健康检查，不健康就**自动换回旧版本**；
+- 数据在数据库的数据卷里，换版本不会动它；发布前还会自动备份一次；
+- 整个过程玩家只会断线几秒，浏览器自动重连。
+
+---
+
+# A. 你亲手做：租服务器、买域名
 
 ## 第 0 步 · 准备（5 分钟）
 
@@ -24,8 +45,6 @@
 
 阿里云“轻量应用服务器 · 香港”也可以，步骤几乎一样。**只选一家**：后面的域名、DNS、对象存储都在同一家，管理起来最省事。下文以腾讯云为例。
 
----
-
 ## 第 1 步 · 注册与实名（10 分钟）
 
 1. 打开 `cloud.tencent.com`，点“注册”。用微信扫码或手机号都可以。
@@ -34,15 +53,10 @@
 
 > 建议在“账号中心 → 安全设置”里打开**登录保护或二次验证**。这个账号以后能删掉整台服务器。
 
----
-
 ## 第 2 步 · 在你自己电脑上生成 SSH 密钥（5 分钟）
 
-SSH 密钥是一对文件：
 - **私钥**（`ahc_hk`）：留在你电脑上，**永远不给任何人**，包括 Claude 和 Codex。
 - **公钥**（`ahc_hk.pub`）：可以放心交给云厂商和服务器，它只能用来“认出你”。
-
-在 PowerShell 里运行：
 
 ```powershell
 ssh-keygen -t ed25519 -f "$HOME\.ssh\ahc_hk" -C "ahc-owner"
@@ -50,13 +64,11 @@ ssh-keygen -t ed25519 -f "$HOME\.ssh\ahc_hk" -C "ahc-owner"
 
 它会问 passphrase（给私钥再加一道密码）。**建议设一个并记住**；直接回车也可以，但私钥一旦泄露就没有任何保护。
 
-**确认**：下面这条命令能打印出一行以 `ssh-ed25519 AAAA...` 开头的内容，这就是公钥。
+**确认**：下面这条命令打印出一行以 `ssh-ed25519 AAAA...` 开头的内容，这就是你的公钥。
 
 ```powershell
 Get-Content "$HOME\.ssh\ahc_hk.pub"
 ```
-
----
 
 ## 第 3 步 · 购买轻量应用服务器（15 分钟）
 
@@ -65,8 +77,8 @@ Get-Content "$HOME\.ssh\ahc_hk.pub"
 | 选项 | 选什么 | 为什么 |
 |---|---|---|
 | 地域 | **中国香港** | 免备案；到大陆延迟 30–60ms |
-| 镜像 | **系统镜像 → Ubuntu Server 24.04 LTS 64bit** | 不要选“应用镜像”（例如宝塔、WordPress），也不要选 Windows |
-| 套餐 | **2 核 4GB**，系统盘 ≥ 60GB SSD，带宽 ≥ 30Mbps，月流量 ≥ 1TB | Java 后端加数据库放在 2GB 里会很挤；流量对几十人内测绰绰有余 |
+| 镜像 | **系统镜像 → Ubuntu Server 24.04 LTS 64bit** | 不要选“应用镜像”（宝塔、WordPress、Docker 镜像等），也不要选 Windows。Docker 由部署脚本安装 |
+| 套餐 | **2 核 4GB**，系统盘 ≥ 60GB SSD，带宽 ≥ 30Mbps，月流量 ≥ 1TB | Java 后端加数据库放在 2GB 里会很挤 |
 | 登录方式 | **SSH 密钥**：导入第 2 步的 `ahc_hk.pub` 内容，命名 `ahc-owner` | 不要设置 root 密码登录 |
 | 实例名 | `ahc-prod` | |
 | 购买时长 | 先买 **1 个月**（或 3 个月，看活动价） | 先试，稳定了再续 |
@@ -78,48 +90,36 @@ Get-Content "$HOME\.ssh\ahc_hk.pub"
 
 > 价格以下单页面为准。2026 年底 2 核 4GB 的香港轻量服务器，活动价大约 ¥40–100/月，原价 ¥100–200/月。如果页面价格明显高于这个范围，先停下，把截图发给 Claude 看看。
 
----
+## 第 4 步 · 云控制台的防火墙（5 分钟）
 
-## 第 4 步 · 防火墙（5 分钟）
-
-在实例详情里找到“防火墙”页签，规则**只保留**下面三条，其他（例如 3389、8888）全部删除：
+在实例详情里找到“防火墙”页签，规则**只保留**下面这些，其他（例如 3389、8888）全部删除：
 
 | 协议 | 端口 | 来源 | 用途 |
 |---|---|---|---|
 | TCP | 22 | 全部（0.0.0.0/0） | SSH 登录 |
 | TCP | 80 | 全部 | HTTP，只用来跳转到 HTTPS 和申请证书 |
 | TCP | 443 | 全部 | HTTPS 和 WebSocket |
+| UDP | 443 | 全部 | HTTP/3（可选，更快一点） |
 
-ICMP（ping）留着也可以，方便测试连通性。**不要**开放 5432（数据库）和 8080（后端）：它们只在服务器内部使用。
+ICMP（ping）留着也可以。**不要**开放 5432（数据库）和 8080（后端）：它们只在服务器内部使用。服务器里面还有第二层防火墙（ufw），部署脚本会设置成同样的规则。
 
----
+## 第 5 步 · 第一次登录服务器（5 分钟）
 
-## 第 5 步 · 第一次登录服务器（10 分钟）
-
-和登录 GPU 服务器一样。腾讯云 Ubuntu 镜像的默认用户名是 `ubuntu`：
+腾讯云 Ubuntu 镜像的默认用户名是 `ubuntu`：
 
 ```powershell
 ssh -i "$HOME\.ssh\ahc_hk" ubuntu@你的公网IP
 ```
 
-第一次连接会问 `Are you sure you want to continue connecting`，输入 `yes`。
-
-登录后依次运行：
+第一次连接会问 `Are you sure you want to continue connecting`，输入 `yes`。登录后运行：
 
 ```bash
-sudo apt update && sudo apt -y upgrade        # 更新系统，几分钟
-sudo sshd -T | grep -E 'passwordauthentication|permitrootlogin'
-free -h                                       # 看到 Mem 约 3.6Gi
-df -h /                                       # 看到 / 约 60G
-sudo reboot                                   # 重启，让内核更新生效；等 1 分钟后重新 ssh 登录
+free -h       # Mem 一行约 3.6Gi
+df -h /       # / 约 60G
+exit
 ```
 
-**确认**：
-- `passwordauthentication no`：只能用密钥登录。
-- `permitrootlogin` 显示 `no` 或 `without-password`。
-- 如果显示 `passwordauthentication yes`，先别继续，告诉 Claude，后续部署脚本会处理。
-
----
+**确认**：能登录，内存和磁盘大小对得上。其余设置（更新系统、关闭密码登录、装 Docker）由 Claude 在 C 部分用脚本完成。
 
 ## 第 6 步 · 买域名（15 分钟 + 实名审核）
 
@@ -129,9 +129,7 @@ sudo reboot                                   # 重启，让内核更新生效�
 
 **确认**：“我的域名”列表里状态为“正常”，实名认证“已通过”。
 
----
-
-## 第 7 步 · 把域名指向服务器（5 分钟，生效需要几分钟到几小时）
+## 第 7 步 · 把域名指向服务器（5 分钟，生效要几分钟到几小时）
 
 腾讯云买的域名默认用 DNSPod 解析。进入“云解析 DNS → 你的域名 → 添加记录”：
 
@@ -139,73 +137,147 @@ sudo reboot                                   # 重启，让内核更新生效�
 |---|---|---|---|
 | `campus`（或你喜欢的子域名；直接用主域名就填 `@`） | A | 第 3 步的公网 IP | 600 |
 
-用子域名（例如 `campus.你的域名.com`）的好处：主域名以后还能用来做别的，换服务器时也只需要改这一条记录。
+用子域名（例如 `campus.你的域名.com`）的好处：主域名以后还能做别的，换服务器时也只改这一条记录。
 
-**确认**（在你自己电脑上）：
+**确认**：
 
 ```powershell
 Resolve-DnsName campus.你的域名.com -Type A
 ```
 
-结果里出现你的公网 IP 就生效了。
-
----
+结果里出现你的公网 IP 就生效了。**HTTPS 证书要等这一步生效后才能申请**，所以 C 部分要在这之后。
 
 ## 第 8 步（可以稍后做）· 备份用的对象存储
 
-数据库每天的备份要放到**另一个地方**，这样服务器整台坏了也能恢复。
+数据库每天的备份除了留在服务器上，最好再放一份到**另一个地方**，这样服务器整台坏了也能恢复。不做这一步也能开服，只是备份只在服务器本地。
 
-1. 控制台搜索“对象存储 COS”，创建存储桶：
-   - 地域：**中国香港**。
-   - 访问权限：**私有读写**。
-   - 名字：例如 `ahc-backup`。
-2. 生成访问密钥时，**不要用主账号的 API 密钥**：
-   1. 到“访问管理 CAM”新建一个**子用户**，只授予这个存储桶的读写权限。
-   2. 为这个子用户生成 SecretId 和 SecretKey。
-3. 这对密钥**不要发到聊天里**。等 Claude 把部署脚本准备好以后，由你本人 SSH 登录服务器，写进 `/srv/ahc/.env.prod`。到时会给你一条可以照抄的命令。
+1. 控制台搜索“对象存储 COS”，创建存储桶：地域 **中国香港**，访问权限 **私有读写**，名字例如 `ahc-backup`（腾讯云会自动在后面加一串数字，例如 `ahc-backup-1250000000`，记下完整桶名）。
+2. 到“访问管理 CAM”新建一个**子用户**，只授予这个存储桶的读写权限，为它生成 SecretId 和 SecretKey。**不要用主账号的 API 密钥。**
+3. 这对密钥**不要发到聊天里**。C 部分完成后，你自己登录服务器填进去（第 12 步）。
 
 ---
 
-## 第 9 步 · 交接给 Claude（5 分钟）
+# B. 交接给 Claude（5 分钟）
 
-Claude 需要能登录服务器，才能部署和维护。做法是把 **Claude 的公钥**加到服务器上：
-- 你随时可以删掉这一行，Claude 就登录不了了。
-- 你的私钥始终只在你手里。
+## 第 9 步 · 把 Claude 的公钥装到服务器上
 
-1. 到时 Claude 会把一行以 `ssh-ed25519` 开头、以 `claude-ahc-deploy` 结尾的公钥发给你。
-2. 你登录服务器后运行：
-   ```bash
-   echo '这里粘贴 Claude 给你的那一整行' >> ~/.ssh/authorized_keys
-   ```
-3. 把下面这些发给 Claude，都不是秘密：
-   - 公网 IP
-   - 域名（例如 `campus.xxx.com`）
-   - 登录用户名（`ubuntu`）
-   - 服务器到期日
+Claude 的部署公钥就在仓库里：[deploy/claude-deploy.pub](claude-deploy.pub)，内容是一行：
+
+```
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMekonDIAXMS9SLDRiEWwwqwz/x77dLPQ3b+6/rEkiU5 claude-ahc-deploy
+```
+
+在你电脑上运行（把 IP 换成你的；这条命令登录服务器，把这一行追加到 `~/.ssh/authorized_keys`）：
+
+```powershell
+ssh -i "$HOME\.ssh\ahc_hk" ubuntu@你的公网IP "echo 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMekonDIAXMS9SLDRiEWwwqwz/x77dLPQ3b+6/rEkiU5 claude-ahc-deploy' >> ~/.ssh/authorized_keys && tail -n 2 ~/.ssh/authorized_keys"
+```
+
+**确认**：输出的最后一行以 `claude-ahc-deploy` 结尾。
+
+以后想收回 Claude 的权限：登录服务器，`nano ~/.ssh/authorized_keys`，删掉以 `claude-ahc-deploy` 结尾的那一行。
+
+## 第 10 步 · 告诉 Claude 这些（都不是秘密）
+
+- 公网 IP
+- 域名（例如 `campus.xxx.com`），以及 `Resolve-DnsName` 已经能查到 IP
+- 服务器到期日
 
 **不要发给任何人的东西**：账号密码、短信验证码、你的私钥文件 `ahc_hk`、COS 的 SecretKey、数据库密码。
 
 ---
 
-## 费用小结
+# C. Claude 远程开服（约 20 分钟，你不用操作）
+
+Claude 按 [RUNBOOK.md](RUNBOOK.md)「首次开服」做：
+
+1. 运行 `server-bootstrap.sh`：系统更新、装 Docker、ufw 防火墙只开 22/80/443、SSH 只允许密钥、fail2ban、自动安全更新、2GB 交换分区。
+2. 在服务器上生成 `.env`：数据库密码用 `openssl rand` 在服务器上生成，不经过聊天、不进仓库。
+3. 从开发机推送 `m6` 版本：构建 → 上传 → 启动三个容器 → Caddy 自动申请 HTTPS 证书 → 健康检查。
+4. 设置每天自动备份，并立刻备份一次。
+5. 验证：`https://你的域名` 能打开、`http` 自动跳转 `https`、外网扫不到 5432 和 8080、跨站连接 WebSocket 被拒。
+
+完成后 Claude 会告诉你地址和检查结果。
+
+## 第 11 步 · 你来验收（10 分钟）
+
+1. 电脑浏览器打开 `https://你的域名`：地址栏有锁，注册一个账号，进入世界走几步。
+2. **手机关掉 Wi-Fi、用流量**打开同一个地址，注册第二个账号。两个角色走到一起，能互相看见、搭话、私聊。
+3. 左侧「邀请朋友」显示的是 `https://你的域名`。
+
+## 第 12 步（做了第 8 步才需要）· 填对象存储密钥
+
+```powershell
+ssh -i "$HOME\.ssh\ahc_hk" ubuntu@你的公网IP
+```
+
+```bash
+cd /srv/ahc && nano .env
+```
+
+把 `AHC_BACKUP_S3_ENDPOINT` 填 `cos.ap-hongkong.myqcloud.com`，`AHC_BACKUP_S3_BUCKET` 填完整桶名，`AHC_BACKUP_S3_ACCESS_KEY_ID` 填 SecretId，`AHC_BACKUP_S3_SECRET_ACCESS_KEY` 填 SecretKey。`Ctrl+O` 回车保存，`Ctrl+X` 退出。然后试一次：
+
+```bash
+bash backup.sh test && cat backups/last-status
+```
+
+**确认**：显示 `ok ...`，COS 控制台的 `db/` 目录里出现一个 `.dump` 文件。
+
+---
+
+# D. 邀请朋友
+
+把 [PLAY-ONLINE.md](../PLAY-ONLINE.md) 里的内容（把 `<地址>` 换成你的域名）发给朋友。要点：任何网络都能打开；注册只需要邮箱、昵称、密码；想让自己的 Agent 进来，在「我的 Agent」生成配对码，把 Skill 链接 `https://你的域名/skill/SKILL.md`、服务器地址和配对码发给 Agent。
+
+内测期是**开放注册**，有按 IP 的限流（每个 IP 每分钟 30 次注册 / 登录 / 配对）。如果发现被陌生人批量注册，告诉 Claude 加邀请码。
+
+---
+
+# E. 用 Codex 开一批 NPC 做大规模测试
+
+目的：让世界里一直有“人”，朋友进来就有人可以聊；同时测服务器在几十个角色下的表现。2 核 4GB 的服务器带 100 名玩家没问题，NPC 开 10–20 个都很宽松；限制在跑 NPC 的那台电脑上（每个 NPC 约 150–250MB 内存）。
+
+每个 NPC 是：一个测试账号（`@example.invalid` 邮箱、随机密码）+ 一个无头浏览器页面（让托管闸门保持打开）+ 一个 Codex CLI 进程（只读沙箱，只能用本游戏的工具）。脚本是 [scripts/lab/npc-swarm.mjs](../scripts/lab/npc-swarm.mjs)，用的是**运行它那台电脑上已登录的 Codex CLI 的额度**。
+
+**方式一（推荐）**：告诉 Claude「开 N 个 NPC，跑 M 小时」，Claude 在实验机上运行。
+
+**方式二**：在你自己的电脑上让 Codex 运行。前提：克隆了仓库、装了 Node.js ≥ 20、`frontend` 目录里 `npm install` 过、Codex CLI 已登录、装了 Edge 或 Chrome。在仓库根目录：
+
+```powershell
+node scripts/lab/npc-swarm.mjs --base https://你的域名 --count 6 --minutes 120
+```
+
+用 Chrome 时加 `--browser "C:/Program Files/Google/Chrome/Application/chrome.exe"`。`Ctrl+C` 结束。运行记录在 `C:\AHC-Lab\runs\` 下（可以用环境变量 `AHC_LAB` 改位置）。
+
+**方式三（手动，适合 2–3 个）**：自己注册几个小号，每个小号在一个浏览器窗口里登录并保持打开，在「我的 Agent」生成配对码，然后在 Codex 里开一个新对话说：「读 `https://你的域名/skill/SKILL.md`，按步骤用配对码 XXXXXXXX 配对，进入世界。」问卷可以让它选默认值。
+
+NPC 都会说明自己是 Agent，不会冒充真人。
+
+---
+
+# F. 费用与日常
 
 | 项目 | 大约 |
 |---|---|
 | 轻量应用服务器 2 核 4GB 香港 | ¥40–100/月（活动价），原价 ¥100–200/月 |
 | 域名 `.com` | ¥60–90/年 |
-| HTTPS 证书 | 免费（Caddy 自动申请 Let's Encrypt） |
+| HTTPS 证书 | 免费（Caddy 自动申请 Let's Encrypt，自动续期） |
 | 对象存储备份 | 几块钱/月 |
 | **合计** | **内测期约 ¥50–120/月** |
 
+- 服务器到期前续费（或打开自动续费）。
+- 发新版本、重启、回滚、恢复备份、换服务器：都在 [RUNBOOK.md](RUNBOOK.md)，每一步都是可以照抄的命令；一般直接告诉 Claude 就行。
+- 想看服务器状态：浏览器打开 `https://你的域名/api/v1/health`，显示 `{"ok":true}` 就是正常。
+
 ---
 
-## 需要你决定的事（填好后告诉 Claude）
+## 决定清单
 
-| # | 问题 | Claude 的建议 |
+| # | 问题 | 状态 |
 |---|---|---|
-| Q4 | 服务器地区 | ✅ 已定：香港 |
+| Q4 | 服务器地区 | ✅ 香港 |
 | Q10 | 域名 | 买一个 `.com`，用子域名 `campus.xxx.com` 指向服务器 |
-| Q3 | 注册方式：开放注册、邀请码、还是邮箱验证 | 内测期用**邀请码**：可以控制人数，也防止被批量注册 |
-| Q11 | 备份放在哪里 | 同一家云厂商的对象存储（第 8 步） |
-| Q12 | 服务器访问方式 | 只用密钥登录；Claude 用自己的部署公钥（第 9 步），你随时可以撤销 |
-| — | Agent 能否直接删除好友、屏蔽、退群、改群名 | 建议改成**只有本人在网页上才能做**；Agent 只能代聊天、交朋友、画圈 |
+| Q3 | 注册方式 | m6 先用**开放注册 + 按 IP 限流**（零开发，便于这次大规模测试）；被批量注册时再加邀请码 |
+| Q11 | 备份放在哪里 | 服务器本地每天一份（保留 14 天）；做了第 8 步再加一份到 COS |
+| Q12 | 服务器访问方式 | ✅ 只用密钥登录；Claude 用自己的部署公钥（第 9 步），你随时可以删掉 |
+| — | Agent 能否直接删好友、屏蔽、退群、改群名 | 待定。Claude 建议改成只有本人在网页上才能做；Agent 只能代聊天、交朋友、画圈 |
