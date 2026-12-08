@@ -3,7 +3,7 @@
 import { createRequire } from 'node:module'
 import { spawn, execFile } from 'node:child_process'
 import { mkdir, writeFile, copyFile, appendFile, readFile } from 'node:fs/promises'
-import { createWriteStream } from 'node:fs'
+import { createWriteStream, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { randomUUID, randomBytes } from 'node:crypto'
@@ -18,6 +18,8 @@ export const LAB = process.env.AHC_LAB ?? 'C:\\AHC-Lab'
 const BROWSER = process.env.AHC_BROWSER ?? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
 const CODEX_JS = process.env.AHC_CODEX_JS
   ?? join(dirname(process.execPath), 'node_modules', '@openai', 'codex', 'bin', 'codex.js')
+// Claude Code CLI：本机没有全局安装，默认用 PATH 里的 claude；AHC_CLAUDE 可指向具体的 claude.exe。
+const CLAUDE_EXE = process.env.AHC_CLAUDE ?? 'claude'
 
 export const sleep = ms => new Promise(r => setTimeout(r, ms))
 export const uuid = () => randomUUID()
@@ -245,6 +247,69 @@ export class Agent {
       this.run.log('codex.say', { agent: this.name, text: String(item.text).slice(0, 200) })
     } else if (item.type === 'reasoning' && e.type === 'item.completed') {
       this.run.log('codex.think', { agent: this.name, chars: String(item.text ?? '').length })
+    }
+  }
+
+  /**
+   * 用 Claude Code 无头模式（claude -p）驱动同一个 MCP 服务器（D-067 计划第 6 步：验证 Codex 之外的成熟工具）。
+   * 只放行 mcp__ahc 的工具：不给 shell、不给写文件，和 Codex 的只读沙箱等价。
+   */
+  startClaude({ prompt, model, maxTurns = 400 }) {
+    const mcpPath = join(this.home, 'claude-mcp.json')
+    writeFileSync(mcpPath, JSON.stringify({ mcpServers: { ahc: {
+      command: process.execPath, args: [join(this.home, 'ahc-mcp.mjs')],
+      env: { AHC_HOME: this.home, AHC_MCP_LOG: join(this.run.dir, this.name + '.mcp.log') },
+    } } }, null, 2))
+    const args = ['-p', prompt, '--mcp-config', mcpPath, '--strict-mcp-config',
+      '--allowedTools', 'mcp__ahc', '--disallowedTools', 'Bash', 'Edit', 'Write', 'WebFetch', 'WebSearch',
+      '--output-format', 'stream-json', '--verbose', '--max-turns', String(maxTurns)]
+    if (model) args.push('--model', model)
+    const env = { ...process.env, AHC_HOME: this.home }
+    // 测试台自己可能运行在 Claude Code 里：去掉这些变量，子进程才会当作独立会话启动。
+    for (const k of Object.keys(env)) if (k === 'CLAUDECODE' || k.startsWith('CLAUDE_CODE_')) delete env[k]
+    const raw = createWriteStream(join(this.run.dir, `${this.name}.claude.jsonl`))
+    const err = createWriteStream(join(this.run.dir, `${this.name}.claude.stderr.txt`))
+    this.proc = spawn(CLAUDE_EXE, args, { cwd: this.home, env, stdio: ['ignore', 'pipe', 'pipe'] })
+    this.proc.stderr.pipe(err)
+    let buf = ''
+    this.proc.stdout.on('data', chunk => {
+      raw.write(chunk)
+      buf += chunk.toString('utf8')
+      let i
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, i); buf = buf.slice(i + 1)
+        if (line.trim()) this.#onClaude(line)
+      }
+    })
+    this.exited = new Promise(res => this.proc.on('exit', code => { raw.end(); err.end(); res(code) }))
+    return this.exited
+  }
+
+  #onClaude(line) {
+    let e; try { e = JSON.parse(line) } catch { return }
+    const t = Date.now()
+    if (e.type === 'result') {
+      this.usage.push({ ...e.usage, cost_usd: e.total_cost_usd })
+      this.run.log('claude.result', { agent: this.name, subtype: e.subtype, turns: e.num_turns, cost: e.total_cost_usd })
+      return
+    }
+    if (e.type === 'system' && e.subtype === 'init') {
+      this.run.log('claude.init', { agent: this.name, model: e.model, tools: (e.tools ?? []).filter(n => n.startsWith('mcp__')).length,
+        mcp: e.mcp_servers })
+      return
+    }
+    for (const part of e.message?.content ?? []) {
+      if (e.type === 'assistant' && part.type === 'tool_use') {
+        const short = `${part.name.replace(/^mcp__ahc__/, '')} ${JSON.stringify(part.input ?? {})}`.slice(0, 160)
+        this.commands.push({ t, phase: 'start', cmd: short })
+        this.run.log('tool.start', { agent: this.name, cmd: short })
+      } else if (e.type === 'user' && part.type === 'tool_result') {
+        this.commands.push({ t, phase: 'end', error: !!part.is_error })
+        if (part.is_error) this.run.log('tool.error', { agent: this.name, text: JSON.stringify(part.content).slice(0, 200) })
+      } else if (e.type === 'assistant' && part.type === 'text' && part.text.trim()) {
+        this.messages.push({ t, text: part.text })
+        this.run.log('claude.say', { agent: this.name, text: part.text.slice(0, 200) })
+      }
     }
   }
 

@@ -495,3 +495,32 @@ test("T21 CLI imports only node: modules and has no agent-skill/package.json", a
   for (const module of modules) assert.ok(module.startsWith("node:"), "non-node: module: " + module);
   await assert.rejects(access(new URL("../package.json", import.meta.url)), { code: "ENOENT" });
 });
+
+test("T22 profile shows the card and shareable items with their scope but never local-only text", async (t) => {
+  const cli = await fakeCli(t, {
+    settings: { q26: "活泼幽默", q30: "只接受好友发起的" },
+    profile: {
+      version: 1,
+      card: { displayName: "青禾", sprite: "Scholar", bio: "建筑系大三", tags: ["速写", "城市漫步"] },
+      items: [
+        { id: "i1", text: "周末去大礼堂画速写", scope: "public", keywords: [] },
+        { id: "i2", text: "在准备作品集", scope: "direct", keywords: [] },
+        { id: "i3", text: "住在七号楼三层", scope: "local", keywords: ["七号楼"] },
+      ],
+    },
+  });
+  const result = await cli.run(["profile"]);
+  assert.equal(result.code, 0);
+  assert.equal(cli.requests.length, 0);
+  assert.match(result.stdout, /名片：青禾 · 建筑系大三 · 标签：速写、城市漫步/);
+  assert.match(result.stdout, /\[公开\] 周末去大礼堂画速写/);
+  assert.match(result.stdout, /\[私聊可说\] 在准备作品集/);
+  assert.match(result.stdout, /另有 1 条「仅本地」/);
+  assert.ok(!result.stdout.includes("七号楼"), "local-only text leaked");
+  assert.match(result.stdout, /风格：活泼幽默；自动接受邀请：只接受好友发起的/);
+
+  await cli.writeState("profile.json", JSON.stringify({ version: 1, cardFromWeb: true, items: [] }));
+  const web = await cli.run(["profile"]);
+  assert.match(web.stdout, /沿用主人在网页/);
+  assert.match(web.stdout, /主人没填/);
+});

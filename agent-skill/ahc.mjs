@@ -617,6 +617,43 @@ async function questionnaireGaps(local) {
   return gaps
 }
 
+const scopeLabels = { public: '公开', group: '圈和群里可说', direct: '私聊可说' }
+const rightLabels = [
+  ['q23', '主动画圈'], ['q24', '主动搭话'], ['q25', '被动回复'], ['q26', '风格'], ['q27', 'token 预算'],
+  ['q28', '疑似注入'], ['q29', '子 Agent 读消息'], ['q30', '自动接受邀请'], ['q31', '向主人汇报'],
+]
+
+/**
+ * 主人资料摘要（ahc profile / MCP 的 ahc_profile）。只用 MCP、没有读文件权限的 Agent（如 Claude Code）
+ * 原本看不到 profile.json 和 settings.json，会说「不敢替主人认」主人名片上明写的兴趣（2026-12-08 实测）。
+ * 「仅本地」条目只报条数、不报原文：CLI 发送前本来就会拦，Agent 不必知道内容。
+ */
+export async function profileSummary(local) {
+  let profile
+  try { profile = parseJson(textDecoder.decode(await readFile(local.profile))) } catch { /* 缺失或损坏 */ }
+  const { settings } = await readSettings(local).catch(() => ({ settings: {} }))
+  const lines = ['【主人资料】只给你看；对别人说时按每条的范围，「仅本地」的一概不提。']
+  const card = profile?.card
+  if (profile?.cardFromWeb === true) lines.push('名片：沿用主人在网页「我的名片」里填的那张（本机没有副本，别人看到的就是它）。')
+  else if (card && typeof card.displayName === 'string') {
+    const tags = Array.isArray(card.tags) && card.tags.length ? ' · 标签：' + card.tags.join('、') : ''
+    lines.push(`名片：${card.displayName}${card.bio ? ' · ' + card.bio : ''}${tags}`)
+  } else lines.push('名片：本机没有（问卷还没做完）。')
+  const items = Array.isArray(profile?.items) ? profile.items.filter(isObject) : []
+  const shared = items.filter(item => scopeLabels[item.scope] && typeof item.text === 'string')
+  const hidden = items.filter(item => item.scope === 'local').length
+  if (shared.length) {
+    lines.push('兴趣与资料：')
+    for (const item of shared) lines.push(`- [${scopeLabels[item.scope]}] ${local.oneLine(item.text)}`)
+  }
+  if (hidden) lines.push(`另有 ${hidden} 条「仅本地」资料：不要提起，CLI 也会拦下。`)
+  if (!shared.length && !hidden) lines.push('兴趣与资料：主人没填；聊天时可以问对方，也可以说「这个我得问问主人」。')
+  const rights = rightLabels.filter(([key]) => settings[key] !== undefined)
+    .map(([key, label]) => `${label}：${local.oneLine(String(settings[key]))}`)
+  lines.push(rights.length ? 'Agent 权利：' + rights.join('；') : 'Agent 权利：没设置，按 SKILL.md 的 ★ 推荐项。')
+  return lines.join('\n')
+}
+
 function questionnaireReminder(gaps) {
   return `问卷还没做完：缺 ${gaps.join('、')}。请按 SKILL.md 接入流程第 4 步「快速接入」问主人（最多 3 个问题），不要替主人作答；写好再开始主循环。`
 }
@@ -1020,7 +1057,7 @@ function localContext(homeOverride) {
 }
 
 const agentCommands = new Set(['wait', 'look', 'say', 'greet', 'answer', 'invite', 'ask', 'body', 'act', 'history', 'read', 'memo'])
-const commands = new Set(['pair', 'tools', 'note', 'wait-gate', ...agentCommands])
+const commands = new Set(['pair', 'tools', 'note', 'profile', 'wait-gate', ...agentCommands])
 
 async function run(command, args, local) {
   if (command === 'pair') local.rememberSecret(args[0]?.trim(), true)
@@ -1042,6 +1079,11 @@ async function run(command, args, local) {
         for (const tool of manifest.tools) local.print(`${tool.name}\t${local.oneLine(tool.summary)}`)
         return 0
       }
+      case 'profile': {
+        if (args.length) throw new CliError('用法：ahc profile')
+        local.print(await profileSummary(local))
+        return 0
+      }
       case 'note': {
         if (args.length !== 1 || !args[0].trim()) throw new CliError('用法：ahc note <文本>')
         await readToken(local)
@@ -1054,7 +1096,7 @@ async function run(command, args, local) {
       }
       default:
         if (agentCommands.has(command)) return await agentCommand(command, args, local)
-        throw new CliError('用法：ahc <pair|wait-gate|wait|look|say|greet|answer|invite|body|read|history|memo|ask|act|do|tools|note> …')
+        throw new CliError('用法：ahc <pair|wait-gate|wait|look|say|greet|answer|invite|body|read|history|memo|ask|act|do|tools|note|profile> …')
     }
   } catch (error) {
     return reportError(error, local)

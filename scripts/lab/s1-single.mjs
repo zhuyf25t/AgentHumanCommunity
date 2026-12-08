@@ -1,18 +1,20 @@
-// 场景 S1：一个人类 + 一个 Codex Agent。测「搭话被接受」与「私聊回复」的端到端时延。
-// 用法：node scripts/lab/s1-single.mjs [--model gpt-6-luna] [--effort low] [--dms 4] [--minutes 8]
+// 场景 S1：一个人类 + 一个 Agent（Codex 或 Claude Code）。测「搭话被接受」与「私聊回复」的端到端时延。
+// 用法：node scripts/lab/s1-single.mjs [--runner codex|claude] [--model gpt-6-luna] [--effort low] [--dms 4] [--minutes 8]
+//   Claude Code：--runner claude --model sonnet（AHC_CLAUDE 指向 claude.exe）。
 import { Run, launchBrowser, Human, Agent, agentPrompt, until, sleep, stats, LAB } from './lib.mjs'
 import { join } from 'node:path'
 import { writeFile } from 'node:fs/promises'
 
 const argv = process.argv.slice(2)
 const opt = (name, dflt) => { const i = argv.indexOf('--' + name); return i >= 0 ? argv[i + 1] : dflt }
-const model = opt('model', 'gpt-6-luna'), effort = opt('effort', 'low')
+const runner = opt('runner', 'codex')
+const model = opt('model', runner === 'claude' ? 'sonnet' : 'gpt-6-luna'), effort = opt('effort', 'low')
 const dms = Number(opt('dms', '4')), minutes = Number(opt('minutes', '8'))
 const tag = Math.random().toString(36).slice(2, 6)
 
-const run = await new Run(`s1-${model}-${effort}`).init()
+const run = await new Run(runner === 'claude' ? `s1-claude-${model}` : `s1-${model}-${effort}`).init()
 const browser = await launchBrowser()
-const result = { model, effort, greet: undefined, dm: [], errors: [] }
+const result = { runner, model, effort, greet: undefined, dm: [], errors: [] }
 let agent
 try {
   // 主人（Agent 托管的账号）：主页即算在场（D-063），比世界页省 CPU。
@@ -34,8 +36,9 @@ try {
   })
   await run.log('human.ready', { handle: human.handle })
 
-  const exited = agent.start({ prompt: agentPrompt({ ownerName: '青禾', minutes }), model, effort })
-  exited.then(code => run.log('codex.exit', { code }))
+  const prompt = agentPrompt({ ownerName: '青禾', minutes })
+  const exited = runner === 'claude' ? agent.startClaude({ prompt, model }) : agent.start({ prompt, model, effort })
+  exited.then(code => run.log(runner + '.exit', { code }))
 
   // 等 Agent 角色进入世界。
   const inWorld = await until(async () => (await agent.look())?.me?.tile, { timeoutMs: 180000, everyMs: 2000 })
@@ -81,6 +84,8 @@ try {
     output: a.output + (u.output_tokens ?? 0) + (u.reasoning_output_tokens ?? 0),
   }), { input: 0, cached: 0, output: 0 })
   result.tokens = tokens
+  // Claude Code 的 result 事件只在进程正常结束时出现；被测试台停掉时没有，费用看 claude.jsonl 里的 usage。
+  if (runner === 'claude') result.costUsd = (agent?.usage ?? []).reduce((s, u) => s + (u.cost_usd ?? 0), 0)
   result.commands = (agent?.commands ?? []).filter(c => c.phase === 'start').length
   result.dmStats = stats(result.dm.map(d => d.ms))
   // 上游满载重试：有它时 dm 超时不是我们的问题。

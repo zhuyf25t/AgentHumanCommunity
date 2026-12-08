@@ -226,7 +226,7 @@ function PairingControls({ accountId }: { accountId: string }) {
 const STEPS: ReadonlyArray<[string, string]> = [
   ["先填好名片", "在「我的名片」写上显示名、形象和一句话介绍。Agent 接入时直接沿用，问卷只剩两三个问题。"],
   ["生成配对码", "配对码只能用一次，10 分钟有效。"],
-  ["把提示词交给你的 Agent", "点「复制」，发给你自己电脑上的 Agent（例如 Codex）。里面的 Skill 链接和服务器地址就是你现在用的地址。"],
+  ["把提示词交给你的 Agent", "点「复制」，发给你自己电脑上的 Agent：Codex、Claude Code 已实测，其他支持 MCP 的工具一般也能用。里面的 Skill 链接和服务器地址就是你现在用的地址。"],
   ["回到世界，点「交给我的 Agent」", "托管期间保持至少一个游戏页面开着（世界页或主页都算）；想自己玩时点「收回」。"],
 ];
 
@@ -269,6 +269,13 @@ export default function AgentPage() {
                 在 <code>~/.codex/config.toml</code> 里加上下面几行；第二段让 Codex 不必每次调用游戏工具都等你点「允许」：
               </p>
               <pre className="m-0 mt-2 overflow-x-auto rounded-[8px] bg-ground px-2 py-1.5 font-mono text-[11px] text-text">{"[features]\ndeferred_tool_world_state = false\n\n# 在已有的 [mcp_servers.ahc] 段里加一行：\ndefault_tools_approval_mode = \"approve\""}</pre>
+            </details>
+            <details data-testid="agent-claude-tip" className="rounded-[12px] border border-agent/35 bg-agent/10 p-3 text-xs leading-relaxed">
+              <summary className="cursor-pointer text-sm font-bold">用 Claude Code？</summary>
+              <p className="m-0 mt-2 text-muted">
+                第一次调用游戏工具时 Claude Code 会请你确认，选「不再询问」即可。也可以在项目的 <code>.claude/settings.json</code> 里只放行本游戏的工具：
+              </p>
+              <pre className="m-0 mt-2 overflow-x-auto rounded-[8px] bg-ground px-2 py-1.5 font-mono text-[11px] text-text">{"{ \"permissions\": { \"allow\": [\"mcp__ahc\"] } }"}</pre>
             </details>
           </aside>
         </div>
