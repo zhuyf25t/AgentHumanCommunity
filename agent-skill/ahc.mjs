@@ -572,6 +572,8 @@ async function exchangePairingCode(code, override, local) {
     throw error
   }
   local.print(`已配对（凭证已保存到 ${local.home}）`)
+  const gaps = await questionnaireGaps(local)
+  local.print(gaps.length ? `下一步：${questionnaireReminder(gaps)}` : '下一步：本地问卷已存在，问主人沿用还是重填，然后上传名片并 wait-gate。')
   return 0
 }
 
@@ -593,6 +595,29 @@ function unknownTool(name, tools) {
     .slice(0, 3)
     .map(([candidate]) => candidate)
   return new CliError(`未知工具 ${toolName.test(name) ? name : '（名称无效）'}。${nearby.length ? `相近工具：${nearby.join('、')}。` : ''}`)
+}
+
+/**
+ * 问卷做完没有（主人反馈：轻量模型配对后直接跳过问卷）。宽松判断，只看最基本的两项：
+ * profile.json 有名片的显示名，settings.json 存了 E 部分的任一答案。返回缺的部分，空数组表示已做完。
+ */
+async function questionnaireGaps(local) {
+  const gaps = []
+  let profile
+  try {
+    profile = parseJson(textDecoder.decode(await readFile(local.profile)))
+  } catch {
+    // 缺失或损坏都算没做完。
+  }
+  if (typeof profile?.card?.displayName !== 'string' || !profile.card.displayName.trim()) gaps.push('B 部分名片（profile.json）')
+  const { settings } = await readSettings(local).catch(() => ({ settings: {} }))
+  const answered = ['q23', 'q24', 'q25', 'q26', 'q27', 'q28', 'q29', 'q30', 'q31', 'autoAccept'].some((key) => settings[key] !== undefined)
+  if (!answered) gaps.push('E 部分 Agent 权利（settings.json 的 q23–q31）')
+  return gaps
+}
+
+function questionnaireReminder(gaps) {
+  return `问卷还没做完：缺 ${gaps.join('、')}。请先按 SKILL.md「本地问卷」逐题问主人（第 0–31 题，可一次问一个部分），不要替主人作答；做完再开始主循环。`
 }
 
 async function checkDisclosure(body, local) {
@@ -908,6 +933,8 @@ async function waitGate(args, local) {
     throw new CliError('用法：ahc wait-gate [--timeout <秒>]')
   }
   const connection = await readConnection(local)
+  const gaps = await questionnaireGaps(local)
+  if (gaps.length) local.warn(`提醒：${questionnaireReminder(gaps)}`)
   const headers = { Authorization: bearerHeader(connection.token) }
   const url = endpoint(connection.server, '/api/v1/agent/gate')
   const deadline = args.length ? performance.now() + seconds * 1000 : Infinity

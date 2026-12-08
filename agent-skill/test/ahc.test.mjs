@@ -244,9 +244,15 @@ test("T11 a closed server exits 13 with or without a cached manifest", async (t)
   assert.equal(cli.requests.length, 0);
 });
 
+// 做完问卷的本地资料（T12 只关心闸门原因，不应混入问卷提醒）。
+const answered = {
+  settings: { q30: "只接受好友发起的" },
+  profile: { version: 1, card: { displayName: "青禾", sprite: "Gardener", bio: "", tags: [] }, items: [] },
+};
+
 test("T12 wait-gate reports AgentOffline twice and returns on its third poll", async (t) => {
   const blockers = [["AgentOffline"], ["AgentOffline"], []];
-  const cli = await scenario(t, { routes: { [gatePath]: () => json(gate(blockers.shift())) } });
+  const cli = await scenario(t, { routes: { [gatePath]: () => json(gate(blockers.shift())) }, ...answered });
   const result = await cli.run(["wait-gate"], { gateInterval: 50 });
   assert.equal(result.code, 0);
   assert.deepEqual(JSON.parse(result.stdout), gate([]));
@@ -356,6 +362,26 @@ test("T16b --home puts credentials in the owner's folder instead of AHC_HOME", a
   assert.equal((await cli.run(["look", "--home"])).code, 2);
 });
 
+test("T16c pair and wait-gate remind the Agent to ask the questionnaire until it is saved", async (t) => {
+  const token = makeToken();
+  const code = "qwer2345";
+  markPairingSecrets(token, code);
+  const cli = await scenario(t, {
+    cache: null,
+    token: null,
+    routes: { [pairingPath]: json({ token }), [identityPath]: json({ via: "Agent" }), [gatePath]: json(gate([])) },
+  });
+  const paired = await cli.run(["pair", code]);
+  assert.equal(paired.code, 0);
+  assert.match(paired.stdout, /下一步：问卷还没做完：缺 B 部分名片.*E 部分/);
+  const open = await cli.run(["wait-gate"]);
+  assert.equal(open.code, 0);
+  assert.match(open.stderr, /提醒：问卷还没做完/);
+  await cli.writeState("settings.json", JSON.stringify({ server: cli.baseUrl, ...answered.settings }));
+  await cli.writeState("profile.json", JSON.stringify(answered.profile));
+  assert.equal((await cli.run(["wait-gate"])).stderr, "");
+});
+
 test("T17 journal records exactly three metadata lines without request or response bodies", async (t) => {
   const sendReply = { body: "消息响应正文也不应写进日志" };
   const replies = [json(sendReply), json(paused, 423)];
@@ -380,7 +406,7 @@ test("T17 journal records exactly three metadata lines without request or respon
 });
 
 test("T18 audit every stdout, stderr, and journal snapshot from T1 through T17", () => {
-  const expectedIds = Array.from({ length: 17 }, (_, index) => "T" + (index + 1)).flatMap(id => id === "T16" ? [id, "T16b"] : [id]);
+  const expectedIds = Array.from({ length: 17 }, (_, index) => "T" + (index + 1)).flatMap(id => id === "T16" ? [id, "T16b", "T16c"] : [id]);
   assert.deepEqual([...captured.keys()], expectedIds);
   assert.ok(secretValues.size >= expectedIds.length, "expected the credentials and pairing codes from T1–T17");
   for (const [id, snapshots] of captured) {

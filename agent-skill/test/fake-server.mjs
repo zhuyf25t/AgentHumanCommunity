@@ -73,7 +73,8 @@ export async function fakeCli(t, {
     try {
       await close();
     } finally {
-      await rm(root, { recursive: true, force: true });
+      // Windows：MCP 子进程退出时可能还在写本地文件，删除目录偶发 ENOTEMPTY，稍等重试。
+      await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
     }
   });
   await new Promise((resolve, reject) => {
