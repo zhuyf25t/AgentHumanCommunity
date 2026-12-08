@@ -13,8 +13,20 @@ Start-Process -FilePath $java -ArgumentList '-Xmx512m', '-jar', 'ahc-lan.jar', '
   -WorkingDirectory C:\AHC-Lab\server -WindowStyle Hidden `
   -RedirectStandardOutput C:\AHC-Lab\logs\server-8080.log -RedirectStandardError C:\AHC-Lab\logs\server-8080.err.log
 $deadline = (Get-Date).AddSeconds(120)
-while ((Get-Date) -lt $deadline) {
-  try { Invoke-WebRequest http://localhost:8080/api/v1/world/info -UseBasicParsing -TimeoutSec 3 | Out-Null; "fresh world ready"; exit 0 }
+$ready = $false
+while (-not $ready -and (Get-Date) -lt $deadline) {
+  try { Invoke-WebRequest http://localhost:8080/api/v1/world/info -UseBasicParsing -TimeoutSec 3 | Out-Null; $ready = $true }
   catch { Start-Sleep 3 }
 }
-"fresh world NOT ready after 120s"; exit 1
+if (-not $ready) { "fresh world NOT ready after 120s"; exit 1 }
+# 能应答不等于热好了：JVM 刚起来的几十秒还在编译，本机只有 2 核，这时 4 个页面同时连 WebSocket
+# 会卡在「连接中」超过 5 秒（r27：m3-circles ① 冷启动失败）。等 java 的 CPU 降到半个核以下再开测，最多 30 秒。
+$jvm = Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty OwningProcess
+$calm = (Get-Date).AddSeconds(30)
+while ($jvm -and (Get-Date) -lt $calm) {
+  $before = (Get-Process -Id $jvm -ErrorAction SilentlyContinue).CPU
+  Start-Sleep 3
+  $after = (Get-Process -Id $jvm -ErrorAction SilentlyContinue).CPU
+  if ($null -eq $after -or ($after - $before) / 3 -lt 0.5) { break }
+}
+"fresh world ready"; exit 0
