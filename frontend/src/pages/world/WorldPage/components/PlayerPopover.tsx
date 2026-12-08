@@ -7,6 +7,8 @@ import { spritePixels } from "@/art/sprites";
 import { sendJson } from "@/infrastructure/httpClient";
 import { socialClient } from "@/infrastructure/socialClient";
 import { useCards } from "@/shared/stores/cardStore";
+import { setChat } from "@/shared/stores/chatStore";
+import { setDockView } from "@/shared/stores/dockViewStore";
 import { recordSpend } from "@/shared/stores/mpStore";
 import { useSession } from "@/shared/stores/sessionStore";
 import { setSocial, useSocial } from "@/shared/stores/socialStore";
@@ -145,6 +147,12 @@ export function PlayerPopover({ accountId, at, avatar, selfTile, onClose }: Prop
           {!friend && !blocked && (
             <button type="button" data-testid="popover-greet" className="pixel-button !bg-human !font-bold !text-[#1d1206]"
               disabled={busy || tooFar > 0} onClick={() => void greet()}>搭话</button>
+          )}
+          {friend && !blocked && (
+            // 已经是好友：直接在右侧聊天面板打开和 TA 的私聊（私聊不受距离限制）。
+            <button type="button" data-testid="popover-chat" className="pixel-button !bg-human !font-bold !text-[#1d1206]"
+              onClick={() => { setChat((state) => ({ ...state, expanded: true, open: friend.conversation })); setDockView("list"); onClose(); }}>
+              私聊</button>
           )}
           {!blocked && <button type="button" data-testid="popover-invite" className="pixel-button" disabled={busy}
             onClick={() => setPicking(true)}>邀请进圈</button>}

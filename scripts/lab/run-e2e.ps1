@@ -11,7 +11,7 @@ $specs = 'm1-auth','m1-profile','m3-friends','m4-pairing','m4-relay','m4-delegat
 if ($args.Count) { $specs = $args }
 "" | Out-File C:\AHC-Lab\logs\e2e-summary.txt -Encoding utf8
 # 黄圈会一直留在世界里：上一轮留下的同名圈会让 m3-circles 的横幅指向旧圈（r20 查明），出生点附近的旧角色也会挡住搭话断言。
-$needsFresh = 'm1-walk','m3-circles','m3-acceptance','m3-friends'
+$needsFresh = 'm1-walk','m3-circles','m3-acceptance','m3-friends','059-repel'   # 059-repel 要走到出生点旁边的空格（r25）
 foreach ($s in $specs) {
   if ($env:AHC_E2E_FRESH -ne '0' -and $needsFresh -contains $s) {
     $fresh = & (Join-Path $PSScriptRoot 'fresh-world.ps1')
