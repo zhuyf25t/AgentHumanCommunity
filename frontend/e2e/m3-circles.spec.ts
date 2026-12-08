@@ -278,11 +278,13 @@ test("四人画圈、凝固、开放加入、圈聊与离圈只读", async ({ br
       const confirm = dialog.getByTestId("circle-draw-confirm");
       await expect(confirm).toBeEnabled();
       const start = Date.now();
-      let actualHud = NaN, spendAt = 0;
+      let actualHud = NaN, spendAt = 0, respondedAt = 0;
       const [response] = await Promise.all([
-        a.page.waitForResponse(r => new URL(r.url()).pathname === "/api/v1/social/circle/create" && r.request().method() === "POST"),
+        a.page.waitForResponse(r => new URL(r.url()).pathname === "/api/v1/social/circle/create" && r.request().method() === "POST")
+          .then(r => { respondedAt = Date.now(); return r; }),
         expect.poll(async () => {
-          actualHud = await hudMp(a.page);
+          // 2 核机器上 4 个页面，点击后主线程偶尔卡过 1 秒：单次读数超时只算没读到，继续轮询（r28）。
+          actualHud = await hudMp(a.page).catch(() => NaN);
           if (actualHud <= 86) spendAt = Date.now();
           return actualHud;
         }, { ...within(start + 5000), intervals: [25, 50, 100] }).toBeLessThanOrEqual(86),
@@ -293,7 +295,7 @@ test("四人画圈、凝固、开放加入、圈聊与离圈只读", async ({ br
       expect(circle.name).toBe("测试圈");
       expect(circle.creator).toBe(latest(a).account);
       expect(circle.phase.kind).toBe("Proposed");
-      notes.push(`扣费 HUD=${actualHud}，${spendAt - start}ms；circle=${circle.id}`);
+      notes.push(`扣费 HUD=${actualHud}，${spendAt - start}ms；服务器回复 ${respondedAt - start}ms；circle=${circle.id}`);
       await showContacts(a.page);
       await Promise.all([
         expect(visible(a)).toHaveAttribute("data-phase", "Proposed"),

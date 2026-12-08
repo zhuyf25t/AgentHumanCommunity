@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { socialClient } from "@/infrastructure/socialClient";
 import type { CommandState, Outcome } from "@/shared/commandState";
 import { useCards } from "@/shared/stores/cardStore";
-import { recordSpend, resetMp } from "@/shared/stores/mpStore";
+import { recordSpend, refundSpend, resetMp } from "@/shared/stores/mpStore";
 import { getSessionSnap, setSession, useSession } from "@/shared/stores/sessionStore";
 import { useWorldInfo } from "@/shared/stores/worldStore";
 import { circleNameError } from "../functions/circles";
@@ -12,11 +12,12 @@ import { usePlayerNames } from "../hooks/usePlayerNames";
 export function useCircleCommand(refresh: () => void) {
   const [command, setCommand] = useState<CommandState<null>>({ kind: "idle" });
   const pending = useRef(false);
-  async function run<T>(request: () => Promise<Outcome<T>>, onSuccess?: (result: T) => void) {
+  async function run<T>(request: () => Promise<Outcome<T>>, onSuccess?: (result: T) => void, onFailure?: () => void) {
     const owner = getSessionSnap();
     if (owner.kind !== "signedIn" || pending.current) return;
     pending.current = true;
     setCommand({ kind: "submitting" });
+    let succeeded = false;
     try {
       const outcome = await request();
       if (getSessionSnap() !== owner) return;
@@ -28,12 +29,14 @@ export function useCircleCommand(refresh: () => void) {
           if (error.kind === "NotEnoughMp") resetMp(error.current);
         }
       } else {
+        succeeded = true;
         setCommand({ kind: "succeeded", result: null });
         onSuccess?.(outcome.result);
         refresh();
       }
     } finally {
       pending.current = false;
+      if (!succeeded) onFailure?.();
     }
   }
   return { command, run, clear: () => setCommand({ kind: "idle" }) };
@@ -76,11 +79,11 @@ export function CircleDrawDialog({ requestKey, onClose, refresh }: Props) {
       <form onSubmit={event => {
         event.preventDefault();
         if (error || busy) return;
+        // 点下就先扣 HUD（r28：服务器忙时回复要好几秒，HUD 一直不动像没点上）；失败退回。
+        // 服务器扣完会推一帧 Status，账本以它为准。
         const sentAtMs = Date.now();
-        void run(() => socialClient.createCircle(name.trim(), requestKey), () => {
-          recordSpend(cost, sentAtMs);
-          onClose();
-        });
+        recordSpend(cost, sentAtMs);
+        void run(() => socialClient.createCircle(name.trim(), requestKey), onClose, () => refundSpend(cost, sentAtMs));
       }}>
         <h2 id="circle-draw-title" className="m-0 text-base font-bold">在这里画一个圈</h2>
         <p className="m-0 mb-4 mt-1 text-xs leading-relaxed text-muted">圈会固定在你脚下。{rulesHint}</p>

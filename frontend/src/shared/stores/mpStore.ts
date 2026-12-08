@@ -27,3 +27,11 @@ export function recordSpend(cost: number, sentAtMs: number): void {
   }
   store.setState({ ledger: { ...ledger, baseAt, spent: ledger.spent + cost } });
 }
+
+/** 点击时已先扣（recordSpend 用同一个 sentAtMs），请求失败时退回。
+ * 若之后已收到 Status，账本已是服务器的真值，不再退。 */
+export function refundSpend(cost: number, sentAtMs: number): void {
+  const ledger = getMpLedgerSnap();
+  if (!ledger || ledger.baseAt >= sentAtMs) return;
+  store.setState({ ledger: { ...ledger, spent: Math.max(0, ledger.spent - cost) } });
+}
