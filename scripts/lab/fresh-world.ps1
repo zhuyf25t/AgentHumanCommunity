@@ -4,8 +4,11 @@
 Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue |
   ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }
 Start-Sleep 2
-Get-Process postgres -ErrorAction SilentlyContinue | Where-Object { $_.Path -like '*embedded-pg*' } |
-  Stop-Process -Force -ErrorAction SilentlyContinue
+# 按命令行匹配：孤儿 postgres（--forkaux）的 Get-Process .Path 取不到，按 Path 过滤会漏掉它；
+# 它和卡住的 initdb 会让下一次 --reset 的 initdb 永远挂起（r35：之后每次都 NOT ready）。
+Get-CimInstance Win32_Process -Filter "Name='postgres.exe' OR Name='initdb.exe' OR Name='pg_ctl.exe'" |
+  Where-Object { $_.CommandLine -like '*embedded-pg*' } |
+  ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 Start-Sleep 1
 $env:AHC_RATE_UNAUTH_PER_MIN = '600'
 $java = (Get-Command java).Source
