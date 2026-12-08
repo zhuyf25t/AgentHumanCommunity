@@ -151,7 +151,7 @@ export default function WorldPage() {
     <div data-testid="world-page" className="relative h-full w-full overflow-hidden bg-ground">
       <div inert={occupied}>
         {/* 世界区：聊天面板展开时让出右侧 DOCK_WIDTH_PX（README §18.11）；画布、HUD、浮层都以它为参照。 */}
-        <div className="absolute inset-y-0 left-0" style={{ right: dockOpen ? DOCK_WIDTH_PX : 0 }}>
+        <div className="@container absolute inset-y-0 left-0" style={{ right: dockOpen ? DOCK_WIDTH_PX : 0 }}>
         <WorldViewport load={load} grid={terrain.grid} error={terrain.error} you={pos} self={avatar} previewSelf={mode === "Human"}
           others={others} hpMax={worldInfo?.rules.hpMax ?? 0} connection={connection} monitorAway={role === "Monitor" && away}
           onPickAvatar={accountId ? (id, at) => setPicked({ id, at }) : undefined} />
@@ -165,8 +165,12 @@ export default function WorldPage() {
         <ActionBar onOpenBigMap={toggle} signedIn={accountId !== null} role={role}
           inWorld={connection.kind === "live" && localPos !== null} nearby={nearby} refresh={refresh}
           delegation={delegation} delegationCommand={delegationCommand} onToggleDelegation={onToggleDelegation} />
-        {/* 通知与提示：手机上 HUD 占满顶部，改放在 HUD 下方（065 r1）。 */}
-        <div className="pointer-events-none absolute left-1/2 top-12 z-10 grid w-72 max-w-[90%] -translate-x-1/2 gap-2 max-[640px]:top-[196px] max-[640px]:w-[calc(100%-24px)]">
+        {/* 通知与提示：居中一列 288px，夹在左上玩家卡片（280px）和右上小地图（约 208px）之间。
+            手机（窗口不到 640px，竖屏够高）放在 HUD 下方（065 r1）。
+            电脑上按世界区宽度判断（r26：窄窗口里展开聊天面板时世界区会变窄）：不到 864px 放不下，
+            贴到底部动作栏上方，别盖住画面中央的自己。 */}
+        <div className="pointer-events-none absolute left-1/2 top-12 z-10 grid w-72 max-w-[90%] -translate-x-1/2 gap-2
+          max-[640px]:top-[196px] max-[640px]:w-[calc(100%-24px)] min-[641px]:@max-[864px]:top-auto min-[641px]:@max-[864px]:bottom-[108px]">
           <GateBanner view={delegation} />
           <InvitationPrompts refresh={refresh} />
           <CircleBanner refresh={refresh} />
