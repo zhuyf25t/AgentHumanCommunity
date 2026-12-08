@@ -5,8 +5,11 @@ import { PixelIcon } from "@/ui/PixelIcon";
 import { socialClient } from "@/infrastructure/socialClient";
 import { useCircles } from "@/shared/stores/circleStore";
 import { useSession } from "@/shared/stores/sessionStore";
-import { setDockView, useDockView } from "@/shared/stores/dockViewStore";
+import { Link } from "react-router";
+import { showDockView, useDockView } from "@/shared/stores/dockViewStore";
 import { AskCards } from "./AskCards";
+import { CardDialogHost } from "./CardDialog";
+import { openCard } from "@/shared/stores/cardDialogStore";
 import { RequestsView } from "./RequestsView";
 import { ChannelColumn, FriendColumn } from "./SideColumns";
 import { useCards } from "@/shared/stores/cardStore";
@@ -253,7 +256,9 @@ function MessageHistory({ messages, nameOf, systemOf, accountId, canLoadEarlier,
                 mine ? "self-end rounded-[14px] rounded-tr-[4px] bg-human/15" : "self-start rounded-[14px] rounded-tl-[4px] bg-raise"
               } ${agentAuthor ? "shadow-[inset_2px_0_0_var(--color-agent)]" : ""}`}>
               <div className="mb-0.5 flex items-baseline gap-1.5 text-[11px]">
-                <span data-testid="message-author" className="font-bold text-text">{nameOf(author.id)}</span>
+                {mine ? <span data-testid="message-author" className="font-bold text-text">{nameOf(author.id)}</span>
+                  : <button type="button" data-testid="message-author" title="看名片" onClick={() => openCard(author.id)}
+                      className="font-bold text-text hover:underline">{nameOf(author.id)}</button>}
                 <span data-testid="message-label" style={{ color: label.color }}>{label.text}</span>
                 <time className="ml-auto pl-2 text-muted" dateTime={message.sentAt}>{time}</time>
               </div>
@@ -412,7 +417,7 @@ function ChatDockView({ accountId, conversation, refresh, variant = "dock" }: Pr
   const listView = (
     <nav aria-label="聊天会话" className="min-h-0 flex-1 overflow-y-auto px-2 py-1">
       {pendingInvites > 0 && (
-        <button type="button" data-testid="chat-requests" onClick={() => setDockView("requests")}
+        <button type="button" data-testid="chat-requests" onClick={() => showDockView("requests")}
           className="mx-1 my-2 flex w-[calc(100%-0.5rem)] items-center gap-2 rounded-[10px] border border-human/30 bg-human/10 px-3 py-2 text-left text-xs hover:bg-human/20">
           <PixelIcon name="bell" className="h-3.5 w-3.5 text-human" />需要你处理：{pendingInvites} 个请求<span className="ml-auto">→</span>
         </button>
@@ -441,9 +446,13 @@ function ChatDockView({ accountId, conversation, refresh, variant = "dock" }: Pr
   const threadView = chat.open && accountId ? (
     <>
       <div className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2">
-        <button type="button" data-testid="chat-back" aria-label="返回会话列表" className={`pixel-button !min-h-7 !px-2 text-xs ${page ? "md:hidden" : ""}`}
+        <button type="button" data-testid="chat-back" aria-label={contacts ? "返回通讯录" : "返回会话列表"} title={contacts ? "返回通讯录" : "返回会话列表"}
+          className={`pixel-button !min-h-7 !px-2 text-xs ${page ? "md:hidden" : ""}`}
           onClick={() => setChat((state) => ({ ...state, open: null }))}>←</button>
-        <span className="truncate text-sm font-bold">{threadTitle}</span>
+        {peerId ? (
+          <button type="button" data-testid="chat-peer-card" title="看名片" onClick={() => openCard(peerId)}
+            className="truncate text-sm font-bold underline decoration-line decoration-dotted underline-offset-4 hover:decoration-text">{threadTitle}</button>
+        ) : <span className="truncate text-sm font-bold">{threadTitle}</span>}
         {channel && <span className="shrink-0 rounded-full bg-raise px-1.5 text-[10px] leading-4 text-muted">{channel === "Direct" ? "私聊" : channel === "InCircle" ? "圈" : "群"}</span>}
       </div>
       {friend && <PromoteBanner friend={friend} onDone={refresh}
@@ -497,22 +506,24 @@ function ChatDockView({ accountId, conversation, refresh, variant = "dock" }: Pr
   );
 
   const wide = (node: ReactNode) => page ? <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col">{node}</div> : node;
+  // 会话在当前页签里打开：主页宽屏左列表右会话，窄屏与世界里的面板整栏切换，返回回到原来的列表。
+  const split = (list: ReactNode) => (
+    <div className="flex min-h-0 flex-1 border-t border-line">
+      <div className={`flex min-h-0 w-full flex-col md:w-[340px] md:shrink-0 md:border-r md:border-line ${chat.open ? "max-md:hidden" : ""}`}>{list}</div>
+      <div className={`min-h-0 min-w-0 flex-1 flex-col ${chat.open ? "flex" : "hidden md:flex"}`}>{threadView ?? emptyThread}</div>
+    </div>
+  );
+  const contactsView = (
+    <div data-testid="chat-contacts-view" className={`min-h-0 flex-1 overflow-y-auto ${page ? "" : "border-t border-line"}`}>
+      <FriendColumn refresh={refresh} embedded />
+      <ChannelColumn top={0} refresh={refresh} embedded />
+    </div>
+  );
   let body: ReactNode = null;
   if (expanded && accountId) {
     if (view === "requests") body = wide(<RequestsView refresh={refresh} />);
-    else if (contacts) body = wide(
-      <div data-testid="chat-contacts-view" className="min-h-0 flex-1 overflow-y-auto border-t border-line">
-        <FriendColumn refresh={refresh} embedded />
-        <ChannelColumn top={0} refresh={refresh} embedded />
-      </div>,
-    );
-    else if (page) body = (
-      <div className="flex min-h-0 flex-1 border-t border-line">
-        <div className={`flex min-h-0 w-full flex-col md:w-[340px] md:shrink-0 md:border-r md:border-line ${chat.open ? "max-md:hidden" : ""}`}>{listView}</div>
-        <div className={`min-h-0 min-w-0 flex-1 flex-col ${chat.open ? "flex" : "hidden md:flex"}`}>{threadView ?? emptyThread}</div>
-      </div>
-    );
-    else body = threadView ?? <div className="flex min-h-0 flex-1 flex-col border-t border-line">{listView}</div>;
+    else if (page) body = split(contacts ? contactsView : listView);
+    else body = threadView ?? (contacts ? contactsView : <div className="flex min-h-0 flex-1 flex-col border-t border-line">{listView}</div>);
   }
 
   return (
@@ -526,7 +537,7 @@ function ChatDockView({ accountId, conversation, refresh, variant = "dock" }: Pr
           <button type="button" className="flex items-center gap-2 text-sm font-bold" disabled={!accountId || page}
             aria-expanded={expanded} onClick={() => setChat((state) => ({ ...state, expanded: !state.expanded }))}>
             {!expanded && <PixelIcon name="chat" className="h-4 w-4 text-mp-new" />}
-            {page ? "消息" : "聊天"}
+            {page ? (contacts ? "通讯录" : view === "requests" ? "请求" : "消息") : "聊天"}
             <span className={`rounded-full px-1.5 text-[11px] font-normal leading-[18px] ${unread > 0 ? "bg-hp text-white" : "bg-raise text-muted"}`} aria-label={`未读 ${unread} 条`}>
               <span data-testid="chat-unread-total">{unread}</span>
             </span>
@@ -537,12 +548,13 @@ function ChatDockView({ accountId, conversation, refresh, variant = "dock" }: Pr
             {!page && (
               <>
                 <button type="button" data-testid="chat-contacts" aria-pressed={contacts} className="pixel-button !min-h-7 !px-2 text-xs aria-pressed:!bg-raise-2"
-                  onClick={() => setDockView(contacts ? "list" : "contacts")}>{contacts ? "会话" : "通讯录"}</button>
+                  onClick={() => showDockView(contacts ? "list" : "contacts")}>{contacts ? "会话" : "通讯录"}</button>
                 <button type="button" data-testid="chat-requests-tab" aria-pressed={view === "requests"} className="pixel-button !min-h-7 !px-2 text-xs aria-pressed:!bg-raise-2"
-                  onClick={() => setDockView(view === "requests" ? "list" : "requests")}>
+                  onClick={() => showDockView(view === "requests" ? "list" : "requests")}>
                   {view === "requests" ? "会话" : <>请求{pendingInvites > 0 && <span className="rounded-full bg-hp px-1.5 text-[10px] leading-4 text-white">{pendingInvites}</span>}</>}
                 </button>
-                <a href="/home" data-testid="chat-home" aria-label="我的社交主页" title="我的社交主页" className="pixel-button !min-h-7 !px-2"><PixelIcon name="home" className="h-3.5 w-3.5" /></a>
+                {/* 站内跳转：整页刷新会让世界页的连接晚一步断开，回来时可能误显示「已在另一个窗口游玩」。 */}
+                <Link to="/home" data-testid="chat-home" aria-label="我的社交主页" title="我的社交主页" className="pixel-button !min-h-7 !px-2"><PixelIcon name="home" className="h-3.5 w-3.5" /></Link>
                 <button type="button" aria-label="收起聊天" title="收起聊天" className="pixel-button !min-h-7 !px-2 text-xs"
                   onClick={() => setChat((state) => ({ ...state, expanded: false }))}>→</button>
               </>
@@ -552,6 +564,7 @@ function ChatDockView({ accountId, conversation, refresh, variant = "dock" }: Pr
       </header>
       {accountId && <AskCards />}
       {body}
+      {accountId && <CardDialogHost />}
     </section>
   );
 }

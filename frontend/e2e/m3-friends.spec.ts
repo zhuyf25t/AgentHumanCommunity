@@ -175,11 +175,14 @@ async function showContacts(page: Page) {
   if (await dock.getAttribute("data-expanded") !== "true") await page.getByTestId("chat-toggle").click();
   const tab = page.getByTestId("chat-contacts");
   if (await tab.getAttribute("aria-pressed") !== "true") await tab.click();
+  const back = page.getByTestId("chat-back");   // 会话在通讯录里打开时，返回才看到列表
+  if (await back.isVisible()) await back.click();
   await expect(page.getByTestId("chat-contacts-view")).toBeVisible();
 }
 async function showConversations(page: Page) {
+  // 从通讯录点开的会话就在通讯录页里显示（主人反馈 2026-12-08）；只有停在通讯录列表时才切回会话页签。
   const tab = page.getByTestId("chat-contacts");
-  if (await tab.getAttribute("aria-pressed") === "true") await tab.click();
+  if (await tab.getAttribute("aria-pressed") === "true" && !await page.getByTestId("chat-back").isVisible()) await tab.click();
   await expect(page.getByTestId("chat-contacts-view")).toBeHidden();
 }
 async function dismissPicker(page: Page) {
@@ -348,7 +351,7 @@ test("两名玩家搭话、好友、私聊、屏蔽与实际可见性轮询", as
     evidence.note("④ PASS 临时栏双方各一行对方，剩余时长 " + await aFriend.getByTestId("friend-remaining").innerText() + " / " + await bFriend.getByTestId("friend-remaining").innerText() + "。");
 
     evidence.phase = "⑤";
-    await aFriend.getByRole("button").first().click();
+    await aFriend.getByTestId("friend-open").click();
     await showConversations(a);
     await b.getByTestId("chat-toggle").click();
     const systemLabel = a.getByTestId("message").first().getByTestId("message-label");
@@ -381,7 +384,7 @@ test("两名玩家搭话、好友、私聊、屏蔽与实际可见性轮询", as
     evidence.phase = "⑥";
     await shot(b, evidence, "unread");
     await showContacts(b);
-    await bFriend.getByRole("button").first().click();
+    await bFriend.getByTestId("friend-open").click();
     await showConversations(b);
     await expect(b.getByTestId("chat-unread-total")).toHaveText("0", { timeout: 7000 });
     const reply = "我收到你的消息了";
@@ -416,6 +419,7 @@ test("两名玩家搭话、好友、私聊、屏蔽与实际可见性轮询", as
       await expect(permanent).toHaveAttribute("data-account", id);
     }));
     await showConversations(a);
+    if (!await a.getByTestId("chat-back").isVisible()) await a.getByTestId("conversation-item").first().click();
     const upgraded = a.getByTestId("message").filter({ hasText: "成为永久好友" });
     await expect(upgraded.getByTestId("message-label")).toHaveText("系统", { timeout: 7000 });
     await shot(a, evidence, "permanent");

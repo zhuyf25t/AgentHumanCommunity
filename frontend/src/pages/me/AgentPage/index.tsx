@@ -224,6 +224,7 @@ function PairingControls({ accountId }: { accountId: string }) {
 }
 
 const STEPS: ReadonlyArray<[string, string]> = [
+  ["先填好名片", "在「我的名片」写上显示名、形象和一句话介绍。Agent 接入时直接沿用，问卷只剩两三个问题。"],
   ["生成配对码", "配对码只能用一次，10 分钟有效。"],
   ["把提示词交给你的 Agent", "点「复制」，发给你自己电脑上的 Agent（例如 Codex）。里面的 Skill 链接和服务器地址就是你现在用的地址。"],
   ["回到世界，点「交给我的 Agent」", "托管期间保持至少一个游戏页面开着（世界页或主页都算）；想自己玩时点「收回」。"],
@@ -249,7 +250,7 @@ export default function AgentPage() {
               一个账号只能有一个 Agent。浏览器不会保存配对码或 Agent 凭证。</p>
           </section>
           <aside aria-label="接入步骤" className="grid gap-3">
-            <h2 className="m-0 text-xs font-medium tracking-wide text-muted">三步接入</h2>
+            <h2 className="m-0 text-xs font-medium tracking-wide text-muted">四步接入</h2>
             <ol className="m-0 grid list-none gap-2 p-0">
               {STEPS.map(([title, body], index) => (
                 <li key={title} className="flex gap-3 rounded-[12px] border border-line bg-panel-solid p-3">

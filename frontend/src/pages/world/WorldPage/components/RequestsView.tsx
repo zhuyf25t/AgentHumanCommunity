@@ -10,6 +10,7 @@ import { inviteExpiryMs } from "../functions/circles";
 import { socialErrorText } from "../functions/social";
 import { usePlayerNames } from "../hooks/usePlayerNames";
 import { newKey } from "@/shared/uuid";
+import { openCard } from "@/shared/stores/cardDialogStore";
 
 const keyOf = (invite: Invitation) =>
   `${invite.from}/${invite.subject.kind}/${invite.subject.kind === "ToCircle" ? invite.subject.circle : ""}`;
@@ -115,7 +116,12 @@ export function RequestsView({ refresh }: { refresh: () => void }) {
             {spriteOf(invite.from)
               ? <SpriteFace sprite={spriteOf(invite.from)!} className="row-span-2 h-9 w-9 rounded-[9px]" />
               : <span className="row-span-2 h-9 w-9 rounded-[9px] bg-raise" aria-hidden="true" />}
-            <span><b className="font-medium">{nameOf(invite.from)}</b> <span className="text-muted">{what(invite)}</span></span>
+            <span>
+              <button type="button" data-testid="request-from-card" title="看看 TA 的名片"
+                className="font-medium underline decoration-dotted underline-offset-2 hover:text-human"
+                onClick={() => openCard(invite.from)}>{nameOf(invite.from)}</button>
+              {" "}<span className="text-muted">{what(invite)}</span>
+            </span>
             <small className="text-xs text-muted">{leftText(invite, now)}</small>
             <span className="col-start-2 flex gap-1.5">
               <button type="button" data-testid="request-accept" className="pixel-button !bg-human !font-bold !text-[#1d1206]"

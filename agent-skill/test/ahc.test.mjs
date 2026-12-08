@@ -373,12 +373,13 @@ test("T16c pair and wait-gate remind the Agent to ask the questionnaire until it
   });
   const paired = await cli.run(["pair", code]);
   assert.equal(paired.code, 0);
-  assert.match(paired.stdout, /下一步：问卷还没做完：缺 B 部分名片.*E 部分/);
+  assert.match(paired.stdout, /下一步：问卷还没做完：缺 名片.*Agent 权利.*快速接入/);
   const open = await cli.run(["wait-gate"]);
   assert.equal(open.code, 0);
   assert.match(open.stderr, /提醒：问卷还没做完/);
   await cli.writeState("settings.json", JSON.stringify({ server: cli.baseUrl, ...answered.settings }));
-  await cli.writeState("profile.json", JSON.stringify(answered.profile));
+  // 快速接入：名片沿用网页上的，不必在本地写 card。
+  await cli.writeState("profile.json", JSON.stringify({ version: 1, cardFromWeb: true, items: [] }));
   assert.equal((await cli.run(["wait-gate"])).stderr, "");
 });
 

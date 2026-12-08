@@ -609,15 +609,16 @@ async function questionnaireGaps(local) {
   } catch {
     // 缺失或损坏都算没做完。
   }
-  if (typeof profile?.card?.displayName !== 'string' || !profile.card.displayName.trim()) gaps.push('B 部分名片（profile.json）')
+  const webCard = profile?.cardFromWeb === true
+  if (!webCard && (typeof profile?.card?.displayName !== 'string' || !profile.card.displayName.trim())) gaps.push('名片（profile.json：cardFromWeb 或 card）')
   const { settings } = await readSettings(local).catch(() => ({ settings: {} }))
   const answered = ['q23', 'q24', 'q25', 'q26', 'q27', 'q28', 'q29', 'q30', 'q31', 'autoAccept'].some((key) => settings[key] !== undefined)
-  if (!answered) gaps.push('E 部分 Agent 权利（settings.json 的 q23–q31）')
+  if (!answered) gaps.push('Agent 权利（settings.json 的 q23–q31）')
   return gaps
 }
 
 function questionnaireReminder(gaps) {
-  return `问卷还没做完：缺 ${gaps.join('、')}。请先按 SKILL.md「本地问卷」逐题问主人（第 0–31 题，可一次问一个部分），不要替主人作答；做完再开始主循环。`
+  return `问卷还没做完：缺 ${gaps.join('、')}。请按 SKILL.md 接入流程第 4 步「快速接入」问主人（最多 3 个问题），不要替主人作答；写好再开始主循环。`
 }
 
 async function checkDisclosure(body, local) {

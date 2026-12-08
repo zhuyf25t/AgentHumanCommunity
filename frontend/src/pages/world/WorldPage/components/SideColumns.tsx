@@ -2,8 +2,8 @@ import { useMemo, useState } from "react";
 import { socialClient } from "@/infrastructure/socialClient";
 import type { CommandState, Outcome } from "@/shared/commandState";
 import { useCards, type CardEntry } from "@/shared/stores/cardStore";
-import { setChat } from "@/shared/stores/chatStore";
-import { setDockView } from "@/shared/stores/dockViewStore";
+import { setChat, useChat } from "@/shared/stores/chatStore";
+import { openCard } from "@/shared/stores/cardDialogStore";
 import { getSessionSnap, setSession, useSession } from "@/shared/stores/sessionStore";
 import { setSocial, useSocial } from "@/shared/stores/socialStore";
 import { friendRows, remainingLabel, socialErrorText, type FriendRow } from "../functions/social";
@@ -13,10 +13,9 @@ import { useCircleCommand } from "./CircleDrawDialog";
 import { usePlayerNames } from "../hooks/usePlayerNames";
 import { SpriteFace } from "@/shared/SpriteFace";
 
-/** 从通讯录打开会话：同时切回「消息」视图，直接看到目标线程（065 r1）。 */
+/** 从通讯录打开会话：留在通讯录这一页里打开，返回时回到通讯录（主人反馈 2026-12-08，取代 065 r1 的切回消息页）。 */
 function openThread(conversation: string) {
   setChat((chat) => ({ ...chat, expanded: true, open: conversation }));
-  setDockView("list");
 }
 
 const heading = "m-0 mb-1 flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-muted";
@@ -71,7 +70,7 @@ type DestructiveAction = "remove" | "block";
 const actionLabels = { remove: "删除好友", block: "屏蔽" } as const;
 const menuButton = "pixel-button w-full text-left";
 
-function FriendItem({ row, label, now, refresh }: { row: FriendRow; label: RowLabel; now: number; refresh: () => void }) {
+function FriendItem({ row, label, now, refresh, active }: { row: FriendRow; label: RowLabel; now: number; refresh: () => void; active: boolean }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirm, setConfirm] = useState<DestructiveAction | null>(null);
   const { command, run } = useFriendCommand(refresh);
@@ -89,12 +88,17 @@ function FriendItem({ row, label, now, refresh }: { row: FriendRow; label: RowLa
   }
 
   return (
-    <li data-testid="friend-row" data-account={row.accountId} data-tier={row.tier} className="rounded-[9px] hover:bg-raise">
+    <li data-testid="friend-row" data-account={row.accountId} data-tier={row.tier} aria-current={active || undefined}
+      className={`rounded-[9px] hover:bg-raise ${active ? "bg-raise" : ""}`}>
       <div className="flex items-center gap-1 pr-1">
-        <button type="button" title={label.handle}
-          className="flex min-w-0 flex-1 items-center gap-2 px-1.5 py-1.5 text-left"
+        {/* 头像看名片，名字进私聊（主人反馈 2026-12-08）。 */}
+        <button type="button" data-testid="friend-card" title="看名片" aria-label={label.name + "的名片"}
+          className="ml-1.5 shrink-0 rounded-[7px] hover:ring-2 hover:ring-mp-new/50" onClick={() => openCard(row.accountId)}>
+          {label.sprite ? <SpriteFace sprite={label.sprite} className="h-7 w-7 rounded-[7px]" /> : <span className="block h-7 w-7 rounded-[7px] bg-raise" aria-hidden="true" />}
+        </button>
+        <button type="button" data-testid="friend-open" title={label.handle}
+          className="flex min-w-0 flex-1 items-center gap-2 py-1.5 pr-1.5 text-left"
           onClick={() => openThread(row.conversation)}>
-          {label.sprite ? <SpriteFace sprite={label.sprite} className="h-7 w-7 rounded-[7px]" /> : <span className="h-7 w-7 shrink-0 rounded-[7px] bg-raise" aria-hidden="true" />}
           <span className="min-w-0 truncate text-sm">{label.name}</span>
           {row.expiresAt && <span data-testid="friend-remaining" className="shrink-0 rounded-full bg-raise px-1.5 text-[10px] leading-4 text-muted" title="临时好友在最后一条消息后 24 小时过期">{remainingLabel(row.expiresAt, now)}</span>}
           {row.unread > 0 && <span data-testid="friend-unread" className="ml-auto shrink-0 rounded-full bg-hp px-1.5 text-[10px] leading-4 text-white">✉{row.unread}</span>}
@@ -150,6 +154,7 @@ const EMBEDDED = "border-b border-line p-3 text-xs";
 export function FriendColumn({ refresh, embedded = false }: { refresh: () => void; embedded?: boolean }) {
   const { relations, inbox } = useSocial();
   const cards = useCards();
+  const open = useChat().open;
   const ids = useMemo(() => relations ? [...relations.friends.map((f) => f.other), ...relations.blocked] : [], [relations]);
   usePlayerNames(ids);
   const label = (id: string) => playerLabel(id, cards.get(id));
@@ -168,7 +173,7 @@ export function FriendColumn({ refresh, embedded = false }: { refresh: () => voi
       ].map(({ tier, title, color, items, empty }) => (
         <section key={tier} data-testid={"friend-section-" + tier} className="mb-3">
           <h3 className={heading}><Dot color={color} />{title}{items.length > 0 && <span>· {items.length}</span>}</h3>
-          {items.length ? <ul className="m-0 grid list-none gap-0.5 p-0">{items.map((row) => <FriendItem key={row.accountId} row={row} label={label(row.accountId)} now={now} refresh={refresh} />)}</ul>
+          {items.length ? <ul className="m-0 grid list-none gap-0.5 p-0">{items.map((row) => <FriendItem key={row.accountId} row={row} label={label(row.accountId)} now={now} refresh={refresh} active={row.conversation === open} />)}</ul>
             : <p className="m-0 px-1 text-muted">{empty}</p>}
         </section>
       ))}
@@ -184,7 +189,7 @@ export function FriendColumn({ refresh, embedded = false }: { refresh: () => voi
 
 type CircleMenu = "closed" | "menu" | "rename" | "leave" | "group";
 
-function CircleItem({ row, now, refresh }: { row: CircleRow; now: number; refresh: () => void }) {
+function CircleItem({ row, now, refresh, active }: { row: CircleRow; now: number; refresh: () => void; active: boolean }) {
   const { circle, unread, isCreator } = row;
   const [mode, setMode] = useState<CircleMenu>("closed");
   const [draft, setDraft] = useState("");
@@ -199,7 +204,8 @@ function CircleItem({ row, now, refresh }: { row: CircleRow; now: number; refres
     setMode(next);
   }
   return (
-    <li data-testid="circle-row" data-circle={circle.id} data-phase={circle.phase.kind} className="rounded-[9px] px-1.5 py-1.5 hover:bg-raise">
+    <li data-testid="circle-row" data-circle={circle.id} data-phase={circle.phase.kind} aria-current={active || undefined}
+      className={`rounded-[9px] px-1.5 py-1.5 hover:bg-raise ${active ? "bg-raise" : ""}`}>
       <div className="flex items-start gap-1">
         <button type="button" className="min-w-0 flex-1 text-left"
           onClick={() => openThread(circle.conversation)}>
@@ -281,6 +287,7 @@ export function ChannelColumn({ top, refresh, embedded = false }: { top: number;
   const { relations, inbox } = useSocial();
   const session = useSession();
   const me = session.kind === "signedIn" ? session.actor.account.id : null;
+  const open = useChat().open;
   const rows = me && relations ? circleRows(relations, inbox, me) : [];
   const groups = [...(relations?.groups ?? [])].sort((a, b) => a.name.localeCompare(b.name, "zh-CN"));
   const now = useCircleClock(rows.some(({ circle }) => circle.phase.kind === "Proposed" || circle.phase.kind === "Forming"));
@@ -290,7 +297,7 @@ export function ChannelColumn({ top, refresh, embedded = false }: { top: number;
       <h2 className="m-0 mb-2 text-sm font-bold">圈 / 群</h2>
       {rows.length > 0 ? <section className="mb-3">
         <h3 className={heading}><Dot color="var(--color-forming)" />临时（圈）· {rows.length}</h3>
-        <ul className="m-0 grid list-none gap-0.5 p-0">{rows.map(row => <CircleItem key={row.circle.id} row={row} now={now} refresh={refresh} />)}</ul>
+        <ul className="m-0 grid list-none gap-0.5 p-0">{rows.map(row => <CircleItem key={row.circle.id} row={row} now={now} refresh={refresh} active={row.circle.conversation === open} />)}</ul>
       </section> : <Section title="临时（圈）" color="var(--color-forming)" empty="在人群中「画圈」。" />}
       {groups.length > 0 ? <section data-testid="group-section" className="mb-1">
         <h3 className={heading}><Dot color="var(--color-mp-new)" />永久（群）· {groups.length}</h3>
@@ -299,7 +306,8 @@ export function ChannelColumn({ top, refresh, embedded = false }: { top: number;
             const unread = inbox.find((entry) => entry.conversation === group.conversation)?.unread ?? 0;
             return (
               <li key={group.id} data-testid="group-row" data-group={group.id}>
-                <button type="button" className="flex w-full items-center gap-2 rounded-[9px] px-1.5 py-1.5 text-left hover:bg-raise"
+                <button type="button" aria-current={group.conversation === open || undefined}
+                  className={`flex w-full items-center gap-2 rounded-[9px] px-1.5 py-1.5 text-left hover:bg-raise ${group.conversation === open ? "bg-raise" : ""}`}
                   onClick={() => openThread(group.conversation)}>
                   <span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-[7px] bg-mp-new text-xs font-bold text-ground">{group.name.slice(0, 1)}</span>
                   <span className="grid min-w-0 flex-1">

@@ -349,6 +349,8 @@ async function showContacts(page: Page) {
   if (await toggle.getAttribute("aria-expanded") !== "true") await toggle.click();
   const contacts = page.getByTestId("chat-contacts");
   if (await contacts.getAttribute("aria-pressed") !== "true") await contacts.click();
+  const back = page.getByTestId("chat-back");   // 会话在通讯录里打开时，返回才看到列表
+  if (await back.isVisible()) await back.click();
   await expect(page.getByTestId("chat-contacts-view")).toBeVisible();
 }
 
@@ -413,7 +415,7 @@ test("两名玩家以 Relay 同步私聊、邀请和圈，并从实际断线和�
     }
     const aFriend = a.page.getByTestId("friend-row");
     const bFriend = b.page.getByTestId("friend-row");
-    const friendButton = selector("friend-row") + " > div > button:first-child";
+    const friendButton = selector("friend-row") + " " + selector("friend-open");
     await a.page.getByTestId("acquaint-button").click();
     const target = a.page.getByTestId("acquaint-target");
     await expect(target).toHaveCount(1);

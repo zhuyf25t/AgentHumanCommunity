@@ -13,7 +13,7 @@ import { useRelaySync } from "@/pages/world/WorldPage/hooks/useRelaySync";
 import { useWorldConnection } from "@/pages/world/WorldPage/hooks/useWorldConnection";
 import { useSocialSync } from "@/pages/world/WorldPage/hooks/useSocialSync";
 import { setChat } from "@/shared/stores/chatStore";
-import { setDockView, useDockView } from "@/shared/stores/dockViewStore";
+import { setDockView, showDockView, useDockView } from "@/shared/stores/dockViewStore";
 import { useSession } from "@/shared/stores/sessionStore";
 
 const noNearby = () => {};   // 主页没有附近的圈
@@ -56,7 +56,7 @@ export default function HomePage() {
   }
 
   return (
-    <HubLayout active={view} title="我的社交" onHomeView={setDockView}>
+    <HubLayout active={view} title="我的社交" onHomeView={showDockView}>
       <div data-testid="home-page" className="h-full">
         <ChatDock variant="page" accountId={accountId} conversation={conversation} refresh={refresh} />
       </div>

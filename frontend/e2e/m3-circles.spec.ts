@@ -193,6 +193,8 @@ async function showContacts(page: Page) {
   await openDock(page);
   const tab = page.getByTestId("chat-contacts");
   if (await tab.getAttribute("aria-pressed") !== "true") await tab.click();
+  const back = page.getByTestId("chat-back");   // 会话在通讯录里打开时，返回才看到列表
+  if (await back.isVisible()) await back.click();
   await expect(page.getByTestId("chat-contacts-view")).toBeVisible();
 }
 async function showConversations(page: Page) {

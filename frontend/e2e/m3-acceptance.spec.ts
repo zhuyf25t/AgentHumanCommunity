@@ -98,11 +98,16 @@ class Evidence {
     expect(response.ok()).toBe(true);
     const receivedAt = sample.receivedAt!;
     if (path.endsWith("/circle/create")) {
+      // MP 每秒回 4 点：服务器刚重启时回复要 2–3 秒，HUD 的降幅会被回复的量吃掉（r31：降 8，服务器自己报 88.6）。
+      // 收到新的 Status 就要求 HUD 与它推算的值一致；还没收到就按点击以来最多回复的量放宽「降了约 15」。
+      const regenPerSec = 4;
       await expect.poll(async () => {
         sample.after = await hudMp(p.page);
         sample.readAt = Date.now();
-        return before - sample.after;
-      }, { ...within(receivedAt + 1000), intervals: [10, 20, 30] }).toBeGreaterThanOrEqual(14);
+        const status = [...p.wire.statuses].reverse().find(s => s.at >= sample.start);
+        if (status) return Math.abs(sample.after - Math.min(100, status.mp + regenPerSec * (sample.readAt - status.at) / 1000)) <= 2;
+        return before - sample.after >= 15 - regenPerSec * (sample.readAt - sample.start) / 1000 - 1;
+      }, { ...within(receivedAt + 1000), intervals: [10, 20, 30] }).toBe(true);
       expect(sample.readAt! - receivedAt).toBeLessThanOrEqual(1000);
     } else {
       await response.finished();
@@ -162,7 +167,8 @@ async function enter(p: Player) {
   expect(registration.status()).toBe(200);
   const actor = ActorSchema.parse(await registration.json());
   await page.goto("/");
-  await expect(page.getByTestId("connection-state")).toHaveText("已连接");
+  // 刚换过新世界时 JVM 还是冷的，首个连接在 2 核机器上可能超过默认的 5 秒。
+  await expect(page.getByTestId("connection-state")).toHaveText("已连接", { timeout: 30_000 });
   await expect(page.getByTestId("world-canvas")).toBeVisible();
   await expect.poll(() => latest(p)?.account).toBe(actor.account.id);
   expect(await page.evaluate(() => [innerWidth, innerHeight, document.visibilityState])).toEqual([1440, 900, "visible"]);
@@ -186,6 +192,8 @@ async function showContacts(p: Player, open: boolean) {
   if (await toggle.getAttribute("aria-expanded") !== "true") await toggle.click();
   const contacts = p.page.getByTestId("chat-contacts");
   if ((await contacts.getAttribute("aria-pressed") === "true") !== open) await contacts.click();
+  const back = p.page.getByTestId("chat-back");   // 会话在通讯录里打开时，返回才看到列表
+  if (open && await back.isVisible()) await back.click();
 }
 async function showConversationList(p: Player) {
   await showContacts(p, false);
