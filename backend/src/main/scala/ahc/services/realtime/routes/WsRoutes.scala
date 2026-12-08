@@ -28,13 +28,13 @@ object WsRoutes:
 
     def received(frame: WebSocketFrame): IO[Unit] = frame match
       case t: WebSocketFrame.Text => decode[ClientFrame](t.str) match
-        case Right(ClientFrame.Walk(dir)) => record("walk", s" dir=$dir")
+        case Right(ClientFrame.Walk(dir, seq)) => record("walk", s" dir=$dir seq=${seq.getOrElse("-")}")
         case _ => IO.unit
       case _ => IO.unit
 
     def sending(frame: WebSocketFrame): IO[Unit] = frame match
       case t: WebSocketFrame.Text => decode[ServerFrame](t.str) match
-        case Right(ServerFrame.Status(self)) =>
+        case Right(ServerFrame.Status(self, _)) =>
           val tile = self.avatar.tile
           record("status", s" tile=${tile.x},${tile.y} facing=${self.avatar.facing}")
         case _ => IO.unit

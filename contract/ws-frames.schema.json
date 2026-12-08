@@ -30,6 +30,10 @@
         "dir" : {
           "$ref" : "#/$defs/Facing"
         },
+        "seq" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
         "kind" : {
           "type" : "string",
           "const" : "Walk"
@@ -111,6 +115,10 @@
       "properties" : {
         "tile" : {
           "$ref" : "#/$defs/Tile"
+        },
+        "seq" : {
+          "type" : "integer",
+          "format" : "int64"
         },
         "kind" : {
           "type" : "string",
@@ -1244,6 +1252,10 @@
       "properties" : {
         "self" : {
           "$ref" : "#/$defs/SelfStatus"
+        },
+        "ack" : {
+          "type" : "integer",
+          "format" : "int64"
         },
         "kind" : {
           "type" : "string",

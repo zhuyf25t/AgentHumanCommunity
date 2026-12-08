@@ -71,11 +71,11 @@ class GatewaySpec extends CatsEffectSuite:
       (s.copy(online = s.online.updated(id, self), enters = id :: s.enters), self)
     }
     def leave(id: AccountId) = state.update(s => s.copy(online = s.online - id, leaves = id :: s.leaves))
-    def walk(id: AccountId, dir: Facing): IO[Either[CommandError, WalkResult]] = state.modify { s =>
+    def walk(id: AccountId, dir: Facing, seq: Option[Long]): IO[Either[CommandError, WalkResult]] = state.modify { s =>
       val seen = s.copy(steps = id :: s.steps)
       s.online.get(id) match
         case None => (seen, Left(CommandError.Conflict("notInWorld")))
-        case Some(self) if dir == wall => (seen, Right(WalkResult.Corrected(self.avatar.tile)))
+        case Some(self) if dir == wall => (seen, Right(WalkResult.Corrected(Rewind(self.avatar.tile, seq))))
         case Some(self) =>
           val next = self.copy(avatar = self.avatar.copy(tile = self.avatar.tile.next(dir), facing = dir))
           (seen.copy(online = s.online.updated(id, next)), Right(WalkResult.Accepted(next)))
@@ -119,7 +119,7 @@ class GatewaySpec extends CatsEffectSuite:
       case other => fail(s"expected Welcome first, got $other")
     }
 
-    def status: IO[SelfStatus] = until { case ServerFrame.Status(self) => self }
+    def status: IO[SelfStatus] = until { case ServerFrame.Status(self, _) => self }
 
     def roster(id: AccountId): IO[List[AvatarView]] =
       until { case ServerFrame.Roster(avatars) if avatars.exists(_.accountId == id) => avatars }
@@ -215,10 +215,26 @@ class GatewaySpec extends CatsEffectSuite:
           _ <- a.send(ClientFrame.Walk(Facing.E))
           after <- a.status
           _ <- a.send(ClientFrame.Walk(wall))
-          correction <- a.until { case ServerFrame.Correction(pos) => pos }
+          correction <- a.until { case ServerFrame.Correction(pos, _) => pos }
         yield
           assertEquals(after.avatar.tile, road)
           assertEquals(correction, road)
+      }
+    }
+  }
+
+  test("G5b Walk seq comes back as the Status ack and the Correction seq (066)") {
+    fixture().use { f =>
+      socket(f.gw, alice).use { a =>
+        for
+          _ <- a.status
+          _ <- a.send(ClientFrame.Walk(Facing.E, Some(7L)))
+          ack <- a.until { case ServerFrame.Status(_, Some(seq)) => seq }
+          _ <- a.send(ClientFrame.Walk(wall, Some(8L)))
+          rejected <- a.until { case ServerFrame.Correction(_, seq) => seq }
+        yield
+          assertEquals(ack, 7L)
+          assertEquals(rejected, Some(8L))
       }
     }
   }
@@ -311,7 +327,7 @@ class GatewaySpec extends CatsEffectSuite:
           _ <- b.send(ClientFrame.Walk(Facing.E))
           // Bob's original Status was queued before this movement. Use a distinct position.
           _ <- b.send(ClientFrame.Walk(Facing.E))
-          moved <- b.until { case ServerFrame.Status(s) if s.avatar.tile == spawn.next(Facing.E) => s }
+          moved <- b.until { case ServerFrame.Status(s, _) if s.avatar.tile == spawn.next(Facing.E) => s }
           online <- f.gw.gate(bob)
         yield
           assertEquals(moved.avatar.accountId, bob)

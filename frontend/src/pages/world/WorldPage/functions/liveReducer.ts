@@ -10,7 +10,8 @@ export function applyServerFrame(state: LiveWorld, frame: ServerFrame): LiveWorl
     case "Status": {
       const pilot = state.connection.kind === "live" && state.connection.role === "Pilot";
       const pos = tileCenter(frame.self.avatar.tile);
-      return { ...state, self: frame.self, localPos: pilot ? state.localPos ?? pos : pos };
+      const next = { ...state, self: frame.self, localPos: pilot ? state.localPos ?? pos : pos };
+      return frame.ack === undefined ? next : { ...next, ack: frame.ack };
     }
     case "Roster": {
       // A stationary world still receives ten rosters per second. Reuse the scene until a visible avatar changes.
@@ -29,7 +30,8 @@ export function applyServerFrame(state: LiveWorld, frame: ServerFrame): LiveWorl
       return { ...state, others };
     }
     case "Correction":
-      return { ...state, localPos: tileCenter(frame.tile) };
+      // Pilot 的移动钩子按 rewind.seq 重放还没确认的输入（066）；其他视图只需要回到这一格。
+      return { ...state, localPos: tileCenter(frame.tile), rewind: { tile: frame.tile, seq: frame.seq ?? null } };
     case "RoleChanged": {
       const returningPilot = frame.role === "Pilot" && state.connection.kind === "live" && state.connection.role === "Monitor";
       // 闸门关闭时可能仍保有离场前的快照，等重新入场的 Status 再初始化。

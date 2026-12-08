@@ -258,7 +258,7 @@ class WorldSpec extends CatsEffectSuite:
       after <- s.world.selfStatus(s.id)
     yield
       assertEquals(map().grid.terrainAt(wall), Some(Terrain.Building))
-      assertEquals(success(denied), WalkResult.Corrected(edge))
+      assertEquals(success(denied), WalkResult.Corrected(Rewind(edge, None)))
       assertEquals(after, Some(success(arrived).copy(avatar = success(arrived).avatar.copy(facing = Facing.W))))
   }
 
@@ -409,16 +409,19 @@ class WorldSpec extends CatsEffectSuite:
         case other => fail(s"expected Invalid(body), got $other")
   }
 
-  test("W13 twenty concurrent walks occupy at most one active slot and one queued slot") {
+  test("W13 eighteen concurrent walks: one active step plus four queued; every sixth floods and stops in place (066)") {
     for
       s <- scenario("world13")
       _ <- s.world.enter(s.id)
-      results <- List.fill(20)(s.world.walk(s.id, Facing.E)).parSequence
+      results <- List.fill(18)(s.world.walk(s.id, Facing.E)).parSequence
       _ <- s.advance(2000)
       finalSelf <- s.world.selfStatus(s.id)
     yield
-      assertEquals(results.map(moved).map(_.avatar.tile).distinct, List(spawn))
-      assertEquals(finalSelf.map(_.avatar.tile), Some(spawn.next(Facing.E).next(Facing.E)))
+      val outcomes = results.map(success)
+      val accepted = outcomes.collect { case WalkResult.Accepted(self) => self }
+      assertEquals(outcomes.count(_.isInstanceOf[WalkResult.Corrected]), 3)
+      assertEquals(accepted.map(_.avatar.tile).distinct, List(spawn))
+      assertEquals(finalSelf.map(_.avatar.tile), Some(spawn))
   }
 
   test("avatars lists online human players at their current positions and removes departed players") {
@@ -535,10 +538,13 @@ class WorldSpec extends CatsEffectSuite:
       persisted <- saved(a.id)
     yield
       val accepted = steps.collect { case Right(WalkResult.Accepted(status)) => status }
-      assertEquals(steps.count(_.isLeft) + accepted.size, 20)
+      // 066: more than one active step plus four queued is flooding; those walks stop in place with a rewind.
+      val rewound = steps.collect { case Right(WalkResult.Corrected(rewind)) => rewind }
+      assertEquals(steps.count(_.isLeft) + accepted.size + rewound.size, 20)
       assert(steps.collect { case Left(e) => e }.forall(_ == absent))
       val legalTiles = Set(spawn, target)
       assert(accepted.forall(s => legalTiles(s.avatar.tile)))
+      assert(rewound.forall(r => legalTiles(r.tile)))
       assert(legalTiles(entered.avatar.tile))
       val jumped = jump.fold(err => { assertEquals(err, absent); None }, Some(_))
       val finalTile = jumped.fold(spawn)(_ => target)

@@ -5,6 +5,11 @@
       "dir": "E"
     },
     {
+      "kind": "Walk",
+      "dir": "N",
+      "seq": 1733650000123
+    },
+    {
       "kind": "TakeOver"
     }
   ],
@@ -101,6 +106,14 @@
       }
     },
     {
+      "kind": "Correction",
+      "tile": {
+        "x": 50,
+        "y": 37
+      },
+      "seq": 1733650000123
+    },
+    {
       "kind": "Status",
       "self": {
         "avatar": {
@@ -116,6 +129,24 @@
         },
         "mp": 100
       }
+    },
+    {
+      "kind": "Status",
+      "self": {
+        "avatar": {
+          "accountId": "00000000-0000-0000-0000-000000000002",
+          "controller": {
+            "kind": "Human"
+          },
+          "tile": {
+            "x": 51,
+            "y": 37
+          },
+          "facing": "E"
+        },
+        "mp": 99.5
+      },
+      "ack": 1733650000124
     },
     {
       "kind": "Status",

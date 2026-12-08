@@ -10,9 +10,9 @@ import type { CircleStyle } from "@/pages/world/WorldPage/functions/circles";
 import { bubbleLines, bubbleMs } from "@/shared/stores/speechStore";
 import { bubbleLeft, tailBase, type Rect } from "./bubbleLayout";
 import { clockHour, skyAt, type Sky } from "@/shared/map/daylight";
+import { advance, retarget, startChase, STEP_MS, type Chase } from "./chase";
 
 export const VIEW_TILES = { width: 25, height: 15 } as const;
-const STEP_MS = 250;
 const WATER_MS = 650;
 const HIT_MS = 900;
 const BUBBLE_POP_MS = 140;
@@ -30,7 +30,6 @@ export type AvatarLook = {
 };
 export type SelfLook = Omit<AvatarLook, "accountId" | "tile"> | null;
 
-type Tween = { from: Pos; to: Pos; start: number };
 
 export class WorldCanvas {
   private readonly canvas: HTMLCanvasElement;
@@ -42,7 +41,7 @@ export class WorldCanvas {
   private visible: ReadonlySet<string> = new Set();
   private circles: ReadonlyArray<CircleShape> = [];
   private avatars: ReadonlyArray<AvatarLook> = [];
-  private readonly tweens = new Map<string, Tween>();
+  private readonly chases = new Map<string, Chase>();
   private center: Pos = { x: 0, y: 0 };
   private lastCenter: Pos = { x: 0, y: 0 };
   private selfMovedAt = 0;
@@ -100,15 +99,14 @@ export class WorldCanvas {
     for (const a of avatars) {
       seen.add(a.accountId);
       const target = { x: a.tile.x, y: a.tile.y };
-      const old = this.tweens.get(a.accountId);
-      if (!old) { this.tweens.set(a.accountId, { from: target, to: target, start: now - STEP_MS }); continue; }
+      const old = this.chases.get(a.accountId);
+      if (!old) { this.chases.set(a.accountId, startChase(target, now)); continue; }
       if (old.to.x === target.x && old.to.y === target.y) continue;
-      const from = this.tweenPos(old, now);
-      const far = Math.abs(from.x - target.x) + Math.abs(from.y - target.y) > 1.5;   // 穿越或重连：直接到位
-      this.tweens.set(a.accountId, far ? { from: target, to: target, start: now - STEP_MS } : { from, to: target, start: now });
-      if (!far) this.animate(STEP_MS + 20);
+      const next = retarget(old, target, now);   // 跳太远（穿越、重连）时直接到位
+      this.chases.set(a.accountId, next);
+      if (next.movingSince !== null) this.animate(STEP_MS + 80);
     }
-    for (const id of [...this.tweens.keys()]) if (!seen.has(id)) this.tweens.delete(id);
+    for (const id of [...this.chases.keys()]) if (!seen.has(id)) this.chases.delete(id);
     this.avatars = avatars;
     this.dirty = true;
   }
@@ -177,11 +175,6 @@ export class WorldCanvas {
     this.dirty = true;
   }
 
-  private tweenPos(t: Tween, now: number): Pos {
-    const k = Math.min(1, (now - t.start) / STEP_MS);
-    return { x: t.from.x + (t.to.x - t.from.x) * k, y: t.from.y + (t.to.y - t.from.y) * k };
-  }
-
   private readonly loop = (now: number) => {
     if (this.destroyed) return;
     const water = Math.floor(now / WATER_MS) % 2;
@@ -216,9 +209,14 @@ export class WorldCanvas {
     type Drawn = { key: string; pos: Pos; facing: Facing; sprite: Sprite; agent: boolean; moving: number | null; name: string; hp: number | null; self: boolean; faded?: boolean };
     const drawn: Drawn[] = [];
     for (const a of this.avatars) {
-      const t = this.tweens.get(a.accountId);
-      const pos = t ? this.tweenPos(t, now) : { x: a.tile.x, y: a.tile.y };
-      const moving = t && now - t.start < STEP_MS ? t.start : null;
+      const old = this.chases.get(a.accountId);
+      const c = old ? advance(old, now) : null;
+      if (c) {
+        this.chases.set(a.accountId, c);
+        if (c.movingSince !== null) this.animUntil = Math.max(this.animUntil, now + 50);   // 还没追到：继续逐帧画
+      }
+      const pos = c ? c.pos : { x: a.tile.x, y: a.tile.y };
+      const moving = c?.movingSince ?? null;
       drawn.push({ key: a.accountId, pos, facing: a.facing, sprite: a.sprite, agent: a.controller.kind === "Agent", moving, name: a.name, hp: a.hpRatio, self: false, faded: a.faded });
     }
     if (this.self) {

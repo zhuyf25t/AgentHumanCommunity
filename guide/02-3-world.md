@@ -54,9 +54,10 @@ final case class SelfStatus(avatar, mp, socialCooldownUntil, route) // 只有自
 
 内部状态 [AvatarState.scala](../backend/src/main/scala/ahc/services/world/objects/AvatarState.scala) 比对外形态多很多字段：
 - `stride`：当前正在迈的这一步（从哪格到哪格、何时到达）。
-- `queued`：迈步途中按下的下一个方向。
+- `queued`：迈步途中收到的后续方向，**按顺序排队，最多 4 个**（066，约一秒的输入）。网络抖动或浏览器卡顿时，几个 Walk 挤进同一步也不会丢；再多就算刷帧，原地停下并回滚。每个排队项都带着自己的 Walk 序号。
+- `walkSeq`：最近收到的 Walk 序号，由浏览器给每一步递增编号（066）。
 - `path` / `target`：寻路剩下的路线。
-- `correction`：被拒绝时要把你拉回的格子。
+- `correction`：一个 `Rewind(tile, seq)`，即权威回滚点。意思是“序号不超过 seq 的输入都处理完了，你在 tile”。浏览器在 tile 上**重放**之后发出的输入，而不是简单地把人拉回去。
 - `lastFree`：上一个没人占的格子。
 
 这些都是 `private[ahc]`，**不会出现在任何接口里**。
@@ -71,7 +72,7 @@ final case class SelfStatus(avatar, mp, socialCooldownUntil, route) // 只有自
 
 | 文件 | 做什么 | 要点 |
 |---|---|---|
-| [Movement.scala](../backend/src/main/scala/ahc/services/world/objects/Movement.scala) | 迈步、排队、寻路跟随、按时间推进 | `walk`：目标格能走且没人就开始迈步，否则原地停下并记一个 `correction`（[#L36-L44](../backend/src/main/scala/ahc/services/world/objects/Movement.scala#L36)）。`advance`：到时间的步子落地、扣 0.5 MP，再开始下一步（[#L53-L69](../backend/src/main/scala/ahc/services/world/objects/Movement.scala#L53)） |
+| [Movement.scala](../backend/src/main/scala/ahc/services/world/objects/Movement.scala) | 迈步、排队、寻路跟随、按时间推进 | `walk`：没在迈步就立刻走（[#L43](../backend/src/main/scala/ahc/services/world/objects/Movement.scala#L43)），迈步途中就排队。`stepFrom`：目标格走不通**只拒绝这一步**，回滚序号用这一步自己的，后面排队的步子从同一格接着试（[#L55](../backend/src/main/scala/ahc/services/world/objects/Movement.scala#L55)）。`advance`：到时间的步子落地、扣 0.5 MP，再取出排队的下一步（[#L73](../backend/src/main/scala/ahc/services/world/objects/Movement.scala#L73)） |
 | [Vitals.scala](../backend/src/main/scala/ahc/services/world/objects/Vitals.scala) | MP 回复、走路扣蓝、穿越费用、花费 | `spend` 蓝不够时返回 `NotEnoughMp(需要, 现有)`（[#L22-L24](../backend/src/main/scala/ahc/services/world/objects/Vitals.scala#L22)） |
 | [AgentState.scala](../backend/src/main/scala/ahc/services/world/objects/AgentState.scala) | HP 按整数恢复 | 只消耗“换来整数 HP”的那部分时间，零头留到下次，不会因为反复读取而多回血或少回血 |
 | [Presence.scala](../backend/src/main/scala/ahc/services/world/objects/Presence.scala) | **Agent 闸门** | 见 2.3.4 |

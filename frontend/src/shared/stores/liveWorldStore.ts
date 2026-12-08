@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { AgentGate, AvatarView, SelfStatus, TabRole } from "@/infrastructure/contract";
+import type { AgentGate, AvatarView, SelfStatus, TabRole, Tile } from "@/infrastructure/contract";
 import type { Pos } from "@/shared/map/camera";
 
 export type ConnectionState =
@@ -14,6 +14,10 @@ export type LiveWorld = {
   localPos: Pos | null;
   others: ReadonlyMap<string, AvatarView>;
   gate: AgentGate | null;
+  /** 最近一次 Walk 确认的序号（066）。只有对 Walk 的直接回复带 ack。 */
+  ack?: number;
+  /** 最近一次权威回滚：每次 Correction 都是新对象。seq 为 null 表示旧服务器或无序号，丢弃全部本地预测。 */
+  rewind?: { tile: Tile; seq: number | null };
 };
 
 function idleWorld(): LiveWorld {

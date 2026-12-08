@@ -29,12 +29,41 @@ class MovementSpec extends munit.FunSuite:
     assertEquals(tick(walk(initial.copy(mp = Mp.zero), Facing.E), 250).tile, east)
   }
 
-  test("only the last queued direction survives and its start is the previous scheduled arrival") {
+  test("queued steps run in order, each starting at the previous scheduled arrival (066)") {
     val next = walk(walk(walk(initial, Facing.E), Facing.W, 100), Facing.S, 200)
+    assertEquals(next.queued.map(_._1), List(Facing.W, Facing.S))
     val late = tick(next, 300)
     assertEquals(late.tile, east)
     assertEquals(late.stride.map(_.arriveAt), Some(at(500)))
-    assertEquals(tick(late, 500).tile, Tile(3, 2))
+    val back = tick(late, 500)
+    assertEquals(back.tile, origin)
+    assertEquals(back.stride.map(_.arriveAt), Some(at(750)))
+    assertEquals(tick(back, 750).tile, Tile(2, 2))
+  }
+
+  test("more than four queued steps is flooding: stop at the stride origin and rewind everything received") {
+    val flooded = (1 to 6).foldLeft(initial) { (s, n) =>
+      walk(s.copy(walkSeq = Some(n.toLong)), Facing.E, 10L * n)
+    }
+    assertEquals(flooded.stride, None)
+    assertEquals(flooded.queued, Nil)
+    assertEquals(flooded.tile, origin)
+    assertEquals(flooded.correction, Some(Rewind(origin, Some(6L))))
+  }
+
+  test("a blocked queued step is rejected alone (its own seq); the steps behind it still run from the same tile") {
+    def walkN(s: AvatarState, dir: Facing, n: Long, ms: Long) = walk(s.copy(walkSeq = Some(n)), dir, ms)
+    val queued = walkN(walkN(walkN(initial, Facing.E, 1, 0), Facing.E, 2, 50), Facing.S, 3, 100)
+    val arrived = tick(queued, 250, Set(goal))
+    assertEquals(arrived.tile, east)
+    assertEquals(arrived.correction, Some(Rewind(east, Some(2L))))
+    assertEquals(arrived.stride.map(_.to), Some(Tile(3, 2)))
+    assertEquals(arrived.queued, Nil)
+  }
+
+  test("a rewind carries the latest received Walk seq") {
+    val rejected = walk(initial.copy(walkSeq = Some(41L)), Facing.N)
+    assertEquals(rejected.correction, Some(Rewind(origin, Some(41L))))
   }
 
   test("wall, occupied keyboard destination and map edge correct without charging") {
@@ -42,7 +71,7 @@ class MovementSpec extends munit.FunSuite:
     for (s, dir, taken) <- List((initial, Facing.N, Set.empty[Tile]), (initial, Facing.E, Set(east)),
                                 (edge, Facing.W, Set.empty[Tile])) do
       val rejected = walk(s, dir, occupied = taken)
-      assertEquals(rejected.correction, Some(s.tile))
+      assertEquals(rejected.correction.map(_.tile), Some(s.tile))
       assertEquals(rejected.stride, None)
       assertEquals(rejected.facing, dir)
       assertEquals(rejected.mp, s.mp)
@@ -52,7 +81,7 @@ class MovementSpec extends munit.FunSuite:
     val s = walk(walk(initial, Facing.E), Facing.E, 200)
     val stopped = tick(s, 300, Set(goal))
     assertEquals(stopped.tile, east)
-    assertEquals(stopped.correction, Some(east))
+    assertEquals(stopped.correction.map(_.tile), Some(east))
     assertEquals(stopped.stride, None)
   }
 

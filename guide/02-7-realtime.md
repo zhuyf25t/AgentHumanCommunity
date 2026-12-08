@@ -38,7 +38,7 @@
 | `Roster(avatars)` | **每 100 毫秒**：你视野内的所有角色（10Hz） |
 | `Gone(account)` | 某人离开了你的视野或离开了世界 |
 | `Status(self)` | 你自己的状态变了：位置、MP、HP、冷却、路线 |
-| `Correction(tile)` | 你的移动被服务器拒绝，回到这一格（2.3 节的乐观移动） |
+| `Correction(tile, seq?)` | 权威回滚：序号不超过 `seq` 的 Walk 都处理完了，你在 `tile`；浏览器在这里重放之后发出的输入（066，2.3 节） |
 | `GateChanged(gate)` | Agent 闸门的条件变了 |
 | `RoleChanged(role)` | 你的标签页角色变了（被接管、托管切换） |
 | `Relay(event)` | 一个和你相关的领域事件：新消息、邀请、圈变化、请示… |
@@ -118,7 +118,7 @@ State(
 | 建连接 | [session, #L297](../backend/src/main/scala/ahc/services/realtime/api/Gateway.scala#L297) | 用 `Resource` 包住：`connect` 是获取，`disconnect` 是释放。**不管怎么断开（正常关、网络断、出错），`disconnect` 一定会执行** |
 | 加入 | [connect, #L225](../backend/src/main/scala/ahc/services/realtime/api/Gateway.scala#L225) | 加账号锁；先处理到期的宽限期；`TabSessions.connect` 分配角色；`reconcile` |
 | 收帧 | [receive, #L278](../backend/src/main/scala/ahc/services/realtime/api/Gateway.scala#L278) | 1 秒内超过 15 个文本帧 → 1008 关闭（G9）；解析不了 → 1003 关闭（G11）；Ping/Pong 只更新活动时间 |
-| 走路 | [command, #L259](../backend/src/main/scala/ahc/services/realtime/api/Gateway.scala#L259) | 不是 Pilot 的 Walk 直接忽略（G4）。是的话调 `world.walk`，回 `Status` 或 `Correction` |
+| 走路 | [command, #L260](../backend/src/main/scala/ahc/services/realtime/api/Gateway.scala#L260) | 不是 Pilot 的 Walk 直接忽略（G4）。是的话调 `world.walk`，回 `Status(self, ack = 这一步的 seq)` 或 `Correction(tile, seq)`（066，G5b） |
 | 断开 | [disconnect, #L243](../backend/src/main/scala/ahc/services/realtime/api/Gateway.scala#L243) | `TabSessions.disconnect`；最后一个标签页就设宽限期；`reconcile` |
 
 ### 核心：`reconcile`（[#L179](../backend/src/main/scala/ahc/services/realtime/api/Gateway.scala#L179)）
@@ -199,7 +199,7 @@ chat.send 提交事务
 ## Review 时盯住什么
 
 - **`WsRoutes` 直接读了环境变量**（[#L21](../backend/src/main/scala/ahc/services/realtime/routes/WsRoutes.scala#L21) 的 `sys.env.get("AHC_WALK_TRACE")`），违反了 2.0 节“配置只从 `AppConfig` 读”的约定。它只是个调试开关，影响很小，但应该挪进 `AppConfig`。
-- **帧没有序号。** EventBus 的缓冲区满了会悄悄丢最旧的事件，浏览器不知道自己漏了。目前靠两件事兜底：Outbox 满了直接 1013 断开（重连会全量同步）；Roster 每 100 毫秒全量发一次（位置自动纠正）。聊天消息自带会话内序号，所以情况好一些：收件箱的未读数按序号差计算（[relay.ts#L121-L123](../frontend/src/pages/world/WorldPage/functions/relay.ts#L121)），打开的会话每 30 秒还会重新拉一次历史，丢掉的消息最迟 30 秒内补上。**邀请、圈变化这类事件没有序号**，丢了只能等下一次整体刷新（重连、或别的事件触发 `refreshSocial`）。这是 pkusimulator 对比里提到的“帧没有 seq”的缺口，上线前值得补。
+- **帧没有序号。** EventBus 的缓冲区满了会悄悄丢最旧的事件，浏览器不知道自己漏了。目前靠两件事兜底：Outbox 满了直接 1013 断开（重连会全量同步）；Roster 每 100 毫秒全量发一次（位置自动纠正）。聊天消息自带会话内序号，所以情况好一些：收件箱的未读数按序号差计算（[relay.ts#L121-L123](../frontend/src/pages/world/WorldPage/functions/relay.ts#L121)），打开的会话每 30 秒还会重新拉一次历史，丢掉的消息最迟 30 秒内补上。**邀请、圈变化这类事件没有序号**，丢了只能等下一次整体刷新（重连、或别的事件触发 `refreshSocial`）。这是 pkusimulator 对比里提到的“帧没有 seq”的缺口，上线前值得补。（走路这一条已经在 066 补上：Walk 带 `seq`，`Status` 回带 `ack`，`Correction` 回带 `seq`，见 2.3 节。）
 - **Roster 每 100 毫秒发全量，哪怕没有任何变化。** 每个连接每秒 10 帧 × 视野内人数。局域网没问题；上线后人多、跨地域时，带宽和服务器 CPU 会随“在线人数 × 视野人数”增长。优化方向：只发变化（增量）、静止时降频。
 - **多实例部署时这一层要重做。** EventBus 和 Gateway 的状态都在单个进程的内存里。两台服务器上的玩家互相收不到事件。上线时如果要多实例，需要换成 Redis/NATS 之类的外部总线（第 6 章讨论）。
 - **改动 `reconcile` 时一定跑 GatewaySpec 的 C4**（宽限期截止那一刻重连 50 次）。这是历史上出过竞争 bug 的地方，`whileReconciling` 和 `agentSeen` 的乐观路径都是为它加的。

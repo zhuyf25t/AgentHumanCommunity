@@ -251,7 +251,7 @@ class MoveToSpec extends CatsEffectSuite:
       page(h, h.id).use { pilot =>
         for
           ticket <- h.move(kind = ActorKind.Human).map(_.expect[MoveTicket])
-          first <- pilot.matching { case ServerFrame.Status(self) if self.route.exists(_.target == eastTen) => self }
+          first <- pilot.matching { case ServerFrame.Status(self, _) if self.route.exists(_.target == eastTen) => self }
         yield
           assertEquals(first.avatar.tile, origin)
           assertEquals(first.route, Some(Route(eastTen, ticket.steps)))

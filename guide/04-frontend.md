@@ -177,7 +177,7 @@ usePilotMovement        → 键盘 WASD → 本地动画 + 发 Walk 帧
 一个普通的 TypeScript 类，不是 React 组件。React 组件 [WorldViewport](../frontend/src/pages/world/WorldPage/components/WorldViewport.tsx) 创建它，然后把数据“喂”给它（`setTerrain`、`setAvatars`、`setCenter`…）。
 
 - 先画到一个“每格 16 像素”的小画布，再用最近邻放大，得到像素风（[#L1-L2](../frontend/src/infrastructure/canvas/WorldCanvas.ts#L1)）。
-- 其他人的移动用 250 毫秒的补间动画（tween），因为服务器每 100 毫秒才发一次位置。
+- 其他人的移动：每帧向服务器给的最新格子「追」过去（[chase.ts](../frontend/src/infrastructure/canvas/chase.ts)，M6）。速度随剩余距离温和变化，平时落后约 0.75 格，留出余量：位置包晚到几十毫秒也不会停一下再冲一下。原来是固定 250 毫秒的线性补间，网络一抖就一顿一顿的。
 - **按需重绘**：状态变了、有动画在播、或水面换帧时才画。静止时每秒不到 2 帧，省电（[#L58](../frontend/src/infrastructure/canvas/WorldCanvas.ts#L58)）。
 - README 里写的是 Pixi.js，后来换成了 Canvas 2D（00 总览“README 与代码不一致”一节）。
 

@@ -9,5 +9,6 @@ import type { WalkKind } from './walkKind';
 
 export interface Walk {
   dir: Facing;
+  seq?: number;
   kind: WalkKind;
 }

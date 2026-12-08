@@ -8,7 +8,7 @@ import { ActorSchema, InboxSchema, ServerFrameSchema, type Facing, type Tile } f
 import { parseTerrainGrid, terrainAt, walkableTerrain } from "../src/shared/map/tiledMap";
 import { visibleTiles } from "../src/shared/map/vision";
 import type { LiveWorld } from "../src/shared/stores/liveWorldStore";
-import { latencySummary, pairWalkStatuses, type WorldWire as Wire } from "./m45-qa-world-acks";
+import { latencySummary, pairWalkStatuses, replyBySeq, type WorldWire as Wire } from "./m45-qa-world-acks";
 import { installWalkPageProbe } from "./m45-qa-world-trace";
 
 const parsed = parseTerrainGrid(readFileSync(new URL("../../assets/map/m0-auditorium.tmj", import.meta.url), "utf8"));
@@ -303,8 +303,11 @@ function summarizeWalk(wire: Wire[], center: Tile) {
 
     // The oracle advances on traversable input and leaves blocked terrain at the model's previous tile.
     // A rejected input is verified only by a unique matching Correction before the next input.
+    // 066: with seq the Correction names the rejected Walk, even when it was queued and arrives after the next input.
+    const bySeq = replyBySeq(wire, pair.sendIndex, "Correction");
     const matching = [];
-    for (let index = pair.sendIndex + 1; index < wire.length; index++) {
+    if (bySeq !== undefined) matching.push(bySeq);
+    else if (entry.payload.seq === undefined) for (let index = pair.sendIndex + 1; index < wire.length; index++) {
       const reply = wire[index]!;
       if (reply.socket !== entry.socket) continue;
       if (reply.type === "sent" || reply.type === "closed") break;

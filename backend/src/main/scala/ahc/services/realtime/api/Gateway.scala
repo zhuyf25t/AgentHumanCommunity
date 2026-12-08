@@ -39,6 +39,7 @@ object Gateway:
   private val printer = Printer.noSpaces.copy(dropNullValues = true)
   private def textFrame(frame: ServerFrame): WebSocketFrame.Text = WebSocketFrame.Text(printer.print(frame.asJson))
   private def closeFrame(code: Int): WebSocketFrame.Close = WebSocketFrame.Close(code).fold(throw _, identity)
+  private def correction(rewind: Rewind): ServerFrame = ServerFrame.Correction(rewind.tile, rewind.seq)
 
   // A close signal bypasses queued traffic. A stalled writer cannot block other players or grow memory indefinitely.
   private case class Outbox(queue: Queue[IO, WebSocketFrame], closed: Deferred[IO, WebSocketFrame.Close],
@@ -49,7 +50,7 @@ object Gateway:
         else closed.complete(closeFrame(1013)).void
       }
     private def enqueueServer(frame: ServerFrame): IO[Unit] = frame match
-      case ServerFrame.Status(self) => IO.uncancelable(_ => enqueue(textFrame(frame), Some((self.avatar, self.route))))
+      case ServerFrame.Status(self, _) => IO.uncancelable(_ => enqueue(textFrame(frame), Some((self.avatar, self.route))))
       case _ => enqueue(textFrame(frame))
     def offer(frame: WebSocketFrame): IO[Unit] = writer.lock.surround(enqueue(frame))
     def send(frame: ServerFrame): IO[Unit] = writer.lock.surround(enqueueServer(frame))
@@ -167,7 +168,7 @@ object Gateway:
                            changes: List[(ConnectionId, TabRole)], entered: Option[SelfStatus],
                            joining: Option[ConnectionId]): IO[Unit] =
       val gateFrames = gate.map(ServerFrame.GateChanged.apply).toList
-      val statusFrames = entered.map(ServerFrame.Status.apply).toList
+      val statusFrames = entered.map(ServerFrame.Status(_)).toList
       val roles = changes.toMap
       tabs.tabs.traverse_ { tab =>
         val roleFrames = roles.get(tab.id).map(ServerFrame.RoleChanged.apply).toList
@@ -201,7 +202,7 @@ object Gateway:
         _ <- IO.uncancelable { _ =>
           joining.traverse_ { (_, peer) =>
             val welcome = ServerFrame.Welcome(assigned.tabs.last.role, info, gate)
-            val status = entered.orElse(current).filter(_ => shouldBeOnline).map(ServerFrame.Status.apply)
+            val status = entered.orElse(current).filter(_ => shouldBeOnline).map(ServerFrame.Status(_))
             peer.out.sendBatch(welcome :: status.toList)
           } *> notifyGate(assigned, peers, Option.when(gateChanged)(gate), changes ++ reassigned, entered, joining.map(_._1)) *>
             state.update { s =>
@@ -262,15 +263,15 @@ object Gateway:
         case ClientFrame.TakeOver =>
           val (next, changes) = TabSessions.takeOver(tabs, id)
           state.update(st => st.copy(accounts = st.accounts.updated(peer.account, next))) *> roles(s, changes)
-        case ClientFrame.Walk(dir) =>
+        case ClientFrame.Walk(dir, seq) =>
           if !tabs.tabs.exists(t => t.id == id && t.role == TabRole.Pilot) then IO.unit
-          else world.walk(peer.account, dir).flatMap {
+          else world.walk(peer.account, dir, seq).flatMap {
             case Right(result) =>
               val reply = result match
-                case WalkResult.Accepted(self) => ServerFrame.Status(self)
-                case WalkResult.Corrected(tile) => ServerFrame.Correction(tile)
+                case WalkResult.Accepted(self) => ServerFrame.Status(self, seq)
+                case WalkResult.Corrected(rewind) => correction(rewind)
               world.takeCorrection(peer.account).flatMap { earlier =>
-                peer.out.sendBatch(earlier.toList.map(ServerFrame.Correction.apply) :+ reply)
+                peer.out.sendBatch(earlier.toList.map(correction) :+ reply)
               }
             case Left(_) => IO.unit
           }
@@ -338,7 +339,7 @@ object Gateway:
         // Recheck under the same lock as role changes and the other Status senders.
         world.selfStatus(account).flatMap {
           case Some(self) =>
-            world.takeCorrection(account).flatMap(_.traverse_(tile => outboxes.traverse_(_.send(ServerFrame.Correction(tile))))) *>
+            world.takeCorrection(account).flatMap(_.traverse_(rewind => outboxes.traverse_(_.send(correction(rewind))))) *>
               outboxes.traverse_ { out =>
               out.lastStatus.get.flatMap(previous =>
                 out.send(ServerFrame.Status(self)).whenA(!previous.contains((self.avatar, self.route))))

@@ -247,7 +247,7 @@ class RelaySpec extends CatsEffectSuite:
     case ServerFrame.Relay(event) => event
   }
   private def statuses(frames: List[ServerFrame]): List[SelfStatus] = frames.collect {
-    case ServerFrame.Status(status) => status
+    case ServerFrame.Status(status, _) => status
   }
   private def posted(message: Message, users: List[User]): Event =
     Event.Chat(ChatEvent.Posted(message, users.map(_.id).distinct.sortBy(_.value.toString)))
@@ -379,7 +379,7 @@ class RelaySpec extends CatsEffectSuite:
       before <- r.status(who)
       result <- run
       received <- await(s"Status on every page after the $fee MP debit", 1.second) {
-        tabs.parTraverse(_.next("Status") { case ServerFrame.Status(status) => status })
+        tabs.parTraverse(_.next("Status") { case ServerFrame.Status(status, _) => status })
       }
       delivered <- r.status(who)
       extra <- marker.observe(tabs)

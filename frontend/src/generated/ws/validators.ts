@@ -6,10 +6,12 @@
  */
 import * as zod from 'zod';
 
+
 export const clientFrameResponse = zod.union([zod.object({
   "kind": zod.enum(['TakeOver'])
 }),zod.object({
   "dir": zod.enum(['E', 'N', 'S', 'W']),
+  "seq": zod.number().int().optional(),
   "kind": zod.enum(['Walk'])
 })])
 
@@ -19,6 +21,7 @@ export const serverFrameResponse = zod.union([zod.object({
   "x": zod.number().int(),
   "y": zod.number().int()
 }),
+  "seq": zod.number().int().optional(),
   "kind": zod.enum(['Correction'])
 }),zod.object({
   "gate": zod.object({
@@ -236,6 +239,7 @@ export const serverFrameResponse = zod.union([zod.object({
   "remaining": zod.number().int()
 }).optional()
 }),
+  "ack": zod.number().int().optional(),
   "kind": zod.enum(['Status'])
 }),zod.object({
   "role": zod.enum(['Monitor', 'Occupied', 'Pilot']),

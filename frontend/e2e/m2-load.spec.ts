@@ -9,7 +9,7 @@ const period = 250;
 const duration = 60_000;
 const directions: Facing[] = ["N", "E", "S", "W"];
 const deltas: Record<Facing, Tile> = { N: { x: 0, y: -1 }, E: { x: 1, y: 0 }, S: { x: 0, y: 1 }, W: { x: -1, y: 0 } };
-type Sample = { at: number; dir: Facing; from: Tile; target: Tile; blocked: boolean; beforeTile: Tile; beforeFacing?: Facing; reply?: number; correction?: Tile };
+type Sample = { seq: number; at: number; dir: Facing; from: Tile; target: Tile; blocked: boolean; reply?: number; correction?: Tile };
 type Track = { self?: Tile; facing?: Facing; samples: Sample[]; errors: string[]; events: { at: number; kind: string; tile: Tile; facing?: Facing }[] };
 
 declare global { interface Window { runLoad(at: number): Promise<Track> } }
@@ -66,26 +66,23 @@ test("A9 ten independent human Pilots send held random directions for 60 seconds
               if (avatar.accountId !== id) throw new Error("misdirected Status");
               track.self = avatar.tile;
               track.facing = avatar.facing;
-              // An immediately accepted queued Walk acknowledges the current stride unchanged.
-              // Arrival publications advance the tile; they cannot satisfy the unchanged snapshot case.
               track.events.push({ at: performance.now(), kind: frame.kind, tile: avatar.tile, facing: avatar.facing });
-              if (pending && !pending.blocked && ((avatar.facing === pending.dir && sameTile(avatar.tile, pending.from)) ||
-                  (avatar.facing === pending.beforeFacing && sameTile(avatar.tile, pending.beforeTile)))) {
-                pending.reply = performance.now();
-                pending = undefined;
-              }
+              // 066: the direct reply to a Walk carries ack = that Walk's seq (accepted now or queued behind the
+              // current step). Periodic Status frames carry no ack.
+              const acked = frame.ack === undefined ? undefined : track.samples.find(s => s.seq === frame.ack);
+              if (acked && acked.reply === undefined) acked.reply = performance.now();
               resolve();
             }
             if (frame.kind === "Correction") {
               const now = performance.now();
               track.events.push({ at: now, kind: frame.kind, tile: frame.tile });
-              // A queued collision can be reported by a subsequent world tick, after its initial Status.
-              const sample = track.samples.find(s => s.blocked && !s.correction && sameTile(s.from, frame.tile)) ?? pending;
-              if (!sample) track.errors.push("unmatched Correction at " + JSON.stringify(frame.tile));
-              else {
+              // 066: a wall bump rewinds with that Walk's own seq, also when it was queued and acknowledged first.
+              const sample = track.samples.find(s => s.seq === frame.seq);
+              if (!sample || !sameTile(sample.from, frame.tile)) {
+                track.errors.push("unmatched Correction seq " + frame.seq + " at " + JSON.stringify(frame.tile));
+              } else {
                 sample.correction = frame.tile;
-                sample.reply = now;
-                if (pending === sample) pending = undefined;
+                sample.reply ??= now;
               }
             }
           };
@@ -108,9 +105,9 @@ test("A9 ten independent human Pilots send held random directions for 60 seconds
             if (rng() < 0.4 || !choices.includes(dir)) dir = choices[Math.floor(rng() * choices.length)]!;
             const target = { x: predicted.x + deltas[dir].x, y: predicted.y + deltas[dir].y };
             const hitsWall = blocked.includes(target.x + "," + target.y);
-            pending = { at: performance.now(), dir, from: predicted, target, blocked: hitsWall, beforeTile: track.self!, beforeFacing: track.facing };
+            pending = { seq: n + 1, at: performance.now(), dir, from: predicted, target, blocked: hitsWall };
             track.samples.push(pending);
-            socket.send(JSON.stringify({ kind: "Walk", dir }));
+            socket.send(JSON.stringify({ kind: "Walk", dir, seq: pending.seq }));
             if (!hitsWall) predicted = target;
           }
           await new Promise(resolve => setTimeout(resolve, 600));

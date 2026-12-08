@@ -9,5 +9,6 @@ import type { CorrectionKind } from './correctionKind';
 
 export interface Correction {
   tile: Tile;
+  seq?: number;
   kind: CorrectionKind;
 }

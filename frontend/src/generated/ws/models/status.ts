@@ -9,5 +9,6 @@ import type { StatusKind } from './statusKind';
 
 export interface Status {
   self: SelfStatus;
+  ack?: number;
   kind: StatusKind;
 }

@@ -32,11 +32,12 @@ trait WorldApi: // [FROZEN]
   def visible(from: Tile): Set[Tile]
   def repel(actor: Actor, target: AccountId): IO[Either[CommandError, AvatarView]]
   private[ahc] def checkSocial(account: AccountId): IO[Either[CommandError, Unit]]
-  def takeCorrection(account: AccountId): IO[Option[Tile]]
+  def takeCorrection(account: AccountId): IO[Option[Rewind]]
   def info: IO[WorldInfo] // [FROZEN]
   def enter(account: AccountId): IO[SelfStatus]
   def leave(account: AccountId): IO[Unit]
-  def walk(account: AccountId, dir: Facing): IO[Either[CommandError, WalkResult]]
+  /** `seq`：浏览器为每个 Walk 递增的序号（066），回带在确认与回滚里；旧客户端不带。 */
+  def walk(account: AccountId, dir: Facing, seq: Option[Long] = None): IO[Either[CommandError, WalkResult]]
   def teleport(actor: Actor, target: Tile): IO[Either[CommandError, SelfStatus]]
   def selfStatus(account: AccountId): IO[Option[SelfStatus]]
   def snapshotAll: IO[Unit]
@@ -67,7 +68,7 @@ object WorldApi:
     def repel(actor: Actor, target: AccountId) = IO.pure(Left(notInWorld))
     def checkSocial(account: AccountId) = IO.pure(Right(()))
     def visible(from: Tile): Set[Tile] = Set(from)
-    def takeCorrection(account: AccountId): IO[Option[Tile]] = IO.pure(None)
+    def takeCorrection(account: AccountId): IO[Option[Rewind]] = IO.pure(None)
     def circleDestination(id: AccountId, center: Tile) = IO.pure(None)
     def bodyMode(id: AccountId) = IO.pure(BodyMode.Idle)
     def setBody(id: AccountId, mode: BodyMode, follow: Option[AccountId], circle: Option[UUID]) = IO.pure(Left(notInWorld))
@@ -80,7 +81,7 @@ object WorldApi:
     def enter(account: AccountId): IO[SelfStatus] =
       IO.pure(SelfStatus(AvatarView(account, spawn, Facing.S, Controller.Human), rules.mpMax, None, None))
     def leave(account: AccountId): IO[Unit] = IO.unit
-    def walk(account: AccountId, dir: Facing): IO[Either[CommandError, WalkResult]] = IO.pure(Left(notInWorld))
+    def walk(account: AccountId, dir: Facing, seq: Option[Long]): IO[Either[CommandError, WalkResult]] = IO.pure(Left(notInWorld))
     def teleport(actor: Actor, target: Tile): IO[Either[CommandError, SelfStatus]] = IO.pure(Left(notInWorld))
     def selfStatus(account: AccountId): IO[Option[SelfStatus]] = IO.pure(None)
     def delegation(account: AccountId): IO[ActorKind] = IO.pure(ActorKind.Human)
@@ -218,7 +219,7 @@ object WorldApi:
         SelfStatus(view(id, avatar.state, avatar.agent), avatar.state.mp, avatar.state.socialCooldownUntil, avatar.state.route)
 
       private def stopMoving(state: AvatarState): AvatarState =
-        state.copy(stride = None, path = Nil, queued = None, target = None, correction = None)
+        state.copy(stride = None, path = Nil, queued = Nil, target = None, correction = None)
 
       private def occupied(id: AccountId, current: Map[AccountId, OnlineAvatar]): Set[Tile] =
         current.iterator.filterNot(_._1 == id).flatMap { (_, avatar) =>
@@ -271,7 +272,7 @@ object WorldApi:
         clock.flatMap(now => modifyOnline(account, now)(avatar => (avatar, status(account, avatar))))
       }
 
-      def walk(account: AccountId, dir: Facing): IO[Either[CommandError, WalkResult]] = locks.withKey(account) {
+      def walk(account: AccountId, dir: Facing, seq: Option[Long]): IO[Either[CommandError, WalkResult]] = locks.withKey(account) {
         clock.flatMap { now =>
           online.modify { current =>
             current.get(account) match
@@ -282,7 +283,9 @@ object WorldApi:
                 val taken = occupied(account, current)
                 // An input may arrive after a deadline but before the next 10 Hz tick.
                 val ready = Movement.advance(avatar.state, now, taken, map.grid, rules)
-                val state = Movement.walk(ready.copy(correction = None), dir, now, taken, map.grid, rules)
+                // 先推进到达再记下序号：推进中产生的回滚只覆盖这个 Walk 之前收到的输入。
+                val received = ready.copy(correction = None, walkSeq = seq.orElse(ready.walkSeq))
+                val state = Movement.walk(received, dir, now, taken, map.grid, rules)
                 val next = avatar.copy(state = state.copy(correction = ready.correction))
                 val result = state.correction.fold[WalkResult](WalkResult.Accepted(status(account, next)))(WalkResult.Corrected.apply)
                 (current.updated(account, next), Right(result))
@@ -290,7 +293,7 @@ object WorldApi:
         }
       }
 
-      def takeCorrection(account: AccountId): IO[Option[Tile]] =
+      def takeCorrection(account: AccountId): IO[Option[Rewind]] =
         online.modify { current =>
           current.get(account).filter(_.state.correction.isDefined) match
             case None => (current, None)

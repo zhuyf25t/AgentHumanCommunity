@@ -1,9 +1,12 @@
 import { useEffect } from "react";
-import type { ClientFrame, Facing, GameRules } from "@/infrastructure/contract";
+import type { ClientFrame, Facing, GameRules, Tile } from "@/infrastructure/contract";
 import { tileCenter, type Pos } from "@/shared/map/camera";
 import { terrainAt, walkableTerrain, type TerrainGrid } from "@/shared/map/tiledMap";
 import { getLiveWorldSnap, setLiveWorld } from "@/shared/stores/liveWorldStore";
-import { interpolate, nextTile } from "../functions/pilot";
+import { interpolate, nextTile, replayAfterRewind, type PendingStep } from "../functions/pilot";
+
+/** 发出未确认的输入最多记这么多步；服务器不回 ack（旧版本）时也不会无限增长。 */
+const maxPending = 32;
 
 const directions: Partial<Record<string, Facing>> = {
   w: "N", arrowup: "N", d: "E", arrowright: "E", s: "S", arrowdown: "S", a: "W", arrowleft: "W",
@@ -26,20 +29,30 @@ export function usePilotMovement(grid: TerrainGrid | null, rules: GameRules | nu
     let queued: Facing | null = null;
     let animation: number;
     let stepTimer: number | undefined;
+    // 066：每个 Walk 带递增序号。起点取当前毫秒数，保证比这个标签页（或上一个 Pilot 标签页）之前发过的序号都大。
+    let seq = Date.now();
+    let pending: PendingStep[] = [];
+    let lastAck = getLiveWorldSnap().ack;
+    let lastRewind = getLiveWorldSnap().rewind;
 
     const paint = (pos: Pos) => {
       lastPos = pos;
       setLiveWorld(state => ({ ...state, localPos: pos }));
+    };
+    const canEnter = (tile: Tile) => {
+      const terrain = terrainAt(map, tile);
+      return Boolean(terrain && walkableTerrain[terrain]) &&
+        !Array.from(getLiveWorldSnap().others.values()).some(a => a.tile.x === tile.x && a.tile.y === tile.y);
     };
     function begin(dir: Facing, time: number) {
       const state = getLiveWorldSnap();
       const from = state.localPos;
       if (!from || !state.self || state.connection.kind !== "live" || state.connection.role !== "Pilot") return;
       const target = nextTile({ x: Math.floor(from.x), y: Math.floor(from.y) }, dir);
-      const terrain = terrainAt(map, target);
-      const occupied = Array.from(state.others.values()).some(a => a.tile.x === target.x && a.tile.y === target.y);
-      stride = { from, to: terrain && walkableTerrain[terrain] && !occupied ? tileCenter(target) : from, start: time, manual: true };
-      send({ kind: "Walk", dir });
+      stride = { from, to: canEnter(target) ? tileCenter(target) : from, start: time, manual: true };
+      seq += 1;
+      pending = [...pending, { seq, dir }].slice(-maxPending);
+      send({ kind: "Walk", dir, seq });
       // The 250 ms input cadence is independent of GPU frame delivery.
       stepTimer = window.setTimeout(finishManual, Math.max(0, time + duration - performance.now()));
     }
@@ -71,9 +84,30 @@ export function usePilotMovement(grid: TerrainGrid | null, rules: GameRules | nu
     const tick = (now: number) => {
       animation = requestAnimationFrame(tick);
       const state = getLiveWorldSnap();
-      if (state.localPos !== lastPos) {
-        // Teleport, reconnect and authoritative correction invalidate the local interpolation.
+      if (state.ack !== lastAck) {
+        lastAck = state.ack;
+        const acked = lastAck;
+        if (acked !== undefined) pending = pending.filter(step => step.seq > acked);
+      }
+      if (state.rewind && state.rewind !== lastRewind) {
+        // 066: an authoritative rewind. Replay inputs the server had not received yet instead of dropping them.
+        lastRewind = state.rewind;
+        const replay = replayAfterRewind(state.rewind.tile, pending, state.rewind.seq, canEnter);
+        pending = replay.remaining;
+        queued = null;
         lastPos = state.localPos;
+        if (stride?.manual) {
+          stride.from = tileCenter(replay.from);
+          stride.to = tileCenter(replay.to);
+        } else {
+          stride = null;
+          paint(tileCenter(replay.to));
+        }
+      }
+      if (state.localPos !== lastPos) {
+        // Teleport and reconnect invalidate the local interpolation and every unconfirmed prediction.
+        lastPos = state.localPos;
+        pending = [];
         if (!stride?.manual) stride = null;
         else {
           // Hold this corrected tile until the current input interval ends.

@@ -86,7 +86,19 @@ describe("applyServerFrame", () => {
   it("applies Correction to the local position immediately", () => {
     const previous = applyServerFrame(idle, status);
     const pos = { x: 3, y: 4 };
-    expect(applyServerFrame(previous, { kind: "Correction", tile: pos })).toEqual({ ...previous, localPos: tileCenter(pos) });
+    expect(applyServerFrame(previous, { kind: "Correction", tile: pos }))
+      .toEqual({ ...previous, localPos: tileCenter(pos), rewind: { tile: pos, seq: null } });
+  });
+
+  it("066 records the Walk ack from Status and the rewind seq from Correction", () => {
+    const acked = applyServerFrame(idle, { ...status, ack: 42 });
+    expect(acked.ack).toBe(42);
+    // A periodic Status without ack keeps the last acknowledgement.
+    expect(applyServerFrame(acked, status).ack).toBe(42);
+    const rewound = applyServerFrame(acked, { kind: "Correction", tile: { x: 1, y: 2 }, seq: 43 });
+    expect(rewound.rewind).toEqual({ tile: { x: 1, y: 2 }, seq: 43 });
+    const again = applyServerFrame(rewound, { kind: "Correction", tile: { x: 1, y: 2 }, seq: 43 });
+    expect(again.rewind).not.toBe(rewound.rewind);
   });
 
   it("updates the role on RoleChanged and the gate on GateChanged", () => {

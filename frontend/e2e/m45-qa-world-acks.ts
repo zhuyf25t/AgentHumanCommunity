@@ -1,12 +1,25 @@
 import type { Facing, ServerFrame } from "../src/infrastructure/contract";
 
 export type WorldWire = { atMs: number; socket: string } & (
-  { type: "sent"; payload: { kind: "Walk"; dir: Facing } } |
+  { type: "sent"; payload: { kind: "Walk"; dir: Facing; seq?: number } } |
   { type: "received"; payload: ServerFrame } |
   { type: "closed" }
 );
 type WalkPair = { sendIndex: number; replyIndices: number[]; ms: number | null;
   ackMs: number | null; pairedBy: string; ackIndex?: number };
+
+/** 066: the reply to a Walk that carried seq — its Status ack, or the Correction that rewinds exactly that Walk. */
+export function replyBySeq(wire: WorldWire[], sendIndex: number, kind: "Status" | "Correction"): number | undefined {
+  const sent = wire[sendIndex];
+  if (sent?.type !== "sent" || sent.payload.seq === undefined) return undefined;
+  for (let i = sendIndex + 1; i < wire.length; i++) {
+    const reply = wire[i]!;
+    if (reply.socket !== sent.socket || reply.type !== "received") continue;
+    if (kind === "Status" && reply.payload.kind === "Status" && reply.payload.ack === sent.payload.seq) return i;
+    if (kind === "Correction" && reply.payload.kind === "Correction" && reply.payload.seq === sent.payload.seq) return i;
+  }
+  return undefined;
+}
 
 export function pairWalkStatuses(wire: WorldWire[]) {
   const pairs: WalkPair[] = [];
@@ -17,6 +30,13 @@ export function pairWalkStatuses(wire: WorldWire[]) {
     const previous = snapshot(entry);
     if (previous !== null) previousStatusBySocket.set(entry.socket, previous);
     if (entry.type !== "sent") continue;
+    if (entry.payload.seq !== undefined) {
+      const acked = replyBySeq(wire, index, "Status");
+      const ms = acked === undefined ? null : wire[acked]!.atMs - entry.atMs;
+      pairs.push({ sendIndex: index, replyIndices: acked === undefined ? [] : [acked], ms, ackMs: ms,
+        pairedBy: acked === undefined ? "missing" : "seq", ackIndex: acked });
+      continue;
+    }
     const replyIndices: number[] = [];
     for (let i = index + 1; i < wire.length; i++) {
       const reply = wire[i]!;

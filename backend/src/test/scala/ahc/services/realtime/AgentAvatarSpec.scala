@@ -171,7 +171,7 @@ class AgentAvatarSpec extends CatsEffectSuite:
       case other => fail(s"expected Welcome first, got ${other.frame}")
     }
     def nextStatus: IO[SelfStatus] = next.map {
-      case Received(ServerFrame.Status(self), _) => self
+      case Received(ServerFrame.Status(self, _), _) => self
       case other => fail(s"expected Status immediately after Welcome, got ${other.frame}")
     }
     def through(stop: Received => Boolean): IO[List[Received]] =
@@ -201,7 +201,7 @@ class AgentAvatarSpec extends CatsEffectSuite:
       yield
         val gateAndStatus = List(first.last.frame, second.last.frame)
         val gate = gateAndStatus.collectFirst { case ServerFrame.GateChanged(gate) => gate }.get
-        val self = gateAndStatus.collectFirst { case ServerFrame.Status(self) => self }.get
+        val self = gateAndStatus.collectFirst { case ServerFrame.Status(self, _) => self }.get
         Opening(gate, self, first.init ++ second.init)
     def seenAt(at: Timestamp): IO[Unit] =
       Stream.repeatEval(pongs.take).filter(_ == at).take(1).compile.drain.timeout(5.seconds)
@@ -366,7 +366,7 @@ class AgentAvatarSpec extends CatsEffectSuite:
             _ <- (first.roleThenGate(TabRole.Pilot, human), second.roleThenGate(TabRole.Occupied, human)).parTupled
             beforeStep <- s.avatar
             _ <- first.send(ClientFrame.Walk(Facing.E))
-            moved <- first.until { case Received(ServerFrame.Status(self), _) if self.avatar.facing == Facing.E => self }
+            moved <- first.until { case Received(ServerFrame.Status(self, _), _) if self.avatar.facing == Facing.E => self }
             denied <- s.agent()
             stored <- s.stored
           yield
@@ -688,7 +688,7 @@ class AgentAvatarSpec extends CatsEffectSuite:
     page.through(_.frame.isInstanceOf[ServerFrame.Roster]).replicateA(3).map(_.flatten)
 
   private def statuses(frames: List[Received]): List[SelfStatus] =
-    frames.collect { case Received(ServerFrame.Status(self), _) => self }
+    frames.collect { case Received(ServerFrame.Status(self, _), _) => self }
 
   avatarTest("B1 each Monitor gets one Status per movement or controller change, with no quiet duplicates") { s =>
     for
@@ -702,7 +702,7 @@ class AgentAvatarSpec extends CatsEffectSuite:
             monitors.parTraverse_ { p =>
               for
                 changed <- p.through {
-                  case Received(ServerFrame.Status(self), _) => self == expected
+                  case Received(ServerFrame.Status(self, _), _) => self == expected
                   case _ => false
                 }
                 unchanged <- rosterCycles(p)
@@ -757,7 +757,7 @@ class AgentAvatarSpec extends CatsEffectSuite:
           human <- s.delegate(ActorKind.Human)
           _ <- (first.roleThenGate(TabRole.Pilot, human), second.roleThenGate(TabRole.Occupied, human)).parTupled
           moved <- s.world.walk(s.id, Facing.E)
-          _ <- first.until { case Received(ServerFrame.Status(self), _) if self.avatar.facing == Facing.E => self }
+          _ <- first.until { case Received(ServerFrame.Status(self, _), _) if self.avatar.facing == Facing.E => self }
           _ <- quiet(second)
           _ <- first.send(ClientFrame.Walk(Facing.W))
           preceding <- first.through(_.frame.isInstanceOf[ServerFrame.Status])

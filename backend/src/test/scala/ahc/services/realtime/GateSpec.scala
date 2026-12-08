@@ -186,7 +186,7 @@ class GateSpec extends CatsEffectSuite:
       }.compile.drain
       _ <- Resource.make(pump.start)(_.cancel)
       welcome <- Resource.eval(until(frames) { case w: ServerFrame.Welcome => w })
-      initial <- Resource.eval(until(frames) { case ServerFrame.Status(status) => status })
+      initial <- Resource.eval(until(frames) { case ServerFrame.Status(status, _) => status })
       tab = Page(welcome, initial, frames, pongs)
       _ <- Resource.eval(tab.nextGate.map(g => assertEquals(g, welcome.gate)))
     yield tab
