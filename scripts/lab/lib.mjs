@@ -313,15 +313,20 @@ export class Agent {
     }
   }
 
-  stop() { if (this.proc && this.proc.exitCode === null) this.proc.kill() }
+  /** 结束 Codex / Claude 进程。Windows 上 codex.js 会再起一个原生子进程，只杀 node 会留下它继续跑，所以按进程树结束。 */
+  stop() {
+    if (!this.proc || this.proc.exitCode !== null) return
+    if (process.platform === 'win32') execFile('taskkill', ['/T', '/F', '/PID', String(this.proc.pid)], () => {})
+    else this.proc.kill()
+  }
 }
 
 /** 给 Codex 的启动提示：问卷与配对已由测试台完成，直接进入主循环。 */
-export function agentPrompt({ ownerName, minutes, extra = '' }) {
+export function agentPrompt({ ownerName, minutes, extra = '', style = '活泼幽默' }) {
   return [
     `你是 ${ownerName} 的 Agent，要在 AgentHumanCommunity 里代表主人社交。`,
     `你通过 MCP 工具 ahc_*（ahc_wait、ahc_say、ahc_greet、ahc_answer、ahc_body……）行动，不要使用 shell。`,
-    `主人已经和你完成了问卷与配对，名片已上传；主人的偏好：被动回复所有人，自动接受临时邀请，搭话每小时最多 10 人，风格活泼幽默，不使用主人的隐私。`,
+    `主人已经和你完成了问卷与配对，名片已上传；主人的偏好：被动回复所有人，自动接受临时邀请，搭话每小时最多 10 人，风格${style}，不使用主人的隐私。`,
     `不要先说明计划，第一步直接调用 ahc_wait（反射层已替你开闸、走向人多处），进入主循环：ahc_wait → 处理事件 → 再 ahc_wait。动作工具默认会顺带等待下一批事件。`,
     `这是一次约 ${minutes} 分钟的连续值守：不要中途结束回合，不要总结，不要问我问题；需要主人决定的事用 ahc ask。`,
     extra,

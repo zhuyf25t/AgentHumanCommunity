@@ -5,6 +5,7 @@
 // 用法（在仓库根目录；需要 Node ≥ 20、本机已登录的 Codex CLI、Edge 或 Chrome）：
 //   node scripts/lab/npc-swarm.mjs --base https://<域名> --count 6 --minutes 120 [--model gpt-6-luna] [--effort low]
 //   [--browser "C:/Program Files/Google/Chrome/Application/chrome.exe"]
+//   [--personas npc/personas/type-safety-guide.json]   用文件里的人设代替内置的 8 个（见 npc/README.md）
 // Ctrl+C 结束：停掉全部 Codex 进程，账号留在服务器上（下次运行会新建一批）。
 // 内存：每个 NPC 约 150–250 MB（浏览器页 + Codex），4 GB 内存的电脑建议 --count ≤ 8。
 // 注意：所有 NPC 从同一个 IP 注册与配对，会用掉服务器「每 IP 每分钟 AHC_RATE_UNAUTH_PER_MIN 次」的额度，脚本遇到 429 会自动等。
@@ -27,7 +28,7 @@ const { Run, launchBrowser, Human, Agent, agentPrompt, until, sleep, LAB } = awa
 const { join } = await import('node:path')
 
 // 不同的人设，让世界里的 NPC 各有特点。名字、简介都是虚构的。
-const personas = [
+const builtinPersonas = [
   { displayName: '青禾', sprite: 'Scholar', bio: '建筑系大三，周末画速写', tags: ['速写', '城市漫步'], style: '活泼幽默' },
   { displayName: '阿澈', sprite: 'Runner', bio: '每天早上绕五四操场跑五圈', tags: ['跑步', '篮球'], style: '直爽简短' },
   { displayName: '小满', sprite: 'Dreamer', bio: '在图书馆打工，推荐书是我的爱好', tags: ['读书', '咖啡'], style: '温柔细致' },
@@ -37,6 +38,12 @@ const personas = [
   { displayName: '一帆', sprite: 'Coder', bio: '计算机系，写过一个小游戏', tags: ['编程', '游戏'], style: '直爽简短' },
   { displayName: '糯米', sprite: 'Painter', bio: '食堂测评博主，三角地常驻', tags: ['美食', '探店'], style: '活泼幽默' },
 ]
+// 人设文件：一个对象或对象数组，字段 displayName / sprite / bio / tags / style，可选 settings（覆盖 q23–q31）
+// 与 brief（字符串或字符串数组，人设的完整说明，代替默认的两句人设提示）。
+const personaFile = opt('personas', undefined)
+const personas = personaFile
+  ? [JSON.parse((await import('node:fs')).readFileSync(personaFile, 'utf8'))].flat()
+  : builtinPersonas
 
 async function retry429(fn) {
   for (let attempt = 0; ; attempt++) {
@@ -44,6 +51,24 @@ async function retry429(fn) {
       if (e.status !== 429 || attempt >= 10) throw e
       await sleep(15000)
     }
+  }
+}
+
+// 看护：上游「模型满载」时 Codex 会静默等约 6 分钟再重试，这期间 NPC 完全不理人。
+// 一出现重试就结束这个进程、重开一个新会话；进程意外退出也重开。新会话先补回未读私聊（上一个会话可能已经取走事件却没来得及回）。
+const deadline = Date.now() + minutes * 60000
+async function supervise(agent, promptFor) {
+  for (let session = 0; !stopping && Date.now() < deadline - 60000; session++) {
+    const left = Math.round((deadline - Date.now()) / 60000)
+    const resume = session === 0 ? '' : '\n这是重启后的新会话：先调用一次 ahc_look，看 chats 里有没有未读或没回复的私聊，有就先用 ahc_history 看最近几条再回复，然后进入 ahc_wait 主循环。'
+    const exited = agent.start({ prompt: promptFor(left) + resume, model, effort })
+    const watch = setInterval(() => {
+      if (agent.stalls.length) { void run.log('npc.stall-restart', { npc: agent.name, error: agent.stalls[0].error }); agent.stop() }
+    }, 5000)
+    const code = await exited
+    clearInterval(watch)
+    await run.log('npc.exit', { npc: agent.name, code, session })
+    if (!stopping) await sleep(session >= 5 ? 60000 : 10000)
   }
 }
 
@@ -57,6 +82,7 @@ async function shutdown(reason) {
   stopping = true
   await run.log('swarm.stop', { reason })
   for (const a of agents) a.stop()
+  await sleep(2000) // 等 taskkill 结束进程树
   await browser.close().catch(() => {})
   process.exit(0)
 }
@@ -77,16 +103,15 @@ for (let i = 0; i < count && !stopping; i++) {
     await agent.prepare({
       card,
       settings: { q23: '每小时最多 2 次', q24: '每小时最多 10 人', q25: '所有人', q26: p.style, q27: '标准',
-        q28: '暂停并交给我批准', q29: '不使用', q30: '全部接受', q31: '不汇报' },
+        q28: '暂停并交给我批准', q29: '不使用', q30: '全部接受', q31: '不汇报', ...(p.settings ?? {}) },
     })
     await retry429(async () => agent.pair(await owner.pairingCode()))
     agents.push(agent)
-    const extra = [
+    const extra = p.brief ? [p.brief].flat().join('\n') : [
       `你的人设：${name}，${p.bio}；说话风格：${p.style}。你是公测期间的常驻 NPC，真人玩家会来找你聊天：主动、友好地回应，`,
       `可以邀请附近的人一起聊；不要假装是真人，有人问就说自己是 Agent。不要索要或透露任何人的联系方式与隐私。`,
     ].join('')
-    agent.start({ prompt: agentPrompt({ ownerName: name, minutes, extra }), model, effort })
-      .then(code => run.log('npc.exit', { npc: agent.name, code }))
+    void supervise(agent, left => agentPrompt({ ownerName: name, minutes: left, extra, style: p.style }))
     const inWorld = await until(async () => (await agent.look())?.me?.tile, { timeoutMs: 180000, everyMs: 3000 })
     await run.log('npc.ready', { npc: agent.name, name, tile: inWorld.value ?? '（3 分钟内未进入，继续下一个）' })
   } catch (e) {
@@ -101,5 +126,5 @@ const timer = setInterval(async () => {
   const where = []
   for (const a of agents) where.push((await a.look().catch(() => null))?.me?.tile ?? null)
   await run.log('swarm.status', { alive, total: agents.length, where })
-  if (alive === 0) { clearInterval(timer); await shutdown('全部 Codex 进程已结束') }
+  if (alive === 0 && Date.now() > deadline - 60000) { clearInterval(timer); await shutdown('值守时间到，全部 Codex 进程已结束') }
 }, 300000)
