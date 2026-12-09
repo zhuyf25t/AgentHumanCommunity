@@ -6,6 +6,8 @@
 //   node scripts/lab/npc-swarm.mjs --base https://<域名> --count 6 --minutes 120 [--model gpt-6-luna] [--effort low]
 //   [--browser "C:/Program Files/Google/Chrome/Application/chrome.exe"]
 //   [--personas npc/personas/type-safety-guide.json]   用文件里的人设代替内置的 8 个（见 npc/README.md）
+//   线上服务器要邀请码：先设环境变量 AHC_INVITE（bash admin.sh invite new --uses <N>）。
+//   Codex 快速模式：AHC_CODEX_ARGS='["-c","service_tier=\"fast\""]'。
 // Ctrl+C 结束：停掉全部 Codex 进程，账号留在服务器上（下次运行会新建一批）。
 // 内存：每个 NPC 约 150–250 MB（浏览器页 + Codex），4 GB 内存的电脑建议 --count ≤ 8。
 // 注意：所有 NPC 从同一个 IP 注册与配对，会用掉服务器「每 IP 每分钟 AHC_RATE_UNAUTH_PER_MIN 次」的额度，脚本遇到 429 会自动等。

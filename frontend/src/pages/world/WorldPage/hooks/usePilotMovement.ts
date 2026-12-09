@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import type { ClientFrame, Facing, GameRules, Tile } from "@/infrastructure/contract";
 import { tileCenter, type Pos } from "@/shared/map/camera";
 import { terrainAt, walkableTerrain, type TerrainGrid } from "@/shared/map/tiledMap";
-import { getLiveWorldSnap, setLiveWorld } from "@/shared/stores/liveWorldStore";
+import { getLiveWorldSnap, setLiveWorld, subscribeLiveWorld } from "@/shared/stores/liveWorldStore";
 import { interpolate, nextTile, replayAfterRewind, type PendingStep } from "../functions/pilot";
 
 /** 发出未确认的输入最多记这么多步；服务器不回 ack（旧版本）时也不会无限增长。 */
@@ -27,7 +27,10 @@ export function usePilotMovement(grid: TerrainGrid | null, rules: GameRules | nu
     let lastPos = getLiveWorldSnap().localPos;
     let lastSelf = getLiveWorldSnap().self;
     let queued: Facing | null = null;
-    let animation: number;
+    // 只在走一步的过程中逐帧插值；其余时候等状态变化（服务器回复、别人移动）或按键再叫醒，
+    // 不让一个空转的 requestAnimationFrame 逼浏览器每帧重新合成整页（2026-12-09 实测空闲 CPU 约 12%）。
+    let animation = 0;
+    const wake = () => { if (!animation) animation = requestAnimationFrame(tick); };
     let stepTimer: number | undefined;
     // 066：每个 Walk 带递增序号。起点取当前毫秒数，保证比这个标签页（或上一个 Pilot 标签页）之前发过的序号都大。
     let seq = Date.now();
@@ -53,6 +56,7 @@ export function usePilotMovement(grid: TerrainGrid | null, rules: GameRules | nu
       seq += 1;
       pending = [...pending, { seq, dir }].slice(-maxPending);
       send({ kind: "Walk", dir, seq });
+      wake();
       // The 250 ms input cadence is independent of GPU frame delivery.
       stepTimer = window.setTimeout(finishManual, Math.max(0, time + duration - performance.now()));
     }
@@ -81,8 +85,12 @@ export function usePilotMovement(grid: TerrainGrid | null, rules: GameRules | nu
     function release() { held.clear(); queued = null; }
     function focus(event: FocusEvent) { if (isEditing(event.target)) release(); }
 
-    const tick = (now: number) => {
-      animation = requestAnimationFrame(tick);
+    function tick(now: number) {
+      animation = 0;
+      step(now);
+      if (stride) wake();
+    }
+    const step = (now: number) => {
       const state = getLiveWorldSnap();
       if (state.ack !== lastAck) {
         lastAck = state.ack;
@@ -142,8 +150,10 @@ export function usePilotMovement(grid: TerrainGrid | null, rules: GameRules | nu
     window.addEventListener("blur", release);
     document.addEventListener("focusin", focus);
     document.addEventListener("visibilitychange", release);
-    animation = requestAnimationFrame(tick);
+    const unsubscribe = subscribeLiveWorld(wake);
+    wake();
     return () => {
+      unsubscribe();
       window.clearTimeout(stepTimer);
       cancelAnimationFrame(animation);
       window.removeEventListener("keydown", keyDown);

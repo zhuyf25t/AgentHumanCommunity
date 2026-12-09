@@ -54,6 +54,8 @@ export class Human {
     const h = new Human(ctx, handle)
     const actor = await h.api('POST', '/api/v1/identity/register', {
       email: `${handle}@example.invalid`, password: randomBytes(12).toString('base64url'), handle,
+      // M6.3：线上服务器注册要邀请码（AHC_INVITE_REQUIRED）。本地 LAN 不要求，不设也行。
+      ...(process.env.AHC_INVITE ? { invite: process.env.AHC_INVITE } : {}),
     })
     h.id = actor.account.id
     if (card) await h.api('PUT', '/api/v1/profile/card', card)

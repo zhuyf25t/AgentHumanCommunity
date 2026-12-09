@@ -31,6 +31,8 @@ export const useLiveWorld = (): LiveWorld => store();
  *  选择器须返回已有的引用或原始值。 */
 export const useLiveWorldSelect = <T,>(selector: (state: LiveWorld) => T): T => store(selector);
 export const getLiveWorldSnap = (): LiveWorld => store.getState();
+/** 状态变化时回调（不经 React）；返回取消订阅的函数。 */
+export const subscribeLiveWorld = (listener: () => void): (() => void) => store.subscribe(listener);
 export const setLiveWorld = (next: LiveWorld | ((state: LiveWorld) => LiveWorld) | null): void => {
   store.setState(next ?? idleWorld(), true);
 };

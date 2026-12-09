@@ -58,7 +58,22 @@ export class WorldCanvas {
   private dirty = true;
   private animUntil = 0;
   private lastWater = -1;
-  private animate(ms: number): void { this.animUntil = Math.max(this.animUntil, performance.now() + ms); }
+  private animate(ms: number): void { this.animUntil = Math.max(this.animUntil, performance.now() + ms); this.wake(); }
+  // 2026-12-09：静止时连 requestAnimationFrame 也不排——哪怕回调里什么都不画，浏览器每帧仍要合成提交一次整张画布，
+  // 实测空闲占主线程约 12%（高分屏、慢电脑更多），点什么都慢。现在只在有东西变化或在动时才排下一帧，
+  // 水面换帧和气泡开始淡出用定时器叫醒。
+  private timer: number | undefined;
+  private invalidate(): void { this.dirty = true; this.wake(); }
+  private wake(): void {
+    if (this.frame || this.destroyed) return;
+    if (this.timer !== undefined) { window.clearTimeout(this.timer); this.timer = undefined; }
+    this.frame = requestAnimationFrame(this.loop);
+  }
+  private wakeAt(at: number): void {
+    if (this.frame || this.destroyed) return;
+    if (this.timer !== undefined) window.clearTimeout(this.timer);
+    this.timer = window.setTimeout(() => { this.timer = undefined; this.wake(); }, Math.max(0, at - performance.now()));
+  }
 
   private constructor(private readonly host: HTMLElement) {
     this.canvas = document.createElement("canvas");
@@ -87,12 +102,12 @@ export class WorldCanvas {
   setTerrain(grid: TerrainGrid): void {
     const ids = labelBuildings(grid);
     this.maps = [toCanvas(paintTerrain(grid, 0, ids)), toCanvas(paintTerrain(grid, 1, ids))];
-    this.dirty = true;
+    this.invalidate();
   }
 
-  setVision(_grid: TerrainGrid, visible: ReadonlySet<string>): void { this.visible = visible; this.dirty = true; }
+  setVision(_grid: TerrainGrid, visible: ReadonlySet<string>): void { this.visible = visible; this.invalidate(); }
 
-  setCircles(circles: ReadonlyArray<CircleShape>): void { this.circles = circles; this.dirty = true; }
+  setCircles(circles: ReadonlyArray<CircleShape>): void { this.circles = circles; this.invalidate(); }
 
   setAvatars(avatars: ReadonlyArray<AvatarLook>): void {
     const now = performance.now(), seen = new Set<string>();
@@ -108,7 +123,7 @@ export class WorldCanvas {
     }
     for (const id of [...this.chases.keys()]) if (!seen.has(id)) this.chases.delete(id);
     this.avatars = avatars;
-    this.dirty = true;
+    this.invalidate();
   }
 
   setCamera(center: Pos, self: SelfLook): void {
@@ -119,7 +134,7 @@ export class WorldCanvas {
     this.lastCenter = this.center;
     this.center = center;
     this.self = self;
-    this.dirty = true;
+    this.invalidate();
     this.canvas.setAttribute("aria-label", self ? "世界地图，你位于画布中央" : "世界地图");
   }
 
@@ -141,7 +156,7 @@ export class WorldCanvas {
     if (!lines.length) return;
     const ms = bubbleMs(text);
     this.bubbles.set(key, { lines, agent, at: performance.now(), ms });
-    this.dirty = true;
+    this.invalidate();
   }
 
   /** 气泡只有弹出和淡出两段在动；中间几秒是静止的，不必每帧重画整个世界（r21：4 个页面同时 60fps 重绘会把 2 核机器拖慢好几秒）。
@@ -157,6 +172,7 @@ export class WorldCanvas {
   destroy(): void {
     this.destroyed = true;
     cancelAnimationFrame(this.frame);
+    if (this.timer !== undefined) window.clearTimeout(this.timer);
     this.resizeObserver.disconnect();
     this.canvas.remove();
   }
@@ -172,10 +188,11 @@ export class WorldCanvas {
     this.buf.width = bw;
     this.buf.height = bh;
     this.view = { ...this.view, scale, bw, bh, dpr };
-    this.dirty = true;
+    this.invalidate();
   }
 
   private readonly loop = (now: number) => {
+    this.frame = 0;
     if (this.destroyed) return;
     const water = Math.floor(now / WATER_MS) % 2;
     if (this.dirty || now < this.animUntil || water !== this.lastWater || this.bubbleMoving(now)) {
@@ -183,7 +200,14 @@ export class WorldCanvas {
       this.lastWater = water;
       this.draw(now);
     }
-    this.frame = requestAnimationFrame(this.loop);
+    if (this.dirty || now < this.animUntil || this.bubbleMoving(now)) { this.wake(); return; }
+    // 静止：下一次要画的是水面换帧，或某个气泡开始淡出。
+    let next = (Math.floor(now / WATER_MS) + 1) * WATER_MS;
+    for (const b of this.bubbles.values()) {
+      const fade = b.at + b.ms - BUBBLE_FADE_MS;
+      if (fade > now) next = Math.min(next, fade);
+    }
+    this.wakeAt(next);
   };
 
   private draw(now: number): void {
