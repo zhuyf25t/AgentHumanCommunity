@@ -75,7 +75,9 @@ export function RequestsView({ refresh }: { refresh: () => void }) {
           ? await socialClient.respond(invite.from, subject.kind, accept)
           : null;
     setBusy(null);
-    if (result?.kind === "failed") { setError(socialErrorText(result.failure)); return; }
+    // 已过期或已被处理：服务器回「找不到这个邀请」，当作处理完，刷新列表（它会出现在「错过的」里）。
+    const gone = result?.kind === "failed" && result.failure.kind === "command" && result.failure.error.kind === "NotFound";
+    if (result?.kind === "failed" && !gone) { setError(socialErrorText(result.failure)); return; }
     if (result?.kind === "succeeded" && "friends" in result.result) setSocial((state) => ({ ...state, relations: result.result as typeof state.relations }));
     refresh();
     void load();

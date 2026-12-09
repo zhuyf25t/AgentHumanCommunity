@@ -660,6 +660,44 @@ class CircleSpec extends CatsEffectSuite:
       assertEquals(youngPhase, "settled")
   }
 
+  scenario("K14 a settled circle cools down after 30 minutes with no member inside and no message") { s =>
+    val cool = SocialApi.coolDownSec.toLong
+    for
+      quiet <- s.create()
+      chatty <- s.create()
+      _ <- List(quiet, chatty).traverse_(circle => s.accept(s.b, circle).map(ok) *> s.accept(s.c, circle).map(ok))
+      _ <- s.at(120) *> s.social.sweepCircles
+      _ <- List(s.a, s.b, s.c).traverse_(s.move(_, far))
+      _ <- s.at(200) *> s.social.sweepCircles                             // 从这里开始没人在圈里
+      _ <- s.at(1000) *> s.openness(s.a, chatty, Openness.Open).map(ok)   // 圈里有新消息（系统记录也算）
+      _ <- s.at(200 + cool - 1) *> s.social.sweepCircles
+      early <- List(quiet, chatty).traverse(s.phase)
+      _ <- s.at(200 + cool) *> s.social.sweepCircles
+      later <- List(quiet, chatty).traverse(s.phase)
+      quietText <- s.messages(quiet)
+    yield
+      assertEquals(early, List("settled", "settled"))
+      assertEquals(later, List("dissolved", "settled"))
+      assertEquals(quietText.last, SocialApi.cooledNotice)
+  }
+
+  scenario("K15 a member coming back restarts the cool-down clock") { s =>
+    val cool = SocialApi.coolDownSec.toLong
+    for
+      circle <- s.settled
+      _ <- List(s.a, s.b, s.c).traverse_(s.move(_, far))
+      _ <- s.at(200) *> s.social.sweepCircles
+      _ <- s.at(1100) *> s.move(s.b, nearby) *> s.social.sweepCircles     // 有人回来
+      _ <- s.move(s.b, far) *> s.at(1200) *> s.social.sweepCircles        // 又走了：从 1200 重新计时
+      _ <- s.at(200 + cool) *> s.social.sweepCircles
+      stillThere <- s.phase(circle)
+      _ <- s.at(1200 + cool) *> s.social.sweepCircles
+      gone <- s.phase(circle)
+    yield
+      assertEquals(stillThere, "settled")
+      assertEquals(gone, "dissolved")
+  }
+
   scenario("K12 relations show current circles and invitations; inbox retains dissolved circle history") { s =>
     for
       circle <- s.create()

@@ -1,5 +1,7 @@
-import { memo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { promptMode } from "../functions/promptBurst";
+import { loadSnoozed, newPromptClock, saveSnoozed, visiblePrompts } from "../functions/promptSnooze";
+import type { Outcome } from "@/shared/commandState";
 import type { Invitation } from "@/infrastructure/contract";
 import { socialClient } from "@/infrastructure/socialClient";
 import { useCards } from "@/shared/stores/cardStore";
@@ -42,12 +44,35 @@ function InvitationPromptsView({ refresh }: { refresh: () => void }) {
   const { command, run } = useCircleCommand(refresh);
   const prompts = relations ? [...pendingPrompts(relations, now), ...circlePrompts(relations, now)]
     .sort((left, right) => inviteExpiryMs(left) - inviteExpiryMs(right)) : [];
+  // 「稍后」或 60 秒没动的提示（连同之前积压的）收进「请求」页，不再弹出（promptSnooze.ts）。
+  const [snoozed, setSnoozed] = useState(() => loadSnoozed());
+  const promptClock = useRef(newPromptClock());
+  const { shown, expired } = visiblePrompts(prompts, invitationKey, snoozed, promptClock.current, Date.now());
+  const snooze = useCallback((keys: readonly string[]) => {
+    if (!keys.length) return;
+    setSnoozed(current => saveSnoozed(new Set([...current, ...keys]), [...prompts.map(invitationKey), ...keys]));
+  }, [prompts]);
+  const expiredKey = expired.join("|");
+  useEffect(() => { if (expiredKey) snooze(expiredKey.split("|")); }, [expiredKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   // 同一时刻只弹一条提示（README §18.9）：5 秒内到达多个请求时合成「N 个新请求」，否则显示最紧急的那一个。
   const firstSeen = useRef(new Map<string, number>());
-  const mode = promptMode(firstSeen.current, prompts.map(invitationKey), Date.now());
-  const visible = mode.kind === "single" ? prompts.slice(0, 1) : [];
+  const mode = promptMode(firstSeen.current, shown.map(invitationKey), Date.now());
+  const visible = mode.kind === "single" ? shown.slice(0, 1) : [];
   usePlayerNames(visible.map(invite => invite.from));
   const busy = command.kind === "submitting";
+
+  // 请求已过期或已被处理时，服务器回「找不到这个邀请」：当作已处理，从本地列表拿掉并重新同步，
+  // 不让它卡在顶部（以前本机时钟慢于服务器时，过期请求点接受、拒绝都会失败，永远关不掉）。
+  function dropIfGone<T>(key: string) {
+    return (outcome: Outcome<T>): Outcome<T> => {
+      if (outcome.kind === "failed" && outcome.failure.kind === "command" && outcome.failure.error.kind === "NotFound") {
+        setSocial(state => state.relations ? { ...state, relations: { ...state.relations,
+          incoming: state.relations.incoming.filter(item => invitationKey(item) !== key) } } : state);
+        refresh();
+      }
+      return outcome;
+    };
+  }
 
   function respond(invite: Invitation, accept: boolean) {
     if (busy) return;
@@ -55,12 +80,12 @@ function InvitationPromptsView({ refresh }: { refresh: () => void }) {
     const key = invitationKey(invite);
     setReplyKey(key);
     if (subject.kind === "ToCircle") {
-      void run(() => socialClient.respondCircle(subject.circle, accept), () => {
+      void run(() => socialClient.respondCircle(subject.circle, accept).then(dropIfGone(key)), () => {
         setSocial(state => state.relations ? { ...state, relations: { ...state.relations,
           incoming: state.relations.incoming.filter(item => invitationKey(item) !== key) } } : state);
       });
     } else if (subject.kind === "Acquaint" || subject.kind === "Promote") {
-      void run(() => socialClient.respond(invite.from, subject.kind, accept), next =>
+      void run(() => socialClient.respond(invite.from, subject.kind, accept).then(dropIfGone(key)), next =>
         setSocial(state => ({ ...state, relations: next })));
     }
   }
@@ -70,7 +95,7 @@ function InvitationPromptsView({ refresh }: { refresh: () => void }) {
     setDockView("requests");
   }
 
-  if (!prompts.length) return null;
+  if (!shown.length) return null;
   return (
     <section aria-label="邀请" className="grid gap-2">
       {visible.map((invite) => {
@@ -107,6 +132,8 @@ function InvitationPromptsView({ refresh }: { refresh: () => void }) {
                 onClick={() => respond(invite, true)}>接受</button>
               <button type="button" data-testid="invitation-decline" className="pixel-button" disabled={busy}
                 onClick={() => respond(invite, false)}>拒绝</button>
+              <button type="button" data-testid="invitation-later" className="pixel-button" title="收进「请求」，不再弹出"
+                onClick={() => snooze([key])}>稍后</button>
             </div>
             {replyKey === key && command.kind === "failed" && <p role="alert" className="mt-1">{socialErrorText(command.failure)}</p>}
             {prompts.length > 1 && (
@@ -120,6 +147,8 @@ function InvitationPromptsView({ refresh }: { refresh: () => void }) {
         <article data-testid="invitation-burst" data-count={mode.count} className="pixel-panel pointer-events-auto flex items-center gap-2 p-2 text-xs">
           <p className="mr-auto"><strong>{mode.count} 个新请求</strong> · 已放进「请求」</p>
           <button type="button" data-testid="invitation-more" className="pixel-button" onClick={openInbox}>查看全部</button>
+          <button type="button" data-testid="invitation-later" className="pixel-button" title="收进「请求」，不再弹出"
+            onClick={() => snooze(shown.map(invitationKey))}>稍后</button>
         </article>
       )}
     </section>

@@ -263,6 +263,7 @@ const STEPS: ReadonlyArray<[string, string]> = [
   ["生成配对码", "配对码只能用一次，30 分钟有效。"],
   ["复制一行命令到终端", "推荐路线 A：命令在你自己的终端运行，不受 Agent 沙箱「禁止联网」的影响，梯子也能自动识别。也可以走路线 B，把整段话交给 Agent。"],
   ["回到世界，点「交给 Agent」", "然后对 Agent 说「开始值守」。托管期间保持至少一个游戏页面开着（世界页或主页都算）；想自己玩时点「切回人类」。"],
+  ["（可选）让 Agent 了解你", "刚接入的 Agent 只认识你的名片。在资料文件夹（默认 ~/.ahc）的 public/关于我.md 里写几行：怎么称呼你、兴趣、想认识什么人、希望它怎么说话。只对熟人说的写 private/，绝不能说的写 local/。文件里有示例，写完不用重启。"],
 ];
 
 export default function AgentPage() {
@@ -289,7 +290,7 @@ export default function AgentPage() {
               <code> node ahc.mjs doctor </code>（在资料文件夹里）看诊断。</p>
           </section>
           <aside aria-label="接入步骤" className="grid gap-3">
-            <h2 className="m-0 text-xs font-medium tracking-wide text-muted">四步接入</h2>
+            <h2 className="m-0 text-xs font-medium tracking-wide text-muted">接入步骤</h2>
             <ol className="m-0 grid list-none gap-2 p-0">
               {STEPS.map(([title, body], index) => (
                 <li key={title} className="flex gap-3 rounded-[12px] border border-line bg-panel-solid p-3">

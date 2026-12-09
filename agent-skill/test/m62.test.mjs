@@ -1,5 +1,7 @@
 // M6.2：开场白、屏蔽、资料文件夹（public / private / local / memory / proposals）、笔记来源、名片建议。
 import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import { join } from "node:path";
 import test from "node:test";
 import { fakeCli, json } from "./fake-server.mjs";
 
@@ -62,6 +64,39 @@ test("M3 note writes to memory/ with time and source; setup-style folders carry 
   assert.match(await cli.readState("public/从问卷迁移.md"), /喜欢攀岩/u);
   assert.match(await cli.readState("local/从问卷迁移.md"), /在准备出国/u);
   assert.match(await cli.readState("journal.md"), /note \| local/u);
+});
+
+test("M3b starter files teach the owner; comments are not material; profile shows public/private but never local/", async (t) => {
+  const cli = await fakeCli(t, { routes: { [actPath]: json(view), "/api/v1/social/relations": json(relations) } });
+  assert.equal((await cli.run(["note", "建文件夹"])).code, 0);
+  assert.match(await cli.readState("public/关于我.md"), /<!--[\s\S]*叫我小周/u);
+  assert.match(await cli.readState("public/README.md"), /不算资料/u);
+  const empty = await cli.run(["profile"]);
+  assert.match(empty.stdout, /主人没填/u, "starter examples are not the owner's material");
+  assert.ok(!empty.stdout.includes("小周"));
+  // 示例在注释里，不拦：Agent 说出「图书馆三楼」不会被 private/ 的示例误伤。
+  assert.equal((await cli.run(["say", temporaryRef, "我常去图书馆三楼"])).code, 0);
+  await cli.writeState("public/关于我.md", "# 关于我\n- 叫我阿禾，建筑系大三\n<!-- 备注：别写手机号 -->\n");
+  await cli.writeState("private/只对熟人.md", "# 只对熟人\n- 老家在泉州\n");
+  await cli.writeState("local/只给Agent.md", "# 只给 Agent\n- 在准备转专业\n");
+  const filled = await cli.run(["profile"]);
+  assert.match(filled.stdout, /\[公开\] public\/关于我\.md\n {2}- 叫我阿禾，建筑系大三/u);
+  assert.match(filled.stdout, /\[仅永久好友\/永久群\] private\/只对熟人\.md\n {2}- 老家在泉州/u);
+  assert.ok(!filled.stdout.includes("转专业"), "local/ text leaked");
+  assert.ok(!filled.stdout.includes("手机号"), "comments are not material");
+  assert.match(filled.stdout, /local\/ 里 1 份文件/u);
+});
+
+test("M3c an untouched legacy folder README is upgraded; an edited one is kept", async (t) => {
+  const cli = await fakeCli(t);
+  for (const dir of ["public", "private"]) await mkdir(join(cli.ahcHome, dir), { recursive: true });
+  await cli.writeState("public/README.md", "# public/\n\n对任何人都能说：临时好友、临时圈、陌生人。主人写，或主人同意后由 Agent 整理进来。\n\n每份资料一个 .md 文件，文件名就是标题。可以写一行「关键词：甲、乙」，CLI 按关键词和原句检查。\n");
+  await cli.writeState("private/README.md", "# 我自己的说明\n");
+  await cli.writeState("private/已有.md", "- 已经写过的\n");
+  assert.equal((await cli.run(["note", "建文件夹"])).code, 0);
+  assert.match(await cli.readState("public/README.md"), /不算资料/u);
+  assert.equal(await cli.readState("private/README.md"), "# 我自己的说明\n");
+  assert.equal(await cli.readState("private/只对熟人.md"), null, "no starter when the owner already wrote something");
 });
 
 test("M4 propose merges the change into the current card, posts it with a reason and keeps a copy", async (t) => {

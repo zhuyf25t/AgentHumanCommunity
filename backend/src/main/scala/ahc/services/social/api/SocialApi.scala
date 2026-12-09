@@ -59,6 +59,11 @@ trait SocialApi: // [FROZEN]
 object SocialApi:
   private[ahc] val proposalTtlSec = 60 // Lifetime of a new circle before its first member joins.
   val sweepInterval: FiniteDuration = 1.second // [FROZEN]
+  /** 2026-12-09（所有者）：黄圈里连续 30 分钟没有成员在圈内、也没人说话，就「冷却」解散。
+   *  「72 小时没人说话」的旧规则（GameRules.settledIdleExpireHours）保留：有人一直站着不说话时兜底。
+   *  「没人在」的起点只记在内存里，服务器重启后重新计时。 */
+  private[ahc] val coolDownSec = 30 * 60
+  private[ahc] val cooledNotice = "圈里 30 分钟没人、也没人说话，圈冷却了，已解散"
   def live(xa: Transactor[IO], chat: ChatApi, world: WorldApi, clock: IO[Timestamp] = Timestamp.now,
            events: SocialEvents = SocialEvents.noop): IO[SocialApi] = // [FROZEN]
     for
@@ -66,7 +71,8 @@ object SocialApi:
       circles <- KeyedLocks.create[CircleId]
       scattered <- Ref.of[IO, Map[CircleId, Timestamp]](Map.empty)
       openings <- Ref.of[IO, Map[(AccountId, AccountId), Opening]](Map.empty)
-    yield new Live(xa, chat, world, clock, events, accounts, circles, scattered, openings)
+      vacant <- Ref.of[IO, Map[CircleId, Timestamp]](Map.empty)
+    yield new Live(xa, chat, world, clock, events, accounts, circles, scattered, openings, vacant)
 
   /** M6.2：搭话附带的开场白。只放内存：邀请 10 分钟就过期，重启丢失只是少一句开场白。 */
   private final case class Opening(sender: Actor, body: MessageBody, key: IdempotencyKey, until: Timestamp)
@@ -74,7 +80,8 @@ object SocialApi:
   private final class Live(xa: Transactor[IO], chat: ChatApi, world: WorldApi, clock: IO[Timestamp],
                            events: SocialEvents, locks: KeyedLocks[AccountId], circleLocks: KeyedLocks[CircleId],
                            scattered: Ref[IO, Map[CircleId, Timestamp]],
-                           openings: Ref[IO, Map[(AccountId, AccountId), Opening]])
+                           openings: Ref[IO, Map[(AccountId, AccountId), Opening]],
+                           vacant: Ref[IO, Map[CircleId, Timestamp]])
       extends SocialApi:
     private type Result[A] = EitherT[IO, CommandError, A]
     private val profiles = ProfileApi.live(xa)
@@ -615,15 +622,27 @@ object SocialApi:
         settled = live.collect { case (circle, _) if circle.phase.isInstanceOf[CirclePhase.Settled] => circle.conversation }
         last <- if settled.isEmpty then IO.pure(Map.empty[ConversationId, Timestamp]) else chat.lastMessageAt(settled)
         cutoff = now.plusSeconds(-3600L * rules.settledIdleExpireHours)
+        coolCutoff = now.plusSeconds(-coolDownSec.toLong)
+        vacancy <- vacant.get
+        // 黄圈里有没有成员站在圈内：没有就记下「从什么时候起没人」，有人回来就清掉。
+        emptySince = live.collect { case (circle, _) if circle.phase.isInstanceOf[CirclePhase.Settled] &&
+            !circle.members.exists(m => positions.get(m).exists(_.distanceTo(circle.center) <= rules.circleRadius)) =>
+          circle.id -> vacancy.getOrElse(circle.id, now) }.toMap
+        _ <- vacant.set(emptySince)
         _ <- live.traverse_ { (observed, created) =>
           val id = observed.id
           val c = observed.conversation
-          val mayBeIdle = observed.phase.isInstanceOf[CirclePhase.Settled] && !cutoff.isBefore(last.getOrElse(c, created))
+          val settledNow = observed.phase.isInstanceOf[CirclePhase.Settled]
+          val quiet = (at: Timestamp) => !cutoff.isBefore(at)
+          val coolQuiet = (at: Timestamp) => emptySince.get(id).exists(since => !coolCutoff.isBefore(since)) && !coolCutoff.isBefore(at)
+          val lastAt = last.getOrElse(c, created)
+          val mayBeIdle = settledNow && (quiet(lastAt) || coolQuiet(lastAt))
           circleLocks.withKey(id) { IO.uncancelable { _ =>
             for
               // A concurrent join, rename or message may have refreshed an idle candidate since the batch read.
-              idle <- if mayBeIdle then chat.lastMessageAt(List(c)).map(times => !cutoff.isBefore(times.getOrElse(c, created)))
-                      else IO.pure(false)
+              latest <- if mayBeIdle then chat.lastMessageAt(List(c)).map(_.getOrElse(c, created)) else IO.pure(lastAt)
+              idle = mayBeIdle && (quiet(latest) || coolQuiet(latest))
+              cooled = idle && !quiet(latest)
               since <- scattered.get.map(_.get(id))
               decision <- SocialTables.lockCircle(id).flatMap {
                 case None => (Option.empty[Circle], Option.empty[Timestamp]).pure[ConnectionIO]
@@ -637,7 +656,7 @@ object SocialApi:
               _ <- scattered.update(_.updatedWith(id)(_ => start))
               _ <- changed.traverse_ { circle =>
                 val announce = circle.phase match
-                  case CirclePhase.Dissolved => announcement(c, "圈已消散")
+                  case CirclePhase.Dissolved => announcement(c, if cooled then cooledNotice else "圈已消散")
                   case CirclePhase.Settled(_) => announcement(c, "圈凝固为黄圈")
                   case _ => IO.unit
                 announce *> circleChanged(circle)

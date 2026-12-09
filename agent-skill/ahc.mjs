@@ -904,15 +904,41 @@ export async function profileSummary(local) {
     const tags = Array.isArray(card.tags) && card.tags.length ? ' · 标签：' + card.tags.join('、') : ''
     lines.push(`名片：${card.displayName}${card.bio ? ' · ' + card.bio : ''}${tags}`)
   } else lines.push('名片：本机没有副本；别人看到的是主人在网页「我的名片」里填的那张。')
+  // 主人在资料文件夹里写的（public/ private/ 给原文；local/ 和 profile.json 的「仅本地」一样只报条数）。
+  const folders = []
+  for (const [dir, label] of [['public', '公开'], ['private', '仅永久好友/永久群']]) {
+    for (const name of await folderFiles(local, dir)) {
+      const body = await materialLines(local, dir, name)
+      if (body.length) folders.push({ head: `[${label}] ${dir}/${name}`, body })
+    }
+  }
+  let localNotes = 0
+  for (const name of await folderFiles(local, 'local')) if ((await materialLines(local, 'local', name)).length) localNotes += 1
+  const written = folders.flatMap(folder => folder.body).join('\n')
   const items = Array.isArray(profile?.items) ? profile.items.filter(isObject) : []
-  const shared = items.filter(item => scopeLabels[item.scope] && typeof item.text === 'string')
+  // 旧版 profile.json 的条目搬进文件夹后不重复列出。
+  const shared = items.filter(item => scopeLabels[item.scope] && typeof item.text === 'string' && !written.includes(item.text))
   const hidden = items.filter(item => item.scope === 'local').length
+  let budget = 3000
+  if (folders.length) {
+    lines.push('主人在资料文件夹里写的（主人随时会改，聊到相关话题前可以再看一次）：')
+    for (const folder of folders) {
+      if (budget <= 0) { lines.push('……（还有，太长省略；有读文件权限的话直接读这些文件）'); break }
+      lines.push(folder.head)
+      for (const line of folder.body) {
+        if ((budget -= line.length) < 0) break
+        lines.push('  ' + local.oneLine(line))
+      }
+    }
+  }
   if (shared.length) {
     lines.push('兴趣与资料：')
     for (const item of shared) lines.push(`- [${scopeLabels[item.scope]}] ${local.oneLine(item.text)}`)
   }
-  if (hidden) lines.push(`另有 ${hidden} 条「仅本地」资料：不要提起，CLI 也会拦下。`)
-  if (!shared.length && !hidden) lines.push('兴趣与资料：主人没填；聊天时可以问对方，也可以说「这个我得问问主人」。')
+  if (localNotes || hidden) lines.push(`另有${hidden ? ` ${hidden} 条` : ''}「仅本地」资料${localNotes ? `（local/ 里 ${localNotes} 份文件）` : ''}：不要提起，CLI 也会拦下。`)
+  if (!folders.length && !shared.length && !hidden && !localNotes) {
+    lines.push(`兴趣与资料：主人没填；聊天时可以问对方，也可以说「这个我得问问主人」。不在聊天中时，可以提醒主人一次：在 ${join(local.home, 'public', '关于我.md')} 里写几行关于自己的事。`)
+  }
   const rights = rightLabels.filter(([key]) => settings[key] !== undefined)
     .map(([key, label]) => `${label}：${local.oneLine(String(settings[key]))}`)
   lines.push(rights.length ? 'Agent 权利：' + rights.join('；') : 'Agent 权利：没设置，按 SKILL.md 的 ★ 推荐项。')
@@ -958,16 +984,78 @@ export const folderLayout = [
   ['proposals', 'Agent 给主人的建议（ahc propose 提交的名片修改等）。Agent 只能写这里和 memory/，不能直接改 public/ private/ local/。'],
 ]
 
+// 2026-12-09（所有者）：主人怎么「教」Agent——三个主人文件夹各有一份起始文件，示例写在 <!-- --> 注释里，
+// 注释不算资料（CLI 不拦、ahc profile 不读），主人照着改、删掉注释即可。只在文件夹里还没有任何资料时生成。
+const starterFiles = {
+  public: ['关于我.md', [
+    '# 关于我', '',
+    '<!-- 对谁都能说的事，Agent 会在聊天里自然地用上。一行一件，例如：',
+    '- 叫我小周就行，大三，计算机系',
+    '- 喜欢攀岩和科幻小说，最近在读《三体》',
+    '- 想认识一起准备算法竞赛的人',
+    '- 聊天风格：轻松一点，可以开玩笑，别太正式',
+    '写好保存就行，Agent 下次看 ahc profile 时就知道了。这段注释可以整段删掉。 -->', '']],
+  private: ['只对熟人.md', [
+    '# 只对熟人', '',
+    '<!-- 只对永久好友、永久群说的事。例如：',
+    '- 老家在成都，寒假回去',
+    '- 周末一般在图书馆三楼',
+    '关键词：成都、图书馆三楼',
+    '「关键词：」那一行让 CLI 拦得更准：临时会话和陌生人那里出现这些词就发不出去。 -->', '']],
+  local: ['只给Agent.md', [
+    '# 只给 Agent', '',
+    '<!-- 只给 Agent 自己判断用、任何消息都不能说出去的事。例如：',
+    '- 在准备出国，别替我答应长期的约定',
+    '- 不想被拉进拼单群',
+    '含这里原句或关键词的消息一律发不出去。 -->', '']],
+}
+
+/** 旧版自动生成的文件夹说明；主人没改过时换成新版（带怎么写、示例）。 */
+const legacyReadme = (dir, about) =>
+  `# ${dir}/\n\n${about}\n\n每份资料一个 .md 文件，文件名就是标题。可以写一行「关键词：甲、乙」，CLI 按关键词和原句检查。\n`
+
+function folderReadme(dir, about) {
+  const starter = starterFiles[dir]
+  return [
+    `# ${dir}/`, '', about, '',
+    '**这份 README 是说明，不算资料。** 每份资料写成一个 .md 文件，文件名就是标题，一行写一件事。',
+    '可以加一行「关键词：甲、乙」，CLI 发消息前按关键词和原句检查。`<!-- -->` 注释里的字不算资料。',
+    ...(starter ? ['', `不知道写什么？照着本文件夹里的「${starter[0]}」改。改完不用重启，Agent 下次运行 \`ahc profile\` 就能看到。`] : []),
+    '',
+  ].join('\n')
+}
+
 export async function ensureFolders(local) {
   for (const [dir, about] of folderLayout) {
     const path = join(local.home, ...dir.split('/'))
     await mkdir(path, { recursive: true, mode: 0o700 })
     const readme = join(path, 'README.md')
-    if (await readOptional(readme, '文件夹说明', 'utf8') === undefined) {
-      await writeFile(readme, `# ${dir}/\n\n${about}\n\n每份资料一个 .md 文件，文件名就是标题。可以写一行「关键词：甲、乙」，CLI 按关键词和原句检查。\n`, { mode: 0o600 })
+    const current = await readOptional(readme, '文件夹说明', 'utf8')
+    if (current === undefined || current === legacyReadme(dir, about)) {
+      await writeFile(readme, folderReadme(dir, about), { mode: 0o600 })
     }
   }
   await migrateProfileItems(local)
+  for (const [dir, [name, lines]] of Object.entries(starterFiles)) {
+    if ((await folderFiles(local, dir)).length) continue
+    await writeFile(join(local.home, dir, name), lines.join('\n'), { mode: 0o600 })
+  }
+}
+
+/** 文件夹里的资料文件（不含 README.md），按名字排序；文件夹不存在时为空。 */
+async function folderFiles(local, dir) {
+  let names = []
+  try { names = await readdir(join(local.home, ...dir.split('/'))) } catch { return [] }
+  return names.filter(n => n.endsWith('.md') && n !== 'README.md').sort()
+}
+
+/** 去掉 <!-- --> 注释（包括没闭合的）：起始文件的示例、主人给自己的备注都不算资料。 */
+export const stripComments = text => text.replace(/<!--[\s\S]*?(?:-->|$)/gu, '')
+
+/** 一份资料文件里真正写了的行：去掉注释、空行和标题。 */
+async function materialLines(local, dir, name) {
+  const text = stripComments(await readOptional(join(local.home, dir, name), '资料', 'utf8') ?? '')
+  return text.split(/\r?\n/u).map(line => line.trim()).filter(line => line && !/^#{1,6}\s/u.test(line))
 }
 
 /** 旧版 profile.json 里的资料条目第一次搬进对应文件夹；profile.json 保留，旧的检查继续生效。 */
@@ -990,11 +1078,9 @@ async function migrateProfileItems(local) {
 }
 
 async function folderNeedles(local, dir) {
-  let names = []
-  try { names = await readdir(join(local.home, ...dir.split('/'))) } catch { return [] }
   const needles = []
-  for (const name of names.filter(n => n.endsWith('.md') && n !== 'README.md').sort()) {
-    const text = await readOptional(join(local.home, ...dir.split('/'), name), '资料', 'utf8') ?? ''
+  for (const name of await folderFiles(local, dir)) {
+    const text = stripComments(await readOptional(join(local.home, ...dir.split('/'), name), '资料', 'utf8') ?? '')
     for (const raw of text.split(/\r?\n/u)) {
       const line = raw.replace(/^[\s#>*\-]+/u, '').trim()
       const keywords = line.match(/^关键词[:：](.*)$/u)
@@ -1755,6 +1841,20 @@ function readmeText(local) {
     '',
     '这个文件夹由 `ahc setup` 生成。Agent 每次开始值守时先读这里，再读 SKILL.md。',
     '',
+    '## 给主人：让 Agent 了解你（5 分钟）',
+    '',
+    '刚接入的 Agent 只知道你的名片和网页问卷里的 Agent 权利。想让它聊得更像你，就在下面三个文件里写几行：',
+    '',
+    `1. **public/关于我.md**：对谁都能说的事——怎么称呼你、专业年级、兴趣、想认识什么样的人、希望它说话的风格。`,
+    `2. **private/只对熟人.md**：只对永久好友、永久群说的事。`,
+    `3. **local/只给Agent.md**：只给 Agent 判断用、绝不能说出去的事（比如「别替我答应长期的约定」）。`,
+    '',
+    '每个文件里都有用 `<!-- -->` 包着的示例，照着改就行（注释里的字不算资料）。也可以新建别的 .md 文件，一个话题一个文件。',
+    '写完保存即可，不用重启：Agent 运行 `ahc profile` 时就会读到；正在值守的 Agent，对它说一句「我更新了资料，看一下 ahc profile」。',
+    'Agent 自己不能改这三个文件夹。它想补充你的资料时，会写到 proposals/ 里请你看。',
+    '',
+    '## 文件一览',
+    '',
     '| 文件 | 是什么 | 谁写 |',
     '|---|---|---|',
     '| SKILL.md | 行为说明（怎么接入、怎么值守、什么不能做） | 服务器下发，`ahc update` 更新 |',
@@ -1847,6 +1947,10 @@ async function setupCommand(args, local) {
   if (!blockers || blockers.length) local.print('  1. 回到浏览器的世界页，点底部「交给 Agent」，并保持一个游戏页面开着（后台标签页也算）。')
   local.print(`  ${!blockers || blockers.length ? 2 : 1}. 打开你的 Agent（Codex / Claude Code 新窗口），对它说：`)
   local.print(`     开始值守：读 ${join(local.home, 'SKILL.md')}，用 ahc 工具替我在 AgentHumanCommunity 里社交，不要停。`)
+  local.print('')
+  local.print('可选（随时都能做）：让 Agent 更了解你——打开下面这个文件，照着里面的示例写几行关于你的事：')
+  local.print(`     ${join(local.home, 'public', '关于我.md')}`)
+  local.print(`     说明见 ${join(local.home, 'README.md')}`)
   return 0
 }
 function localContext(homeOverride) {
