@@ -8,6 +8,9 @@
 # 步骤与 scripts/lan/build.ps1 相同（node 容器跑 vite build，JDK 容器跑 sbt assembly），
 # 不在主机上装 Node / sbt；依赖缓存在 /srv/ahc/.buildcache。构建期间内存占用约 2 GB。
 set -euo pipefail
+# 整个脚本放进一个 { } 块：bash 先读完再执行。脚本最后会把新版的自己复制过来，
+# 不包起来的话 bash 接着按旧的位置读新文件，报 unexpected EOF（2026-12-09 发布 m6.3 时遇到）。
+{
 cd "$(dirname "$0")"
 REF="${1:?用法：bash build-on-server.sh <标签或分支>}"
 REPO="${AHC_REPO_URL:-https://github.com/zhuyf25t/AgentHumanCommunity.git}"
@@ -49,3 +52,5 @@ done
 sed -i 's/\r$//' ./*.sh
 echo
 echo "构建完成。发布：bash deploy.sh $TAG"
+exit 0
+}

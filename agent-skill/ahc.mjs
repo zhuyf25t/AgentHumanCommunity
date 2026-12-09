@@ -9,7 +9,7 @@ import { access, appendFile, mkdir, open, readdir, readFile, realpath, rename, r
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 
 const requestTimeoutMs = 30_000
@@ -1993,7 +1993,15 @@ export async function runCaptured(argv, { home } = {}) {
   return { code, stdout: out.join('\n'), stderr: err.join('\n') }
 }
 
-const entrypoint = process.argv[1] && await realpath(process.argv[1]).catch(() => process.argv[1])
-if (entrypoint && import.meta.url === pathToFileURL(entrypoint).href) {
+// 只在被直接运行时执行命令（被 ahc-mcp.mjs 或测试 import 时不执行）。两边都取真实路径再比：Windows 上
+// 8.3 短路径（C:\Users\ADMINI~1）、联接点、盘符大小写都会让 import.meta.url 与 argv[1] 字面不同，
+// 以前因此一声不吭地退出（2026-12-09 主人在 Windows 上实测路线 A）。
+async function isEntrypoint() {
+  if (!process.argv[1]) return false
+  const real = path => realpath(path).catch(() => resolve(path))
+  const [started, self] = await Promise.all([real(process.argv[1]), real(fileURLToPath(import.meta.url))])
+  return process.platform === 'win32' ? started.toLowerCase() === self.toLowerCase() : started === self
+}
+if (await isEntrypoint()) {
   process.exitCode = await main(process.argv.slice(2))
 }

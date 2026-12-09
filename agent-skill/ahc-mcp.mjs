@@ -9,6 +9,8 @@
 //   · ahc_wait 直接取走已缓冲的事件，事件一到就返回。
 // 用法：在 Agent 的 MCP 配置里加入 `node <skill 目录>/ahc-mcp.mjs`，环境变量 AHC_HOME 指向本地数据目录。
 import { runCaptured, renderDigest, localSettings, skillUpdateNote } from './ahc.mjs'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { appendFileSync } from 'node:fs'
 
@@ -99,10 +101,22 @@ async function syncSettings() {
   trace(`settings pull code=${r.code}`)
 }
 
+// 资料文件夹还没配对时不去轮询：以前每 2 秒失败一次、往 journal.md 写一行，Agent 也说不清怎么回事（2026-12-09 实测）。
+const homeLabel = home ?? join(homedir(), '.ahc')
+async function paired() {
+  try { return Boolean((await localSettings({ home })).server) } catch { return false }
+}
+
 async function pump() {
   if (pumping) return
   pumping = true
   for (;;) {
+    if (!(await paired())) {
+      const note = `本机还没完成配对：资料文件夹 ${homeLabel} 里没有服务器设置。请主人在自己的终端运行网页「我的 Agent」给出的那条命令（ahc setup），完成后会自动继续。`
+      if (gateNote !== note) { gateNote = note; trace('pump unpaired'); notify() }
+      await sleep(15000)
+      continue
+    }
     await syncSettings()
     const t = Date.now()
     const r = await runCaptured(['wait', '--json', '--timeout', '20'], { home })
