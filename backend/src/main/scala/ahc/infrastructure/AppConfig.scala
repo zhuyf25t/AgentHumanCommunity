@@ -14,10 +14,11 @@ final case class DbConfig(url: String, user: String, password: String): // [FROZ
   *     只有来自回环或私有地址（同一台机器 / Docker 内网）的请求才信这个头，公网直连伪造无效。
   *   - `serveWeb`（`AHC_SERVE_WEB`）：由后端直接提供打进 jar 的前端页面与 Skill 文件（与局域网包同一份产物）。
   *   - `mapBundled`（`AHC_MAP_PATH=bundled`）：使用打进 jar 的地图，镜像里不必另放地图文件。
+  *   - `inviteRequired`（`AHC_INVITE_REQUIRED`，M6.3）：注册须填邀请码；局域网包始终不需要。
   */
 final case class AppConfig(host: Host, port: Port, publicOrigin: String, db: DbConfig, cookieSecure: Boolean,
     mapPath: Path, rateUnauthPerMin: Int = 10, lan: Boolean = false, trustProxy: Boolean = false,
-    serveWeb: Boolean = false, mapBundled: Boolean = false) // [FROZEN] 字段只增不改
+    serveWeb: Boolean = false, mapBundled: Boolean = false, inviteRequired: Boolean = false) // [FROZEN] 字段只增不改
 
 object AppConfig:
   val load: IO[AppConfig] = IO.delay(sys.env).flatMap(parse)
@@ -36,6 +37,7 @@ object AppConfig:
         .toRight("AHC_RATE_UNAUTH_PER_MIN 须为正整数")
       trustProxy <- flag(env, "AHC_TRUST_PROXY")
       serveWeb <- flag(env, "AHC_SERVE_WEB")
+      inviteRequired <- flag(env, "AHC_INVITE_REQUIRED")
       publicOrigin = env.getOrElse("AHC_PUBLIC_ORIGIN", "http://localhost:5173")
       _ <- Either.cond(!cookieSecure || lan || publicOrigin.startsWith("https://"), (),
         "AHC_COOKIE_SECURE=true 时 AHC_PUBLIC_ORIGIN 须以 https:// 开头")
@@ -44,5 +46,5 @@ object AppConfig:
       DbConfig(env.getOrElse("AHC_DB_URL", "jdbc:postgresql://127.0.0.1:5432/ahc"),
         env.getOrElse("AHC_DB_USER", "ahc"), env.getOrElse("AHC_DB_PASSWORD", "ahc-local-only")), cookieSecure && !lan,
       Path.of(if rawMap == "bundled" then "." else rawMap), rateUnauthPerMin, lan, trustProxy && !lan, serveWeb,
-      rawMap == "bundled")
+      rawMap == "bundled", inviteRequired && !lan)
     IO.fromEither(parsed.left.map(message => IllegalArgumentException(message)))

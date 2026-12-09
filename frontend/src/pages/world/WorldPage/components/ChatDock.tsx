@@ -19,6 +19,7 @@ import { useWorldInfo } from "@/shared/stores/worldStore";
 import { useSocial } from "@/shared/stores/socialStore";
 import { palette } from "@/shared/theme";
 import { authorLabel, codePoints, riskNotes, systemText, thinkingSince } from "../functions/chat";
+import { GlobalChat } from "./GlobalChat";
 import { chatWritability, type Writability } from "../functions/circles";
 import { agentAwayFromWorld, delegationView } from "../functions/delegation";
 import { socialErrorText } from "../functions/social";
@@ -316,6 +317,7 @@ function ChatDockView({ accountId, conversation, refresh, variant = "dock" }: Pr
   const { nearby } = useCircles();
   const view = useDockView();
   const contacts = view === "contacts";
+  const [global, setGlobal] = useState(false);   // M6.3 全服聊天（只在世界页的面板里）
   const { inbox, relations } = useSocial();
   const cards = useCards();
   const friends = new Map(relations?.friends.map((friend) => [friend.conversation, friend]));
@@ -551,7 +553,8 @@ function ChatDockView({ accountId, conversation, refresh, variant = "dock" }: Pr
   );
   let body: ReactNode = null;
   if (expanded && accountId) {
-    if (view === "requests") body = wide(<RequestsView refresh={refresh} />);
+    if (global && !page) body = <GlobalChat accountId={accountId} />;
+    else if (view === "requests") body = wide(<RequestsView refresh={refresh} />);
     else if (page) body = split(contacts ? contactsView : listView);
     else body = threadView ?? (contacts ? contactsView : <div className="flex min-h-0 flex-1 flex-col border-t border-line">{listView}</div>);
   }
@@ -577,11 +580,13 @@ function ChatDockView({ accountId, conversation, refresh, variant = "dock" }: Pr
           <span className="flex items-center gap-1.5">
             {!page && (
               <>
-                <button type="button" data-testid="chat-contacts" aria-pressed={contacts} className="pixel-button !min-h-7 !px-2 text-xs aria-pressed:!bg-raise-2"
-                  onClick={() => showDockView(contacts ? "list" : "contacts")}>{contacts ? "会话" : "通讯录"}</button>
-                <button type="button" data-testid="chat-requests-tab" aria-pressed={view === "requests"} className="pixel-button !min-h-7 !px-2 text-xs aria-pressed:!bg-raise-2"
-                  onClick={() => showDockView(view === "requests" ? "list" : "requests")}>
-                  {view === "requests" ? "会话" : <>请求{pendingInvites > 0 && <span className="rounded-full bg-hp px-1.5 text-[10px] leading-4 text-white">{pendingInvites}</span>}</>}
+                <button type="button" data-testid="chat-global" aria-pressed={global} title="全服聊天：只有真人" className="pixel-button !min-h-7 !px-2 text-xs aria-pressed:!bg-raise-2"
+                  onClick={() => setGlobal((on) => !on)}>{global ? "会话" : "全服"}</button>
+                <button type="button" data-testid="chat-contacts" aria-pressed={contacts && !global} className="pixel-button !min-h-7 !px-2 text-xs aria-pressed:!bg-raise-2"
+                  onClick={() => { setGlobal(false); showDockView(contacts ? "list" : "contacts"); }}>{contacts && !global ? "会话" : "通讯录"}</button>
+                <button type="button" data-testid="chat-requests-tab" aria-pressed={view === "requests" && !global} className="pixel-button !min-h-7 !px-2 text-xs aria-pressed:!bg-raise-2"
+                  onClick={() => { setGlobal(false); showDockView(view === "requests" ? "list" : "requests"); }}>
+                  {view === "requests" && !global ? "会话" : <>请求{pendingInvites > 0 && <span className="rounded-full bg-hp px-1.5 text-[10px] leading-4 text-white">{pendingInvites}</span>}</>}
                 </button>
                 {/* 站内跳转：整页刷新会让世界页的连接晚一步断开，回来时可能误显示「已在另一个窗口游玩」。 */}
                 <Link to="/home" data-testid="chat-home" aria-label="我的社交主页" title="我的社交主页" className="pixel-button !min-h-7 !px-2"><PixelIcon name="home" className="h-3.5 w-3.5" /></Link>

@@ -9,5 +9,6 @@ import type { GreetKind } from './greetKind';
 export interface Greet {
   to: string;
   key: string;
+  opening?: string;
   kind: GreetKind;
 }

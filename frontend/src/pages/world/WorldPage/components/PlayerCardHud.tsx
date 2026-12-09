@@ -98,6 +98,7 @@ function PlayerCardHudView({ session, rules, delegation, controller, cooldownUnt
           <div className="flex shrink-0 flex-col items-end gap-1 text-xs">
             <Link to="/login" data-testid="hud-login-link" className="pixel-button !min-h-7 !bg-human !px-2.5 !font-bold !text-[#1d1206]">登录</Link>
             <Link to="/register" data-testid="hud-register-link" className="text-muted underline underline-offset-2 hover:text-text">注册</Link>
+            <Link to="/welcome" data-testid="hud-guide" className="text-muted underline underline-offset-2 hover:text-text">新手指南</Link>
           </div>
         )}
         {session.kind === "signedIn" && (
@@ -141,6 +142,7 @@ function PlayerCardHudView({ session, rules, delegation, controller, cooldownUnt
           <Link to="/people" data-testid="hud-people" className={hudLink}><PixelIcon name="people" className="h-3 w-3" />用户</Link>
           <Link to="/me/agent" data-testid="hud-my-agent" className={hudLink}><PixelIcon name="agent" className="h-3 w-3" />Agent</Link>
           <InviteFriend placement="world" />
+          <Link to="/welcome" data-testid="hud-guide" className={hudLink}>指南</Link>
         </nav>
       )}
     </section>

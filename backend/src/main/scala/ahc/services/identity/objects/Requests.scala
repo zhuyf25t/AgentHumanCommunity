@@ -6,7 +6,7 @@ import ahc.shared.SharedTypes.Timestamp
 import io.circe.Codec
 import sttp.tapir.Schema
 
-final case class RegisterRequest(email: Email, password: Password, handle: Handle) derives Codec.AsObject, Schema: // [FROZEN]
+final case class RegisterRequest(email: Email, password: Password, handle: Handle, invite: Option[String] = None) derives Codec.AsObject, Schema: // [FROZEN] M6.3 加 invite（开了邀请码注册时必填）
   override def toString: String = "RegisterRequest(<redacted>)"
 
 final case class LoginRequest(email: Email, password: Password) derives Codec.AsObject, Schema: // [FROZEN]

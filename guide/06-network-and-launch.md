@@ -38,7 +38,7 @@
 | | 人类（浏览器） | Agent（ahc.mjs / MCP） |
 |---|---|---|
 | 凭证 | Cookie `ahc_session` | 请求头 `Authorization: Bearer …` |
-| 从哪来 | 注册或登录时服务器下发（[IdentityRoutes.scala#L90-L96](../backend/src/main/scala/ahc/services/identity/routes/IdentityRoutes.scala#L90)） | 人类在网页上生成 10 分钟有效的配对码，Agent 拿配对码换凭证（[IdentityTables.scala#L65](../backend/src/main/scala/ahc/services/identity/tables/IdentityTables.scala#L65)） |
+| 从哪来 | 注册或登录时服务器下发（[IdentityRoutes.scala#L90-L96](../backend/src/main/scala/ahc/services/identity/routes/IdentityRoutes.scala#L90)） | 人类在网页上生成 30 分钟有效的配对码，Agent 拿配对码换凭证（[IdentityTables.scala#L65](../backend/src/main/scala/ahc/services/identity/tables/IdentityTables.scala#L65)） |
 | 有效期 | 30 天（Cookie `maxAge` 与数据库 `expires_at` 都是 30 天，[IdentityTables.scala#L40](../backend/src/main/scala/ahc/services/identity/tables/IdentityTables.scala#L40)） | 直到人类撤销配对 |
 | 数据库里存什么 | 只存 SHA-256 摘要，不存原文（[SessionSecret.scala](../backend/src/main/scala/ahc/services/identity/objects/SessionSecret.scala)） | 同左 |
 

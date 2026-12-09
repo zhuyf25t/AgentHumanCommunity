@@ -50,6 +50,7 @@ services:
       AHC_DB_USER: ahc
       AHC_DB_PASSWORD: ${AHC_DB_PASSWORD}
       AHC_RATE_UNAUTH_PER_MIN: ${AHC_RATE_UNAUTH_PER_MIN:-30}
+      AHC_INVITE_REQUIRED: ${AHC_INVITE_REQUIRED:-true}
     mem_limit: 1536m
     networks: [internal, edge]
     logging: *logging

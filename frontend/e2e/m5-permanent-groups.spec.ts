@@ -355,7 +355,7 @@ test("058 A3/A4 · 四人黄圈表决、异地群聊、人数不足作废和 Age
       const distance = (from: Tile, to: Tile) => Math.hypot(from.x - to.x, from.y - to.y);
       for (const [index, { member, target }] of locations.entries()) {
         const { page } = member;
-        await page.getByTestId("minimap").getByRole("button").click();
+        await page.getByTestId("minimap-open").click();
         const map = page.getByTestId("big-map");
         await map.getByTestId("coord-x").fill(String(target.x));
         await map.getByTestId("coord-y").fill(String(target.y));

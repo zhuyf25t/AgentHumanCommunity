@@ -1,5 +1,6 @@
 // 大地图浮层（README §11.1，M5.2 重做）：整张地图先「装得下」地显示；滚轮以鼠标为中心缩放，按住拖动平移，
 // 点击选目的地（拖动不算点击），也可以输入坐标「定位」；底部确认穿越。
+// M6.3：黄色圆点是在线人群（数字是人数），点一下把目的地设在人群旁边能站的格上。
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { SelfStatusSchema, TeleportRequestSchema, type GameRules, type MapMeta, type SelfStatus, type Tile } from "@/infrastructure/contract";
 import { sendJson } from "@/infrastructure/httpClient";
@@ -8,6 +9,7 @@ import { tileCenter } from "@/shared/map/camera";
 import { terrainAt, walkableTerrain, type TerrainGrid } from "@/shared/map/tiledMap";
 import { setLiveWorld, useLiveWorld } from "@/shared/stores/liveWorldStore";
 import { useSocial } from "@/shared/stores/socialStore";
+import { landingNear, useCrowds } from "@/shared/stores/crowdStore";
 import { isPhone, useMediaQuery } from "@/shared/useMediaQuery";
 import { PHONE_MAP_ZOOM } from "../functions/bigMapState";
 import { circleStyle } from "../functions/circles";
@@ -226,6 +228,17 @@ export function BigMapOverlay({ map, rules, grid, you, zoom, selected, onSelect,
     const style = circleStyle(circle.phase);
     return style ? [{ circle, style, ...tileToFraction(circle.center, map) }] : [];
   }) : [];
+  const { crowds } = useCrowds();
+  const canStand = (tile: Tile) => grid !== null && tile.x >= 0 && tile.y >= 0 && tile.x < map.width && tile.y < map.height
+    && ((terrain) => terrain !== null && walkableTerrain[terrain])(terrainAt(grid, tile));
+  function goToCrowd(center: Tile) {
+    const landing = landingNear(center, canStand) ?? center;
+    choose(landing);
+    setXText(String(landing.x));
+    setYText(String(landing.y));
+    centerOn(landing, Math.max(zoom, 3));
+  }
+  const busiest = crowds[0] ?? null;
   const mp = self ? Math.floor(self.mp) : null;
   const destinationNote = selected === null ? "点地图或输入坐标选一个目的地"
     : !walkable ? "这里是建筑或水面，不能穿越"
@@ -246,6 +259,9 @@ export function BigMapOverlay({ map, rules, grid, you, zoom, selected, onSelect,
               onClick={() => box && zoomAround(nextZoom(zoom, 1), box.w / 2, box.h / 2)}>−</button>
             <button type="button" className="pixel-button !min-h-8 !w-8 !px-0" aria-label="放大" disabled={zoom >= zoomLimits.max}
               onClick={() => box && zoomAround(nextZoom(zoom, -1), box.w / 2, box.h / 2)}>+</button>
+            <button type="button" data-testid="big-map-busiest" className="pixel-button" disabled={busiest === null || pending}
+              title={busiest ? `${busiest.count} 人在 (${busiest.center.x}, ${busiest.center.y}) 附近` : "暂时没有别人在线"}
+              onClick={() => busiest && goToCrowd(busiest.center)}>去人多的地方</button>
             <button type="button" data-testid="big-map-me" className="pixel-button" disabled={you === null}
               onClick={() => you && centerOn(you, Math.max(zoom, 3))}>回到我</button>
             <button type="button" className="pixel-button" onClick={onClose}>关闭</button>
@@ -265,6 +281,19 @@ export function BigMapOverlay({ map, rules, grid, you, zoom, selected, onSelect,
                   style={{ left: `${fx * 100}%`, top: `${fy * 100}%`, width: `${(8 / map.width) * 100}%`, aspectRatio: "1",
                     borderColor: style.color, borderStyle: style.dashed ? "dashed" : "solid", backgroundColor: `${style.color}22` }} />
               ))}
+              {crowds.map((crowd) => {
+                const { fx, fy } = tileToFraction(crowd.center, map);
+                return (
+                  <button key={`${crowd.center.x},${crowd.center.y}`} type="button" data-testid="big-map-crowd" data-count={crowd.count}
+                    title={`${crowd.count} 人在这附近，点一下选为目的地`}
+                    className="absolute grid min-h-5 min-w-5 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-[#3a2400] bg-[#f5b942] px-1 text-[10px] font-bold leading-none text-[#3a2400] shadow-[0_0_0_2px_rgb(245_185_66/0.35)]"
+                    style={{ left: `${fx * 100}%`, top: `${fy * 100}%` }}
+                    onPointerDown={(event) => event.stopPropagation()}
+                    onClick={(event) => { event.stopPropagation(); if (!pending) goToCrowd(crowd.center); }}>
+                    {crowd.count}
+                  </button>
+                );
+              })}
               {youMark !== null && (
                 <span className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${youMark.fx * 100}%`, top: `${youMark.fy * 100}%` }} title="你">
                   <span className="absolute left-1/2 top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full bg-human/40" />

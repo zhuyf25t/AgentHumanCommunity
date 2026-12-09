@@ -12,6 +12,7 @@ import { useSession } from "@/shared/stores/sessionStore";
 import { ABOUT_MAX, checkCard, parseTags, readCampus, spriteLabels, type CardErrors, type CardFields } from "../functions/cardForm";
 import { CAMPUS_TITLES, GRADES, campusTitleLabels, campusTitleMarks, gradeLabels } from "@/shared/campus";
 import { AboutBlock, CampusLine, TitleBadge } from "@/shared/CampusBadges";
+import { CardProposals } from "./CardProposals";
 
 const SPRITES = Object.keys(spriteLabels) as Sprite[];
 const field = "block w-full rounded-[10px] border border-line bg-ground px-3 py-2 text-sm text-text placeholder:text-muted/70 focus:border-mp-new/60 focus:outline-none aria-[invalid=true]:border-danger";
@@ -220,7 +221,11 @@ function AccountCard({ id }: { id: string }) {
     });
     return () => { current = false; };
   }, [id, attempt]);
-  if (load.kind === "succeeded") return <CardEditor card={load.result} />;
+  // 同意 Agent 的建议后重新读取名片；编辑器按名片内容重建，表单显示新值。
+  if (load.kind === "succeeded") return <>
+    <CardProposals current={load.result.face} onApplied={() => setAttempt(attempt + 1)} />
+    <CardEditor key={JSON.stringify(load.result.face)} card={load.result} />
+  </>;
   if (load.kind === "failed") return <div className="pixel-panel flex flex-wrap items-center gap-3 p-4">
     <CardError failure={load.failure} />
     <button type="button" className="pixel-button" onClick={() => { setLoad({ kind: "submitting" }); setAttempt(attempt + 1); }}>重新加载</button>

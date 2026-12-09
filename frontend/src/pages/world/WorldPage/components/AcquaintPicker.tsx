@@ -24,6 +24,7 @@ export function AcquaintPicker({ open, nearby, onClose, refresh }: Props) {
   usePlayerNames(open ? nearby.map(player => player.accountId) : []);
   const [attempts, setAttempts] = useState<ReadonlyMap<string, Attempt>>(new Map());
   const [confirming, setConfirming] = useState<string | null>(null);
+  const [opening, setOpening] = useState("");
   const inFlight = useRef(new Set<string>());
   const closeButton = useRef<HTMLButtonElement>(null);
 
@@ -43,7 +44,7 @@ export function AcquaintPicker({ open, nearby, onClose, refresh }: Props) {
     record(id, action, { kind: "submitting" });
     try {
       const sentAtMs = Date.now();
-      const result = action.kind === "invite" ? await socialClient.acquaint(id, action.key) : await socialClient.block(id);
+      const result = action.kind === "invite" ? await socialClient.acquaint(id, action.key, opening) : await socialClient.block(id);
       if (getSessionSnap() !== session) return;
       record(id, action, result);
       if (result.kind === "succeeded") {
@@ -67,6 +68,11 @@ export function AcquaintPicker({ open, nearby, onClose, refresh }: Props) {
         <h2 id="acquaint-heading" className="m-0 text-sm font-bold">附近的人 <small className="font-normal text-muted">4 格内</small></h2>
         <button ref={closeButton} type="button" className="pixel-button !min-h-7 !px-2 text-xs" onClick={onClose}>关闭</button>
       </header>
+      <label className="mt-2 grid gap-1 text-xs text-muted">
+        开场白（可选：对方接受后自动作为私聊第一条发出）
+        <input data-testid="acquaint-opening" className="w-full rounded-[8px] border border-line bg-ground px-2 py-1 text-xs text-text placeholder:text-muted/70 focus:border-mp-new/60 focus:outline-none" maxLength={200} value={opening}
+          placeholder="例如：你好，我也在找人一起自习" onChange={event => setOpening(event.target.value)} />
+      </label>
       {nearby.length === 0 && <p className="m-0 py-3 text-xs text-muted">附近 4 格内没有人</p>}
       <ul className="overflow-y-auto">
         {nearby.map(({ accountId: id, distance, controller }) => {

@@ -142,3 +142,14 @@ sudo reboot             # 整台机器重启；Docker 开机自启，三个容�
 - 已登录玩家和 Agent 各有令牌桶限流，刷消息会被 429。
 - 某个 IP 一直在刷：`sudo ufw insert 1 deny from <那个IP>`。
 - 流量大到服务器扛不住（DDoS）：轻量服务器自带基础防护；更大的攻击需要在前面加 CDN，见 guide/06 §6.8。
+
+## 10. 社区管理（M6.3）
+
+在 `/srv/ahc` 下用 `bash admin.sh <命令>`，不带参数会打印用法。
+
+- **邀请码**：`.env` 里 `AHC_INVITE_REQUIRED=true` 时注册必须填邀请码。`bash admin.sh invite new --uses 20 --days 14 --note 第一批` 生成一个，`invite list` 看用量，`invite stop <码>` 立即作废。
+- **举报**：玩家在全服聊天里举报的消息会抄存 30 天（每小时自动清理过期的）。`bash admin.sh reports` 看未处理的，处理完 `reports done <编号前 8 位>`。
+- **禁言**：`bash admin.sh mute <handle> <小时> [原因]` 只禁全服聊天；`unmute <handle>` 解除。私聊和圈聊不受影响，对方可以自己屏蔽。
+- **封号**：`bash admin.sh ban <handle> <天数> [原因]` 会删掉他的登录会话、Agent 凭证和配对码，期间不能登录；`unban <handle>` 解封。只想断开他的 Agent 用 `revoke-agent <handle>`。
+- **测试账号**：`bash admin.sh test-accounts` 列出 `@example.invalid` 的测试账号，加 `--purge` 删除其中没发过消息的（发过消息的为保持聊天记录的哈希链不删）。
+- 全服聊天本身只在内存里，重启后台即清空，不需要清理。

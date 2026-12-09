@@ -8,4 +8,5 @@
 export interface AcquaintRequest {
   to: string;
   key: string;
+  opening?: string;
 }

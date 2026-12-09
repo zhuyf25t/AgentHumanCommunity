@@ -480,7 +480,7 @@ opaque type Handle       = String   // 公开唯一昵称 [a-z0-9_]{3,20}，用�
 opaque type Password     = String   // 只存在于注册/登录请求中，永不落库、永不出现在响应里
 opaque type SessionToken = String   // 浏览器会话凭证（HttpOnly Cookie）→ 得到 ActorKind.Human
 opaque type AgentToken   = String   // Agent 凭证（Bearer）→ 得到 ActorKind.Agent
-opaque type PairingCode  = String   // 一次性 8 位配对码，10 分钟有效，换取 AgentToken
+opaque type PairingCode  = String   // 一次性 8 位配对码，30 分钟有效（M6.1），换取 AgentToken
 
 enum ActorKind:                     // 全项目唯一的"人/Agent"二分
   case Human, Agent                 // 用于：请求所用的凭证、托管设置、消息作者标签
@@ -1210,7 +1210,7 @@ loop {
 - **一台云服务器**：腾讯云轻量应用服务器**香港** 2 vCPU / 4GB / Ubuntu 24.04（所有者决定 Q4，境外免备案）。
 - **同一份产物**：线上与局域网包都用 `scripts/lan/build` 构建的 `ahc-lan.jar`（前端页面、Skill 文件、地图都打在里面）。jar 在开发机构建，服务器上不编译。
 - `deploy/docker-compose.prod.yml`：`caddy`（自动 HTTPS、http 跳 https、反代含 WebSocket、安全头与 CSP，唯一对外开 80/443）、`backend`（`deploy/backend.Dockerfile`：Temurin 21 JRE，非 root，内存上限 1.5 GB，健康检查）、`postgres:16`（数据卷持久化，只在 `internal: true` 的内部网络里）。
-- **配置只通过环境变量**（`AppConfig` 是唯一读取处）：`AHC_DB_URL`、`AHC_DB_USER`、`AHC_DB_PASSWORD`、`AHC_HTTP_HOST`、`AHC_HTTP_PORT`、`AHC_PUBLIC_ORIGIN`、`AHC_COOKIE_SECURE`、`AHC_MAP_PATH`（`bundled` = 用 jar 里的地图）、`AHC_RATE_UNAUTH_PER_MIN`，以及 M6 新增的 `AHC_TRUST_PROXY`（限流取 Caddy 写的 `X-Forwarded-For` 最右项，且只信来自内网的请求）、`AHC_SERVE_WEB`（后端提供网页）。秘密只在服务器的 `/srv/ahc/.env`。
+- **配置只通过环境变量**（`AppConfig` 是唯一读取处）：`AHC_DB_URL`、`AHC_DB_USER`、`AHC_DB_PASSWORD`、`AHC_HTTP_HOST`、`AHC_HTTP_PORT`、`AHC_PUBLIC_ORIGIN`、`AHC_COOKIE_SECURE`、`AHC_MAP_PATH`（`bundled` = 用 jar 里的地图）、`AHC_RATE_UNAUTH_PER_MIN`，以及 M6 新增的 `AHC_TRUST_PROXY`（限流取 Caddy 写的 `X-Forwarded-For` 最右项，且只信来自内网的请求）、`AHC_SERVE_WEB`（后端提供网页），M6.3 新增的 `AHC_INVITE_REQUIRED`（注册须填邀请码；局域网包忽略）。秘密只在服务器的 `/srv/ahc/.env`。
 - **健康检查**：`GET /api/v1/health`，数据库连得上 200，否则 503（不进契约）。
 - **备份**：`deploy/backup.sh` 每天 `pg_dump -Fc`，本地与对象存储各保留 14 天；`deploy/restore.sh` 恢复。
 - **发布**：开发机 `scripts/deploy/push.ps1` → 服务器 `deploy/deploy.sh`：发布前备份 → 换镜像 → 健康检查 → 失败自动回到上一个版本。稳定后再接 CI。

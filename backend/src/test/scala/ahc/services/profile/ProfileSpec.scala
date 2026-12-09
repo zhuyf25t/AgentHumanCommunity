@@ -209,7 +209,7 @@ class ProfileSpec extends CatsEffectSuite:
       invalid(malformed)
   }
 
-  test("P8 agent bearer writes its linked account's card and leaves another account untouched") {
+  test("P8 agent bearer cannot write the card (M6.1 humanOnly) and nothing changes") {
     val owner = members(7)
     val observer = members(8)
     val token = AgentToken(UUID.randomUUID().toString)
@@ -219,16 +219,17 @@ class ProfileSpec extends CatsEffectSuite:
       _ <- sql"INSERT INTO agent_links(account_id,token_hash,paired_at) VALUES (${owner.id},$hash,now())"
         .update.run.transact(database())
       auth <- session(observer)
-      before <- get(observer, auth)
-      saved <- services()._4.delegatedPage(AccountId(owner.id)).use { _ =>
+      before <- get(owner, auth)
+      refused <- services()._4.delegatedPage(AccountId(owner.id)).use { _ =>
         put(Header.Raw(CIString("Authorization"), s"Bearer ${token.value}"), edited)
       }
-      read <- get(owner, auth)
-      after <- get(observer, auth)
+      after <- get(owner, auth)
+      rows <- count(owner)
     yield
-      assertEquals(saved.success, card(owner, edited))
-      assertEquals(read.success, saved.success)
+      assertEquals(refused.status, 403)
+      assertEquals(refused.error, CommandError.Forbidden("humanOnly"))
       assertEquals(after.success, before.success)
+      assertEquals(rows, 0L)
   }
 
   test("P9 directory returns all 25 handles in order on two email-free pages and omits the final cursor") {

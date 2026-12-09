@@ -137,7 +137,7 @@ async function trackWalk(page: Page, key: "d" | "a", ms: number) {
 }
 
 async function teleport(page: Page, x: number, y: number, ok: (action: string) => void, expected?: number) {
-  await page.getByTestId("minimap").getByRole("button").click();
+  await page.getByTestId("minimap-open").click();
   ok("打开大地图按钮已点击");
   const map = page.getByTestId("big-map");
   await page.getByTestId("coord-x").fill(String(x));

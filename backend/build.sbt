@@ -63,9 +63,18 @@ lazy val root = (project in file("."))
       IO.copyDirectory(web, stage / "lan" / "web")
       IO.copyFile(baseDirectory.value / "src" / "assembly" / "logback.xml", stage / "logback.xml")
       IO.copyFile(repo / "assets" / "map" / "m0-auditorium.tmj", stage / "lan" / "map.tmj")
-      Seq("SKILL.md", "ahc.mjs", "ahc-mcp.mjs", "tools.json").foreach { name =>
+      val skillFiles = Seq("SKILL.md", "ahc.mjs", "ahc-mcp.mjs", "tools.json")
+      skillFiles.foreach { name =>
         IO.copyFile(repo / "agent-skill" / name, stage / "lan" / "skill" / name)
       }
+      // M6.1：工具包版本 = 各文件的 SHA-256。ahc.mjs 用它判断自己是否过期，ahc setup / update 用它校验下载。
+      val hashes = skillFiles.map { name =>
+        val bytes = IO.readBytes(repo / "agent-skill" / name)
+        val hex = java.security.MessageDigest.getInstance("SHA-256").digest(bytes).map("%02x".format(_)).mkString
+        s"""    "$name": "$hex""""
+      }
+      IO.write(stage / "lan" / "skill" / "version.json",
+        hashes.mkString("{\n  \"format\": \"ahc-skill/1\",\n  \"files\": {\n", ",\n", "\n  }\n}\n"))
       stage
     },
     assembly / mainClass := Some("ahc.LanMain"),

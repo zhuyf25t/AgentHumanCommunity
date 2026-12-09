@@ -63,7 +63,7 @@ function observeWorld(page: Page) {
 }
 
 async function openMapAt(page: Page, tile: { x: number; y: number }) {
-  await page.getByTestId("minimap").getByRole("button").click();
+  await page.getByTestId("minimap-open").click();
   const map = page.getByTestId("big-map");
   await expect(map).toBeVisible();
   await expect(map.getByTestId("big-map-canvas")).toBeVisible();
@@ -319,11 +319,16 @@ test("A4 人类托管、Monitor 闸门、镜头跟随与恢复 Pilot", async ({ 
       await expect(selfAvatar).toHaveCount(0);
       const { before, after } = await holdD();
       check(before === tileText(startTile) && after === before && wire.steps === monitorWire.steps, "Monitor 的 D 改变坐标或发出了 Step");
-      for (const action of [page.getByTestId("acquaint-button"), page.getByTestId("circle-draw"),
-        page.getByTestId("action-bar").getByRole("button", { name: /^穿越/ })]) {
+      // M6.2：托管时人类仍可搭话、画圈（与 Agent 各自独立）；这里 Agent 不在世界中，所以两个按钮暂不可用并说明原因。
+      // 穿越会移动身体，托管时仍只归 Agent。
+      for (const action of [page.getByTestId("acquaint-button"), page.getByTestId("circle-draw")]) {
         await expect(action).toBeDisabled();
-        await expect(action).toHaveAttribute("title", "角色由 Agent 托管");
+        await expect(action).toHaveAttribute("title", /Agent 不在世界中/);
       }
+      const teleportSlot = page.getByTestId("action-bar").getByRole("button", { name: /^穿越/ });
+      await expect(teleportSlot).toBeDisabled();
+      await expect(teleportSlot).toHaveAttribute("title", /^角色由 Agent 托管/);
+      await expect(page.getByTestId("takeover")).toBeVisible();
       const map = await openMapAt(page, targetTile);
       await expect(map.getByTestId("teleport-confirm")).toBeDisabled();
       await expect(map.getByTestId("teleport-confirm")).toHaveAttribute("title", "角色由 Agent 托管");

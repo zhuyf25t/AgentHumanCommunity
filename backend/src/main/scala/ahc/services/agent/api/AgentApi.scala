@@ -86,6 +86,14 @@ object AgentApi:
         (allowed *> actions.run(actor, action, retryKey) *> model.view(actor)).value
       (action, retryKey) match
         case (ask: AgentAction.Ask, key) => asks.post(actor.account.id, ask, key, run)
+        // M6.2：Agent 可以自己屏蔽骚扰者，但必须马上让主人知道；通知走请示卡片，主人在网页能看到并去通讯录撤销。
+        case (AgentAction.Block(h, reason), _) => run.flatMap {
+          case Right(view) =>
+            val notice: AgentAction.Ask = AgentAction.Ask(s"我屏蔽了 @${h.value}：${reason.strip}。如需解除，请到通讯录操作。", List("知道了", "我去看看"))
+            // 请示箱满了也不能让已经生效的屏蔽显示为失败。
+            asks.post(actor.account.id, notice, None, IO.pure(Right(view))).map(_.orElse(Right(view)))
+          case failed => IO.pure(failed)
+        }
         case (_: AgentAction.InviteTo, Some(key)) =>
           val id = actor.account.id
           val fingerprint = action.asJson.noSpaces

@@ -6,7 +6,7 @@ import type { CommandState } from "@/shared/commandState";
 import { setChat, useChat } from "@/shared/stores/chatStore";
 import { newKey } from "@/shared/uuid";
 import { PixelIcon, type PixelIconName } from "@/ui/PixelIcon";
-import { delegationErrorText, toggleLabel, type DelegationView } from "../functions/delegation";
+import { agentAwayFromWorld, delegationErrorText, toggleLabel, type DelegationView } from "../functions/delegation";
 import type { Nearby } from "../functions/social";
 import { AcquaintPicker } from "./AcquaintPicker";
 import { CircleDrawDialog } from "./CircleDrawDialog";
@@ -21,6 +21,8 @@ type Props = {
   delegation: DelegationView | null;
   delegationCommand: CommandState<AgentGate>;
   onToggleDelegation: () => void;
+  onTakeover: () => void;
+  takeoverLeftSec: number | null;
 };
 
 const slot = "pixel-button !min-h-[52px] !flex-col !gap-0.5 !px-3 !py-1.5 !text-xs max-[640px]:!min-h-11 max-[640px]:!px-2";
@@ -41,20 +43,25 @@ export const ActionBar = memo(ActionBarView);
 
 function ActionBarView({
   onOpenBigMap, signedIn, inWorld, role, nearby, refresh, delegation, delegationCommand, onToggleDelegation,
+  onTakeover, takeoverLeftSec,
 }: Props) {
   const { expanded } = useChat();
   const [open, setOpen] = useState(false);
   const [drawKey, setDrawKey] = useState<string | null>(null);
   const pickerAnchor = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const canInteract = signedIn && role === "Pilot";
+  // M6.2：人和 Agent 是两个独立的操作者。托管期间（Monitor）身体归 Agent，但搭话、画圈、聊天你照样可以做。
+  const canInteract = signedIn && (role === "Pilot" || role === "Monitor");
   const monitor = role === "Monitor";
-  const monitorReason = monitor ? "角色由 Agent 托管" : undefined;
-  const connectionReason = monitorReason ?? (role === "Occupied" ? "已在另一个窗口游玩" : !canInteract ? (signedIn ? "未连接" : "登录后才能互动") : undefined);
-  const label = toggleLabel(delegation);
+  const monitorReason = monitor ? "角色由 Agent 托管；点「我来走」临时接管" : undefined;
+  const connectionReason = role === "Occupied" ? "已在另一个窗口游玩" : !canInteract ? (signedIn ? "未连接" : "登录后才能互动") : undefined;
+  const takingOver = takeoverLeftSec !== null;
+  const label = takingOver ? `交还 Agent · ${takeoverLeftSec}s` : toggleLabel(delegation);
   const switching = delegationCommand.kind === "submitting";
-  const disabledReason = connectionReason ?? (nearby.length === 0 ? "附近 4 格内没有人" : undefined);
-  const drawDisabled = connectionReason ?? (!inWorld ? "未连接" : undefined);
+  // 托管时人类也能搭话、画圈，但身体得在世界里：Agent 掉线时先等它连上，或点「我来走」。
+  const awayReason = agentAwayFromWorld(delegation, inWorld) ? "Agent 不在世界中：等它连上，或点「我来走」接管" : undefined;
+  const disabledReason = connectionReason ?? awayReason ?? (nearby.length === 0 ? "附近 4 格内没有人" : undefined);
+  const drawDisabled = connectionReason ?? awayReason ?? (!inWorld ? "未连接" : undefined);
   const agentMode = delegation?.delegation === "Agent";
   useEffect(() => {
     if (drawDisabled) setDrawKey(null);
@@ -125,15 +132,21 @@ function ActionBarView({
           <Slot icon="map" label="穿越" hint="M" />
         </button>
         <span className="mx-0.5 w-px self-stretch bg-line" aria-hidden="true" />
+        {agentMode && (
+          <button type="button" data-testid="takeover" className={slot} disabled={!monitor || switching}
+            title="临时接管身体：自己走几步，停手 20 秒后自动交还 Agent" onClick={onTakeover}>
+            <Slot icon="people" label="我来走" />
+          </button>
+        )}
         <button type="button" data-testid="delegation-toggle"
           className={`${slot} ${agentMode ? "!border-agent/50 !bg-agent/20" : ""}`}
-          title={agentMode ? "收回控制，自己操作角色" : "把角色交给你配对的 Agent"}
+          title={takingOver ? "现在就把身体交还给 Agent" : agentMode ? "收回控制，自己操作角色" : "把角色交给你配对的 Agent"}
           disabled={!signedIn || role === null || label === null || switching} onClick={onToggleDelegation}>
           <Slot icon="agent" label={label ?? "托管"} />
         </button>
       </div>
       <p className="m-0 rounded-full bg-[rgb(14_21_28/0.7)] px-2.5 text-[11px] leading-5 text-muted max-[640px]:hidden">
-        {monitor ? "Agent 正在替你行动 · M 大地图" : "WASD 移动 · 点地面走过去 · 点人看名片 · M 大地图 · Esc 关闭"}
+        {monitor ? "Agent 正在替你走路 · 你仍可搭话、画圈、聊天 · 「我来走」临时接管" : takingOver ? "你在临时接管 · 停手 20 秒自动交还 Agent" : "WASD 移动 · 点地面走过去 · 点人看名片 · M 大地图 · Esc 关闭"}
       </p>
     </nav>
   );

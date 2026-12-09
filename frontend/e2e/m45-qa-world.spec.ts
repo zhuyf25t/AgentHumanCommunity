@@ -719,7 +719,7 @@ for (const viewport of [{ width: 1366, height: 768 }, { width: 2560, height: 144
           });
         }
         await record(stateName + " large map", async () => {
-          await page.getByTestId("minimap").getByRole("button").click();
+          await page.getByTestId("minimap-open").click();
           const largeMap = page.getByTestId("big-map-viewport");
           const surface = page.getByTestId("big-map-surface");
           try {

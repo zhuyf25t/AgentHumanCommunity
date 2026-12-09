@@ -76,7 +76,7 @@ final case class Actor(account: Account, via: ActorKind)
 | `login` | 登录 | 见下面“防时间侧信道” |
 | `logout` | 删除这个会话 | 重复登出也不报错 |
 | `actorFor` | **凭证 → Actor**，被 `Auth` 调用 | 见 2.1.4 |
-| `issuePairingCode` | 生成配对码 | 新码签发后旧码立即作废；10 分钟有效 |
+| `issuePairingCode` | 生成配对码 | 新码签发后旧码立即作废；30 分钟有效（M6.1 起，原为 10 分钟） |
 | `pair` | 用配对码换 Agent 凭证 | 码只能用一次；同一账号**只能有一个 Agent**，新配对会顶掉旧凭证 |
 | `revokeAgent` | 吊销 Agent 凭证 | |
 | `agentLink` | 查询是否已配对、何时配对 | 给「我的 Agent」页面用 |

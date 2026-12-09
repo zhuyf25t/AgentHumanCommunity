@@ -6,6 +6,7 @@
  */
 import type { Answer } from './answer';
 import type { Ask } from './ask';
+import type { Block } from './block';
 import type { Body } from './body';
 import type { DrawCircle } from './drawCircle';
 import type { Greet } from './greet';
@@ -16,4 +17,4 @@ import type { Promote1 } from './promote1';
 import type { Read } from './read';
 import type { Say } from './say';
 
-export type AgentAction = Answer | Ask | Body | DrawCircle | Greet | InviteTo | Join | Leave | Promote1 | Read | Say;
+export type AgentAction = Answer | Ask | Block | Body | DrawCircle | Greet | InviteTo | Join | Leave | Promote1 | Read | Say;

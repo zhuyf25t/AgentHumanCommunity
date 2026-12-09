@@ -50,8 +50,10 @@ export const socialClient = {
     return sendJson("POST", `${social}/circle/invite`, { circle, to, key }, InvitationSchema);
   },
 
-  async acquaint(to: string, key: string): Promise<Outcome<Invitation>> {
-    const request = AcquaintRequestSchema.safeParse({ to, key } satisfies AcquaintRequest);
+  async acquaint(to: string, key: string, opening?: string): Promise<Outcome<Invitation>> {
+    // M6.2：开场白可选，对方接受后自动成为私聊第一条。
+    const text = opening?.trim();
+    const request = AcquaintRequestSchema.safeParse((text ? { to, key, opening: text } : { to, key }) satisfies AcquaintRequest);
     return request.success
       ? sendJson("POST", `${social}/friend/acquaint`, request.data, InvitationSchema)
       : invalidRequest();

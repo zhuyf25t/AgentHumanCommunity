@@ -76,7 +76,7 @@ final case class AgentDigest(cursor: Long, gap: Boolean, events: List[EventEnvel
 
 enum AgentAction derives ConfiguredCodec, Schema:
   case Say(to: String, text: MessageBody, key: IdempotencyKey)
-  case Greet(to: Handle, key: IdempotencyKey)
+  case Greet(to: Handle, key: IdempotencyKey, opening: Option[MessageBody] = None) // M6.2：opening 在对方接受后成为私聊第一条
   case Answer(to: String, accept: Boolean)
   case Promote(to: Handle)
   case DrawCircle(name: ChannelName, key: IdempotencyKey)
@@ -86,3 +86,4 @@ enum AgentAction derives ConfiguredCodec, Schema:
   case Read(ref: ShortRef)
   case Ask(question: String, options: List[String])
   case InviteTo(to: Handle, circle: ShortRef)
+  case Block(to: Handle, reason: String) // M6.2：遇到骚扰时自我保护；服务器随即给主人发一条通知（请示卡片）

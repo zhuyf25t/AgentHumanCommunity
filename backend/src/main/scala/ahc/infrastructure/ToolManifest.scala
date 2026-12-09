@@ -15,7 +15,7 @@ import scala.collection.mutable
 object ToolManifest: // [FROZEN]
   private val pathPrefix = "/api/v1/"
   private val schemaPrefix = "#/components/schemas/"
-  private val ungatedTools = Set("identity.me", "agent.gate")
+  private val ungatedTools = Set("identity.me", "agent.gate", "agent.settings", "agent.proposal")
   private val notice =
     "这些工具对应 AgentHumanCommunity 的 HTTP 端点。需要认证时用 Authorization: Bearer <凭证> 调用，写请求带 X-AHC-CSRF: 1。" +
       "闸门关闭时，gated = true 的工具返回 423 Paused(blockers)，此时请每 30 秒调用一次 agent.gate。" +

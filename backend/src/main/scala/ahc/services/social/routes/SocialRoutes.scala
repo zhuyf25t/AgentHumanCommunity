@@ -50,7 +50,7 @@ object SocialRoutes:
   val remove = social.post.in("friend" / "remove").in(jsonBody[OtherRequest])
     .out(statusCode(StatusCode.NoContent))
     .summary("删除好友")
-    .description(AgentText.csrf + "传入对方的账号 UUID，免费删除你们的好友关系。删除后你和对方都失去该私聊的访问权限。")
+    .description(AgentText.csrf + "传入对方的账号 UUID，免费删除你们的好友关系。删除后你和对方都失去该私聊的访问权限。仅限人类本人，Agent 凭证返回 403 humanOnly（M6.2）。")
 
   val block = social.post.in("block").in(jsonBody[OtherRequest])
     .out(statusCode(StatusCode.NoContent))
@@ -60,7 +60,7 @@ object SocialRoutes:
   val unblock = social.post.in("unblock").in(jsonBody[OtherRequest])
     .out(statusCode(StatusCode.NoContent))
     .summary("解除对玩家的屏蔽")
-    .description(AgentText.csrf + "传入对方的账号 UUID，可免费解除你施加的屏蔽。如需重新建立好友关系，你可在满足搭话条件时再次发起邀请。")
+    .description(AgentText.csrf + "传入对方的账号 UUID，可免费解除你施加的屏蔽。如需重新建立好友关系，你可在满足搭话条件时再次发起邀请。仅限人类本人，Agent 凭证返回 403 humanOnly（M6.2）。")
 
   val createCircle = social.post.in("circle" / "create").in(jsonBody[CircleCreateRequest])
     .out(jsonBody[Circle])
@@ -104,7 +104,7 @@ object SocialRoutes:
   val inviteGroup = social.post.in("group" / "invite").in(jsonBody[GroupInviteRequest])
     .out(jsonBody[Invitation]).summary("群主邀请永久好友").description(AgentText.csrf + "仅限已成立且未满 50 人的群。")
   val leaveGroup = social.post.in("group" / "leave").in(jsonBody[GroupRequest])
-    .out(statusCode(StatusCode.NoContent)).summary("退出永久群").description(AgentText.csrf + "群主离开时由最早加入的成员继任。")
+    .out(statusCode(StatusCode.NoContent)).summary("退出永久群").description(AgentText.csrf + "群主离开时由最早加入的成员继任。仅限人类本人，Agent 凭证返回 403 humanOnly（M6.2）。")
 
   val endpoints: List[AnyEndpoint] = List(
     saveAsGroup, respondGroup, inviteGroup, leaveGroup,
@@ -116,7 +116,7 @@ object SocialRoutes:
     saveAsGroup.serverSecurityLogic(Auth.humanOnly(auth)).serverLogic(actor => req => api.saveAsGroup(actor, req)),
     respondGroup.serverSecurityLogic(Auth.humanOnly(auth)).serverLogic(actor => req => api.respondGroup(actor, req)),
     inviteGroup.serverSecurityLogic(Auth.humanOnly(auth)).serverLogic(actor => req => api.inviteGroup(actor, req)),
-    leaveGroup.serverSecurityLogic(auth.authenticate).serverLogic(actor => req => api.leaveGroup(actor, req)),
+    leaveGroup.serverSecurityLogic(Auth.humanOnly(auth)).serverLogic(actor => req => api.leaveGroup(actor, req)),
     requests.serverSecurityLogic(Auth.humanOnly(auth)).serverLogicSuccess(actor => _ => api.requests(actor)),
     dismissMissed.serverSecurityLogic(Auth.humanOnly(auth)).serverLogicSuccess(actor => req => api.dismissMissed(actor, req)),
     inviteCircle.serverSecurityLogic(auth.authenticate).serverLogic(actor => req => api.inviteCircle(actor, req)),
@@ -124,9 +124,9 @@ object SocialRoutes:
     acquaint.serverSecurityLogic(auth.authenticate).serverLogic(actor => request => api.acquaint(actor, request)),
     promote.serverSecurityLogic(Auth.humanOnly(auth)).serverLogic(actor => request => api.promote(actor, request)),
     respond.serverSecurityLogic(auth.authenticate).serverLogic(actor => request => api.respond(actor, request)),
-    remove.serverSecurityLogic(auth.authenticate).serverLogic(actor => request => api.remove(actor, request)),
+    remove.serverSecurityLogic(Auth.humanOnly(auth)).serverLogic(actor => request => api.remove(actor, request)),
     block.serverSecurityLogic(auth.authenticate).serverLogic(actor => request => api.block(actor, request)),
-    unblock.serverSecurityLogic(auth.authenticate).serverLogic(actor => request => api.unblock(actor, request)),
+    unblock.serverSecurityLogic(Auth.humanOnly(auth)).serverLogic(actor => request => api.unblock(actor, request)),
     createCircle.serverSecurityLogic(auth.authenticate).serverLogic(actor => request => api.createCircle(actor, request)),
     respondCircle.serverSecurityLogic(auth.authenticate).serverLogic(actor => request => api.respondCircle(actor, request)),
     joinCircle.serverSecurityLogic(auth.authenticate).serverLogic(actor => request => api.joinCircle(actor, request)),

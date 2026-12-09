@@ -38,6 +38,9 @@ import { usePilotMovement } from "./hooks/usePilotMovement";
 import { useTerrainGrid } from "./hooks/useTerrainGrid";
 import { useWorldConnection } from "./hooks/useWorldConnection";
 
+/** M6.2「我来走」：临时接管后停手这么久（毫秒）自动交还 Agent。 */
+const TAKEOVER_IDLE_MS = 20_000;
+
 export default function WorldPage() {
   useLayoutEffect(() => {
     const root = document.documentElement.style;
@@ -121,16 +124,45 @@ export default function WorldPage() {
   const minimapHeight = minimapHeightPx(map);
   usePilotMovement(terrain.grid, worldInfo?.rules ?? null, role === "Pilot" && mode === "Human", bigMap.kind === "open", send);
 
-  const toggleRef = useRef<() => Promise<void>>(async () => {});
-  const onToggleDelegation = useCallback(() => { void toggleRef.current(); }, []);
+  // M6.2「我来走」：托管期间临时接管身体；停手 TAKEOVER_IDLE_MS 后自动交还 Agent。
+  const [takeoverUntil, setTakeoverUntil] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  const toggleRef = useRef<(target?: "Human" | "Agent") => Promise<boolean>>(async () => false);
+  const onToggleDelegation = useCallback(() => { setTakeoverUntil(null); void toggleRef.current(); }, []);
+  const onTakeover = useCallback(() => {
+    void toggleRef.current("Human").then(ok => { if (ok) setTakeoverUntil(Date.now() + TAKEOVER_IDLE_MS); });
+  }, []);
   toggleRef.current = toggleDelegation;
-  async function toggleDelegation() {
+  useEffect(() => {
+    if (takeoverUntil === null) return;
+    const extend = () => setTakeoverUntil(current => current === null ? null : Date.now() + TAKEOVER_IDLE_MS);
+    const tick = window.setInterval(() => setNow(Date.now()), 1000);
+    window.addEventListener("keydown", extend);
+    window.addEventListener("pointerdown", extend);
+    return () => {
+      window.clearInterval(tick);
+      window.removeEventListener("keydown", extend);
+      window.removeEventListener("pointerdown", extend);
+    };
+  }, [takeoverUntil === null]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (takeoverUntil === null) return;
+    if (mode === "Agent" && !switching.current && now - (takeoverUntil - TAKEOVER_IDLE_MS) > 3000) setTakeoverUntil(null);
+    else if (now >= takeoverUntil) {
+      setTakeoverUntil(null);
+      void toggleRef.current("Agent");
+    }
+  }, [now, takeoverUntil, mode]);
+  const takeoverLeftSec = takeoverUntil === null || mode !== "Human" ? null : Math.max(0, Math.ceil((takeoverUntil - now) / 1000));
+
+  async function toggleDelegation(target?: "Human" | "Agent"): Promise<boolean> {
     const owner = getSessionSnap();
     const before = getLiveWorldSnap();
     const view = delegationView(before.gate);
-    if (owner.kind !== "signedIn" || owner.actor.account.id !== accountId || before.connection.kind !== "live" || !view || switching.current) return;
+    if (owner.kind !== "signedIn" || owner.actor.account.id !== accountId || before.connection.kind !== "live" || !view || switching.current) return false;
+    if (target !== undefined && view.delegation === target) return true;
 
-    const body = DelegationRequestSchema.parse({ delegation: nextDelegation(view) });
+    const body = DelegationRequestSchema.parse({ delegation: target ?? nextDelegation(view) });
     switching.current = true;
     setDelegationCommand({ kind: "submitting" });
     const result = await sendJson("POST", "/api/v1/world/delegation", body, AgentGateSchema);
@@ -138,13 +170,14 @@ export default function WorldPage() {
     const current = getSessionSnap();
     if (current.kind !== "signedIn" || current.actor.account.id !== accountId) {
       setDelegationCommand({ kind: "idle" });
-      return;
+      return false;
     }
     if (result.kind === "succeeded") {
       // 若连接已收到新的闸门快照，保留它，避免较晚返回的 HTTP 响应盖住其他标签页的切换。
       setLiveWorld(state => state.gate === before.gate ? { ...state, gate: result.result } : state);
     }
     setDelegationCommand(result);
+    return result.kind === "succeeded";
   }
 
   return (
@@ -161,10 +194,11 @@ export default function WorldPage() {
         )}
         <PlayerCardHud session={session} rules={worldInfo?.rules ?? null} delegation={mode} controller={avatar?.controller ?? null}
           cooldownUntil={self?.socialCooldownUntil ?? null} />
-        <MinimapCorner grid={terrain.grid} map={map} you={tile} onOpen={toggle} />
+        <MinimapCorner grid={terrain.grid} map={map} you={tile} onOpen={toggle} signedIn={accountId !== null} />
         <ActionBar onOpenBigMap={toggle} signedIn={accountId !== null} role={role}
           inWorld={connection.kind === "live" && localPos !== null} nearby={nearby} refresh={refresh}
-          delegation={delegation} delegationCommand={delegationCommand} onToggleDelegation={onToggleDelegation} />
+          delegation={delegation} delegationCommand={delegationCommand} onToggleDelegation={onToggleDelegation}
+          onTakeover={onTakeover} takeoverLeftSec={takeoverLeftSec} />
         {/* 通知与提示：居中一列 288px，夹在左上玩家卡片（280px）和右上小地图（约 208px）之间。
             手机（窗口不到 640px，竖屏够高）放在 HUD 下方（065 r1）。
             电脑上按世界区宽度判断（r26：窄窗口里展开聊天面板时世界区会变窄）：不到 864px 放不下，

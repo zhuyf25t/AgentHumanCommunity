@@ -4,7 +4,7 @@ import { z } from "zod";
 import type { AvatarView, Tile } from "@/infrastructure/contract";
 import { toCanvas } from "@/art/canvas";
 import { spritePixels } from "@/art/sprites";
-import { sendJson } from "@/infrastructure/httpClient";
+import { sendJson, sendJsonNoContent } from "@/infrastructure/httpClient";
 import { socialClient } from "@/infrastructure/socialClient";
 import { useCards } from "@/shared/stores/cardStore";
 import { setChat } from "@/shared/stores/chatStore";
@@ -36,6 +36,7 @@ export function PlayerPopover({ accountId, at, avatar, selfTile, onClose }: Prop
   const [note, setNote] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [reporting, setReporting] = useState(false);   // M6.3 举报玩家
 
   const entry = cards.get(accountId);
   const card = entry?.kind === "known" ? entry.card : null;
@@ -94,6 +95,15 @@ export function PlayerPopover({ accountId, at, avatar, selfTile, onClose }: Prop
       const fresh = await socialClient.relations();
       if (fresh.kind === "succeeded") setSocial((state) => ({ ...state, relations: fresh.result }));
     } else setNote(socialErrorText(result.failure));
+  }
+  async function report(reason: string) {
+    setBusy(true);
+    const result = await sendJsonNoContent("/api/v1/community/report", { account: accountId, reason });
+    setBusy(false);
+    setReporting(false);
+    if (result.kind === "succeeded") setNote("已举报，管理员会查看；需要的话也可以屏蔽对方");
+    else if (result.failure.kind === "command" && result.failure.error.kind === "Conflict") setNote("今天的举报次数用完了");
+    else setNote("举报没有成功，请稍后再试");
   }
   async function invite(circleId: string, name: string) {
     setBusy(true);
@@ -163,6 +173,16 @@ export function PlayerPopover({ accountId, at, avatar, selfTile, onClose }: Prop
           )}
           <button type="button" data-testid="popover-block" className="pixel-button ml-auto !text-muted" disabled={busy}
             onClick={() => void toggleBlock()}>{blocked ? "解除屏蔽" : "屏蔽"}</button>
+          <button type="button" data-testid="popover-report" className="pixel-button !text-muted" disabled={busy}
+            aria-expanded={reporting} onClick={() => setReporting((on) => !on)}>举报</button>
+          {reporting && (
+            <div className="flex w-full flex-wrap gap-1">
+              {["骚扰或辱骂", "广告刷屏", "冒充他人", "不当内容"].map((reason) => (
+                <button key={reason} type="button" data-testid="popover-report-reason" className="pixel-button !min-h-6 !px-2 text-[11px]"
+                  disabled={busy} onClick={() => void report(reason)}>{reason}</button>
+              ))}
+            </div>
+          )}
         </div>
       )}
       <p className="m-0 text-xs text-muted" role="status">

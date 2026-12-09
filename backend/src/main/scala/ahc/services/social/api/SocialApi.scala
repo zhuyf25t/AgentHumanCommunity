@@ -1,7 +1,7 @@
 package ahc.services.social.api
 
 import ahc.services.chat.api.{ChatApi, ConversationAccess, ConversationCategory}
-import ahc.services.chat.objects.{AccessMode, ConversationKind}
+import ahc.services.chat.objects.{AccessMode, ConversationKind, SendRequest}
 import ahc.services.chat.objects.ChatTypes.*
 import ahc.services.identity.objects.{Actor, ActorKind}
 import ahc.services.identity.objects.IdentityTypes.AccountId
@@ -22,6 +22,7 @@ import doobie.postgres.implicits.*
 
 import io.circe.syntax.*
 import io.circe.parser.decode
+import java.nio.charset.StandardCharsets
 import java.time.ZoneOffset
 import java.util.UUID
 import scala.concurrent.duration.*
@@ -64,11 +65,16 @@ object SocialApi:
       accounts <- KeyedLocks.create[AccountId]
       circles <- KeyedLocks.create[CircleId]
       scattered <- Ref.of[IO, Map[CircleId, Timestamp]](Map.empty)
-    yield new Live(xa, chat, world, clock, events, accounts, circles, scattered)
+      openings <- Ref.of[IO, Map[(AccountId, AccountId), Opening]](Map.empty)
+    yield new Live(xa, chat, world, clock, events, accounts, circles, scattered, openings)
+
+  /** M6.2：搭话附带的开场白。只放内存：邀请 10 分钟就过期，重启丢失只是少一句开场白。 */
+  private final case class Opening(sender: Actor, body: MessageBody, key: IdempotencyKey, until: Timestamp)
 
   private final class Live(xa: Transactor[IO], chat: ChatApi, world: WorldApi, clock: IO[Timestamp],
                            events: SocialEvents, locks: KeyedLocks[AccountId], circleLocks: KeyedLocks[CircleId],
-                           scattered: Ref[IO, Map[CircleId, Timestamp]])
+                           scattered: Ref[IO, Map[CircleId, Timestamp]],
+                           openings: Ref[IO, Map[(AccountId, AccountId), Opening]])
       extends SocialApi:
     private type Result[A] = EitherT[IO, CommandError, A]
     private val profiles = ProfileApi.live(xa)
@@ -188,7 +194,16 @@ object SocialApi:
       for
         _ <- EitherT.liftF(refresh(to, now))
         existing <- EitherT.liftF(SocialTables.pending(from, to, subject, now, includeQueued = true).transact(xa))
-        _ <- guard(existing.isEmpty, CommandError.Conflict("invitationPending"))
+        result <- existing match
+          // M6.2：人和 Agent 共用一个账号，对同一个人重复搭话时返回已有的那份，不报错、不再扣 MP。
+          case Some(prior) if subject == InvitationSubject.Acquaint => EitherT.rightT[IO, CommandError](prior)
+          case Some(_) => EitherT.leftT[IO, Invitation](CommandError.Conflict("invitationPending"): CommandError)
+          case None => fresh(from, to, subject, key, now, invitation)
+      yield result
+
+    private def fresh(from: AccountId, to: AccountId, subject: InvitationSubject, key: Option[IdempotencyKey], now: Timestamp,
+                      invitation: Invitation): Result[Invitation] =
+      for
         _ <- if subject == InvitationSubject.Acquaint then EitherT(world.spend(from, rules.acquaintCost)).void
              else EitherT.rightT[IO, CommandError](())
         saved <- EitherT.liftF((for
@@ -211,6 +226,7 @@ object SocialApi:
               friend <- EitherT.liftF(SocialTables.friendship(from, to).transact(xa))
               _ <- guard(!friend.exists(active(_, now)), CommandError.Conflict("alreadyFriends"))
               reverse <- EitherT.liftF(SocialTables.pending(to, from, InvitationSubject.Acquaint, now, includeQueued = true).transact(xa))
+              _ <- EitherT.liftF(keepOpening(actor, to, request, now))
               sent <- reverse match
                 case None => invite(from, to, InvitationSubject.Acquaint, Some(request.key), now)
                 case Some(first) =>
@@ -226,6 +242,22 @@ object SocialApi:
         }
       }
     }
+
+    private def keepOpening(actor: Actor, to: AccountId, request: AcquaintRequest, now: Timestamp): IO[Unit] =
+      request.opening.traverse_ { body =>
+        val key = IdempotencyKey(UUID.nameUUIDFromBytes(("opening:" + request.key.value).getBytes(StandardCharsets.UTF_8)))
+        // 排队中的邀请可能晚于 10 分钟才放出来，所以开场白留一天；送达、拒绝或过期时清掉。
+        openings.update(_.filter((_, o) => now.isBefore(o.until))
+          .updated((actor.account.id, to), Opening(actor, body, key, now.plusSeconds(86400))))
+      }
+
+    private def deliverOpenings(a: AccountId, b: AccountId, conversation: ConversationId, now: Timestamp): IO[Unit] =
+      openings.modify { all =>
+        val due = List(all.get((a, b)), all.get((b, a))).flatten.filter(o => now.isBefore(o.until))
+        (all - ((a, b)) - ((b, a)), due)
+      }.flatMap(_.traverse_ { o =>
+        chat.send(o.sender, SendRequest(conversation, o.body, o.key)).attempt.void
+      })
 
     def promote(actor: Actor, request: PromoteRequest): IO[Either[CommandError, Invitation]] = socialAction(actor) {
       val from = actor.account.id
@@ -258,7 +290,8 @@ object SocialApi:
             val save = if promote then SocialTables.promote(inv.from, inv.to)
                        else SocialTables.befriend(inv.from, inv.to, c, now, tempExpiry(now))
             (save *> SocialTables.close(inv, both = true) *> receipt).transact(xa) *>
-              chat.postSystem(c, body).void
+              chat.postSystem(c, body) *>
+              deliverOpenings(inv.from, inv.to, c, now).whenA(!promote)
           }
         })
       yield ()
@@ -274,7 +307,7 @@ object SocialApi:
               inv <- EitherT.fromOptionF(SocialTables.pending(request.from, to, request.subject, now).transact(xa),
                 CommandError.NotFound("invitation"): CommandError)
               _ <- if request.accept then accept(actor, inv, now)
-                   else EitherT.liftF(SocialTables.close(inv, both = false).transact(xa))
+                   else EitherT.liftF(SocialTables.close(inv, both = false).transact(xa) *> openings.update(_ - ((inv.from, inv.to))))
               _ <- EitherT.liftF(invitationClosed(inv, request.accept))
               _ <- EitherT.liftF(friendshipChanged(inv.from, inv.to).whenA(request.accept))
               _ <- EitherT.liftF(refresh(to, now) *> refresh(request.from, now))

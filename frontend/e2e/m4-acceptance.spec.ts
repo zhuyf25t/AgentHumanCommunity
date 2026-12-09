@@ -213,7 +213,7 @@ test.describe("043 人类浏览器验收", () => {
 
   async function locate(page: Page, wire: ReturnType<typeof observe>, tile: Tile) {
     await page.bringToFront();
-    await page.getByTestId("minimap").getByRole("button").click();
+    await page.getByTestId("minimap-open").click();
     const map = page.getByTestId("big-map");
     await map.getByTestId("coord-x").fill(String(tile.x));
     await map.getByTestId("coord-y").fill(String(tile.y));
@@ -254,7 +254,7 @@ test.describe("043 人类浏览器验收", () => {
     try {
       await page.screenshot({
         path, mask: [page.getByTestId("agent-code")],
-        style: '[data-testid="agent-prompt"] { visibility: hidden !important }',
+        style: '[data-testid="agent-prompt"], [data-testid="agent-command"] { visibility: hidden !important }',
       });
     } finally {
       try { await overlay.evaluate(element => element.remove()); } finally { await overlay.dispose(); }

@@ -85,3 +85,26 @@ export {
   getApiV1AgentAsks200Response as OwnerAskListSchema,
   getApiV1SocialRequests200Response as RequestsSchema,
 } from "../generated/validators";
+
+// M6.1：Agent 权利（问卷 E 部分）。人类在「我的 Agent」填，Agent 只读。
+export type {
+  AgentSettings, StoredAgentSettings, CircleRate, GreetRate, ReplyScope, ChatStyle, TokenBudget,
+  InjectionPolicy, AutoAccept, ReportPolicy,
+} from "../generated/models";
+export {
+  getApiV1AgentSettings200Response as StoredAgentSettingsSchema,
+  putApiV1AgentSettingsBody as AgentSettingsSchema,
+} from "../generated/validators";
+
+// M6.2：Agent 的名片修改建议（主人一键同意或拒绝）。
+export type { CardProposal, CardProposalDecision, CardProposalRequest } from "../generated/models";
+export { getApiV1AgentProposals200Response as CardProposalListSchema } from "../generated/validators";
+// M6.3 社区：全服聊天、举报、地图人群与隐身、邀请码注册。
+export type { GlobalLine, GlobalChatPage, Crowd, CrowdMap, CommunityInfo } from "../generated/models";
+export {
+  getApiV1CommunityChat200Response as GlobalChatPageSchema,
+  postApiV1CommunityChat200Response as GlobalLineSchema,
+  getApiV1CommunityCrowds200Response as CrowdMapSchema,
+  putApiV1CommunityVisibility200Response as VisibilitySchema,
+  getApiV1CommunityInfo200Response as CommunityInfoSchema,
+} from "../generated/validators";

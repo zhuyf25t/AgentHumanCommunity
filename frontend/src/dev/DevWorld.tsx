@@ -182,7 +182,7 @@ export default function DevWorld() {
         cooldownUntil={new URLSearchParams(location.search).has("cooldown") ? devCooldownUntil : null} />
       <MinimapCorner map={info.map} grid={grid} you={self?.tile ?? null} onOpen={openMap} />
       <ActionBar onOpenBigMap={openMap} signedIn inWorld role="Pilot" nearby={NO_NEARBY} refresh={noop}
-        delegation={null} delegationCommand={IDLE} onToggleDelegation={noop} />
+        delegation={null} delegationCommand={IDLE} onToggleDelegation={noop} onTakeover={noop} takeoverLeftSec={null} />
       </div>
       <ChatDock accountId={devSelf.id} conversation={conversation} refresh={noop} />
       {bigMap.kind === "open" && (

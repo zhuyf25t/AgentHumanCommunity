@@ -5,7 +5,7 @@ import ahc.services.identity.objects.IdentityTypes.{AccountId, Handle}
 import ahc.services.profile.api.ProfileApi
 import ahc.services.profile.objects.{CampusTypes, CardFace, DirectoryPage, PlayerCard}
 import ahc.shared.ApiJson.*
-import ahc.shared.{AgentText, ApiTags, CommandError}
+import ahc.shared.{AgentText, CommandError}
 import cats.effect.IO
 import sttp.model.StatusCode
 import sttp.tapir.*
@@ -31,9 +31,8 @@ object ProfileRoutes:
 
   val putCard = profile.put.in("card").in(jsonBody[CardFace])
     .out(jsonBody[PlayerCard])
-    .tag(ApiTags.agentTool)
     .summary("更新自己的名片")
-    .description(AgentText.csrf + "提交完整内容来替换你的名片，标签最多 8 个且不得重复。更新免费。" + AgentText.othersText)
+    .description(AgentText.csrf + "只接受人类会话（M6.1）：提交完整内容来替换你的名片，标签最多 8 个且不得重复。更新免费。Agent 凭证返回 Forbidden(humanOnly)。" + AgentText.othersText)
 
   val queryInput = query[Option[CampusTypes.DirectoryQuery]]("q")
     .description("可选搜索词（1–20 字，不区分大小写）：只返回 handle、显示名、学院或标签包含它的名片。")
@@ -47,7 +46,7 @@ object ProfileRoutes:
 
   def serverEndpoints(auth: Auth, profile: ProfileApi): List[ServerEndpoint[Any, IO]] = List(
     card.serverSecurityLogic(auth.authenticate).serverLogic(_ => profile.cardOf),
-    putCard.serverSecurityLogic(auth.authenticate).serverLogic(actor => face => profile.putCard(actor, face)),
+    putCard.serverSecurityLogic(Auth.humanOnly(auth)).serverLogic(actor => face => profile.putCard(actor, face)),
     directory.serverSecurityLogic(auth.authenticate).serverLogicSuccess(_ => (after, q) =>
       q.fold(profile.directory(after))(profile.search(_, after)))
   )

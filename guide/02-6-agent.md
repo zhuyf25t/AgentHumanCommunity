@@ -160,7 +160,7 @@ D-054。AI 拿不准的时候（比如收到永久好友邀请，它自己不能
 
 **`agentOnly` 的意思**：只接受 Bearer 凭证，而且会检查闸门（2.1 节：`agentSeen` + 闸门关闭 → `Paused`）。人类拿着 Cookie 调 `act` 会被拒绝（“wait and history reject … human credentials”）。
 
-**工具清单是怎么来的**：端点上打了 `ApiTags.agentTool` 标签的，会被 `ContractExport` 导出到 `agent-skill/tools.json`（第 1 章）。目前有这个标签的是 `agent.act / gate / history / look / wait`、`identity.me`、`profile.card`、`world.info`。
+**工具清单是怎么来的**：端点上打了 `ApiTags.agentTool` 标签的，会被 `ContractExport` 导出到 `agent-skill/tools.json`（第 1 章）。目前有这个标签的是 `agent.act / gate / history / look / settings / wait`、`identity.me`、`world.info`（M6.1 起 `profile.card` 改为只限人类，不再是 Agent 工具）。
 
 ---
 

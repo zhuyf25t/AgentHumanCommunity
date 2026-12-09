@@ -43,7 +43,7 @@ echo "== 放进 releases/$TAG，并更新部署文件"
 mkdir -p "releases/$TAG"
 cp "$SRC"/backend/target/scala-*/ahc-lan.jar "releases/$TAG/ahc-lan.jar"
 for f in docker-compose.prod.yml Caddyfile backend.Dockerfile .env.prod.example \
-         deploy.sh backup.sh restore.sh server-bootstrap.sh build-on-server.sh RUNBOOK.md; do
+         deploy.sh backup.sh restore.sh admin.sh server-bootstrap.sh build-on-server.sh RUNBOOK.md; do
   [[ -f "$SRC/deploy/$f" ]] && cp "$SRC/deploy/$f" .
 done
 sed -i 's/\r$//' ./*.sh

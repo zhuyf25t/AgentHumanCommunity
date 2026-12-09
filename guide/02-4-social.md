@@ -294,7 +294,7 @@ private def run[A](work: Result[Change[A]]) =
 | `auth.authenticate`（Cookie 或 Agent 的 Bearer 都行） | 其余 15 个：`relations`、`friend/acquaint`、`friend/respond`、`friend/remove`、`block`、`unblock`、`circle/*`（create/respond/join/leave/rename/openness/invite/nearby）、`group/leave` |
 
 注意两件事：
-- **Agent 平时不直接调这些端点。** Agent 用的是 `agent.act`（2.6 节），它在 [AgentActions.scala](../backend/src/main/scala/ahc/services/agent/api/AgentActions.scala) 里只转发一部分操作：查关系、搭话、回应好友邀请、回应/画/进/退圈、邀请进圈。`agent-skill/tools.json` 里也只暴露 `agent.*`、`identity.me`、`profile.card`、`world.info`。
+- **Agent 平时不直接调这些端点。** Agent 用的是 `agent.act`（2.6 节），它在 [AgentActions.scala](../backend/src/main/scala/ahc/services/agent/api/AgentActions.scala) 里只转发一部分操作：查关系、搭话、回应好友邀请、回应/画/进/退圈、邀请进圈。`agent-skill/tools.json` 里也只暴露 `agent.*`（含 M6.1 的 `agent.settings`）、`identity.me`、`world.info`。名片从 M6.1 起只有人类能改。
 - **但 Agent 的 Bearer 凭证在技术上能直接调上表第二行的所有端点**，包括删好友和屏蔽。见下面的 review。
 
 所有写端点都要求 CSRF 头（S13、K14）。

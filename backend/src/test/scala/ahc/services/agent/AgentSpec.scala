@@ -336,6 +336,28 @@ class AgentSpec extends CatsEffectSuite:
     }
   }
 
+  scenario("M6.2 a pending greeting explains itself; the agent may block and the owner is told; unblock stays human-only") { r =>
+    r.active().use { agent => for
+      peer <- r.player(near)
+      h = peer.actor.account.handle
+      greet <- r.act(agent, AgentAction.Greet(h, key, Some(MessageBody.parse("你好，我也喜欢攀岩").toOption.get)))
+      early <- r.act(agent, AgentAction.Say("@" + h.value, MessageBody.parse("在吗").toOption.get, key))
+      noReason <- r.act(agent, AgentAction.Block(h, " "))
+      blocked <- r.act(agent, AgentAction.Block(h, "反复发广告"))
+      asks <- r.request("agent/asks", agent.human.cookie).map(_.expect[List[OwnerAsk]])
+      unblock <- r.request("social/unblock", agent.bearer, Method.POST, Some(Json.obj("other" -> peer.id.asJson)))
+      rel <- r.social.relations(agent.actor)
+    yield {
+      assertEquals(greet.status, 200)
+      early.error(403, CommandError.Forbidden("pendingAcquaint"))
+      assertEquals(noReason.status, 400)
+      assertEquals(blocked.status, 200)
+      assert(asks.exists(a => a.question.contains("@" + h.value) && a.question.contains("反复发广告")), asks.toString)
+      unblock.error(403, CommandError.Forbidden("humanOnly"))
+      assert(rel.blocked.contains(peer.id))
+    }
+    }
+  }
   scenario("054 A2 validates Unicode lengths and unique options, caps pending asks and replays within 24 hours") { r =>
     r.active().use { agent =>
       val action: AgentAction.Ask = AgentAction.Ask("🌱" * 140, List("🌱" * 20, "稍后"))

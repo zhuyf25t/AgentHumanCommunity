@@ -1,8 +1,11 @@
 package ahc.services.identity
 
-import ahc.services.agent.api.AgentApi
+import ahc.services.agent.api.{AgentApi, AgentSettingsApi, CardProposalApi}
+import ahc.services.community.api.CommunityApi
+import ahc.services.agent.objects.{AgentSettings, ChatStyle, StoredAgentSettings}
+import io.circe.syntax.*
 import ahc.Main
-import ahc.infrastructure.{ApiRouter, AppConfig, Auth}
+import ahc.infrastructure.{ApiRouter, AppConfig, Auth, Extras, RateLimiter}
 import ahc.services.identity.api.IdentityApi
 import ahc.services.identity.objects.{Actor, ActorKind, AgentCredential, AgentLink, PairRequest, PairingCodeIssued, SessionSecret}
 import ahc.services.identity.objects.IdentityTypes.*
@@ -120,7 +123,7 @@ class PairingSpec extends CatsEffectSuite:
       cookie: Option[String] = None, bearer: Option[String] = None, csrf: Boolean = true): IO[Reply] =
     val basic = Request[IO](method, Uri.unsafeFromString(s"/api/v1/$path"))
     val entity = body.fold(basic)(v => basic.withEntity(v).putHeaders(Header.Raw(CIString("Content-Type"), "application/json")))
-    val headers = List(Option.when(csrf && method == Method.POST)("X-AHC-CSRF" -> "1"),
+    val headers = List(Option.when(csrf && method != Method.GET)("X-AHC-CSRF" -> "1"),
       cookie.map(v => "Cookie" -> s"ahc_session=$v"), bearer.map(v => "Authorization" -> s"Bearer $v")).flatten
     val req = headers.foldLeft(entity) { case (r, (name, value)) => r.putHeaders(Header.Raw(CIString(name), value)) }
     app.run(req).flatMap { response =>
@@ -183,7 +186,7 @@ class PairingSpec extends CatsEffectSuite:
       onlyHash(rows, code)
       val expiry = Instant.parse(reply.json.hcursor.get[String]("expiresAt").getOrElse(fail("missing expiry")))
       assertEquals(expiry.toEpochMilli, rows.head._2.toEpochMilli)
-      assert(Duration.between(dbNow.toInstant.plusSeconds(600), expiry).abs.compareTo(Duration.ofSeconds(5)) <= 0)
+      assert(Duration.between(dbNow.toInstant.plusSeconds(1800), expiry).abs.compareTo(Duration.ofSeconds(5)) <= 0)
       noStore(reply)
       redacted(!issued.toString.contains(code) && !PairRequest(issued.code).toString.contains(code), "code in toString")
 
@@ -291,7 +294,7 @@ class PairingSpec extends CatsEffectSuite:
       assertEquals(links.size, 0)
 
   private val lifecycle: List[(String, (HttpApp[IO], Human) => IO[Unit])] = List(
-    "P1 issuing a pairing code persists only its digest and a ten-minute deadline" -> p1,
+    "P1 issuing a pairing code persists only its digest and a thirty-minute deadline" -> p1,
     "P2 issuing a replacement invalidates the previous code" -> p2,
     "P3 anonymous pairing consumes the code and authenticates its owner as Agent" -> p3,
     "P4 used, expired and unknown code responses are byte-identical" -> p4,
@@ -426,6 +429,185 @@ class PairingSpec extends CatsEffectSuite:
         yield redacted(after == before, "CSRF rejection changed persisted pairing state")
       }
     yield ()
+  }
+
+  test("P14 agent settings: the human writes, the agent only reads, custom style needs a sentence") {
+    val (xa, chat, social, page) = services()
+    val identity = IdentityApi.live(xa)
+    val app = ApiRouter.configured(Auth.live(identity, page.gateway), identity, ProfileApi.live(xa), page.world,
+      page.gateway, chat, social, AgentApi.unavailable, cookieSecure = false, publicOrigin = "http://localhost:5173",
+      limiter = RateLimiter.unlimited, lanPort = None, extras = Extras(AgentSettingsApi.live(xa)))(page.builder)
+    val chosen = AgentSettings.recommended.copy(autoAccept = ahc.services.agent.objects.AutoAccept.Everyone)
+    val customMissing = AgentSettings.recommended.copy(style = ChatStyle.Custom).asJson.noSpaces
+    for
+      h <- register(app, "settings")
+      code <- issue(app, h).map(_.code)
+      token <- pair(app, code).map(_.token)
+      missing <- request(app, Method.GET, "agent/settings", bearer = Some(token))
+      saved <- request(app, Method.PUT, "agent/settings", Some(chosen.asJson.noSpaces), cookie = Some(h.cookie))
+      read <- request(app, Method.GET, "agent/settings", bearer = Some(token))
+      human <- request(app, Method.GET, "agent/settings", cookie = Some(h.cookie))
+      agentWrite <- request(app, Method.PUT, "agent/settings", Some(AgentSettings.recommended.asJson.noSpaces), bearer = Some(token))
+      bad <- request(app, Method.PUT, "agent/settings", Some(customMissing), cookie = Some(h.cookie))
+      after <- request(app, Method.GET, "agent/settings", bearer = Some(token))
+    yield
+      checkError(missing, 404, CommandError.NotFound("agentSettings"))
+      assertEquals(saved.status, 200)
+      assertEquals(read.as[StoredAgentSettings].settings, chosen)
+      assertEquals(human.as[StoredAgentSettings], read.as[StoredAgentSettings])
+      checkError(agentWrite, 403, CommandError.Forbidden("humanOnly"))
+      assertEquals(bad.status, 400)
+      assertEquals(after.as[StoredAgentSettings], read.as[StoredAgentSettings])
+  }
+  test("P15 card proposals: the agent proposes once a day, the human sees it and one click applies it") {
+    val (xa, chat, social, page) = services()
+    val identity = IdentityApi.live(xa)
+    val profiles = ProfileApi.live(xa)
+    val app = ApiRouter.configured(Auth.live(identity, page.gateway), identity, profiles, page.world,
+      page.gateway, chat, social, AgentApi.unavailable, cookieSecure = false, publicOrigin = "http://localhost:5173",
+      limiter = RateLimiter.unlimited, lanPort = None,
+      extras = Extras(AgentSettingsApi.live(xa), CardProposalApi.live(xa, profiles)))(page.builder)
+    for
+      h <- register(app, "proposal")
+      code <- issue(app, h).map(_.code)
+      token <- pair(app, code).map(_.token)
+      current <- request(app, Method.GET, s"profile/card/${h.id}", cookie = Some(h.cookie))
+      face = current.as[Json].hcursor.downField("face").focus.get
+      changed = face.deepMerge(Json.obj("bio" -> Json.fromString("最近迷上了攀岩")))
+      body = (note: String) => Json.obj("card" -> changed, "note" -> Json.fromString(note)).noSpaces
+      emptyNote <- request(app, Method.POST, "agent/proposal", Some(body("  ")), bearer = Some(token))
+      first <- request(app, Method.POST, "agent/proposal", Some(body("聊天里主人提到最近在攀岩")), bearer = Some(token))
+      second <- request(app, Method.POST, "agent/proposal", Some(body("再改一次")), bearer = Some(token))
+      agentList <- request(app, Method.GET, "agent/proposals", bearer = Some(token))
+      listed <- request(app, Method.GET, "agent/proposals", cookie = Some(h.cookie))
+      id = first.as[Json].hcursor.downField("id").as[String].toOption.get
+      agentDecides <- request(app, Method.POST, "agent/proposals/decide",
+        Some(Json.obj("id" -> Json.fromString(id), "accept" -> Json.True).noSpaces), bearer = Some(token))
+      accepted <- request(app, Method.POST, "agent/proposals/decide",
+        Some(Json.obj("id" -> Json.fromString(id), "accept" -> Json.True).noSpaces), cookie = Some(h.cookie))
+      again <- request(app, Method.POST, "agent/proposals/decide",
+        Some(Json.obj("id" -> Json.fromString(id), "accept" -> Json.False).noSpaces), cookie = Some(h.cookie))
+      after <- request(app, Method.GET, s"profile/card/${h.id}", cookie = Some(h.cookie))
+      empty <- request(app, Method.GET, "agent/proposals", cookie = Some(h.cookie))
+    yield
+      assertEquals(emptyNote.status, 400)
+      assertEquals(first.status, 200)
+      checkError(second, 409, CommandError.Conflict("proposalDailyLimit"))
+      checkError(agentList, 403, CommandError.Forbidden("humanOnly"))
+      assertEquals(listed.as[Json].asArray.map(_.size), Some(1))
+      checkError(agentDecides, 403, CommandError.Forbidden("humanOnly"))
+      assertEquals(accepted.status, 204)
+      checkError(again, 404, CommandError.NotFound("proposal"))
+      assertEquals(after.as[Json].hcursor.downField("face").downField("bio").as[String], Right("最近迷上了攀岩"))
+      assertEquals(empty.as[Json].asArray.map(_.size), Some(0))
+  }
+  test("P16 global chat: humans only, new accounts wait 10 minutes, rate limits, reports keep the line, mute and invisibility") {
+    val (xa, chat, social, page) = services()
+    val identity = IdentityApi.live(xa)
+    val profiles = ProfileApi.live(xa)
+    for
+      clockRef <- cats.effect.Ref.of[IO, ahc.shared.SharedTypes.Timestamp](ahc.shared.SharedTypes.Timestamp.fromInstant(Instant.now()))
+      community <- CommunityApi.live(xa, page.world, inviteRequired = false, clock = clockRef.get)
+      app = ApiRouter.configured(Auth.live(identity, page.gateway), identity, profiles, page.world,
+        page.gateway, chat, social, AgentApi.unavailable, cookieSecure = false, publicOrigin = "http://localhost:5173",
+        limiter = RateLimiter.unlimited, lanPort = None,
+        extras = Extras(AgentSettingsApi.unavailable, community = community))(page.builder)
+      say = (who: Human, text: String) => request(app, Method.POST, "community/chat",
+        Some(Json.obj("text" -> Json.fromString(text)).noSpaces), cookie = Some(who.cookie))
+      a <- register(app, "global_a")
+      b <- register(app, "global_b")
+      token <- issue(app, a).flatMap(r => pair(app, r.code)).map(_.token)
+      info <- request(app, Method.GET, "community/info")
+      fresh <- request(app, Method.GET, "community/chat", cookie = Some(a.cookie))
+      tooEarly <- say(a, "大家好")
+      agentRead <- request(app, Method.GET, "community/chat", bearer = Some(token))
+      _ <- clockRef.update(_.plusSeconds(11 * 60))
+      first <- say(a, "  大家好\n我是新来的 ")
+      tooFast <- say(a, "再说一句")
+      blank <- say(b, "   ")
+      seen <- request(app, Method.GET, "community/chat?after=0", cookie = Some(b.cookie))
+      seq = first.as[Json].hcursor.downField("seq").as[Long].toOption.get
+      reported <- request(app, Method.POST, "community/report",
+        Some(Json.obj("seq" -> Json.fromLong(seq), "reason" -> Json.fromString("刷屏")).noSpaces), cookie = Some(b.cookie))
+      self <- request(app, Method.POST, "community/report",
+        Some(Json.obj("seq" -> Json.fromLong(seq), "reason" -> Json.fromString("自己")).noSpaces), cookie = Some(a.cookie))
+      gone <- request(app, Method.POST, "community/report",
+        Some(Json.obj("seq" -> Json.fromLong(999), "reason" -> Json.fromString("找不到")).noSpaces), cookie = Some(b.cookie))
+      excerpt <- sql"SELECT excerpt FROM reports WHERE reporter_id = ${b.id}".query[String].to[List].transact(xa)
+      _ <- sql"INSERT INTO global_mutes (account_id, until) VALUES (${b.id}, now() + interval '1 hour')".update.run.transact(xa)
+      muted <- say(b, "我被禁言了吗")
+      mutedPage <- request(app, Method.GET, "community/chat", cookie = Some(b.cookie))
+      hide <- request(app, Method.PUT, "community/visibility", Some(Json.obj("invisible" -> Json.True).noSpaces), cookie = Some(a.cookie))
+      crowds <- request(app, Method.GET, "community/crowds", cookie = Some(a.cookie))
+      stored <- sql"SELECT count(*) FROM map_invisible WHERE account_id = ${a.id}".query[Int].unique.transact(xa)
+    yield
+      assertEquals(info.as[Json], Json.obj("inviteRequired" -> Json.False))
+      assert(fresh.as[Json].hcursor.downField("canSpeakAt").as[String].isRight, fresh.body)
+      checkError(tooEarly, 403, CommandError.Forbidden("newAccount"))
+      checkError(agentRead, 403, CommandError.Forbidden("humanOnly"))
+      assertEquals(first.status, 200)
+      assertEquals(first.as[Json].hcursor.downField("text").as[String], Right("大家好 我是新来的"))
+      assertEquals(tooFast.status, 429)
+      assertEquals(blank.status, 400)
+      assertEquals(seen.as[Json].hcursor.downField("lines").as[List[Json]].map(_.map(_.hcursor.downField("handle").as[String].toOption.get)),
+        Right(List(a.actor.account.handle.value)))
+      assertEquals(reported.status, 204)
+      assertEquals(self.status, 400)
+      checkError(gone, 404, CommandError.NotFound("line"))
+      assertEquals(excerpt, List("大家好 我是新来的"))
+      checkError(muted, 403, CommandError.Forbidden("muted"))
+      assertEquals(mutedPage.as[Json].hcursor.downField("muted").as[Boolean], Right(true))
+      assertEquals(hide.status, 200)
+      assertEquals(crowds.as[Json].hcursor.downField("invisible").as[Boolean], Right(true))
+      assertEquals(stored, 1)
+  }
+
+  test("P17 invite-code registration: required code, case and dashes ignored, used up, refunded on a conflict") {
+    val (xa, chat, social, page) = services()
+    val identity = IdentityApi.live(xa, inviteRequired = true)
+    val app = ApiRouter.httpApp(Auth.live(identity, page.gateway), identity, ProfileApi.live(xa), page.world, page.gateway,
+      chat, social, AgentApi.unavailable, cookieSecure = false, publicOrigin = "http://localhost:5173")(page.builder)
+    val stamp = UUID.randomUUID().toString.take(6)
+    def body(handle: String, invite: Option[String]) = Json.obj("handle" -> Json.fromString(handle),
+      "email" -> Json.fromString(handle + "@example.invalid"), "password" -> Json.fromString(UUID.randomUUID().toString),
+      "invite" -> invite.fold(Json.Null)(Json.fromString)).dropNullValues.noSpaces
+    val one = ("P" + stamp.toUpperCase.filter(_.isLetterOrDigit) + "AAAAAA").take(8)
+    val two = ("Q" + stamp.toUpperCase.filter(_.isLetterOrDigit) + "BBBBBB").take(8)
+    for
+      _ <- sql"INSERT INTO invite_codes (code, uses) VALUES ($one, 1), ($two, 1)".update.run.transact(xa)
+      none <- request(app, Method.POST, "identity/register", Some(body(s"inv_none_$stamp", None)))
+      wrong <- request(app, Method.POST, "identity/register", Some(body(s"inv_wrong_$stamp", Some("NOPE1234"))))
+      ok <- request(app, Method.POST, "identity/register", Some(body(s"inv_ok_$stamp", Some(one.toLowerCase.patch(4, "-", 0)))))
+      usedUp <- request(app, Method.POST, "identity/register", Some(body(s"inv_late_$stamp", Some(one))))
+      clash <- request(app, Method.POST, "identity/register", Some(body(s"inv_ok_$stamp", Some(two))))
+      left <- sql"SELECT used FROM invite_codes WHERE code = $two".query[Int].unique.transact(xa)
+    yield
+      checkError(none, 403, CommandError.Forbidden("invite"))
+      checkError(wrong, 403, CommandError.Forbidden("invite"))
+      assertEquals(ok.status, 200)
+      checkError(usedUp, 403, CommandError.Forbidden("invite"))
+      assertEquals(clash.status, 409)
+      assertEquals(left, 0)
+  }
+  test("P18 a banned account cannot log in; lifting the ban restores login") {
+    val app = application()
+    val handle = "banned_" + UUID.randomUUID().toString.take(8)
+    val password = UUID.randomUUID().toString
+    val login = Json.obj("email" -> Json.fromString(handle + "@example.invalid"), "password" -> Json.fromString(password)).noSpaces
+    for
+      created <- request(app, Method.POST, "identity/register", Some(Json.obj("handle" -> Json.fromString(handle),
+        "email" -> Json.fromString(handle + "@example.invalid"), "password" -> Json.fromString(password)).noSpaces))
+      id = created.actor.account.id.value
+      _ <- sql"INSERT INTO account_bans (account_id, until) VALUES ($id, now() + interval '1 day')".update.run.transact(database())
+      refused <- request(app, Method.POST, "identity/login", Some(login))
+      wrong <- request(app, Method.POST, "identity/login", Some(login.replace(password, "x" * 12)))
+      _ <- sql"DELETE FROM account_bans WHERE account_id = $id".update.run.transact(database())
+      allowed <- request(app, Method.POST, "identity/login", Some(login))
+    yield
+      assertEquals(created.status, 200)
+      checkError(refused, 403, CommandError.Forbidden("banned"))
+      checkError(wrong, 401, CommandError.Unauthenticated)
+      assertEquals(allowed.status, 200)
   }
 
   test("P12 logs emitted during P1–P7 contain no pairing-code or bearer-token plaintext") {

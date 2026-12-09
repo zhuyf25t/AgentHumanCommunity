@@ -289,10 +289,10 @@ test("T14 normalized local-only text and keywords block all tested write tools",
   });
   const writes = [
     ["agent.act", { action: { ...message.action, text } }],
-    ["profile.card", { ...card.face, bio: keyword }],
+    ["agent.act", { action: { ...message.action, text: keyword } }],
     ["agent.act", { action: { kind: "DrawCircle", name: text, key } }],
     ["agent.act", { action: { kind: "Ask", question: keyword, options: [] } }],
-    ["profile.card", { ...card.face, tags: ["Weekend", "Cello"] }],
+    ["agent.act", { action: { kind: "DrawCircle", name: "Weekend Cello", key } }],
   ];
   for (const [tool, args] of writes) {
     const result = await doTool(cli, tool, args);
@@ -373,10 +373,10 @@ test("T16c pair and wait-gate remind the Agent to ask the questionnaire until it
   });
   const paired = await cli.run(["pair", code]);
   assert.equal(paired.code, 0);
-  assert.match(paired.stdout, /下一步：问卷还没做完：缺 名片.*Agent 权利.*快速接入/);
+  assert.match(paired.stdout, /下一步：问卷还没同步：缺 名片.*Agent 权利.*ahc settings/);
   const open = await cli.run(["wait-gate"]);
   assert.equal(open.code, 0);
-  assert.match(open.stderr, /提醒：问卷还没做完/);
+  assert.match(open.stderr, /提醒：问卷还没同步/);
   await cli.writeState("settings.json", JSON.stringify({ server: cli.baseUrl, ...answered.settings }));
   // 快速接入：名片沿用网页上的，不必在本地写 card。
   await cli.writeState("profile.json", JSON.stringify({ version: 1, cardFromWeb: true, items: [] }));

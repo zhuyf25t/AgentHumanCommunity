@@ -8,6 +8,8 @@ import type { CommandState, Outcome } from "@/shared/commandState";
 import { resolveSkillUrl } from "@/shared/config";
 import { getSessionSnap, setSession, useSession } from "@/shared/stores/sessionStore";
 import { agentErrorText, countdownLabel, pairingPrompt, pairingView } from "../functions/agentPage";
+import { guessPlatform, setupCommand, startWords, type Platform } from "../functions/agentSettings";
+import { AgentSettingsPanel } from "./AgentSettingsPanel";
 import { HubLayout, HubPage } from "@/pages/hub/HubLayout";
 import "./agent.css";
 
@@ -23,28 +25,43 @@ function rememberedPanel(accountId: string): Panel {
   return issued && Date.parse(issued.expiresAt) > Date.now() ? { ...emptyPanel, issued } : emptyPanel;
 }
 
-function CodeDetails({ issued, now, disabled }: { issued: Issued; now: number; disabled: boolean }) {
-  const [copy, setCopy] = useState<"idle" | "writing" | "copied" | "manual">("idle");
-  const input = useRef<HTMLTextAreaElement>(null);
-  const text = pairingPrompt(resolveSkillUrl(window.location.origin), window.location.origin, issued.code, issued.expiresAt);
+function useCopy() {
+  const [state, setState] = useState<"idle" | "writing" | "copied" | "manual">("idle");
   useEffect(() => {
-    if (copy !== "copied") return;
-    const timer = window.setTimeout(() => setCopy("idle"), 2000);
+    if (state !== "copied") return;
+    const timer = window.setTimeout(() => setState("idle"), 2000);
     return () => window.clearTimeout(timer);
-  }, [copy]);
-
-  async function copyPrompt() {
-    if (disabled || copy === "writing" || Date.parse(issued.expiresAt) <= Date.now()) return;
-    setCopy("writing");
+  }, [state]);
+  async function copy(text: string, field: HTMLTextAreaElement | null) {
+    setState("writing");
     try {
       await navigator.clipboard.writeText(text);
-      setCopy("copied");
+      setState("copied");
     } catch {
-      input.current?.focus();
-      input.current?.select();
-      setCopy("manual");
+      field?.focus();
+      field?.select();
+      setState("manual");
     }
   }
+  return [state, copy] as const;
+}
+
+function CopyStatus({ state, testId }: { state: ReturnType<typeof useCopy>[0]; testId: string }) {
+  if (state === "copied") return <span role="status" data-testid={testId}>已复制</span>;
+  if (state === "manual") return <span role="status">请手动选择文字复制</span>;
+  return null;
+}
+
+function CodeDetails({ issued, now, disabled }: { issued: Issued; now: number; disabled: boolean }) {
+  const [copy, copyPrompt] = useCopy();
+  const [copyCmd, copyCommand] = useCopy();
+  const [platform, setPlatform] = useState<Platform>(() => guessPlatform(navigator.userAgent));
+  const input = useRef<HTMLTextAreaElement>(null);
+  const commandField = useRef<HTMLTextAreaElement>(null);
+  const skillUrl = resolveSkillUrl(window.location.origin);
+  const text = pairingPrompt(skillUrl, window.location.origin, issued.code, issued.expiresAt);
+  const command = setupCommand(platform, skillUrl, window.location.origin, issued.code);
+  const usable = () => !disabled && Date.parse(issued.expiresAt) > Date.now();
 
   return <section className="agent-code-panel" aria-labelledby="agent-code-label">
     <div className="agent-code-line">
@@ -52,18 +69,36 @@ function CodeDetails({ issued, now, disabled }: { issued: Issued; now: number; d
       <span className="agent-timer">剩余 <time data-testid="agent-countdown">{countdownLabel(issued.expiresAt, now)}</time></span>
     </div>
     <p className="agent-code" data-testid="agent-code">{issued.code}</p>
-    <label className="agent-label" htmlFor="agent-prompt">发给你的 Agent</label>
-    <textarea id="agent-prompt" data-testid="agent-prompt" className="agent-prompt" rows={8}
-      readOnly spellCheck={false} autoComplete="off" value={text} />
+
+    <h3 className="agent-route-title">路线 A（推荐）：在你自己的终端粘贴一行命令</h3>
+    <div className="agent-tabs" role="tablist" aria-label="你的系统">
+      <button type="button" role="tab" aria-selected={platform === "windows"} data-testid="agent-os-windows"
+        onClick={() => setPlatform("windows")}>Windows（PowerShell）</button>
+      <button type="button" role="tab" aria-selected={platform === "unix"} data-testid="agent-os-unix"
+        onClick={() => setPlatform("unix")}>macOS / Linux（终端）</button>
+    </div>
+    <textarea ref={commandField} data-testid="agent-command" className="agent-prompt agent-command" rows={4}
+      readOnly spellCheck={false} autoComplete="off" value={command} aria-label="接入命令" />
+    <div className="agent-actions">
+      <button type="button" className="pixel-button agent-primary" data-testid="agent-copy-command" disabled={disabled || copyCmd === "writing"}
+        onClick={() => { if (usable()) void copyCommand(command, commandField.current); }}>复制命令</button>
+      <CopyStatus state={copyCmd} testId="agent-command-copied" />
+    </div>
+    <p className="agent-settings-note">
+      需要先装好 <a href="https://nodejs.org" target="_blank" rel="noreferrer">Node.js</a>（20 以上）。命令会自己处理梯子代理、配对、读取上面的问卷、
+      给 Codex / Claude Code 注册工具。跑完后对你的 Agent 说：<q>{startWords(platform)}</q>
+    </p>
+
+    <h3 className="agent-route-title">路线 B：把整段话交给 Agent，让它自己做</h3>
+    <textarea id="agent-prompt" ref={input} data-testid="agent-prompt" className="agent-prompt" rows={8}
+      readOnly spellCheck={false} autoComplete="off" value={text} aria-label="发给你的 Agent" />
     <div className="agent-actions">
       <button type="button" className="pixel-button" data-testid="agent-copy" disabled={disabled || copy === "writing"}
-        onClick={() => void copyPrompt()}>复制</button>
-      {copy === "copied" && <span role="status" data-testid="agent-copied">已复制</span>}
-      {copy === "manual" && <span role="status">请手动选择文字复制</span>}
+        onClick={() => { if (usable()) void copyPrompt(text, input.current); }}>复制</button>
+      <CopyStatus state={copy} testId="agent-copied" />
     </div>
   </section>;
 }
-
 function PairingControls({ accountId }: { accountId: string }) {
   const [panel, setPanel] = useState<Panel>(() => rememberedPanel(accountId));
   useEffect(() => {
@@ -169,8 +204,8 @@ function PairingControls({ accountId }: { accountId: string }) {
     if (!link) return;
     const wasPaired = link.paired;
     void run(() => postEmptyJson("/api/v1/identity/pairing-code", PairingCodeIssuedSchema), result => {
-      // The backend issues codes for exactly ten minutes. Compare pairedAt on the same server clock.
-      const issuedAtMs = Date.parse(result.expiresAt) - 600_000;
+      // The backend issues codes for exactly thirty minutes (M6.1). Compare pairedAt on the same server clock.
+      const issuedAtMs = Date.parse(result.expiresAt) - 1_800_000;
       setPanel(previous => ({ ...previous, issued: { ...result, issuedAtMs, wasPaired }, notice: null }));
     }, () => {
       setConfirm(null);
@@ -188,7 +223,7 @@ function PairingControls({ accountId }: { accountId: string }) {
   return <div className="agent-controls">
     {link ? <>
       <section className="agent-status-box" aria-labelledby="agent-status-title">
-        <h2 id="agent-status-title">配对状态</h2>
+        <h2 id="agent-status-title">第二步 · 配对</h2>
         <p data-testid="agent-status" data-paired={link.paired} className="agent-status">
           <span className="agent-indicator" aria-hidden="true" />
           {link.paired ? (pairedTime ? "已配对 · " + pairedTime : "已配对") : "还没有配对 Agent"}
@@ -224,10 +259,10 @@ function PairingControls({ accountId }: { accountId: string }) {
 }
 
 const STEPS: ReadonlyArray<[string, string]> = [
-  ["先填好名片", "在「我的名片」写上显示名、形象和一句话介绍。Agent 接入时直接沿用，问卷只剩两三个问题。"],
-  ["生成配对码", "配对码只能用一次，10 分钟有效。"],
-  ["把提示词交给你的 Agent", "点「复制」，发给你自己电脑上的 Agent：Codex、Claude Code 已实测，其他支持 MCP 的工具一般也能用。里面的 Skill 链接和服务器地址就是你现在用的地址。"],
-  ["回到世界，点「交给我的 Agent」", "托管期间保持至少一个游戏页面开着（世界页或主页都算）；想自己玩时点「收回」。"],
+  ["填名片和问卷", "「我的名片」写上显示名、形象和一句话介绍；左边保存 Agent 权利（快速档一键用推荐项）。Agent 接入时直接读取，不再逐题问你。"],
+  ["生成配对码", "配对码只能用一次，30 分钟有效。"],
+  ["复制一行命令到终端", "推荐路线 A：命令在你自己的终端运行，不受 Agent 沙箱「禁止联网」的影响，梯子也能自动识别。也可以走路线 B，把整段话交给 Agent。"],
+  ["回到世界，点「交给 Agent」", "然后对 Agent 说「开始值守」。托管期间保持至少一个游戏页面开着（世界页或主页都算）；想自己玩时点「切回人类」。"],
 ];
 
 export default function AgentPage() {
@@ -243,11 +278,15 @@ export default function AgentPage() {
             {session.kind === "unknown" && <p className="agent-session" role="status">正在确认登录状态…</p>}
             {session.kind === "anonymous" && <p className="agent-session" data-testid="need-login">请先登录 <Link to="/login">登录</Link></p>}
             {session.kind === "signedIn" && (session.actor.via === "Human"
-              ? <PairingControls key={session.actor.account.id} accountId={session.actor.account.id} />
+              ? <div className="agent-controls">
+                  <AgentSettingsPanel key={"s" + session.actor.account.id} />
+                  <PairingControls key={session.actor.account.id} accountId={session.actor.account.id} />
+                </div>
               : <p className="agent-session agent-failure" role="alert" data-testid="agent-error">只能在浏览器中操作</p>)}
-            <p className="agent-footnote">配对码只能使用一次，10 分钟有效；Agent 拿到码会先配对、再陪你做问卷，问卷不占这 10 分钟。
+            <p className="agent-footnote">配对码只能使用一次，30 分钟有效。
               站内切换页面时码会保留；刷新或关闭页面后不再显示，但在有效期内仍可使用，拿不准就重新生成（旧码立即作废）。
-              一个账号只能有一个 Agent。浏览器不会保存配对码或 Agent 凭证。</p>
+              一个账号只能有一个 Agent。浏览器不会保存配对码或 Agent 凭证。接入卡住时，在终端运行
+              <code> node ahc.mjs doctor </code>（在资料文件夹里）看诊断。</p>
           </section>
           <aside aria-label="接入步骤" className="grid gap-3">
             <h2 className="m-0 text-xs font-medium tracking-wide text-muted">四步接入</h2>

@@ -69,7 +69,7 @@ object LanHttp:
         .withContentType(`Content-Type`(MediaType.application.json)))
   }
 
-  private val skillFiles = Set("SKILL.md", "ahc.mjs", "ahc-mcp.mjs", "tools.json")
+  private val skillFiles = Set("SKILL.md", "ahc.mjs", "ahc-mcp.mjs", "tools.json", "version.json")
 
   val assets: HttpRoutes[IO] = HttpRoutes.of[IO] {
     case req if req.method == Method.GET || req.method == Method.HEAD =>

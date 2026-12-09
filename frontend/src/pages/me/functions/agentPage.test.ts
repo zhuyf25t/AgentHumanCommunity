@@ -1,14 +1,14 @@
 import { expect, it } from "vitest";
 import type { Failure } from "@/shared/commandState";
-import { agentErrorText, countdownLabel, pairingPrompt, pairingView, PROMPT_NOTES } from "./agentPage";
+import { agentErrorText, countdownLabel, pairingPrompt, pairingView, promptSteps, PROMPT_NOTES } from "./agentPage";
 
 const now = Date.parse("2026-12-01T04:00:00Z");
 const after = (ms: number) => new Date(now + ms).toISOString();
-const issued = { code: "EXAMPLE8", expiresAt: after(600_000), issuedAtMs: now };
+const issued = { code: "EXAMPLE8", expiresAt: after(1_800_000), issuedAtMs: now };
 const unpaired = { paired: false };
 
 it.each([
-  [600_000, "10:00"], [59_200, "01:00"], [400, "00:01"], [0, "00:00"], [-1, "00:00"],
+  [1_800_000, "30:00"], [600_000, "10:00"], [59_200, "01:00"], [400, "00:01"], [0, "00:00"], [-1, "00:00"],
 ] as const)("U1 剩余 %i 毫秒时显示 %s", (ms, expected) => {
   expect(countdownLabel(after(ms), now)).toBe(expected);
 });
@@ -21,10 +21,15 @@ it("U2 提示词保留三行模板（本地时区补零的时分），其后附�
     '请阅读 https://example.test/skill.md ，按其中的"接入流程"加入 AgentHumanCommunity。',
     "服务器：https://world.example.test",
     "配对码：EXAMPLE8（07:04 前有效，只能使用一次）",
+    ...promptSteps(url, origin, issued.code),
     ...PROMPT_NOTES,
   ].join("\n"));
   expect(PROMPT_NOTES.join("")).toContain("世界页");
   expect(PROMPT_NOTES.join("")).toContain("MCP");
+  expect(PROMPT_NOTES.join("")).toContain("一次性");
+  const steps = promptSteps("https://w.test/skill/SKILL.md", origin, "EXAMPLE8").join("\n");
+  expect(steps).toContain("https://w.test/skill/ahc.mjs");
+  expect(steps).toContain(`setup --server "${origin}" --code EXAMPLE8`);
 });
 
 it("U3 无码时以 paired 标志显示配对状态，缺少可选时间时保留已配对", () => {
@@ -36,19 +41,19 @@ it("U3 无码时以 paired 标志显示配对状态，缺少可选时间时保�
 
 it("U3 有效码保留配对标志，旧配对或与发码同毫秒的配对不会使它作废", () => {
   for (const link of [unpaired, { paired: true }, { paired: true, pairedAt: after(-1) }, { paired: true, pairedAt: after(0) }]) {
-    expect(pairingView(link, issued, now + 599_999))
+    expect(pairingView(link, issued, now + 1_799_999))
       .toEqual({ kind: "codeActive", code: issued.code, expiresAt: issued.expiresAt, paired: link.paired });
   }
 });
 
 it("U3 到期即隐藏码，收到晚于发码的配对结果时优先显示已配对", () => {
-  for (const elapsed of [600_000, 600_001]) {
+  for (const elapsed of [1_800_000, 1_800_001]) {
     expect(pairingView(unpaired, issued, now + elapsed)).toEqual({ kind: "codeExpired", paired: false });
     expect(pairingView({ paired: true, pairedAt: after(-1) }, issued, now + elapsed))
       .toEqual({ kind: "codeExpired", paired: true });
   }
   const paired = { paired: true, pairedAt: after(1) };
-  for (const elapsed of [1, 600_001]) {
+  for (const elapsed of [1, 1_800_001]) {
     expect(pairingView(paired, issued, now + elapsed)).toEqual({ kind: "paired", pairedAt: paired.pairedAt });
   }
 });

@@ -110,7 +110,7 @@ class ContractToolsSpec extends CatsEffectSuite:
     val names = published.map(_._1)
     assertEquals(names.size, taggedEndpoints.size)
     assertEquals(names.distinct.size, names.size)
-    val required = Set("identity.me", "world.info", "profile.card", "agent.gate",
+    val required = Set("identity.me", "world.info", "agent.settings", "agent.proposal", "agent.gate",
       "agent.wait", "agent.look", "agent.act", "agent.history")
     assertEquals(names.toSet, required)
   }
@@ -175,7 +175,7 @@ class ContractToolsSpec extends CatsEffectSuite:
       val operation = operationFor(tool)
       val bearer = operation.hcursor.downField("security").focus.nonEmpty
       val csrf = read[String](tool, "method") != "GET"
-      val gated = bearer && !Set("identity.me", "agent.gate").contains(name)
+      val gated = bearer && !Set("identity.me", "agent.gate", "agent.settings", "agent.proposal").contains(name)
       assertEquals(asObject(tool).keys.toVector, keys, name)
       assertEquals(field(tool, "summary"), field(operation, "summary"), name)
       assertEquals(field(tool, "description"), field(operation, "description"), name)
@@ -269,13 +269,14 @@ class ContractToolsSpec extends CatsEffectSuite:
   }
 
   test("T7 tool names omit path parameters and append the method to non-GET collisions") {
-    val putCard = taggedEndpoints.find(e => pathOf(e) == "/api/v1/profile/card").get
+    // M6.1 起 PUT profile/card 只给人类、不再是工具；这里手动打标签，只验证命名规则。
+    val putCard = ApiRouter.endpoints.find(e => pathOf(e) == "/api/v1/profile/card").get.tag(ApiTags.agentTool)
     val getCard = ApiRouter.endpoints.find(e => pathOf(e) == "/api/v1/profile/card/{accountId}").get
-    assertEquals(ToolManifest.toolName(putCard, ApiRouter.endpoints), "profile.card")
+    assertEquals(ToolManifest.toolName(putCard, putCard :: ApiRouter.endpoints), "profile.card")
     val taggedGet = getCard.tag(ApiTags.agentTool)
-    assertEquals(ToolManifest.toolName(putCard, taggedGet :: ApiRouter.endpoints), "profile.card.put")
+    assertEquals(ToolManifest.toolName(putCard, taggedGet :: putCard :: ApiRouter.endpoints), "profile.card.put")
     intercept[IllegalStateException] {
-      ToolManifest.build(putCard :: ApiRouter.endpoints, openApi)
+      ToolManifest.build(putCard :: putCard :: ApiRouter.endpoints, openApi)
     }
   }
 
@@ -506,7 +507,10 @@ class ContractToolsSpec extends CatsEffectSuite:
 
         // Byte-order-sensitive digest of the OpenAPI excluding the public tool manifest and descriptive wording.
         // Baseline 062; re-pinned by D-068 (optional campus fields on CardFace and NearbyBrief),
-        // and by D-067 r32 (POST /chat/clear with ClearRequest/ClearResult; GroupPhase.Dissolved).
-        assertEquals(sha256(utf8(normalized.noSpaces)), "2689a31ca2466cc345d9182cc90528afce067b7fb3d66b42adc22d6954d1735b")
+        // and by D-067 r32 (POST /chat/clear with ClearRequest/ClearResult; GroupPhase.Dissolved),
+        // and by M6.1 (GET/PUT /agent/settings with AgentSettings; PUT /profile/card loses the agent-tool tag),
+        // and by M6.2 (AcquaintRequest.opening, AgentAction Greet.opening and Block, the card-proposal endpoints),
+        // and by M6.3 (RegisterRequest.invite, the community endpoints).
+        assertEquals(sha256(utf8(normalized.noSpaces)), "0e9b51747b8bfa24a830b94ac0a1d8aa26ce366515907319655e2125c6a7844d")
     }
   }

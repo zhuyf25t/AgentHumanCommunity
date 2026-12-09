@@ -26,6 +26,8 @@ export function failureMessage(failure: Failure, mode: "login" | "register"): st
     if (error.reason === "email") return "这个邮箱已经注册过了";
     if (error.reason === "handle") return "这个 handle 已被占用";
   }
+  if (error.kind === "Forbidden" && error.reason === "invite") return "邀请码不对、过期或已经用完了";
+  if (error.kind === "Forbidden" && error.reason === "banned") return "这个账号已被管理员停用，如有疑问请联系开服的人";
   if (error.kind === "Unauthenticated" && mode === "login") return "邮箱或密码不正确";
   if (error.kind === "Invalid") return "请检查填写的内容";
   return "操作未完成，请稍后再试";

@@ -1,7 +1,8 @@
 package ahc
 
-import ahc.infrastructure.{ApiRouter, AppConfig, Auth, Database, HttpServer, LanDatabase, LanHttp, MapLoader, RateLimiter, RateLimits}
-import ahc.services.agent.api.AgentApi
+import ahc.infrastructure.{ApiRouter, AppConfig, Auth, Database, Extras, HttpServer, LanDatabase, LanHttp, MapLoader, RateLimiter, RateLimits}
+import ahc.services.agent.api.{AgentApi, AgentSettingsApi, CardProposalApi}
+import ahc.services.community.api.CommunityApi
 import ahc.services.chat.api.{ChatApi, ConversationAccess}
 import ahc.services.chat.objects.{AccessMode, ConversationKind}
 import ahc.services.chat.objects.ChatTypes.ConversationId
@@ -63,7 +64,7 @@ object Main extends IOApp.Simple:
       _ <- Resource.make(movement.start)(_.cancel)
       info <- Resource.eval(world.info)
       gateway <- Gateway.live(world, GatewayTiming.from(info.rules), bus = bus)
-      identity = IdentityApi.live(xa)
+      identity = IdentityApi.live(xa, config.inviteRequired)
       services <- Resource.eval(chatAndSocial(xa, world, bus))
       (chat, social) = services
       sweeps = Stream.awakeEvery[IO](SocialApi.sweepInterval).evalMap { _ =>
@@ -90,9 +91,16 @@ object Main extends IOApp.Simple:
       }.compile.drain
       _ <- Resource.make(prune.start)(_.cancel)
       health = { import doobie.implicits.*; sql"SELECT 1".query[Int].unique.transact(xa).map(_ == 1) }
+      community <- Resource.eval(CommunityApi.live(xa, world, config.inviteRequired))
+      reportPrune = Stream.awakeEvery[IO](1.hour).evalMap { _ =>
+        CommunityApi.pruneReports(xa).void.handleErrorWith(error =>
+          IO.println(s"过期举报清理失败，将在下一轮重试（${error.getClass.getSimpleName}）"))
+      }.compile.drain
+      _ <- Resource.make(reportPrune.start)(_.cancel)
       app = ApiRouter.configured(Auth.live(identity, gateway, limiter), identity, profile, world, gateway, chat, social, agent,
         config.cookieSecure, config.publicOrigin, limiter, Option.when(config.lan)(config.port.value),
-        serveWeb = config.serveWeb, trustProxy = config.trustProxy, health = health)
+        serveWeb = config.serveWeb, trustProxy = config.trustProxy, health = health,
+        extras = Extras(AgentSettingsApi.live(xa), CardProposalApi.live(xa, profile), community))
       http <- HttpServer.resource(config, app)
       _ <- Resource.eval(IO.whenA(config.lan) {
         LanHttp.addresses(config.port.value).flatMap { info =>

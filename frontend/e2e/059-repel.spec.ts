@@ -108,7 +108,7 @@ async function register(page: Page, handle: string) {
 }
 
 async function teleport(page: Page, accountId: string, tile: Tile) {
-  await page.getByTestId("minimap").getByRole("button").click();
+  await page.getByTestId("minimap-open").click();
   const map = page.getByTestId("big-map");
   await map.getByTestId("coord-x").fill(String(tile.x));
   await map.getByTestId("coord-y").fill(String(tile.y));

@@ -72,7 +72,7 @@ async function codeScreenshot(page: Page, path: string) {
     copy(codeEl, masked);
     copy(promptEl, promptEl.value.replaceAll(code, masked));
     const style = document.createElement("style");
-    style.textContent = '[data-testid="agent-code"], [data-testid="agent-prompt"] { visibility: hidden !important; }';
+    style.textContent = '[data-testid="agent-code"], [data-testid="agent-prompt"], [data-testid="agent-command"] { visibility: hidden !important; }';
     maskLayer.append(style);
     document.body.append(maskLayer);
     const dispose = () => maskLayer.remove();
@@ -199,7 +199,7 @@ test("我的 Agent：配对提示、独立凭证、自动检测、吊销、刷�
       await issue();
       codeIssuedPollIndex = polls.length;
       const seconds = await countdown(page);
-      check(seconds >= 595 && seconds <= 600, "初始倒计时不在 09:55–10:00");
+      check(seconds >= 1795 && seconds <= 1800, "初始倒计时不在 29:55–30:00");
       const contentsMatch = await page.evaluate(skillUrl => {
         const el = document.querySelector<HTMLTextAreaElement>('[data-testid="agent-prompt"]');
         const c = document.querySelector('[data-testid="agent-code"]')?.textContent?.trim();
@@ -280,15 +280,15 @@ test("我的 Agent：配对提示、独立凭证、自动检测、吊销、刷�
     });
 
     phase = "⑦";
-    await step("⑦ 页面时钟前移 10 分 01 秒", async () => {
+    await step("⑦ 页面时钟前移 30 分 01 秒", async () => {
       // Step ⑥ discarded its code on refresh. Issue a fresh code before advancing only this browser's clock.
       await issue();
-      await page.clock.fastForward(601_000);
-      await until("超过十分钟仍未显示到期提示", () => page.getByTestId("agent-expired").isVisible());
+      await page.clock.fastForward(1_801_000);
+      await until("超过三十分钟仍未显示到期提示", () => page.getByTestId("agent-expired").isVisible());
       check((await page.getByTestId("agent-expired").innerText()).includes("配对码已过期，请重新生成"), "配对码过期文案不符");
       check(await hiddenCode(page), "到期后仍显示码或提示词");
       await safeShot("expired");
-      note("CLOCK installed_before_navigation=true fast_forward_ms=601000 server_clock_unchanged=true");
+      note("CLOCK installed_before_navigation=true fast_forward_ms=1801000 server_clock_unchanged=true");
       await page.clock.setSystemTime(new Date());
     });
 

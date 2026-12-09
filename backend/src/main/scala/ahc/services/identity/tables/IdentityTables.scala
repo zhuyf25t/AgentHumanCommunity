@@ -69,7 +69,7 @@ private[identity] object IdentityTables:
       // 保留碰巧等于候选哈希的旧码，让主键触发回滚重试，避免再次签出同一个码。
       sql"DELETE FROM pairing_codes WHERE account_id = ${id.value} AND code_hash <> $codeHash".update.run *>
       sql"""INSERT INTO pairing_codes (code_hash, account_id, expires_at)
-            VALUES ($codeHash, ${id.value}, date_trunc('milliseconds', now() + interval '10 minutes'))
+            VALUES ($codeHash, ${id.value}, date_trunc('milliseconds', now() + interval '30 minutes'))
             RETURNING expires_at""".query[Timestamp].unique
 
   def consumePairingCode(codeHash: Array[Byte]): ConnectionIO[Option[AccountId]] =

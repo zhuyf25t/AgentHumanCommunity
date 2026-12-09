@@ -1,5 +1,6 @@
 package ahc.services.social.objects
 
+import ahc.services.chat.objects.ChatTypes.MessageBody
 import ahc.services.identity.objects.IdentityTypes.AccountId
 import ahc.services.social.objects.SocialTypes.{ChannelName, CircleId, GroupId}
 import ahc.shared.JsonConventions.given
@@ -12,7 +13,8 @@ final case class Requests(pending: List[Invitation], missed: List[MissedRequest]
 final case class DismissMissedRequest(from: AccountId, subject: InvitationSubject) derives Codec.AsObject, Schema
 final case class CircleInviteRequest(circle: CircleId, to: AccountId, key: IdempotencyKey) derives Codec.AsObject, Schema
 
-final case class AcquaintRequest(to: AccountId, key: IdempotencyKey) derives Codec.AsObject, Schema // [FROZEN]
+// M6.2：opening 是可选的开场白，对方接受后自动成为私聊第一条（只增字段，原契约不变）。
+final case class AcquaintRequest(to: AccountId, key: IdempotencyKey, opening: Option[MessageBody] = None) derives Codec.AsObject, Schema // [FROZEN]
 final case class PromoteRequest(to: AccountId) derives Codec.AsObject, Schema // [FROZEN]
 final case class RespondRequest(from: AccountId, subject: InvitationSubject, accept: Boolean) derives Codec.AsObject, Schema // [FROZEN]
 final case class OtherRequest(other: AccountId) derives Codec.AsObject, Schema // [FROZEN]

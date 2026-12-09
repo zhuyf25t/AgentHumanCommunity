@@ -45,3 +45,25 @@
 .agent-footnote { border-top: 1px solid var(--color-line); color: var(--color-muted); font-size: 13px; line-height: 1.65; }
 .agent-failure { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--color-danger); }
 .agent-notice, .agent-actions [role="status"] { font-size: 14px; color: var(--color-forming); }
+
+/* M6.1：网页问卷与两条接入路线 */
+.agent-settings { padding: 14px clamp(10px, 3vw, 18px); border: 1px solid var(--color-line); border-radius: 12px; background: var(--color-raise); display: grid; gap: 10px; }
+.agent-settings-note { margin: 0; font-size: 13px; line-height: 1.6; color: var(--color-muted); }
+.agent-settings-note a { text-decoration: underline; text-underline-offset: 3px; color: var(--color-text); }
+.agent-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.agent-tabs button { padding: 4px 12px; border: 1px solid var(--color-line); border-radius: 999px; font-size: 13px; color: var(--color-muted); background: transparent; }
+.agent-tabs button[aria-selected="true"] { border-color: var(--color-agent); color: var(--color-text); background: rgb(201 100 207 / 0.18); }
+.agent-settings-summary { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 13px; }
+.agent-settings-summary li { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px dashed var(--color-line); padding: 3px 0; }
+.agent-settings-summary span { color: var(--color-muted); }
+.agent-settings-form { display: grid; gap: 10px; }
+.agent-settings-form fieldset { margin: 0; padding: 0; border: 0; }
+.agent-settings-form legend { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+.agent-settings-form legend small { font-weight: 400; color: var(--color-muted); }
+.agent-choices { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; }
+.agent-choices label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.agent-star { color: #e39be7; margin-left: 2px; }
+.agent-custom-style { margin-top: 6px; width: 100%; padding: 5px 8px; border: 1px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-ground); color: var(--color-text); font-size: 13px; }
+.agent-ack { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.5; }
+.agent-route-title { margin: 10px 0 6px; font-size: 14px; font-weight: 700; }
+.agent-command { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }

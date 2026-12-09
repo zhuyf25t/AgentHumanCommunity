@@ -47,12 +47,27 @@ private[agent] final class AgentActions(world: WorldApi, chat: ChatApi, social: 
         val target = if to.startsWith("@") then for
           h <- handle(to)
           r <- relations
-          peer <- read.byHandle(r.friends.map(_.other), h).leftMap(_ => CommandError.Forbidden("notFriends"))
+          // M6.2：已经搭过话、对方还没回应时说清楚，别笼统地报 notFriends。
+          waiting = r.outgoing.filter(_.subject == InvitationSubject.Acquaint).map(_.to)
+          pendingPeer <- EitherT.liftF(read.byHandle(waiting, h).value)
+          peer <- read.byHandle(r.friends.map(_.other), h).leftMap(_ =>
+            if pendingPeer.isRight then CommandError.Forbidden("pendingAcquaint") else CommandError.Forbidden("notFriends"))
           f <- EitherT.fromOption[IO](r.friends.find(_.other == peer), CommandError.Forbidden("notFriends"): CommandError)
         yield f.conversation
         else ref(to).flatMap(conversation)
         target.flatMap(c => EitherT(chat.send(actor, SendRequest(c, text, key))) *> markLatest(c))
-      case AgentAction.Greet(h, key) => near(h).flatMap(peer => EitherT(social.acquaint(actor, AcquaintRequest(peer, key)))).void
+      case AgentAction.Greet(h, key, opening) => near(h).flatMap(peer => EitherT(social.acquaint(actor, AcquaintRequest(peer, key, opening)))).void
+      case AgentAction.Block(h, reason) =>
+        for
+          _ <- EitherT.cond[IO](!reason.isBlank && reason.codePointCount(0, reason.length) <= 60, (),
+            CommandError.Invalid("reason", "请用 1–60 字说明屏蔽原因"): CommandError)
+          r <- relations
+          avatars <- EitherT.liftF(world.avatars)
+          candidates = (r.friends.map(_.other) ++ r.incoming.map(_.from) ++ r.outgoing.map(_.to) ++
+            avatars.map(_.accountId)).distinct.filterNot(_ == id)
+          peer <- read.byHandle(candidates, h)
+          _ <- EitherT(social.block(actor, OtherRequest(peer)))
+        yield ()
       case AgentAction.Promote(_) => EitherT.leftT[IO, Unit](CommandError.Forbidden("humanOnly"): CommandError)
       case AgentAction.Answer(to, accept) if to.startsWith("@") =>
         for

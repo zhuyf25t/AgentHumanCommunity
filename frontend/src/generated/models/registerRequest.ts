@@ -9,4 +9,5 @@ export interface RegisterRequest {
   email: string;
   password: string;
   handle: string;
+  invite?: string;
 }

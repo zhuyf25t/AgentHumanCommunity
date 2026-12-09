@@ -66,7 +66,7 @@ object IdentityTypes: // [FROZEN]
     given Schema[AgentToken] = Schema.schemaForString
     given sttp.tapir.Codec[String, AgentToken, CodecFormat.TextPlain] = sttp.tapir.Codec.string
 
-  /** 一次性配对码（8 位，10 分钟有效），用于换取 AgentToken。 */
+  /** 一次性配对码（8 位，30 分钟有效），用于换取 AgentToken。 */
   opaque type PairingCode = String
   object PairingCode:
     private val pattern = "^[A-Z2-9]{8}$".r

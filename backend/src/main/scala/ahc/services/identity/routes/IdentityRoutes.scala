@@ -60,7 +60,7 @@ object IdentityRoutes:
     .out(noStore)
     .out(jsonBody[PairingCodeIssued])
     .summary("生成一次性配对码")
-    .description("使用人类会话为自己的 Agent 生成 8 位配对码。新码在 10 分钟内有效，生成后此前的码立即失效。需携带 X-AHC-CSRF: 1。")
+    .description("使用人类会话为自己的 Agent 生成 8 位配对码。新码在 30 分钟内有效，生成后此前的码立即失效。需携带 X-AHC-CSRF: 1。")
 
   val pair = jsonPost.in("agent" / "pair")
     .in(jsonBody[PairRequest])

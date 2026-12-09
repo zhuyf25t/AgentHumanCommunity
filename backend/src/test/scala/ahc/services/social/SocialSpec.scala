@@ -129,6 +129,31 @@ class SocialSpec extends CatsEffectSuite:
         List((1L, Author.System, s"${s.a.account.handle.value} 与 ${s.b.account.handle.value} 成为临时好友")))
   }
 
+  test("S1b M6.2 an acquaintance opening line becomes the first private message once accepted; a refusal drops it") {
+    for
+      s <- scene("s1b")
+      // 用和生产一样的装配：社交模块发开场白要经过真实的会话权限。
+      pair <- ahc.Main.chatAndSocial(db(), s.world)
+      (chat, social) = pair
+      _ <- social.acquaint(s.a, AcquaintRequest(s.b.account.id, key(), Some(body("你好，我也喜欢攀岩")))).map(ok)
+      again <- social.acquaint(s.a, AcquaintRequest(s.b.account.id, key(), Some(body("重复的开场白")))).map(ok)
+      accepted <- social.respond(s.b, RespondRequest(s.a.account.id, Acquaint, true)).map(ok)
+      room = accepted.friends.find(_.other == s.a.account.id).get.conversation
+      lines <- chat.history(s.b, room, None, 50).map(ok)
+      _ <- social.acquaint(s.c, AcquaintRequest(s.b.account.id, key(), Some(body("被拒绝的开场白")))).map(ok)
+      _ <- social.respond(s.b, RespondRequest(s.c.account.id, Acquaint, false)).map(ok)
+      // 反方向重新认识：被拒那句开场白不能在这时冒出来。
+      _ <- social.acquaint(s.b, AcquaintRequest(s.c.account.id, key())).map(ok)
+      second <- social.respond(s.c, RespondRequest(s.b.account.id, Acquaint, true)).map(ok)
+      other = second.friends.find(_.other == s.b.account.id).get.conversation
+      otherLines <- chat.history(s.b, other, None, 50).map(ok)
+    yield
+      val players = lines.collect { case m if m.author != Author.System => (m.author, m.body.value) }
+      // 重复搭话返回同一份邀请，后一句开场白覆盖前一句，只送达一次。
+      assertEquals(players, List((Author.Player(s.a.account.id, ActorKind.Human), "重复的开场白")))
+      assertEquals(again.from, s.a.account.id)
+      assert(otherLines.forall(_.author == Author.System), "a refused invitation must not leave its opening behind")
+  }
   test("S2 rejects distance 4.1, either offline actor, and self; exactly four is in range") {
     for
       s <- scene("s02")
@@ -149,7 +174,7 @@ class SocialSpec extends CatsEffectSuite:
       assert(edge.isRight)
   }
 
-  test("S3 same key replays invitation; different key conflicts until the invitation expires") {
+  test("S3 same key replays invitation; a different key returns the pending invitation until it expires") {
     val k = key()
     for
       s <- scene("s03")
@@ -162,7 +187,8 @@ class SocialSpec extends CatsEffectSuite:
       receives <- s.social.relations(s.b)
     yield
       assertEquals(replay, original)
-      assertEquals(pending.swap.toOption, Some(CommandError.Conflict("invitationPending")))
+      // M6.2：同一账号（人或 Agent）重复搭话返回已有的那份邀请，不报错。
+      assertEquals(pending, Right(original))
       assertEquals(fresh.expiresAt, Some(start.plusSeconds(1201)))
       assertEquals(receives.incoming, List(fresh))
   }
@@ -527,7 +553,8 @@ class SocialSpec extends CatsEffectSuite:
     yield
       assertEquals(firstBalance, Mp(42))
       assertEquals(replay, original)
-      assertEquals(pending.swap.toOption, Some(CommandError.Conflict("invitationPending")))
+      // M6.2：重复搭话返回已有邀请，也不再扣 MP（afterFailures 仍等于 firstBalance）。
+      assertEquals(pending, Right(original))
       assertEquals(far.swap.toOption, Some(CommandError.OutOfRange(4.0)))
       assertEquals(afterFailures, firstBalance)
       assertEquals(poor.swap.toOption, Some(CommandError.NotEnoughMp(Mp(8), Mp(7))))

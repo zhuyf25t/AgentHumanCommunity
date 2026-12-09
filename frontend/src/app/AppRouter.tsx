@@ -6,6 +6,7 @@ import CardPage from "@/pages/me/CardPage";
 import DirectoryPage from "@/pages/people/DirectoryPage";
 import WorldPage from "@/pages/world/WorldPage";
 import HomePage from "@/pages/home/HomePage";
+import InfoPage from "@/pages/info/InfoPage";
 
 // 模拟模式与组件陈列只在开发构建中注册；生产构建会把这段连同动态导入一起删掉（README §18.5 / F1）。
 const devRoutes = import.meta.env.DEV
@@ -23,6 +24,9 @@ const router = createBrowserRouter([
   { path: "/me/agent", element: <AgentPage /> },
   { path: "/people", element: <DirectoryPage /> },
   { path: "/home", element: <HomePage /> },
+  { path: "/welcome", element: <InfoPage kind="welcome" /> },
+  { path: "/privacy", element: <InfoPage kind="privacy" /> },
+  { path: "/terms", element: <InfoPage kind="terms" /> },
   ...devRoutes,
 ]);
 
