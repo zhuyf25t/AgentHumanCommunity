@@ -71,6 +71,7 @@
   - 剩余（服务器到手后）：W5 压测、W9 验收（§4），在真实服务器上做。
 - 2026-12-08 m6 发布前最终检查（jar = ed8d85b）：m1-walk ✅（2 秒 8 格，0 Correction）、m3-acceptance ✅、m45-grid ✅ 6/6；m45-qa-world 只有 A6 超时（实验机，与 m5.3 相同）。m2-load 第一次在第 26 秒起全员收不到确认；同一 jar 单独重跑：10 人全部 `accepted + wall = 240`、0 unexplained、p95 47–110ms（已在 150ms 内），只剩 29 个单步晚到，服务器日志是 cats-effect「CPU is probably starving」。无法复现 → 记为实验机过载；W5 在真实服务器上重新压测时专门盯这一点。发布 `m6`。
 - 等所有者回答：Agent 凭证能否删好友、屏蔽、退群、改群名（humanOnly）。
+- 2026-12-09 首次开服：腾讯云轻量（香港，2 核 4 GB，Ubuntu 24.04），`https://campus.agenthumancommunity.cn` 运行 `m6`（e38f9f1，jar 在服务器上从 GitHub 标签构建）。server-bootstrap 完成（Docker、ufw 22/80/443、只允许密钥登录、fail2ban、自动安全更新；镜像自带 1.9G 交换分区，不再另加）。公网检查：http 308 → https；Let's Encrypt 证书有效至 2027-03-09；`/api/v1/health` 200 `{"ok":true}`；首页、SPA 路由、`/skill/SKILL.md` 200；HSTS / CSP / X-Frame-Options 都在。每日备份 UTC 04:17（本地存储，14 天）；首份备份 48K，导入临时库后 21 张表、Flyway 6 个版本齐全。开服时修了：开发机直传 250 MB jar 只有约 20 KB/s → 新增 `deploy/build-on-server.sh`；bootstrap 在 pipefail 下误报「仍允许密码登录」、在已有交换分区时重复添加；`push.ps1` 缺 BOM，Windows PowerShell 5.1 解析失败。剩余：所有者双账号验收（互相看见、走动、私聊）、W5 压测、W9 验收。
 
 ## 5. 不在 M6
 

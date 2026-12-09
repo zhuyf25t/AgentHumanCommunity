@@ -1,4 +1,4 @@
-# 从开发机发布到服务器（M6 W4）。在仓库根目录运行：
+﻿# 从开发机发布到服务器（M6 W4）。在仓库根目录运行：
 #   powershell -File scripts\deploy\push.ps1 -Server ubuntu@<服务器IP> [-Key $HOME\.ssh\ahc_deploy] [-SkipBuild]
 # 做的事：构建 ahc-lan.jar（与局域网包同一份产物）→ 把 deploy/ 里的部署文件和 jar 传到 /srv/ahc →
 #        在服务器上运行 deploy.sh <提交号>（发布前备份、健康检查、失败自动回滚）。

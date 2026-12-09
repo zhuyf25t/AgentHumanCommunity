@@ -33,10 +33,12 @@
    exit
    ```
    重新 `ssh` 登录一次（docker 用户组生效）。
-3. **在开发机上**第一次推送（会上传 `deploy/` 的全部文件和 jar；这一次因为还没有 `.env`，最后一步会提示缺少 `.env` 并停下）：
-   ```powershell
-   powershell -File scripts\deploy\push.ps1 -Server ubuntu@<IP>
+3. **在服务器上**从 GitHub 构建发布包（推荐；开发机直传 250 MB 的 jar 到香港实测只有约 20 KB/s）：
+   ```bash
+   scp -i $HOME\.ssh\ahc_deploy deploy\build-on-server.sh ubuntu@<IP>:/srv/ahc/   # 在开发机上，只有第一次需要
+   cd /srv/ahc && bash build-on-server.sh m6                                      # 在服务器上，约 4 分钟
    ```
+   网络好的时候也可以在开发机上 `powershell -File scripts\deploy\push.ps1 -Server ubuntu@<IP>`（本地构建再上传；没有 `.env` 时最后一步会停下）。
 4. **在服务器上**填 `.env`（数据库密码在服务器上生成，不经过聊天）：
    ```bash
    cd /srv/ahc
@@ -44,7 +46,7 @@
    sed -i "s/^AHC_DB_PASSWORD=.*/AHC_DB_PASSWORD=$(openssl rand -hex 24)/" .env
    nano .env        # 把 AHC_DOMAIN 改成 <域名>；有对象存储就填 AHC_BACKUP_S3_*
    ```
-5. **发布**：在开发机上再运行一次第 3 步的命令（或在服务器上 `bash deploy.sh <提交号>`，提交号是 `releases/` 里的目录名）。看到「发布成功」后浏览器打开 `https://<域名>`。
+5. **发布**：在服务器上 `bash deploy.sh <提交号>`（第 3 步最后一行会给出完整命令；提交号是 `releases/` 里的目录名）。看到「发布成功」后浏览器打开 `https://<域名>`。
 6. **每天自动备份**（北京时间 12:17，即 UTC 04:17）：
    ```bash
    (crontab -l 2>/dev/null; echo '17 4 * * * cd /srv/ahc && bash backup.sh >> backups/backup.log 2>&1') | crontab -
@@ -55,13 +57,15 @@
 
 ## 2. 发布新版本
 
-开发机上，代码已提交：
+代码已提交并推送到 GitHub（打好标签，例如 `m7`）后，在服务器上：
 
-```powershell
-powershell -File scripts\deploy\push.ps1 -Server ubuntu@<IP>
+```bash
+cd /srv/ahc && bash build-on-server.sh m7 && bash deploy.sh <上一步给出的提交号>
 ```
 
-脚本会：构建 jar → 上传 → 服务器上发布前备份 → 换新版本 → 检查健康 → **失败自动换回上一个版本**。玩家会断线几秒，浏览器会自动重连。
+（或在开发机上 `powershell -File scripts\deploy\push.ps1 -Server ubuntu@<IP>`：本地构建再上传，网络慢时很久。）
+
+`deploy.sh` 会：打镜像 → 发布前备份 → 换新版本 → 检查健康 → **失败自动换回上一个版本**。玩家会断线几秒，浏览器会自动重连。
 
 只改了部署文件（`Caddyfile`、`docker-compose.prod.yml`）而 jar 没变时，加 `-SkipBuild`。
 

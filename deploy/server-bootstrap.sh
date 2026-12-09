@@ -49,7 +49,9 @@ KbdInteractiveAuthentication no
 PermitRootLogin no
 EOF
   systemctl reload ssh || systemctl reload sshd
-  sshd -T | grep -qx 'passwordauthentication no' && echo "   已关闭 SSH 密码登录（只允许密钥）。" \
+  # 先存进变量再查：pipefail 下 `sshd -T | grep -q` 会因 grep 提前退出、sshd 收到 SIGPIPE 而误报。
+  sshd_effective="$(sshd -T)"
+  grep -qx 'passwordauthentication no' <<<"$sshd_effective" && echo "   已关闭 SSH 密码登录（只允许密钥）。" \
     || echo "   警告：sshd 仍允许密码登录，请检查 /etc/ssh/sshd_config.d/ 里的其他文件。"
 else
   echo "   警告：/home/$OWNER/.ssh/authorized_keys 为空，暂不关闭密码登录。放好公钥后重新运行本脚本。"
@@ -68,7 +70,8 @@ systemctl enable fail2ban && systemctl restart fail2ban \
 echo "== 4/5 自动安全更新与交换分区"
 apt-get install -y unattended-upgrades
 dpkg-reconfigure -f noninteractive unattended-upgrades
-if ! swapon --show | grep -q /swapfile; then
+# 云镜像可能自带交换分区（腾讯云 Ubuntu 24.04 有 /swap.img），已有任何交换分区就不再加。
+if [[ -z "$(swapon --show --noheadings)" ]]; then
   fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
   grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
 fi
