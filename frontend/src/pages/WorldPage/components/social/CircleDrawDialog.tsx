@@ -1,0 +1,125 @@
+import { useRef, useState } from 'react'
+import { CreateCircleAPI } from '../../../../apis/social/circles/CreateCircleAPI'
+import type { CircleCreateRequest } from '../../../../apis/social/objects/apiTypes/circles/CircleCreateRequest'
+import { ChannelNameSchema } from '../../../../apis/social/objects/ChannelName'
+import type { Circle } from '../../../../apis/social/objects/circles/Circle'
+import { GetRelationsAPI } from '../../../../apis/social/requests/GetRelationsAPI'
+import type { Mp } from '../../../../apis/world/objects/avatars/Mp'
+import { expireSession, getSessionVersion, isAccount, useSession } from '../../../../app/session/sessionStore'
+import { PixelButton } from '../../../../components/ui/PixelButton'
+import { pixelPanelClass } from '../../../../components/ui/PixelPanel'
+import { useCards } from '../../../../features/profile/stores/cardStore'
+import { usePlayerNames } from '../../../../features/profile/usePlayerNames'
+import { nameError } from '../../../../features/social/functions/circlePhase'
+import { socialErrorText } from '../../../../features/social/functions/socialText'
+import { getLiveWorldSnap } from '../../../../features/world/stores/liveWorldStore'
+import { reconcileMpFailure, recordSpend, refundSpend } from '../../../../features/world/stores/mpStore'
+import { useWorldInfo } from '../../../../features/world/stores/worldStore'
+import type { CommandState } from '../../../../platform/async/CommandState'
+import { newIdempotencyKey } from '../../../../platform/http/newIdempotencyKey'
+import { useSocialDialog } from '../../hooks/useSocialDialog'
+
+type Props = { onClose: () => void; refresh: () => void }
+type Attempt = { input: CircleCreateRequest; sentAt: number; cost: Mp }
+
+export function CircleDrawDialog({ onClose, refresh }: Props) {
+  const session = useSession()
+  const version = getSessionVersion()
+  const me = session.kind === 'signedIn' ? session.actor.account : null
+  const rules = useWorldInfo()?.rules
+  usePlayerNames(me ? [me.id] : [])
+  const cards = useCards()
+  const card = me ? cards.get(me.id) : null
+  const displayName = card?.kind === 'known' ? card.card.face.displayName : me?.handle
+  const dialog = useSocialDialog(onClose)
+  const [draft, setDraft] = useState<string | null>(null)
+  const [command, show] = useState<CommandState<Circle>>({ kind: 'idle' })
+  const [uncertain, setUncertain] = useState<Attempt | null>(null)
+  const [notice, setNotice] = useState('')
+  const pending = useRef(false)
+  const name = draft ?? (displayName ? displayName + '的圈' : '')
+  const error = nameError(name)
+  const busy = command.kind === 'submitting'
+
+  async function create() {
+    if (!me || !isAccount(me.id, version) || !rules || pending.current || error) return
+    const { accountId, connection, gate, self } = getLiveWorldSnap()
+    if (accountId !== me.id || !self || !gate) return
+    const revision = gate.presence.revision
+    const field = ChannelNameSchema.safeParse(name.replace(/^[\x00-\x20]+|[\x00-\x20]+$/g, ''))
+    if (!field.success) return
+    let attempt: Attempt
+    try {
+      attempt = uncertain ?? {
+        input: { name: field.data, key: newIdempotencyKey() },
+        sentAt: Date.now(), cost: rules.circleCreateCost
+      }
+    } catch {
+      setNotice('无法生成画圈凭据，请确认浏览器支持安全随机数。')
+      return
+    }
+    pending.current = true
+    setDraft(attempt.input.name)
+    setNotice('')
+    show({ kind: 'submitting' })
+    if (!uncertain) recordSpend(attempt.cost, attempt.sentAt)
+    const result = await new CreateCircleAPI(attempt.input).send()
+    if (!isAccount(me.id, version)) return
+    if (result.kind === 'succeeded') {
+      refresh()
+      // 对话框关闭后仍结算这次请求，但不能关掉后来打开的另一扇窗口。
+      if (dialog.ref.current) onClose()
+      return
+    }
+    if (expireSession(result.failure, me.id, version)) return
+    if (result.failure.kind === 'transport' && result.failure.reason !== 'request') {
+      setUncertain(attempt)
+      setNotice('尚未确认画圈结果，正在检查关系…')
+      const relations = await new GetRelationsAPI().send()
+      if (!isAccount(me.id, version)) return
+      if (relations.kind === 'failed' && expireSession(relations.failure, me.id, version)) return
+      const match = relations.kind === 'succeeded' && relations.result.circles.some(c =>
+        c.creator === me.id && c.scene === self.avatar.scene && c.name === attempt.input.name)
+      setNotice(match ? '已找到同名圈，请先在通讯录核对。重试会沿用本次请求。'
+        : '暂时无法确认是否画圈成功，可用原请求重试。')
+      refresh()
+    } else {
+      const latest = getLiveWorldSnap()
+      if (latest.accountId === accountId && connection === latest.connection && revision === latest.gate?.presence.revision) {
+        refundSpend(attempt.cost, attempt.sentAt)
+        reconcileMpFailure(result.failure, attempt.sentAt)
+      }
+      setUncertain(null)
+    }
+    pending.current = false
+    show(result)
+  }
+
+  const message = error || notice || (command.kind === 'failed' ? socialErrorText(command.failure, Date.now()) : '')
+  return <dialog {...dialog} data-testid="circle-draw-dialog" aria-labelledby="circle-draw-title"
+    className={pixelPanelClass + ' fixed inset-0 m-auto h-fit w-[340px] max-w-[calc(100vw-2rem)] bg-panel-solid! p-5 shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-[2px]'}
+    onKeyDown={event => event.stopPropagation()}
+    onCancel={event => { event.preventDefault(); onClose() }}>
+    <form onSubmit={event => { event.preventDefault(); void create() }}>
+      <h2 id="circle-draw-title" className="m-0 text-base font-bold">在这里画一个圈</h2>
+      <p className="mt-1 mb-4 text-xs leading-relaxed text-muted">
+        圈会固定在你脚下。{rules
+          ? '第一位受邀者接受并到场加入后开始凝固，' + rules.formingSec + ' 秒后圈里至少有 ' + rules.settleQuorum + ' 人就变成黄圈。'
+          : '正在获取画圈规则…'}
+      </p>
+      <label className="grid gap-1.5 text-sm font-bold">圈名
+        <input data-testid="circle-name-input" disabled={busy || !!uncertain} value={name} aria-invalid={!!error}
+          className="w-full rounded-[10px] border border-line bg-ground px-3 py-2 font-normal focus:border-mp-new aria-invalid:border-danger"
+          onChange={event => { setDraft(event.target.value); setNotice(''); show({ kind: 'idle' }) }} />
+      </label>
+      {message && <p role="alert" data-testid="circle-draw-error" className="mt-2 text-xs text-danger">{message}</p>}
+      <div className="mt-5 flex flex-wrap justify-end gap-2">
+        <PixelButton data-testid="circle-draw-cancel" onClick={onClose}>{busy ? '关闭' : '取消'}</PixelButton>
+        <PixelButton type="submit" data-testid="circle-draw-confirm" pending={busy} disabled={!rules || !me || !!error}
+          className="bg-human! font-bold! text-[#1d1206]! disabled:bg-raise! disabled:text-muted!">
+          {busy ? '画圈中…' : uncertain ? '重试本次画圈' : rules ? '画圈（消耗 ' + rules.circleCreateCost + ' MP）' : '画圈'}
+        </PixelButton>
+      </div>
+    </form>
+  </dialog>
+}

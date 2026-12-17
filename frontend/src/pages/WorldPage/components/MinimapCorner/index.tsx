@@ -1,0 +1,78 @@
+import type { Circle } from '@/apis/social/objects/circles/Circle'
+import type { MapMeta } from '@/apis/world/objects/campus/MapMeta'
+import type { Tile } from '@/apis/world/objects/Tile'
+import { PixelPanel } from '@/components/ui/PixelPanel'
+import { describeFailure } from '@/platform/http/describeFailure'
+import { crowdDotPx, nearestCrowd } from '../../functions/map/crowds'
+import { minimapHeightPx } from '../../functions/map/mapProjection'
+import type { useCrowds } from '../../hooks/useCrowds'
+import { useMapMarkers } from '../../hooks/useMapMarkers'
+import type { SceneArt } from '../../objects/map/SceneArt'
+import type { TerrainGrid } from '../../objects/map/TerrainGrid'
+import { TerrainPreview } from '../TerrainPreview'
+
+type Props = {
+  map: MapMeta | null
+  grid: TerrainGrid | null
+  art: SceneArt | null
+  you: Tile | null
+  crowds: ReturnType<typeof useCrowds> | null
+  circles?: readonly Circle[]
+  openMap: () => void
+}
+
+export function MinimapCorner({ map, grid, art, you, crowds, openMap, circles: preview }: Props) {
+  const snapshot = crowds?.snapshot
+  const command = crowds?.command
+  const { data, groups, circles, position } = useMapMarkers(map, snapshot, preview)
+  const nearest = nearestCrowd(groups, you)
+  const height = minimapHeightPx(map)
+  const overlapsCircle = map && you && circles.some(({ circle }) =>
+    Math.abs(you.x - circle.center.x) * 180 < 9 * map.width &&
+    Math.abs(you.y - circle.center.y) * (height - 4) < 9 * map.height)
+  const youSize = overlapsCircle ? 'size-1 border' : 'size-2.5 border-2'
+
+  return <PixelPanel data-testid="minimap" className="absolute top-3 right-3 z-10 hidden w-[198px] p-1.5 text-[11px] sm:block">
+    <button type="button" data-testid="minimap-open" onClick={openMap} disabled={!map}
+      aria-label="打开本场景大地图" title="点击或按 M 打开大地图"
+      className="relative block w-[184px] cursor-zoom-in overflow-hidden rounded-[8px] border-2 border-line bg-ground"
+      style={{ height }}>
+      {grid && art && grid.scene === map?.scene &&
+        <TerrainPreview grid={grid} art={art} testId="minimap-canvas" />}
+      {circles.map(({ circle, style, label, pos }) =>
+        <span key={circle.id} role="img" aria-label={label} data-testid="minimap-circle"
+          data-circle={circle.id} data-phase={circle.phase.kind} title={label}
+          className="pointer-events-none absolute size-2 -translate-x-1/2 -translate-y-1/2 border-2"
+          style={{ ...pos, borderColor: style.color, backgroundColor: style.dashed ? 'transparent' : style.color }} />)}
+      {groups.map(({ center, count }) =>
+        <span key={[center.x, center.y].join(',')} data-testid="minimap-crowd" data-count={count}
+          className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#3a2400] bg-[#f5b942]/85"
+          style={{ ...position(center), width: crowdDotPx(count), height: crowdDotPx(count) }} />)}
+      {map && you && <span data-testid="minimap-you"
+        className={'absolute -translate-x-1/2 -translate-y-1/2 rounded-[2px] border-white bg-human shadow-[0_0_0_1px_rgb(0_0_0/0.5)] ' + youSize}
+        style={position(you)} />}
+    </button>
+    <div className="mt-1 flex justify-between px-0.5">
+      <span data-testid="minimap-coords" className="font-hud">{you ? '(' + you.x + ', ' + you.y + ')' : '—'}</span>
+      <span className="text-muted">M · 大地图</span>
+    </div>
+    {data && crowds && <div className="mt-0.5 flex items-center justify-between gap-2 px-0.5">
+      {nearest ? <span data-testid="crowd-arrow" title="打开大地图可以穿越到人群附近">
+        <span aria-hidden="true" className="inline-block text-[#f5b942]" style={{ transform: 'rotate(' + nearest.angle + 'deg)' }}>➜</span>
+        {' '}{nearest.crowd.count} 人 · {nearest.distance} 格
+      </span> : <span className="text-muted">{!groups.length ? '暂时没有别人在线' : you ? '人群就在附近' : '正在确认位置'}</span>}
+      <button type="button" data-testid="map-invisible" aria-pressed={data.invisible}
+        title={data.invisible ? '恢复参与人群统计' : '让别人的小地图不显示你'}
+        className="cursor-pointer rounded px-1 text-muted hover:text-text aria-pressed:bg-raise-2 aria-pressed:text-text"
+        disabled={command?.kind === 'submitting'} onClick={() => crowds.setInvisible(!data.invisible)}>
+        {data.invisible ? '隐身中' : '隐身'}
+      </button>
+    </div>}
+    {crowds && snapshot?.kind === 'failed' && <p role="alert" className="text-danger">
+      {describeFailure(snapshot.failure)} <button type="button" className="underline" onClick={crowds.refresh}>重试</button>
+    </p>}
+    {command?.kind === 'failed' && <p role="alert" className="text-danger">
+      {describeFailure(command.failure)}，请重新点击隐身开关
+    </p>}
+  </PixelPanel>
+}

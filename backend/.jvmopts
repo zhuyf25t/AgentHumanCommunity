@@ -1,0 +1,6 @@
+-Xms256m
+-Xmx3600m
+-Xss4m
+-XX:ActiveProcessorCount=5
+-Dfile.encoding=UTF-8
+-Dsbt.supershell=false

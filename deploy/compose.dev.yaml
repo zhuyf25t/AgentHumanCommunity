@@ -1,0 +1,19 @@
+name: ahc_tp_dev
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ahc_tp_dev
+      POSTGRES_USER: ahc_tp_dev
+      POSTGRES_PASSWORD: ${AHC_DB_PASSWORD:?Set a password for the local development instance}
+    ports:
+      - "127.0.0.1:${AHC_DEV_DB_PORT:-5432}:5432"
+    volumes:
+      - dev_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "ahc_tp_dev", "-d", "ahc_tp_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+volumes:
+  dev_data: {}

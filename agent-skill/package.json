@@ -1,0 +1,24 @@
+{
+  "name": "ahc-agent-skill",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "check": "node build.mjs --check",
+    "test": "npm run check && node --test",
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^20.19.0",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "esbuild": "^0.27.0",
+    "json-schema-to-ts": "^3.1.1",
+    "openapi-typescript": "^7.10.1",
+    "smol-toml": "^1.9.1",
+    "typescript": "~5.9.3"
+  }
+}

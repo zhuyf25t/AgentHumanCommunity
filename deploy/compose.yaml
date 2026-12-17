@@ -1,0 +1,80 @@
+name: ahc_tp_prod
+
+x-runtime: &runtime
+  restart: unless-stopped
+  logging:
+    driver: local
+    options:
+      max-size: "10m"
+      max-file: "5"
+
+services:
+  caddy:
+    <<: *runtime
+    image: caddy:2-alpine@sha256:${AHC_CADDY_SHA256:?required}
+    environment:
+      AHC_DOMAIN: ${AHC_DOMAIN:?required}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    networks: [edge]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certs:/data
+      - /srv/ahc-tp/gate:/gate:ro
+    mem_limit: 256m
+  backend:
+    <<: *runtime
+    image: ahc-tp:${AHC_IMAGE_TAG:?required}
+    pull_policy: never
+    environment:
+      AHC_MODE: production
+      AHC_HTTP_HOST: "0.0.0.0"
+      AHC_HTTP_PORT: "8080"
+      AHC_PUBLIC_ORIGIN: https://${AHC_DOMAIN:?required}
+      AHC_DB_URL: jdbc:postgresql://postgres:5432/ahc_tp
+      AHC_DB_USER: ahc_tp
+      AHC_DB_PASSWORD: ${AHC_DB_PASSWORD:?required}
+      AHC_COOKIE_SECURE: "true"
+      AHC_TRUST_PROXY: "true"
+      AHC_SERVE_WEB: "true"
+      AHC_ASSET_ROOT: /assets
+      AHC_INVITE_REQUIRED: ${AHC_INVITE_REQUIRED:-true}
+      AHC_RATE_UNAUTH_PER_MIN: ${AHC_RATE_UNAUTH_PER_MIN:-30}
+    read_only: true
+    tmpfs: ["/tmp:rw,nosuid,nodev,size=128m,uid=10001,gid=10001"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    volumes:
+      - /srv/ahc-tp/assets:/assets
+    networks: [edge, data]
+    depends_on:
+      postgres: { condition: service_healthy }
+    stop_grace_period: 60s
+    mem_limit: 1536m
+  postgres:
+    <<: *runtime
+    image: postgres:16-alpine@sha256:${AHC_POSTGRES_SHA256:?required}
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/pg_admin
+    secrets: [pg_admin]
+    networks: [data]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    stop_grace_period: 60s
+    mem_limit: 1024m
+
+secrets:
+  pg_admin:
+    file: /srv/ahc-tp/config/pg_admin
+networks:
+  edge: {}
+  data: { internal: true }
+volumes:
+  pgdata: {}
+  certs: {}

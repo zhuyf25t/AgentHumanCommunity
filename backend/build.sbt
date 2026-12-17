@@ -1,6 +1,3 @@
-// AgentHumanCommunity 后端（README §4、§6）
-// 依赖版本由 Claude 固定；若某版本无法解析，Codex 可换成同一主版本中能解析的最近版本，并在回执中列出（collab/PROTOCOL.md §8）。
-
 ThisBuild / scalaVersion := "3.3.4"
 ThisBuild / organization := "ahc"
 
@@ -19,16 +16,27 @@ val pgBinaryGroup     = "io.zonky.test.postgres"
 val pgBinaryVersion   = "16.16.0"
 lazy val lanResources = taskKey[File]("Stage the built frontend, map and Agent skill for the LAN jar")
 
-lazy val LoadTests = config("loadTests") extend Test
-val excludeLoad = Tests.Argument(TestFrameworks.MUnit, "--exclude-tags=Load")
 
-lazy val root = (project in file("."))
-  .configs(LoadTests)
-  .settings(LoadTests / testListeners := Nil)
-  .settings(inConfig(LoadTests)(Defaults.testTasks ++ testReportSettings))
-  .settings(
-    name := "ahc-backend",
-    scalacOptions ++= Seq("-deprecation", "-feature", "-unchecked", "-Wunused:imports", "-Xmax-inlines:128"),
+lazy val verifyBaseline = taskKey[Unit]("Validate the initial schema")
+lazy val writeBaseline = taskKey[Unit]("Build the initial schema before first release")
+lazy val loadTest = taskKey[Unit]("Run the isolated gateway load test")
+lazy val root = (project in file(".")).settings(
+    name := "ahc-tp-backend",
+    Compile / scalaSource := (Compile / sourceDirectory).value,
+    Test / scalaSource := (Test / sourceDirectory).value,
+    Compile / unmanagedResources / excludeFilter := HiddenFileFilter || "V*__*.sql",
+    Compile / resourceGenerators += Def.task {
+      val src = (Compile / resourceDirectory).value
+      (src * "V*__*.sql").get.map { version =>
+        val out = (Compile / resourceManaged).value / "db" / "migration" / version.getName
+        IO.copyFile(version,out)
+        out
+      }
+    }.taskValue,
+    scalacOptions ++= Seq("-deprecation", "-feature", "-unchecked", "-Yno-enrich-error-messages", "-Xmax-inlines:128"),
+    verifyBaseline := Baseline.verify(baseDirectory.value),
+    writeBaseline := Baseline.write(baseDirectory.value),
+    maxErrors := 3000,
     libraryDependencies ++= Seq(
       "org.tpolecat"                  %% "doobie-core"         % doobieVersion,
       "org.tpolecat"                  %% "doobie-hikari"       % doobieVersion,
@@ -54,59 +62,55 @@ lazy val root = (project in file("."))
     libraryDependencies ++= Seq("windows-amd64", "darwin-amd64", "darwin-arm64v8",
       "linux-amd64", "linux-arm64v8", "linux-amd64-alpine").map(platform =>
       pgBinaryGroup % s"embedded-postgres-binaries-$platform" % pgBinaryVersion % Runtime),
+
     lanResources := {
       val repo = baseDirectory.value.getParentFile
-      val web = repo / "frontend" / "dist"
-      require((web / "index.html").isFile, "Build the frontend with scripts/lan/build before assembly")
       val stage = target.value / "lan-resources"
+      val web = repo / "frontend" / "dist"
+      require((web / "index.html").isFile,"Please build the frontend first")
       IO.delete(stage)
-      IO.copyDirectory(web, stage / "lan" / "web")
-      IO.copyFile(baseDirectory.value / "src" / "assembly" / "logback.xml", stage / "logback.xml")
-      IO.copyFile(repo / "assets" / "map" / "m0-auditorium.tmj", stage / "lan" / "map.tmj")
-      Seq("SKILL.md", "ahc.mjs", "ahc-mcp.mjs", "tools.json").foreach { name =>
-        IO.copyFile(repo / "agent-skill" / name, stage / "lan" / "skill" / name)
-      }
+      IO.copyDirectory(web,stage / "lan" / "web")
+      val assets = if ((repo / "dist" / "assets" / "ready.json").isFile) repo / "dist" / "assets" else repo / "assets"
+      val check = scala.sys.process.Process(Seq("node","scripts/assets/checkAssets.mjs","--root",assets.getAbsolutePath),repo)
+      require(check.! == 0,"Invalid asset pack")
+      IO.copyDirectory(assets / "staging",stage / "lan" / "assets" / "staging")
+      IO.copyFile(assets / "ready.json",stage / "lan" / "assets" / "ready.json")
+      val skill = repo / "dist" / "skill"
+      for (item <- Seq("ahc.mjs","ahc-mcp.mjs","SKILL.md","tools.json","version.json"))
+        IO.copyFile(skill / item,stage / "lan" / "skill" / item)
       stage
     },
-    assembly / mainClass := Some("ahc.LanMain"),
+    Compile / resourceGenerators += Def.task {
+      val src = baseDirectory.value.getParentFile / "assets"
+      val dest = (Compile / resourceManaged).value / "lan" / "assets"
+      val files = ((src / "staging") ** "*").get.filter(_.isFile) ++ (src * "ready.json").get
+      files.map { item =>
+        val targetFile = dest / IO.relativize(src,item).get
+        IO.copyFile(item,targetFile)
+        targetFile
+      }
+    }.taskValue,
+    assembly / mainClass := Some("services.system.LanMain"),
     assembly / assemblyJarName := "ahc-lan.jar",
     assembly / fullClasspath := (Runtime / fullClasspath).value :+ Attributed.blank(lanResources.value),
     assembly / assemblyMergeStrategy := {
       case path if path.endsWith("module-info.class") => MergeStrategy.discard
       case path => MergeStrategy.defaultMergeStrategy(path)
     },
-    Compile / run / mainClass := Some("ahc.Main"),
+    Compile / run / mainClass := Some("services.system.Main"),
     Compile / run / fork := true,
-    // These suites exercise a real PostgreSQL instance and wall-clock gateway deadlines.
-    Test / parallelExecution := false,
-    Test / testOptions += excludeLoad,
-    // DriverManager 的自动发现只执行一次，而同一会话的测试可以使用不同的类加载器。
-    Test / testOptions += Tests.Setup { (loader: ClassLoader) =>
-      Class.forName("org.postgresql.Driver", true, loader)
-      // Initialize the binding on the setup thread before suites request a Logback appender.
-      Class.forName("org.slf4j.LoggerFactory", true, loader).getMethod("getILoggerFactory").invoke(null)
-      ()
-    },
-    LoadTests / fullClasspath := (Test / fullClasspath).value,
-    LoadTests / definedTests := (Test / definedTests).value,
-    LoadTests / testOptions := (Test / testOptions).value.filterNot(_ == excludeLoad) :+
-      Tests.Argument(TestFrameworks.MUnit, "--include-tags=Load"),
-    LoadTests / parallelExecution := false,
-    LoadTests / testReportsDirectory := target.value / "load-test-reports",
-    LoadTests / testListeners += {
-      val log = streams.value.log
-      new TestReportListener {
-        private def record(phase: String, suite: String): Unit = {
-          val utc = java.time.Instant.now()
-          val monotonicNs = System.nanoTime()
-          log.info(s"AHC_LOAD_SUITE phase=$phase suite=$suite utc=$utc monotonicNs=$monotonicNs")
-        }
-        def startGroup(suite: String): Unit = record("start", suite)
-        def testEvent(event: TestEvent): Unit = ()
-        def endGroup(suite: String, result: sbt.protocol.testing.TestResult): Unit = record("end", suite)
-        def endGroup(suite: String, error: Throwable): Unit = record("end", suite)
-      }
-    }
-  )
 
-addCommandAlias("loadTest", "LoadTests / test")
+    Test / parallelExecution := false,
+    Test / logBuffered := false,
+    Test / fork := true,
+    Test / javaOptions ++= Seq("-XX:ActiveProcessorCount=4", "-Dfile.encoding=UTF-8"),
+    Test / run / fork := true,
+    loadTest := {
+      val _ = (Test / compile).value
+      val cp = (Test / fullClasspath).value.files
+      val options = ForkOptions().withWorkingDirectory(baseDirectory.value)
+        .withRunJVMOptions(Vector("-Dahc.load=true", "-Dfile.encoding=UTF-8", "-XX:ActiveProcessorCount=4"))
+      val code = Fork.java(options, Seq("-classpath",cp.mkString(java.io.File.pathSeparator), "services.realtime.GatewayLoadCase"))
+      require(code == 0, "Gateway load test failed, exit " + code)
+    }
+)

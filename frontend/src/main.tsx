@@ -1,13 +1,19 @@
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import { AppRouter } from "@/app/AppRouter";
-import "@/styles.css";
+import './styles.css'
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { AppRouter } from './app/AppRouter'
+import { installSessionBoundary } from './app/session/sessionBoundary'
 
-const root = document.getElementById("root");
-if (root === null) throw new Error("index.html 缺少 #root");
+function mount(root: HTMLElement): void {
+  const stopBoundary = installSessionBoundary()
+  const app = createRoot(root)
+  app.render(<StrictMode><AppRouter /></StrictMode>)
+  if (import.meta.hot) import.meta.hot.dispose(() => {
+    app.unmount()
+    stopBoundary()
+  })
+}
 
-createRoot(root).render(
-  <StrictMode>
-    <AppRouter />
-  </StrictMode>,
-);
+const root = document.getElementById('root')
+if (!root) throw new Error('缺少应用挂载点 #root')
+mount(root)

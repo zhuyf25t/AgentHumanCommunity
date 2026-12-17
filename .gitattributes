@@ -1,5 +1,7 @@
 * text=auto eol=lf
 *.ps1 text eol=crlf
+*.sh text eol=lf
 *.png binary
-*.jpg binary
+*.woff2 binary
+*.jar binary
 *.zip binary

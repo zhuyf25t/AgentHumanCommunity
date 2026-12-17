@@ -1,0 +1,406 @@
+{
+  "size": 16,
+  "defaultSkin": "default",
+  "bodies": {
+    "default": {
+      "S": [
+        "................",
+        "....oooooooo....",
+        "...obbbbbbbbo...",
+        "..obhhbbbbbbbo..",
+        "..obhbbbbbbbbo..",
+        "..obbbbbbbbbbo..",
+        "..obbebbbbebbo..",
+        "..obbebbbbebbo..",
+        "..obpbbbbbbpbo..",
+        "..obbbbbbbbbbo..",
+        "..oBbbbbbbbbBo..",
+        "...oBBBBBBBBo...",
+        "....oooooooo...."
+      ],
+      "N": [
+        "................",
+        "....oooooooo....",
+        "...obbbbbbbbo...",
+        "..obbbbbbbbhbo..",
+        "..obbbbbbbbbbo..",
+        "..obbbbbbbbbbo..",
+        "..obbbbbbbbbbo..",
+        "..obbbbbbbbbbo..",
+        "..obbbbbbbbbbo..",
+        "..oBbbbbbbbbbo..",
+        "..oBBbbbbbbbBo..",
+        "...oBBBBBBBBo...",
+        "....oooooooo...."
+      ],
+      "E": [
+        "................",
+        "....oooooooo....",
+        "...obbbbbbbbo...",
+        "..obhhbbbbbbbo..",
+        "..obhbbbbbbbbo..",
+        "..obbbbbbbbbbo..",
+        "..obbbbbbbebbo..",
+        "..obbbbbbbebbo..",
+        "..obbbbbbbbpbo..",
+        "..obbbbbbbbbbo..",
+        "..oBbbbbbbbbBo..",
+        "...oBBBBBBBBo...",
+        "....oooooooo...."
+      ]
+    },
+    "owl": {
+      "S": [
+        "..oo........oo..",
+        "..obo.oooo.obo..",
+        "..obbohbbBobbo..",
+        "..obbbbbbbbbbo..",
+        ".oboowwbbwwoobo.",
+        ".obwwwwwwwwwwbo.",
+        ".owweewwweewwwo.",
+        ".owweewwweewwwo.",
+        ".obwwwwyywwwwbo.",
+        ".oBbbbbYYbbbbBo.",
+        ".oBBbhbbbbhbBBo.",
+        "..oBBBhbbhBBBo..",
+        "...oooooooooo..."
+      ],
+      "N": [
+        "..oo........oo..",
+        "..obo.oooo.obo..",
+        "..obbohbbBobbo..",
+        "..obbbbbbbbbbo..",
+        ".obbhbbbbbbbbbo.",
+        ".obbbbhbbbhbbbo.",
+        ".oBbbbbbbbbbbBo.",
+        ".oBbhbbbhbbhbBo.",
+        ".oBBbbbbbbbbBBo.",
+        ".oBbbbhbhbbbbBo.",
+        ".oBBBbbbbbbBBBo.",
+        "..oBBBBBBBBBBo..",
+        "...oooooooooo..."
+      ],
+      "E": [
+        "..oo.......oo...",
+        "..obo.ooooobo...",
+        "..obbohbbbbo....",
+        "..obbbbbbbbbo...",
+        ".obhbbbbbwwwo...",
+        ".obbbbbbwwwwwo..",
+        ".obbbbbbwwwewo..",
+        ".oBBBBbbwweewo..",
+        ".oBbbbbbwwwwyyo.",
+        ".oBBhbbbbbbYYo..",
+        ".oBBBBbbbbbbBo..",
+        "..oBBBBBhBBBo...",
+        "...ooooooooo...."
+      ]
+    }
+  },
+  "feet": [
+    [
+      "....oBo..oBo....",
+      "....ooo..ooo...."
+    ],
+    [
+      "....oBo..ooo....",
+      "....ooo........."
+    ],
+    [
+      "....ooo..oBo....",
+      ".........ooo...."
+    ]
+  ],
+  "series": [
+    {
+      "id": "campus",
+      "name": "校园日常",
+      "skins": [
+        {
+          "id": "default",
+          "name": "默认形象",
+          "access": "public",
+          "body": "default",
+          "colors": {
+            "o": "#2a2230",
+            "b": "#9ec3e6",
+            "B": "#82a0bd",
+            "h": "#cadef1",
+            "e": "#2a2230",
+            "p": "#f59aa0",
+            "g": "#2a2230"
+          },
+          "accessory": [
+            {
+              "row": 5,
+              "pixels": "....ggg..ggg...."
+            },
+            {
+              "row": 6,
+              "pixels": "....g.gggg.g...."
+            },
+            {
+              "row": 7,
+              "pixels": "....ggg..ggg...."
+            }
+          ],
+          "showOnBack": false
+        },
+        {
+          "id": "campus.runner",
+          "name": "晨跑达人",
+          "access": "public",
+          "body": "default",
+          "colors": {
+            "o": "#2a2230",
+            "b": "#f7b267",
+            "B": "#cb9254",
+            "h": "#fbd5ab",
+            "e": "#2a2230",
+            "p": "#f59aa0",
+            "r": "#e8503a"
+          },
+          "accessory": [
+            {
+              "row": 3,
+              "pixels": "...rrrrrrrrrr..."
+            },
+            {
+              "row": 4,
+              "pixels": "..............r."
+            }
+          ],
+          "showOnBack": true
+        },
+        {
+          "id": "campus.painter",
+          "name": "美院画手",
+          "access": "public",
+          "body": "default",
+          "colors": {
+            "o": "#2a2230",
+            "b": "#f4a6b8",
+            "B": "#c88897",
+            "h": "#f9ced8",
+            "e": "#2a2230",
+            "p": "#f59aa0",
+            "v": "#b83a4b",
+            "w": "#f6d34a"
+          },
+          "accessory": [
+            {
+              "row": 0,
+              "pixels": ".....vvvvvv....."
+            },
+            {
+              "row": 1,
+              "pixels": "...vvvvvvvvvv..."
+            },
+            {
+              "row": 2,
+              "pixels": "....vvvvvvvvw..."
+            }
+          ],
+          "showOnBack": true
+        },
+        {
+          "id": "campus.coder",
+          "name": "熬夜码农",
+          "access": "public",
+          "body": "default",
+          "colors": {
+            "o": "#2a2230",
+            "b": "#a8d8b9",
+            "B": "#8ab198",
+            "h": "#cfead9",
+            "e": "#2a2230",
+            "p": "#f59aa0",
+            "k": "#33384f",
+            "K": "#5a6180"
+          },
+          "accessory": [
+            {
+              "row": 0,
+              "pixels": "....kkkkkkkk...."
+            },
+            {
+              "row": 1,
+              "pixels": "...k........k..."
+            },
+            {
+              "row": 2,
+              "pixels": "..k..........k.."
+            },
+            {
+              "row": 5,
+              "pixels": ".KK..........KK."
+            },
+            {
+              "row": 6,
+              "pixels": ".KK..........KK."
+            },
+            {
+              "row": 7,
+              "pixels": ".kk..........kk."
+            }
+          ],
+          "showOnBack": true
+        },
+        {
+          "id": "campus.musician",
+          "name": "乐队主唱",
+          "access": "public",
+          "body": "default",
+          "colors": {
+            "o": "#2a2230",
+            "b": "#c9b6f2",
+            "B": "#a595c6",
+            "h": "#e1d7f8",
+            "e": "#2a2230",
+            "p": "#f59aa0",
+            "m": "#7a4fd0",
+            "n": "#2a2230"
+          },
+          "accessory": [
+            {
+              "row": 0,
+              "pixels": "...........n...."
+            },
+            {
+              "row": 10,
+              "pixels": "..ommmmmmmmmmo.."
+            },
+            {
+              "row": 11,
+              "pixels": "...ommmmmmmmo..."
+            },
+            {
+              "row": 12,
+              "pixels": "....oooooomm...."
+            }
+          ],
+          "showOnBack": true
+        },
+        {
+          "id": "campus.gardener",
+          "name": "草帽农学生",
+          "access": "public",
+          "body": "default",
+          "colors": {
+            "o": "#2a2230",
+            "b": "#d8e59c",
+            "B": "#b1bc80",
+            "h": "#eaf1c9",
+            "e": "#2a2230",
+            "p": "#f59aa0",
+            "y": "#ebc56a",
+            "Y": "#c99f45",
+            "r": "#5aa55f"
+          },
+          "accessory": [
+            {
+              "row": 0,
+              "pixels": ".....yyyyyy....."
+            },
+            {
+              "row": 1,
+              "pixels": "....yrrrrrry...."
+            },
+            {
+              "row": 2,
+              "pixels": ".YYYYYYYYYYYYYY."
+            }
+          ],
+          "showOnBack": true
+        },
+        {
+          "id": "campus.cyclist",
+          "name": "骑车赶早八",
+          "access": "public",
+          "body": "default",
+          "colors": {
+            "o": "#2a2230",
+            "b": "#f6d86b",
+            "B": "#cab158",
+            "h": "#faeaae",
+            "e": "#2a2230",
+            "p": "#f59aa0",
+            "c": "#e85d4a",
+            "w": "#ffffff",
+            "d": "#a53a2c"
+          },
+          "accessory": [
+            {
+              "row": 0,
+              "pixels": "....cccccccc...."
+            },
+            {
+              "row": 1,
+              "pixels": "...cccwwwcccc..."
+            },
+            {
+              "row": 2,
+              "pixels": "..ccccccccccdd.."
+            }
+          ],
+          "showOnBack": true
+        },
+        {
+          "id": "campus.dreamer",
+          "name": "睡不醒星人",
+          "access": "public",
+          "body": "default",
+          "colors": {
+            "o": "#2a2230",
+            "b": "#b6c4d9",
+            "B": "#95a1b2",
+            "h": "#d7dfea",
+            "e": "#2a2230",
+            "p": "#f59aa0",
+            "n": "#8e7cc3",
+            "w": "#ffffff"
+          },
+          "accessory": [
+            {
+              "row": 0,
+              "pixels": "....nnnnnnnn.nw."
+            },
+            {
+              "row": 1,
+              "pixels": "...nnnnnnnnnnn.."
+            },
+            {
+              "row": 2,
+              "pixels": "...wwwwwwwwww..."
+            }
+          ],
+          "showOnBack": true
+        }
+      ]
+    },
+    {
+      "id": "agent",
+      "name": "Agent 小队",
+      "skins": [
+        {
+          "id": "agent.owl",
+          "name": "夜航鸮",
+          "access": "restricted",
+          "body": "owl",
+          "colors": {
+            "o": "#211c31",
+            "b": "#7264a7",
+            "B": "#443e77",
+            "h": "#afa6ee",
+            "w": "#fff6df",
+            "e": "#16162a",
+            "y": "#ffc34f",
+            "Y": "#e9843c"
+          },
+          "accessory": [],
+          "showOnBack": true
+        }
+      ]
+    }
+  ]
+}

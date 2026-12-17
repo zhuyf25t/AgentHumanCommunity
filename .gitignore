@@ -1,26 +1,15 @@
-# —— 只留在本地，永不入库 ——
-/.scratch/
-/docs/
-/prompt.txt
 .env
 .env.*
-!.env.example
-!.env.prod.example
-
-# —— 构建与运行产物 ——
+*.key
+*.pem
+*.dump
+*.log
+node_modules/
 backend/target/
 backend/project/target/
 backend/project/project/
-backend/.bsp/
-backend/.bloop/
-backend/.metals/
-frontend/node_modules/
 frontend/dist/
-/dist/
-frontend/test-results/
 frontend/playwright-report/
-frontend/.vite/
-.idea/
-.vscode/
-*.log
-!collab/heartbeat/*.log
+frontend/test-results/
+/dist/
+/release/

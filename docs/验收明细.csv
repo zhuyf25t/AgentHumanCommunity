@@ -1,0 +1,329 @@
+﻿工具,套件或目录,通过数,用例或测试文件,结果,耗时毫秒（有记录时）
+Scala,services.agent.AgentFlowSpec,1,从配对、总图、请示、入区和行动，直到等待时被主人接管,通过,7112.0
+Scala,services.agent.AgentSpec,1,私聊与完整点名立即通知，前缀、系统和自己的消息不会立即通知,通过,20.0
+Scala,services.agent.AgentSpec,1,批次独立，满六十秒先发布旧批次，超长批次保留后二十行,通过,8.0
+Scala,services.agent.AgentSpec,1,按完整编号识别消息目标，拒绝缩写、混合字段及错误动作类型,通过,7.0
+Scala,services.agent.AgentSpec,1,选项按码点、原文控制码与规范化后的唯一性检查,通过,3.0
+Scala,services.agent.AgentSpec,1,换路保留视野，换场清空视野，十秒内防抖不延长期限,通过,2.0
+Scala,services.agent.AgentSpec,1,设置严格解码，双零额度不能被推荐值替换,通过,7.0
+Scala,services.agent.AgentSpec,1,过期邀请与他人邀请排除，剩余正毫秒向上取整,通过,5.0
+Scala,services.agent.AgentSpec,1,邀人回执只存结果，不回放原视图，不接受损坏状态,通过,10.0
+Scala,services.agent.WaitSpec,1,只释放自己占用的名额，断连取消可再次等待,通过,7.0
+Scala,services.agent.WaitSpec,1,开始监听前后出现事件或闸门变更都能唤醒,通过,4.0
+Scala,services.agent.WaitSpec,1,游标覆盖、断代和漏投保留准确切点，零秒查询不占名额,通过,4.0
+Scala,services.agent.WaitSpec,1,先校验原始窗口再按当前资格及清空位置过滤，完全不可见仍推进游标,通过,5.0
+Scala,services.chat.ChatCodecSpec,1,正文按码点限制，去掉控制字符、零宽字符和孤立代理，保留换行,通过,3.0
+Scala,services.chat.ChatCodecSpec,1,风险提示按固定顺序去重，不能把普通单词拼成长凭据,通过,4.0
+Scala,services.chat.ChatCodecSpec,1,消息只能用正序号，进度允许零，所有序号拒绝非安全整数和额外身份,通过,26.0
+Scala,services.chat.ChatSpec,1,同一幂等键扣费、续期和发布均仅一次，失败可重试，回滚不留消息,通过,1812.0
+Scala,services.chat.ChatSpec,1,历史分页从游标前一条开始，清空只影响本人的历史和未读数,通过,1902.0
+Scala,services.chat.ChatSpec,1,第一笔提交后的通知被延迟时，后一笔不能抢先发布，其他会话仍可提交,通过,1788.0
+Scala,services.chat.ChatSpec,1,二百条并发圈聊向每名在册用户保序投递，同一现场的旁观者看不到正文,通过,8996.0
+Scala,services.chat.ChatSpec,1,总图私聊和活动群可付费发言，表决群不可读，留档群只可读，退圈后不能重放,通过,1913.0
+Scala,services.chat.ChatStorageSpec,1,空会话、个人进度、系统作者、跨会话发言键与批量统计保持隔离,通过,1062.0
+Scala,services.chat.ChatStorageSpec,1,数据库损坏的正文、未知或空风险标记必须报错，不能静默更正,通过,45.0
+Scala,services.chat.ChatStorageSpec,1,消息和进度由 PostgreSQL 独立限制上下界，最大序号不产生算术溢出,通过,114.0
+Scala,services.community.CommunityDatabaseSpec,1,发言时复核真人、账号年龄和最新禁言，空轮询也更新资格,通过,53.0
+Scala,services.community.CommunityDatabaseSpec,1,重启后同序号不误认旧消息，限额包含已处理记录，并发争最后一次只成功一份,通过,82.0
+Scala,services.community.CommunityDatabaseSpec,1,同前八位必须用完整编号，重复处理不覆盖第一次处理时间,通过,25.0
+Scala,services.community.CommunityDatabaseSpec,1,留存边界既不显示也不提前清扫，24 小时计数同样使用开区间,通过,15.0
+Scala,services.community.CommunityDatabaseSpec,1,重复改变地图隐身是幂等操作，写事务被拒绝后回滚,通过,14.0
+Scala,services.community.CommunitySpec,1,禁言优先，结束发言限制的时刻取两项限制中的较晚者,通过,2.0
+Scala,services.community.CommunitySpec,1,每隔三秒连续 20 次，提前 1 毫秒重试不重置冷却、不消耗序号,通过,4.0
+Scala,services.community.CommunitySpec,1,同账号并发仅一条成功，其他账号独立计时，重建后旧轮次的序号无效,通过,5.0
+Scala,services.community.CommunitySpec,1,只保留最后 200 条和最近 30 分钟，消息被挤出后冷却仍独立有效,通过,47.0
+Scala,services.community.CommunitySpec,1,单条回执和轮询页共用正安全序号，拒绝跨代、重复、逆序及分配溢出,通过,6.0
+Scala,services.community.CommunitySpec,1,全服正文规范化时保留内部空格和表情，拒绝不规范的已存摘录,通过,6.0
+Scala,services.community.CommunitySpec,1,举报严格区分玩家和消息目标，保留原因的内部换行和字段位置,通过,6.0
+Scala,services.community.CommunitySpec,1,两种举报和全服正文的 Schema 均标注 1 至 200 个 Unicode 码点,通过,2.0
+Scala,services.community.CommunitySpec,1,资格严格区分三种 kind，禁止缺少时间、额外字段或未知类型,通过,2.0
+Scala,services.community.CommunitySpec,1,先按场景和隐身名单过滤再聚合，两人同格各计一次，单人边缘点截断,通过,4.0
+Scala,services.community.CommunityWorldSpec,1,人群图隐身只影响同场景聚合，不改变实际占位与视野,通过,6418.0
+Scala,services.identity.CredentialSpec,1,"email, handle and password preserve their distinct text rules",通过,8.0
+Scala,services.identity.CredentialSpec,1,one-time pairing codes and invitations have distinct canonical forms,通过,10.0
+Scala,services.identity.CredentialSpec,1,"registration rejects duplicate, null and invented identity fields",通过,8.0
+Scala,services.identity.CredentialSpec,1,the contract preserves semantic names and UTF-16 bounds,通过,6.0
+Scala,services.identity.CredentialSpec,1,PBKDF2 SHA-256 known vector and canonical padded encoding,通过,4827.0
+Scala,services.identity.CredentialSpec,1,credential issuance is fresh per execution and credentials are redacted,通过,11.0
+Scala,services.identity.CredentialSpec,1,credential and account parameters do not accept raw digests or other credentials,通过,2.0
+Scala,services.identity.IdentitySpec,1,并发争抢最后一个名额，注册冲突回滚邀请用量,通过,3665.0
+Scala,services.identity.IdentitySpec,1,认证不泄露未知邮箱，过期立即拒绝，定期清理保留绑定,通过,2353.0
+Scala,services.identity.IdentitySpec,1,换码失效，十个独立事务仅能成功兑换一次,通过,649.0
+Scala,services.identity.IdentitySpec,1,换绑与撤销即时失效，未用码与浏览器会话独立,通过,640.0
+Scala,services.identity.IdentitySpec,1,同账号两份登录的连接独立，回滚不会触发断开,通过,1171.0
+Scala,services.identity.IdentitySpec,1,封禁与登录并发，解封不复活旧凭证或配对码,通过,3783.0
+Scala,services.identity.IdentitySpec,1,摘要冲突只重试完整事务，碰撞耗尽后配对码仍然有效,通过,1263.0
+Scala,services.profile.CardCodecSpec,1,默认名片只取前 16 位，文本按 Unicode 码点及去空白后的长度校验,通过,7.0
+Scala,services.profile.CardCodecSpec,1,四类长介绍修改都能往返，显式 null、额外属性、无改动和重复标签均拒绝,通过,9.0
+Scala,services.profile.CardCodecSpec,1,局部合并保留换装和未涉及的字段，任何过期项拒绝整份修改,通过,4.0
+Scala,services.profile.CardCodecSpec,1,下架和缺失编号只可沿用，仍为受限款时必须持有授权,通过,4.0
+Scala,services.profile.CardCodecSpec,1,搜索词往返保留原始大小写，在小写扩展前计算码点,通过,2.0
+Scala,services.profile.CardCodecSpec,1,目录限 20 条且有序，游标必须指向满页末尾,通过,8.0
+Scala,services.profile.CardSpec,1,公开目录按 C 顺序返回 20 + 5 张卡，百分号与下划线按字面搜索,通过,119.0
+Scala,services.profile.CardSpec,1,未建名片按需生成，失败保存不覆盖旧资料，省略可选字段时清空,通过,21.0
+Scala,services.profile.CardSpec,1,并发建议受 24 小时限制，拒绝及批准竞争时只有一个结果,通过,41.0
+Scala,services.profile.CardSpec,1,批准只改提交的字段，保留后续换装，原值过期时保留待办,通过,34.0
+Scala,services.profile.CardSpec,1,同一图集的授权按账号过滤，撤销同时恢复穿着，保留文字和其他账号,通过,54.0
+Scala,services.profile.CardSpec,1,受限清理只修改未获授权者，重复清理、下架和公开款清除历史授权均安全,通过,24.0
+Scala,services.profile.CardSpec,1,换装和撤销竞争同一账号锁，两种提交顺序都不能留下无授权的穿着,通过,15.0
+Scala,services.profile.CardSpec,1,皮肤维护中阻止读写名片，仍可在同一发布周期列出当前可选项,通过,118.0
+Scala,services.profile.SkinCatalogSpec,1,菜单保留清单顺序，图集行可以按另一顺序排列,通过,13.0
+Scala,services.profile.SkinCatalogSpec,1,坏 PNG、错误尺寸、重复键和无效索引都映射到固定错误,通过,39.0
+Scala,services.realtime.GatewaySpec,1,真实 HTTP 登录、WebSocket 移动反馈、接管与注销,通过,14130.0
+Scala,services.realtime.GatewaySpec,1,交接回滚、同页重新授予、请示投递和登录撤销,通过,6912.0
+Scala,services.realtime.GatewaySpec,1,首页不参选，接管与断开稳定保留其他页面的创建次序,通过,4.0
+Scala,services.realtime.GatewaySpec,1,代次耗尽时重新选举，存活的候选页只推进一代,通过,2.0
+Scala,services.realtime.GatewaySpec,1,只有有效主控获得私有步序，托管旁观者共享坐标,通过,2.0
+Scala,services.realtime.GatewaySpec,1,视野按场景应用，保留同格不同账号，拒绝重复及混场景名单,通过,3.0
+Scala,services.realtime.GatewaySpec,1,首次终止时间决定断线期限，托管和已离场时不建立宽限,通过,2.0
+Scala,services.realtime.GatewaySpec,1,滑动限额不受心跳影响，重复和倒退的输入被忽略,通过,6.0
+Scala,services.realtime.GatewaySpec,1,会话先到期或上次核准满三秒都立即停止，迟到响应不可复活,通过,23.0
+Scala,services.realtime.GatewaySpec,1,终止比已排队消息优先，慢连接独立收到 1013,通过,5.0
+Scala,services.realtime.GatewaySpec,1,仅步序变化仍发回执，MP 自然恢复无需重复推送,通过,5.0
+Scala,services.realtime.GatewaySpec,1,订阅独立筛选主人、累计丢失并保留最近 256 条,通过,37.0
+Scala,services.realtime.GatewaySpec,1,总线并发发布保持全局顺序，关闭时唤醒等待者,通过,120.0
+Scala,services.realtime.GatewaySpec,1,页面与凭证解析拒绝未知视图、重复 Cookie 和混合凭证,通过,3.0
+Scala,services.realtime.GatewaySpec,1,跨端契约样本逐一往返，重复键在分发前拒绝,通过,12.0
+Scala,services.realtime.GatewaySpec,1,类型层拒绝伪造授予、多人请示、普通心跳和接管进入 live,通过,2.0
+Scala,services.social.CircleGroupSpec,1,按完成格判定在场，凝固、散场、空圈与静默都按精确边界结算,通过,14.0
+Scala,services.social.CircleGroupSpec,1,并发重放只扣一次，圈外同意等待到场，首位实到开始计时，退圈撤销历史和管理权,通过,4454.0
+Scala,services.social.CircleGroupSpec,1,暂停恢复重放不重复加时，维护中产生的公告从重开时算起，额度窗口排除左端点,通过,779.0
+Scala,services.social.GroupSpec,1,并发发起只生成一轮表决，最后一人答复前群聊不可用,通过,174.0
+Scala,services.social.GroupSpec,1,退出圈后创建者失去管理权，屏蔽的候选人不会收到票,通过,41.0
+Scala,services.social.GroupSpec,1,仅已送达票可回应，补位沿用当前实例容量和本轮统一期限,通过,96.0
+Scala,services.social.GroupSpec,1,排队票计入未答，截止整点归档，重复扫描只写一次公告,通过,60.0
+Scala,services.social.GroupSpec,1,少于三票时删除候选群及会话，原圈可以重新发起,通过,53.0
+Scala,services.social.GroupSpec,1,外层事务拒绝提交时恢复最后一票，撤销激活状态和两条公告,通过,99.0
+Scala,services.social.GroupSpec,1,名额争用在群锁内复核，资格消失仍可拒绝,通过,159.0
+Scala,services.social.GroupSpec,1,同毫秒入群者按序继任，解散后各自保留历史，最后一人退出才删除会话,通过,62.0
+Scala,services.social.RelationshipSpec,1,边界按当前格与场景判断，好友回应不能使用圈或群主题,通过,13.0
+Scala,services.social.RelationshipSpec,1,并发互邀只扣一次，原键重试不触发写入，升级按真实作者和会话计数,通过,2422.0
+Scala,services.social.RelationshipSpec,1,22 份申请按到达顺序补位，期限从实际送达计算，错过记录保留整七天,通过,103.0
+Scala,services.social.RelationshipSpec,1,两格请求箱不泄露排队项，释放名额时才开始计时，屏蔽清除双向关联,通过,880.0
+Scala,services.social.RelationshipSpec,1,自然过期后只读，复用原会话，删除后双方失去访问权,通过,1471.0
+Scala,services.social.RelationshipSpec,1,回执键隔离用途，按最近一次真实搭话计数，业务拒绝后不留回执和开场白,通过,871.0
+Scala,services.social.RelationshipSpec,1,两个升级请求竞争最后一个永久名额，失败和外层回滚都保留原申请,通过,1477.0
+Scala,services.system.ArtReleaseSpec,1,初装核实真实包，同号完整复验，损坏候选不替换生效文件,通过,418.0
+Scala,services.system.ArtReleaseSpec,1,内置资源同样重算清单，仅提供公开投影,通过,107.0
+Scala,services.system.ArtReleaseSpec,1,已重算摘要的损坏图层和越界轮廓仍然被拒，外部目录只有一个实例可写,通过,352.0
+Scala,services.system.ArtReleaseSpec,1,公开资源按段校验，仅当前场景投影可读，HEAD 与 GET 规则一致,通过,250.0
+Scala,services.system.ArtReleaseSpec,1,在线替换不混包，旧流可以读完，最后一个释放后才回收读取标记,通过,472.0
+Scala,services.system.ArtReleaseSpec,1,开放或正在关闭的区域拒绝逻辑变更，关闭后只有明确重试可生效,通过,529.0
+Scala,services.system.ArtReleaseSpec,1,移动场景涉及新旧两区，删除场景保留旧归属供复核,通过,253.0
+Scala,services.system.ArtReleaseSpec,1,同一连接重入不会排到发布者之后，取消读者会释放许可,通过,276.0
+Scala,services.system.ArtReleaseSpec,1,重启继续皮肤核对与重开待办，不用新候选掩盖损坏的控制记录,通过,571.0
+Scala,services.system.ArtReleaseSpec,1,公开款改为受限款，切包后先暂停换装，名片已提交但待办未清时可恢复,通过,1072.0
+Scala,services.system.ArtReleaseSpec,1,核对失效格，保留合法成员圈，中断重开后的倒计时只顺延一次,通过,1778.0
+Scala,services.system.ContractSpec,1,离线导出可重复，三份发布文件与注册表逐字节一致,通过,1819.0
+Scala,services.system.ContractSpec,1,端点唯一，倒序注册不改变请求、响应和具名字段,通过,89.0
+Scala,services.system.ContractSpec,1,缺少额外入口、主控标记、消息必填字段或失效引用时阻止导出,通过,13.0
+Scala,services.system.ContractSpec,1,网页与 Agent 的历史页各自保留上限，进度与已发布消息下界不同,通过,4.0
+Scala,services.system.ContractSpec,1,五个 FieldChange 的 before 与 after 保留具体类型、数组边界和可省略性,通过,3.0
+Scala,services.system.ContractSpec,1,工具按身份和闸门投影，保留 null、动作正文与错误引用,通过,22.0
+Scala,services.system.ContractSpec,1,解析器区分缺键、显式 null、重复键、嵌套身份声明和请求类型,通过,33.0
+Scala,services.system.ContractSpec,1,角色和实时帧按方向往返，拒绝混入的字段、序号和凭证,通过,84.0
+Scala,services.system.HttpBoundarySpec,1,凭证与准入顺序,通过,1488.0
+Scala,services.system.HttpBoundarySpec,1,同一时刻限额原子扣减,通过,1459.0
+Scala,services.system.HttpBoundarySpec,1,回环、局域网与部署来源分别核验,通过,812.0
+Scala,services.system.HttpBoundarySpec,1,六项真人空间操作均验证当前会话和操控页,通过,2402.0
+Scala,services.system.HttpBoundarySpec,1,区分真人操作与 Agent 授权,通过,933.0
+Scala,services.system.HttpBoundarySpec,1,逐条核对 69 项 HTTP 操作和四类调用者,通过,8452.0
+Scala,services.system.HttpBoundarySpec,1,每个封闭请求逐层拒绝未知键和伪造身份,通过,3235.0
+Scala,services.system.HttpBoundarySpec,1,注销事务回滚时原始会话和操控页仍然有效,通过,664.0
+Scala,services.system.HttpBoundarySpec,1,路由校验后失去操控权，世界写事务仍复核租约,通过,1257.0
+Scala,services.system.ServerLifecycleSpec,1,真实 HTTP 启动、注册与同库重启保留会话和已验证的发行号,通过,16843.0
+Scala,services.system.ServerSpec,1,Agent 并发扣减、倒退时钟和余额精度,通过,53.0
+Scala,services.system.ServerSpec,1,满容量时只回收补满的键，匿名额度按每分钟数精确补足,通过,17.0
+Scala,services.system.ServerSpec,1,LAN 限定私有 IPv4、唯一目标和同端口来源，升级必须带 Origin,通过,745.0
+Scala,services.system.ServerSpec,1,代理开关和多级转发只使用可信对端交付的最右 IP,通过,18.0
+Scala,services.system.ServerSpec,1,同一端口冲突明确失败，关闭后立即复用,通过,201.0
+Scala,services.system.ServerSpec,1,提前拒绝不读请求体且关闭连接，完整读取保留原始帧头和复用资格,通过,25.0
+Scala,services.system.ServerSpec,1,本机命令只接受固定语法，受控终端转义危险文本,通过,24.0
+Scala,services.system.SpatialTransactionSpec,1,进区、传送、驱赶、过门、点选寻路和退区共用提交决定,通过,8167.0
+Scala,services.system.SystemConventionsSpec,1,LAN 入口只能装配本机私有实例，地址不信任外部请求,通过,178.0
+Scala,services.system.SystemConventionsSpec,1,UTC 时间输出固定到毫秒，截断小数并保留顺序,通过,91.0
+Scala,services.system.SystemConventionsSpec,1,共享解码器拒绝重复键、浮点溢出、数字字符串和超过安全范围的序号,通过,95.0
+Scala,services.system.SystemConventionsSpec,1,业务错误的 kind、分支字段和枚举取值必须同时匹配,通过,85.0
+Scala,services.system.ToolManifestSpec,1,"only registered Bearer tools, ordered, without pilot-only roots",通过,31.0
+Scala,services.system.ToolManifestSpec,1,"schema positions rewrite local references, literal examples and defaults keep their data",通过,0.0
+Scala,services.system.ToolManifestSpec,1,"cycles are finite, unreachable definitions are excluded, dangling references fail",通过,0.0
+Scala,services.system.ToolManifestSpec,1,"path and query merge by location, excluding host headers",通过,2.0
+Scala,services.system.ToolManifestSpec,1,missing Tile.y is reported at the originating action,通过,9.0
+Scala,services.system.TransactionSpec,1,空库迁移、重启、目录互斥及不同实例之间的隔离,通过,6983.0
+Scala,services.system.TransactionSpec,1,业务拒绝、抛错、提交前取消和授权复核拒绝均回滚，未提交数据不可见,通过,2936.0
+Scala,services.system.TransactionSpec,1,提交后可从新事务读取，回调异常不撤销业务，资源按逆序释放,通过,726.0
+Scala,services.system.TransactionSpec,1,同键等待取消后可继续移交，不同键互不阻塞,通过,9.0
+Scala,services.system.TransactionSpec,1,许可重入复用，在排队取消时不遗留未登记资源,通过,11.0
+Scala,services.system.TransactionSpec,1,live 无法执行 SQL，独立短事务不随外层拒绝回滚，长等待不占用数据库连接,通过,719.0
+Scala,services.system.TransactionSpec,1,只对明确请求且成功回滚的凭证冲突重试，最多三次,通过,1804.0
+Scala,services.system.TransactionSpec,1,普通数据库消息不能在编译期传给 live,通过,2.0
+Scala,services.system.TransactionSpec,1,配置拒绝无凭证生产部署、非法端口和不可信来源，日志不暴露凭证,通过,4.0
+Scala,services.world.BodyPlannerSpec,1,Idle 不覆盖显式路线，频繁规划不会重置到达时间,通过,4.0
+Scala,services.world.BodyPlannerSpec,1,GoTo 绕墙分段，每段在规划当时全程可见，只有站稳才抵达,通过,16.0
+Scala,services.world.BodyPlannerSpec,1,静态不连通才算无路，暂时占位可以穿过或等待,通过,5.0
+Scala,services.world.BodyPlannerSpec,1,跟随按账号判定，一次重见即清空丢失时间，连续十秒后才结束,通过,11.0
+Scala,services.world.BodyPlannerSpec,1,驻圈按完整编号查两类地标，圈心不在视野中也可先走一段,通过,16.0
+Scala,services.world.BodyPlannerSpec,1,游走优先远离足迹，到达休息一至三秒，受阻等待一秒,通过,15.0
+Scala,services.world.BodyPlannerSpec,1,足迹只合并相邻重复，绕回原位和补算的中间格均保留,通过,3.0
+Scala,services.world.BodyPlannerSpec,1,人群中心按不同账号加权，地标只选可见的开放圈，近处重估有上限,通过,25.0
+Scala,services.world.MovementSpec,1,逐次采样和延迟一秒的四步补算均遵守原定落地时刻,通过,28.0
+Scala,services.world.MovementSpec,1,先在约定落地时刻扣费，结算到观察时刻不会吃掉恢复量,通过,5.0
+Scala,services.world.MovementSpec,1,连续穿行不提前取得出口停靠权，手动和自动共享落地规则,通过,53.0
+Scala,services.world.MovementSpec,1,自动末步拿不到新空位立即取消，经过的格子仍按序计费,通过,3.0
+Scala,services.world.MovementSpec,1,穿行等待恰在 250 毫秒截止，退回或停稳都保留原落地时间,通过,19.0
+Scala,services.world.MovementSpec,1,手动失败只确认当前键，余下的从安全位置开始,通过,5.0
+Scala,services.world.MovementSpec,1,四个排队键只在落地后确认，溢出整段撤销，往返原位保留两次落地,通过,5.0
+Scala,services.world.MovementSpec,1,改目标清除旧版序号并保留半步，将原本穿行的终点改为独占,通过,9.0
+Scala,services.world.MovementSpec,1,临时接管到期的边界优先于落地，不追扣到期后未完成的半步,通过,3.0
+Scala,services.world.MovementSpec,1,同格竞争按账号和场景合并预留，传送优先距请求格最近的上方空格,通过,22.0
+Scala,services.world.MovementSpec,1,八人交错改线、撤销和穿行，逐次验证独占停点不相交,通过,169.0
+Scala,services.world.PortalSpec,1,只接受同区、可达、有明确定义的门,通过,1813.0
+Scala,services.world.PortalSpec,1,并发争取最后一个入区名额,通过,1660.0
+Scala,services.world.PortalSpec,1,由操作者明确选择可见且四邻的门,通过,937.0
+Scala,services.world.PortalSpec,1,唯一可站立的入口格有两扇门，目标取自请求指定的门,通过,1786.0
+Scala,services.world.PortalSpec,1,落点按四邻可达距离筛选,通过,162.0
+Scala,services.world.PortalSpec,1,过门与占位变更共同提交,通过,1624.0
+Scala,services.world.PortalSpec,1,室内外离场与片区关闭后重新选区,通过,2080.0
+Scala,services.world.TerrainSpec,1,真实校区参考格、尺寸及按行存储的地形一致,通过,96.0
+Scala,services.world.TerrainSpec,1,发布目录内外两份地图使用同一逻辑网格，内图不能替代公开图,通过,79.0
+Scala,services.world.TerrainSpec,1,解析 GID，入口只能在不透明障碍上，公开图不得泄露内部属性,通过,13.0
+Scala,services.world.TerrainSpec,1,拒绝歪斜、错误尺寸、非法地形映射、变换标志、重复字段和无效参考格,通过,11.0
+Scala,services.world.TerrainSpec,1,按路径长度限制过门落点，防止穿墙或跳至断开的区域,通过,8.0
+Scala,services.world.TerrainSpec,1,十组固定的前后端共用视野样例，含 Bresenham 取舍方向不同的斜线,通过,12.0
+Scala,services.world.TerrainSpec,1,视野包含圆周、排除越界及负半径，极大半径和墙面按格心处理,通过,7.0
+Scala,services.world.TerrainSpec,1,可见性、起终点、路径预算和门分别受约束，平局先选较小的 y 和 x,通过,3.0
+Scala,services.world.TerrainSpec,1,枚举三乘三网格全部障碍分布，用独立广搜核对最短路,通过,37.0
+Scala,services.world.WorldSpec,1,"resource recovery preserves fractional intervals, caps, rollback and exact spending",通过,2.0
+Scala,services.world.WorldSpec,1,"zone counts, combined snapshots, opaque ranges and repel outcomes reject impossible states",通过,6.0
+Scala,services.world.WorldSpec,1,"one and many participant clocks respect expiry ordering, renewal and reserved positions",通过,4499.0
+Scala,services.world.WorldSpec,1,"clock sends complete sight once, completes a body once and drops actions at timeout",通过,4644.0
+Scala,services.world.WorldSpec,1,"rollback preserves the old position, balance, input and revision, and releases all claims",通过,5354.0
+Scala,services.world.WorldSpec,1,"real Pilot and Agent share sight, four hits save a knockout and cooldown survives entry",通过,6053.0
+Scala,services.world.WorldSpec,1,manual input is acknowledged on cancellation and a replacement route invalidates old frames,通过,5099.0
+Scala,services.world.WorldSpec,1,renewing temporary control preserves the revision and expired activity cannot resurrect an avatar,通过,5541.0
+Node.js,素材,1,PNG 无损往返，保留透明度并拒绝短数据、坏 CRC、尾随数据及极端尺寸,通过,3.9737
+Node.js,素材,1,源稿重复生成相同角色索引、图集、镜像和脚步,通过,15.053
+Node.js,素材,1,不存在的身体模板、未知颜色、重复编号、默认项受限和越界配饰均失败,通过,14.0378
+Node.js,素材,1,离线快照两次试建相同，草稿使用固定参考格与三色预览瓦片,通过,522.7607
+Node.js,素材,1,模拟取数失败或错误响应，旧快照和正式地图不变,通过,47.2664
+Node.js,素材,1,桥面优先于水域，多边形内院可站立但不连通，投影方向和退化线段正确,通过,24.4889
+Node.js,素材,1,热点拒绝退化、自交、越界、内部重叠和完全重合，允许合法共边,通过,1.3447
+Node.js,素材,1,严格校验 JSON、片区、同区跨场景门、目标锚点和门口四邻,通过,2.1791
+Node.js,素材,1,发行标识与枚举顺序无关，换内容会变化，复算摘要也无法泄露内部字段,通过,229.1924
+Node.js,素材,1,正确摘要仍不能放行被裁掉一行的前景、互换的皮肤行或新增锚点字段,通过,274.9032
+Node.js,素材,1,离线安装与提交分离，竞争提交只能有一位成功，活动和在读槽受到保护,通过,976.3692
+Node.js,打包,1,skill digest and file list must match the final bytes,通过,39.8558
+Node.js,打包,1,"portable ZIP and launchers preserve non-ASCII paths, arguments and exit status",通过,3228.4455
+Node.js,打包,1,JAR validation compares every LAN resource against the actual staged campus and skill,通过,1833.8905
+Vitest,前端,1,tests/apis/sendRequest.test.ts,通过,54
+Vitest,前端,1,tests/apis/contract.test.ts,通过,99
+Vitest,前端,1,tests/apis/validators.test.ts,通过,52
+Vitest,前端,7,tests/apis/frames.test.ts,通过,80
+Vitest,前端,1,tests/apis/live.test.ts,通过,14
+Vitest,前端,6,tests/apis/generator.test.ts,通过,93
+Vitest,前端,9,tests/features/chat.test.ts,通过,34
+Vitest,前端,4,tests/apis/boundaries.test.ts,通过,32
+Vitest,前端,2,tests/apis/worldStore.test.ts,通过,13
+Vitest,前端,3,tests/apis/generatedContract.test.ts,通过,238
+Vitest,前端,10,tests/features/social.test.ts,通过,90
+Vitest,前端,12,tests/pages/WorldPage/world.test.ts,通过,178
+Vitest,前端,10,tests/pages/AgentPage.test.ts,通过,406
+Vitest,前端,10,tests/pages/WorldPage/social.test.tsx,通过,222
+Vitest,前端,6,tests/pages/WorldPage/sceneAssets.test.ts,通过,342
+Vitest,前端,9,tests/features/ChatDock.test.tsx,通过,1202
+Vitest,前端,19,tests/pages/WorldPage/canvas.test.ts,通过,34
+Vitest,前端,7,tests/pages/WorldPage/maps.test.tsx,通过,157
+Vitest,前端,9,tests/features/profile.test.tsx,通过,172
+Vitest,前端,6,tests/pages/CardPage.test.ts,通过,226
+Vitest,前端,5,tests/pages/WorldPage/atlas.test.tsx,通过,288
+Vitest,前端,8,tests/pages/WorldPage/globalFeed.test.ts,通过,159
+Vitest,前端,7,tests/app/auth.test.tsx,通过,389
+Vitest,前端,7,tests/app/session.test.ts,通过,44
+Vitest,前端,3,tests/pages/WorldPage/WorldPage.test.tsx,通过,293
+Vitest,前端,7,tests/dev/DevWorldPage.test.tsx,通过,377
+Vitest,前端,4,tests/pages/DirectoryPage.test.ts,通过,191
+Vitest,前端,6,tests/app/browser.test.ts,通过,52
+Vitest,前端,3,tests/features/socialAcquaint.test.ts,通过,72
+Vitest,前端,6,tests/features/agent.test.tsx,通过,145
+Vitest,前端,2,tests/dev/previewScene.test.ts,通过,316
+Node.js,Agent 工具,1,"15 HTTP tools preserve operation, auth and business input locations",通过,36.7672
+Node.js,Agent 工具,1,incompatible manifest refresh does not rewrite local cache and cannot grant access,通过,1176.3625
+Node.js,Agent 工具,1,"build rejects wider projections, dangling definitions and omitted required fields",通过,190.8666
+Node.js,Agent 工具,1,HTTP status and typed output are checked for the requested operation,通过,9.3466
+Node.js,Agent 工具,1,"portal shortcut, generic calls and scene writes send only trusted headers and never replay",通过,1040.2867
+Node.js,Agent 工具,1,"retries keep identical keys, disclosure prevents the next send and actions optionally wait",通过,1129.6744
+Node.js,Agent 工具,1,test\contracts.types.ts,通过,270.7727
+Node.js,Agent 工具,1,the 20 schemas are closed and tools/call accepts the advertised examples,通过,391.1187
+Node.js,Agent 工具,1,all body modes require original version and retain their own target,通过,12.1246
+Node.js,Agent 工具,1,"unknown target, private fields, malformed coordinates and duplicate JSON are refused",通过,7.2098
+Node.js,Agent 工具,1,"optional greetings, code point bounds, explicit clearing and trusted proposal diffs",通过,7.8651
+Node.js,Agent 工具,1,"line-based JSON-RPC tolerates malformed input, ignores notifications and reports invalid params",通过,814.704
+Node.js,Agent 工具,1,test\fake-server.mjs,通过,276.4633
+Node.js,Agent 工具,1,隔离目录拒绝联接、硬链接及跨界文件，独占锁不能被另一进程移除,通过,896.8127
+Node.js,Agent 工具,1,换绑后持有旧代次的请求无法提交，账号、服务器和秘密文件彼此隔离,通过,1396.7047
+Node.js,Agent 工具,1,只取缺少或有变动的发布文件，第二次下载损坏时第一份也不安装,通过,1193.3991
+Node.js,Agent 工具,1,一次兑换后核对中断、问卷失败、继续 setup，旧凭证不会混入配对请求,通过,1486.7081
+Node.js,Agent 工具,1,宿主替身只增加 ahc 配置，备份原字节，重复注册不重复写,通过,2881.9087
+Node.js,Agent 工具,1,"two clean builds agree, and each installed script works with no neighboring source",通过,12394.278
+Node.js,Agent 工具,1,基址拒绝认证信息、明文公网、点段、转义分隔符和非规范地址,通过,20.6507
+Node.js,Agent 工具,1,回环直连，302 不重发，取消与超时可区分且各发一次,通过,3078.487
+Node.js,Agent 工具,1,NO_PROXY 按域名边界和端口匹配，HTTP 代理收到完整地址,通过,16.5015
+Node.js,Agent 工具,1,拒绝 CONNECT 时错误不包含代理秘密,通过,10.1058
+Node.js,Agent 工具,1,在 CONNECT 等待或 TLS 握手中取消，代理端连接随之关闭,通过,46.1586
+Node.js,Agent 工具,1,HTTPS 经 CONNECT 校验可信证书和目标主机名，隧道内请求不带代理认证,通过,619.3838
+Node.js,Agent 工具,1,中文事件保留顺序、外部来源、门的邻接性与真实零值，JSON 脱敏保留结构,通过,960.3851
+Node.js,Agent 工具,1,本地记忆分开保存同前缀 UUID，保留请示次序、笔记和建议，换绑后不可复用,通过,1001.0388
+Node.js,Agent 工具,1,披露检查覆盖嵌套字段、跨字段拼接、目录和笔记，永久群需再次核实成员权限,通过,1605.6757
+Node.js,Agent 工具,1,单次等待在整批写出后才提交，失败、取消、重复提交与换代均不跳过进度,通过,1026.1617
+Node.js,Agent 工具,1,自动行为只处理当前且可代办的来件，重复、过期和永久邀请不生效，门必须明确操作,通过,1.6755
+Node.js,Agent 工具,1,常驻等待按交付分段推进，输出期间保留下一批，旧读数更新，401 后停止旧代请求,通过,3690.7538
+Node.js,Agent 工具,1,主人接管暂停长轮询和自动起步，重新授权后按新位置处理，空批不覆盖 Idle,通过,21297.2678
+Node.js,Agent 工具,1,显式 Idle 先于首次等待也不会被覆盖，限流后按服务端时间重试，CLI 不可抢占锁,通过,1414.735
+Node.js,NPC,1,拒绝目录穿越、未知配置、驻留与自动走动冲突、重复授权、缺失披露和超长文本,通过,5.1432
+Node.js,NPC,1,主动搭话受双方较小配额、滚动窗口、已联系对象、距离、关系及费用限制,通过,4.3673
+Node.js,NPC,1,只回应有效临时来件，好友限定需可核对，不自动接永久群或重复赴圈,通过,3.5058
+Node.js,NPC,1,总图可回复已授权私聊，永久好友、圈内资格、系统行、本人行与风险仍须复核,通过,3.2361
+Node.js,NPC,1,程序与模型共享同一回复目标、同一个键，模型只接收单会话的必要内容,通过,3.0286
+Node.js,NPC,1,仅相邻同区门可选，默认等待，禁止附加参数，Body 绑定原观察版本,通过,0.6511
+Node.js,NPC,1,同一会话的两种驱动走相同鉴权和发送流程，提交前收紧问卷则放弃决定,通过,1940.056
+Node.js,NPC,1,未确认的回复保留原键，重启按完整会话查回本人发言，不另发一次,通过,814.7882
+Node.js,NPC,1,私聊补看按 before 排除上界，换代缺口重新观察，成功回执后提交整对游标,通过,1730.982
+Node.js,NPC,1,程序默认不过门，明确选门仅发送原版本和入口，失去邻接、入口或控制权均废弃,通过,2265.2439
+Node.js,NPC,1,过门回执丢失只核对目标和新版本，无落点时不退区或另付入区费用,通过,1665.6519
+Node.js,NPC,1,总图只有开放、有名额、付得起且再次核实的本区可入,通过,1166.6702
+Node.js,NPC,1,超时、模型夹带字段、吊销、重复等待、主动停机均不写入且释放值守锁,通过,2475.2803
+Node.js,NPC,1,虚拟时钟核对闸门、限流和重试上限，重复等待立即报错,通过,0.7725
+Node.js,NPC,1,一个账号仍在等待时另一个账号可独立值守，重绑使迟到的决定失效,通过,1273.1988
+Playwright,e2e/account.spec.ts,1,预览、注册、刷新和登出,通过,
+Playwright,e2e/account.spec.ts,1,发布名片并用另一账号查找,通过,
+Playwright,e2e/account.spec.ts,1,隐身、全服等待与帮助页,通过,
+Playwright,e2e/account.spec.ts,1,独立登录后只退出一份会话,通过,
+Playwright,e2e/agent.spec.ts,1,配对、托管和两种来源的消息,通过,
+Playwright,e2e/agent.spec.ts,1,一份私人请示跨页关闭,通过,
+Playwright,e2e/agent.spec.ts,1,接管暂停行动，撤销使身份失效,通过,
+Playwright,e2e/devworld.spec.ts,1,只分发本轮构建的五个公开 Agent 文件,通过,
+Playwright,e2e/devworld.spec.ts,1,开发资源只公开同一版投影，不暴露清单、私有地形和源稿,通过,
+Playwright,e2e/devworld.spec.ts,1,离线预览可以走路、查看、选点和聊天，刷新只恢复虚构样例,通过,
+Playwright,e2e/devworld.spec.ts,1,窄屏聊天覆盖地图，场景不存在时可以返回默认场景,通过,
+Playwright,e2e/social.spec.ts,1,双账号私聊、离线补取和屏蔽,通过,
+Playwright,e2e/social.spec.ts,1,四人从临时圈到永久群,通过,
+Playwright,e2e/visual.spec.ts,1,桌面与窄屏各页、画布和浮层,通过,
+Playwright,e2e/world.spec.ts,1,主页与世界页交接,通过,
+Playwright,e2e/world.spec.ts,1,键盘、点选、障碍与视野,通过,
+Playwright,e2e/world.spec.ts,1,桌面和触屏的画布交互,通过,
+Playwright,e2e/world.spec.ts,1,接回原页面后旧请求仍无效,通过,
+Playwright,e2e/latency.spec.ts,1,十名操作者连续移动六十秒 @load,通过,
+Playwright,e2e/latency.spec.ts,1,二十次有效点击 @load,通过,
+Playwright,e2e/latency.spec.ts,1,五十次独立进入视野唤醒 @load,通过,
+Python,deploy/tests/test_operations.py,1,test_bad_catalog_and_wrong_postgres_version,通过,
+Python,deploy/tests/test_operations.py,1,test_dump_interruption_preserves_previous_record,通过,
+Python,deploy/tests/test_operations.py,1,test_offsite_failure_keeps_verified_local_dump,通过,
+Python,deploy/tests/test_operations.py,1,test_bad_dump_cannot_start_pg_restore,通过,
+Python,deploy/tests/test_operations.py,1,test_invalid_inputs_and_mismatched_catalog,通过,
+Python,deploy/tests/test_operations.py,1,test_maintenance_and_backup_cannot_overlap,通过,
+Python,deploy/tests/test_operations.py,1,test_real_campus_matches_node_manifest,通过,
+Python,deploy/tests/test_operations.py,1,test_recovery_declines_real_db_and_untrusted_ids,通过,
+Python,deploy/tests/test_operations.py,1,test_backup_interruption_restarts_only_original,通过,
+Python,deploy/tests/test_operations.py,1,test_failed_probe_only_recovers_reviewed_version_and_still_fails,通过,
+Python,deploy/tests/test_operations.py,1,test_unverified_reverse_compatibility_stays_closed,通过,
+Python,deploy/tests/test_operations.py,1,test_wrong_target_never_closes_an_open_gate,通过,

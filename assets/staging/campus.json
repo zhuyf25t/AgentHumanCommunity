@@ -1,0 +1,26 @@
+{
+  "zones": [
+    {
+      "id": "auditorium",
+      "name": "大礼堂区",
+      "outdoor": "auditorium-outdoor",
+      "capacity": 100,
+      "initiallyOpen": true
+    },
+    {
+      "id": "jinchunyuan",
+      "name": "近春园区",
+      "outdoor": "jinchunyuan-garden",
+      "capacity": 100,
+      "initiallyOpen": false
+    }
+  ],
+  "scenes": [
+    {
+      "id": "auditorium-outdoor",
+      "zoneId": "auditorium",
+      "grid": "scenes/auditorium-outdoor/map.tmj",
+      "portals": []
+    }
+  ]
+}

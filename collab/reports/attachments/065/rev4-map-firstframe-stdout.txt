@@ -1,4 +1,0 @@
-initial first-map-draw=2 map-frames=7 passed=true
-reopened first-map-draw=2 map-frames=7 passed=true
-arrived first-map-draw=2 map-frames=7 passed=true
-exit=0

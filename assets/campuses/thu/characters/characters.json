@@ -1,0 +1,83 @@
+{
+  "size": 16,
+  "defaultSkin": "default",
+  "directions": [
+    "S",
+    "E",
+    "N",
+    "W"
+  ],
+  "steps": [
+    0,
+    1,
+    2
+  ],
+  "series": [
+    {
+      "id": "campus",
+      "name": "校园日常",
+      "skins": [
+        {
+          "id": "default",
+          "name": "默认形象",
+          "row": 0,
+          "access": "public"
+        },
+        {
+          "id": "campus.runner",
+          "name": "晨跑达人",
+          "row": 1,
+          "access": "public"
+        },
+        {
+          "id": "campus.painter",
+          "name": "美院画手",
+          "row": 2,
+          "access": "public"
+        },
+        {
+          "id": "campus.coder",
+          "name": "熬夜码农",
+          "row": 3,
+          "access": "public"
+        },
+        {
+          "id": "campus.musician",
+          "name": "乐队主唱",
+          "row": 4,
+          "access": "public"
+        },
+        {
+          "id": "campus.gardener",
+          "name": "草帽农学生",
+          "row": 5,
+          "access": "public"
+        },
+        {
+          "id": "campus.cyclist",
+          "name": "骑车赶早八",
+          "row": 6,
+          "access": "public"
+        },
+        {
+          "id": "campus.dreamer",
+          "name": "睡不醒星人",
+          "row": 7,
+          "access": "public"
+        }
+      ]
+    },
+    {
+      "id": "agent",
+      "name": "Agent 小队",
+      "skins": [
+        {
+          "id": "agent.owl",
+          "name": "夜航鸮",
+          "row": 8,
+          "access": "restricted"
+        }
+      ]
+    }
+  ]
+}

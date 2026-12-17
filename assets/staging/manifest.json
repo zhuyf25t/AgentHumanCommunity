@@ -1,0 +1,66 @@
+{
+  "campus": "thu",
+  "release": "rel-b72a0969ca1c09d8d932167be2284fbe309929a468c7c9464dbe546b29010659",
+  "files": [
+    {
+      "path": "ATTRIBUTION.md",
+      "length": 1496,
+      "sha256": "765d18daf9bd47f22f5ba29b0c41c28d706e62efeb8c22f06045b4ee6774cb4a"
+    },
+    {
+      "path": "campus.json",
+      "length": 506,
+      "sha256": "657cce2932250ec3ef1a5ef39c53f35e5fc74a5e98e606f1725d426a14d27812"
+    },
+    {
+      "path": "public/atlas/campus.png",
+      "length": 871935,
+      "sha256": "ebe3d529cc9119c5835359f523082e7205ea34f5e1e48bbd46ac83750e4bde65"
+    },
+    {
+      "path": "public/atlas/regions.json",
+      "length": 1215,
+      "sha256": "8a2d88568f98e7ab547f7f09dcf8db468b5aa6da069add867528efe2137d7599"
+    },
+    {
+      "path": "public/characters/characters.json",
+      "length": 1575,
+      "sha256": "df151824091a898c488c8a90cdcd886e95a5a8b495fe34b69cb17c877c4fd569"
+    },
+    {
+      "path": "public/characters/characters.png",
+      "length": 3014,
+      "sha256": "c2101eb496aa0dfdfc2e1deb02b0cda0054d61ce5cac26010b1ad38cea565f08"
+    },
+    {
+      "path": "public/scenes/auditorium-outdoor/foreground.png",
+      "length": 66722,
+      "sha256": "fa55f34aed3cbf7f16ee3cf5426b339f9d73b0756e33ed696d3443d94870ba53"
+    },
+    {
+      "path": "public/scenes/auditorium-outdoor/ground.png",
+      "length": 358794,
+      "sha256": "d4371ff7500f950fc47378f07f0ae3161f2ea3db346d5723bdcd4884f693c122"
+    },
+    {
+      "path": "public/scenes/auditorium-outdoor/inspect.json",
+      "length": 125,
+      "sha256": "4a3b8a4a9c9cacdbc81bfc27ad3dc1cfa1facb3764dd23f92671acad6e612b1a"
+    },
+    {
+      "path": "public/scenes/auditorium-outdoor/map.tmj",
+      "length": 84037,
+      "sha256": "15306fc79d604e04156339012c57460f0a7e50853b3205aa717e1ec7a0d86265"
+    },
+    {
+      "path": "public/scenes/auditorium-outdoor/portals.json",
+      "length": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "scenes/auditorium-outdoor/map.tmj",
+      "length": 84248,
+      "sha256": "c0139e6493cb796b3a84ace9db695f8a5d00c16566957df040af08d5e5d07377"
+    }
+  ]
+}

@@ -1,0 +1,240 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, expect, expectTypeOf, it, vi } from 'vitest'
+import type { ComponentProps } from 'react'
+import { ConversationIdSchema } from '@/apis/chat/objects/ConversationId'
+import { MessageSchema } from '@/apis/chat/objects/messages/Message'
+import { ClearResultSchema } from '@/apis/chat/objects/apiTypes/ClearResult'
+import { InboxEntrySchema } from '@/apis/chat/objects/apiTypes/InboxEntry'
+import { RelationsSchema } from '@/apis/social/objects/apiTypes/Relations'
+import { InvitationSchema } from '@/apis/social/objects/invitations/Invitation'
+import { WorldInfoSchema } from '@/apis/world/objects/apiTypes/campus/WorldInfo'
+import { getSessionVersion, useSession } from '@/app/session/sessionStore'
+import { ChatDock } from '@/features/chat/ChatDock'
+import { getChatSnap, openThread, resetChat, setChatExpanded, setGlobalChat, showDockView, updateHistory } from '@/features/chat/chatStore'
+import { mergeHistory } from '@/features/chat/functions/history'
+import { useClearHistory } from '@/features/chat/hooks/useClearHistory'
+import { useConversation } from '@/features/chat/hooks/useConversation'
+import type { ConversationController } from '@/features/chat/objects/ConversationController'
+import { applySocialRelay, resetSocial, updateSocial } from '@/features/social/socialStore'
+import { setWorldInfo } from '@/features/world/stores/worldStore'
+import type { BrowserRequest } from '@/platform/http/BrowserRequest'
+import type { Outcome } from '@/platform/http/Outcome'
+import { fixtures } from '../apis/samples'
+import { another, at, delayed, login, me, peer, uuid } from './socialFixtures'
+
+const request = vi.fn<(input:BrowserRequest) => Promise<Outcome<unknown>>>()
+vi.mock('@/platform/http/sendRequest', () => ({
+  sendRequest:(input:BrowserRequest) => request(input)
+}))
+
+const a = ConversationIdSchema.parse(uuid(19))
+const b = ConversationIdSchema.parse(uuid(20))
+const relations = RelationsSchema.parse({
+  friends:[{other:peer,conversation:a,tier:{kind:'Permanent'}},{other:another,conversation:b,tier:{kind:'Permanent'}}],
+  incoming:[],outgoing:[],groups:[],circles:[],blocked:[]
+})
+function message(seq:number,body='消息',id=peer) {
+  return MessageSchema.parse({conversation:a,author:{kind:'Player',id,via:'Human'},body,sentAt:at(seq),flags:[],seq})
+}
+function preview(n:number) {
+  return InboxEntrySchema.parse({conversation:a,channel:{kind:'Direct'},last:message(n), unread:n})
+}
+function ok<T>(result:T):Outcome<T> {return {kind:'succeeded',result}}
+const timeout:Outcome<never> = {kind:'failed',failure:{kind:'transport',reason:'timeout',message:'请求超时'}}
+const refresh = vi.fn()
+function Dock() {
+  const session = useSession()
+  const accountId = session.kind === 'signedIn' ? session.actor.account.id : null
+  const conversation = useConversation(accountId, refresh, 'home')
+  return accountId && <ChatDock key={getSessionVersion()} variant="home" accountId={accountId} conversation={conversation} refresh={refresh} />
+}
+function requests(action:BrowserRequest['operation']) {
+  return request.mock.calls.map(([req])=>req).filter(req => req.operation === action)
+}
+function sends() {
+  return request.mock.calls.flatMap(([req]) => req.operation === 'Send' ? [req.input] : [])
+}
+beforeEach(() => {
+  login()
+  resetChat()
+  resetSocial()
+  setWorldInfo(WorldInfoSchema.parse(fixtures.info))
+  updateSocial(state => ({...state,relations:{kind:'ready',data:relations},inbox:{kind:'ready',data:[preview(1)]}}))
+  openThread(a,'contacts')
+  request.mockReset()
+  refresh.mockReset()
+  request.mockImplementation(async req => req.operation==='GetHistory' ? ok([]) :
+    req.operation==='MarkRead' ? ok(undefined) : timeout)
+})
+afterEach(() => { cleanup(); resetChat(); resetSocial(); vi.restoreAllMocks() })
+
+it('主页不允许空账号或全服入口，只读控制器不提供发送方法', () => {
+  type Home = Extract<ComponentProps<typeof ChatDock>,{variant:'home'}>
+  type Locked = Exclude<ConversationController['access'],{kind:'writable'}>
+  expectTypeOf<null>().not.toMatchTypeOf<Home['accountId']>()
+  expectTypeOf<string>().not.toMatchTypeOf<Home['globalChat']>()
+  expectTypeOf<Locked>().not.toHaveProperty('send')
+})
+
+it('中文组字、切换草稿和重复按键不会误发，换号清除编辑器', async () => {
+  request.mockImplementation(async req => req.operation === 'Send' ? ok(message(1,req.input.body,me)) :
+    req.operation === 'GetHistory' ? ok([]) : req.operation === 'MarkRead' ? ok(undefined) : timeout)
+  render(<Dock />)
+  const input = screen.getByTestId('chat-input')
+  fireEvent.compositionStart(input)
+  fireEvent.change(input,{target:{value:'今天'}})
+  fireEvent.keyDown(input,{key:'Enter'})
+  fireEvent.compositionEnd(input)
+  fireEvent.keyDown(input,{key:'Enter',keyCode:229})
+  fireEvent.keyDown(input,{key:'Enter',repeat:true})
+  fireEvent.keyDown(input,{key:'Enter',shiftKey:true})
+  expect(sends()).toEqual([])
+  act(() => openThread(b))
+  expect(screen.getByTestId('chat-input')).toHaveProperty('value','')
+  fireEvent.change(screen.getByTestId('chat-input'),{target:{value:'另一段草稿'}})
+  act(() => openThread(a))
+  expect(screen.getByTestId('chat-input')).toHaveProperty('value','今天')
+  fireEvent.keyDown(screen.getByTestId('chat-input'),{key:'Enter'})
+  await waitFor(() => expect(screen.getByTestId('chat-input')).toHaveProperty('value',''))
+  expect(sends()).toMatchObject([{conversation:a,body:'今天'}])
+  act(() => openThread(b))
+  expect(screen.getByTestId('chat-input')).toHaveProperty('value','另一段草稿')
+  act(() => login())
+  expect(screen.getByTestId('chat-input')).toHaveProperty('value','')
+  await act(async () => { await Promise.resolve() })
+})
+
+it('未确认的发送重用规范正文和原键，成功后另一次同文意图获得新键', async () => {
+  let count = 0
+  request.mockImplementation(async req => {
+    if (req.operation==='Send') return ++count === 1 ? timeout : ok(message(count-1,req.input.body,me))
+    return req.operation==='GetHistory' ? ok([]) : timeout
+  })
+  render(<Dock />)
+  const input = screen.getByTestId('chat-input')
+  fireEvent.change(input,{target:{value:' 晚安 '}})
+  fireEvent.click(screen.getByTestId('chat-send'))
+  await screen.findByTestId('chat-error')
+  expect(input).toHaveProperty('value',' 晚安 ')
+  fireEvent.change(input,{target:{value:'晚安'}})
+  fireEvent.click(screen.getByTestId('chat-send'))
+  await waitFor(() => expect(input).toHaveProperty('value',''))
+  fireEvent.change(input,{target:{value:'晚安'}})
+  fireEvent.click(screen.getByTestId('chat-send'))
+  await waitFor(() => expect(input).toHaveProperty('value',''))
+  const sent = sends()
+  expect(sent).toHaveLength(3)
+  expect(sent[1]).toEqual(sent[0])
+  expect(sent[2]?.key).not.toEqual(sent[0]?.key)
+})
+
+it('首次清空超时，重试坚持确认时的序号 5，保留途中收到的 6', async () => {
+  updateSocial(s=>({...s,inbox:{kind:'ready',data:[preview(5)]}}))
+  updateHistory(a, old=>mergeHistory(a,old,[message(4)]))
+  request.mockResolvedValueOnce(timeout).mockResolvedValueOnce(ok(ClearResultSchema.parse({conversation:a,clearedTo:5})))
+  const hook = renderHook(()=>useClearHistory(a,refresh))
+  await act(async () => { await hook.result.current.clear() })
+  expect(getChatSnap().histories.get(a)?.messages).toHaveLength(1)
+  applySocialRelay(me,{kind:'Chat',event:{kind:'Posted',message:message(6)}})
+  await act(async () => { await hook.result.current.clear() })
+  expect(requests('ClearHistory')).toMatchObject([{input:{upTo:5}},{input:{upTo:5}}])
+  expect(getChatSnap().histories.get(a)?.messages).toEqual([message(6)])
+  expect(getChatSnap().histories.get(a)?.reportedTo).toBe(5)
+})
+
+it('已读串行，遮挡期间不追加上报，关闭全服并展开才补读', async () => {
+  const first = delayed<Outcome<void>>()
+  let count = 0
+  request.mockImplementation(async req => {
+    if (req.operation === 'GetHistory') return ok(count ? [message(2),message(1)] : [message(1)])
+    if (req.operation === 'MarkRead') return ++count === 1 ? first.promise : ok(undefined)
+    return timeout
+  })
+  renderHook(()=>useConversation(me,refresh,'world',[]))
+  await waitFor(()=>expect(requests('MarkRead')).toHaveLength(1))
+  act(()=>{applySocialRelay(me,{kind:'Chat',event:{kind:'Posted',message:message(2)}})})
+  expect(requests('MarkRead')).toHaveLength(1)
+  act(()=>setGlobalChat(true))
+  await act(async ()=>{first.finish(ok(undefined))})
+  expect(requests('MarkRead')).toHaveLength(1)
+  act(()=>{setChatExpanded(false);setGlobalChat(false)})
+  expect(requests('MarkRead')).toHaveLength(1)
+  act(()=>setChatExpanded(true))
+  await waitFor(()=>expect(requests('MarkRead')).toMatchObject([{input:{upTo:1}},{input:{upTo:2}}]))
+  expect(getChatSnap().histories.get(a)?.reportedTo).toBe(2)
+  act(()=>showDockView('requests'))
+  expect(getChatSnap().open).toBeNull()
+})
+
+it('切走后迟到的首页不会覆盖当前会话或上报旧会话的已读', async () => {
+  const response = delayed<Outcome<unknown>>()
+  request.mockImplementation(async req => req.operation==='GetHistory' ? req.input.conversation === a ? response.promise : ok([]) : timeout)
+  renderHook(()=>useConversation(me,refresh,'home'))
+  await waitFor(()=>expect(requests('GetHistory')).toHaveLength(1))
+  act(()=>openThread(b))
+  await act(async()=>{response.finish(ok([message(9)]))})
+  expect(requests('MarkRead')).toHaveLength(0)
+  expect(getChatSnap().histories.has(a)).toBe(false)
+  expect(getChatSnap().open).toBe(b)
+})
+
+it('批量忽略以点击时的 20 条为准，后续补入两条不被提交', async () => {
+  const invitations = Array.from({length:22},(_,index) => InvitationSchema.parse({
+    from:uuid(100+index),to:me,subject:{kind:'Acquaint'},expiresAt:new Date(Date.now()+600000).toISOString()
+  }))
+  const original = invitations.slice(0,20)
+  const incoming = invitations.slice(20)
+  updateSocial(s => ({...s,relations:{kind:'ready',data:{...relations,incoming:original}}}))
+  showDockView('requests')
+  let n = 0
+  request.mockImplementation(async req => {
+    if (req.operation === 'GetRequests') return ok({pending:n ? incoming : original,queued:n ? 0 : 2,missed:[]})
+    if (req.operation === 'RespondFriend') {
+      if (++n===1) updateSocial(s=>({...s,relations:{kind:'ready',data:{...relations,incoming:invitations}}}))
+      return ok(relations)
+    }
+    return timeout
+  })
+  render(<Dock />)
+  const ignore = await screen.findByText('全部忽略')
+  await act(async () => { fireEvent.click(ignore) })
+  await waitFor(()=>expect(requests('GetRequests').length).toBe(2))
+  expect(screen.getAllByTestId('request-row')).toHaveLength(2)
+  expect(requests('RespondFriend').map(r => r.input)).toEqual(original.map(({from,subject})=>({from,subject,accept:false})))
+}, 15000)
+
+it('已读等待期间到达新的正文，首个回执确认后立即推进新目标', async () => {
+  const first = delayed<Outcome<void>>()
+  let sent = 0
+  request.mockImplementation(async req => {
+    if (req.operation === 'GetHistory') return ok([message(1)])
+    if (req.operation === 'MarkRead') return ++sent === 1 ? first.promise : ok(undefined)
+    return timeout
+  })
+  renderHook(()=>useConversation(me,refresh,'home'))
+  await waitFor(()=>expect(requests('MarkRead')).toHaveLength(1))
+  act(()=>{applySocialRelay(me,{kind:'Chat',event:{kind:'Posted',message:message(2)}})})
+  expect(requests('MarkRead')).toHaveLength(1)
+  await act(async ()=>{first.finish(ok(undefined))})
+  await waitFor(()=>expect(requests('MarkRead')).toMatchObject([{input:{upTo:1}},{input:{upTo:2}}]))
+})
+
+it('主页读回执未返回时切换到世界页，同账号同会话不会并行提交已读', async () => {
+  const pending = delayed<Outcome<void>>()
+  let highest = 1
+  request.mockImplementation(async req => {
+    if (req.operation === 'GetHistory') return ok(highest===1 ? [message(1)] : [message(2),message(1)])
+    if (req.operation === 'MarkRead') return req.input.upTo === 1 ? pending.promise : ok(undefined)
+    return timeout
+  })
+  const home = renderHook(()=>useConversation(me,refresh,'home'))
+  await waitFor(()=>expect(requests('MarkRead')).toHaveLength(1))
+  home.unmount()
+  highest = 2
+  renderHook(()=>useConversation(me,refresh,'world'))
+  await waitFor(()=>expect(getChatSnap().histories.get(a)?.messages).toHaveLength(2))
+  expect(requests('MarkRead')).toHaveLength(1)
+  await act(async()=>{pending.finish(ok(undefined))})
+  await waitFor(()=>expect(requests('MarkRead')).toMatchObject([{input:{upTo:1}},{input:{upTo:2}}]))
+})

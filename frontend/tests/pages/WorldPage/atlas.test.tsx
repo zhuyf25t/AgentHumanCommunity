@@ -1,0 +1,227 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, renderHook, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { GetCrowdsAPI } from '@/apis/community/crowds/GetCrowdsAPI'
+import { SetVisibilityAPI } from '@/apis/community/crowds/SetVisibilityAPI'
+import { CrowdMapSchema, type CrowdMap } from '@/apis/community/objects/apiTypes/CrowdMap'
+import { AccountIdSchema } from '@/apis/identity/objects/AccountId'
+import { PilotLeaseIdSchema } from '@/apis/realtime/objects/PilotLeaseId'
+import { ReleaseIdSchema } from '@/apis/system/objects/ReleaseId'
+import { GetAtlasAPI } from '@/apis/world/campus/GetAtlasAPI'
+import { GameRulesSchema } from '@/apis/world/objects/GameRules'
+import { WorldRevisionSchema } from '@/apis/world/objects/WorldRevision'
+import { AtlasSnapshotSchema, type AtlasSnapshot } from '@/apis/world/objects/apiTypes/campus/AtlasSnapshot'
+import { SceneIdSchema, type SceneId } from '@/apis/world/objects/campus/SceneId'
+import { ZoneIdSchema } from '@/apis/world/objects/campus/ZoneId'
+import type { LiveWorld } from '@/features/world/objects/LiveWorld'
+import { CampusAtlas } from '@/pages/WorldPage/components/CampusAtlas'
+import { loadAtlasArt, RegionsSchema } from '@/pages/WorldPage/components/CampusAtlas/atlasArt'
+import { useCampusAtlas } from '@/pages/WorldPage/components/CampusAtlas/useCampusAtlas'
+import { worldControl } from '@/pages/WorldPage/functions/control/worldControl'
+import type { TravelController } from '@/pages/WorldPage/hooks/travel/useTravel'
+import { useCrowds } from '@/pages/WorldPage/hooks/useCrowds'
+import type { Outcome } from '@/platform/http/Outcome'
+import { fixtures } from '../../apis/samples'
+
+const release = ReleaseIdSchema.parse('rel-' + '2'.repeat(64))
+const revision = WorldRevisionSchema.parse(fixtures.revision)
+const owner = AccountIdSchema.parse(fixtures.a)
+const rules = GameRulesSchema.parse(fixtures.rules)
+const scene = SceneIdSchema.parse('outside')
+const id = ZoneIdSchema.parse('open')
+const atlas = AtlasSnapshotSchema.parse({
+  sampledAt: fixtures.at, revision, mp: 20,
+  zones: [
+    { zoneId: 'closed', name: '同名', online: 0, capacity: 100, isOpen: false },
+    { zoneId: 'full', name: '已满区', online: 100, capacity: 100, isOpen: true },
+    { zoneId: id, name: '同名', online: 1, capacity: 100, isOpen: true }
+  ]
+})
+const area = {
+  width: 100, height: 120,
+  regions: [{ zoneId: id, polygon: [{ x: 0, y: 0 }, { x: 20, y: 0 }, { x: 0, y: 30 }] }]
+}
+
+function pilot(location?: SceneId): LiveWorld {
+  return {
+    accountId: owner,
+    connection: { kind: 'live', view: 'world', role: 'Pilot' },
+    lease: PilotLeaseIdSchema.parse(fixtures.b),
+    gate: {
+      presence: { delegation: 'Human', revision, worldPages: 1, ...(location ? { scene: location } : {}) },
+      blockers: ['AgentOffline', 'HumanControl']
+    },
+    self: null,
+    others: new Map(),
+    resolvedThrough: null
+  }
+}
+
+let live: LiveWorld
+const subscribers = new Set<() => void>()
+const image = new Image()
+const index = { release }
+const getImage = vi.fn(async () => image)
+vi.mock('@/platform/art/resources', () => ({
+  subscribeAssets(listener: () => void) {
+    subscribers.add(listener)
+    return () => { subscribers.delete(listener) }
+  },
+  readAssets: () => index,
+  assetImage: () => getImage(),
+  assetText: async () => JSON.stringify(area)
+}))
+vi.mock('@/features/world/stores/liveWorldStore', () => ({
+  getLiveWorldSnap: () => live,
+  useLiveWorldSelect: <T,>(selector: (value: LiveWorld) => T) => selector(live)
+}))
+vi.mock('@/features/world/stores/worldStore', () => ({ getWorldInfoSnap: () => ({ rules }) }))
+vi.mock('@/app/session/sessionStore', () => ({
+  isAccount: (value: string) => value === owner,
+  getSessionVersion: () => 1,
+  onSessionChange: () => vi.fn(),
+  expireSession: vi.fn(() => false)
+}))
+
+function deferred<T>() {
+  let complete: (value: T) => void
+  const promise = new Promise<T>(resolve => { complete = resolve })
+  return { promise, resolve: (value: T) => complete(value) }
+}
+
+beforeEach(() => {
+  live = pilot()
+  Object.defineProperties(image, {
+    naturalWidth: { configurable: true, value: 100 },
+    naturalHeight: { configurable: true, value: 120 }
+  })
+  Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+    configurable: true, value: () => ({ drawImage: vi.fn() })
+  })
+})
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+  vi.clearAllMocks()
+  subscribers.clear()
+})
+
+it('严格验证总图尺寸、越界顶点、片区编号和图片自然宽度', async () => {
+  expect(RegionsSchema.safeParse(area).success).toBe(true)
+  expect(RegionsSchema.safeParse({ ...area, width: 20 }).success).toBe(false)
+  expect(RegionsSchema.safeParse({ ...area, regions: [...area.regions, ...area.regions] }).success).toBe(false)
+  Object.defineProperty(image, 'naturalWidth', { configurable: true, value: 99 })
+  await expect(loadAtlasArt(release, new AbortController().signal)).rejects.toThrow('尺寸')
+})
+
+it('同名两区按 ID 分别选择，维护、满员、旁观和余额不足禁用确认，点击轮廓不扣费', async () => {
+  const enter = vi.fn()
+  const refresh = vi.fn()
+  const screen = render(<CampusAtlas kind="select" snapshot={atlas} rules={rules} refresh={refresh} enter={enter} />)
+  const confirm = screen.getByTestId('atlas-confirm')
+  for (const zone of ['closed', 'full']) {
+    fireEvent.click(screen.getByTestId('atlas-zone-' + zone))
+    expect(confirm.hasAttribute('disabled')).toBe(true)
+  }
+  fireEvent.click(await screen.findByTestId('atlas-region-open'))
+  expect(confirm.hasAttribute('disabled')).toBe(false)
+  expect(enter).not.toHaveBeenCalled()
+  fireEvent.click(confirm)
+  expect(enter).toHaveBeenCalledWith(id)
+  screen.rerender(<CampusAtlas kind="select" snapshot={atlas} rules={rules} refresh={refresh} enter={null} />)
+  expect(confirm.hasAttribute('disabled')).toBe(true)
+  const insufficient = AtlasSnapshotSchema.parse({ ...atlas, mp: 19.99 })
+  screen.rerender(<CampusAtlas kind="select" snapshot={insufficient} rules={rules} refresh={refresh} enter={enter} />)
+  expect(confirm.hasAttribute('disabled')).toBe(true)
+  expect(screen.getByText('MP 不足')).toBeTruthy()
+  fireEvent.click(screen.getByText('刷新人数'))
+  expect(refresh).toHaveBeenCalledOnce()
+})
+
+it('底图失败仍可用片区列表选择，预览不显示人数和入口', async () => {
+  getImage.mockRejectedValueOnce(new Error('无法加载'))
+  const enter = vi.fn()
+  const screen = render(<CampusAtlas kind="select" snapshot={atlas} rules={rules} refresh={vi.fn()} enter={enter} />)
+  expect(await screen.findByText('校园底图暂时不可用')).toBeTruthy()
+  fireEvent.click(screen.getByTestId('atlas-zone-open'))
+  fireEvent.click(screen.getByTestId('atlas-confirm'))
+  expect(enter).toHaveBeenCalledOnce()
+  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
+    configurable: true, value(this: HTMLDialogElement) { this.open = true }
+  })
+  Object.defineProperty(HTMLDialogElement.prototype, 'close', {
+    configurable: true, value(this: HTMLDialogElement) { this.open = false }
+  })
+  const close = vi.fn()
+  screen.rerender(<CampusAtlas kind="preview" close={close} />)
+  expect(await screen.findByTestId('atlas-picture')).toBeTruthy()
+  expect(screen.queryByTestId('atlas-region-open')).toBeNull()
+  expect(screen.queryByTestId('atlas-confirm')).toBeNull()
+  expect(screen.queryByText(/余额/)).toBeNull()
+  fireEvent.click(screen.getByText('关闭预览'))
+  expect(close).toHaveBeenCalledOnce()
+})
+
+it('进入前复核快照，收到同一发行号也刷新，入区后旧读取不能回填，离区单独确认', async () => {
+  const slow = deferred<Outcome<AtlasSnapshot>>()
+  const get = vi.spyOn(GetAtlasAPI.prototype, 'send')
+    .mockResolvedValueOnce({ kind: 'succeeded', result: atlas }).mockReturnValueOnce(slow.promise)
+  const submit = vi.fn<TravelController['submit']>().mockResolvedValue(undefined)
+  const useAtlas = () => useCampusAtlas(live, worldControl(live, Date.now()), { state: { kind: 'idle' }, submit })
+  const { result, rerender } = renderHook(useAtlas)
+  await waitFor(() => expect(result.current.atlas.kind).toBe('ready'))
+  const first = result.current
+  await first.enter(ZoneIdSchema.parse('closed'))
+  await first.enter(ZoneIdSchema.parse('full'))
+  expect(submit).not.toHaveBeenCalled()
+  await first.enter(id)
+  expect(submit).toHaveBeenCalledOnce()
+  const call = submit.mock.calls[0]
+  expect(call?.[0].target).toEqual({ kind: 'enter', zoneId: id })
+  expect(call?.[1](live)).toBe(true)
+  act(() => { for (const notify of subscribers) notify() })
+  expect(result.current.atlas.kind).toBe('ready')
+  expect(result.current.refreshState.kind).toBe('submitting')
+  expect(call?.[1](live)).toBe(false)
+  await first.enter(id)
+  expect(submit).toHaveBeenCalledOnce()
+  live = pilot(scene)
+  rerender()
+  expect(result.current.atlas.kind).toBe('idle')
+  await act(async () => { slow.resolve({ kind: 'succeeded', result: atlas }); await slow.promise })
+  expect(result.current.atlas.kind).toBe('idle')
+  await result.current.leave()
+  expect(submit.mock.calls[1]?.[0].target.kind).toBe('leave')
+  expect(get).toHaveBeenCalledTimes(2)
+  expect(subscribers.size).toBe(0)
+})
+
+it('隐身成功拒绝早期读取，阻止重复写入，切换场景立即撤下旧人群', async () => {
+  live = pilot(scene)
+  const visible = CrowdMapSchema.parse({ scene, invisible: false, crowds: [] })
+  const slow = deferred<Outcome<CrowdMap>>()
+  const fresh = deferred<Outcome<CrowdMap>>()
+  const get = vi.spyOn(GetCrowdsAPI.prototype, 'send')
+    .mockResolvedValueOnce({ kind: 'succeeded', result: visible })
+    .mockReturnValueOnce(slow.promise)
+    .mockReturnValueOnce(fresh.promise)
+    .mockResolvedValue({ kind: 'succeeded', result: visible })
+  const set = vi.spyOn(SetVisibilityAPI.prototype, 'send').mockResolvedValue({ kind: 'succeeded', result: { invisible: true } })
+  const { result, rerender } = renderHook(() => useCrowds(owner))
+  await waitFor(() => expect(result.current.snapshot.kind).toBe('ready'))
+  act(() => { result.current.refresh() })
+  await act(async () => {
+    result.current.setInvisible(true)
+    result.current.setInvisible(true)
+  })
+  expect(set).toHaveBeenCalledOnce()
+  await act(async () => { slow.resolve({ kind: 'succeeded', result: visible }); await slow.promise })
+  expect(result.current.snapshot).toMatchObject({ kind: 'ready', data: { invisible: true } })
+  expect(get).toHaveBeenCalledTimes(3)
+  live = pilot()
+  rerender()
+  await act(async () => { fresh.resolve({ kind: 'succeeded', result: visible }); await fresh.promise })
+  expect(result.current.snapshot.kind).toBe('idle')
+  expect(result.current.command.kind).toBe('idle')
+})
+

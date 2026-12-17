@@ -1,3 +1,0 @@
-phone passed=true
-desktop passed=true
-exit=0

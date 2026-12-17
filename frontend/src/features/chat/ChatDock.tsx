@@ -1,0 +1,87 @@
+import { Link } from 'react-router'
+import type { AccountId } from '../../apis/identity/objects/AccountId'
+import type { Circle } from '../../apis/social/objects/circles/Circle'
+import { useSession } from '../../app/session/sessionStore'
+import { PixelButton, pixelButtonClass } from '../../components/ui/PixelButton'
+import { PixelIcon } from '../../components/ui/PixelIcon'
+import { AskCards } from '../agent/AskCards'
+import { pendingInvites } from '../social/functions/invitation'
+import { useSocial } from '../social/socialStore'
+import { setChatExpanded, setGlobalChat, showDockView, useChat } from './chatStore'
+import { RequestsView } from './components/RequestsView'
+import { Contacts } from './components/contacts/Contacts'
+import { ThreadList } from './components/threads/ThreadList'
+import { ThreadView } from './components/threads/ThreadView'
+import type { ConversationController } from './objects/ConversationController'
+
+type Shared = {
+  conversation: ConversationController
+  refresh: () => void
+}
+type Props = Shared & (
+  | { variant: "home"; accountId: AccountId; globalChat?: never; nearby?: never }
+  | { variant: "world"; accountId: AccountId | null; globalChat: React.ReactNode; nearby: readonly Circle[] }
+)
+export const DOCK_WIDTH_PX = 360
+const labels = { list:'消息', contacts:'通讯录', requests:'请求' }
+const small = 'min-h-7! px-2! text-xs! aria-pressed:bg-raise-2!'
+
+export function ChatDock(props: Props): React.JSX.Element {
+  const chat = useChat()
+  const session = useSession()
+  const {inbox, relations} = useSocial()
+  const {accountId: me, refresh, conversation} = props
+  const page = props.variant === 'home'
+  const expanded = page || (chat.expanded && me !== null)
+  const global = !page && chat.global
+  const contacts = chat.view === 'contacts'
+  const requests = chat.view === 'requests'
+  const unread = inbox.reduce((count, row) => count + row.unread, 0)
+  const pending = pendingInvites(relations?.incoming ?? [], Date.now()).length
+  const handle = session.kind === 'signedIn' ? session.actor.account.handle : ''
+  const list = me && (contacts ? <Contacts me={me} refresh={refresh} />
+    : <ThreadList me={me} handle={handle} nearby={props.nearby ?? []} refresh={refresh} />)
+  const thread = me && chat.open && <ThreadView key={chat.open} id={chat.open} me={me}
+    conversation={conversation} refresh={refresh} />
+
+  return <section data-testid="chat-dock" aria-label="聊天" data-expanded={expanded}
+    className={page ? 'flex h-full min-h-0 flex-col bg-panel-solid'
+      : expanded ? 'z-20 flex h-full w-[360px] shrink-0 flex-col border-l border-line bg-panel-solid shadow-[-12px_0_32px_rgb(0_0_0/0.25)] max-md:absolute max-md:inset-0 max-md:z-40 max-md:w-full'
+      : 'absolute right-3 bottom-4 z-10 max-h-[60%] max-w-[calc(100%-24px)] overflow-y-auto empty:hidden max-sm:bottom-[84px]'}>
+    {expanded && <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-3 py-2.5">
+      <h2 className="flex items-center gap-2 text-sm font-bold">
+        {page ? labels[chat.view] : '聊天'}
+        <span data-testid="chat-unread-total" aria-label={`未读 ${unread} 条`}
+          className={`rounded-full px-1.5 text-[11px] font-normal leading-[18px] ${unread ? 'bg-hp text-white' : 'bg-raise text-muted'}`}>{unread}</span>
+      </h2>
+      {!page && <div className="flex items-center gap-1.5">
+        <PixelButton data-testid="chat-global" className={small} aria-pressed={global} title="全服聊天，仅限真人"
+          onClick={() => setGlobalChat(!global)}>{global ? '会话' : '全服'}</PixelButton>
+        <PixelButton data-testid="chat-contacts" className={small} aria-pressed={contacts && !global}
+          onClick={() => showDockView(contacts && !global ? 'list' : 'contacts')}>{contacts && !global ? '会话' : '通讯录'}</PixelButton>
+        <PixelButton data-testid="chat-requests-tab" className={small} aria-pressed={requests && !global}
+          onClick={() => showDockView(requests && !global ? 'list' : 'requests')}>
+          {requests && !global ? '会话' : <>请求{pending > 0 && <span className="rounded-full bg-hp px-1.5 text-[10px] text-white">{pending}</span>}</>}
+        </PixelButton>
+        <Link to="/home" data-testid="chat-home" aria-label="我的社交主页" title="我的社交主页" className={pixelButtonClass + ' ' + small}>
+          <PixelIcon name="home" className="h-3.5 w-3.5" />
+        </Link>
+        <PixelButton aria-label="收起聊天" title="收起聊天" className={small} onClick={() => setChatExpanded(false)}>→</PixelButton>
+      </div>}
+    </header>}
+    {me && <AskCards />}
+    {props.variant === 'world' && me && props.globalChat}
+    {expanded && me && !global && (requests
+      ? <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col"><RequestsView refresh={refresh} /></div>
+      : page ? <div className="flex min-h-0 flex-1 border-t border-line md:[&_[data-testid=chat-back]]:hidden">
+          <div className={`flex min-h-0 w-full flex-col md:w-[min(340px,42%)] md:shrink-0 md:border-r md:border-line ${thread ? 'max-md:hidden' : ''}`}>{list}</div>
+          <div className={`min-h-0 min-w-0 flex-1 flex-col ${thread ? 'flex' : 'hidden md:flex'}`}>
+            {thread ?? <div className="grid flex-1 place-content-center justify-items-center gap-2 p-8 text-center text-sm text-muted">
+              <PixelIcon name="chat" className="h-8 w-8 opacity-50" />
+              <p>选一个会话开始聊天</p>
+              <small className="max-w-xs text-xs">私聊和永久群在这里随时能聊。进入世界，走进圈内就能在圈里发言。</small>
+            </div>}
+          </div>
+        </div> : thread ?? list)}
+  </section>
+}

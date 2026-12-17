@@ -1,358 +1,55 @@
 {
   "client": [
-    {
-      "kind": "Walk",
-      "dir": "E"
-    },
-    {
-      "kind": "Walk",
-      "dir": "N",
-      "seq": 1733650000123
-    },
-    {
-      "kind": "TakeOver"
-    }
+    {"kind":"Walk","revision":"a21dd2b92f2b45bd90760c7493d14d80","input":{"seq":7,"direction":"E"}},
+    {"kind":"StopWalk","revision":"a21dd2b92f2b45bd90760c7493d14d80","seq":8},
+    {"kind":"TakeOver"}
   ],
   "server": [
-    {
-      "kind": "Welcome",
-      "role": "Pilot",
-      "info": {
-        "map": {
-          "version": "m0-placeholder",
-          "width": 100,
-          "height": 75,
-          "tileSize": 16,
-          "spawn": {
-            "x": 50,
-            "y": 37
-          },
-          "attribution": "© OpenStreetMap contributors (ODbL)"
-        },
-        "rules": {
-          "mpMax": 100,
-          "mpRegenPerSec": 4,
-          "mpPerTileWalked": 0.5,
-          "teleportBaseCost": 20,
-          "teleportCostPerTile": 0.1,
-          "teleportMaxCost": 60,
-          "circleCreateCost": 15,
-          "acquaintCost": 8,
-          "messageCost": 1,
-          "repelCost": 10,
-          "hpMax": 100,
-          "hpRegenPerMin": 6,
-          "repelDamage": 25,
-          "knockoutCooldownSec": 300,
-          "interactRadius": 4,
-          "repelRadius": 3,
-          "circleRadius": 4,
-          "walkSpeedTilesPerSec": 4,
-          "inviteTtlSec": 600,
-          "missedKeepDays": 7,
-          "pendingRequestCap": 20,
-          "formingSec": 90,
-          "settleQuorum": 3,
-          "scatterGraceSec": 30,
-          "settledIdleExpireHours": 72,
-          "tempFriendTtlHours": 24,
-          "promoteMinMessagesEach": 3,
-          "wsPingSec": 20,
-          "connectionTimeoutSec": 45,
-          "presenceGraceSec": 90,
-          "agentTimeoutSec": 60,
-          "observeMaxWaitSec": 25,
-          "visionRadius": 10,
-          "moveMaxSteps": 40
-        }
-      },
-      "gate": {
-        "presence": {
-          "delegation": "Human",
-          "worldPages": 0
-        },
-        "blockers": [
-          "NoWorldPage",
-          "AgentOffline",
-          "HumanControl"
-        ]
-      }
-    },
-    {
-      "kind": "Roster",
-      "avatars": [
-        {
-          "accountId": "00000000-0000-0000-0000-000000000002",
-          "controller": {
-            "kind": "Human"
-          },
-          "tile": {
-            "x": 50,
-            "y": 37
-          },
-          "facing": "S"
-        }
-      ]
-    },
-    {
-      "kind": "Gone",
-      "account": "00000000-0000-0000-0000-000000000002"
-    },
-    {
-      "kind": "Correction",
-      "tile": {
-        "x": 50,
-        "y": 37
-      }
-    },
-    {
-      "kind": "Correction",
-      "tile": {
-        "x": 50,
-        "y": 37
-      },
-      "seq": 1733650000123
-    },
-    {
-      "kind": "Status",
-      "self": {
-        "avatar": {
-          "accountId": "00000000-0000-0000-0000-000000000002",
-          "controller": {
-            "kind": "Human"
-          },
-          "tile": {
-            "x": 50,
-            "y": 37
-          },
-          "facing": "S"
-        },
-        "mp": 100
-      }
-    },
-    {
-      "kind": "Status",
-      "self": {
-        "avatar": {
-          "accountId": "00000000-0000-0000-0000-000000000002",
-          "controller": {
-            "kind": "Human"
-          },
-          "tile": {
-            "x": 51,
-            "y": 37
-          },
-          "facing": "E"
-        },
-        "mp": 99.5
-      },
-      "ack": 1733650000124
-    },
-    {
-      "kind": "Status",
-      "self": {
-        "avatar": {
-          "accountId": "00000000-0000-0000-0000-000000000002",
-          "controller": {
-            "kind": "Agent",
-            "hp": 70
-          },
-          "tile": {
-            "x": 50,
-            "y": 37
-          },
-          "facing": "S"
-        },
-        "mp": 100
-      }
-    },
-    {
-      "kind": "GateChanged",
-      "gate": {
-        "presence": {
-          "delegation": "Agent",
-          "worldPages": 1,
-          "agentLastSeen": "2026-01-02T03:04:05.000Z"
-        },
-        "blockers": []
-      }
-    },
-    {
-      "kind": "RoleChanged",
-      "role": "Monitor"
-    },
-    {
-      "kind": "Relay",
-      "event": {
-        "kind": "World",
-        "event": {
-          "kind": "GateChanged",
-          "account": "00000000-0000-0000-0000-000000000002",
-          "gate": {
-            "presence": {
-              "delegation": "Agent",
-              "worldPages": 1,
-              "agentLastSeen": "2026-01-02T03:04:05.000Z"
-            },
-            "blockers": []
-          }
-        }
-      }
-    },
-    {
-      "kind": "Relay",
-      "event": {
-        "kind": "Social",
-        "event": {
-          "kind": "FriendshipChanged",
-          "a": "00000000-0000-0000-0000-000000000002",
-          "b": "00000000-0000-0000-0000-000000000003"
-        }
-      }
-    },
-    {
-      "kind": "Relay",
-      "event": {
-        "kind": "Chat",
-        "event": {
-          "kind": "Posted",
-          "message": {
-            "conversation": "00000000-0000-0000-0000-000000000001",
-            "seq": 1,
-            "author": {
-              "kind": "Player",
-              "id": "00000000-0000-0000-0000-000000000002",
-              "via": "Human"
-            },
-            "body": "你好",
-            "flags": [],
-            "sentAt": "2026-01-02T03:04:05.000Z",
-            "hash": "cccacf757f5cf7334627dc08ef049d5f7f99a06dbc784ab1881f960d79f9cf0c"
-          },
-          "audience": [
-            "00000000-0000-0000-0000-000000000002"
-          ]
-        }
-      }
-    }
+    {"kind":"CampusChanged"},
+    {"kind":"RoleChanged","role":"Monitor"},
+    {"kind":"Status","revision":"a21dd2b92f2b45bd90760c7493d14d80","self":{"avatar":{"accountId":"00000000-0000-0000-0000-000000000002","controller":{"kind":"Human"},"scene":"auditorium-outdoor","tile":{"x":62,"y":35},"facing":"E"},"mp":99.5}},
+    {"kind":"Status","revision":"a21dd2b92f2b45bd90760c7493d14d80","self":{"avatar":{"accountId":"00000000-0000-0000-0000-000000000002","controller":{"kind":"Human"},"scene":"auditorium-outdoor","tile":{"x":62,"y":35},"facing":"E"},"mp":99.5},"resolvedThrough":8},
+    {"kind":"Roster","revision":"a21dd2b92f2b45bd90760c7493d14d80","avatars":[{"accountId":"00000000-0000-0000-0000-000000000003","controller":{"kind":"Human"},"scene":"auditorium-outdoor","tile":{"x":62,"y":35},"facing":"E"}]},
+    {"kind":"Roster","revision":"a21dd2b92f2b45bd90760c7493d14d80","avatars":[]},
+    {"kind":"RoleChanged","role":"Occupied"},
+    {"kind":"RoleChanged","role":"Pilot","lease":"376d93d9-8d14-4ff7-8824-147321ecad18"},
+    {"kind":"Relay","event":{"kind":"Chat","event":{"kind":"Posted","message":{"conversation":"4da23330-efd0-4cc6-b2ed-b53052a98594","seq":1,"author":{"kind":"Player","id":"00000000-0000-0000-0000-000000000002","via":"Human"},"body":"礼堂见","flags":[],"sentAt":"2026-12-15T12:00:00.000Z"}}}},
+    {"kind":"Status","revision":"a21dd2b92f2b45bd90760c7493d14d80","self":{"avatar":{"accountId":"00000000-0000-0000-0000-000000000002","controller":{"kind":"Human"},"scene":"auditorium-outdoor","tile":{"x":62,"y":35},"facing":"E"},"mp":99.5},"resolvedThrough":7},
+    {"kind":"Relay","event":{"kind":"AskPosted","ask":{"id":"23a90508-abd6-4e31-9d68-a271979bae15","question":"要继续观察吗？","options":["继续","稍后再说"],"askedAt":"2026-12-15T12:00:00.000Z","expiresAt":"2026-12-15T12:30:00.000Z"}}},
+    {"kind":"Relay","event":{"kind":"AskClosed","id":"23a90508-abd6-4e31-9d68-a271979bae15"}}
   ],
   "invalid": [
-    {
-      "kind": "Ping"
-    },
-    {
-      "kind": "Pong"
-    },
-    {
-      "kind": "Welcome",
-      "role": "Pilot",
-      "info": {
-        "map": {
-          "version": "m0-placeholder",
-          "width": 100,
-          "height": 75,
-          "tileSize": 16,
-          "spawn": {
-            "x": 50,
-            "y": 37
-          },
-          "attribution": "© OpenStreetMap contributors (ODbL)"
-        },
-        "rules": {
-          "mpMax": 100,
-          "mpRegenPerSec": 4,
-          "mpPerTileWalked": 0.5,
-          "teleportBaseCost": 20,
-          "teleportCostPerTile": 0.1,
-          "teleportMaxCost": 60,
-          "circleCreateCost": 15,
-          "acquaintCost": 8,
-          "messageCost": 1,
-          "repelCost": 10,
-          "hpMax": 100,
-          "hpRegenPerMin": 6,
-          "repelDamage": 25,
-          "knockoutCooldownSec": 300,
-          "interactRadius": 4,
-          "repelRadius": 3,
-          "circleRadius": 4,
-          "walkSpeedTilesPerSec": 4,
-          "inviteTtlSec": 600,
-          "missedKeepDays": 7,
-          "pendingRequestCap": 20,
-          "formingSec": 90,
-          "settleQuorum": 3,
-          "scatterGraceSec": 30,
-          "settledIdleExpireHours": 72,
-          "tempFriendTtlHours": 24,
-          "promoteMinMessagesEach": 3,
-          "wsPingSec": 20,
-          "connectionTimeoutSec": 45,
-          "presenceGraceSec": 90,
-          "agentTimeoutSec": 60,
-          "observeMaxWaitSec": 25,
-          "visionRadius": 10,
-          "moveMaxSteps": 40
-        }
-      }
-    },
-    {
-      "kind": "Status",
-      "self": {
-        "avatar": {
-          "accountId": "00000000-0000-0000-0000-000000000002",
-          "controller": {
-            "kind": "Agent"
-          },
-          "tile": {
-            "x": 50,
-            "y": 37
-          },
-          "facing": "S"
-        },
-        "mp": 100
-      }
-    },
-    {
-      "kind": "Roster"
-    },
-    {
-      "kind": "GateChanged",
-      "gate": {
-        "presence": {
-          "delegation": "Agent",
-          "worldPages": 1.5,
-          "agentLastSeen": "2026-01-02T03:04:05.000Z"
-        },
-        "blockers": []
-      }
-    },
-    {
-      "kind": "Step",
-      "pos": {
-        "x": 50.5,
-        "y": 37.5
-      }
-    }
-  ],
-  "humanWithHp": [
-    {
-      "kind": "Status",
-      "self": {
-        "avatar": {
-          "accountId": "00000000-0000-0000-0000-000000000002",
-          "controller": {
-            "kind": "Human",
-            "hp": 50
-          },
-          "tile": {
-            "x": 50,
-            "y": 37
-          },
-          "facing": "S"
-        },
-        "mp": 100
-      }
-    }
+    {"kind":"Walk","input":{"seq":7,"direction":"E"}},
+    {"kind":"Walk","revision":"a21dd2b92f2b45bd90760c7493d14d80","input":{"direction":"E"}},
+    {"kind":"Walk","revision":"a21dd2b92f2b45bd90760c7493d14d80","input":{"seq":7,"direction":"NE"}},
+    {"kind":"Walk","revision":"a21dd2b92f2b45bd90760c7493d14d80","input":{"seq":0,"direction":"E"}},
+    {"kind":"Walk","revision":"a21dd2b92f2b45bd90760c7493d14d80","input":{"seq":1.5,"direction":"E"}},
+    {"kind":"Walk","revision":"a21dd2b92f2b45bd90760c7493d14d80","input":{"seq":9007199254740992,"direction":"E"}},
+    {"kind":"StopWalk","revision":"a21dd2b92f2b45bd90760c7493d14d80"},
+    {"kind":"StopWalk","revision":"a21dd2b92f2b45bd90760c7493d14d80","seq":-1},
+    {"kind":"StopWalk","revision":"a21dd2b92f2b45bd90760c7493d14d80","seq":9007199254740992},
+    {"kind":"Status","revision":"a21dd2b92f2b45bd90760c7493d14d80","self":{"avatar":{"accountId":"00000000-0000-0000-0000-000000000002","controller":{"kind":"Human"},"scene":"auditorium-outdoor","tile":{"x":62,"y":35},"facing":"E"},"mp":99.5},"resolvedThrough":0},
+    {"kind":"Status","revision":"a21dd2b92f2b45bd90760c7493d14d80","self":{"avatar":{"accountId":"00000000-0000-0000-0000-000000000002","controller":{"kind":"Human"},"scene":"auditorium-outdoor","tile":{"x":62,"y":35},"facing":"E"},"mp":99.5},"resolvedThrough":2.5},
+    {"kind":"Roster","revision":"a21dd2b92f2b45bd90760c7493d14d80"},
+    {"kind":"Ping"},
+    {"kind":"Pong"},
+    {"kind":"RoleChanged","role":"Pilot"},
+    {"kind":"RoleChanged","role":"Pilot","lease":"bad"},
+    {"kind":"RoleChanged","role":"Pilot","lease":"376D93D9-8D14-4FF7-8824-147321ECAD18"},
+    {"kind":"RoleChanged","role":"Monitor","lease":"376d93d9-8d14-4ff7-8824-147321ecad18"},
+    {"kind":"RoleChanged","role":"Occupied","lease":null},
+    {"kind":"Walk","revision":"a21dd2b92f2b45bd90760c7493d14d80","input":{"seq":7,"direction":"E"},"lease":"376d93d9-8d14-4ff7-8824-147321ecad18"},
+    {"kind":"Relay","event":{"kind":"Chat","event":{"kind":"Posted","message":{"conversation":"4da23330-efd0-4cc6-b2ed-b53052a98594","seq":1,"author":{"kind":"Player","id":"00000000-0000-0000-0000-000000000002","via":"Human"},"body":"礼堂见","flags":[],"sentAt":"2026-12-15T12:00:00.000Z"},"audience":["00000000-0000-0000-0000-000000000002"]}}},
+    {"kind":"RosterDelta","revision":"a21dd2b92f2b45bd90760c7493d14d80","avatars":[]},
+    {"kind":"Status","revision":"a21dd2b92f2b45bd90760c7493d14d80","self":{"avatar":{"accountId":"00000000-0000-0000-0000-000000000002","controller":{"kind":"Human"},"scene":"auditorium-outdoor","tile":{"x":62,"y":35},"facing":"E"},"mp":99.5},"resolvedThrough":null},
+    {"kind":"Status","revision":"a21dd2b92f2b45bd90760c7493d14d80","self":{"avatar":{"accountId":"00000000-0000-0000-0000-000000000002","controller":{"kind":"Human"},"scene":"auditorium-outdoor","tile":{"x":62,"y":35},"facing":"E"},"mp":99.5},"resolvedThrough":"7"},
+    {"kind":"Status","revision":"a21dd2b92f2b45bd90760c7493d14d80","self":{"avatar":{"accountId":"00000000-0000-0000-0000-000000000002","controller":{"kind":"Human"},"scene":"auditorium-outdoor","tile":{"x":62,"y":35},"facing":"E"},"mp":99.5},"resolvedThrough":-1},
+    {"kind":"Status","revision":"a21dd2b92f2b45bd90760c7493d14d80","self":{"avatar":{"accountId":"00000000-0000-0000-0000-000000000002","controller":{"kind":"Human"},"scene":"auditorium-outdoor","tile":{"x":62,"y":35},"facing":"E"},"mp":99.5},"resolvedThrough":1.5},
+    {"kind":"Status","revision":"a21dd2b92f2b45bd90760c7493d14d80","self":{"avatar":{"accountId":"00000000-0000-0000-0000-000000000002","controller":{"kind":"Human"},"scene":"auditorium-outdoor","tile":{"x":62,"y":35},"facing":"E"},"mp":99.5},"resolvedThrough":9007199254740992},
+    {"kind":"RoleChanged","role":"Monitor","lease":null},
+    {"kind":"RoleChanged","role":"Pilot","lease":null},
+    {"kind":"RoleChanged","role":"Monitor","grant":{"kind":"Monitor"}},
+    {"kind":"Relay","event":{"kind":"AskClosed","id":"23a90508-abd6-4e31-9d68-a271979bae15","owner":"00000000-0000-0000-0000-000000000002"}},
+    {"kind":"Relay","event":{"kind":"AskPosted","ask":{"id":"23a90508-abd6-4e31-9d68-a271979bae15","question":"要继续观察吗？","options":["继续","稍后再说"],"askedAt":"2026-12-15T12:00:00.000Z","expiresAt":"2026-12-15T12:30:00.000Z"},"audience":["00000000-0000-0000-0000-000000000002"]}}
   ]
 }

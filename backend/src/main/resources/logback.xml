@@ -1,0 +1,16 @@
+<configuration>
+  <appender name="STDERR" class="ch.qos.logback.core.ConsoleAppender">
+    <target>System.err</target>
+    <encoder>
+      <pattern>%date{ISO8601} %-5level %logger{32} - %msg%n</pattern>
+      <charset>UTF-8</charset>
+    </encoder>
+  </appender>
+  <logger name="com.zaxxer.hikari" level="WARN" />
+  <logger name="org.flywaydb" level="WARN" />
+  <logger name="io.zonky.test.db.postgres" level="WARN" />
+  <logger name="org.http4s" level="WARN" />
+  <root level="INFO">
+    <appender-ref ref="STDERR" />
+  </root>
+</configuration>

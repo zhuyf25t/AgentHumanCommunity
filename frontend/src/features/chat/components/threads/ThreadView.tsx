@@ -1,0 +1,116 @@
+import { useRef, useState } from 'react'
+import type { AccountId } from '../../../../apis/identity/objects/AccountId'
+import type { ConversationId } from '../../../../apis/chat/objects/ConversationId'
+import type { GroupId } from '../../../../apis/social/objects/groups/GroupId'
+import { LeaveGroupAPI } from '../../../../apis/social/groups/LeaveGroupAPI'
+import { PixelButton } from '../../../../components/ui/PixelButton'
+import { describeFailure } from '../../../../platform/http/describeFailure'
+import { openCard } from '../../../profile/stores/cardDialogStore'
+import { useSocial } from '../../../social/socialStore'
+import { socialErrorText } from '../../../social/functions/socialText'
+import { retryWorldInfo, useWorldInfoState } from '../../../world/stores/worldStore'
+import { closeThread, forgetThread, useChat } from '../../chatStore'
+import { parseDraft } from '../../functions/messageText'
+import { useClearHistory } from '../../hooks/useClearHistory'
+import { useSocialCommand } from '../../hooks/useSocialCommand'
+import { peerFrom, useChatNames } from '../../hooks/useChatNames'
+import type { ChatAccess } from '../../objects/ChatAccess'
+import type { Composer, ConversationController } from '../../objects/ConversationController'
+import { GroupBanner } from './GroupBanner'
+import { MessageHistory } from './MessageHistory'
+import { PromoteBanner } from './PromoteBanner'
+
+type Props = { me:AccountId; id:ConversationId; conversation:ConversationController; refresh:() => void }
+
+const reasons: Record<Exclude<ChatAccess,{kind:'writable'}>['reason'],string> = {
+  checking:'正在确认会话权限…', denied:'已无权查看此会话', voting:'表决中，群成立后才能聊天',
+  expiredFriend:'好友关系已过期，再次搭话后可继续聊天', outOfCircle:'进入世界，走进圈内才能发言',
+  circleGone:'圈已消散，只能查看记录', groupGone:'群已解散，只能查看记录',
+  agentAway:'托管角色不在场，进入世界并走进圈内才能发言', cooldown:'社交冷却中，请稍后再发言'
+}
+
+function DeleteHistory({id,group,refresh}:{id:ConversationId;group:GroupId | null;refresh:()=>void}) {
+  const [confirming,setConfirming] = useState(false)
+  const {clear,command} = useClearHistory(id,refresh)
+  const {state,run} = useSocialCommand(refresh)
+  const progress = group ? state : command
+  const busy = progress.kind === 'submitting'
+  if (!confirming) return <button type="button" data-testid="chat-delete-history" className="ml-2 underline hover:text-text"
+    onClick={() => setConfirming(true)}>删除这段记录</button>
+  return <div className="mt-1 flex flex-wrap items-center gap-1.5">
+    <p>只删除你这边的记录，无法恢复。{group && '你将放弃这个群的阅读资格。'}</p>
+    <PixelButton data-testid="chat-delete-confirm" pending={busy}
+      onClick={() => void (group ? run(() => new LeaveGroupAPI({group}).send(), () => forgetThread(id)) : clear())}>确认删除</PixelButton>
+    <PixelButton disabled={busy} onClick={() => setConfirming(false)}>取消</PixelButton>
+    {progress.kind === 'failed' && <p role="alert" className="text-danger">{socialErrorText(progress.failure, Date.now())}</p>}
+  </div>
+}
+
+function MessageEditor({editor}:{editor:Composer}) {
+  const composing = useRef(false)
+  const {draft,sending,setDraft,send} = editor
+  const busy = sending.kind === 'submitting'
+  const valid = parseDraft(draft) !== null
+  const submit = () => { if (!composing.current && valid && !busy) send() }
+  return <div className="shrink-0 border-t border-line px-3 py-2.5">
+    <div className="flex items-end gap-2">
+      <textarea rows={2} data-testid="chat-input" aria-label="消息正文" placeholder="输入消息… Enter 发送，Shift+Enter 换行"
+        className="min-w-0 flex-1 resize-none rounded-[10px] border border-line bg-ground px-2.5 py-1.5 text-sm placeholder:text-muted/70 focus:border-mp-new/60 focus:outline-none"
+        value={draft} readOnly={busy} onChange={event => setDraft(event.target.value)}
+        onCompositionStart={() => {composing.current=true}} onCompositionEnd={() => {composing.current=false}}
+        onKeyDown={event => {
+          if (event.key !== 'Enter' || event.shiftKey || composing.current || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return
+          event.preventDefault()
+          if (!event.repeat) submit()
+        }} />
+      <PixelButton data-testid="chat-send" className="min-h-[52px]! bg-human! font-bold! text-[#1d1206]! disabled:bg-raise! disabled:text-muted!"
+        disabled={!valid} pending={busy} onClick={submit}>{busy ? '发送中…' : '发送'}</PixelButton>
+    </div>
+    {draft && !valid && <p role="alert" className="mt-1 text-xs text-danger">请输入 1 至 500 个有效字符</p>}
+    {sending.kind === 'failed' && <p role="alert" data-testid="chat-error" className="mt-1 text-xs text-danger">{socialErrorText(sending.failure,Date.now())}</p>}
+  </div>
+}
+
+export function ThreadView({me,id,conversation,refresh}: Props): React.JSX.Element {
+  const {relations,inbox,relationState,inboxState} = useSocial()
+  const info = useWorldInfoState()
+  const {histories, view} = useChat()
+  const preview = inbox.find(e => e.conversation === id)
+  const friend = relations?.friends.find(f => f.conversation === id)
+  const circle = relations?.circles.find(c => c.conversation === id)
+  const group = relations?.groups.find(g => g.conversation === id)
+  const {access} = conversation
+  const peer = friend?.other ?? peerFrom(me, preview, histories.get(id))
+  const {nameOf} = useChatNames(peer ? [peer] : [])
+  const channel = circle ? 'InCircle' : group ? 'InGroup' : friend ? 'Direct' : preview?.channel.kind
+  const back = view === 'contacts' ? '返回通讯录' : '返回会话列表'
+  return <>
+    <div className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2">
+      <PixelButton data-testid="chat-back" aria-label={back} title={back} className="min-h-7! px-2! text-xs!"
+        onClick={() => closeThread(id)}>←</PixelButton>
+      {peer ? <button type="button" data-testid="chat-peer-card" title="看名片" onClick={() => openCard(peer)}
+          className="truncate text-sm font-bold underline decoration-line decoration-dotted underline-offset-4 hover:decoration-text">{nameOf(peer)}</button>
+        : <span className="truncate text-sm font-bold">{group?.name ?? circle?.name ?? (channel === 'InCircle' ? '已消散的圈' : '会话')}</span>}
+      {channel && <span className="shrink-0 rounded-full bg-raise px-1.5 text-[10px] leading-4 text-muted">{channel === 'Direct' ? '私聊' : channel === 'InCircle' ? '圈' : '群'}</span>}
+    </div>
+    {friend && access.kind === 'writable' && <PromoteBanner friend={friend} outgoing={relations?.outgoing ?? []} refresh={refresh} />}
+    {group && relations && access.kind !== 'unavailable' && <GroupBanner group={group} me={me} relations={relations} refresh={refresh} />}
+    {access.kind === 'unavailable' ? <div className="flex-1 text-sm text-muted">
+      {access.reason === 'voting' && group && relations && <GroupBanner group={group} me={me} relations={relations} refresh={refresh} />}
+      <p className="p-3">{reasons[access.reason]}</p>
+      {(relationState.kind === 'failed' || inboxState.kind === 'failed') && <PixelButton onClick={refresh}>重新读取关系和消息</PixelButton>}
+      {info.kind === 'failed' && <PixelButton onClick={retryWorldInfo}>重新读取世界规则</PixelButton>}
+    </div> : <>
+      <MessageHistory key={id} me={me} peer={peer} conversation={conversation} />
+      {conversation.readError && conversation.history.kind !== 'failed' && <p role="alert" className="px-3 py-1 text-xs text-danger">
+        {describeFailure(conversation.readError)} <button type="button" className="underline" onClick={conversation.refreshHistory}>重试同步</button>
+      </p>}
+      {access.kind === 'writable' ? <MessageEditor editor={access} /> :
+        <div data-testid="chat-readonly" className="m-3 rounded-[7px] bg-raise px-2 py-1 text-xs text-muted">
+          {reasons[access.reason]}
+          {(access.reason === 'circleGone' || (access.reason === 'groupGone' && group)) &&
+            <DeleteHistory id={id} group={group?.id ?? null} refresh={refresh} />}
+        </div>}
+    </>}
+  </>
+}
