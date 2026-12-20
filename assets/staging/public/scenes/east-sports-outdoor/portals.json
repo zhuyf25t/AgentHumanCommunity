@@ -23,6 +23,13 @@
   {
     "entrance": {
       "x": 12,
+      "y": 11
+    },
+    "destination": "courts"
+  },
+  {
+    "entrance": {
+      "x": 12,
       "y": 60
     },
     "destination": "courts"

@@ -29,6 +29,13 @@
   },
   {
     "entrance": {
+      "x": 40,
+      "y": 9
+    },
+    "destination": "grove"
+  },
+  {
+    "entrance": {
       "x": 18,
       "y": 49
     },

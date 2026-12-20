@@ -8,6 +8,13 @@
   },
   {
     "entrance": {
+      "x": 15,
+      "y": 48
+    },
+    "destination": "tongfang"
+  },
+  {
+    "entrance": {
       "x": 31,
       "y": 9
     },

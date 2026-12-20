@@ -2,6 +2,13 @@
   {
     "entrance": {
       "x": 29,
+      "y": 11
+    },
+    "destination": "east-sports-outdoor"
+  },
+  {
+    "entrance": {
+      "x": 29,
       "y": 60
     },
     "destination": "east-sports-outdoor"

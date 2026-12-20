@@ -1,6 +1,20 @@
 [
   {
     "entrance": {
+      "x": 93,
+      "y": 35
+    },
+    "destination": "vehicle"
+  },
+  {
+    "entrance": {
+      "x": 41,
+      "y": 38
+    },
+    "destination": "north-court"
+  },
+  {
+    "entrance": {
       "x": 12,
       "y": 38
     },

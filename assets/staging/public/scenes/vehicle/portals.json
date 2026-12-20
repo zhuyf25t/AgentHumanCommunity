@@ -9,6 +9,13 @@
   {
     "entrance": {
       "x": 8,
+      "y": 37
+    },
+    "destination": "grove"
+  },
+  {
+    "entrance": {
+      "x": 8,
       "y": 72
     },
     "destination": "north-court"
