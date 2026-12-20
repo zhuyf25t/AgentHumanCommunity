@@ -4,35 +4,35 @@
       "id": "auditorium",
       "name": "大礼堂区",
       "outdoor": "auditorium-outdoor",
-      "capacity": 25,
+      "capacity": 50,
       "initiallyOpen": true
     },
     {
       "id": "jinchunyuan",
       "name": "近春园区",
       "outdoor": "jinchunyuan-garden",
-      "capacity": 25,
+      "capacity": 50,
       "initiallyOpen": true
     },
     {
       "id": "old-gate",
       "name": "二校门",
       "outdoor": "old-gate-outdoor",
-      "capacity": 25,
+      "capacity": 50,
       "initiallyOpen": true
     },
     {
       "id": "taoli",
       "name": "桃李园",
       "outdoor": "taoli-outdoor",
-      "capacity": 25,
+      "capacity": 50,
       "initiallyOpen": true
     },
     {
       "id": "east-sports",
       "name": "东操",
       "outdoor": "east-sports-outdoor",
-      "capacity": 25,
+      "capacity": 50,
       "initiallyOpen": true
     },
     {
