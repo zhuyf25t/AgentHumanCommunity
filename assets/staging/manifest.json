@@ -1,6 +1,6 @@
 {
   "campus": "thu",
-  "release": "rel-6e8f61bcf9332b13387fabcb8e0fb09bd774fecf28dc710e32a071bdce860b30",
+  "release": "rel-ff50fb80bff89197c484a4907be07addca30883bf5bd1d2cca5c4ad1dfa1d429",
   "files": [
     {
       "path": "ATTRIBUTION.md",
@@ -9,8 +9,8 @@
     },
     {
       "path": "campus.json",
-      "length": 112889,
-      "sha256": "ea924653db9edff0ad6ccf4c698ca261f6db4e5ed2829a4b0dafdcf610a9c1c4"
+      "length": 112888,
+      "sha256": "3651b29f92ef365240791e6eee1a76c086ebae89c3a5a819a90bde8a0db5987b"
     },
     {
       "path": "public/atlas/campus.png",
