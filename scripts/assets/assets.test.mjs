@@ -43,13 +43,15 @@ test('源稿重复生成相同角色索引、图集、镜像和脚步', async ()
   assert.equal(indexText,await readFile(join(campus,'characters/characters.json'),'utf8'))
   const sprite = decodePng(png)
   assert.deepEqual(sprite,decodePng(await readFile(join(campus,'characters/characters.png'))))
-  assert.deepEqual([sprite.width,sprite.height],[192,144])
+  const sourceGroups = list(record(input,'source').series,'series')
+  const rowCount = sourceGroups.flatMap(group => list(record(group,'series').skins,'skins')).length
+  assert.deepEqual([sprite.width,sprite.height],[192,rowCount * 16])
   const index = record(parseJson(indexText,'index'),'index')
   const groups = list(index.series,'series')
   const skins = list(record(groups[0],'campus').skins,'skins')
   assert.equal(record(skins[3],'coder').id,'campus.coder')
   assert.equal(record(skins[3],'coder').row,3)
-  for (let y = 0; y < 144; y++) for (let x = 0; x < 16; x++) {
+  for (let y = 0; y < sprite.height; y++) for (let x = 0; x < 16; x++) {
     assert.equal(sprite.pixels.readUInt32BE(4*(192*y+80+x)),sprite.pixels.readUInt32BE(4*(192*y+191-x)))
   }
 })

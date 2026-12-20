@@ -1,11 +1,11 @@
 {
   "campus": "thu",
-  "release": "rel-ff50fb80bff89197c484a4907be07addca30883bf5bd1d2cca5c4ad1dfa1d429",
+  "release": "rel-d4719e195bda4b3b215ee4f017fb0864a4b6e400c3e60ff4f9b95039d68cd26b",
   "files": [
     {
       "path": "ATTRIBUTION.md",
-      "length": 1852,
-      "sha256": "4bd967ff7a928ef3e682e62267a61bba9c04c68f88c64fed061144c207781917"
+      "length": 2059,
+      "sha256": "95eb53b76ce5a8a9e340756083cd11ee98bf582b8ddef2d6fe6bb514d5226c5c"
     },
     {
       "path": "campus.json",
@@ -24,13 +24,13 @@
     },
     {
       "path": "public/characters/characters.json",
-      "length": 1575,
-      "sha256": "df151824091a898c488c8a90cdcd886e95a5a8b495fe34b69cb17c877c4fd569"
+      "length": 4398,
+      "sha256": "6ca4a0f93feff67b19134d304480b1748a2556a74c25f27a2ea7ae968f891a87"
     },
     {
       "path": "public/characters/characters.png",
-      "length": 3014,
-      "sha256": "c2101eb496aa0dfdfc2e1deb02b0cda0054d61ce5cac26010b1ad38cea565f08"
+      "length": 17795,
+      "sha256": "65bbf5ebbc5797dbc30718a2d39a63c0d810b01823170a7e90959f3298b4fd59"
     },
     {
       "path": "public/scenes/academy-road/foreground.png",

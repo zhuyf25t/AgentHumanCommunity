@@ -26,6 +26,8 @@ vi.mock('@/platform/art/resources', async original => {
 })
 
 const manifest = readFileSync('../assets/campuses/thu/characters/characters.json', 'utf8')
+// PNG 的 IHDR 高度字段，与待校验的角色清单相互独立。
+const atlasHeight = readFileSync('../assets/campuses/thu/characters/characters.png').readUInt32BE(20)
 const release = (char: string) => ReleaseIdSchema.parse('rel-' + char.repeat(64))
 const map = MapMetaSchema.parse({
   scene: 'auditorium-outdoor', zoneId: 'auditorium', width: 4, height: 1, tileSizePx: 16, attribution: '署名'
@@ -63,7 +65,7 @@ it('20 个订阅者只解码一次。旧图迟到或新图不完整时保留最�
     new Response(url === '/assets/current.json' ? JSON.stringify({ release: current }) : manifest))
   const gate = imageGate()
   vi.mocked(assetImage).mockImplementation(async id =>
-    id === release('a') ? gate.result : image(id === release('c') ? 191 : 192, 144))
+    id === release('a') ? gate.result : image(id === release('c') ? 191 : 192, atlasHeight))
   const changed = vi.fn()
   for (let i = 0; i < 20; i++) unbind.push(subscribeSpriteAtlas(changed))
   await vi.waitFor(() => expect(readAssets()?.release).toBe(release('a')))
@@ -80,7 +82,7 @@ it('20 个订阅者只解码一次。旧图迟到或新图不完整时保留最�
   const unknown = SkinIdSchema.parse('missing')
   expect(spriteFrame(next, unknown, 'S', 0).y).toBe(0)
   expect(skinName(next, unknown)).toBe('missing')
-  gate.complete(image(192, 144))
+  gate.complete(image(192, atlasHeight))
   await late
   expect(readSpriteAtlas()).toBe(next)
   current = release('c')
@@ -134,7 +136,7 @@ it('卸载时取消未完成的首帧，迟到图片不能重新挂载', async (
   const controller = new AbortController()
   const mounting = mountWorldCanvas(host, local, art, controller.signal)
   controller.abort()
-  delayed.complete(image(192, 144))
+  delayed.complete(image(192, atlasHeight))
   await expect(mounting).rejects.toMatchObject({ name: 'AbortError' })
   expect(host.childElementCount).toBe(0)
 })
@@ -163,7 +165,7 @@ it('同包切换场景丢弃旧请求，并拒绝跨区门的完整地图', asyn
     return new Response('[]')
   })
   vi.mocked(assetImage).mockImplementation(async (_, path) =>
-    path.kind === 'characters' ? image(192, 144) : image(64, 16))
+    path.kind === 'characters' ? image(192, atlasHeight) : image(64, 16))
   const active = await refreshAssets()
   setWorldInfo(WorldInfoSchema.parse({ ...fixtures.info, release: active.release, maps: [map, second, third] }))
   const mounted = renderHook(selected => useTerrainGrid(selected, active), { initialProps: map })
@@ -185,7 +187,7 @@ it('同包切换场景丢弃旧请求，并拒绝跨区门的完整地图', asyn
 it('实际绘制后反算指针，合并重绘并在销毁时清理定时器与反馈', async () => {
   vi.stubGlobal('fetch', async (url: string) => new Response(url === '/assets/current.json'
     ? JSON.stringify({ release: grid.release }) : manifest))
-  vi.mocked(assetImage).mockResolvedValue(image(192, 144))
+  vi.mocked(assetImage).mockResolvedValue(image(192, atlasHeight))
   await refreshAssets()
   const requests = new Map<number, FrameRequestCallback>()
   let sequence = 0

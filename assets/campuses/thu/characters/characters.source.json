@@ -4,49 +4,378 @@
   "bodies": {
     "default": {
       "S": [
-        "................",
-        "....oooooooo....",
-        "...obbbbbbbbo...",
-        "..obhhbbbbbbbo..",
-        "..obhbbbbbbbbo..",
-        "..obbbbbbbbbbo..",
-        "..obbebbbbebbo..",
-        "..obbebbbbebbo..",
-        "..obpbbbbbbpbo..",
-        "..obbbbbbbbbbo..",
-        "..oBbbbbbbbbBo..",
-        "...oBBBBBBBBo...",
-        "....oooooooo...."
+        ".......ooo......",
+        "....ooocbboo....",
+        "...obccbbcbbo...",
+        "..obcbbbbbbaao..",
+        "..obbaawuawuao..",
+        "..oaonnwwnnoao..",
+        "..onijenneijno..",
+        "..ounjewwejnuo..",
+        "...opwwsswwpo...",
+        "...oyvuwwuvyo...",
+        "..ovyoviivoyvo..",
+        "..ouoywyywyouo..",
+        "...ooxyyyyxoo..."
       ],
       "N": [
-        "................",
-        "....oooooooo....",
-        "...obbbbbbbbo...",
-        "..obbbbbbbbhbo..",
-        "..obbbbbbbbbbo..",
-        "..obbbbbbbbbbo..",
-        "..obbbbbbbbbbo..",
-        "..obbbbbbbbbbo..",
-        "..obbbbbbbbbbo..",
-        "..oBbbbbbbbbbo..",
-        "..oBBbbbbbbbBo..",
-        "...oBBBBBBBBo...",
-        "....oooooooo...."
+        ".......ooo......",
+        "....ooobaboo....",
+        "...obbbbcbbbo...",
+        "..obccbbbbbabo..",
+        "..obbbbbbbbaao..",
+        "..oabbababbaao..",
+        "..oaaababaaaao..",
+        "..ouaaaaaaaauo..",
+        "...oaaaaaaaao...",
+        "...oyyvvvvyyo...",
+        "..ovyobbbboyvo..",
+        "..ouobqqqqbouo..",
+        "...oobqsqqboo..."
       ],
       "E": [
-        "................",
+        ".......oo.......",
+        "....ooobbooo....",
+        "...obbbcbbabo...",
+        "..obccbaabbaao..",
+        "..obbabbbauuao..",
+        "..oabbabauwnoo..",
+        "..oaaaonnnneijo.",
+        "..oaaunuwwnejno.",
+        "...oauwuwuwwpo..",
+        "...oyyovuuvyo...",
+        "..oqsoyvyyvo....",
+        "..oqsoywuyyo....",
+        "...oosoxxxoo...."
+      ]
+    },
+    "campus.runner": {
+      "S": [
+        ".....oooo.......",
+        "....occcbooo....",
+        "...obbbbbbabo...",
+        "..obcccbbbbbao..",
+        "..oyyyiiiyyyyo..",
+        "..oiiiiiiiizyo..",
+        "..oawewwwwewao..",
+        "..ouwewwwwewuo..",
+        "...opwwiiwwpo...",
+        "...oiyuwwuyio...",
+        "..owoyiiiiyowo..",
+        "..ouoxiyyixouo..",
+        "...ooxxooxxoo..."
+      ],
+      "N": [
+        ".......oooo.....",
+        "...oooobccco....",
+        "..obbbbabbbbo...",
+        "..obbbbbbccbao..",
+        "..oyyyxxxxyyyo..",
+        "..oiiiooooiiyo..",
+        "..oaaobccboaao..",
+        "..ouaobbbboauo..",
+        "...oaobbbbaoo...",
+        "...oyoaaaoyyo...",
+        "..owoyooooyowo..",
+        "..ouoyziizyouo..",
+        "...ooxxooxxoo..."
+      ],
+      "E": [
+        "...ooooooo......",
+        "..ocbbocbboo....",
+        "..obbobccbbbo...",
+        ".ocbxobbbbbaao..",
+        ".obboyyyyyyyyo..",
+        ".oaooiiiiiizyo..",
+        ".oo.oaauwwewo...",
+        "....oauwwwewo...",
+        ".....ouwwiwo....",
+        "....oiyuwwyo....",
+        "...owoyuiywo....",
+        "...ouoxyyiyo....",
+        "....ooxxxoo....."
+      ]
+    },
+    "campus.painter": {
+      "S": [
+        "........oo......",
+        "....ooooyooo....",
+        "...oyzzzyyyyo...",
+        "..oyyyyyyyyxgo..",
+        "..oxxxxaaaaxxo..",
+        "..ocbaawuabwao..",
+        "..obcewwwwebao.o",
+        "..oacewwwwebaojr",
+        "..obppwsswppbory",
+        "..oboouwwuoabog.",
+        "..oaowjttjwubo..",
+        "..ouotgttytoo...",
+        "...oottttttoo..."
+      ],
+      "N": [
+        "......oo........",
+        "....oooyoooo....",
+        "...oyyyzzyyyo...",
+        "..oyyyyyyyyyxo..",
+        "..oxxxxxxxxxxo..",
+        "..occcbbbbbbbo..",
+        "o.obccbbbbbbao..",
+        "rjoacbbbbbbbao..",
+        "yroabbbbbbbbao..",
+        ".goabbbbbbbbao..",
+        "..obaaaabbbaao..",
+        "...ooyojjgoyuo..",
+        "...oottjtttoo..."
+      ],
+      "E": [
+        "......oo........",
+        "....ooyooooo....",
+        "...oyzzzyyyyo...",
+        "..oyyyyyyyxxgo..",
+        "..oxxxxaaaaxxo..",
+        "..ocbbbbaawwo.o.",
+        "..obbbbawwewojjo",
+        "..oabcaawwewojro",
+        "..oabbuwwwwuory.",
+        "..oabbuuwwoogo..",
+        "..oaaowjttwubo..",
+        "..oooowjtouoo...",
+        "....oottttoo...."
+      ]
+    },
+    "campus.coder": {
+      "S": [
+        ".....oooooo.....",
+        "....oyzzzzyo....",
+        "...oyobbcboyo...",
+        "..oybccbbbbayo..",
+        "..oxbbaabbbaxo..",
+        ".ooobuaawwuaooo.",
+        "ozxouwewwewuoxzo",
+        "ozxouwewwewuoxzo",
+        ".oxouppwwppuoxo.",
+        "..oooijjjjiooo..",
+        "..oxojjiijjoxo..",
+        "..ouottnnttouo..",
+        "...oooooooooo..."
+      ],
+      "N": [
+        ".....oooooo.....",
+        "....oyzzzzyo....",
+        "...oyobccboyo...",
+        "..oybccbbbbayo..",
+        "..oxbaabbbabxo..",
+        ".ooobbabbabbooo.",
+        "ozxoaababaaaoxzo",
+        "ozxoaaaaaaaaoxzo",
+        ".oxoaaaaaaaaoxo.",
+        "..oooyyzzyyooo..",
+        "..oxoabccbaoxo..",
+        "..ouoaayyaaouo..",
+        "...oooooooooo..."
+      ],
+      "E": [
+        ".....oooooo.....",
+        "....oyzzzzyo....",
+        "...oyobbcboyo...",
+        "..oybbccbbayo...",
+        "..oxbbababbbao..",
+        ".ooocabauuwwo...",
+        "ozxxyyxowwewo...",
+        "ozxzyyxowwewo...",
+        ".oxyyxxowppoo...",
+        "..ooooozuuyoooo.",
+        "..oyyoyoyojjjo..",
+        "..oxxwoxyojtto..",
+        "...oooooooooo..."
+      ]
+    },
+    "campus.musician": {
+      "S": [
+        "....oo..oooo....",
+        "...occooccco....",
+        "...odddcccbboo..",
+        "..occcbbbbbbbo..",
+        "..obbbaabbaabo..",
+        "..obbaabuwuuao..",
+        "..obbaewwwewooo.",
+        "..oubewwwweuojio",
+        "..oapwwaawwponto",
+        "...oyyorroyyoto.",
+        "..oxoizxxziouo..",
+        "..ouoaxgxxaoo...",
+        "...ooaaaaaaoo..."
+      ],
+      "N": [
+        "....oooo..oo....",
+        "....occcoocco...",
+        "..oobbcccdddo...",
+        "..obbbbbbcccco..",
+        "..obaabbaabbbo..",
+        "..oabbaaabbabo..",
+        "..oaabbaaaaaao..",
+        "..ouaaaaaaaauo..",
+        "..oaaaaaaaaaao..",
+        "...oyypgnnyyo...",
+        "..oyocccgboyo...",
+        "..ouocgbbbouo...",
+        "...oobcroboo...."
+      ],
+      "E": [
         "....oooooooo....",
-        "...obbbbbbbbo...",
-        "..obhhbbbbbbbo..",
-        "..obhbbbbbbbbo..",
-        "..obbbbbbbbbbo..",
-        "..obbbbbbbebbo..",
-        "..obbbbbbbebbo..",
-        "..obbbbbbbbpbo..",
-        "..obbbbbbbbbbo..",
-        "..oBbbbbbbbbBo..",
-        "...oBBBBBBBBo...",
-        "....oooooooo...."
+        "...occooccoo....",
+        "..odddcccbbco...",
+        "..occcbbbbbbbo..",
+        "..obbbaababbo...",
+        "..obbbbabuuuo...",
+        "..obababwwewooo.",
+        "..ouaawuwweuojio",
+        "..oaaauwwaoponto",
+        "...oayouwwoyoto.",
+        "...oyoxxooouo...",
+        "...ouoygxooo....",
+        "....ooaaaao....."
+      ]
+    },
+    "campus.gardener": {
+      "S": [
+        ".....oooooo.....",
+        "....odddddco....",
+        "...oddcccccbo...",
+        "...oyyyyyyyxo...",
+        ".ooccccccccccoo.",
+        "odddddddddccdcco",
+        "ooooauuuuuaaoooo",
+        "..oaaewwwweaao..",
+        "..oapewwwwepao..",
+        "..obowzwwzwobo..",
+        "..oywgxzzxgwyo..",
+        "..owoxcbbcxowo..",
+        "...ooxoaaoxoo..."
+      ],
+      "N": [
+        ".....oooooo.....",
+        "....odddddco....",
+        "...oddcccccbo...",
+        "...oyyyyxyyxo...",
+        ".ooccccccccccoo.",
+        "odddddddddccdcco",
+        "ooooabbbbbbaoooo",
+        "..oaabbbbbbaao..",
+        "..oabaabaabbao..",
+        "..obbaaaaabbo...",
+        "..ooywwwwwyoo...",
+        "..owoyyyyyowo...",
+        "...ooxyyyxoo...."
+      ],
+      "E": [
+        ".....oooooo.....",
+        "....odddddco....",
+        "...odddccccbo...",
+        "...oyyyyyyyxo...",
+        ".ooccccccccccoo.",
+        "odddddddddccccco",
+        "ooooaabbuuuuoooo",
+        "..oaabbawwewo...",
+        "..oabbuuwwewo...",
+        "..oaaauuwwozo...",
+        "..oxoyuwwoyzo...",
+        "..owoxoywobo....",
+        "...oooxyboo....."
+      ]
+    },
+    "campus.cyclist": {
+      "S": [
+        "....oooooooo....",
+        "...oddciiccco...",
+        "..odcaciicacco..",
+        "..ocbaciicabco..",
+        ".occccciiccccco.",
+        ".obbbbbbbbbbbbo.",
+        ".ocoxzzyyyzyoco.",
+        ".oaoxyyyyyyxoao.",
+        "..ouuwwwwwwuuo..",
+        "...oxouwwuoxo...",
+        "..ocogbiibgoco..",
+        "..ouoxgiigxouo..",
+        "...ooxxggxxoo..."
+      ],
+      "N": [
+        "....oooooooo....",
+        "...oddciiccco...",
+        "..odcaciicacco..",
+        "..ocbaciicabco..",
+        ".occccciiccccco.",
+        ".obbbbbbbbbbbbo.",
+        ".ocooooyyooooco.",
+        ".oabaaaaaaaabao.",
+        "..ouaaaaaaaauo..",
+        "...oxoaaaaoxo...",
+        "..oxoyyyyyyoxo..",
+        "..ouoxyzzyxouo..",
+        "...ooxxxxxxoo..."
+      ],
+      "E": [
+        "....oooooooo....",
+        "...oddciiccco...",
+        "..odcaciicacco..",
+        "..ocbabciiccco..",
+        ".occcccccccccoo.",
+        ".obbbboooooooobo",
+        ".ocboozzyyyzyo..",
+        ".oaboxyyyyxxo...",
+        "..obbuwwwwwuo...",
+        "..oxxouuwwoo....",
+        "..oyobcgoico....",
+        "..oyobcwoxo.....",
+        "...oooxxxoo....."
+      ]
+    },
+    "campus.dreamer": {
+      "S": [
+        ".....ooooooo....",
+        "....oddcccbbo...",
+        "...odcccccoobo..",
+        "...occdgcbo.obo.",
+        "..occccbbbo.obo.",
+        "..oiiiiiiiioodo.",
+        "..oyyxuuwuxyoo..",
+        "..oxeeewweeexo..",
+        "..ouppwrrwppuo..",
+        "...obduwwudbo...",
+        "..ocoiiiiijoco..",
+        "..ouojiiiijouo..",
+        "...oobbbbbboo..."
+      ],
+      "N": [
+        "....ooooooo.....",
+        "...obbcccddo....",
+        "..oboocccccdo...",
+        ".obo.obcgdcco...",
+        ".obo.obbbcccco..",
+        ".odooiiiiiiiio..",
+        "..ooyxyzzzzyyo..",
+        "..oyyyzyyyyxyo..",
+        "..ouxyyyyyyuo...",
+        "...obdyyyydbo...",
+        "..ocobddddboco..",
+        "..ouobccccbouo..",
+        "...oobbbbbboo..."
+      ],
+      "E": [
+        "....ooooooo.....",
+        "...oddcccbbo....",
+        "..odccccoboo....",
+        "..occdgcbooobo..",
+        "..occccbbo.obo..",
+        "..oiiiiiiioodo..",
+        "..oyyyyxuwwoo...",
+        "..oxxuyweeeo....",
+        "..ouyyuuwwro....",
+        "...obbduwwdo....",
+        "..ocooiiiiijo...",
+        "..ouojiiiijo....",
+        "...ooobbbooo...."
       ]
     },
     "owl": {
@@ -95,6 +424,946 @@
         "..oBBBBBhBBBo...",
         "...ooooooooo...."
       ]
+    },
+    "agent.codex": {
+      "S": [
+        ".......oo.......",
+        "......owwo......",
+        "...ooooccoooo...",
+        "..ozzzzzzzyyyo..",
+        "..ozcnnnnnncyo..",
+        ".ooyedeeeeeeyoo.",
+        "occnewdeeeeencco",
+        "odcneewdeeeenbco",
+        "obbnewdeeeeenbbo",
+        ".ooyedeeewwwyoo.",
+        "..oyccbbbbccyo..",
+        "..odoyyggyyobo..",
+        "...oooooooooo..."
+      ],
+      "N": [
+        ".......oo.......",
+        "......owwo......",
+        "...ooooccoooo...",
+        "..ozzzzzzzyyyo..",
+        "..ozzxxxxxxzyo..",
+        ".ooyxxbbbbxxyoo.",
+        "occxbnnnnnnbxcco",
+        "odcxbnyyyynbxbco",
+        "obbxbnzwynnbxbbo",
+        ".ooyxnbbbbnxyoo.",
+        "..oyccbbbbccyo..",
+        "..odoxyxxxyobo..",
+        "...oooooooooo..."
+      ],
+      "E": [
+        ".......oo.......",
+        "......owwo......",
+        "....oooccooo....",
+        "...ozzzzzzzyo...",
+        "..ozzcccznnno...",
+        ".ooyxxxyedeeyo..",
+        "ocxoccoxneedno..",
+        "odcoddcxneedno..",
+        "obxobbaxnedwwo..",
+        ".ooyxxxyneeyo...",
+        "..oybbbbccyo....",
+        "..ocozzobbo.....",
+        "...oooooooo....."
+      ]
+    },
+    "agent.claude-code": {
+      "S": [
+        "....oobbbboo....",
+        "....ob....ao....",
+        ".oooooooooooooo.",
+        ".odyddddcccccco.",
+        ".ocaoooooooobbo.",
+        ".ocoxxxxxxxxogo.",
+        ".ocoxzzxxzzxogo.",
+        ".ocoxzzxxzzxobo.",
+        ".ocoxxxxxxxxobo.",
+        ".occoooooooocbo.",
+        "oocccccccaaaaboo",
+        "ocboobbgwbboobco",
+        ".oooooooooooooo."
+      ],
+      "N": [
+        "....oobbbboo....",
+        "....ob....ao....",
+        ".oooooooooooooo.",
+        ".odyddddcccccco.",
+        ".ocaaaaaaaaacbo.",
+        ".ocacccccccacbo.",
+        ".ocaoooooooacbo.",
+        ".ocabbbbbbbacbo.",
+        ".ocaoooooooacbo.",
+        ".ocaaaaaaaaacbo.",
+        "oocccccccaaaaboo",
+        "ocboobgcbbboobco",
+        ".oooooooooooooo."
+      ],
+      "E": [
+        ".....oobboo.....",
+        ".....ob..ao.....",
+        "..oooooooooooo..",
+        "..odydddccccco..",
+        "..ocbaacooocbo..",
+        "..occcacoxxxbo..",
+        "..obaaacoxzzbo..",
+        "..obccacoxzzbo..",
+        "..obaoacoxxxbo..",
+        "..obccccooocbo..",
+        ".ooobccccccboo..",
+        "obocoobbwboo....",
+        ".oooooooooo....."
+      ]
+    },
+    "agent.cursor": {
+      "S": [
+        "......oo........",
+        ".....owwo.......",
+        "....owwddo......",
+        "...owwwcaao.....",
+        "..owwwcbbaao....",
+        ".owwwcaaaaaao...",
+        "owwwcaaeeeeeoo..",
+        "owwcaaezzyyeaao.",
+        "owcoaaeyyyeeooo.",
+        "oo.ocaaxxxacbo..",
+        "..owobxzycodoo..",
+        "..ococdoocdobo..",
+        "...oooooooooo..."
+      ],
+      "N": [
+        "........oo......",
+        ".......owwo.....",
+        "......oddwwo....",
+        ".....oacddwwo...",
+        "....oabccddwwo..",
+        "...oaabcdddwwwo.",
+        "..oaabbcdddwwwwo",
+        ".oaaabbcdddddwoo",
+        ".oooaabccdddco..",
+        "..obbaabcccbbo..",
+        "..oboaabbcodwo..",
+        "..ocoaaoobdcbo..",
+        "...oooooooooo..."
+      ],
+      "E": [
+        "..........oo....",
+        ".........owo....",
+        "........owwo....",
+        ".......owwxo....",
+        "......owwdao....",
+        ".....owwdabo....",
+        "....owwdeeeeoo..",
+        "...owwcaezzeao..",
+        "..owwaaeyyeooo..",
+        ".owoaabbaaao....",
+        ".oo.owooaybo....",
+        "...ocoxxxbo.....",
+        "...oooooooo....."
+      ]
+    },
+    "agent.copilot": {
+      "S": [
+        "...oooooooooo...",
+        "...ogggccdddo...",
+        ".....oobboo.....",
+        "...ooddggcboo...",
+        "..odccwggwccbo..",
+        ".oocbbwwwwbbcoo.",
+        "oxboooooooooobxo",
+        "oyboxwzxxzwxobyo",
+        "ooxoxyyxxyyxoxoo",
+        "owoobooggooboowo",
+        "ozwoyywwwwyyowzo",
+        ".ooobxxyyxxbooo.",
+        "....oooooooo...."
+      ],
+      "N": [
+        "...oooooooooo...",
+        "...odddccgggo...",
+        ".....oobboo.....",
+        "...ooddggcboo...",
+        "..odccwggwccbo..",
+        ".oocbbwggwbbcoo.",
+        "oxbcaccccccacbxo",
+        "oyboooonnoooobyo",
+        "ooxbbaawwaabbxoo",
+        "owobbwwwwwwbbowo",
+        "ozwoyywwwwyyowzo",
+        ".ooobxxddxxbooo.",
+        "....oooooooo...."
+      ],
+      "E": [
+        "...ooooooooo....",
+        "...ogggccddo....",
+        "......obbo......",
+        "....oodgggboo...",
+        "...odcggwwcbo...",
+        "..ooccbgwccboo..",
+        ".oxbxoooooooo...",
+        ".oybxoxxzwxxo...",
+        ".ooxooxxzyxxo...",
+        "owoooogggbooo...",
+        "ozwoyywwwwo.....",
+        ".ooobcxxgxo.....",
+        "....ooooooo....."
+      ]
+    },
+    "agent.openclaw": {
+      "S": [
+        "......oooo......",
+        ".....odggco.....",
+        ".o..oocccboo..o.",
+        "oco.odddccbo.oco",
+        "odooodxxxxbooodo",
+        "odocoxzxxzxocodo",
+        "occcoxwxxwxoccco",
+        ".obooxxxxxxoobo.",
+        "..ocobyyyyboco..",
+        "..ocbccccccbco..",
+        "..oboxgxxgxobo..",
+        "...oobbaabboo...",
+        "....oooooooo...."
+      ],
+      "N": [
+        "......oooo......",
+        ".....odggco.....",
+        ".o..oocccboo..o.",
+        "oco.odddccbo.oco",
+        "odooodccccbooodo",
+        "odococaaaacocodo",
+        "occcobggggboccco",
+        ".oboobbbbbboobo.",
+        "..ococaaaacoco..",
+        "..ocbccggccbco..",
+        "..oboaccccaobo..",
+        "...oobbccbboo...",
+        "....oooooooo...."
+      ],
+      "E": [
+        ".......ooo......",
+        "......odgco.....",
+        ".....oocbboo..o.",
+        "....odddccbo.oco",
+        "..ooodccxxxoooco",
+        ".oddbccxxzxoocdo",
+        ".ocabccxxwxoocco",
+        ".ocabccxxxxoobo.",
+        ".ocabobyyyyoco..",
+        ".obobcccccbco...",
+        "..oobcbxgxobo...",
+        "...oobbxbboo....",
+        "....oooooooo...."
+      ]
+    },
+    "agent.manus": {
+      "S": [
+        "..........ooo...",
+        "........oowwo...",
+        ".......owwzo....",
+        "....ooowzoooo...",
+        "...owwzgyyyyo...",
+        "..occcddddccco..",
+        "..owonnnnnnowo..",
+        ".owyondnndnoywo.",
+        ".oyzoncnncnozyo.",
+        "..oobnnnnnnboo..",
+        "..owowcwwcwowo..",
+        "..oyoyzcczyoyo..",
+        "...oooooooooo..."
+      ],
+      "N": [
+        "...ooo..........",
+        "...owwoo........",
+        "....ozwwo.......",
+        "...oooozwooo....",
+        "...oyyyygzwwo...",
+        "..occcddddccco..",
+        "..owyyyyyyyywo..",
+        ".owozxxxxxxozwo.",
+        ".oyozyyyyyyozyo.",
+        "..oobxxxxxxboo..",
+        "..owoywwwwyowo..",
+        "..oyoxzyyzxoyo..",
+        "...oooooooooo..."
+      ],
+      "E": [
+        "........ooo.....",
+        "......oowwo.....",
+        ".....owwzo......",
+        "....owzzooo.....",
+        "...owzgyyyyo....",
+        "..occcdddcco....",
+        "...owwonnnno....",
+        "..owywondcno....",
+        "..oyzwonccno....",
+        "...oobnnnno.....",
+        "..owowgbwo......",
+        "..oyoyyyxo......",
+        "...oooooooo....."
+      ]
+    },
+    "agent.trae": {
+      "S": [
+        ".....oooooo.....",
+        "....ocdddcbo....",
+        "...oddxccxcbo...",
+        "..oddcxccxccbo..",
+        "..occcbccbccco..",
+        ".oddcccccccccbo.",
+        "oobboooooooobboo",
+        "oyyonnggggnnoyyo",
+        "oxxongguuggnoxxo",
+        ".ooonnggggnnooo.",
+        ".occobyyyybocco.",
+        ".obboccaaccobbo.",
+        "..oooooooooooo.."
+      ],
+      "N": [
+        ".....oooooo.....",
+        "....ocdddcbo....",
+        "...oddxccxcbo...",
+        "..oddcxccxccbo..",
+        "..occcbccbccco..",
+        ".oddcccccccccbo.",
+        "oobboooooooobboo",
+        "oyyoccbccbccoyyo",
+        "oxxoaaxzzxaaoxxo",
+        ".oooaaxxxxaaooo.",
+        ".occobggggbocco.",
+        ".obboccccccobbo.",
+        "..oooooooooooo.."
+      ],
+      "E": [
+        ".....ooooo......",
+        "....ocddcbo.....",
+        "...odxccxcbo....",
+        "..odcxccxccbo...",
+        "..occbccbccco...",
+        "..occccddddddoo.",
+        ".oobboooooooo...",
+        "oybyonngggno....",
+        "oxbyonnguggo....",
+        ".ooaonnggno.....",
+        ".occobxxboo.....",
+        ".obboccboo......",
+        "..ooooooooo....."
+      ]
+    },
+    "agent.windsurf": {
+      "S": [
+        "..ooo......ooo..",
+        "..owwo....owwo..",
+        "...owwoooowwo...",
+        "...owwddddwwo...",
+        "oo.odddcccbbo.oo",
+        "owooccccccbooowo",
+        "odwoooooooooowdo",
+        ".occonwnnwnocco.",
+        "..oconwnnwnoco..",
+        "...obbaaaabbo...",
+        "..oyyyzzzyyyyo..",
+        "..ozobdwwdbozo..",
+        "...oooooooooo..."
+      ],
+      "N": [
+        "..ooo......ooo..",
+        "..owwo....owwo..",
+        "...owwoooowwo...",
+        "...owwddddwwo...",
+        "oo.obbcccdddo.oo",
+        "owoobccccccooowo",
+        "odwobbbbbbbbowdo",
+        ".occoccaaccocco.",
+        "..ocobcaacboco..",
+        "...obbccccbbo...",
+        "..oyyyzzzyyyyo..",
+        ".oyobdwwwdboyo..",
+        "..ooooooooooo..."
+      ],
+      "E": [
+        "..ooo....ooo....",
+        "..owwo..owwo....",
+        "...owwoowwo.....",
+        "...owddcdcoo....",
+        "oo.odddcccbbo...",
+        "owooccccccbbo...",
+        "odwooooooooooo..",
+        ".occonnnwwno....",
+        "..oconnnwwno....",
+        "...obbaaaabo....",
+        ".ooyyyzzzyyo....",
+        "oyyozodwcbo.....",
+        ".oooooooooo....."
+      ]
+    },
+    "yellow.pomelo": {
+      "S": [
+        ".....oo..ooo....",
+        ".....oyooyzyo...",
+        "....oodoyxxoo...",
+        "...oddddcccbbo..",
+        "..oddcccccccbo..",
+        ".odccecccceccbo.",
+        ".odccecddceccbo.",
+        ".occppweewppcbo.",
+        ".occawwwwwwacbo.",
+        ".obddcwwwwcddbo.",
+        ".obbawwwwwwabbo.",
+        "..oabuuuuuubao..",
+        "...oooooooooo..."
+      ],
+      "N": [
+        "....ooo..oo.....",
+        "...oyzyooyo.....",
+        "...ooxxyodoo....",
+        "...odddccccco...",
+        "..odccccccccbo..",
+        ".odccccccccccbo.",
+        ".odccccccccccbo.",
+        ".occcccccccccbo.",
+        ".occcccccccccbo.",
+        ".obcccccccccbbo.",
+        ".obbbbcbbbccbbo.",
+        "..oabbbccbbbao..",
+        "...oooooooooo..."
+      ],
+      "E": [
+        "...ooo.oo.......",
+        "..ozyyoyo.......",
+        "..ooxxodoooo....",
+        "...oddcccccco...",
+        "..oddcccccccbo..",
+        ".odcccccceccbo..",
+        ".odccccccecwdwo.",
+        ".occccccppweewo.",
+        ".occccbbccwwwao.",
+        ".obbcddccwwwwbo.",
+        "..obbcbaawwwuo..",
+        "..oabuuuuuuao...",
+        "...ooooooooo...."
+      ]
+    },
+    "yellow.goggles": {
+      "S": [
+        "................",
+        "...oooo..oooo...",
+        "..oxyzyooyzyxo..",
+        ".oywwwxyyxwwwyo.",
+        ".ozwiezoozwiezo.",
+        ".ozeeezxxzeeezo.",
+        "..oxyyccccyyxo..",
+        "..ocpccccccpco..",
+        "..obceaccaecbo..",
+        ".oodccaaaacdcoo.",
+        "obccowwwwwwoccbo",
+        ".ooboyuuuuyoboo.",
+        "...oooooooooo..."
+      ],
+      "N": [
+        "................",
+        "...oooo..oooo...",
+        "..odccboobccbo..",
+        "..odccccccccbo..",
+        ".odccccccccccbo.",
+        ".oyyyyyxyyyyyyo.",
+        ".oxxxxxyxxxxxxo.",
+        "..odccccccccbo..",
+        "..occbbbbbbcco..",
+        ".oocccccccccboo.",
+        "obcccccccccccbbo",
+        ".ooboabbbbaoboo.",
+        "...oooooooooo..."
+      ],
+      "E": [
+        "................",
+        ".......oooo.....",
+        "......oxyzyo....",
+        ".....ooywwwo....",
+        "...ooxxzwiezo...",
+        "..oxyyxzeeezo...",
+        "..oxxxxyyyxxo...",
+        "..odcccccppcbo..",
+        "..odccccceccbo..",
+        ".ooccccbbaaeo...",
+        ".obccobwwwwuo...",
+        "..obbayuuuuo....",
+        "...ooooooooo...."
+      ]
+    },
+    "yellow.yolk": {
+      "S": [
+        "......oooo......",
+        ".....owwwwo.....",
+        "....owwddwwo....",
+        "...owddccccwo...",
+        "...ozdccccczo...",
+        "..owceecceecwo..",
+        "..owceccccecwo..",
+        "..owcpcaacpcwo..",
+        ".oowbccccccbwoo.",
+        "owwwzbbbbbbzwwzo",
+        "owzzwwwzzwzwwwzo",
+        ".oozuuzwwzuuzoo.",
+        "...oooooooooo..."
+      ],
+      "N": [
+        "......oooo......",
+        ".....owwwwo.....",
+        "....owwwwwwo....",
+        "...owwwwwwwzo...",
+        "...owwwwwwuzo...",
+        "...owwwwwwwzo...",
+        "..owwwwwwwwwzo..",
+        "..owwwwwwwwuzo..",
+        ".oowwwwwwwwuzoo.",
+        "owwwwwwwwwwwwwzo",
+        "owwwuwwwwwuwuwzo",
+        ".oozuuzwwzuuzoo.",
+        "...oooooooooo..."
+      ],
+      "E": [
+        "......oooo......",
+        ".....owwwwo.....",
+        "....owwwdzwo....",
+        "...owwwddccwo...",
+        "...owwzdcccco...",
+        "..owwwzceecco...",
+        "..owwwzceccbo...",
+        "..owwwzcpcaao...",
+        "..oowwwzccbbo...",
+        ".owwwwwzzbbzwo..",
+        ".owwwzwwzzwuzo..",
+        "..oouuzwwzuoo...",
+        "...oooooooooo..."
+      ]
+    },
+    "yellow.sparrow": {
+      "S": [
+        "....oo.ooo......",
+        "....obocdoo.....",
+        "...ooddddcboo...",
+        "..oddcccccccco..",
+        ".oddaecccceacco.",
+        ".odcweccccewcbo.",
+        ".ocpwegccgewpbo.",
+        ".ocppbrrrrbppbo.",
+        ".obcxywaawwcabo.",
+        ".obccxywwwwbcbo.",
+        ".obbbwyxxxxxxbo.",
+        "..oabuwxygzyxo..",
+        "...oooooooooo..."
+      ],
+      "N": [
+        "......ooo.oo....",
+        ".....oodcobo....",
+        "...oobcddddoo...",
+        "..oddcccccccbo..",
+        ".odccccccccccbo.",
+        ".odccccccccccbo.",
+        ".ocbyyxxxxxxcbo.",
+        ".ocbxyyyyyyxcbo.",
+        ".obcxzzyyyyxcbo.",
+        ".obcxxyzzxyxcbo.",
+        ".obbxxyyyxyxbbo.",
+        "..oabxxxxxxbbo..",
+        "...oooooooooo..."
+      ],
+      "E": [
+        "....oo.ooo......",
+        "...obbocboo.....",
+        "...ooddddcbo....",
+        "..oddccccccbo...",
+        "..odcccccaaco...",
+        "..odcccccwecco..",
+        ".odccbcppegggoo.",
+        ".occcccppcrroo..",
+        ".oxoccccwwwo....",
+        ".oyxobbbozwo....",
+        ".oxyxccooyyo....",
+        "..ooxyygxxoo....",
+        "...oooooooooo..."
+      ]
+    },
+    "model.gpt": {
+      "S": [
+        "..oo........oo..",
+        "..owo..oo..owo..",
+        "..owcoozzoocwo..",
+        "..owzwzzzzwzyo..",
+        "..owzwzzzzwzyo..",
+        "..owzezzzzezyo..",
+        ".owwyezwwzeywwo.",
+        "..ozwwweewwwzo..",
+        "...ooywddwyoo...",
+        "..odddcbccbbco..",
+        "..owadccccabwo..",
+        "..oyobbdcbobyo..",
+        "...oooooooooo..."
+      ],
+      "N": [
+        "..oo........oo..",
+        "..owo..oo..owo..",
+        "..owcoozzoocwo..",
+        "..owwzzzwzwzyo..",
+        "..ozzzzzzyyzyo..",
+        "..ozzzzzzzzyyo..",
+        ".ozzzzzzzzzzzyo.",
+        "..oyzzzzzzzyyo..",
+        "...ooyyyyyyoo...",
+        "..odddcccbbcbo..",
+        "..owabbbbyyowo..",
+        "..oyoyzzyxaoyo..",
+        "...oooooooooo..."
+      ],
+      "E": [
+        "....oo.....oo...",
+        "....owo...owo...",
+        "....owcooocwo...",
+        "....owzzwwzyo...",
+        "...ozwwzzwwzyo..",
+        "...owzzzzezzoo..",
+        "...owzzzzewwweo.",
+        ".oo.oyzwwwwzyo..",
+        "ozwoooyyyyyoo...",
+        "ozyyodccbboo....",
+        ".oyzobdcawoo....",
+        "..oyyoaccbyo....",
+        "...ooooooooo...."
+      ]
+    },
+    "model.claude": {
+      "S": [
+        "...oo.....oo....",
+        "..ocdooooocdo...",
+        "..ocdcddccdboo..",
+        "ooobdcccccdbbooo",
+        "occddyyyyyydccbo",
+        ".ocdyeyyyyeydbo.",
+        ".ocyyeyzzyeyyco.",
+        "obbdypzeezpydbbo",
+        "oocddzzzzzzddcoo",
+        ".occbbddddbbbco.",
+        ".oobybyyyybyboo.",
+        "..ooxyxxxxyxoo..",
+        "...oooooooooo..."
+      ],
+      "N": [
+        "....oo.....oo...",
+        "...odcooooodco..",
+        "..oobdccddcdco..",
+        "ooobdcccccdbbooo",
+        "obccddcddccdccbo",
+        ".obccddcdccdcbo.",
+        ".occbbccccbbcbo.",
+        "obbccbccccbccbbo",
+        "oocbbccbbccbbcoo",
+        ".obcbbacbabbcbo.",
+        ".oobcbbabbcbboo.",
+        "..ooabcccbaooo..",
+        "...oooooooooo..."
+      ],
+      "E": [
+        "...oo..oo.......",
+        ".oobcoocdoooo...",
+        ".occcdddcocdo...",
+        "oobdddcccdbbo...",
+        "obccddyyyyddo...",
+        ".obcddyyeyyyo...",
+        ".occcdyyezzzeo..",
+        "obbcdyyzzzeeo...",
+        "oooccdzzzzzo....",
+        ".occbbdddboo....",
+        ".oobobyyyybo....",
+        "..oobyxxyxo.....",
+        "...ooooooooo...."
+      ]
+    },
+    "model.gemini": {
+      "S": [
+        "...t......g.....",
+        "..twtoooogug....",
+        "...todddcbgo....",
+        "...odwwdccyyo...",
+        "..odddcccbyyzo..",
+        "..odccbaabbbyo..",
+        ".occbbannnabbbo.",
+        "occbannwnwnnabyo",
+        "ooaaonndndnnoaoo",
+        ".odanannnnanayo.",
+        ".ocoabccccbaoyo.",
+        ".oaooybabbyooao.",
+        "...oooooooooo..."
+      ],
+      "N": [
+        ".....g.....t....",
+        "....gugoootwt...",
+        "....ogbccdot....",
+        "...oyyccddwdo...",
+        "..ozyybcccdddo..",
+        "..oybbbaabccdo..",
+        ".obbbbannabbbco.",
+        "oybanbnnnannabco",
+        "oooabnnnnnnbaooo",
+        ".oyanannnnanado.",
+        ".oyoabccccbaoco.",
+        ".oaooybbabyooao.",
+        "...oooooooooo..."
+      ],
+      "E": [
+        "......t....g....",
+        ".....twtoogug...",
+        "......tddcbgo...",
+        "....oodwdccyyo..",
+        "...odddcccbyzo..",
+        "...odccbaaabyo..",
+        "..occbbannabbo..",
+        ".occcannwwnabyo.",
+        ".oooannnddnaoo..",
+        "..odannnnnao....",
+        "..ocobccbayo....",
+        "..oaoybabyo.....",
+        "...ooooooooo...."
+      ]
+    },
+    "model.deepseek": {
+      "S": [
+        "....oyo..oyo....",
+        ".....oy..yo.....",
+        "....oooyyooo....",
+        "...odddccccbo...",
+        "..odddccccccbo..",
+        ".odccccccccccbo.",
+        ".occcecccceccbo.",
+        "ooccceccccecccoo",
+        "ocbbcyyyyyycbbco",
+        "obabyzzwwzzybabo",
+        ".ooozyyyyyyzooo.",
+        "...oxyyyyyyxo...",
+        "...oooooooooo..."
+      ],
+      "N": [
+        "....oyo..oyo....",
+        ".....oy..yo.....",
+        "....oooyyooo....",
+        "...odddccccbo...",
+        "..odddccccccbo..",
+        ".odccccccccccbo.",
+        ".occcccccccccbo.",
+        "ooccccbccbccccoo",
+        "ocbbccbbbbccbbco",
+        "obabbboggobbbabo",
+        ".ooobbooooobooo.",
+        "...oxyybbyyxo...",
+        "...oooooooooo..."
+      ],
+      "E": [
+        "......oyo.oyo...",
+        ".......oy.yo....",
+        ".....oooyyoo....",
+        "....odddddcco...",
+        "...odddcccccco..",
+        "oooocccccccccbo.",
+        "odoobccccceccco.",
+        ".ocobcccccecccoo",
+        "oobbcccyyyyyyybo",
+        "ocoobczzwwzzxoo.",
+        "oo.ooccbyyyyo...",
+        "....ooaxyxxo....",
+        "....oooooooo...."
+      ]
+    },
+    "model.qwen": {
+      "S": [
+        ".oo..o.oo.o..oo.",
+        "oddoo.occo.ooddo",
+        "owddcoowwoodddwo",
+        "ocdwdbwwwwbdwdco",
+        ".occbdwwwwdbcco.",
+        ".obbowewwewobbo.",
+        "..oaowezzewoao..",
+        ".oodbzwwwwzbdoo.",
+        "odcwoobzyboowcdo",
+        "occboywwwwyobcco",
+        ".obaoobxxbooabo.",
+        "..oooywddwyooo..",
+        "....oooooooo...."
+      ],
+      "N": [
+        ".oo..o.oo.o..oo.",
+        "oddoo.occo.ooddo",
+        "owddcoobboodddwo",
+        "ocdwdbccccbdwdco",
+        ".occbdcbbcdbcco.",
+        ".obbocbaabcobbo.",
+        "..oaocbaabcoao..",
+        ".oodbdcbbcdbdoo.",
+        "odcwoocbbcoowcdo",
+        "occboocddcoobcco",
+        ".obaoocbbcooabo.",
+        "..oooywddwyooo..",
+        "....oooooooo...."
+      ],
+      "E": [
+        "..oo...oo...oo..",
+        ".oddo..ocoooo...",
+        ".owddcoowwoo....",
+        ".ocdwdbwwwwwo...",
+        ".occbdwwwwdzo...",
+        ".obbowwwewzzo...",
+        "..oaodwwezzwo...",
+        ".oodbbzzwwzo....",
+        "odcwoobzzbo.....",
+        "occboywwwwyo....",
+        ".obaoobxxbo.....",
+        "..oooywwwo......",
+        "....ooooooo....."
+      ]
+    },
+    "model.kimi": {
+      "S": [
+        "...oo......oo...",
+        "...oco....oco...",
+        "...odboooobdo...",
+        "..odpbbgabbpdo..",
+        "..ocbbuaagaaco..",
+        "..obaaaggaaaao..",
+        "..obzuaaaauzao..",
+        "..oazgaaaagzao..",
+        "..oaapbwwbpaao..",
+        "...ooyzzzzyoo...",
+        "..oaboyyuyobao..",
+        "..ocaoaxgxaaco..",
+        "...oooooooooo..."
+      ],
+      "N": [
+        "...oo......oo...",
+        "...oco....oco...",
+        "...odboooobdo...",
+        "..odccbbbbbcdo..",
+        "..ocbbbbbbbbco..",
+        "..obbbbaaaabbo..",
+        "..obbaaaaaaaao..",
+        "..oaaaaaaaaaao..",
+        "..oaaabbbbaaao..",
+        "...ooyzzzzyoo...",
+        "..oaaoyyyxobbo..",
+        "..ocaboaaobaco..",
+        "...oooooooooo..."
+      ],
+      "E": [
+        ".....oo....oo...",
+        ".....oco..oao...",
+        ".....odboobbo...",
+        "....odcbbbgabo..",
+        "....ocbbbgaago..",
+        "....obaaaaggoo..",
+        ".oo.obaaazuaao..",
+        "oco.oaaaazgao...",
+        "obo.oaabpaiwo...",
+        "oao..ooyzzoo....",
+        ".obooaboyyyo....",
+        "..ooaaboayyo....",
+        "...ooooooooo...."
+      ]
+    },
+    "model.glm": {
+      "S": [
+        "..o..o....o..o..",
+        ".odoodo..odoodo.",
+        "..oddco..ocddo..",
+        "...ocooooooco...",
+        "oooodddwwdddoooo",
+        "ozyoccczzcccoyzo",
+        ".ooocbbzzbbcooo.",
+        "...ozezzzzezo...",
+        "...oyeywwyeyo...",
+        "...oywweewwyo...",
+        "..ocbozyyzobco..",
+        "..oyoabrrbaoyo..",
+        "...oooooooooo..."
+      ],
+      "N": [
+        "..o..o....o..o..",
+        ".odoodo..odoodo.",
+        "..oddco..ocddo..",
+        "...ocooooooco...",
+        "oooodddwwdddoooo",
+        "ozyocccddcccoyzo",
+        ".ooocbbddbbcooo.",
+        "...occbbbbcco...",
+        "...obbbbbbbbo...",
+        "...oabbbbbbao...",
+        "..ocboaddaobco..",
+        "..oyobabbaboyo..",
+        "...oooooooooo..."
+      ],
+      "E": [
+        "...o..o..o..o...",
+        "..ooodo.odooo...",
+        "...odco..oco....",
+        ".oo.ocooooco....",
+        "oboooddwwwdo....",
+        ".oyoccccczco....",
+        "..oocbbbzzcoo...",
+        "...oczzezzzwo...",
+        "...obzyeywwweo..",
+        "...oobyyyyyoo...",
+        "..ocbyoyyzo.....",
+        "..oyoabrrbo.....",
+        "...ooooooooo...."
+      ]
+    },
+    "model.doubao": {
+      "S": [
+        "........ooo.....",
+        "....oooottjo....",
+        "...oowwojooo....",
+        "..owwddwwddwo...",
+        "..owdwwwwwwdwo..",
+        ".owwwwwwwwwwdco.",
+        ".owwwewwwwewwco.",
+        ".owppewwwweppdo.",
+        ".owdwwwxxwwwdco.",
+        "..ocddddddddco..",
+        ".oowyyxzyyyywoo.",
+        "..odocgyybgodo..",
+        "...oooooooooo..."
+      ],
+      "N": [
+        ".....ooo........",
+        "....ojttoooo....",
+        "....oooojowoo...",
+        "...owwddwwddwo..",
+        "..owdwwwwwwdwo..",
+        ".owwwwwwwwwwdco.",
+        ".owwwwwwwwwwdco.",
+        ".owdwwwwwwwddco.",
+        ".owdwwwwwwwddco.",
+        "..ocddddddddco..",
+        ".oowyyzzxyyywoo.",
+        "..odocbaabcodo..",
+        "...oooooooooo..."
+      ],
+      "E": [
+        ".....ooo........",
+        "....ojtjo.......",
+        "....oojooooo....",
+        "...owwwddwwwo...",
+        "..owwdwwwwwwdo..",
+        ".owwwwwwwwwwdco.",
+        ".owwwwwwwwewdco.",
+        ".owdwwwwppewdco.",
+        "..ocdwwwwwweco..",
+        ".ooobcddddcco...",
+        "oyyxooyzzyyo....",
+        ".oocbabccco.....",
+        "...ooooooooo...."
+      ]
     }
   },
   "feet": [
@@ -122,259 +1391,204 @@
           "access": "public",
           "body": "default",
           "colors": {
-            "o": "#2a2230",
-            "b": "#9ec3e6",
-            "B": "#82a0bd",
-            "h": "#cadef1",
-            "e": "#2a2230",
-            "p": "#f59aa0",
-            "g": "#2a2230"
+            "o": "#272338",
+            "B": "#6f90ae",
+            "c": "#68627e",
+            "b": "#4d435b",
+            "a": "#373049",
+            "w": "#ffdfac",
+            "u": "#e5a17a",
+            "n": "#334561",
+            "i": "#ffffff",
+            "j": "#b0dcf5",
+            "e": "#19172b",
+            "p": "#f49078",
+            "s": "#b75e53",
+            "y": "#407dc1",
+            "v": "#7bb9ea",
+            "q": "#d58649",
+            "x": "#2b527f"
           },
-          "accessory": [
-            {
-              "row": 5,
-              "pixels": "....ggg..ggg...."
-            },
-            {
-              "row": 6,
-              "pixels": "....g.gggg.g...."
-            },
-            {
-              "row": 7,
-              "pixels": "....ggg..ggg...."
-            }
-          ],
+          "accessory": [],
           "showOnBack": false
         },
         {
           "id": "campus.runner",
           "name": "晨跑达人",
           "access": "public",
-          "body": "default",
+          "body": "campus.runner",
           "colors": {
-            "o": "#2a2230",
-            "b": "#f7b267",
-            "B": "#cb9254",
-            "h": "#fbd5ab",
-            "e": "#2a2230",
-            "p": "#f59aa0",
-            "r": "#e8503a"
+            "o": "#2e2031",
+            "B": "#ef7151",
+            "c": "#985341",
+            "b": "#743a38",
+            "a": "#502837",
+            "x": "#a42f3b",
+            "y": "#ed5242",
+            "i": "#ffffff",
+            "z": "#ff9c50",
+            "w": "#fbbd88",
+            "e": "#19172b",
+            "u": "#da795e",
+            "p": "#ee7453"
           },
-          "accessory": [
-            {
-              "row": 3,
-              "pixels": "...rrrrrrrrrr..."
-            },
-            {
-              "row": 4,
-              "pixels": "..............r."
-            }
-          ],
-          "showOnBack": true
+          "accessory": [],
+          "showOnBack": false
         },
         {
           "id": "campus.painter",
           "name": "美院画手",
           "access": "public",
-          "body": "default",
+          "body": "campus.painter",
           "colors": {
-            "o": "#2a2230",
-            "b": "#f4a6b8",
-            "B": "#c88897",
-            "h": "#f9ced8",
-            "e": "#2a2230",
-            "p": "#f59aa0",
-            "v": "#b83a4b",
-            "w": "#f6d34a"
+            "o": "#342239",
+            "B": "#cd6372",
+            "y": "#da4265",
+            "z": "#ff8184",
+            "x": "#a72e52",
+            "g": "#f1c661",
+            "a": "#6b3143",
+            "c": "#c26164",
+            "b": "#944353",
+            "w": "#ffe3b4",
+            "u": "#eda881",
+            "e": "#19172b",
+            "j": "#599baa",
+            "r": "#d55255",
+            "p": "#fc9183",
+            "s": "#8a4750",
+            "t": "#31668c"
           },
-          "accessory": [
-            {
-              "row": 0,
-              "pixels": ".....vvvvvv....."
-            },
-            {
-              "row": 1,
-              "pixels": "...vvvvvvvvvv..."
-            },
-            {
-              "row": 2,
-              "pixels": "....vvvvvvvvw..."
-            }
-          ],
-          "showOnBack": true
+          "accessory": [],
+          "showOnBack": false
         },
         {
           "id": "campus.coder",
           "name": "熬夜码农",
           "access": "public",
-          "body": "default",
+          "body": "campus.coder",
           "colors": {
-            "o": "#2a2230",
-            "b": "#a8d8b9",
-            "B": "#8ab198",
-            "h": "#cfead9",
-            "e": "#2a2230",
-            "p": "#f59aa0",
-            "k": "#33384f",
-            "K": "#5a6180"
+            "o": "#181f31",
+            "B": "#88a7ae",
+            "y": "#57c89e",
+            "z": "#9af0c8",
+            "b": "#323b55",
+            "c": "#495976",
+            "a": "#26283e",
+            "x": "#27836e",
+            "u": "#dfa079",
+            "w": "#ffe0b0",
+            "e": "#19172b",
+            "p": "#f28567",
+            "i": "#ffffff",
+            "j": "#b0cad9",
+            "t": "#7c929d",
+            "n": "#34415c"
           },
-          "accessory": [
-            {
-              "row": 0,
-              "pixels": "....kkkkkkkk...."
-            },
-            {
-              "row": 1,
-              "pixels": "...k........k..."
-            },
-            {
-              "row": 2,
-              "pixels": "..k..........k.."
-            },
-            {
-              "row": 5,
-              "pixels": ".KK..........KK."
-            },
-            {
-              "row": 6,
-              "pixels": ".KK..........KK."
-            },
-            {
-              "row": 7,
-              "pixels": ".kk..........kk."
-            }
-          ],
-          "showOnBack": true
+          "accessory": [],
+          "showOnBack": false
         },
         {
           "id": "campus.musician",
           "name": "乐队主唱",
           "access": "public",
-          "body": "default",
+          "body": "campus.musician",
           "colors": {
-            "o": "#2a2230",
-            "b": "#c9b6f2",
-            "B": "#a595c6",
-            "h": "#e1d7f8",
-            "e": "#2a2230",
-            "p": "#f59aa0",
-            "m": "#7a4fd0",
-            "n": "#2a2230"
+            "o": "#241e36",
+            "B": "#9475d7",
+            "c": "#935ec9",
+            "d": "#c186ea",
+            "b": "#684190",
+            "a": "#3d285e",
+            "u": "#dc8d74",
+            "w": "#f9c99e",
+            "e": "#19172b",
+            "j": "#b0cad9",
+            "i": "#ffffff",
+            "p": "#f18083",
+            "n": "#34415c",
+            "t": "#7c929d",
+            "y": "#8748ad",
+            "r": "#d55255",
+            "g": "#f1c661",
+            "x": "#59367e",
+            "z": "#c986db"
           },
-          "accessory": [
-            {
-              "row": 0,
-              "pixels": "...........n...."
-            },
-            {
-              "row": 10,
-              "pixels": "..ommmmmmmmmmo.."
-            },
-            {
-              "row": 11,
-              "pixels": "...ommmmmmmmo..."
-            },
-            {
-              "row": 12,
-              "pixels": "....oooooomm...."
-            }
-          ],
-          "showOnBack": true
+          "accessory": [],
+          "showOnBack": false
         },
         {
           "id": "campus.gardener",
           "name": "草帽农学生",
           "access": "public",
-          "body": "default",
+          "body": "campus.gardener",
           "colors": {
-            "o": "#2a2230",
-            "b": "#d8e59c",
-            "B": "#b1bc80",
-            "h": "#eaf1c9",
-            "e": "#2a2230",
-            "p": "#f59aa0",
-            "y": "#ebc56a",
-            "Y": "#c99f45",
-            "r": "#5aa55f"
+            "o": "#352438",
+            "B": "#a45b38",
+            "d": "#ffdd79",
+            "c": "#eca947",
+            "b": "#ce7b3f",
+            "y": "#34765a",
+            "x": "#175451",
+            "a": "#934834",
+            "u": "#df9b73",
+            "e": "#19172b",
+            "w": "#ffe2ae",
+            "p": "#f0876d",
+            "z": "#83c64f",
+            "g": "#f1c661"
           },
-          "accessory": [
-            {
-              "row": 0,
-              "pixels": ".....yyyyyy....."
-            },
-            {
-              "row": 1,
-              "pixels": "....yrrrrrry...."
-            },
-            {
-              "row": 2,
-              "pixels": ".YYYYYYYYYYYYYY."
-            }
-          ],
-          "showOnBack": true
+          "accessory": [],
+          "showOnBack": false
         },
         {
           "id": "campus.cyclist",
           "name": "骑车赶早八",
           "access": "public",
-          "body": "default",
+          "body": "campus.cyclist",
           "colors": {
-            "o": "#2a2230",
-            "b": "#f6d86b",
-            "B": "#cab158",
-            "h": "#faeaae",
-            "e": "#2a2230",
-            "p": "#f59aa0",
-            "c": "#e85d4a",
-            "w": "#ffffff",
-            "d": "#a53a2c"
+            "o": "#26233a",
+            "B": "#f37e37",
+            "d": "#ffad43",
+            "c": "#f76937",
+            "i": "#ffffff",
+            "a": "#923141",
+            "b": "#d9403d",
+            "x": "#1d5071",
+            "z": "#82e2e9",
+            "y": "#218eaf",
+            "u": "#e2966a",
+            "w": "#ffdfa4",
+            "g": "#f1c661"
           },
-          "accessory": [
-            {
-              "row": 0,
-              "pixels": "....cccccccc...."
-            },
-            {
-              "row": 1,
-              "pixels": "...cccwwwcccc..."
-            },
-            {
-              "row": 2,
-              "pixels": "..ccccccccccdd.."
-            }
-          ],
-          "showOnBack": true
+          "accessory": [],
+          "showOnBack": false
         },
         {
           "id": "campus.dreamer",
           "name": "睡不醒星人",
           "access": "public",
-          "body": "default",
+          "body": "campus.dreamer",
           "colors": {
-            "o": "#2a2230",
-            "b": "#b6c4d9",
-            "B": "#95a1b2",
-            "h": "#d7dfea",
-            "e": "#2a2230",
-            "p": "#f59aa0",
-            "n": "#8e7cc3",
-            "w": "#ffffff"
+            "o": "#302741",
+            "B": "#9887d4",
+            "d": "#d0cffe",
+            "c": "#9f9dda",
+            "b": "#7467b6",
+            "g": "#f1c661",
+            "i": "#ffffff",
+            "y": "#956863",
+            "x": "#69566a",
+            "u": "#e7a680",
+            "w": "#ffdfb7",
+            "z": "#b88a76",
+            "e": "#19172b",
+            "p": "#fc9c89",
+            "r": "#d55255",
+            "j": "#b0cad9"
           },
-          "accessory": [
-            {
-              "row": 0,
-              "pixels": "....nnnnnnnn.nw."
-            },
-            {
-              "row": 1,
-              "pixels": "...nnnnnnnnnnn.."
-            },
-            {
-              "row": 2,
-              "pixels": "...wwwwwwwwww..."
-            }
-          ],
-          "showOnBack": true
+          "accessory": [],
+          "showOnBack": false
         }
       ]
     },
@@ -399,6 +1613,460 @@
           },
           "accessory": [],
           "showOnBack": true
+        },
+        {
+          "id": "agent.codex",
+          "name": "Codex",
+          "access": "public",
+          "body": "agent.codex",
+          "colors": {
+            "o": "#19243b",
+            "B": "#87adfb",
+            "w": "#64ffef",
+            "c": "#518cfa",
+            "z": "#f2fcff",
+            "y": "#accdf8",
+            "n": "#34415c",
+            "x": "#6e86bb",
+            "e": "#19172b",
+            "d": "#87d4ff",
+            "b": "#315ee3",
+            "a": "#254192",
+            "g": "#f1c661"
+          },
+          "accessory": [],
+          "showOnBack": false
+        },
+        {
+          "id": "agent.claude-code",
+          "name": "Claude Code",
+          "access": "public",
+          "body": "agent.claude-code",
+          "colors": {
+            "o": "#362237",
+            "B": "#e8945b",
+            "b": "#c25a3d",
+            "a": "#873c3e",
+            "d": "#ffa66b",
+            "y": "#fdab6e",
+            "c": "#e98252",
+            "x": "#522837",
+            "g": "#f1c661",
+            "z": "#fff0c4",
+            "w": "#bbf8c0"
+          },
+          "accessory": [],
+          "showOnBack": false
+        },
+        {
+          "id": "agent.cursor",
+          "name": "Cursor",
+          "access": "public",
+          "body": "agent.cursor",
+          "colors": {
+            "o": "#141a2e",
+            "B": "#d2e6f1",
+            "w": "#f3fbff",
+            "d": "#adbfd4",
+            "c": "#7d91a7",
+            "a": "#2d3449",
+            "x": "#336cbf",
+            "b": "#4d5d7d",
+            "e": "#19172b",
+            "z": "#c0ffff",
+            "y": "#57d4f3"
+          },
+          "accessory": [],
+          "showOnBack": false
+        },
+        {
+          "id": "agent.copilot",
+          "name": "Copilot",
+          "access": "public",
+          "body": "agent.copilot",
+          "colors": {
+            "o": "#262337",
+            "B": "#c17c56",
+            "g": "#ffcf6b",
+            "c": "#b76b44",
+            "d": "#df9651",
+            "b": "#8f4e3b",
+            "w": "#ffedd2",
+            "x": "#36537c",
+            "a": "#563855",
+            "y": "#4a99c1",
+            "z": "#95e4e1",
+            "n": "#34415c"
+          },
+          "accessory": [],
+          "showOnBack": false
+        },
+        {
+          "id": "agent.openclaw",
+          "name": "OpenClaw",
+          "access": "public",
+          "body": "agent.openclaw",
+          "colors": {
+            "o": "#391e35",
+            "B": "#ec6660",
+            "d": "#ff9a6b",
+            "g": "#fdbc47",
+            "c": "#fc574b",
+            "b": "#c63446",
+            "x": "#1b4055",
+            "z": "#52eedb",
+            "a": "#862445",
+            "w": "#fff5bf",
+            "y": "#13869a"
+          },
+          "accessory": [],
+          "showOnBack": false
+        },
+        {
+          "id": "agent.manus",
+          "name": "Manus",
+          "access": "public",
+          "body": "agent.manus",
+          "colors": {
+            "o": "#302333",
+            "B": "#d3a14e",
+            "w": "#fffbdf",
+            "z": "#e3ddec",
+            "g": "#f1c661",
+            "y": "#bbb0ba",
+            "c": "#e6af51",
+            "d": "#ffe596",
+            "n": "#252338",
+            "x": "#706780",
+            "b": "#b3763c"
+          },
+          "accessory": [],
+          "showOnBack": false
+        },
+        {
+          "id": "agent.trae",
+          "name": "TRAE",
+          "access": "public",
+          "body": "agent.trae",
+          "colors": {
+            "o": "#182d35",
+            "B": "#8aef97",
+            "c": "#45d77b",
+            "d": "#9bff8d",
+            "b": "#1b9359",
+            "x": "#314757",
+            "y": "#50707d",
+            "n": "#34415c",
+            "g": "#ffb23e",
+            "u": "#ffefa3",
+            "a": "#116151",
+            "z": "#87b9b1"
+          },
+          "accessory": [],
+          "showOnBack": false
+        },
+        {
+          "id": "agent.windsurf",
+          "name": "Windsurf",
+          "access": "public",
+          "body": "agent.windsurf",
+          "colors": {
+            "o": "#172840",
+            "B": "#58c9ca",
+            "w": "#fff9e1",
+            "d": "#9beee0",
+            "c": "#35c5c2",
+            "b": "#148aa5",
+            "n": "#34415c",
+            "a": "#185278",
+            "y": "#ea6f37",
+            "z": "#fbc462"
+          },
+          "accessory": [],
+          "showOnBack": false
+        }
+      ]
+    },
+    {
+      "id": "yellow",
+      "name": "黄色系列",
+      "skins": [
+        {
+          "id": "yellow.pomelo",
+          "name": "柚墩墩",
+          "access": "public",
+          "body": "yellow.pomelo",
+          "colors": {
+            "o": "#402438",
+            "B": "#df8430",
+            "y": "#5cb452",
+            "z": "#abd948",
+            "d": "#ffe880",
+            "x": "#236358",
+            "c": "#ffc744",
+            "b": "#ec8e2e",
+            "e": "#19172b",
+            "w": "#fff1bc",
+            "p": "#f28567",
+            "a": "#b85c31",
+            "u": "#ffdb78"
+          },
+          "accessory": [],
+          "showOnBack": false
+        },
+        {
+          "id": "yellow.goggles",
+          "name": "泡泡蛙",
+          "access": "public",
+          "body": "yellow.goggles",
+          "colors": {
+            "o": "#302436",
+            "B": "#e99432",
+            "x": "#13585a",
+            "y": "#24b794",
+            "z": "#89eed0",
+            "d": "#fff392",
+            "c": "#ffdb42",
+            "b": "#f29b32",
+            "w": "#fffde2",
+            "i": "#ffffff",
+            "e": "#19172b",
+            "p": "#fb8964",
+            "a": "#ae652b",
+            "u": "#f7d497"
+          },
+          "accessory": [],
+          "showOnBack": false
+        },
+        {
+          "id": "yellow.yolk",
+          "name": "溏心蛋",
+          "access": "public",
+          "body": "yellow.yolk",
+          "colors": {
+            "o": "#422c3c",
+            "B": "#f1a054",
+            "w": "#fffdf2",
+            "d": "#ffdf52",
+            "z": "#fff0bf",
+            "c": "#ffba23",
+            "u": "#e9d7c1",
+            "e": "#19172b",
+            "b": "#e5812b",
+            "p": "#f28567",
+            "a": "#a95426"
+          },
+          "accessory": [],
+          "showOnBack": false
+        },
+        {
+          "id": "yellow.sparrow",
+          "name": "打包啾",
+          "access": "public",
+          "body": "yellow.sparrow",
+          "colors": {
+            "o": "#382138",
+            "B": "#f18c3e",
+            "b": "#e98d32",
+            "c": "#ffca33",
+            "d": "#ffed79",
+            "a": "#b4572d",
+            "e": "#19172b",
+            "w": "#fff5ca",
+            "p": "#ef7952",
+            "g": "#f1c661",
+            "y": "#407e90",
+            "x": "#263951",
+            "r": "#e86228",
+            "z": "#98cfd1",
+            "u": "#ffe297"
+          },
+          "accessory": [],
+          "showOnBack": false
+        }
+      ]
+    },
+    {
+      "id": "model",
+      "name": "模型系列",
+      "skins": [
+        {
+          "id": "model.gpt",
+          "name": "GPT",
+          "access": "public",
+          "body": "model.gpt",
+          "colors": {
+            "o": "#20263b",
+            "B": "#74bdad",
+            "w": "#fffbeb",
+            "c": "#39be9b",
+            "z": "#e2f1e5",
+            "y": "#b5d5d6",
+            "e": "#19172b",
+            "d": "#87ecbc",
+            "b": "#178571",
+            "a": "#114c50",
+            "x": "#768ba4"
+          },
+          "accessory": [],
+          "showOnBack": false
+        },
+        {
+          "id": "model.claude",
+          "name": "Claude",
+          "access": "public",
+          "body": "model.claude",
+          "colors": {
+            "o": "#39223a",
+            "B": "#db7449",
+            "c": "#ee7742",
+            "d": "#ffad61",
+            "b": "#ca4d35",
+            "y": "#ffd087",
+            "e": "#19172b",
+            "z": "#ffebbc",
+            "p": "#f28567",
+            "a": "#8f3538",
+            "x": "#f2a364"
+          },
+          "accessory": [],
+          "showOnBack": false
+        },
+        {
+          "id": "model.gemini",
+          "name": "Gemini",
+          "access": "public",
+          "body": "model.gemini",
+          "colors": {
+            "o": "#242342",
+            "B": "#8da0ff",
+            "t": "#50d7eb",
+            "g": "#ffa752",
+            "w": "#c9fffa",
+            "u": "#ffdc98",
+            "d": "#58dafa",
+            "c": "#757ef9",
+            "b": "#6255da",
+            "y": "#e675b3",
+            "z": "#ffb5df",
+            "a": "#46318a",
+            "n": "#34415c"
+          },
+          "accessory": [],
+          "showOnBack": false
+        },
+        {
+          "id": "model.deepseek",
+          "name": "DeepSeek",
+          "access": "public",
+          "body": "model.deepseek",
+          "colors": {
+            "o": "#182841",
+            "B": "#87bffc",
+            "y": "#b5e5f3",
+            "d": "#8edfff",
+            "c": "#328af8",
+            "b": "#2656c6",
+            "e": "#19172b",
+            "a": "#253889",
+            "z": "#e6ffff",
+            "w": "#fffbeb",
+            "x": "#6799c1",
+            "g": "#ffbd4f"
+          },
+          "accessory": [],
+          "showOnBack": false
+        },
+        {
+          "id": "model.qwen",
+          "name": "通义千问",
+          "access": "public",
+          "body": "model.qwen",
+          "colors": {
+            "o": "#29203e",
+            "B": "#a690dc",
+            "d": "#c1acff",
+            "c": "#9a7af6",
+            "w": "#fff4ff",
+            "b": "#7352bb",
+            "z": "#ffcddb",
+            "e": "#19172b",
+            "a": "#4e367c",
+            "y": "#ed87be",
+            "x": "#af4d92"
+          },
+          "accessory": [],
+          "showOnBack": false
+        },
+        {
+          "id": "model.kimi",
+          "name": "Kimi",
+          "access": "public",
+          "body": "model.kimi",
+          "colors": {
+            "o": "#191830",
+            "B": "#a3bbef",
+            "c": "#5c5187",
+            "a": "#352b54",
+            "d": "#8d78ba",
+            "b": "#42386c",
+            "p": "#e89493",
+            "g": "#ffcd66",
+            "u": "#ffeeae",
+            "z": "#74e5ff",
+            "w": "#fffbeb",
+            "i": "#ffffff",
+            "y": "#378dfc",
+            "x": "#184e97"
+          },
+          "accessory": [],
+          "showOnBack": false
+        },
+        {
+          "id": "model.glm",
+          "name": "智谱 GLM",
+          "access": "public",
+          "body": "model.glm",
+          "colors": {
+            "o": "#1e253e",
+            "B": "#689ac7",
+            "d": "#90e0ed",
+            "c": "#52a3ce",
+            "w": "#fffbeb",
+            "b": "#3a6ea8",
+            "z": "#eefff6",
+            "y": "#bcd9e1",
+            "e": "#19172b",
+            "a": "#2e427e",
+            "r": "#ec6660"
+          },
+          "accessory": [],
+          "showOnBack": false
+        },
+        {
+          "id": "model.doubao",
+          "name": "豆包",
+          "access": "public",
+          "body": "model.doubao",
+          "colors": {
+            "o": "#3b2935",
+            "B": "#a77753",
+            "t": "#a6d54a",
+            "j": "#589349",
+            "w": "#fff7df",
+            "d": "#ffe8b1",
+            "c": "#f5c887",
+            "e": "#19172b",
+            "p": "#f28567",
+            "x": "#9b3340",
+            "b": "#d79a5b",
+            "y": "#e34c41",
+            "z": "#ff8964",
+            "g": "#f1c661",
+            "a": "#a05c39"
+          },
+          "accessory": [],
+          "showOnBack": false
         }
       ]
     }

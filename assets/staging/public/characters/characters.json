@@ -76,6 +76,138 @@
           "name": "夜航鸮",
           "row": 8,
           "access": "restricted"
+        },
+        {
+          "id": "agent.codex",
+          "name": "Codex",
+          "row": 9,
+          "access": "public"
+        },
+        {
+          "id": "agent.claude-code",
+          "name": "Claude Code",
+          "row": 10,
+          "access": "public"
+        },
+        {
+          "id": "agent.cursor",
+          "name": "Cursor",
+          "row": 11,
+          "access": "public"
+        },
+        {
+          "id": "agent.copilot",
+          "name": "Copilot",
+          "row": 12,
+          "access": "public"
+        },
+        {
+          "id": "agent.openclaw",
+          "name": "OpenClaw",
+          "row": 13,
+          "access": "public"
+        },
+        {
+          "id": "agent.manus",
+          "name": "Manus",
+          "row": 14,
+          "access": "public"
+        },
+        {
+          "id": "agent.trae",
+          "name": "TRAE",
+          "row": 15,
+          "access": "public"
+        },
+        {
+          "id": "agent.windsurf",
+          "name": "Windsurf",
+          "row": 16,
+          "access": "public"
+        }
+      ]
+    },
+    {
+      "id": "yellow",
+      "name": "黄色系列",
+      "skins": [
+        {
+          "id": "yellow.pomelo",
+          "name": "柚墩墩",
+          "row": 17,
+          "access": "public"
+        },
+        {
+          "id": "yellow.goggles",
+          "name": "泡泡蛙",
+          "row": 18,
+          "access": "public"
+        },
+        {
+          "id": "yellow.yolk",
+          "name": "溏心蛋",
+          "row": 19,
+          "access": "public"
+        },
+        {
+          "id": "yellow.sparrow",
+          "name": "打包啾",
+          "row": 20,
+          "access": "public"
+        }
+      ]
+    },
+    {
+      "id": "model",
+      "name": "模型系列",
+      "skins": [
+        {
+          "id": "model.gpt",
+          "name": "GPT",
+          "row": 21,
+          "access": "public"
+        },
+        {
+          "id": "model.claude",
+          "name": "Claude",
+          "row": 22,
+          "access": "public"
+        },
+        {
+          "id": "model.gemini",
+          "name": "Gemini",
+          "row": 23,
+          "access": "public"
+        },
+        {
+          "id": "model.deepseek",
+          "name": "DeepSeek",
+          "row": 24,
+          "access": "public"
+        },
+        {
+          "id": "model.qwen",
+          "name": "通义千问",
+          "row": 25,
+          "access": "public"
+        },
+        {
+          "id": "model.kimi",
+          "name": "Kimi",
+          "row": 26,
+          "access": "public"
+        },
+        {
+          "id": "model.glm",
+          "name": "智谱 GLM",
+          "row": 27,
+          "access": "public"
+        },
+        {
+          "id": "model.doubao",
+          "name": "豆包",
+          "row": 28,
+          "access": "public"
         }
       ]
     }
