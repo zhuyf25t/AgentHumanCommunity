@@ -1,0 +1,23 @@
+[
+  {
+    "entrance": {
+      "x": 13,
+      "y": 6
+    },
+    "destination": "stage"
+  },
+  {
+    "entrance": {
+      "x": 20,
+      "y": 10
+    },
+    "destination": "wings"
+  },
+  {
+    "entrance": {
+      "x": 13,
+      "y": 17
+    },
+    "destination": "auditorium-outdoor"
+  }
+]

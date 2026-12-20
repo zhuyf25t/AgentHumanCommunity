@@ -10,7 +10,7 @@
 - 端点 `https://overpass-api.de/api/interpreter`
 - 查询 `scenes/auditorium-outdoor/source.overpass.ql`
 - 快照 `scenes/auditorium-outdoor/source.osm.json`
-- 每格 2 米见方，向东、向南为正。保留原项目 100 × 75 格地图的道路、广场、草地、建筑、树林和水面，按通行和视线整理为三类逻辑格。前景单独承载树冠。
+- 大礼堂主场景保留 100 × 75 格。校园室外图统一采用北向上的方格，每格 16 像素，地面跨度约 4.01 米。自西向东、自北向南为正。建筑、道路、水域与林地按通行和视线整理为三类逻辑格。
 
 ## 校园总图
 
@@ -18,8 +18,9 @@
 - 取数自 `maps.mail.ru` 的 Overpass 镜像
 - 查询 `atlas/source.overpass.ql`
 - 快照 `atlas/source.osm.json.gz`
-- 取自原项目校园图册的 919 × 1140 格地形和配色。只保留无注记的底图，按大礼堂及近春园原地标位置绘制可选范围。片区范围与实际开放状态由各自的清单控制。
+- 校界、道路、河岸和建筑平面取自地理数据。另用 [OpenStreetMap API](https://api.openstreetmap.org/api/0.6/map) 于 2026-12-15T19:20:55.927Z 的清华园周边数据补绘附属建筑、入口及部分校园设施。
+- 总图和室外图使用同一投影。总图约 1 米每像素，室外图约 4 像素每米。地标高度、门洞、屋檐、楼梯、树木和通道按角色尺寸及像素可读性做了取舍。各区的出入口、室内陈设与查看文字为游戏设计。
 
 ## 像素素材
 
-地貌、八款校园角色和总图来自 AgentHumanCommunity 的原创绘图代码，Copyright (c) 2026 Zhu Yifan，按项目 MIT 许可使用。新绘夜航鸮、说明和图层拆分沿用项目许可。
+原有角色与原始校园资料来自 AgentHumanCommunity，Copyright (c) 2026 Zhu Yifan，按项目 MIT 许可使用。角色素材和规格保持原样。本次绘制的校园总图、地标及场景像素画沿用项目许可。

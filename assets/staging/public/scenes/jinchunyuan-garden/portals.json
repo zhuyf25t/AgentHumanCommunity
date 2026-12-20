@@ -1,0 +1,23 @@
+[
+  {
+    "entrance": {
+      "x": 24,
+      "y": 40
+    },
+    "destination": "linyixie"
+  },
+  {
+    "entrance": {
+      "x": 20,
+      "y": 8
+    },
+    "destination": "north-bank"
+  },
+  {
+    "entrance": {
+      "x": 49,
+      "y": 38
+    },
+    "destination": "south-bank"
+  }
+]

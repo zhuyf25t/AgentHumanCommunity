@@ -1,0 +1,30 @@
+[
+  {
+    "entrance": {
+      "x": 15,
+      "y": 59
+    },
+    "destination": "academy"
+  },
+  {
+    "entrance": {
+      "x": 31,
+      "y": 9
+    },
+    "destination": "library-road"
+  },
+  {
+    "entrance": {
+      "x": 10,
+      "y": 33
+    },
+    "destination": "auditorium-outdoor"
+  },
+  {
+    "entrance": {
+      "x": 10,
+      "y": 63
+    },
+    "destination": "auditorium-outdoor"
+  }
+]

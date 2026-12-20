@@ -1,0 +1,16 @@
+[
+  {
+    "entrance": {
+      "x": 17,
+      "y": 6
+    },
+    "destination": "west-pool"
+  },
+  {
+    "entrance": {
+      "x": 15,
+      "y": 15
+    },
+    "destination": "west-sports-outdoor"
+  }
+]

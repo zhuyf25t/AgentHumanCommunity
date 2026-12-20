@@ -1,0 +1,16 @@
+[
+  {
+    "entrance": {
+      "x": 37,
+      "y": 68
+    },
+    "destination": "tech-core"
+  },
+  {
+    "entrance": {
+      "x": 46,
+      "y": 68
+    },
+    "destination": "tech-core"
+  }
+]

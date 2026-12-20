@@ -1,0 +1,30 @@
+[
+  {
+    "entrance": {
+      "x": 22,
+      "y": 37
+    },
+    "destination": "mechanics"
+  },
+  {
+    "entrance": {
+      "x": 12,
+      "y": 40
+    },
+    "destination": "old-gate-outdoor"
+  },
+  {
+    "entrance": {
+      "x": 12,
+      "y": 18
+    },
+    "destination": "old-college"
+  },
+  {
+    "entrance": {
+      "x": 43,
+      "y": 48
+    },
+    "destination": "zhaolan-east"
+  }
+]

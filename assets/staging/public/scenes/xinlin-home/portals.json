@@ -1,0 +1,16 @@
+[
+  {
+    "entrance": {
+      "x": 13,
+      "y": 14
+    },
+    "destination": "xinlin-outdoor"
+  },
+  {
+    "entrance": {
+      "x": 20,
+      "y": 10
+    },
+    "destination": "sunroom"
+  }
+]

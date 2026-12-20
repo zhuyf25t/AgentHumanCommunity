@@ -1,0 +1,30 @@
+[
+  {
+    "entrance": {
+      "x": 56,
+      "y": 32
+    },
+    "destination": "nocturne"
+  },
+  {
+    "entrance": {
+      "x": 82,
+      "y": 15
+    },
+    "destination": "jinchunyuan-garden"
+  },
+  {
+    "entrance": {
+      "x": 35,
+      "y": 21
+    },
+    "destination": "north-bank"
+  },
+  {
+    "entrance": {
+      "x": 89,
+      "y": 11
+    },
+    "destination": "north-bank"
+  }
+]

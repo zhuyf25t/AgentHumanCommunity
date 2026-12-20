@@ -1,0 +1,23 @@
+[
+  {
+    "entrance": {
+      "x": 17,
+      "y": 36
+    },
+    "destination": "aero"
+  },
+  {
+    "entrance": {
+      "x": 8,
+      "y": 72
+    },
+    "destination": "north-court"
+  },
+  {
+    "entrance": {
+      "x": 29,
+      "y": 80
+    },
+    "destination": "east-labs"
+  }
+]

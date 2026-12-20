@@ -1,0 +1,23 @@
+[
+  {
+    "entrance": {
+      "x": 12,
+      "y": 28
+    },
+    "destination": "west-desk"
+  },
+  {
+    "entrance": {
+      "x": 27,
+      "y": 9
+    },
+    "destination": "west-reception"
+  },
+  {
+    "entrance": {
+      "x": 53,
+      "y": 32
+    },
+    "destination": "west-avenue"
+  }
+]

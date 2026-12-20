@@ -1,0 +1,44 @@
+[
+  {
+    "entrance": {
+      "x": 19,
+      "y": 36
+    },
+    "destination": "clubhouse"
+  },
+  {
+    "entrance": {
+      "x": 21,
+      "y": 9
+    },
+    "destination": "north-court"
+  },
+  {
+    "entrance": {
+      "x": 56,
+      "y": 9
+    },
+    "destination": "north-court"
+  },
+  {
+    "entrance": {
+      "x": 12,
+      "y": 60
+    },
+    "destination": "courts"
+  },
+  {
+    "entrance": {
+      "x": 22,
+      "y": 61
+    },
+    "destination": "arena-plaza"
+  },
+  {
+    "entrance": {
+      "x": 58,
+      "y": 59
+    },
+    "destination": "east-turf"
+  }
+]

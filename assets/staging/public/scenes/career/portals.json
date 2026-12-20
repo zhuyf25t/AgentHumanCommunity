@@ -1,0 +1,16 @@
+[
+  {
+    "entrance": {
+      "x": 13,
+      "y": 15
+    },
+    "destination": "qingfen-outdoor"
+  },
+  {
+    "entrance": {
+      "x": 13,
+      "y": 6
+    },
+    "destination": "qingfen-hall"
+  }
+]

@@ -1,0 +1,44 @@
+[
+  {
+    "entrance": {
+      "x": 28,
+      "y": 49
+    },
+    "destination": "post"
+  },
+  {
+    "entrance": {
+      "x": 28,
+      "y": 11
+    },
+    "destination": "old-gate-outdoor"
+  },
+  {
+    "entrance": {
+      "x": 9,
+      "y": 35
+    },
+    "destination": "zhaolan-west"
+  },
+  {
+    "entrance": {
+      "x": 9,
+      "y": 53
+    },
+    "destination": "zhaolan-west"
+  },
+  {
+    "entrance": {
+      "x": 46,
+      "y": 39
+    },
+    "destination": "zhaolan-east"
+  },
+  {
+    "entrance": {
+      "x": 46,
+      "y": 64
+    },
+    "destination": "zhaolan-east"
+  }
+]

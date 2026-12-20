@@ -1,0 +1,16 @@
+[
+  {
+    "entrance": {
+      "x": 32,
+      "y": 40
+    },
+    "destination": "art-court"
+  },
+  {
+    "entrance": {
+      "x": 61,
+      "y": 40
+    },
+    "destination": "art-court"
+  }
+]

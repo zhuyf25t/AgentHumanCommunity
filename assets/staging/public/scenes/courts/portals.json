@@ -1,0 +1,23 @@
+[
+  {
+    "entrance": {
+      "x": 29,
+      "y": 60
+    },
+    "destination": "east-sports-outdoor"
+  },
+  {
+    "entrance": {
+      "x": 22,
+      "y": 61
+    },
+    "destination": "arena-plaza"
+  },
+  {
+    "entrance": {
+      "x": 20,
+      "y": 9
+    },
+    "destination": "north-court"
+  }
+]

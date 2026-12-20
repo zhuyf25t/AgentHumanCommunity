@@ -1,0 +1,37 @@
+[
+  {
+    "entrance": {
+      "x": 21,
+      "y": 22
+    },
+    "destination": "darkroom"
+  },
+  {
+    "entrance": {
+      "x": 25,
+      "y": 30
+    },
+    "destination": "zhaolan"
+  },
+  {
+    "entrance": {
+      "x": 24,
+      "y": 9
+    },
+    "destination": "old-college"
+  },
+  {
+    "entrance": {
+      "x": 12,
+      "y": 28
+    },
+    "destination": "old-college"
+  },
+  {
+    "entrance": {
+      "x": 35,
+      "y": 22
+    },
+    "destination": "old-east"
+  }
+]

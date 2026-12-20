@@ -1,0 +1,37 @@
+[
+  {
+    "entrance": {
+      "x": 39,
+      "y": 59
+    },
+    "destination": "xinlin-home"
+  },
+  {
+    "entrance": {
+      "x": 9,
+      "y": 34
+    },
+    "destination": "zhixing"
+  },
+  {
+    "entrance": {
+      "x": 9,
+      "y": 69
+    },
+    "destination": "zhixing"
+  },
+  {
+    "entrance": {
+      "x": 63,
+      "y": 22
+    },
+    "destination": "south-meals"
+  },
+  {
+    "entrance": {
+      "x": 37,
+      "y": 83
+    },
+    "destination": "south-lane"
+  }
+]

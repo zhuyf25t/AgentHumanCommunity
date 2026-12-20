@@ -1,0 +1,30 @@
+[
+  {
+    "entrance": {
+      "x": 56,
+      "y": 36
+    },
+    "destination": "salon"
+  },
+  {
+    "entrance": {
+      "x": 8,
+      "y": 36
+    },
+    "destination": "zhaolan"
+  },
+  {
+    "entrance": {
+      "x": 8,
+      "y": 61
+    },
+    "destination": "zhaolan"
+  },
+  {
+    "entrance": {
+      "x": 31,
+      "y": 8
+    },
+    "destination": "old-east"
+  }
+]

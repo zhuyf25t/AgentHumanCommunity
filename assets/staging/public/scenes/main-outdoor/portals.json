@@ -1,0 +1,37 @@
+[
+  {
+    "entrance": {
+      "x": 49,
+      "y": 36
+    },
+    "destination": "lobby-main"
+  },
+  {
+    "entrance": {
+      "x": 32,
+      "y": 9
+    },
+    "destination": "main-north"
+  },
+  {
+    "entrance": {
+      "x": 64,
+      "y": 9
+    },
+    "destination": "main-north"
+  },
+  {
+    "entrance": {
+      "x": 47,
+      "y": 65
+    },
+    "destination": "main-south"
+  },
+  {
+    "entrance": {
+      "x": 85,
+      "y": 65
+    },
+    "destination": "main-south"
+  }
+]

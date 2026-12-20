@@ -1,0 +1,16 @@
+[
+  {
+    "entrance": {
+      "x": 12,
+      "y": 38
+    },
+    "destination": "north-court"
+  },
+  {
+    "entrance": {
+      "x": 84,
+      "y": 38
+    },
+    "destination": "north-court"
+  }
+]

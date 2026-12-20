@@ -1,0 +1,37 @@
+[
+  {
+    "entrance": {
+      "x": 50,
+      "y": 51
+    },
+    "destination": "circuits"
+  },
+  {
+    "entrance": {
+      "x": 29,
+      "y": 9
+    },
+    "destination": "vehicle"
+  },
+  {
+    "entrance": {
+      "x": 9,
+      "y": 20
+    },
+    "destination": "east-turf"
+  },
+  {
+    "entrance": {
+      "x": 9,
+      "y": 70
+    },
+    "destination": "arena-plaza"
+  },
+  {
+    "entrance": {
+      "x": 9,
+      "y": 93
+    },
+    "destination": "arena-plaza"
+  }
+]

@@ -1,0 +1,37 @@
+[
+  {
+    "entrance": {
+      "x": 20,
+      "y": 52
+    },
+    "destination": "repair"
+  },
+  {
+    "entrance": {
+      "x": 59,
+      "y": 46
+    },
+    "destination": "clove"
+  },
+  {
+    "entrance": {
+      "x": 62,
+      "y": 95
+    },
+    "destination": "waves"
+  },
+  {
+    "entrance": {
+      "x": 25,
+      "y": 9
+    },
+    "destination": "south-dorm"
+  },
+  {
+    "entrance": {
+      "x": 63,
+      "y": 9
+    },
+    "destination": "south-dorm"
+  }
+]

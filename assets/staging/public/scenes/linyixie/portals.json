@@ -1,0 +1,23 @@
+[
+  {
+    "entrance": {
+      "x": 13,
+      "y": 16
+    },
+    "destination": "jinchunyuan-garden"
+  },
+  {
+    "entrance": {
+      "x": 6,
+      "y": 9
+    },
+    "destination": "tide"
+  },
+  {
+    "entrance": {
+      "x": 20,
+      "y": 11
+    },
+    "destination": "boathouse"
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "entrance": {
+      "x": 73,
+      "y": 15
+    },
+    "destination": "sixth-outdoor"
+  },
+  {
+    "entrance": {
+      "x": 41,
+      "y": 9
+    },
+    "destination": "humanities-road"
+  },
+  {
+    "entrance": {
+      "x": 73,
+      "y": 71
+    },
+    "destination": "new-hall"
+  }
+]

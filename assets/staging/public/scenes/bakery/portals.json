@@ -1,0 +1,23 @@
+[
+  {
+    "entrance": {
+      "x": 12,
+      "y": 15
+    },
+    "destination": "taoli-outdoor"
+  },
+  {
+    "entrance": {
+      "x": 19,
+      "y": 11
+    },
+    "destination": "canteen"
+  },
+  {
+    "entrance": {
+      "x": 17,
+      "y": 6
+    },
+    "destination": "patio"
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "entrance": {
+      "x": 10,
+      "y": 8
+    },
+    "destination": "old-college"
+  },
+  {
+    "entrance": {
+      "x": 46,
+      "y": 32
+    },
+    "destination": "zhaolan"
+  },
+  {
+    "entrance": {
+      "x": 46,
+      "y": 50
+    },
+    "destination": "zhaolan"
+  }
+]

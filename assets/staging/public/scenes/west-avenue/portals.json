@@ -1,0 +1,23 @@
+[
+  {
+    "entrance": {
+      "x": 84,
+      "y": 57
+    },
+    "destination": "supper"
+  },
+  {
+    "entrance": {
+      "x": 53,
+      "y": 14
+    },
+    "destination": "west-gate-outdoor"
+  },
+  {
+    "entrance": {
+      "x": 91,
+      "y": 37
+    },
+    "destination": "west-home"
+  }
+]

@@ -1,0 +1,16 @@
+[
+  {
+    "entrance": {
+      "x": 6,
+      "y": 10
+    },
+    "destination": "west-gate-outdoor"
+  },
+  {
+    "entrance": {
+      "x": 16,
+      "y": 6
+    },
+    "destination": "west-archive"
+  }
+]

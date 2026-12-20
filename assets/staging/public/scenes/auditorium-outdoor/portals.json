@@ -1,1 +1,37 @@
-[]
+[
+  {
+    "entrance": {
+      "x": 61,
+      "y": 24
+    },
+    "destination": "foyer"
+  },
+  {
+    "entrance": {
+      "x": 68,
+      "y": 8
+    },
+    "destination": "library-road"
+  },
+  {
+    "entrance": {
+      "x": 44,
+      "y": 28
+    },
+    "destination": "shuimu"
+  },
+  {
+    "entrance": {
+      "x": 69,
+      "y": 32
+    },
+    "destination": "academy-road"
+  },
+  {
+    "entrance": {
+      "x": 69,
+      "y": 62
+    },
+    "destination": "academy-road"
+  }
+]

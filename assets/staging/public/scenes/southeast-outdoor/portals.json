@@ -1,0 +1,30 @@
+[
+  {
+    "entrance": {
+      "x": 46,
+      "y": 40
+    },
+    "destination": "southeast-desk"
+  },
+  {
+    "entrance": {
+      "x": 9,
+      "y": 22
+    },
+    "destination": "tech-core"
+  },
+  {
+    "entrance": {
+      "x": 42,
+      "y": 9
+    },
+    "destination": "tech-east"
+  },
+  {
+    "entrance": {
+      "x": 63,
+      "y": 9
+    },
+    "destination": "tech-east"
+  }
+]

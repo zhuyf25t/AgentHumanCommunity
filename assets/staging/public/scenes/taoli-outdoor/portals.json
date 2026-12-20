@@ -1,0 +1,37 @@
+[
+  {
+    "entrance": {
+      "x": 51,
+      "y": 28
+    },
+    "destination": "canteen"
+  },
+  {
+    "entrance": {
+      "x": 43,
+      "y": 29
+    },
+    "destination": "bakery"
+  },
+  {
+    "entrance": {
+      "x": 44,
+      "y": 11
+    },
+    "destination": "north-dorm"
+  },
+  {
+    "entrance": {
+      "x": 26,
+      "y": 34
+    },
+    "destination": "south-dorm"
+  },
+  {
+    "entrance": {
+      "x": 54,
+      "y": 34
+    },
+    "destination": "south-dorm"
+  }
+]

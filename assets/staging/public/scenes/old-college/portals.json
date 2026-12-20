@@ -1,0 +1,37 @@
+[
+  {
+    "entrance": {
+      "x": 67,
+      "y": 25
+    },
+    "destination": "study"
+  },
+  {
+    "entrance": {
+      "x": 71,
+      "y": 27
+    },
+    "destination": "old-gate-outdoor"
+  },
+  {
+    "entrance": {
+      "x": 59,
+      "y": 46
+    },
+    "destination": "old-gate-outdoor"
+  },
+  {
+    "entrance": {
+      "x": 82,
+      "y": 18
+    },
+    "destination": "old-east"
+  },
+  {
+    "entrance": {
+      "x": 17,
+      "y": 48
+    },
+    "destination": "zhaolan-west"
+  }
+]

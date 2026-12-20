@@ -1,0 +1,16 @@
+[
+  {
+    "entrance": {
+      "x": 6,
+      "y": 10
+    },
+    "destination": "west-avenue"
+  },
+  {
+    "entrance": {
+      "x": 20,
+      "y": 10
+    },
+    "destination": "west-home"
+  }
+]

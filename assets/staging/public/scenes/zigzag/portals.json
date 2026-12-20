@@ -1,0 +1,23 @@
+[
+  {
+    "entrance": {
+      "x": 11,
+      "y": 18
+    },
+    "destination": "parcels"
+  },
+  {
+    "entrance": {
+      "x": 32,
+      "y": 40
+    },
+    "destination": "zijing-outdoor"
+  },
+  {
+    "entrance": {
+      "x": 75,
+      "y": 40
+    },
+    "destination": "zijing-outdoor"
+  }
+]

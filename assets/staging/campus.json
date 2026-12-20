@@ -4,14 +4,105 @@
       "id": "auditorium",
       "name": "大礼堂区",
       "outdoor": "auditorium-outdoor",
-      "capacity": 100,
+      "capacity": 25,
       "initiallyOpen": true
     },
     {
       "id": "jinchunyuan",
       "name": "近春园区",
       "outdoor": "jinchunyuan-garden",
-      "capacity": 100,
+      "capacity": 25,
+      "initiallyOpen": true
+    },
+    {
+      "id": "old-gate",
+      "name": "二校门",
+      "outdoor": "old-gate-outdoor",
+      "capacity": 25,
+      "initiallyOpen": true
+    },
+    {
+      "id": "taoli",
+      "name": "桃李园",
+      "outdoor": "taoli-outdoor",
+      "capacity": 25,
+      "initiallyOpen": true
+    },
+    {
+      "id": "east-sports",
+      "name": "东操",
+      "outdoor": "east-sports-outdoor",
+      "capacity": 25,
+      "initiallyOpen": true
+    },
+    {
+      "id": "sixth",
+      "name": "六教",
+      "outdoor": "sixth-outdoor",
+      "capacity": 25,
+      "initiallyOpen": false
+    },
+    {
+      "id": "main",
+      "name": "主楼",
+      "outdoor": "main-outdoor",
+      "capacity": 25,
+      "initiallyOpen": false
+    },
+    {
+      "id": "art",
+      "name": "美院",
+      "outdoor": "art-outdoor",
+      "capacity": 25,
+      "initiallyOpen": false
+    },
+    {
+      "id": "zijing",
+      "name": "紫荆园",
+      "outdoor": "zijing-outdoor",
+      "capacity": 25,
+      "initiallyOpen": false
+    },
+    {
+      "id": "heqing",
+      "name": "荷清苑",
+      "outdoor": "heqing-outdoor",
+      "capacity": 25,
+      "initiallyOpen": false
+    },
+    {
+      "id": "west-sports",
+      "name": "西操",
+      "outdoor": "west-sports-outdoor",
+      "capacity": 25,
+      "initiallyOpen": false
+    },
+    {
+      "id": "qingfen",
+      "name": "清芬园",
+      "outdoor": "qingfen-outdoor",
+      "capacity": 25,
+      "initiallyOpen": false
+    },
+    {
+      "id": "west-gate",
+      "name": "西门",
+      "outdoor": "west-gate-outdoor",
+      "capacity": 25,
+      "initiallyOpen": false
+    },
+    {
+      "id": "xinlin",
+      "name": "新林院",
+      "outdoor": "xinlin-outdoor",
+      "capacity": 25,
+      "initiallyOpen": false
+    },
+    {
+      "id": "southeast",
+      "name": "东南门",
+      "outdoor": "southeast-outdoor",
+      "capacity": 25,
       "initiallyOpen": false
     }
   ],
@@ -20,7 +111,5536 @@
       "id": "auditorium-outdoor",
       "zoneId": "auditorium",
       "grid": "scenes/auditorium-outdoor/map.tmj",
-      "portals": []
+      "portals": [
+        {
+          "entrance": {
+            "x": 61,
+            "y": 24
+          },
+          "destination": {
+            "scene": "foyer",
+            "tile": {
+              "x": 13,
+              "y": 15
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 68,
+            "y": 8
+          },
+          "destination": {
+            "scene": "library-road",
+            "tile": {
+              "x": 44,
+              "y": 37
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 44,
+            "y": 28
+          },
+          "destination": {
+            "scene": "shuimu",
+            "tile": {
+              "x": 53,
+              "y": 29
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 69,
+            "y": 32
+          },
+          "destination": {
+            "scene": "academy-road",
+            "tile": {
+              "x": 12,
+              "y": 33
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 69,
+            "y": 62
+          },
+          "destination": {
+            "scene": "academy-road",
+            "tile": {
+              "x": 12,
+              "y": 63
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "library-road",
+      "zoneId": "auditorium",
+      "grid": "scenes/library-road/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 51,
+            "y": 20
+          },
+          "destination": {
+            "scene": "reading",
+            "tile": {
+              "x": 13,
+              "y": 14
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 44,
+            "y": 39
+          },
+          "destination": {
+            "scene": "auditorium-outdoor",
+            "tile": {
+              "x": 68,
+              "y": 10
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 66,
+            "y": 39
+          },
+          "destination": {
+            "scene": "academy-road",
+            "tile": {
+              "x": 31,
+              "y": 13
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 66,
+            "y": 9
+          },
+          "destination": {
+            "scene": "library-north",
+            "tile": {
+              "x": 66,
+              "y": 32
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 54,
+            "y": 9
+          },
+          "destination": {
+            "scene": "library-north",
+            "tile": {
+              "x": 54,
+              "y": 32
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "shuimu",
+      "zoneId": "auditorium",
+      "grid": "scenes/shuimu/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 42,
+            "y": 43
+          },
+          "destination": {
+            "scene": "gongzi",
+            "tile": {
+              "x": 14,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 55,
+            "y": 29
+          },
+          "destination": {
+            "scene": "auditorium-outdoor",
+            "tile": {
+              "x": 46,
+              "y": 28
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "academy-road",
+      "zoneId": "auditorium",
+      "grid": "scenes/academy-road/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 15,
+            "y": 59
+          },
+          "destination": {
+            "scene": "academy",
+            "tile": {
+              "x": 13,
+              "y": 14
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 31,
+            "y": 9
+          },
+          "destination": {
+            "scene": "library-road",
+            "tile": {
+              "x": 66,
+              "y": 36
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 10,
+            "y": 33
+          },
+          "destination": {
+            "scene": "auditorium-outdoor",
+            "tile": {
+              "x": 67,
+              "y": 32
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 10,
+            "y": 63
+          },
+          "destination": {
+            "scene": "auditorium-outdoor",
+            "tile": {
+              "x": 67,
+              "y": 62
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "library-north",
+      "zoneId": "auditorium",
+      "grid": "scenes/library-north/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 27,
+            "y": 18
+          },
+          "destination": {
+            "scene": "stacks",
+            "tile": {
+              "x": 14,
+              "y": 8
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 66,
+            "y": 34
+          },
+          "destination": {
+            "scene": "library-road",
+            "tile": {
+              "x": 66,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 54,
+            "y": 34
+          },
+          "destination": {
+            "scene": "library-road",
+            "tile": {
+              "x": 54,
+              "y": 11
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "foyer",
+      "zoneId": "auditorium",
+      "grid": "scenes/foyer/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 13,
+            "y": 6
+          },
+          "destination": {
+            "scene": "stage",
+            "tile": {
+              "x": 14,
+              "y": 16
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 20,
+            "y": 10
+          },
+          "destination": {
+            "scene": "wings",
+            "tile": {
+              "x": 8,
+              "y": 12
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 13,
+            "y": 17
+          },
+          "destination": {
+            "scene": "auditorium-outdoor",
+            "tile": {
+              "x": 61,
+              "y": 26
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage",
+      "zoneId": "auditorium",
+      "grid": "scenes/stage/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 14,
+            "y": 18
+          },
+          "destination": {
+            "scene": "foyer",
+            "tile": {
+              "x": 13,
+              "y": 8
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 22,
+            "y": 8
+          },
+          "destination": {
+            "scene": "wings",
+            "tile": {
+              "x": 8,
+              "y": 8
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "wings",
+      "zoneId": "auditorium",
+      "grid": "scenes/wings/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 6,
+            "y": 8
+          },
+          "destination": {
+            "scene": "stage",
+            "tile": {
+              "x": 20,
+              "y": 8
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 6,
+            "y": 12
+          },
+          "destination": {
+            "scene": "foyer",
+            "tile": {
+              "x": 18,
+              "y": 10
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "academy",
+      "zoneId": "auditorium",
+      "grid": "scenes/academy/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 13,
+            "y": 16
+          },
+          "destination": {
+            "scene": "academy-road",
+            "tile": {
+              "x": 15,
+              "y": 61
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "gongzi",
+      "zoneId": "auditorium",
+      "grid": "scenes/gongzi/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 14,
+            "y": 13
+          },
+          "destination": {
+            "scene": "shuimu",
+            "tile": {
+              "x": 42,
+              "y": 45
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "reading",
+      "zoneId": "auditorium",
+      "grid": "scenes/reading/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 13,
+            "y": 16
+          },
+          "destination": {
+            "scene": "library-road",
+            "tile": {
+              "x": 51,
+              "y": 22
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "stacks",
+      "zoneId": "auditorium",
+      "grid": "scenes/stacks/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 14,
+            "y": 6
+          },
+          "destination": {
+            "scene": "library-north",
+            "tile": {
+              "x": 27,
+              "y": 16
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "jinchunyuan-garden",
+      "zoneId": "jinchunyuan",
+      "grid": "scenes/jinchunyuan-garden/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 24,
+            "y": 40
+          },
+          "destination": {
+            "scene": "linyixie",
+            "tile": {
+              "x": 13,
+              "y": 14
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 20,
+            "y": 8
+          },
+          "destination": {
+            "scene": "north-bank",
+            "tile": {
+              "x": 53,
+              "y": 39
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 49,
+            "y": 38
+          },
+          "destination": {
+            "scene": "south-bank",
+            "tile": {
+              "x": 83,
+              "y": 20
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "north-bank",
+      "zoneId": "jinchunyuan",
+      "grid": "scenes/north-bank/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 28,
+            "y": 61
+          },
+          "destination": {
+            "scene": "lotus-tea",
+            "tile": {
+              "x": 18,
+              "y": 10
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 61,
+            "y": 30
+          },
+          "destination": {
+            "scene": "bio-hall",
+            "tile": {
+              "x": 14,
+              "y": 12
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 53,
+            "y": 42
+          },
+          "destination": {
+            "scene": "jinchunyuan-garden",
+            "tile": {
+              "x": 20,
+              "y": 16
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 35,
+            "y": 78
+          },
+          "destination": {
+            "scene": "south-bank",
+            "tile": {
+              "x": 35,
+              "y": 23
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 89,
+            "y": 68
+          },
+          "destination": {
+            "scene": "south-bank",
+            "tile": {
+              "x": 89,
+              "y": 13
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "south-bank",
+      "zoneId": "jinchunyuan",
+      "grid": "scenes/south-bank/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 56,
+            "y": 32
+          },
+          "destination": {
+            "scene": "nocturne",
+            "tile": {
+              "x": 12,
+              "y": 12
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 82,
+            "y": 15
+          },
+          "destination": {
+            "scene": "jinchunyuan-garden",
+            "tile": {
+              "x": 48,
+              "y": 35
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 35,
+            "y": 21
+          },
+          "destination": {
+            "scene": "north-bank",
+            "tile": {
+              "x": 35,
+              "y": 76
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 89,
+            "y": 11
+          },
+          "destination": {
+            "scene": "north-bank",
+            "tile": {
+              "x": 89,
+              "y": 66
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "linyixie",
+      "zoneId": "jinchunyuan",
+      "grid": "scenes/linyixie/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 13,
+            "y": 16
+          },
+          "destination": {
+            "scene": "jinchunyuan-garden",
+            "tile": {
+              "x": 25,
+              "y": 38
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 6,
+            "y": 9
+          },
+          "destination": {
+            "scene": "tide",
+            "tile": {
+              "x": 17,
+              "y": 9
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 20,
+            "y": 11
+          },
+          "destination": {
+            "scene": "boathouse",
+            "tile": {
+              "x": 8,
+              "y": 12
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "boathouse",
+      "zoneId": "jinchunyuan",
+      "grid": "scenes/boathouse/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 6,
+            "y": 12
+          },
+          "destination": {
+            "scene": "linyixie",
+            "tile": {
+              "x": 18,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 17,
+            "y": 6
+          },
+          "destination": {
+            "scene": "tide",
+            "tile": {
+              "x": 13,
+              "y": 12
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tide",
+      "zoneId": "jinchunyuan",
+      "grid": "scenes/tide/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 13,
+            "y": 14
+          },
+          "destination": {
+            "scene": "boathouse",
+            "tile": {
+              "x": 17,
+              "y": 8
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 19,
+            "y": 9
+          },
+          "destination": {
+            "scene": "linyixie",
+            "tile": {
+              "x": 8,
+              "y": 9
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "lotus-tea",
+      "zoneId": "jinchunyuan",
+      "grid": "scenes/lotus-tea/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 20,
+            "y": 10
+          },
+          "destination": {
+            "scene": "north-bank",
+            "tile": {
+              "x": 30,
+              "y": 61
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "bio-hall",
+      "zoneId": "jinchunyuan",
+      "grid": "scenes/bio-hall/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 14,
+            "y": 14
+          },
+          "destination": {
+            "scene": "north-bank",
+            "tile": {
+              "x": 61,
+              "y": 32
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "nocturne",
+      "zoneId": "jinchunyuan",
+      "grid": "scenes/nocturne/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 12,
+            "y": 14
+          },
+          "destination": {
+            "scene": "south-bank",
+            "tile": {
+              "x": 56,
+              "y": 34
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-gate-outdoor",
+      "zoneId": "old-gate",
+      "grid": "scenes/old-gate-outdoor/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 21,
+            "y": 22
+          },
+          "destination": {
+            "scene": "darkroom",
+            "tile": {
+              "x": 12,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 25,
+            "y": 30
+          },
+          "destination": {
+            "scene": "zhaolan",
+            "tile": {
+              "x": 28,
+              "y": 13
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 24,
+            "y": 9
+          },
+          "destination": {
+            "scene": "old-college",
+            "tile": {
+              "x": 71,
+              "y": 25
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 12,
+            "y": 28
+          },
+          "destination": {
+            "scene": "old-college",
+            "tile": {
+              "x": 57,
+              "y": 46
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 35,
+            "y": 22
+          },
+          "destination": {
+            "scene": "old-east",
+            "tile": {
+              "x": 14,
+              "y": 40
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-college",
+      "zoneId": "old-gate",
+      "grid": "scenes/old-college/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 67,
+            "y": 25
+          },
+          "destination": {
+            "scene": "study",
+            "tile": {
+              "x": 18,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 71,
+            "y": 27
+          },
+          "destination": {
+            "scene": "old-gate-outdoor",
+            "tile": {
+              "x": 24,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 59,
+            "y": 46
+          },
+          "destination": {
+            "scene": "old-gate-outdoor",
+            "tile": {
+              "x": 14,
+              "y": 28
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 82,
+            "y": 18
+          },
+          "destination": {
+            "scene": "old-east",
+            "tile": {
+              "x": 14,
+              "y": 18
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 17,
+            "y": 48
+          },
+          "destination": {
+            "scene": "zhaolan-west",
+            "tile": {
+              "x": 10,
+              "y": 10
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-east",
+      "zoneId": "old-gate",
+      "grid": "scenes/old-east/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 22,
+            "y": 37
+          },
+          "destination": {
+            "scene": "mechanics",
+            "tile": {
+              "x": 12,
+              "y": 12
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 12,
+            "y": 40
+          },
+          "destination": {
+            "scene": "old-gate-outdoor",
+            "tile": {
+              "x": 33,
+              "y": 22
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 12,
+            "y": 18
+          },
+          "destination": {
+            "scene": "old-college",
+            "tile": {
+              "x": 80,
+              "y": 18
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 43,
+            "y": 48
+          },
+          "destination": {
+            "scene": "zhaolan-east",
+            "tile": {
+              "x": 31,
+              "y": 10
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "zhaolan",
+      "zoneId": "old-gate",
+      "grid": "scenes/zhaolan/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 28,
+            "y": 49
+          },
+          "destination": {
+            "scene": "post",
+            "tile": {
+              "x": 12,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 28,
+            "y": 11
+          },
+          "destination": {
+            "scene": "old-gate-outdoor",
+            "tile": {
+              "x": 25,
+              "y": 25
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 9,
+            "y": 35
+          },
+          "destination": {
+            "scene": "zhaolan-west",
+            "tile": {
+              "x": 44,
+              "y": 32
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 9,
+            "y": 53
+          },
+          "destination": {
+            "scene": "zhaolan-west",
+            "tile": {
+              "x": 44,
+              "y": 50
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 46,
+            "y": 39
+          },
+          "destination": {
+            "scene": "zhaolan-east",
+            "tile": {
+              "x": 10,
+              "y": 36
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 46,
+            "y": 64
+          },
+          "destination": {
+            "scene": "zhaolan-east",
+            "tile": {
+              "x": 10,
+              "y": 61
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "zhaolan-west",
+      "zoneId": "old-gate",
+      "grid": "scenes/zhaolan-west/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 10,
+            "y": 8
+          },
+          "destination": {
+            "scene": "old-college",
+            "tile": {
+              "x": 17,
+              "y": 46
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 46,
+            "y": 32
+          },
+          "destination": {
+            "scene": "zhaolan",
+            "tile": {
+              "x": 11,
+              "y": 35
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 46,
+            "y": 50
+          },
+          "destination": {
+            "scene": "zhaolan",
+            "tile": {
+              "x": 11,
+              "y": 53
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "zhaolan-east",
+      "zoneId": "old-gate",
+      "grid": "scenes/zhaolan-east/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 56,
+            "y": 36
+          },
+          "destination": {
+            "scene": "salon",
+            "tile": {
+              "x": 13,
+              "y": 13
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 8,
+            "y": 36
+          },
+          "destination": {
+            "scene": "zhaolan",
+            "tile": {
+              "x": 44,
+              "y": 39
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 8,
+            "y": 61
+          },
+          "destination": {
+            "scene": "zhaolan",
+            "tile": {
+              "x": 44,
+              "y": 64
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 31,
+            "y": 8
+          },
+          "destination": {
+            "scene": "old-east",
+            "tile": {
+              "x": 43,
+              "y": 46
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "post",
+      "zoneId": "old-gate",
+      "grid": "scenes/post/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 12,
+            "y": 13
+          },
+          "destination": {
+            "scene": "zhaolan",
+            "tile": {
+              "x": 28,
+              "y": 51
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "darkroom",
+      "zoneId": "old-gate",
+      "grid": "scenes/darkroom/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 12,
+            "y": 13
+          },
+          "destination": {
+            "scene": "old-gate-outdoor",
+            "tile": {
+              "x": 21,
+              "y": 24
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "study",
+      "zoneId": "old-gate",
+      "grid": "scenes/study/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 20,
+            "y": 11
+          },
+          "destination": {
+            "scene": "old-college",
+            "tile": {
+              "x": 69,
+              "y": 25
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "mechanics",
+      "zoneId": "old-gate",
+      "grid": "scenes/mechanics/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 12,
+            "y": 14
+          },
+          "destination": {
+            "scene": "old-east",
+            "tile": {
+              "x": 22,
+              "y": 39
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "salon",
+      "zoneId": "old-gate",
+      "grid": "scenes/salon/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 13,
+            "y": 15
+          },
+          "destination": {
+            "scene": "zhaolan-east",
+            "tile": {
+              "x": 56,
+              "y": 38
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "taoli-outdoor",
+      "zoneId": "taoli",
+      "grid": "scenes/taoli-outdoor/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 51,
+            "y": 28
+          },
+          "destination": {
+            "scene": "canteen",
+            "tile": {
+              "x": 14,
+              "y": 16
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 43,
+            "y": 29
+          },
+          "destination": {
+            "scene": "bakery",
+            "tile": {
+              "x": 12,
+              "y": 13
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 44,
+            "y": 11
+          },
+          "destination": {
+            "scene": "north-dorm",
+            "tile": {
+              "x": 39,
+              "y": 57
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 26,
+            "y": 34
+          },
+          "destination": {
+            "scene": "south-dorm",
+            "tile": {
+              "x": 25,
+              "y": 12
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 54,
+            "y": 34
+          },
+          "destination": {
+            "scene": "south-dorm",
+            "tile": {
+              "x": 53,
+              "y": 12
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "north-dorm",
+      "zoneId": "taoli",
+      "grid": "scenes/north-dorm/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 60,
+            "y": 38
+          },
+          "destination": {
+            "scene": "rain",
+            "tile": {
+              "x": 14,
+              "y": 14
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 39,
+            "y": 59
+          },
+          "destination": {
+            "scene": "taoli-outdoor",
+            "tile": {
+              "x": 44,
+              "y": 13
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "south-dorm",
+      "zoneId": "taoli",
+      "grid": "scenes/south-dorm/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 25,
+            "y": 10
+          },
+          "destination": {
+            "scene": "taoli-outdoor",
+            "tile": {
+              "x": 26,
+              "y": 32
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 53,
+            "y": 10
+          },
+          "destination": {
+            "scene": "taoli-outdoor",
+            "tile": {
+              "x": 54,
+              "y": 32
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 26,
+            "y": 42
+          },
+          "destination": {
+            "scene": "dingxiang",
+            "tile": {
+              "x": 25,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 64,
+            "y": 42
+          },
+          "destination": {
+            "scene": "dingxiang",
+            "tile": {
+              "x": 63,
+              "y": 11
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "dingxiang",
+      "zoneId": "taoli",
+      "grid": "scenes/dingxiang/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 20,
+            "y": 52
+          },
+          "destination": {
+            "scene": "repair",
+            "tile": {
+              "x": 12,
+              "y": 12
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 59,
+            "y": 46
+          },
+          "destination": {
+            "scene": "clove",
+            "tile": {
+              "x": 13,
+              "y": 12
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 62,
+            "y": 95
+          },
+          "destination": {
+            "scene": "waves",
+            "tile": {
+              "x": 13,
+              "y": 12
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 25,
+            "y": 9
+          },
+          "destination": {
+            "scene": "south-dorm",
+            "tile": {
+              "x": 26,
+              "y": 40
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 63,
+            "y": 9
+          },
+          "destination": {
+            "scene": "south-dorm",
+            "tile": {
+              "x": 64,
+              "y": 40
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "canteen",
+      "zoneId": "taoli",
+      "grid": "scenes/canteen/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 14,
+            "y": 18
+          },
+          "destination": {
+            "scene": "taoli-outdoor",
+            "tile": {
+              "x": 51,
+              "y": 30
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 6,
+            "y": 9
+          },
+          "destination": {
+            "scene": "bakery",
+            "tile": {
+              "x": 17,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 22,
+            "y": 9
+          },
+          "destination": {
+            "scene": "patio",
+            "tile": {
+              "x": 8,
+              "y": 10
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "bakery",
+      "zoneId": "taoli",
+      "grid": "scenes/bakery/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 12,
+            "y": 15
+          },
+          "destination": {
+            "scene": "taoli-outdoor",
+            "tile": {
+              "x": 43,
+              "y": 31
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 19,
+            "y": 11
+          },
+          "destination": {
+            "scene": "canteen",
+            "tile": {
+              "x": 8,
+              "y": 9
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 17,
+            "y": 6
+          },
+          "destination": {
+            "scene": "patio",
+            "tile": {
+              "x": 17,
+              "y": 13
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "patio",
+      "zoneId": "taoli",
+      "grid": "scenes/patio/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 6,
+            "y": 10
+          },
+          "destination": {
+            "scene": "canteen",
+            "tile": {
+              "x": 20,
+              "y": 9
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 17,
+            "y": 15
+          },
+          "destination": {
+            "scene": "bakery",
+            "tile": {
+              "x": 17,
+              "y": 8
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "repair",
+      "zoneId": "taoli",
+      "grid": "scenes/repair/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 12,
+            "y": 14
+          },
+          "destination": {
+            "scene": "dingxiang",
+            "tile": {
+              "x": 20,
+              "y": 54
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "clove",
+      "zoneId": "taoli",
+      "grid": "scenes/clove/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 13,
+            "y": 14
+          },
+          "destination": {
+            "scene": "dingxiang",
+            "tile": {
+              "x": 59,
+              "y": 48
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "waves",
+      "zoneId": "taoli",
+      "grid": "scenes/waves/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 13,
+            "y": 14
+          },
+          "destination": {
+            "scene": "dingxiang",
+            "tile": {
+              "x": 62,
+              "y": 97
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "rain",
+      "zoneId": "taoli",
+      "grid": "scenes/rain/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 14,
+            "y": 16
+          },
+          "destination": {
+            "scene": "north-dorm",
+            "tile": {
+              "x": 60,
+              "y": 40
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "east-sports-outdoor",
+      "zoneId": "east-sports",
+      "grid": "scenes/east-sports-outdoor/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 19,
+            "y": 36
+          },
+          "destination": {
+            "scene": "clubhouse",
+            "tile": {
+              "x": 13,
+              "y": 14
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 21,
+            "y": 9
+          },
+          "destination": {
+            "scene": "north-court",
+            "tile": {
+              "x": 36,
+              "y": 47
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 56,
+            "y": 9
+          },
+          "destination": {
+            "scene": "north-court",
+            "tile": {
+              "x": 71,
+              "y": 47
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 12,
+            "y": 60
+          },
+          "destination": {
+            "scene": "courts",
+            "tile": {
+              "x": 27,
+              "y": 60
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 22,
+            "y": 61
+          },
+          "destination": {
+            "scene": "arena-plaza",
+            "tile": {
+              "x": 32,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 58,
+            "y": 59
+          },
+          "destination": {
+            "scene": "east-turf",
+            "tile": {
+              "x": 10,
+              "y": 59
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "courts",
+      "zoneId": "east-sports",
+      "grid": "scenes/courts/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 29,
+            "y": 60
+          },
+          "destination": {
+            "scene": "east-sports-outdoor",
+            "tile": {
+              "x": 14,
+              "y": 60
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 22,
+            "y": 61
+          },
+          "destination": {
+            "scene": "arena-plaza",
+            "tile": {
+              "x": 15,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 20,
+            "y": 9
+          },
+          "destination": {
+            "scene": "north-court",
+            "tile": {
+              "x": 18,
+              "y": 47
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "arena-plaza",
+      "zoneId": "east-sports",
+      "grid": "scenes/arena-plaza/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 48,
+            "y": 33
+          },
+          "destination": {
+            "scene": "arena",
+            "tile": {
+              "x": 14,
+              "y": 14
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 32,
+            "y": 9
+          },
+          "destination": {
+            "scene": "east-sports-outdoor",
+            "tile": {
+              "x": 22,
+              "y": 59
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 8,
+            "y": 10
+          },
+          "destination": {
+            "scene": "canal-road",
+            "tile": {
+              "x": 96,
+              "y": 26
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 15,
+            "y": 9
+          },
+          "destination": {
+            "scene": "courts",
+            "tile": {
+              "x": 22,
+              "y": 59
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 85,
+            "y": 9
+          },
+          "destination": {
+            "scene": "east-turf",
+            "tile": {
+              "x": 25,
+              "y": 59
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 88,
+            "y": 18
+          },
+          "destination": {
+            "scene": "east-labs",
+            "tile": {
+              "x": 11,
+              "y": 70
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 88,
+            "y": 41
+          },
+          "destination": {
+            "scene": "east-labs",
+            "tile": {
+              "x": 11,
+              "y": 93
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "north-court",
+      "zoneId": "east-sports",
+      "grid": "scenes/north-court/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 60,
+            "y": 31
+          },
+          "destination": {
+            "scene": "court-north",
+            "tile": {
+              "x": 13,
+              "y": 12
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 33,
+            "y": 30
+          },
+          "destination": {
+            "scene": "swimming",
+            "tile": {
+              "x": 13,
+              "y": 12
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 36,
+            "y": 49
+          },
+          "destination": {
+            "scene": "east-sports-outdoor",
+            "tile": {
+              "x": 21,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 71,
+            "y": 49
+          },
+          "destination": {
+            "scene": "east-sports-outdoor",
+            "tile": {
+              "x": 56,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 18,
+            "y": 49
+          },
+          "destination": {
+            "scene": "courts",
+            "tile": {
+              "x": 20,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 88,
+            "y": 49
+          },
+          "destination": {
+            "scene": "east-turf",
+            "tile": {
+              "x": 23,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 11,
+            "y": 9
+          },
+          "destination": {
+            "scene": "grove",
+            "tile": {
+              "x": 12,
+              "y": 36
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 83,
+            "y": 9
+          },
+          "destination": {
+            "scene": "grove",
+            "tile": {
+              "x": 84,
+              "y": 36
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 92,
+            "y": 41
+          },
+          "destination": {
+            "scene": "vehicle",
+            "tile": {
+              "x": 10,
+              "y": 72
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "canal-road",
+      "zoneId": "east-sports",
+      "grid": "scenes/canal-road/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 26,
+            "y": 28
+          },
+          "destination": {
+            "scene": "broadcast",
+            "tile": {
+              "x": 13,
+              "y": 12
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 98,
+            "y": 26
+          },
+          "destination": {
+            "scene": "arena-plaza",
+            "tile": {
+              "x": 12,
+              "y": 11
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "east-turf",
+      "zoneId": "east-sports",
+      "grid": "scenes/east-turf/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 8,
+            "y": 59
+          },
+          "destination": {
+            "scene": "east-sports-outdoor",
+            "tile": {
+              "x": 56,
+              "y": 59
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 23,
+            "y": 9
+          },
+          "destination": {
+            "scene": "north-court",
+            "tile": {
+              "x": 88,
+              "y": 47
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 25,
+            "y": 61
+          },
+          "destination": {
+            "scene": "arena-plaza",
+            "tile": {
+              "x": 85,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 28,
+            "y": 20
+          },
+          "destination": {
+            "scene": "east-labs",
+            "tile": {
+              "x": 11,
+              "y": 20
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "grove",
+      "zoneId": "east-sports",
+      "grid": "scenes/grove/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 12,
+            "y": 38
+          },
+          "destination": {
+            "scene": "north-court",
+            "tile": {
+              "x": 11,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 84,
+            "y": 38
+          },
+          "destination": {
+            "scene": "north-court",
+            "tile": {
+              "x": 83,
+              "y": 11
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "vehicle",
+      "zoneId": "east-sports",
+      "grid": "scenes/vehicle/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 17,
+            "y": 36
+          },
+          "destination": {
+            "scene": "aero",
+            "tile": {
+              "x": 13,
+              "y": 12
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 8,
+            "y": 72
+          },
+          "destination": {
+            "scene": "north-court",
+            "tile": {
+              "x": 90,
+              "y": 41
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 29,
+            "y": 80
+          },
+          "destination": {
+            "scene": "east-labs",
+            "tile": {
+              "x": 29,
+              "y": 11
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "east-labs",
+      "zoneId": "east-sports",
+      "grid": "scenes/east-labs/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 50,
+            "y": 51
+          },
+          "destination": {
+            "scene": "circuits",
+            "tile": {
+              "x": 12,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 29,
+            "y": 9
+          },
+          "destination": {
+            "scene": "vehicle",
+            "tile": {
+              "x": 29,
+              "y": 78
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 9,
+            "y": 20
+          },
+          "destination": {
+            "scene": "east-turf",
+            "tile": {
+              "x": 26,
+              "y": 20
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 9,
+            "y": 70
+          },
+          "destination": {
+            "scene": "arena-plaza",
+            "tile": {
+              "x": 86,
+              "y": 18
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 9,
+            "y": 93
+          },
+          "destination": {
+            "scene": "arena-plaza",
+            "tile": {
+              "x": 86,
+              "y": 41
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "clubhouse",
+      "zoneId": "east-sports",
+      "grid": "scenes/clubhouse/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 13,
+            "y": 16
+          },
+          "destination": {
+            "scene": "east-sports-outdoor",
+            "tile": {
+              "x": 21,
+              "y": 36
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 8,
+            "y": 6
+          },
+          "destination": {
+            "scene": "relay",
+            "tile": {
+              "x": 8,
+              "y": 13
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 20,
+            "y": 10
+          },
+          "destination": {
+            "scene": "radio",
+            "tile": {
+              "x": 8,
+              "y": 10
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "relay",
+      "zoneId": "east-sports",
+      "grid": "scenes/relay/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 8,
+            "y": 15
+          },
+          "destination": {
+            "scene": "clubhouse",
+            "tile": {
+              "x": 8,
+              "y": 8
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 18,
+            "y": 15
+          },
+          "destination": {
+            "scene": "radio",
+            "tile": {
+              "x": 15,
+              "y": 8
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "radio",
+      "zoneId": "east-sports",
+      "grid": "scenes/radio/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 6,
+            "y": 10
+          },
+          "destination": {
+            "scene": "clubhouse",
+            "tile": {
+              "x": 18,
+              "y": 10
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 15,
+            "y": 6
+          },
+          "destination": {
+            "scene": "relay",
+            "tile": {
+              "x": 18,
+              "y": 13
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "arena",
+      "zoneId": "east-sports",
+      "grid": "scenes/arena/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 14,
+            "y": 16
+          },
+          "destination": {
+            "scene": "arena-plaza",
+            "tile": {
+              "x": 48,
+              "y": 35
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "court-north",
+      "zoneId": "east-sports",
+      "grid": "scenes/court-north/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 13,
+            "y": 14
+          },
+          "destination": {
+            "scene": "north-court",
+            "tile": {
+              "x": 60,
+              "y": 33
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "broadcast",
+      "zoneId": "east-sports",
+      "grid": "scenes/broadcast/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 13,
+            "y": 14
+          },
+          "destination": {
+            "scene": "canal-road",
+            "tile": {
+              "x": 26,
+              "y": 30
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "swimming",
+      "zoneId": "east-sports",
+      "grid": "scenes/swimming/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 13,
+            "y": 14
+          },
+          "destination": {
+            "scene": "north-court",
+            "tile": {
+              "x": 33,
+              "y": 32
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "circuits",
+      "zoneId": "east-sports",
+      "grid": "scenes/circuits/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 12,
+            "y": 13
+          },
+          "destination": {
+            "scene": "east-labs",
+            "tile": {
+              "x": 50,
+              "y": 53
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "aero",
+      "zoneId": "east-sports",
+      "grid": "scenes/aero/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 13,
+            "y": 14
+          },
+          "destination": {
+            "scene": "vehicle",
+            "tile": {
+              "x": 17,
+              "y": 38
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sixth-outdoor",
+      "zoneId": "sixth",
+      "grid": "scenes/sixth-outdoor/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 32,
+            "y": 35
+          },
+          "destination": {
+            "scene": "sixth-lobby",
+            "tile": {
+              "x": 13,
+              "y": 13
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 26,
+            "y": 42
+          },
+          "destination": {
+            "scene": "new-hall",
+            "tile": {
+              "x": 26,
+              "y": 10
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 9,
+            "y": 15
+          },
+          "destination": {
+            "scene": "third-road",
+            "tile": {
+              "x": 71,
+              "y": 15
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 35,
+            "y": 9
+          },
+          "destination": {
+            "scene": "humanities-road",
+            "tile": {
+              "x": 101,
+              "y": 42
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "humanities-road",
+      "zoneId": "sixth",
+      "grid": "scenes/humanities-road/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 53,
+            "y": 15
+          },
+          "destination": {
+            "scene": "humanities",
+            "tile": {
+              "x": 7,
+              "y": 8
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 43,
+            "y": 44
+          },
+          "destination": {
+            "scene": "third-road",
+            "tile": {
+              "x": 41,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 101,
+            "y": 44
+          },
+          "destination": {
+            "scene": "sixth-outdoor",
+            "tile": {
+              "x": 35,
+              "y": 11
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "third-road",
+      "zoneId": "sixth",
+      "grid": "scenes/third-road/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 73,
+            "y": 15
+          },
+          "destination": {
+            "scene": "sixth-outdoor",
+            "tile": {
+              "x": 11,
+              "y": 15
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 41,
+            "y": 9
+          },
+          "destination": {
+            "scene": "humanities-road",
+            "tile": {
+              "x": 43,
+              "y": 42
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 73,
+            "y": 71
+          },
+          "destination": {
+            "scene": "new-hall",
+            "tile": {
+              "x": 11,
+              "y": 37
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-hall",
+      "zoneId": "sixth",
+      "grid": "scenes/new-hall/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 26,
+            "y": 8
+          },
+          "destination": {
+            "scene": "sixth-outdoor",
+            "tile": {
+              "x": 26,
+              "y": 40
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 9,
+            "y": 37
+          },
+          "destination": {
+            "scene": "third-road",
+            "tile": {
+              "x": 71,
+              "y": 71
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sixth-lobby",
+      "zoneId": "sixth",
+      "grid": "scenes/sixth-lobby/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 13,
+            "y": 15
+          },
+          "destination": {
+            "scene": "sixth-outdoor",
+            "tile": {
+              "x": 32,
+              "y": 37
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 20,
+            "y": 9
+          },
+          "destination": {
+            "scene": "sixth-class",
+            "tile": {
+              "x": 8,
+              "y": 12
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sixth-class",
+      "zoneId": "sixth",
+      "grid": "scenes/sixth-class/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 6,
+            "y": 12
+          },
+          "destination": {
+            "scene": "sixth-lobby",
+            "tile": {
+              "x": 18,
+              "y": 9
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "humanities",
+      "zoneId": "sixth",
+      "grid": "scenes/humanities/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 7,
+            "y": 6
+          },
+          "destination": {
+            "scene": "humanities-road",
+            "tile": {
+              "x": 53,
+              "y": 13
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "main-outdoor",
+      "zoneId": "main",
+      "grid": "scenes/main-outdoor/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 49,
+            "y": 36
+          },
+          "destination": {
+            "scene": "lobby-main",
+            "tile": {
+              "x": 14,
+              "y": 13
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 32,
+            "y": 9
+          },
+          "destination": {
+            "scene": "main-north",
+            "tile": {
+              "x": 32,
+              "y": 32
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 64,
+            "y": 9
+          },
+          "destination": {
+            "scene": "main-north",
+            "tile": {
+              "x": 64,
+              "y": 32
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 47,
+            "y": 65
+          },
+          "destination": {
+            "scene": "main-south",
+            "tile": {
+              "x": 45,
+              "y": 10
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 85,
+            "y": 65
+          },
+          "destination": {
+            "scene": "main-south",
+            "tile": {
+              "x": 83,
+              "y": 10
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "main-north",
+      "zoneId": "main",
+      "grid": "scenes/main-north/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 32,
+            "y": 34
+          },
+          "destination": {
+            "scene": "main-outdoor",
+            "tile": {
+              "x": 32,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 64,
+            "y": 34
+          },
+          "destination": {
+            "scene": "main-outdoor",
+            "tile": {
+              "x": 64,
+              "y": 11
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "main-south",
+      "zoneId": "main",
+      "grid": "scenes/main-south/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 56,
+            "y": 36
+          },
+          "destination": {
+            "scene": "models",
+            "tile": {
+              "x": 8,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 45,
+            "y": 8
+          },
+          "destination": {
+            "scene": "main-outdoor",
+            "tile": {
+              "x": 47,
+              "y": 63
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 83,
+            "y": 8
+          },
+          "destination": {
+            "scene": "main-outdoor",
+            "tile": {
+              "x": 85,
+              "y": 63
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "lobby-main",
+      "zoneId": "main",
+      "grid": "scenes/lobby-main/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 22,
+            "y": 10
+          },
+          "destination": {
+            "scene": "lecture-main",
+            "tile": {
+              "x": 8,
+              "y": 12
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 14,
+            "y": 15
+          },
+          "destination": {
+            "scene": "main-outdoor",
+            "tile": {
+              "x": 49,
+              "y": 38
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "lecture-main",
+      "zoneId": "main",
+      "grid": "scenes/lecture-main/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 6,
+            "y": 12
+          },
+          "destination": {
+            "scene": "lobby-main",
+            "tile": {
+              "x": 20,
+              "y": 10
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "models",
+      "zoneId": "main",
+      "grid": "scenes/models/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 6,
+            "y": 11
+          },
+          "destination": {
+            "scene": "main-south",
+            "tile": {
+              "x": 54,
+              "y": 36
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "art-outdoor",
+      "zoneId": "art",
+      "grid": "scenes/art-outdoor/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 14,
+            "y": 27
+          },
+          "destination": {
+            "scene": "atelier",
+            "tile": {
+              "x": 13,
+              "y": 8
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 25,
+            "y": 9
+          },
+          "destination": {
+            "scene": "art-court",
+            "tile": {
+              "x": 27,
+              "y": 57
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 59,
+            "y": 9
+          },
+          "destination": {
+            "scene": "art-court",
+            "tile": {
+              "x": 61,
+              "y": 57
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "art-court",
+      "zoneId": "art",
+      "grid": "scenes/art-court/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 44,
+            "y": 24
+          },
+          "destination": {
+            "scene": "exhibit",
+            "tile": {
+              "x": 19,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 30,
+            "y": 9
+          },
+          "destination": {
+            "scene": "art-north",
+            "tile": {
+              "x": 32,
+              "y": 38
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 59,
+            "y": 9
+          },
+          "destination": {
+            "scene": "art-north",
+            "tile": {
+              "x": 61,
+              "y": 38
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 27,
+            "y": 59
+          },
+          "destination": {
+            "scene": "art-outdoor",
+            "tile": {
+              "x": 25,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 61,
+            "y": 59
+          },
+          "destination": {
+            "scene": "art-outdoor",
+            "tile": {
+              "x": 59,
+              "y": 11
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "art-north",
+      "zoneId": "art",
+      "grid": "scenes/art-north/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 32,
+            "y": 40
+          },
+          "destination": {
+            "scene": "art-court",
+            "tile": {
+              "x": 30,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 61,
+            "y": 40
+          },
+          "destination": {
+            "scene": "art-court",
+            "tile": {
+              "x": 59,
+              "y": 11
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "atelier",
+      "zoneId": "art",
+      "grid": "scenes/atelier/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 13,
+            "y": 6
+          },
+          "destination": {
+            "scene": "art-outdoor",
+            "tile": {
+              "x": 14,
+              "y": 25
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 20,
+            "y": 12
+          },
+          "destination": {
+            "scene": "printshop",
+            "tile": {
+              "x": 8,
+              "y": 12
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "printshop",
+      "zoneId": "art",
+      "grid": "scenes/printshop/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 6,
+            "y": 12
+          },
+          "destination": {
+            "scene": "atelier",
+            "tile": {
+              "x": 18,
+              "y": 12
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "exhibit",
+      "zoneId": "art",
+      "grid": "scenes/exhibit/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 21,
+            "y": 11
+          },
+          "destination": {
+            "scene": "art-court",
+            "tile": {
+              "x": 47,
+              "y": 24
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "zijing-outdoor",
+      "zoneId": "zijing",
+      "grid": "scenes/zijing-outdoor/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 43,
+            "y": 24
+          },
+          "destination": {
+            "scene": "zijing-hall",
+            "tile": {
+              "x": 14,
+              "y": 14
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 31,
+            "y": 9
+          },
+          "destination": {
+            "scene": "zigzag",
+            "tile": {
+              "x": 32,
+              "y": 38
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 74,
+            "y": 9
+          },
+          "destination": {
+            "scene": "zigzag",
+            "tile": {
+              "x": 75,
+              "y": 38
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 34,
+            "y": 43
+          },
+          "destination": {
+            "scene": "zijing-track",
+            "tile": {
+              "x": 32,
+              "y": 10
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 74,
+            "y": 43
+          },
+          "destination": {
+            "scene": "zijing-track",
+            "tile": {
+              "x": 72,
+              "y": 10
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 93,
+            "y": 40
+          },
+          "destination": {
+            "scene": "yushu",
+            "tile": {
+              "x": 10,
+              "y": 40
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "zijing-track",
+      "zoneId": "zijing",
+      "grid": "scenes/zijing-track/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 35,
+            "y": 43
+          },
+          "destination": {
+            "scene": "societies",
+            "tile": {
+              "x": 14,
+              "y": 13
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 32,
+            "y": 8
+          },
+          "destination": {
+            "scene": "zijing-outdoor",
+            "tile": {
+              "x": 34,
+              "y": 41
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 72,
+            "y": 8
+          },
+          "destination": {
+            "scene": "zijing-outdoor",
+            "tile": {
+              "x": 74,
+              "y": 41
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 91,
+            "y": 30
+          },
+          "destination": {
+            "scene": "north-fields",
+            "tile": {
+              "x": 10,
+              "y": 30
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "zigzag",
+      "zoneId": "zijing",
+      "grid": "scenes/zigzag/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 11,
+            "y": 18
+          },
+          "destination": {
+            "scene": "parcels",
+            "tile": {
+              "x": 13,
+              "y": 12
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 32,
+            "y": 40
+          },
+          "destination": {
+            "scene": "zijing-outdoor",
+            "tile": {
+              "x": 31,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 75,
+            "y": 40
+          },
+          "destination": {
+            "scene": "zijing-outdoor",
+            "tile": {
+              "x": 74,
+              "y": 11
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "yushu",
+      "zoneId": "zijing",
+      "grid": "scenes/yushu/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 8,
+            "y": 40
+          },
+          "destination": {
+            "scene": "zijing-outdoor",
+            "tile": {
+              "x": 91,
+              "y": 40
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 35,
+            "y": 43
+          },
+          "destination": {
+            "scene": "north-fields",
+            "tile": {
+              "x": 35,
+              "y": 10
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "north-fields",
+      "zoneId": "zijing",
+      "grid": "scenes/north-fields/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 68,
+            "y": 25
+          },
+          "destination": {
+            "scene": "noodles",
+            "tile": {
+              "x": 15,
+              "y": 13
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 8,
+            "y": 30
+          },
+          "destination": {
+            "scene": "zijing-track",
+            "tile": {
+              "x": 89,
+              "y": 30
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 35,
+            "y": 8
+          },
+          "destination": {
+            "scene": "yushu",
+            "tile": {
+              "x": 35,
+              "y": 41
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "zijing-hall",
+      "zoneId": "zijing",
+      "grid": "scenes/zijing-hall/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 14,
+            "y": 16
+          },
+          "destination": {
+            "scene": "zijing-outdoor",
+            "tile": {
+              "x": 43,
+              "y": 26
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 6,
+            "y": 10
+          },
+          "destination": {
+            "scene": "zijing-cafe",
+            "tile": {
+              "x": 18,
+              "y": 10
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "zijing-cafe",
+      "zoneId": "zijing",
+      "grid": "scenes/zijing-cafe/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 20,
+            "y": 10
+          },
+          "destination": {
+            "scene": "zijing-hall",
+            "tile": {
+              "x": 8,
+              "y": 10
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "societies",
+      "zoneId": "zijing",
+      "grid": "scenes/societies/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 14,
+            "y": 15
+          },
+          "destination": {
+            "scene": "zijing-track",
+            "tile": {
+              "x": 35,
+              "y": 45
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "parcels",
+      "zoneId": "zijing",
+      "grid": "scenes/parcels/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 13,
+            "y": 14
+          },
+          "destination": {
+            "scene": "zigzag",
+            "tile": {
+              "x": 11,
+              "y": 20
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "noodles",
+      "zoneId": "zijing",
+      "grid": "scenes/noodles/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 15,
+            "y": 15
+          },
+          "destination": {
+            "scene": "north-fields",
+            "tile": {
+              "x": 68,
+              "y": 27
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "heqing-outdoor",
+      "zoneId": "heqing",
+      "grid": "scenes/heqing-outdoor/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 46,
+            "y": 35
+          },
+          "destination": {
+            "scene": "heqing-store",
+            "tile": {
+              "x": 13,
+              "y": 12
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 9,
+            "y": 19
+          },
+          "destination": {
+            "scene": "north-mews",
+            "tile": {
+              "x": 56,
+              "y": 59
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 28,
+            "y": 9
+          },
+          "destination": {
+            "scene": "heqing-north",
+            "tile": {
+              "x": 28,
+              "y": 52
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 92,
+            "y": 9
+          },
+          "destination": {
+            "scene": "heqing-north",
+            "tile": {
+              "x": 92,
+              "y": 52
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 19,
+            "y": 64
+          },
+          "destination": {
+            "scene": "school-road",
+            "tile": {
+              "x": 62,
+              "y": 44
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "north-mews",
+      "zoneId": "heqing",
+      "grid": "scenes/north-mews/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 58,
+            "y": 39
+          },
+          "destination": {
+            "scene": "heqing-north",
+            "tile": {
+              "x": 11,
+              "y": 44
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 58,
+            "y": 59
+          },
+          "destination": {
+            "scene": "heqing-outdoor",
+            "tile": {
+              "x": 11,
+              "y": 19
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 42,
+            "y": 69
+          },
+          "destination": {
+            "scene": "school-road",
+            "tile": {
+              "x": 38,
+              "y": 11
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "heqing-north",
+      "zoneId": "heqing",
+      "grid": "scenes/heqing-north/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 74,
+            "y": 28
+          },
+          "destination": {
+            "scene": "exchange",
+            "tile": {
+              "x": 13,
+              "y": 12
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 9,
+            "y": 44
+          },
+          "destination": {
+            "scene": "north-mews",
+            "tile": {
+              "x": 56,
+              "y": 39
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 28,
+            "y": 54
+          },
+          "destination": {
+            "scene": "heqing-outdoor",
+            "tile": {
+              "x": 28,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 92,
+            "y": 54
+          },
+          "destination": {
+            "scene": "heqing-outdoor",
+            "tile": {
+              "x": 92,
+              "y": 11
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-road",
+      "zoneId": "heqing",
+      "grid": "scenes/school-road/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 38,
+            "y": 9
+          },
+          "destination": {
+            "scene": "north-mews",
+            "tile": {
+              "x": 42,
+              "y": 67
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 64,
+            "y": 44
+          },
+          "destination": {
+            "scene": "heqing-outdoor",
+            "tile": {
+              "x": 21,
+              "y": 64
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "heqing-store",
+      "zoneId": "heqing",
+      "grid": "scenes/heqing-store/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 13,
+            "y": 14
+          },
+          "destination": {
+            "scene": "heqing-outdoor",
+            "tile": {
+              "x": 46,
+              "y": 37
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 16,
+            "y": 6
+          },
+          "destination": {
+            "scene": "backroom",
+            "tile": {
+              "x": 15,
+              "y": 12
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "backroom",
+      "zoneId": "heqing",
+      "grid": "scenes/backroom/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 15,
+            "y": 14
+          },
+          "destination": {
+            "scene": "heqing-store",
+            "tile": {
+              "x": 16,
+              "y": 8
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "exchange",
+      "zoneId": "heqing",
+      "grid": "scenes/exchange/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 13,
+            "y": 14
+          },
+          "destination": {
+            "scene": "heqing-north",
+            "tile": {
+              "x": 74,
+              "y": 30
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "west-sports-outdoor",
+      "zoneId": "west-sports",
+      "grid": "scenes/west-sports-outdoor/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 22,
+            "y": 38
+          },
+          "destination": {
+            "scene": "gym-west",
+            "tile": {
+              "x": 15,
+              "y": 13
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 9,
+            "y": 40
+          },
+          "destination": {
+            "scene": "west-science",
+            "tile": {
+              "x": 48,
+              "y": 92
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 9,
+            "y": 64
+          },
+          "destination": {
+            "scene": "west-science",
+            "tile": {
+              "x": 48,
+              "y": 116
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 30,
+            "y": 9
+          },
+          "destination": {
+            "scene": "west-dining",
+            "tile": {
+              "x": 30,
+              "y": 59
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 54,
+            "y": 9
+          },
+          "destination": {
+            "scene": "west-dining",
+            "tile": {
+              "x": 54,
+              "y": 59
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "west-dining",
+      "zoneId": "west-sports",
+      "grid": "scenes/west-dining/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 45,
+            "y": 41
+          },
+          "destination": {
+            "scene": "banquet",
+            "tile": {
+              "x": 13,
+              "y": 12
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 40,
+            "y": 9
+          },
+          "destination": {
+            "scene": "west-north",
+            "tile": {
+              "x": 71,
+              "y": 56
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 67,
+            "y": 34
+          },
+          "destination": {
+            "scene": "west-canal",
+            "tile": {
+              "x": 10,
+              "y": 34
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 30,
+            "y": 61
+          },
+          "destination": {
+            "scene": "west-sports-outdoor",
+            "tile": {
+              "x": 30,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 54,
+            "y": 61
+          },
+          "destination": {
+            "scene": "west-sports-outdoor",
+            "tile": {
+              "x": 54,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 9,
+            "y": 44
+          },
+          "destination": {
+            "scene": "west-science",
+            "tile": {
+              "x": 48,
+              "y": 44
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "west-north",
+      "zoneId": "west-sports",
+      "grid": "scenes/west-north/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 22,
+            "y": 58
+          },
+          "destination": {
+            "scene": "west-science",
+            "tile": {
+              "x": 32,
+              "y": 12
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 71,
+            "y": 58
+          },
+          "destination": {
+            "scene": "west-dining",
+            "tile": {
+              "x": 40,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 108,
+            "y": 58
+          },
+          "destination": {
+            "scene": "west-canal",
+            "tile": {
+              "x": 18,
+              "y": 11
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "west-science",
+      "zoneId": "west-sports",
+      "grid": "scenes/west-science/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 32,
+            "y": 9
+          },
+          "destination": {
+            "scene": "west-north",
+            "tile": {
+              "x": 22,
+              "y": 54
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 9,
+            "y": 92
+          },
+          "destination": {
+            "scene": "west-med",
+            "tile": {
+              "x": 75,
+              "y": 46
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 50,
+            "y": 92
+          },
+          "destination": {
+            "scene": "west-sports-outdoor",
+            "tile": {
+              "x": 11,
+              "y": 40
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 50,
+            "y": 116
+          },
+          "destination": {
+            "scene": "west-sports-outdoor",
+            "tile": {
+              "x": 11,
+              "y": 64
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 50,
+            "y": 44
+          },
+          "destination": {
+            "scene": "west-dining",
+            "tile": {
+              "x": 11,
+              "y": 44
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "west-med",
+      "zoneId": "west-sports",
+      "grid": "scenes/west-med/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 32,
+            "y": 46
+          },
+          "destination": {
+            "scene": "scrapbook",
+            "tile": {
+              "x": 13,
+              "y": 13
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 77,
+            "y": 46
+          },
+          "destination": {
+            "scene": "west-science",
+            "tile": {
+              "x": 11,
+              "y": 92
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "west-canal",
+      "zoneId": "west-sports",
+      "grid": "scenes/west-canal/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 8,
+            "y": 34
+          },
+          "destination": {
+            "scene": "west-dining",
+            "tile": {
+              "x": 65,
+              "y": 34
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 18,
+            "y": 9
+          },
+          "destination": {
+            "scene": "west-north",
+            "tile": {
+              "x": 108,
+              "y": 56
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "gym-west",
+      "zoneId": "west-sports",
+      "grid": "scenes/gym-west/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 17,
+            "y": 6
+          },
+          "destination": {
+            "scene": "west-pool",
+            "tile": {
+              "x": 15,
+              "y": 12
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 15,
+            "y": 15
+          },
+          "destination": {
+            "scene": "west-sports-outdoor",
+            "tile": {
+              "x": 22,
+              "y": 40
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "west-pool",
+      "zoneId": "west-sports",
+      "grid": "scenes/west-pool/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 15,
+            "y": 14
+          },
+          "destination": {
+            "scene": "gym-west",
+            "tile": {
+              "x": 17,
+              "y": 8
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "banquet",
+      "zoneId": "west-sports",
+      "grid": "scenes/banquet/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 13,
+            "y": 14
+          },
+          "destination": {
+            "scene": "west-dining",
+            "tile": {
+              "x": 45,
+              "y": 43
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "scrapbook",
+      "zoneId": "west-sports",
+      "grid": "scenes/scrapbook/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 13,
+            "y": 15
+          },
+          "destination": {
+            "scene": "west-med",
+            "tile": {
+              "x": 32,
+              "y": 48
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "qingfen-outdoor",
+      "zoneId": "qingfen",
+      "grid": "scenes/qingfen-outdoor/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 47,
+            "y": 34
+          },
+          "destination": {
+            "scene": "career",
+            "tile": {
+              "x": 13,
+              "y": 13
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 52,
+            "y": 25
+          },
+          "destination": {
+            "scene": "qingfen-hall",
+            "tile": {
+              "x": 20,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 42,
+            "y": 9
+          },
+          "destination": {
+            "scene": "schwarzman",
+            "tile": {
+              "x": 21,
+              "y": 56
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 75,
+            "y": 9
+          },
+          "destination": {
+            "scene": "schwarzman",
+            "tile": {
+              "x": 54,
+              "y": 56
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "schwarzman",
+      "zoneId": "qingfen",
+      "grid": "scenes/schwarzman/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 53,
+            "y": 43
+          },
+          "destination": {
+            "scene": "projection",
+            "tile": {
+              "x": 13,
+              "y": 12
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 20,
+            "y": 9
+          },
+          "destination": {
+            "scene": "north-class",
+            "tile": {
+              "x": 22,
+              "y": 43
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 69,
+            "y": 9
+          },
+          "destination": {
+            "scene": "north-class",
+            "tile": {
+              "x": 71,
+              "y": 43
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 21,
+            "y": 58
+          },
+          "destination": {
+            "scene": "qingfen-outdoor",
+            "tile": {
+              "x": 42,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 54,
+            "y": 58
+          },
+          "destination": {
+            "scene": "qingfen-outdoor",
+            "tile": {
+              "x": 75,
+              "y": 11
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "north-class",
+      "zoneId": "qingfen",
+      "grid": "scenes/north-class/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 22,
+            "y": 45
+          },
+          "destination": {
+            "scene": "schwarzman",
+            "tile": {
+              "x": 20,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 71,
+            "y": 45
+          },
+          "destination": {
+            "scene": "schwarzman",
+            "tile": {
+              "x": 69,
+              "y": 11
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "career",
+      "zoneId": "qingfen",
+      "grid": "scenes/career/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 13,
+            "y": 15
+          },
+          "destination": {
+            "scene": "qingfen-outdoor",
+            "tile": {
+              "x": 47,
+              "y": 36
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 13,
+            "y": 6
+          },
+          "destination": {
+            "scene": "qingfen-hall",
+            "tile": {
+              "x": 14,
+              "y": 13
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "qingfen-hall",
+      "zoneId": "qingfen",
+      "grid": "scenes/qingfen-hall/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 14,
+            "y": 15
+          },
+          "destination": {
+            "scene": "career",
+            "tile": {
+              "x": 13,
+              "y": 8
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 22,
+            "y": 11
+          },
+          "destination": {
+            "scene": "qingfen-outdoor",
+            "tile": {
+              "x": 54,
+              "y": 25
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "projection",
+      "zoneId": "qingfen",
+      "grid": "scenes/projection/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 13,
+            "y": 14
+          },
+          "destination": {
+            "scene": "schwarzman",
+            "tile": {
+              "x": 53,
+              "y": 45
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "west-gate-outdoor",
+      "zoneId": "west-gate",
+      "grid": "scenes/west-gate-outdoor/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 12,
+            "y": 28
+          },
+          "destination": {
+            "scene": "west-desk",
+            "tile": {
+              "x": 8,
+              "y": 10
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 27,
+            "y": 9
+          },
+          "destination": {
+            "scene": "west-reception",
+            "tile": {
+              "x": 27,
+              "y": 46
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 53,
+            "y": 32
+          },
+          "destination": {
+            "scene": "west-avenue",
+            "tile": {
+              "x": 55,
+              "y": 14
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "west-reception",
+      "zoneId": "west-gate",
+      "grid": "scenes/west-reception/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 27,
+            "y": 48
+          },
+          "destination": {
+            "scene": "west-gate-outdoor",
+            "tile": {
+              "x": 27,
+              "y": 11
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "west-avenue",
+      "zoneId": "west-gate",
+      "grid": "scenes/west-avenue/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 84,
+            "y": 57
+          },
+          "destination": {
+            "scene": "supper",
+            "tile": {
+              "x": 8,
+              "y": 10
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 53,
+            "y": 14
+          },
+          "destination": {
+            "scene": "west-gate-outdoor",
+            "tile": {
+              "x": 51,
+              "y": 32
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 91,
+            "y": 37
+          },
+          "destination": {
+            "scene": "west-home",
+            "tile": {
+              "x": 10,
+              "y": 29
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "west-home",
+      "zoneId": "west-gate",
+      "grid": "scenes/west-home/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 42,
+            "y": 40
+          },
+          "destination": {
+            "scene": "chess",
+            "tile": {
+              "x": 13,
+              "y": 8
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 12,
+            "y": 49
+          },
+          "destination": {
+            "scene": "supper",
+            "tile": {
+              "x": 18,
+              "y": 10
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 8,
+            "y": 29
+          },
+          "destination": {
+            "scene": "west-avenue",
+            "tile": {
+              "x": 89,
+              "y": 37
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "west-desk",
+      "zoneId": "west-gate",
+      "grid": "scenes/west-desk/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 6,
+            "y": 10
+          },
+          "destination": {
+            "scene": "west-gate-outdoor",
+            "tile": {
+              "x": 12,
+              "y": 30
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 16,
+            "y": 6
+          },
+          "destination": {
+            "scene": "west-archive",
+            "tile": {
+              "x": 14,
+              "y": 11
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "west-archive",
+      "zoneId": "west-gate",
+      "grid": "scenes/west-archive/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 14,
+            "y": 13
+          },
+          "destination": {
+            "scene": "west-desk",
+            "tile": {
+              "x": 16,
+              "y": 8
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "chess",
+      "zoneId": "west-gate",
+      "grid": "scenes/chess/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 13,
+            "y": 6
+          },
+          "destination": {
+            "scene": "west-home",
+            "tile": {
+              "x": 42,
+              "y": 38
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "supper",
+      "zoneId": "west-gate",
+      "grid": "scenes/supper/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 6,
+            "y": 10
+          },
+          "destination": {
+            "scene": "west-avenue",
+            "tile": {
+              "x": 82,
+              "y": 57
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 20,
+            "y": 10
+          },
+          "destination": {
+            "scene": "west-home",
+            "tile": {
+              "x": 14,
+              "y": 49
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "xinlin-outdoor",
+      "zoneId": "xinlin",
+      "grid": "scenes/xinlin-outdoor/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 39,
+            "y": 59
+          },
+          "destination": {
+            "scene": "xinlin-home",
+            "tile": {
+              "x": 13,
+              "y": 12
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 9,
+            "y": 34
+          },
+          "destination": {
+            "scene": "zhixing",
+            "tile": {
+              "x": 92,
+              "y": 34
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 9,
+            "y": 69
+          },
+          "destination": {
+            "scene": "zhixing",
+            "tile": {
+              "x": 92,
+              "y": 69
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 63,
+            "y": 22
+          },
+          "destination": {
+            "scene": "south-meals",
+            "tile": {
+              "x": 10,
+              "y": 23
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 37,
+            "y": 83
+          },
+          "destination": {
+            "scene": "south-lane",
+            "tile": {
+              "x": 37,
+              "y": 10
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "zhixing",
+      "zoneId": "xinlin",
+      "grid": "scenes/zhixing/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 94,
+            "y": 34
+          },
+          "destination": {
+            "scene": "xinlin-outdoor",
+            "tile": {
+              "x": 11,
+              "y": 34
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 94,
+            "y": 69
+          },
+          "destination": {
+            "scene": "xinlin-outdoor",
+            "tile": {
+              "x": 11,
+              "y": 69
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 58,
+            "y": 82
+          },
+          "destination": {
+            "scene": "shuyuan",
+            "tile": {
+              "x": 45,
+              "y": 10
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "south-meals",
+      "zoneId": "xinlin",
+      "grid": "scenes/south-meals/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 8,
+            "y": 23
+          },
+          "destination": {
+            "scene": "xinlin-outdoor",
+            "tile": {
+              "x": 61,
+              "y": 22
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 32,
+            "y": 84
+          },
+          "destination": {
+            "scene": "south-lane",
+            "tile": {
+              "x": 87,
+              "y": 10
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "shuyuan",
+      "zoneId": "xinlin",
+      "grid": "scenes/shuyuan/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 40,
+            "y": 20
+          },
+          "destination": {
+            "scene": "strings",
+            "tile": {
+              "x": 7,
+              "y": 8
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 25,
+            "y": 73
+          },
+          "destination": {
+            "scene": "drafting",
+            "tile": {
+              "x": 13,
+              "y": 13
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 45,
+            "y": 8
+          },
+          "destination": {
+            "scene": "zhixing",
+            "tile": {
+              "x": 58,
+              "y": 80
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 81,
+            "y": 13
+          },
+          "destination": {
+            "scene": "south-lane",
+            "tile": {
+              "x": 11,
+              "y": 12
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "south-lane",
+      "zoneId": "xinlin",
+      "grid": "scenes/south-lane/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 9,
+            "y": 12
+          },
+          "destination": {
+            "scene": "shuyuan",
+            "tile": {
+              "x": 79,
+              "y": 13
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 37,
+            "y": 8
+          },
+          "destination": {
+            "scene": "xinlin-outdoor",
+            "tile": {
+              "x": 37,
+              "y": 81
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 87,
+            "y": 8
+          },
+          "destination": {
+            "scene": "south-meals",
+            "tile": {
+              "x": 32,
+              "y": 82
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "xinlin-home",
+      "zoneId": "xinlin",
+      "grid": "scenes/xinlin-home/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 13,
+            "y": 14
+          },
+          "destination": {
+            "scene": "xinlin-outdoor",
+            "tile": {
+              "x": 39,
+              "y": 61
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 20,
+            "y": 10
+          },
+          "destination": {
+            "scene": "sunroom",
+            "tile": {
+              "x": 8,
+              "y": 10
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sunroom",
+      "zoneId": "xinlin",
+      "grid": "scenes/sunroom/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 6,
+            "y": 10
+          },
+          "destination": {
+            "scene": "xinlin-home",
+            "tile": {
+              "x": 18,
+              "y": 10
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "strings",
+      "zoneId": "xinlin",
+      "grid": "scenes/strings/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 7,
+            "y": 6
+          },
+          "destination": {
+            "scene": "shuyuan",
+            "tile": {
+              "x": 40,
+              "y": 18
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "drafting",
+      "zoneId": "xinlin",
+      "grid": "scenes/drafting/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 13,
+            "y": 15
+          },
+          "destination": {
+            "scene": "shuyuan",
+            "tile": {
+              "x": 25,
+              "y": 75
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "southeast-outdoor",
+      "zoneId": "southeast",
+      "grid": "scenes/southeast-outdoor/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 46,
+            "y": 40
+          },
+          "destination": {
+            "scene": "southeast-desk",
+            "tile": {
+              "x": 12,
+              "y": 12
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 9,
+            "y": 22
+          },
+          "destination": {
+            "scene": "tech-core",
+            "tile": {
+              "x": 63,
+              "y": 57
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 42,
+            "y": 9
+          },
+          "destination": {
+            "scene": "tech-east",
+            "tile": {
+              "x": 42,
+              "y": 48
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 63,
+            "y": 9
+          },
+          "destination": {
+            "scene": "tech-east",
+            "tile": {
+              "x": 63,
+              "y": 48
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tech-core",
+      "zoneId": "southeast",
+      "grid": "scenes/tech-core/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 48,
+            "y": 77
+          },
+          "destination": {
+            "scene": "workshop",
+            "tile": {
+              "x": 13,
+              "y": 12
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 33,
+            "y": 9
+          },
+          "destination": {
+            "scene": "south-law",
+            "tile": {
+              "x": 37,
+              "y": 66
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 42,
+            "y": 9
+          },
+          "destination": {
+            "scene": "south-law",
+            "tile": {
+              "x": 46,
+              "y": 66
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 65,
+            "y": 31
+          },
+          "destination": {
+            "scene": "tech-east",
+            "tile": {
+              "x": 11,
+              "y": 37
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 65,
+            "y": 57
+          },
+          "destination": {
+            "scene": "southeast-outdoor",
+            "tile": {
+              "x": 11,
+              "y": 22
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "south-law",
+      "zoneId": "southeast",
+      "grid": "scenes/south-law/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 37,
+            "y": 68
+          },
+          "destination": {
+            "scene": "tech-core",
+            "tile": {
+              "x": 33,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 46,
+            "y": 68
+          },
+          "destination": {
+            "scene": "tech-core",
+            "tile": {
+              "x": 42,
+              "y": 11
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tech-east",
+      "zoneId": "southeast",
+      "grid": "scenes/tech-east/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 9,
+            "y": 37
+          },
+          "destination": {
+            "scene": "tech-core",
+            "tile": {
+              "x": 63,
+              "y": 31
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 42,
+            "y": 50
+          },
+          "destination": {
+            "scene": "southeast-outdoor",
+            "tile": {
+              "x": 42,
+              "y": 11
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 63,
+            "y": 50
+          },
+          "destination": {
+            "scene": "southeast-outdoor",
+            "tile": {
+              "x": 63,
+              "y": 11
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "southeast-desk",
+      "zoneId": "southeast",
+      "grid": "scenes/southeast-desk/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 12,
+            "y": 14
+          },
+          "destination": {
+            "scene": "southeast-outdoor",
+            "tile": {
+              "x": 48,
+              "y": 40
+            }
+          }
+        },
+        {
+          "entrance": {
+            "x": 19,
+            "y": 10
+          },
+          "destination": {
+            "scene": "cycle-shop",
+            "tile": {
+              "x": 8,
+              "y": 10
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "cycle-shop",
+      "zoneId": "southeast",
+      "grid": "scenes/cycle-shop/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 6,
+            "y": 10
+          },
+          "destination": {
+            "scene": "southeast-desk",
+            "tile": {
+              "x": 17,
+              "y": 10
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "workshop",
+      "zoneId": "southeast",
+      "grid": "scenes/workshop/map.tmj",
+      "portals": [
+        {
+          "entrance": {
+            "x": 13,
+            "y": 14
+          },
+          "destination": {
+            "scene": "tech-core",
+            "tile": {
+              "x": 48,
+              "y": 79
+            }
+          }
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,23 @@
+[
+  {
+    "entrance": {
+      "x": 14,
+      "y": 27
+    },
+    "destination": "atelier"
+  },
+  {
+    "entrance": {
+      "x": 25,
+      "y": 9
+    },
+    "destination": "art-court"
+  },
+  {
+    "entrance": {
+      "x": 59,
+      "y": 9
+    },
+    "destination": "art-court"
+  }
+]

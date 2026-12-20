@@ -1,0 +1,16 @@
+[
+  {
+    "entrance": {
+      "x": 6,
+      "y": 12
+    },
+    "destination": "linyixie"
+  },
+  {
+    "entrance": {
+      "x": 17,
+      "y": 6
+    },
+    "destination": "tide"
+  }
+]

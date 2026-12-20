@@ -1,0 +1,23 @@
+[
+  {
+    "entrance": {
+      "x": 22,
+      "y": 58
+    },
+    "destination": "west-science"
+  },
+  {
+    "entrance": {
+      "x": 71,
+      "y": 58
+    },
+    "destination": "west-dining"
+  },
+  {
+    "entrance": {
+      "x": 108,
+      "y": 58
+    },
+    "destination": "west-canal"
+  }
+]
