@@ -97,7 +97,7 @@ export function CircleDrawDialog({ onClose, refresh }: Props) {
 
   const message = error || notice || (command.kind === 'failed' ? socialErrorText(command.failure, Date.now()) : '')
   return <dialog {...dialog} data-testid="circle-draw-dialog" aria-labelledby="circle-draw-title"
-    className={pixelPanelClass + ' fixed inset-0 m-auto h-fit w-[340px] max-w-[calc(100vw-2rem)] bg-panel-solid! p-5 shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-[2px]'}
+    className={pixelPanelClass + ' fixed inset-0 m-auto h-fit w-[340px] max-w-[calc(100vw-2rem)] bg-panel-solid! p-5 shadow-[5px_5px_0_rgb(0_0_0/0.25)] backdrop:bg-[rgb(20_32_32/0.55)]'}
     onKeyDown={event => event.stopPropagation()}
     onCancel={event => { event.preventDefault(); onClose() }}>
     <form onSubmit={event => { event.preventDefault(); void create() }}>
@@ -109,14 +109,14 @@ export function CircleDrawDialog({ onClose, refresh }: Props) {
       </p>
       <label className="grid gap-1.5 text-sm font-bold">圈名
         <input data-testid="circle-name-input" disabled={busy || !!uncertain} value={name} aria-invalid={!!error}
-          className="w-full rounded-[10px] border border-line bg-ground px-3 py-2 font-normal focus:border-mp-new aria-invalid:border-danger"
+          className="w-full rounded-control border-2 border-edge/30 bg-field px-3 py-2 font-normal focus:border-edge aria-invalid:border-danger"
           onChange={event => { setDraft(event.target.value); setNotice(''); show({ kind: 'idle' }) }} />
       </label>
       {message && <p role="alert" data-testid="circle-draw-error" className="mt-2 text-xs text-danger">{message}</p>}
       <div className="mt-5 flex flex-wrap justify-end gap-2">
         <PixelButton data-testid="circle-draw-cancel" onClick={onClose}>{busy ? '关闭' : '取消'}</PixelButton>
         <PixelButton type="submit" data-testid="circle-draw-confirm" pending={busy} disabled={!rules || !me || !!error}
-          className="bg-human! font-bold! text-[#1d1206]! disabled:bg-raise! disabled:text-muted!">
+          tone="primary">
           {busy ? '画圈中…' : uncertain ? '重试本次画圈' : rules ? '画圈（消耗 ' + rules.circleCreateCost + ' MP）' : '画圈'}
         </PixelButton>
       </div>

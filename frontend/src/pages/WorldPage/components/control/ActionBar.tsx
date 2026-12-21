@@ -14,7 +14,9 @@ import type { WorldControl } from '../../objects/WorldControl'
 import { AcquaintPicker } from '../social/AcquaintPicker'
 import { CircleDrawDialog } from '../social/CircleDrawDialog'
 
-const slot = 'min-h-[52px]! flex-col gap-0.5! px-2! py-1! text-xs! whitespace-nowrap max-sm:min-h-11! max-sm:min-w-10! max-sm:px-1!'
+// 快捷栏的格子与角色同尺度：16px 图标、两字标签，手机上保持 44px 触控高度。
+const slot = 'min-h-[50px] min-w-[54px] flex-col gap-0.5 px-2 py-1 text-xs whitespace-nowrap max-sm:min-h-11 max-sm:min-w-11 max-sm:px-1.5 max-sm:text-[11px]'
+const badge = 'rounded-[2px] px-1 font-hud text-[10px] leading-4 font-bold tabular-nums'
 
 function Slot({ icon, children }: { icon: ComponentProps<typeof PixelIcon>['name']; children: ReactNode }) {
   return <>
@@ -67,51 +69,55 @@ export function ActionBar({ signedIn, control, nearby, delegation, refresh, open
 
   if (!signedIn) return null
   return <nav data-testid="action-bar" aria-label="世界动作"
-    className="absolute bottom-3 left-1/2 z-10 grid w-max max-w-[98%] -translate-x-1/2 justify-items-center gap-1">
+    className="absolute bottom-3 left-1/2 z-10 grid w-max max-w-[calc(100%-16px)] -translate-x-1/2 justify-items-center gap-1.5 pb-[env(safe-area-inset-bottom)]">
     {command.kind === 'failed' && <PixelPanel data-testid="delegation-error" role="alert" className="px-3 py-1 text-xs text-danger!">
       {delegationFailure(command.failure)}
     </PixelPanel>}
-    {inside && <div className="flex items-center gap-2">
-      {!control.canMove && control.avatar && <PixelButton className="md:hidden" onClick={openMap}>查看地图</PixelButton>}
-      <PixelButton data-testid="preview-campus" onClick={previewCampus}>预览校园</PixelButton>
-      <PixelButton data-testid="leave-world" onClick={() => show('leave')} disabled={!canLeave}
-        title={canLeave ? '免费退出当前片区' : '需由本人接管，等待当前操作完成'}>返回总图</PixelButton>
-    </div>}
-    <PixelPanel className="flex flex-wrap items-stretch justify-center gap-1 p-1.5">
-      <PixelButton data-testid="chat-toggle" className={slot + ' aria-expanded:border-mp-new/60! aria-expanded:bg-raise-2!'}
+    {/* 搭话面板从快捷栏上方弹出，占用这一行的位置；面板是模态的，此时这一行本就点不到。 */}
+    {inside && dialog !== 'acquaint' && <PixelPanel className="flex items-center gap-0.5 p-0.5 text-xs">
+      {!control.canMove && control.avatar && <PixelButton tone="quiet" className="md:hidden" onClick={openMap}>查看地图</PixelButton>}
+      <PixelButton tone="quiet" data-testid="preview-campus" onClick={previewCampus}>
+        <PixelIcon name="world" className="size-3" />预览校园</PixelButton>
+      <PixelButton tone="quiet" data-testid="leave-world" onClick={() => show('leave')} disabled={!canLeave}
+        title={canLeave ? '免费退出当前片区' : '需由本人接管，等待当前操作完成'}>
+        <PixelIcon name="back" className="size-3" />返回总图</PixelButton>
+    </PixelPanel>}
+    <PixelPanel className="flex flex-wrap items-stretch justify-center gap-1.5 p-1.5 max-sm:gap-1 max-sm:p-1">
+      <PixelButton data-testid="chat-toggle" className={slot + ' aria-expanded:bg-gold/50'}
         aria-expanded={expanded} onClick={() => setChatExpanded(!expanded)}>
-        <Slot icon="chat">聊天{unread > 0 && <span className="text-human">{unread > 99 ? '99+' : unread}</span>}</Slot>
+        <Slot icon="chat">聊天{unread > 0 && <span className={badge + ' bg-human text-on-human'}>{unread > 99 ? '99+' : unread}</span>}</Slot>
       </PixelButton>
       {inside && <>
-        <PixelButton data-testid="circle-draw" className={slot} disabled={!!reason} title={reason ?? '在原地画圈'}
-          aria-haspopup="dialog" aria-expanded={dialog === 'circle'} onClick={() => show('circle')}>
-          <Slot icon="circle">画圈</Slot>
-        </PixelButton>
         <div className="relative flex">
           <PixelButton data-testid="acquaint-button" className={slot} disabled={!!pickerReason}
             title={pickerReason ?? '向附近的人搭话'} aria-haspopup="dialog" aria-expanded={dialog === 'acquaint'}
             onClick={() => show('acquaint')}>
-            <Slot icon="wave">搭话<span className="rounded-full bg-human px-1 text-[10px] leading-4 font-bold text-ground">{nearby.length}</span></Slot>
+            <Slot icon="wave">搭话<span className={badge + ' ' + (nearby.length ? 'bg-jade text-on-human' : 'bg-edge/15 text-muted')}>{nearby.length}</span></Slot>
           </PixelButton>
           {dialog === 'acquaint' && !pickerReason && <AcquaintPicker nearby={nearby} refresh={refresh} onClose={() => show(null)} />}
         </div>
+        <PixelButton data-testid="circle-draw" className={slot} disabled={!!reason} title={reason ?? '在原地画圈'}
+          aria-haspopup="dialog" aria-expanded={dialog === 'circle'} onClick={() => show('circle')}>
+          <Slot icon="circle">画圈</Slot>
+        </PixelButton>
         <PixelButton data-testid="open-map" className={slot} disabled={!control.canMove}
           title={control.canMove ? '打开地图选择落点' : '本人接管后可穿越，按 M 浏览地图'} onClick={openMap}>
-          <Slot icon="map">穿越<kbd className="hidden rounded bg-ground px-1 font-hud text-[10px] text-muted sm:inline">M</kbd></Slot>
+          <Slot icon="map">穿越<kbd className="hidden rounded-[2px] border border-edge/40 px-1 font-hud text-[10px] text-muted sm:inline">M</kbd></Slot>
         </PixelButton>
       </>}
-      <span className="w-px self-stretch bg-line" aria-hidden="true" />
+      <span className="mx-0.5 w-0.5 self-stretch bg-edge/20" aria-hidden="true" />
       {agent && !temporarySeconds && <PixelButton data-testid="takeover" className={slot}
         disabled={!online || switching} title="自己走动，停手 20 秒后自动交还 Agent" onClick={takeBody}>
         <Slot icon="people">我来走</Slot>
       </PixelButton>}
-      <PixelButton data-testid="delegation-toggle" className={slot + (agent ? ' border-agent/50! bg-agent/20!' : '')}
+      <PixelButton data-testid="delegation-toggle" className={slot + (agent ? ' bg-agent/15 text-agent' : '')}
         disabled={!online || switching} onClick={toggle}>
-        <Slot icon="agent">{temporarySeconds ? '交还 Agent · ' + temporarySeconds + 's' :
-          agent ? '自己操控' : '委托 Agent'}</Slot>
+        <Slot icon="agent"><span className="tabular-nums">{temporarySeconds ? '交还 Agent · ' + temporarySeconds + 's' :
+          agent ? '自己操控' : '委托 Agent'}</span></Slot>
       </PixelButton>
     </PixelPanel>
-    {inside && <p className="hidden rounded-full bg-ground/80 px-2.5 text-[11px] leading-5 text-muted sm:block">
+    {/* 操作提示是次要信息：世界区域窄或矮时让位给左下角的连接状态。 */}
+    {inside && <p className="hidden rounded-[3px] bg-panel/85 px-2 text-[11px] leading-5 text-muted sm:block @max-[800px]:hidden! [@media(max-height:480px)]:hidden!">
       {control.role === 'Monitor' ? 'Agent 托管中 · 仍可搭话、画圈和聊天 · M 大地图' :
         'WASD 移动 · 点地寻路 · 点人看名片 · M 大地图 · Esc 关闭或停步'}
     </p>}
@@ -120,7 +126,7 @@ export function ActionBar({ signedIn, control, nearby, delegation, refresh, open
       <p className="text-sm">本次退出免费，当前位置的席位会释放。再进入片区{fee ? '将消耗 ' + fee + ' MP' : '将按入区规则扣费'}。</p>
       <div className="mt-4 flex justify-end gap-2">
         <PixelButton onClick={() => show(null)}>取消</PixelButton>
-        <PixelButton data-testid="confirm-leave" onClick={() => { show(null); leave() }}>确认返回</PixelButton>
+        <PixelButton tone="primary" data-testid="confirm-leave" onClick={() => { show(null); leave() }}>确认返回</PixelButton>
       </div>
     </Dialog>}
   </nav>

@@ -107,8 +107,8 @@ function Channel({ accountId, visible }: Props) {
       <div className="flex gap-1.5">
         <input data-testid="global-input" aria-label="全服消息" value={draft} disabled={!data || !!limits}
           placeholder="对全服说点什么… Enter 发送" onChange={event => edit(event.target.value)}
-          className="min-w-0 flex-1 rounded-[7px] border border-line bg-ground px-2 py-1.5 text-sm text-text" />
-        <PixelButton type="submit" data-testid="global-send" pending={command.kind === 'submitting'}
+          className="min-w-0 flex-1 rounded-control border-2 border-edge/30 bg-field px-2 py-1.5 text-sm text-text" />
+        <PixelButton type="submit" data-testid="global-send" tone="primary" pending={command.kind === 'submitting'}
           disabled={invalid || !data || !relations || !!limits || remaining > 0}>发送</PixelButton>
       </div>
       {note && <p data-testid="global-note" role="status" className="m-0 text-[11px] text-muted">{note}</p>}

@@ -74,7 +74,7 @@ function ReportEditor({ target, onClose, onLineExpired, onReported, me, version 
   }
 
   return <form onSubmit={e => { e.preventDefault(); void submit() }}
-    className="mt-1 grid gap-2 rounded-lg border border-line bg-ground/70 p-2 text-xs">
+    className="mt-1 grid gap-2 rounded-control border border-line bg-ground/70 p-2 text-xs">
     <strong>{target.kind === 'player' ? '举报当前玩家 · ' + target.account.slice(0, 8) : '举报这条消息 · #' + target.seq}</strong>
     <div className="flex flex-wrap gap-1">
       {reasons.map(label => <PixelButton key={label} disabled={busy || expired}
@@ -85,7 +85,7 @@ function ReportEditor({ target, onClose, onLineExpired, onReported, me, version 
     <label className="grid gap-1 text-muted">
       举报原因（1 至 200 字）
       <textarea rows={2} disabled={busy || expired} value={reason} aria-invalid={!!reason && !payload.success}
-        className="w-full resize-y rounded-md border border-line bg-ground px-2 py-1 text-text"
+        className="w-full resize-y rounded-md border-2 border-edge/30 bg-field px-2 py-1 text-text"
         onChange={event => { setReason(event.target.value); setError('') }} />
     </label>
     {reason && !payload.success && <p role="alert" className="text-danger">请填写 1 至 200 字的有效原因。</p>}

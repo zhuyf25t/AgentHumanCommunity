@@ -121,22 +121,22 @@ function Prompts({ me, refresh }: Props & { me: AccountId }) {
       data-circle={invite.subject.kind === 'ToCircle' ? invite.subject.circle : undefined}
       className="p-2">
       <div className="flex items-start gap-2">
-        {card ? <SpriteFace skinId={card.face.skinId} className="h-9 w-9 shrink-0 rounded-[9px]" />
-          : <span className="h-9 w-9 shrink-0 rounded-[9px] bg-raise" aria-hidden />}
+        {card ? <SpriteFace skinId={card.face.skinId} className="h-9 w-9 shrink-0 rounded-control" />
+          : <span className="h-9 w-9 shrink-0 rounded-control bg-raise" aria-hidden />}
         <div className="grid min-w-0 gap-1">
           <p className="m-0 [overflow-wrap:anywhere]">
             <strong>{card?.face.displayName ?? invite.from.slice(0, 8)}</strong>{' '}
             {invitationText(invite, [...nearby, ...relations.circles], relations.groups)}
           </p>
           {agent && <span data-testid="invitation-sender" data-kind="Agent"
-            className="w-fit rounded-full bg-agent/15 px-1.5 text-[11px] leading-5 text-agent">对方当前由 Agent 操控</span>}
+            className="w-fit rounded-[3px] bg-agent/15 px-1.5 text-[11px] leading-5 text-agent">对方当前由 Agent 操控</span>}
         </div>
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <span data-testid="invitation-countdown" className="mr-auto text-muted tabular-nums">
           {invite.expiresAt ? remainingLabel(invite.expiresAt, Date.now()) : '直到圈解散'}
         </span>
-        <PixelButton data-testid="invitation-accept" className="bg-human! font-bold! text-[#1d1206]!"
+        <PixelButton data-testid="invitation-accept" tone="primary"
           disabled={pending(invite)} onClick={() => void respond(invite, true)}>接受</PixelButton>
         <PixelButton data-testid="invitation-decline" disabled={pending(invite)}
           onClick={() => void respond(invite, false)}>拒绝</PixelButton>

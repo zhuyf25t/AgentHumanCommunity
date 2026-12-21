@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
+import { swallowDismissClick } from '../functions/control/swallowDismissClick'
 
 export function usePlayerPopover(at: { x: number; y: number }, onClose: () => void) {
   const box = useRef<HTMLDivElement>(null)
@@ -24,7 +25,9 @@ export function usePlayerPopover(at: { x: number; y: number }, onClose: () => vo
 
   useEffect(() => {
     function outside(event: PointerEvent) {
-      if (box.current && event.target instanceof Node && !box.current.contains(event.target)) onClose()
+      if (!box.current || !(event.target instanceof Node) || box.current.contains(event.target)) return
+      onClose()
+      swallowDismissClick(event)
     }
     function escape(event: KeyboardEvent) {
       if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return

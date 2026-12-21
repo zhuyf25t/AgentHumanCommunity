@@ -6,7 +6,8 @@ import { gateLines } from '../../functions/control/worldControl'
 
 export function GateBanner({ gate, rules }: { gate: AgentGate | null; rules: GameRules | null }) {
   const lines = gateLines(gate, rules)
-  if (!gate || !lines.length) return null
+  // 人类模式下 Agent 不接管角色，离线与暂停只在交给 Agent 时才需要提醒。
+  if (!gate || !lines.length || gate.presence.delegation !== 'Agent') return null
   return <aside data-testid="gate-banner" data-blockers={gate.blockers.join(',')} role="status"
     className={pixelPanelClass + ' pointer-events-auto space-y-1 border-agent! px-3 py-2 text-xs leading-snug max-sm:px-2 max-sm:py-1.5 max-sm:leading-4'}>
     <ul>{lines.map(line => <li key={line} data-testid="gate-banner-line">{line}</li>)}</ul>

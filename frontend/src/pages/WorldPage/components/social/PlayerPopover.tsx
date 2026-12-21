@@ -11,7 +11,7 @@ import { PixelButton } from '../../../../components/ui/PixelButton'
 import { ProgressBar } from '../../../../components/ui/ProgressBar'
 import { openThread } from '../../../../features/chat/chatStore'
 import { AboutBlock, CampusLine } from '../../../../features/profile/components/CampusBadges'
-import { SpriteFace } from '../../../../features/profile/components/SpriteFace'
+import { AvatarTile } from '../../../../features/profile/components/AvatarTile'
 import { useCards } from '../../../../features/profile/stores/cardStore'
 import { usePlayerNames } from '../../../../features/profile/usePlayerNames'
 import { socialErrorText } from '../../../../features/social/functions/socialText'
@@ -140,21 +140,21 @@ function PlayerCard({ accountId: id, at, onClose, refresh, me }: Props & { me: A
   }
 
   return <div ref={box} data-testid="player-popover" data-account={id} role="dialog" aria-label="名片"
-    className="absolute z-30 grid max-h-[calc(100%-24px)] w-[268px] max-w-[calc(100%-24px)] gap-2.5 overflow-y-auto rounded-[14px] border border-line bg-panel-solid p-3 text-sm text-text shadow-[0_10px_40px_rgb(0_0_0/0.5)]">
+    className="absolute z-30 grid max-h-[calc(100%-24px)] w-[268px] max-w-[calc(100%-24px)] gap-2.5 overflow-y-auto rounded-panel border-2 border-edge bg-panel-solid p-3 text-sm text-text shadow-[4px_4px_0_rgb(29_47_47/0.3)]">
     <header className="flex items-center gap-2.5">
-      {card ? <SpriteFace skinId={card.face.skinId} className="h-12 w-12 shrink-0 rounded-[10px] bg-raise" />
-        : <span aria-hidden className="h-12 w-12 shrink-0 rounded-[10px] bg-raise" />}
+      {card ? <AvatarTile skinId={card.face.skinId} size="md" tone={hp !== null ? 'agent' : 'human'} />
+        : <span aria-hidden className="size-20 shrink-0 rounded-[4px] border-2 border-edge/30 bg-raise" />}
       <div className="min-w-0">
         <h3 className="m-0 truncate text-[15px] font-bold">{card?.face.displayName ?? id.slice(0, 8)}</h3>
         <p className="m-0 flex flex-wrap items-center gap-1.5 text-xs text-muted">
           {card ? '@' + card.handle : entry?.kind === 'unknown' ? '名片暂不可用' : '名片加载中…'}
-          <span className={'rounded-full px-1.5 text-[11px] ' + (hp !== null ? 'bg-agent/20 text-[#e39be7]' : 'bg-human/20 text-human')}>
+          <span className={'rounded-[3px] px-1.5 text-[11px] ' + (hp !== null ? 'bg-agent/20 text-agent' : 'bg-human/20 text-human')}>
             {hp !== null ? 'Agent 托管中' : '人类'}
           </span>
         </p>
         {card && <CampusLine face={card.face} />}
       </div>
-      <button type="button" aria-label="关闭名片" className="ml-auto self-start px-1 text-muted" onClick={onClose}>×</button>
+      <button type="button" aria-label="关闭名片" className="-mt-1 -mr-1 ml-auto grid size-8 shrink-0 place-items-center self-start rounded-control text-lg text-muted hover:bg-raise hover:text-text" onClick={onClose}>×</button>
     </header>
     {card?.face.bio && <p className="m-0 text-[13px] text-muted [overflow-wrap:anywhere]">{card.face.bio}</p>}
     {card && <AboutBlock about={card.face.about} />}
@@ -163,8 +163,8 @@ function PlayerCard({ accountId: id, at, onClose, refresh, me }: Props & { me: A
       <span className="shrink-0">{hp}{rules && '/' + rules.hpMax}</span>
     </div>}
     <div className="flex flex-wrap gap-1">
-      {card?.face.tags.map(tag => <span key={tag} className="rounded-md bg-raise px-1.5 text-xs text-muted">{tag}</span>)}
-      <span className="rounded-md bg-raise px-1.5 text-xs text-muted">{relation}</span>
+      {card?.face.tags.map(tag => <span key={tag} className="rounded-[3px] border border-edge/20 bg-raise px-1.5 text-xs text-muted">{tag}</span>)}
+      <span className="rounded-[3px] border border-edge/40 bg-gold/25 px-1.5 text-xs font-bold text-edge">{relation}</span>
     </div>
     {mode === 'circles' && <div className="grid gap-1.5">
       <p className="m-0 text-xs text-muted">{circles.length ? '邀请免费，对方接受并到场后加入。' : '暂时没有可邀请对方加入的圈。'}</p>
@@ -177,7 +177,7 @@ function PlayerCard({ accountId: id, at, onClose, refresh, me }: Props & { me: A
         changeMode('actions')
         setNote('举报已提交给管理员，未自动屏蔽对方。')
       }} />}
-    {mode === 'confirmBlock' && <div className="grid gap-1.5 rounded-lg bg-danger/10 p-2 text-xs">
+    {mode === 'confirmBlock' && <div className="grid gap-1.5 rounded-control bg-danger/10 p-2 text-xs">
       屏蔽会移除好友关系与待处理邀请，解除屏蔽不会恢复好友。
       <div className="flex gap-2">
         <PixelButton data-testid="confirm-ok" disabled={busy || blocked} onClick={() => void toggleBlock()}>确认屏蔽</PixelButton>
@@ -186,11 +186,11 @@ function PlayerCard({ accountId: id, at, onClose, refresh, me }: Props & { me: A
     </div>}
     {mode === 'actions' && <div className="flex flex-wrap gap-1.5">
       {relationState.kind === 'failed' && <PixelButton onClick={refresh}>重试加载关系</PixelButton>}
-      {relations && !friend && !blocked && <PixelButton data-testid="popover-greet" className="bg-human! font-bold! text-[#1d1206]!"
+      {relations && !friend && !blocked && <PixelButton data-testid="popover-greet" tone="primary"
         disabled={busy || pending || tooFar !== 0} onClick={() => { setNote(''); void greet(id) }}>
         {pending ? '等待回应' : '搭话'}
       </PixelButton>}
-      {friend && !blocked && <PixelButton data-testid="popover-chat" className="bg-human! font-bold! text-[#1d1206]!"
+      {friend && !blocked && <PixelButton data-testid="popover-chat" tone="primary"
         onClick={() => { openThread(friend.conversation); onClose() }}>私聊</PixelButton>}
       {relations && !blocked && <PixelButton data-testid="popover-invite" disabled={busy}
         onClick={() => { setNote(''); changeMode('circles') }}>邀请进圈</PixelButton>}

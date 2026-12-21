@@ -62,7 +62,7 @@ export default function WorldPage() {
         <GateBanner {...banner} />
         <InvitationPrompts refresh={refresh} />
         <CircleBanner refresh={refresh} />
-        {leaveError && <p className="rounded-lg bg-panel p-2 text-xs text-danger" role="status">{leaveError}</p>}
+        {leaveError && <p className="rounded-control bg-panel p-2 text-xs text-danger" role="status">{leaveError}</p>}
       </div>
       <ActionBar key={'actions-' + revision} {...bar} />
     </section>

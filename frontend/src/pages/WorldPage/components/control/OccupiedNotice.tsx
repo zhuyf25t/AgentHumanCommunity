@@ -25,7 +25,7 @@ export function OccupiedNotice({ takeOver }: { takeOver: () => boolean }) {
       <p className="text-sm text-muted">同一时间只有一个窗口能操控角色。在这里接管后，另一个窗口将暂停操作。</p>
       {phase === 'failed' && <p role="status" className="text-danger">未能确认接管，请重试。</p>}
       <PixelButton autoFocus data-testid="take-over" pending={phase === 'pending'} onClick={request}
-        className="min-h-10! bg-human! px-5! font-bold text-[#1d1206]!">
+        tone="primary" className="min-h-10! px-5!">
         {phase === 'pending' ? '等待接管…' : '在此接管'}
       </PixelButton>
     </section>

@@ -32,10 +32,10 @@ export function MinimapCorner({ map, grid, art, you, crowds, openMap, circles: p
     Math.abs(you.y - circle.center.y) * (height - 4) < 9 * map.height)
   const youSize = overlapsCircle ? 'size-1 border' : 'size-2.5 border-2'
 
-  return <PixelPanel data-testid="minimap" className="absolute top-3 right-3 z-10 hidden w-[198px] p-1.5 text-[11px] sm:block">
+  return <PixelPanel data-testid="minimap" className="absolute top-3 right-3 z-10 hidden w-[198px] p-1.5 text-[11px] sm:block @max-[540px]:hidden!">
     <button type="button" data-testid="minimap-open" onClick={openMap} disabled={!map}
       aria-label="打开本场景大地图" title="点击或按 M 打开大地图"
-      className="relative block w-[184px] cursor-zoom-in overflow-hidden rounded-[8px] border-2 border-line bg-ground"
+      className="relative block w-[184px] cursor-zoom-in overflow-hidden rounded-[3px] border-2 border-edge bg-[#e9e6d3]"
       style={{ height }}>
       {grid && art && grid.scene === map?.scene &&
         <TerrainPreview grid={grid} art={art} testId="minimap-canvas" />}
@@ -46,10 +46,10 @@ export function MinimapCorner({ map, grid, art, you, crowds, openMap, circles: p
           style={{ ...pos, borderColor: style.color, backgroundColor: style.dashed ? 'transparent' : style.color }} />)}
       {groups.map(({ center, count }) =>
         <span key={[center.x, center.y].join(',')} data-testid="minimap-crowd" data-count={count}
-          className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#3a2400] bg-[#f5b942]/85"
+          className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-edge bg-gold/90"
           style={{ ...position(center), width: crowdDotPx(count), height: crowdDotPx(count) }} />)}
       {map && you && <span data-testid="minimap-you"
-        className={'absolute -translate-x-1/2 -translate-y-1/2 rounded-[2px] border-white bg-human shadow-[0_0_0_1px_rgb(0_0_0/0.5)] ' + youSize}
+        className={'absolute -translate-x-1/2 -translate-y-1/2 rounded-[2px] border-panel-solid bg-human shadow-[0_0_0_1px_var(--color-edge)] ' + youSize}
         style={position(you)} />}
     </button>
     <div className="mt-1 flex justify-between px-0.5">
@@ -58,12 +58,12 @@ export function MinimapCorner({ map, grid, art, you, crowds, openMap, circles: p
     </div>
     {data && crowds && <div className="mt-0.5 flex items-center justify-between gap-2 px-0.5">
       {nearest ? <span data-testid="crowd-arrow" title="打开大地图可以穿越到人群附近">
-        <span aria-hidden="true" className="inline-block text-[#f5b942]" style={{ transform: 'rotate(' + nearest.angle + 'deg)' }}>➜</span>
+        <span aria-hidden="true" className="inline-block text-human" style={{ transform: 'rotate(' + nearest.angle + 'deg)' }}>➜</span>
         {' '}{nearest.crowd.count} 人 · {nearest.distance} 格
       </span> : <span className="text-muted">{!groups.length ? '暂时没有别人在线' : you ? '人群就在附近' : '正在确认位置'}</span>}
       <button type="button" data-testid="map-invisible" aria-pressed={data.invisible}
         title={data.invisible ? '恢复参与人群统计' : '让别人的小地图不显示你'}
-        className="cursor-pointer rounded px-1 text-muted hover:text-text aria-pressed:bg-raise-2 aria-pressed:text-text"
+        className="min-h-6 cursor-pointer rounded-[3px] px-1.5 text-muted hover:bg-raise hover:text-text aria-pressed:bg-edge aria-pressed:text-on-human"
         disabled={command?.kind === 'submitting'} onClick={() => crowds.setInvisible(!data.invisible)}>
         {data.invisible ? '隐身中' : '隐身'}
       </button>
