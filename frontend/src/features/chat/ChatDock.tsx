@@ -24,7 +24,7 @@ type Props = Shared & (
 )
 export const DOCK_WIDTH_PX = 360
 const labels = { list:'消息', contacts:'通讯录', requests:'请求' }
-const small = 'min-h-7! px-2! text-xs! aria-pressed:bg-raise-2!'
+const small = 'min-h-7! px-2! text-xs! aria-pressed:bg-raise-2! max-md:min-h-10! max-md:min-w-10!'
 
 export function ChatDock(props: Props): React.JSX.Element {
   const chat = useChat()
@@ -46,13 +46,13 @@ export function ChatDock(props: Props): React.JSX.Element {
 
   return <section data-testid="chat-dock" aria-label="聊天" data-expanded={expanded}
     className={page ? 'flex h-full min-h-0 flex-col bg-panel-solid'
-      : expanded ? 'z-20 flex h-full w-[360px] shrink-0 flex-col border-l border-line bg-panel-solid shadow-[-12px_0_32px_rgb(0_0_0/0.25)] max-md:absolute max-md:inset-0 max-md:z-40 max-md:w-full'
+      : expanded ? 'z-20 flex h-full w-[360px] shrink-0 flex-col border-l-2 border-edge bg-panel-solid max-md:absolute max-md:inset-0 max-md:z-40 max-md:w-full max-md:border-l-0 max-md:pt-[env(safe-area-inset-top)] max-md:pb-[env(safe-area-inset-bottom)]'
       : 'absolute right-3 bottom-4 z-10 max-h-[60%] max-w-[calc(100%-24px)] overflow-y-auto empty:hidden max-sm:bottom-[84px]'}>
     {expanded && <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-3 py-2.5">
       <h2 className="flex items-center gap-2 text-sm font-bold">
         {page ? labels[chat.view] : '聊天'}
         <span data-testid="chat-unread-total" aria-label={`未读 ${unread} 条`}
-          className={`rounded-full px-1.5 text-[11px] font-normal leading-[18px] ${unread ? 'bg-hp text-white' : 'bg-raise text-muted'}`}>{unread}</span>
+          className={`min-w-5 rounded-[3px] px-1 text-center text-[11px] font-bold leading-[18px] tabular-nums ${unread ? 'bg-hp text-on-human' : 'bg-raise text-muted'}`}>{unread}</span>
       </h2>
       {!page && <div className="flex items-center gap-1.5">
         <PixelButton data-testid="chat-global" className={small} aria-pressed={global} title="全服聊天，仅限真人"
@@ -61,7 +61,7 @@ export function ChatDock(props: Props): React.JSX.Element {
           onClick={() => showDockView(contacts && !global ? 'list' : 'contacts')}>{contacts && !global ? '会话' : '通讯录'}</PixelButton>
         <PixelButton data-testid="chat-requests-tab" className={small} aria-pressed={requests && !global}
           onClick={() => showDockView(requests && !global ? 'list' : 'requests')}>
-          {requests && !global ? '会话' : <>请求{pending > 0 && <span className="rounded-full bg-hp px-1.5 text-[10px] text-white">{pending}</span>}</>}
+          {requests && !global ? '会话' : <>请求{pending > 0 && <span className="rounded-[3px] bg-hp px-1 text-[10px] font-bold text-on-human">{pending}</span>}</>}
         </PixelButton>
         <Link to="/home" data-testid="chat-home" aria-label="我的社交主页" title="我的社交主页" className={pixelButtonClass + ' ' + small}>
           <PixelIcon name="home" className="h-3.5 w-3.5" />

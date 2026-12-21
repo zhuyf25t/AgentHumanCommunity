@@ -70,7 +70,7 @@ export function CircleItem({me,circle,unread,nowMs,refresh}:Props):React.JSX.Ele
       <form className="grid gap-2 rounded-control bg-ground/60 p-2" onSubmit={event => {event.preventDefault(); submit()}}>
         {save && <p>原圈保留。你将先加入新群并计一票，其他成员各自表决。24 小时内需至少 3 人同意。</p>}
         <input aria-label={save?'群名':'圈名'} value={name} disabled={busy} onChange={e => setName(e.target.value)}
-          className="min-w-0 rounded-control border border-line bg-ground px-2 py-1.5 text-sm" />
+          className="min-w-0 rounded-control border-2 border-edge/30 bg-field px-2 py-1.5 text-sm" />
         {error && <p role="alert" className="text-danger">{error}</p>}
         <div className="flex gap-1">
           <PixelButton type="submit" pending={busy} disabled={!!error}>{save?'发起表决':'确认改名'}</PixelButton>

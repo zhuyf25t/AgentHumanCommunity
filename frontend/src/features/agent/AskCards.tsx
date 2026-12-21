@@ -65,13 +65,13 @@ function AskCard({ ask }: { ask: OwnerAsk }): React.JSX.Element | null {
   if (!minutes || !owner) return null
   return (
     <article data-testid="ask-card" data-ask={ask.id}
-      className="grid gap-2 rounded-[12px] border border-agent/45 bg-agent/15 p-3 text-sm">
+      className="grid gap-2 rounded-panel border border-agent/45 bg-agent/15 p-3 text-sm">
       <b className="text-xs text-[#eab1ee]">你的 Agent 想问你 · {minutes} 分钟内有效</b>
       <p className="m-0 whitespace-pre-wrap [overflow-wrap:anywhere]">{ask.question}</p>
       <div className="flex flex-wrap gap-1.5">
         {ask.options.map((option, index) => (
           <PixelButton key={index} data-testid="ask-option" data-choice={index}
-            className={index === 0 ? 'bg-human! text-[#1d1206]! font-bold!' : ''}
+            tone={index === 0 ? 'primary' : 'plain'}
             pending={state.kind === 'submitting' && choice === index}
             disabled={state.kind === 'submitting'} onClick={() => void answer(index)}>
             {state.kind === 'submitting' && choice === index ? '发送中…' : option}

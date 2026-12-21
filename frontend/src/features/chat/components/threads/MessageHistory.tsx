@@ -16,9 +16,9 @@ function AgentThinking({since}: {since:number}) {
   const seconds = Math.max(0, Math.floor((now - since) / 1000))
   if (now - since > 420000) return null
   return <li data-testid="agent-thinking" aria-live="polite"
-    className="flex items-center gap-2 self-start rounded-panel rounded-tl-[4px] bg-raise px-3 py-1.5 text-xs text-muted shadow-[inset_2px_0_0_var(--color-agent)]">
+    className="flex items-center gap-2 self-start rounded-control border border-dashed border-agent/50 border-l-[3px] border-l-agent bg-agent/5 px-3 py-1.5 text-xs text-muted">
     <span aria-hidden="true" className="flex gap-0.5">
-      {[0,160,320].map(delay => <i key={delay} className="block h-1.5 w-1.5 animate-pulse rounded-full bg-agent" style={{animationDelay:delay+'ms'}} />)}
+      {[0,160,320].map(delay => <i key={delay} className="block h-1.5 w-1.5 animate-pulse bg-agent motion-reduce:animate-none" style={{animationDelay:delay+'ms'}} />)}
     </span>
     {seconds >= 60 ? `对方的 Agent 可能需要几分钟 · 已等 ${Math.floor(seconds/60)} 分 ${seconds%60} 秒`
       : `对方的 Agent 正在想怎么回${seconds >= 20 ? ' · 已等 '+seconds+' 秒' : '…'}`}
@@ -58,7 +58,7 @@ export function MessageHistory({me,peer,conversation}: Props): React.JSX.Element
     {history.kind === 'failed' && <p role="alert" className="text-danger">{describeFailure(history.failure)} <PixelButton onClick={refreshHistory}>重试</PixelButton></p>}
     {history.kind === 'empty' && <p className="py-6 text-center text-xs text-muted">还没有消息</p>}
     {history.kind === 'ready' && !history.data.reachedStart && <button type="button" data-testid="history-earlier"
-      className="mx-auto mb-2 block text-xs underline" disabled={earlier.kind === 'submitting'}
+      className="mx-auto mb-2 block min-h-8 px-2 text-xs text-muted underline hover:text-text" disabled={earlier.kind === 'submitting'}
       onClick={() => {
         if (scroll.current) anchor.current = position(scroll.current)
         loadEarlier()
@@ -72,19 +72,20 @@ export function MessageHistory({me,peer,conversation}: Props): React.JSX.Element
         const key = message.conversation + '/' + seq
         const risk = !!notes.length && <span data-testid="message-risk" className="mt-1 text-[11px] text-system">{notes.join(' · ')}</span>
         if (author.kind === 'System') return <li key={key} data-testid="message" data-seq={seq}
-          className="max-w-[92%] self-center rounded-full bg-raise px-3 py-1 text-center text-xs text-muted [overflow-wrap:anywhere]">
+          className="max-w-[92%] self-center rounded-[3px] border border-dashed border-edge/30 px-2.5 py-0.5 text-center text-xs text-muted [overflow-wrap:anywhere]">
           <span data-testid="message-label" className="text-system">{label}</span> · <p data-testid="message-body" data-raw={body}
             className="inline whitespace-pre-wrap">{systemOf(body)}</p>{risk}
         </li>
         const mine = author.id === me
         const agent = author.via === 'Agent'
         return <li key={key} data-testid="message" data-seq={seq}
-          className={`max-w-[85%] rounded-panel px-3 py-1.5 [overflow-wrap:anywhere] ${mine ? 'self-end rounded-tr-[4px] bg-human/15' : 'self-start rounded-tl-[4px] bg-raise'} ${agent ? 'shadow-[inset_2px_0_0_var(--color-agent)]' : ''}`}>
+          data-mine={mine} data-via={author.via}
+          className={`max-w-[85%] rounded-control border px-3 py-1.5 shadow-[2px_2px_0_rgb(29_47_47/0.12)] [overflow-wrap:anywhere] ${mine ? 'self-end rounded-tr-none border-human/45 bg-[#f7e3d6]' : 'self-start rounded-tl-none border-edge/25 bg-field'} ${agent ? 'border-l-[3px] border-l-agent bg-[#f1e9f5]' : ''}`}>
           <div className="mb-0.5 flex items-baseline gap-1.5 text-[11px]">
             {mine ? <span data-testid="message-author" className="font-bold text-text">{nameOf(author.id)}</span>
               : <button type="button" data-testid="message-author" title="看名片" onClick={() => openCard(author.id)}
                 className="font-bold text-text hover:underline">{nameOf(author.id)}</button>}
-            <span data-testid="message-label" className={agent ? 'text-agent' : 'text-human'}>{label}</span>
+            <span data-testid="message-label" className={`rounded-[2px] px-1 leading-4 ${agent ? 'bg-agent text-on-human' : 'bg-human/12 text-human'}`}>{label}</span>
             <time className="ml-auto pl-2 text-muted" dateTime={sentAt}>{new Date(sentAt).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}</time>
           </div>
           <p data-testid="message-body" className="text-sm leading-snug whitespace-pre-wrap">{body}</p>

@@ -17,7 +17,7 @@ export function GroupBanner(props: Props): React.JSX.Element | null {
   const {group, me} = props
   const now = useNow(group.phase.kind === 'Voting' && Date.parse(group.phase.deadline) > Date.now())
   if (group.phase.kind === 'Voting') {
-    return <div data-testid="group-voting" className="mx-3 mt-2 rounded-[10px] border border-settled/40 bg-settled/10 px-3 py-2 text-xs">
+    return <div data-testid="group-voting" className="mx-3 mt-2 rounded-control border border-settled/40 bg-settled/10 px-3 py-2 text-xs">
       <b>永久群表决中</b> · 已有 {group.members.length} 人同意，需要 {group.phase.needed} 人 · {remainingLabel(group.phase.deadline, now)}
       <button type="button" className="ml-2 underline" onClick={() => showDockView('requests')}>前往请求页亲自表决</button>
     </div>

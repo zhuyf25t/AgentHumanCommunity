@@ -131,7 +131,7 @@ export function RequestsView({refresh}: {refresh:()=>void}): React.JSX.Element {
       </span>
     </>
   }
-  const row = 'grid grid-cols-[auto_minmax(0,1fr)] gap-x-2.5 gap-y-1.5 rounded-[12px] border border-line bg-raise/40 px-2.5 py-2.5'
+  const row = 'grid grid-cols-[auto_minmax(0,1fr)] gap-x-2.5 gap-y-1.5 rounded-panel border-2 border-edge/20 bg-field px-2.5 py-2.5'
   const ready = requests.kind === 'ready' || requests.kind === 'empty'
   return <div data-testid="requests-view" className="min-h-0 flex-1 overflow-y-auto border-t border-line px-2 py-2 text-sm">
     <h3 className="flex flex-wrap items-center gap-2 px-2 pb-1 text-[11px] font-medium tracking-wide text-muted">
@@ -154,7 +154,7 @@ export function RequestsView({refresh}: {refresh:()=>void}): React.JSX.Element {
           {sender(i)}
           <small className="text-xs text-muted">{i.expiresAt ? remainingLabel(i.expiresAt,now)+' 后过期' : i.subject.kind === 'ToCircle'?'至圈解散':'等待本人回应'}</small>
           <span className="col-start-2 flex gap-1.5">
-            <PixelButton data-testid="request-accept" className="bg-human! font-bold! text-[#1d1206]!" disabled={busy} onClick={() => void respond(i,true)}>同意</PixelButton>
+            <PixelButton data-testid="request-accept" tone="primary" disabled={busy} onClick={() => void respond(i,true)}>同意</PixelButton>
             <PixelButton data-testid="request-decline" disabled={busy} onClick={() => void respond(i,false)}>{i.subject.kind === 'ToGroup'?'不加入':'忽略'}</PixelButton>
           </span>
         </li>

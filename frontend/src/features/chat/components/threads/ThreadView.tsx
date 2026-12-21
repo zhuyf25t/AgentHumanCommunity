@@ -55,7 +55,7 @@ function MessageEditor({editor}:{editor:Composer}) {
   return <div className="shrink-0 border-t border-line px-3 py-2.5">
     <div className="flex items-end gap-2">
       <textarea rows={2} data-testid="chat-input" aria-label="消息正文" placeholder="输入消息… Enter 发送，Shift+Enter 换行"
-        className="min-w-0 flex-1 resize-none rounded-[10px] border border-line bg-ground px-2.5 py-1.5 text-sm placeholder:text-muted/70 focus:border-mp-new/60 focus:outline-none"
+        className="min-w-0 flex-1 resize-none rounded-control border-2 border-edge/30 bg-field px-2.5 py-1.5 text-sm placeholder:text-muted/70 focus:border-edge focus:outline-none"
         value={draft} readOnly={busy} onChange={event => setDraft(event.target.value)}
         onCompositionStart={() => {composing.current=true}} onCompositionEnd={() => {composing.current=false}}
         onKeyDown={event => {
@@ -63,7 +63,7 @@ function MessageEditor({editor}:{editor:Composer}) {
           event.preventDefault()
           if (!event.repeat) submit()
         }} />
-      <PixelButton data-testid="chat-send" className="min-h-[52px]! bg-human! font-bold! text-[#1d1206]! disabled:bg-raise! disabled:text-muted!"
+      <PixelButton data-testid="chat-send" tone="primary" className="min-h-[52px]!"
         disabled={!valid} pending={busy} onClick={submit}>{busy ? '发送中…' : '发送'}</PixelButton>
     </div>
     {draft && !valid && <p role="alert" className="mt-1 text-xs text-danger">请输入 1 至 500 个有效字符</p>}
@@ -85,13 +85,13 @@ export function ThreadView({me,id,conversation,refresh}: Props): React.JSX.Eleme
   const channel = circle ? 'InCircle' : group ? 'InGroup' : friend ? 'Direct' : preview?.channel.kind
   const back = view === 'contacts' ? '返回通讯录' : '返回会话列表'
   return <>
-    <div className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2">
-      <PixelButton data-testid="chat-back" aria-label={back} title={back} className="min-h-7! px-2! text-xs!"
+    <div className="flex shrink-0 items-center gap-2 border-b-2 border-edge/15 px-3 py-2">
+      <PixelButton data-testid="chat-back" aria-label={back} title={back} className="min-h-7! px-2! text-xs! max-md:min-h-10! max-md:min-w-10!"
         onClick={() => closeThread(id)}>←</PixelButton>
       {peer ? <button type="button" data-testid="chat-peer-card" title="看名片" onClick={() => openCard(peer)}
           className="truncate text-sm font-bold underline decoration-line decoration-dotted underline-offset-4 hover:decoration-text">{nameOf(peer)}</button>
         : <span className="truncate text-sm font-bold">{group?.name ?? circle?.name ?? (channel === 'InCircle' ? '已消散的圈' : '会话')}</span>}
-      {channel && <span className="shrink-0 rounded-full bg-raise px-1.5 text-[10px] leading-4 text-muted">{channel === 'Direct' ? '私聊' : channel === 'InCircle' ? '圈' : '群'}</span>}
+      {channel && <span className="shrink-0 rounded-[2px] border border-edge/30 px-1 text-[10px] leading-4 text-muted">{channel === 'Direct' ? '私聊' : channel === 'InCircle' ? '圈' : '群'}</span>}
     </div>
     {friend && access.kind === 'writable' && <PromoteBanner friend={friend} outgoing={relations?.outgoing ?? []} refresh={refresh} />}
     {group && relations && access.kind !== 'unavailable' && <GroupBanner group={group} me={me} relations={relations} refresh={refresh} />}
@@ -106,7 +106,7 @@ export function ThreadView({me,id,conversation,refresh}: Props): React.JSX.Eleme
         {describeFailure(conversation.readError)} <button type="button" className="underline" onClick={conversation.refreshHistory}>重试同步</button>
       </p>}
       {access.kind === 'writable' ? <MessageEditor editor={access} /> :
-        <div data-testid="chat-readonly" className="m-3 rounded-[7px] bg-raise px-2 py-1 text-xs text-muted">
+        <div data-testid="chat-readonly" className="m-3 rounded-control border border-dashed border-edge/35 bg-raise px-2 py-1.5 text-xs text-muted">
           {reasons[access.reason]}
           {(access.reason === 'circleGone' || (access.reason === 'groupGone' && group)) &&
             <DeleteHistory id={id} group={group?.id ?? null} refresh={refresh} />}

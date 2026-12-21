@@ -20,7 +20,7 @@ type RowProps = {
 }
 export function ContactRow({id,kind,unread,title,detail,face,children,toggle,busy,expanded}: RowProps) {
   const {open} = useChat()
-  return <li data-testid={kind+'-item'} data-conversation={id} className="grid grid-cols-1 gap-1 rounded-[10px] p-1.5 text-xs hover:bg-raise/60">
+  return <li data-testid={kind+'-item'} data-conversation={id} className="grid grid-cols-1 gap-1 rounded-control p-1.5 text-xs hover:bg-raise/60">
     <div className="flex items-center gap-2 rounded-control has-aria-pressed:bg-raise-2">
       {face}
       <button type="button" className="min-w-0 flex-1 rounded-control px-1 py-1 text-left hover:bg-raise"
@@ -28,7 +28,7 @@ export function ContactRow({id,kind,unread,title,detail,face,children,toggle,bus
         <span className="flex items-center gap-1.5 text-sm font-medium">
           <span className="truncate">{title}</span>
           {unread > 0 && <span aria-label={`未读 ${unread} 条`}
-            className={kind === 'friend' ? 'rounded-full bg-hp px-1.5 text-[10px] text-white' : 'h-2 w-2 rounded-full bg-muted text-[0px]'}>{unread}</span>}
+            className={kind === 'friend' ? 'rounded-[3px] bg-hp px-1 text-[10px] font-bold text-on-human' : 'h-2 w-2 bg-muted text-[0px]'}>{unread}</span>}
         </span>
         <span className="block truncate text-muted">{detail}</span>
       </button>
