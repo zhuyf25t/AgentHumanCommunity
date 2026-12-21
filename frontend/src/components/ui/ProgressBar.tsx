@@ -8,6 +8,6 @@ export function ProgressBar({ label, value, max }: Props) {
     ? 'accent-hp [&::-moz-progress-bar]:bg-hp [&::-webkit-progress-value]:bg-hp'
     : 'accent-mp [&::-moz-progress-bar]:bg-mp [&::-webkit-progress-value]:bg-mp'
   return <progress aria-label={label}
-    className={'block h-1.5 w-full appearance-none overflow-hidden rounded-full border-0 bg-white/10 [&::-webkit-progress-bar]:bg-transparent ' + tint}
+    className={'block h-2 w-full appearance-none overflow-hidden rounded-[2px] border border-edge bg-raise-2 [&::-webkit-progress-bar]:bg-transparent ' + tint}
     max={max} value={Math.min(max, Math.max(0, value))} />
 }
