@@ -24,7 +24,7 @@ type Props = {
   save: (face: CardFace) => Promise<void>
 }
 
-const field = "block w-full rounded-[10px] border border-line bg-ground px-3 py-2 text-sm text-text placeholder:text-muted/70 focus:border-mp/60 focus:outline-none aria-invalid:border-danger"
+const field = "block w-full rounded-control border-2 border-edge/30 bg-field px-3 py-2 text-sm text-text placeholder:text-muted/70 focus:border-edge focus:outline-none aria-invalid:border-danger"
 const label = "mb-1.5 flex flex-wrap items-baseline gap-2 text-sm font-bold"
 const hint = "text-xs font-normal text-muted"
 const order: readonly (keyof CardDraft)[] = ["displayName", "skinId", "bio", "tags", "college", "campusIdentity", "about"]
@@ -62,7 +62,7 @@ export function CardEditor({ original, conflicted, skins, reloadCard, draft, pre
     if (hasCardEdits(draft, original)) void save(checked.face)
   }
 
-  return <form noValidate onSubmit={submit} className="min-w-0 rounded-panel border border-line bg-panel-solid p-4 sm:p-5">
+  return <form noValidate onSubmit={submit} className="min-w-0 rounded-panel border-2 border-edge/70 bg-panel-solid p-4 shadow-pixel sm:p-5">
     <fieldset disabled={busy} className="grid min-w-0 gap-5">
       <div>
         <label className={label} htmlFor="card-display-name">显示名 <small className={hint}>1–16 字</small></label>
@@ -121,7 +121,7 @@ export function CardEditor({ original, conflicted, skins, reloadCard, draft, pre
       </div>
       <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
         <PixelButton type="submit" data-testid="card-save" disabled={busy || conflicted || unavailable || !hasCardEdits(draft, original)}
-          className="min-h-10! bg-human! px-5! font-bold text-[#1d1206]!">
+          tone="primary" className="min-h-10! px-5!">
           {write.kind === "save" && busy ? "保存中…" : "保存名片"}
         </PixelButton>
         {write.kind === "save" && write.state.kind === "succeeded" &&

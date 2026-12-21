@@ -12,7 +12,7 @@ import { closeCard, useCardDialog } from '../stores/cardDialogStore'
 import { useCards } from '../stores/cardStore'
 import { usePlayerNames } from '../usePlayerNames'
 import { AboutBlock, CampusLine } from './CampusBadges'
-import { SpriteFace } from './SpriteFace'
+import { AvatarTile } from './AvatarTile'
 
 const defaultSkin = SkinIdSchema.parse('default')
 
@@ -79,14 +79,14 @@ function CardDialog({ accountId }: { accountId: AccountId }): React.JSX.Element 
 
   return (
     <dialog ref={dialog} data-testid="card-dialog" data-account={accountId} aria-label="名片"
-      className={pixelPanelClass + ' fixed inset-0 m-auto h-fit max-h-[90dvh] w-[320px] max-w-[calc(100vw-2rem)] overflow-auto bg-panel-solid! p-4 text-sm shadow-[0_20px_60px_rgb(0_0_0/0.55)]! backdrop:bg-[rgb(6_10_14/0.6)] backdrop:backdrop-blur-[2px]'}
+      className={pixelPanelClass + ' fixed inset-0 m-auto h-fit max-h-[90dvh] w-[320px] max-w-[calc(100vw-2rem)] overflow-auto bg-panel-solid! p-4 text-sm shadow-[5px_5px_0_rgb(0_0_0/0.25)]! backdrop:bg-[rgb(20_32_32/0.55)]'}
       onCancel={event => { event.preventDefault(); closeCard() }}
       onClick={event => { if (event.target === event.currentTarget) closeCard() }}>
       <div className="grid gap-2.5">
-        <header className="flex items-center gap-3">
-          <SpriteFace skinId={card?.face.skinId ?? defaultSkin} className="h-14 w-14 rounded-[12px]" label="名片头像" />
-          <div className="min-w-0">
-            <h2 className="m-0 truncate text-base font-bold">
+        <header className="flex items-end gap-3">
+          <AvatarTile skinId={card?.face.skinId ?? defaultSkin} size="lg" label="名片头像" />
+          <div className="grid min-w-0 gap-0.5 pb-1">
+            <h2 className="m-0 text-lg leading-tight font-bold [overflow-wrap:anywhere]">
               {card?.face.displayName ?? (entry?.kind === 'unknown' ? accountId.slice(0, 8) : '正在读取名片…')}
             </h2>
             {card && <p className="m-0 text-xs text-muted">@{card.handle}</p>}
@@ -101,14 +101,14 @@ function CardDialog({ accountId }: { accountId: AccountId }): React.JSX.Element 
           : <p className="m-0 text-[13px] text-muted">TA 还没有写简介。</p>)}
         {card && <AboutBlock about={card.face.about} />}
         <div className="flex flex-wrap gap-1">
-          {card?.face.tags.map(tag => <span key={tag} className="rounded-[6px] bg-raise px-1.5 text-xs text-muted">{tag}</span>)}
-          <span data-testid="card-dialog-tie" className="rounded-[6px] bg-raise px-1.5 text-xs text-muted">
+          {card?.face.tags.map(tag => <span key={tag} className="rounded-[3px] border border-edge/20 bg-raise px-1.5 text-xs text-muted">{tag}</span>)}
+          <span data-testid="card-dialog-tie" className="rounded-[3px] border border-edge/40 bg-gold/25 px-1.5 text-xs font-bold text-edge">
             {relation?.label ?? (relationState.kind === 'failed' ? '关系读取失败' : '正在核对关系…')}
           </span>
         </div>
         <div className="mt-1 flex justify-end gap-1.5">
           {relation?.conversation && relation.conversation !== open && (
-            <PixelButton data-testid="card-dialog-chat" className="bg-human! font-bold! text-[#1d1206]!"
+            <PixelButton data-testid="card-dialog-chat" tone="primary"
               onClick={chat}>私聊</PixelButton>
           )}
           <PixelButton data-testid="card-dialog-close" autoFocus onClick={closeCard}>关闭</PixelButton>

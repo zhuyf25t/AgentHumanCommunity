@@ -48,11 +48,11 @@ export function CardProposals({ current, proposals, dirty, write, retry, decide 
       return <article key={proposal.id}
         className="grid min-w-0 gap-3 rounded-panel border border-agent/30 bg-agent/5 p-4">
         <header className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-bold text-[#e39be7]">Agent 建议修改名片</h2>
+          <h2 className="font-bold text-agent">Agent 建议修改名片</h2>
           <time className="text-xs text-muted" dateTime={proposal.createdAt}>{new Date(proposal.createdAt).toLocaleString()}</time>
         </header>
         <p className="whitespace-pre-wrap">{proposal.note}</p>
-        {diff.map(row => <div key={row.field} className="rounded-xl bg-panel-solid p-3">
+        {diff.map(row => <div key={row.field} className="rounded-panel bg-panel-solid p-3">
           <h3 className={row.conflict ? "font-bold text-danger" : "font-bold"}>
             {row.label}{row.conflict && " · 正式名片已变化，请核对后自行编辑"}
           </h3>

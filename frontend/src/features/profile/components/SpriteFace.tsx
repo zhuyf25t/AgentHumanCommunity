@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 import type { SkinId } from '../../../apis/profile/objects/skins/SkinId'
 import { readSpriteAtlas, skinName, spriteFrame, subscribeSpriteAtlas } from '../../../platform/art/spriteAtlas'
 
-export function SpriteFace({ skinId, className = 'h-9 w-9 rounded-[9px]', label }: {
+export function SpriteFace({ skinId, className = 'h-9 w-9 rounded-control', label }: {
   skinId: SkinId
   className?: string
   label?: string

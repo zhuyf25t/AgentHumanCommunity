@@ -18,7 +18,7 @@ export function DirectorySearch({ raw, state, edit, first, next, retry }: Props)
   const query = searchTerm(raw)
   const { page } = state
   return <>
-    <label className="flex items-center gap-2 rounded-xl border border-line bg-panel-solid px-3 py-2 focus-within:border-mp">
+    <label className="flex items-center gap-2 rounded-panel border-2 border-edge/30 bg-field px-3 py-2 focus-within:border-edge">
       <span aria-hidden="true">🔍</span>
       <input data-testid="directory-search" type="search" value={raw} aria-label="搜索用户"
         onChange={event => edit(event.currentTarget.value)} placeholder="搜名字、@handle、学院或标签"
@@ -46,7 +46,7 @@ export function DirectorySearch({ raw, state, edit, first, next, retry }: Props)
       <PixelButton onClick={retry}>重试</PixelButton>
     </div>}
     {status === "empty" && <p role="status" data-testid="directory-empty"
-      className="rounded-xl border border-line bg-panel-solid p-4 text-sm text-muted">
+      className="rounded-panel border-2 border-dashed border-edge/25 bg-panel-solid p-4 text-sm text-muted">
       {page?.q ? "没有找到和「" + page.q + "」相关的人。换个关键词试试，比如学院或兴趣标签。" : "这一页还没有玩家名片。"}
     </p>}
   </>
