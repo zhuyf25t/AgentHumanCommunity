@@ -39,7 +39,7 @@ export function Questionnaire({ stored, save, submit, clearFeedback, onDirtyChan
     if (!busy && changed && (stored || accepted) && prepared.kind === "valid") void submit(prepared.value)
   }
 
-  const tab = "aria-pressed:border-agent/50! aria-pressed:bg-agent/20! aria-pressed:text-[#e39be7]!"
+  const tab = "aria-pressed:border-agent/50! aria-pressed:bg-agent/20! aria-pressed:text-agent!"
   return <form onSubmit={saveAnswers} noValidate>
     <fieldset disabled={busy} className="grid min-w-0 gap-4 text-sm">
       <div className="flex flex-wrap gap-2" role="group" aria-label="设置方式">
@@ -52,13 +52,13 @@ export function Questionnaire({ stored, save, submit, clearFeedback, onDirtyChan
         {QUESTIONS.map(q => <div key={q.key} className="flex flex-wrap justify-between gap-2 py-2">
           <dt className="text-muted">{questionTitle(q)}</dt>
           <dd>{answerLabel(q, selected)}{selected[q.key] === RECOMMENDED[q.key] &&
-            <small className="ml-1 text-[#e39be7]">推荐</small>}</dd>
+            <small className="ml-1 text-agent">推荐</small>}</dd>
         </div>)}
       </dl> : QUESTIONS.map(q => q.kind === "range" ?
         <div className="grid gap-2" key={q.key}>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <label className="font-bold" htmlFor={"settings-" + q.key}>{questionTitle(q)}</label>
-            <output htmlFor={"settings-" + q.key} className="text-[#e39be7]">{answerLabel(q, selected)}</output>
+            <output htmlFor={"settings-" + q.key} className="text-agent">{answerLabel(q, selected)}</output>
           </div>
           <input type="range" {...LIMITS[q.key]} step={1} id={"settings-" + q.key} name={q.key}
             className="w-full cursor-pointer accent-agent" aria-valuetext={answerLabel(q, selected)}
@@ -68,11 +68,11 @@ export function Questionnaire({ stored, save, submit, clearFeedback, onDirtyChan
         <fieldset key={q.key} className="grid min-w-0 gap-1.5">
           <legend className="mb-2 font-bold">{q.title}</legend>
           {q.options.map(option => <label key={String(option.value)}
-            className="flex cursor-pointer items-center gap-2 rounded-lg border border-line bg-raise p-2 has-checked:border-agent/50 has-checked:bg-agent/10">
+            className="flex cursor-pointer items-center gap-2 rounded-control border border-line bg-raise p-2 has-checked:border-agent/50 has-checked:bg-agent/10">
             <input className="accent-agent" type="radio" name={q.key} checked={draft[q.key] === option.value}
               value={String(option.value)} onChange={() => change({ ...draft, [q.key]: option.value })} />
             {option.label}
-            {option.value === RECOMMENDED[q.key] && <small className="ml-auto text-[#e39be7]">推荐</small>}
+            {option.value === RECOMMENDED[q.key] && <small className="ml-auto text-agent">推荐</small>}
           </label>)}
         </fieldset>)}
       {!stored && <label className="flex items-start gap-2 border-t border-line pt-3 text-xs leading-relaxed">

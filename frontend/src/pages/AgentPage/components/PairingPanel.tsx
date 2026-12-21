@@ -22,20 +22,20 @@ export function PairingPanel({ accountId, settingsOpen, onToggleSettings }: Prop
   useEffect(() => { setConfirm(null) }, [binding?.paired, binding?.pairedAt])
 
   return <section aria-label="管理配对"
-    className="grid min-w-0 gap-4 rounded-panel border border-line bg-panel-solid p-4 text-sm sm:p-5">
+    className="grid min-w-0 gap-4 rounded-panel border-2 border-edge/70 bg-panel-solid p-4 text-sm shadow-pixel sm:p-5">
     <header className="flex flex-wrap items-center justify-between gap-2">
       <h2 className="text-base font-bold">配对我的 Agent</h2>
       <PixelButton type="button" aria-expanded={settingsOpen} onClick={onToggleSettings}
-        className="aria-expanded:bg-agent/20! aria-expanded:text-[#e39be7]!">Agent 设置</PixelButton>
+        className="aria-expanded:bg-agent/20! aria-expanded:text-agent!">Agent 设置</PixelButton>
     </header>
     {binding && <>
       <p data-testid="agent-status" data-paired={binding.paired} className="flex items-center gap-2">
-        <span aria-hidden="true" className={"size-2 shrink-0 rounded-full " + (binding.paired ? "bg-forming" : "bg-muted")} />
+        <span aria-hidden="true" className={"size-2 shrink-0 " + (binding.paired ? "bg-forming" : "bg-muted")} />
         {binding.paired ? "已配对 · " + new Date(binding.pairedAt).toLocaleString() : "还没有配对 Agent"}
       </p>
       <div className="flex flex-wrap gap-2">
         <PixelButton data-testid="agent-generate" disabled={busy || confirm !== null}
-          className="min-h-10! bg-agent! px-4! font-bold text-[#1e1020]!"
+          className="min-h-10! border-edge! bg-agent! px-4! font-bold text-on-human! shadow-key"
           onClick={() => binding.paired ? setConfirm("replace") : void issue()}>
           {binding.paired ? "重新配对" : status === "active" ? "重新生成配对码" : "生成配对码"}
         </PixelButton>
@@ -43,7 +43,7 @@ export function PairingPanel({ accountId, settingsOpen, onToggleSettings }: Prop
           disabled={busy || confirm !== null} onClick={() => setConfirm("revoke")}>吊销</PixelButton>}
       </div>
       {binding.paired && confirm && <div role="group" aria-label="确认操作"
-        className="space-y-3 rounded-xl border border-human/40 bg-human/5 p-3">
+        className="space-y-3 rounded-panel border-2 border-dashed border-human/50 bg-human/5 p-3">
         <p>{confirm === "revoke"
           ? "吊销后，当前 Agent 将立即失去权限。已签发的未用码在到期前仍可兑换。重新发码会作废旧码。"
           : "只有新 Agent 兑换配对码后，原绑定才会被替换。现在生成新码会作废旧码。"}</p>

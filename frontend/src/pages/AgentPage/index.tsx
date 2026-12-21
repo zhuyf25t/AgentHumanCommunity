@@ -30,7 +30,7 @@ function OwnerAgent({ id, handle }: { id: AccountId; handle: string }) {
   }
   return <HubLayout active="agent" title="我的 Agent">
     <HubContent testId="agent-page" title="我的 Agent" subtitle={label}
-      aside={<span className="text-sm text-[#e39be7]">@{handle}</span>}>
+      aside={<span className="text-sm text-agent">@{handle}</span>}>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
         <div className="grid min-w-0 gap-4">
           <PairingPanel accountId={id} settingsOpen={open} onToggleSettings={toggle} />

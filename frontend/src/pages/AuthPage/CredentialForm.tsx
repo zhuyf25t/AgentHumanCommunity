@@ -155,7 +155,7 @@ export function CredentialForm({ mode, policy, onInviteRejected }: Props) {
     return <div>
       <label className="mb-[5px] block text-[13px] font-medium text-muted" htmlFor={'auth-' + name}>{label}</label>
       <input
-        className="block h-10 w-full min-w-0 rounded-control border border-line bg-ground px-3 text-text hover:border-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mp-new aria-invalid:border-danger"
+        className="block h-10 w-full min-w-0 rounded-control border-2 border-edge/30 bg-field px-3 text-text hover:border-edge focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold aria-invalid:border-danger"
         type={name === 'password' ? 'password' : 'text'} inputMode={name === 'email' ? 'email' : 'text'}
         name={name} id={'auth-' + name} data-testid={'auth-' + name}
         autoComplete={autoComplete} autoCapitalize={name === 'invite' ? 'characters' : 'none'} spellCheck={false}
@@ -175,7 +175,7 @@ export function CredentialForm({ mode, policy, onInviteRejected }: Props) {
         registering ? '创建密码，8–128 位' : '填写当前密码')}
       {showInvite && field('invite', '邀请码', 'off',
         required ? '内测期间凭邀请码注册，向邀请你的人索取。' : '可选填，提交时由服务器确认是否需要邀请码。')}
-      <PixelButton className="mt-1 min-h-[42px]! w-full border-transparent! bg-human! text-[15px]! font-bold text-[#1d1206]! hover:bg-[#f6a04a]!"
+      <PixelButton tone="primary" className="mt-1 min-h-11! w-full text-[15px]!"
         type="submit" data-testid="auth-submit" pending={submitting} disabled={loading}>
         {loading ? '读取注册设置…' : submitting ? (registering ? '注册中…' : '登录中…') : (registering ? '注册' : '登录')}
       </PixelButton>

@@ -106,7 +106,7 @@ export const PreviewSocial = memo(function PreviewSocial({ sample, expanded, onE
           聊天
           <span aria-label={'未读 ' + unread + ' 条'} data-testid="chat-unread-total"
             className={'rounded-full px-1.5 text-[11px] font-normal leading-[18px] ' +
-              (unread ? 'bg-hp text-white' : 'bg-raise text-muted')}>{unread}</span>
+              (unread ? 'bg-hp text-on-human' : 'bg-raise text-muted')}>{unread}</span>
         </button>
         {expanded && <div className="flex items-center gap-2">
           <span className="text-xs text-muted">仅本地可见</span>
@@ -167,7 +167,7 @@ export const PreviewSocial = memo(function PreviewSocial({ sample, expanded, onE
                   send()
                 }} />
               <PixelButton type="submit" data-testid="chat-send" disabled={!body}
-                className="!bg-human font-bold !text-[#1d1206] disabled:!bg-raise disabled:!text-muted">发送</PixelButton>
+                tone="primary">发送</PixelButton>
             </form>
           </div>)}
     </section>

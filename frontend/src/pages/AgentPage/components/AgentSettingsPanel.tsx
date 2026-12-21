@@ -16,7 +16,7 @@ export function AgentSettingsPanel({ accountId, onDirtyChange }: {
     <PixelButton onClick={reload}>重试读取设置</PixelButton>
   </div>
   const stored = settings.kind === "ready" ? settings.data : null
-  return <section aria-label="设置问卷" className="grid min-w-0 gap-3 rounded-panel border border-line bg-panel-solid p-4 sm:p-5">
+  return <section aria-label="设置问卷" className="grid min-w-0 gap-3 rounded-panel border-2 border-edge/70 bg-panel-solid p-4 shadow-pixel sm:p-5">
     <header className="flex flex-wrap items-center justify-between gap-2">
       <h2 className="font-bold">Agent 设置</h2>
       <p className="text-xs text-muted">{stored ? "已保存 · " + new Date(stored.updatedAt).toLocaleString() : "还没保存"}</p>

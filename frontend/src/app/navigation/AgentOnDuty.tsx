@@ -46,14 +46,14 @@ export function AgentOnDuty({ me }: { me: AccountId }) {
     : peerCard?.kind === 'known' ? ['对', peerCard.card.face.displayName] : ['在私聊里']
   return (
     <div data-testid="hub-agent-live" data-state={state} className="grid min-w-0 gap-0.5 text-xs">
-      <span className={'flex items-center gap-1.5 font-bold ' + (state === 'active' ? 'text-[#e39be7]' : 'text-muted')}>
-        <span aria-hidden="true" className={'size-2 shrink-0 rounded-full ' + (state === 'active' ? 'bg-agent motion-safe:animate-pulse' : 'bg-muted')} />
+      <span className={'flex items-center gap-1.5 font-bold ' + (state === 'active' ? 'text-agent' : 'text-muted')}>
+        <span aria-hidden="true" className={'size-2 shrink-0 ' + (state === 'active' ? 'bg-agent motion-safe:animate-pulse' : 'bg-muted')} />
         <span className="max-md:hidden">{offline ? '已交给 Agent · 它还没上线' : paused ? 'Agent 暂停中' : 'Agent 正在代你社交'}</span>
         <span className="md:hidden">{offline ? 'Agent 未上线' : paused ? 'Agent 暂停中' : 'Agent 托管中'}</span>
       </span>
       <span data-testid="hub-agent-where" className="text-muted [overflow-wrap:anywhere] max-md:hidden">{info}</span>
       {latest && ago && <Link to="/home" state={{ open: latest.conversation } satisfies HomeTarget}
-        data-testid="hub-agent-latest" className="mt-1 grid gap-0.5 rounded-lg bg-ground/40 px-2 py-1.5 text-muted [overflow-wrap:anywhere] hover:text-text max-md:hidden">
+        data-testid="hub-agent-latest" className="mt-1 grid gap-0.5 rounded-control bg-ground/40 px-2 py-1.5 text-muted [overflow-wrap:anywhere] hover:text-text max-md:hidden">
         <span className="text-[11px]">{joinMixed([ago, '替你', ...to, '说'])}</span>
         <span className="line-clamp-2 text-text">「{latest.body}」</span>
       </Link>}
