@@ -46,7 +46,7 @@ export function ChatDock(props: Props): React.JSX.Element {
 
   return <section data-testid="chat-dock" aria-label="聊天" data-expanded={expanded}
     className={page ? 'flex h-full min-h-0 flex-col bg-panel-solid'
-      : expanded ? 'z-20 flex h-full w-[360px] shrink-0 flex-col border-l-2 border-edge bg-panel-solid max-md:absolute max-md:inset-0 max-md:z-40 max-md:w-full max-md:border-l-0 max-md:pt-[env(safe-area-inset-top)] max-md:pb-[env(safe-area-inset-bottom)]'
+      : expanded ? 'z-20 flex h-full w-[360px] shrink-0 flex-col border-l-2 border-edge bg-panel-solid max-md:absolute max-md:inset-y-0 max-md:right-0 max-md:z-40 max-md:w-full max-md:max-w-[420px] max-[420px]:border-l-0 max-md:pt-[env(safe-area-inset-top)] max-md:pb-[env(safe-area-inset-bottom)]'
       : 'absolute right-3 bottom-4 z-10 max-h-[60%] max-w-[calc(100%-24px)] overflow-y-auto empty:hidden max-sm:bottom-[84px]'}>
     {expanded && <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-3 py-2.5">
       <h2 className="flex items-center gap-2 text-sm font-bold">
@@ -66,7 +66,7 @@ export function ChatDock(props: Props): React.JSX.Element {
         <Link to="/home" data-testid="chat-home" aria-label="我的社交主页" title="我的社交主页" className={pixelButtonClass + ' ' + small}>
           <PixelIcon name="home" className="h-3.5 w-3.5" />
         </Link>
-        <PixelButton aria-label="收起聊天" title="收起聊天" className={small} onClick={() => setChatExpanded(false)}>→</PixelButton>
+        <PixelButton aria-label="收起聊天" title="收起聊天" className={small} onClick={() => setChatExpanded(false)}>收起</PixelButton>
       </div>}
     </header>}
     {me && <AskCards />}

@@ -77,6 +77,7 @@ export function BigMapOverlay(props: Props) {
   const preview = teleportPreview(control, grid, selected, mp, rules)
   const walkable = selected && grid && canStand(grid, selected)
   const reason = selected && grid && portalAt(grid, selected) ? '请走到门旁，再选择通过' : preview.reason
+  const blockedHere = !selected || !grid ? reason : portalAt(grid, selected) ? '门要走过去' : walkable ? reason : '站不下，换块空地'
   const failure = teleport?.state.kind === 'failed' && teleport.state !== dismissed &&
     teleport.state.selection.target.kind === 'teleport' ? teleportFailure(teleport.state.failure) : null
 
@@ -128,6 +129,18 @@ export function BigMapOverlay(props: Props) {
             {selected && <span data-testid="big-map-selected" style={position(selected)}
               className={'pointer-events-none absolute size-5 -translate-x-1/2 -translate-y-1/2 rounded-[4px] border-2 border-dashed ' +
                 (walkable ? 'border-mp-new bg-mp-new/20' : 'border-danger bg-danger/20')} />}
+            {/* 就地确认：选中落点后不必再去页脚找按钮。横向按落点比例回缩，始终留在图内。 */}
+            {selected && teleport && <div className="pointer-events-none absolute z-10 w-max max-w-[220px] cursor-default [&>button]:pointer-events-auto"
+              style={{ left: position(selected).left, [selected.y * 2 < map.height ? 'top' : 'bottom']:
+                'calc(' + 100 * (selected.y * 2 < map.height ? selected.y + 0.5 : map.height - selected.y - 0.5) / map.height + '% + 16px)',
+                transform: 'translateX(-' + 100 * selected.x / map.width + '%)' }}
+              onPointerDown={event => event.stopPropagation()} onClick={event => event.stopPropagation()}>
+              {reason === null && walkable && preview.cost !== null && control.canMove
+                ? <PixelButton data-testid="teleport-here" tone="primary" pending={pending} className="min-h-10" onClick={teleport.confirm}>
+                  {pending ? '转场中…' : <>穿越到这里 <span className="font-hud text-xs tabular-nums opacity-90">−{Math.ceil(preview.cost * 10) / 10} MP</span></>}
+                </PixelButton>
+                : <p className="pointer-events-none rounded-[3px] border-2 border-edge bg-panel-solid px-2 py-1 text-xs font-bold text-danger">{blockedHere}</p>}
+            </div>}
           </div>
         </div>
       </div>
