@@ -1,12 +1,10 @@
 import { useLayoutEffect, useState, type ComponentProps, type ReactNode } from 'react'
-import { Dialog } from '@/components/ui/Dialog'
 import { PixelButton } from '@/components/ui/PixelButton'
 import { PixelIcon } from '@/components/ui/PixelIcon'
 import { PixelPanel } from '@/components/ui/PixelPanel'
 import { setChatExpanded, useChat } from '@/features/chat/chatStore'
 import { useSocial } from '@/features/social/socialStore'
 import { useLiveWorldSelect } from '@/features/world/stores/liveWorldStore'
-import { useWorldInfo } from '@/features/world/stores/worldStore'
 import type { useDelegation } from '../../hooks/control/useDelegation'
 import { delegationFailure } from '../../functions/control/worldControl'
 import type { Nearby } from '../../objects/Nearby'
@@ -25,23 +23,20 @@ function Slot({ icon, children }: { icon: ComponentProps<typeof PixelIcon>['name
   </>
 }
 
-export function ActionBar({ signedIn, control, nearby, delegation, refresh, openMap, previewCampus, leave }: {
+export function ActionBar({ signedIn, control, nearby, delegation, refresh, openMap }: {
   signedIn: boolean
   control: WorldControl
   nearby: readonly Nearby[]
   delegation: ReturnType<typeof useDelegation>
   refresh: () => void
   openMap: () => void
-  previewCampus: () => void
-  leave: (() => void) | null
 }) {
   const { expanded } = useChat()
   const { inbox } = useSocial()
   const unread = inbox.reduce((count, row) => count + row.unread, 0)
-  const [dialog, show] = useState<'acquaint' | 'circle' | 'leave' | null>(null)
+  const [dialog, show] = useState<'acquaint' | 'circle' | null>(null)
   const gate = useLiveWorldSelect(live => live.gate)
   const until = useLiveWorldSelect(live => live.self?.socialCooldownUntil)
-  const fee = useWorldInfo()?.rules.entryCost
   const [, wake] = useState(0)
   const deadline = until ? Date.parse(until) : 0
   const cooling = deadline > Date.now()
@@ -56,7 +51,6 @@ export function ActionBar({ signedIn, control, nearby, delegation, refresh, open
   // 短暂断线或位置换版本时，留住正在填的画圈窗口，恢复后接着填。
   const interrupted = !online || !control.avatar
   const pickerReason = reason ?? (nearby.length === 0 ? '附近没有可以搭话的人' : null)
-  const canLeave = leave !== null && control.canTravel && !switching
 
   useLayoutEffect(() => {
     if (!cooling) return
@@ -65,24 +59,15 @@ export function ActionBar({ signedIn, control, nearby, delegation, refresh, open
   }, [cooling, deadline])
 
   useLayoutEffect(() => {
-    if ((dialog === 'leave' && !canLeave) || (dialog === 'circle' && reason && !interrupted) ||
-        (dialog === 'acquaint' && pickerReason)) show(null)
-  }, [canLeave, reason, interrupted, pickerReason, dialog])
+    if ((dialog === 'circle' && reason && !interrupted) || (dialog === 'acquaint' && pickerReason)) show(null)
+  }, [reason, interrupted, pickerReason, dialog])
 
   if (!signedIn) return null
   return <nav data-testid="action-bar" aria-label="世界动作"
-    className="relative z-10 mb-3 grid w-max max-w-[calc(100%-16px)] shrink-0 justify-items-center gap-1.5 pb-[env(safe-area-inset-bottom)]
+    className="hud-scale relative z-10 mb-3 grid w-max max-w-[calc(100%-16px)] shrink-0 justify-items-center gap-1.5 pb-[env(safe-area-inset-bottom)]
       [@media(max-height:480px)]:flex flex-wrap items-center justify-center">
     {command.kind === 'failed' && <PixelPanel data-testid="delegation-error" role="alert" className="px-3 py-1 text-xs text-danger!">
       {delegationFailure(command.failure)}
-    </PixelPanel>}
-    {/* 搭话面板从快捷栏上方弹出，占用这一行的位置；面板是模态的，此时这一行本就点不到。 */}
-    {inside && dialog !== 'acquaint' && <PixelPanel className="flex items-center gap-0.5 p-0.5 text-xs">
-      <PixelButton tone="quiet" data-testid="preview-campus" onClick={previewCampus}>
-        <PixelIcon name="world" className="size-3" />预览校园</PixelButton>
-      <PixelButton tone="quiet" data-testid="leave-world" onClick={() => show('leave')} disabled={!canLeave}
-        title={canLeave ? '免费退出当前片区' : '需由本人接管，等待当前操作完成'}>
-        <PixelIcon name="back" className="size-3" />返回总图</PixelButton>
     </PixelPanel>}
     <PixelPanel className="flex flex-wrap items-stretch justify-center gap-1.5 p-1.5 max-sm:gap-1 max-sm:p-1">
       <PixelButton data-testid="chat-toggle" className={slot + ' aria-expanded:bg-gold/50'}
@@ -124,12 +109,5 @@ export function ActionBar({ signedIn, control, nearby, delegation, refresh, open
         'WASD 移动 · 点地寻路 · 点人看名片 · M 大地图 · Esc 关闭或停步'}
     </p>}
     {dialog === 'circle' && (!reason || interrupted) && <CircleDrawDialog paused={interrupted} refresh={refresh} onClose={() => show(null)} />}
-    {dialog === 'leave' && leave && canLeave && <Dialog title="返回校园总图？" onDismiss={() => show(null)}>
-      <p className="text-sm">本次退出免费，当前位置的席位会释放。再进入片区{fee ? '将消耗 ' + fee + ' MP' : '将按入区规则扣费'}。</p>
-      <div className="mt-4 flex justify-end gap-2">
-        <PixelButton onClick={() => show(null)}>取消</PixelButton>
-        <PixelButton tone="primary" data-testid="confirm-leave" onClick={() => { show(null); leave() }}>确认返回</PixelButton>
-      </div>
-    </Dialog>}
   </nav>
 }

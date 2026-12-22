@@ -32,6 +32,14 @@
   --shadow-pixel: 3px 3px 0 rgb(29 47 47 / 0.22);
   --shadow-key: 0 2px 0 var(--color-edge);
 }
+/* 大而远的屏幕：HUD 整体放大，画布另按整数倍缩放，不受影响。 */
+@utility hud-scale {
+  @media (min-width: 2200px) and (min-height: 1200px) { zoom: 1.25; }
+}
+@keyframes plate {
+  0%, 100% { opacity: 0; }
+  14%, 72% { opacity: 1; }
+}
 @keyframes note-in {
   from { opacity: 0; transform: translateY(6px); }
 }

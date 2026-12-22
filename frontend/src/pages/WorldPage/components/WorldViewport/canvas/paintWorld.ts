@@ -10,6 +10,7 @@ import type { DrawnAvatar } from '../objects/DrawnAvatar'
 import type { Sky } from '../objects/Sky'
 import type { WorldFrame } from '../objects/WorldFrame'
 import { paintTerrain } from './paintTerrain'
+import { paintVision } from './paintVision'
 
 function paintRing(ctx: CanvasRenderingContext2D, view: CameraView, circle: CircleShape): void {
   const { style, center } = circle
@@ -133,12 +134,6 @@ export function paintWorld(
       ctx.globalCompositeOperation = 'source-over'
     }
   }
-  ctx.fillStyle = 'rgba(12,18,30,0.58)'
-  for (let y = Math.floor(originY / size); y * size < originY + bufferHeight; y++) {
-    for (let x = Math.floor(originX / size); x * size < originX + bufferWidth; x++) {
-      if (x < 0 || y < 0 || x >= grid.width || y >= grid.height || !frame.visible.has(y * grid.width + x))
-        ctx.fillRect(x * size - originX, y * size - originY, size, size)
-    }
-  }
+  paintVision(ctx, grid, view, frame.visible, sky)
   ctx.restore()
 }

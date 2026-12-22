@@ -4,21 +4,24 @@ import { getSessionVersion } from '@/app/session/sessionStore'
 import { PixelButton } from '@/components/ui/PixelButton'
 import { PixelPanel } from '@/components/ui/PixelPanel'
 import { ChatDock } from '@/features/chat/ChatDock'
-import { useChat } from '@/features/chat/chatStore'
+import { setChatExpanded, useChat } from '@/features/chat/chatStore'
 import { useLoadWorldInfo } from '@/features/world/hooks/useLoadWorldInfo'
 import { useWorldInfo } from '@/features/world/stores/worldStore'
+import { useMediaQuery, WIDE } from '@/platform/browser/useMediaQuery'
 import { useNearby } from './circleStore'
 import { BigMapOverlay } from './components/BigMapOverlay'
 import { CampusAtlas } from './components/CampusAtlas'
 import { GlobalChat } from './components/GlobalChat'
 import { MinimapCorner } from './components/MinimapCorner'
 import { PortalPrompt } from './components/PortalPrompt'
+import { ScenePlate } from './components/ScenePlate'
 import { WorldViewport } from './components/WorldViewport'
 import type { WorldCanvas } from './components/WorldViewport/objects/WorldCanvas'
 import { playWorldEffect } from './components/WorldViewport/useWorldCanvas'
 import { ActionBar } from './components/control/ActionBar'
 import { GateBanner } from './components/control/GateBanner'
 import { OccupiedNotice } from './components/control/OccupiedNotice'
+import { PlaceActions } from './components/control/PlaceActions'
 import { PlayerCardHud } from './components/control/PlayerCardHud'
 import { CircleBanner } from './components/social/CircleBanner'
 import { InvitationPrompts } from './components/social/InvitationPrompts'
@@ -40,6 +43,7 @@ export default function WorldPage() {
   const recovering = useSeatRecovery(accountId, send)
   const { expanded, global } = useChat()
   const nearby = useNearby()
+  const covered = !useMediaQuery(WIDE) && expanded && accountId !== null
   usePageTitle(scene ? sceneName(scene) : '清华园')
   useLayoutEffect(() => {
     const previous = document.body.style.overflow
@@ -49,7 +53,7 @@ export default function WorldPage() {
   if (send.kind === 'occupied' && !recovering) return <OccupiedNotice takeOver={send.takeOver} />
   return <main data-testid="world-page" className="fixed inset-0 flex overflow-hidden bg-ground text-text">
     {/* 画布铺满世界区域。场景说明、门口提示与操作栏按实际高度从底部向上排列。 */}
-    <section className="@container relative flex min-w-0 flex-1 flex-col items-center justify-end gap-2">
+    <section inert={covered} className="@container relative flex min-w-0 flex-1 flex-col items-center justify-end gap-2">
       {location.kind === 'waiting' && <div className="absolute inset-0 grid place-content-center justify-items-center gap-3 text-sm text-muted">
         <p role="status">{location.notice}</p>
         {location.retry && <PixelButton onClick={location.retry}>重试</PixelButton>}
@@ -57,7 +61,8 @@ export default function WorldPage() {
       {location.kind === 'atlas' && <CampusAtlas key={'atlas-' + revision} {...location.atlas} />}
       {location.kind === 'scene' && <>
         <WorldViewport key={scene} {...location.viewport} canvas={canvas} send={send} />
-        <MinimapCorner {...location.minimap} />
+        <MinimapCorner {...location.minimap}><PlaceActions {...location.place} /></MinimapCorner>
+        {scene && <ScenePlate key={'plate-' + scene} name={sceneName(scene)} />}
         <PortalPrompt {...location.portal} />
         {location.offline && <PixelPanel
           className="absolute top-1/3 left-1/2 z-20 grid w-max max-w-[90%] -translate-x-1/2 justify-items-center gap-2 p-3 text-sm">
@@ -78,6 +83,9 @@ export default function WorldPage() {
       </div>
       <ActionBar key={'actions-' + (scene ?? revision)} {...bar} />
     </section>
+    {/* 窄屏的聊天盖在地图上：点旁边露出的地方就收起，不会误触走路。 */}
+    {covered && <div data-testid="chat-scrim" aria-hidden="true" onClick={() => setChatExpanded(false)}
+      className="absolute inset-0 z-30 bg-[rgb(20_32_32/0.45)]" />}
     <ChatDock variant="world" accountId={accountId} nearby={nearby}
       conversation={conversation} refresh={refresh}
       globalChat={accountId && <GlobalChat accountId={accountId} visible={expanded && global} />} />

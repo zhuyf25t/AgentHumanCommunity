@@ -16,6 +16,8 @@ import { usePlayerNames } from '@/features/profile/usePlayerNames'
 import { InviteFriend } from '@/features/social/InviteFriend'
 import { useLiveWorldSelect } from '@/features/world/stores/liveWorldStore'
 import type { CommandState } from '@/platform/async/CommandState'
+import { sceneName } from '../../functions/map/sceneName'
+import { useSkyLabel } from '../../hooks/useSkyLabel'
 import type { WorldControl } from '../../objects/WorldControl'
 
 function CooldownLine({ until }: { until: Timestamp }) {
@@ -53,6 +55,10 @@ function Gauge({ name, value, max }: { name: 'HP' | 'MP'; value: number | null; 
   </div>
 }
 
+function SkyLabel() {
+  return <span className="ml-auto shrink-0">{useSkyLabel()}</span>
+}
+
 // 谁在控制角色：人类操控、Agent 托管、旁观（另一窗口在操控）或尚未连接。
 function controlLabel(control: WorldControl): { text: string; tone: 'human' | 'agent' | 'idle' } {
   if (!control.delegation) return { text: '连接中…', tone: 'idle' }
@@ -67,6 +73,7 @@ const chip = {
   idle: 'border-line bg-raise text-muted'
 }
 const navLink = 'flex min-h-9 items-center gap-1 rounded-[3px] px-1.5 text-muted hover:bg-raise hover:text-text focus-visible:outline-2 focus-visible:outline-gold'
+const portrait = 'size-11 rounded-[2px] bg-raise-2 @max-[640px]:size-10 [@media(max-height:480px)]:size-8'
 // 图标在上、两字在下，与快捷栏同一种格子；最窄的卡片里每格也有 44px。
 const entry = 'flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[3px] text-[11px] leading-none whitespace-nowrap text-muted hover:bg-raise hover:text-text focus-visible:outline-2 focus-visible:outline-gold'
 
@@ -101,7 +108,7 @@ export function PlayerCardHud({ session, rules, control, mp, cooldownUntil }: {
   }
   const { avatar } = control
   const label = controlLabel(control)
-  const position = 'absolute left-3 top-3 z-10'
+  const position = 'hud-scale absolute left-3 top-3 z-10'
   if (!account) {
     return <PixelPanel className={position + ' flex items-center gap-2 p-2 text-sm'} data-testid="player-card">
       {session.kind === 'failed' ? <button type="button" className="px-2 py-1 underline" onClick={retrySession}>连接失败，重试</button>
@@ -115,13 +122,13 @@ export function PlayerCardHud({ session, rules, control, mp, cooldownUntil }: {
   return <PixelPanel data-testid="player-card" className={position + ' w-[288px] max-w-[calc(100%-24px)] p-2 @max-[640px]:w-[236px] @max-[340px]:max-w-[calc(100%-104px)]'}>
     <div className="flex items-start gap-2">
       <div className={'relative shrink-0 rounded-[4px] border-2 p-0.5 ' + (label.tone === 'agent' ? 'border-agent' : 'border-edge')}>
-        {face ? <SpriteFace skinId={face.skinId} className="size-11 rounded-[2px] bg-raise-2 @max-[640px]:size-10" />
-          : <div className="size-11 rounded-[2px] bg-raise-2 @max-[640px]:size-10" aria-label="像素头像" />}
+        {face ? <SpriteFace skinId={face.skinId} className={portrait} /> : <div className={portrait} aria-label="像素头像" />}
       </div>
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm leading-5 font-bold">{face?.displayName ?? account.handle}</div>
-        <div className="truncate text-[11px] leading-4 text-muted">@<span data-testid="session-label">{account.handle}</span></div>
+        <div className="truncate text-[11px] leading-4 text-muted [@media(max-height:480px)]:hidden">@<span data-testid="session-label">{account.handle}</span></div>
         <span data-testid="mode-label" data-delegation={control.delegation}
+          title={label.tone === 'human' ? '你自己操控时，不会被别人驱赶' : undefined}
           className={'mt-0.5 inline-flex items-center gap-1 rounded-[3px] border px-1.5 text-[11px] leading-[18px] font-bold ' + chip[label.tone]}>
           <PixelIcon name={label.tone === 'agent' ? 'agent' : 'people'} className="size-2.5" />{label.text}
         </span>
@@ -131,11 +138,12 @@ export function PlayerCardHud({ session, rules, control, mp, cooldownUntil }: {
       {cooldownUntil && <CooldownLine key={cooldownUntil} until={cooldownUntil} />}
       {avatar?.controller.kind === 'Agent' && <Gauge name="HP" value={avatar.controller.hp} max={rules?.hpMax} />}
       <Gauge name="MP" value={mp} max={rules?.mpMax} />
-      {avatar && <div className="flex items-center justify-between gap-2 text-[11px] text-muted @max-[640px]:hidden">
-        <span data-testid="hud-tile" className="font-hud tabular-nums">({avatar.tile.x}, {avatar.tile.y})</span>
-        {route ? <span data-testid="move-target" className="tabular-nums">→ ({route.target.x}, {route.target.y}) · 还剩 {route.remaining} 步</span>
-          : avatar.controller.kind === 'Human' && <span data-testid="hp-immune">人类操控时不会被驱赶</span>}
-      </div>}
+      {avatar && <p className="m-0 flex items-baseline gap-1.5 text-[11px] text-muted">
+        <b className="truncate text-xs text-text">{sceneName(avatar.scene)}</b>
+        <span data-testid="hud-tile" className="font-hud text-[10px] tabular-nums @max-[640px]:hidden">({avatar.tile.x}, {avatar.tile.y})</span>
+        {route ? <span data-testid="move-target" className="ml-auto shrink-0 tabular-nums">还有 {route.remaining} 步</span>
+          : <SkyLabel />}
+      </p>}
     </div>
     {/* 入口始终摆在外面：窗口再小也不收进菜单。 */}
     <nav aria-label="玩家名片" className="-mx-1 -mb-1 mt-1.5 flex items-stretch border-t-2 border-dotted border-line pt-1">

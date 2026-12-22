@@ -24,7 +24,7 @@ type Props = Shared & (
 )
 export const DOCK_WIDTH_PX = 360
 const labels = { list:'消息', contacts:'通讯录', requests:'请求' }
-const small = 'min-h-7! px-2! text-xs! aria-pressed:bg-raise-2! max-md:min-h-10! max-md:min-w-10!'
+const small = 'min-h-7! px-2! text-xs! aria-pressed:bg-raise-2! max-md:min-h-10! max-md:min-w-10! pointer-coarse:min-h-10! pointer-coarse:min-w-10!'
 
 export function ChatDock(props: Props): React.JSX.Element {
   const chat = useChat()

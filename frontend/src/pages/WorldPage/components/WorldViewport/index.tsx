@@ -29,7 +29,6 @@ import type { WorldControl } from '../../objects/WorldControl'
 import type { SceneArt } from '../../objects/map/SceneArt'
 import type { TerrainGrid } from '../../objects/map/TerrainGrid'
 import { avatarLook } from './functions/avatarLook'
-import { clockHour, skyAt } from './functions/daylight'
 import { pickTile } from './functions/pickTile'
 import { orderOnTile, visibleAvatars, visibleCircles } from './functions/visibleScene'
 import type { WorldCanvas } from './objects/WorldCanvas'
@@ -57,22 +56,14 @@ type Props = {
 
 function WorldStatus({ info, connection, nearby, away, grid, terrainError }:
   Pick<Props, 'info' | 'connection' | 'grid' | 'terrainError'> & { nearby: number; away: boolean }) {
-  const [time, setTime] = useState(() => new Date())
-  useEffect(() => {
-    const timer = window.setInterval(() => setTime(new Date()), 60_000)
-    return () => window.clearInterval(timer)
-  }, [])
-  const sky = skyAt(clockHour(time, location.search, navigator.webdriver))
   const message = connection.kind === 'live' ? '已连接' : connection.kind === 'lost' ? '重连中' :
     connection.kind === 'stopped' ? '连接中断' : '连接中'
   const problem = info.kind === 'failed' || connection.kind === 'lost' || connection.kind === 'stopped' || terrainError
-  const scene = grid ? sceneName(grid.scene) : '加载地图中'
   return <p data-testid="world-status" title={grid?.attribution}
-    className={`pointer-events-none absolute bottom-3 left-3 z-[5] m-0 flex items-center gap-1.5 rounded-[3px] border border-edge/30 bg-panel/90 px-2 py-0.5 text-[11px] leading-4 ${problem
+    className={`hud-scale pointer-events-none absolute bottom-3 left-3 z-[5] m-0 flex items-center gap-1.5 rounded-[3px] border border-edge/30 bg-panel/90 px-2 py-0.5 text-[11px] leading-4 ${problem
       ? 'font-bold text-danger @max-[800px]:bottom-auto @max-[800px]:top-[190px]' : 'text-muted @max-[800px]:hidden [@media(max-height:480px)]:bottom-[84px]'}`}>
     <span aria-hidden="true" className={`size-2 rounded-[1px] ${connection.kind === 'live' ? 'bg-forming' : problem ? 'bg-danger' : 'bg-settled'}`} />
-    <span>{sky.label}</span>
-    <span>{scene}</span>
+    {!grid && <span>加载地图中</span>}
     {away && <span data-testid="monitor-away">角色不在世界中</span>}
     <span data-testid="connection-state">{message}</span>
     <span data-testid="nearby-count">附近 {nearby} 人</span>

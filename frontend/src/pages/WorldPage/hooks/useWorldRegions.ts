@@ -20,6 +20,7 @@ import type { WorldViewport } from '../components/WorldViewport'
 import { visibleAvatars } from '../components/WorldViewport/functions/visibleScene'
 import type { ActionBar } from '../components/control/ActionBar'
 import type { GateBanner } from '../components/control/GateBanner'
+import type { PlaceActions } from '../components/control/PlaceActions'
 import type { PlayerCardHud } from '../components/control/PlayerCardHud'
 import type { PlayerPopover } from '../components/social/PlayerPopover'
 import { worldControl } from '../functions/control/worldControl'
@@ -44,6 +45,7 @@ type LocationView =
       kind: 'scene'
       viewport: Omit<ComponentProps<typeof WorldViewport>, 'canvas' | 'send'>
       minimap: ComponentProps<typeof MinimapCorner>
+      place: ComponentProps<typeof PlaceActions>
       portal: ComponentProps<typeof PortalPrompt>
       popover: ComponentProps<typeof PlayerPopover> | null
       bigMap: ComponentProps<typeof BigMapOverlay> | null
@@ -121,9 +123,7 @@ export function useWorldRegions(session: ReturnType<typeof useWorldSession>, tra
   }
   const banner: ComponentProps<typeof GateBanner> = { gate, rules }
   const bar: ComponentProps<typeof ActionBar> = {
-    signedIn: accountId !== null, control, nearby, delegation, refresh, openMap: big.toggle,
-    previewCampus: () => setPreview(true),
-    leave: scene && control.canTravel && !busy ? campus.leave : null
+    signedIn: accountId !== null, control, nearby, delegation, refresh, openMap: big.toggle
   }
   const leaveError = travel.state.kind === 'failed' && travel.state.selection.target.kind === 'leave'
     ? describeFailure(travel.state.failure) : null
@@ -172,6 +172,10 @@ export function useWorldRegions(session: ReturnType<typeof useWorldSession>, tra
         }
       },
       minimap: { map, grid, art, you: here, crowds, openMap: big.toggle },
+      place: {
+        previewCampus: () => setPreview(true),
+        leave: scene && control.canTravel && !busy && delegation.command.kind !== 'submitting' ? campus.leave : null
+      },
       portal: { portal, canUse: !blocked && control.canMove },
       popover: inView && picked ? { ...picked, onClose: () => setPicked(null), refresh } : null,
       bigMap: big.state.kind === 'open' ? {
