@@ -315,7 +315,8 @@ export async function mountWorldCanvas(
       wake()
     },
     markTarget(tile) {
-      if (!mounted || !frame?.visible.has(tileIndex(grid, tile)) || !canStand(grid, tile)) return
+      const i = tileIndex(grid, tile)
+      if (!mounted || !frame?.visible.has(i) || (!canStand(grid, tile) && !grid.portals.has(i))) return
       rejection = null
       targetMark = { tile, paintedAt: null }
       wake()

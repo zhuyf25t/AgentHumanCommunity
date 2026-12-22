@@ -23,7 +23,7 @@ import { worldControl } from '../../functions/control/worldControl'
 import { tileCenter } from '../../functions/map/camera'
 import { canStand, tileIndex } from '../../functions/map/terrain'
 import { visibleTiles } from '../../functions/map/vision'
-import { usePilotMovement } from '../../hooks/control/usePilotMovement'
+import { usePilotMovement, type DoorControl } from '../../hooks/control/usePilotMovement'
 import type { WorldControl } from '../../objects/WorldControl'
 import type { SceneArt } from '../../objects/map/SceneArt'
 import type { TerrainGrid } from '../../objects/map/TerrainGrid'
@@ -34,6 +34,7 @@ import { orderOnTile, visibleAvatars, visibleCircles } from './functions/visible
 import type { WorldCanvas } from './objects/WorldCanvas'
 import type { WorldFrame } from './objects/WorldFrame'
 import { ScreenReaderList } from './ScreenReaderList'
+import { useSteadyFrame } from './useSteadyFrame'
 import { useWorldCanvas } from './useWorldCanvas'
 
 type Props = {
@@ -47,7 +48,7 @@ type Props = {
   send: WorldSender
   others: ReadonlyMap<AccountId, AvatarView>
   canvas: RefObject<WorldCanvas | null>
-  onDoor: (entrance: Tile) => void
+  doors: DoorControl
   suspended: boolean
   onPick: (id: AccountId, at: { x: number; y: number }) => void
 }
@@ -119,14 +120,15 @@ function useSceneFrame({ info, grid, others, control }: Props) {
 }
 
 export function WorldViewport(props: Props) {
-  const { info, grid, art, terrainError, control, connection, canvas, send, suspended } = props
+  const { info, grid, art, terrainError, control, connection, canvas, send, suspended, doors } = props
   const host = useRef<HTMLDivElement>(null)
   const revision = useLiveWorldSelect(live => live.gate?.presence.revision)
   const { rules, mine, visible, avatars, looks, circles } = useSceneFrame(props)
-  const position = usePilotMovement(grid, rules, control.canMove && !!mine, suspended, send)
-  const frame = useMemo<WorldFrame | null>(() => looks && mine ? {
+  const position = usePilotMovement(grid, rules, control.canMove && !!mine, suspended, send, doors)
+  const latest = useMemo<WorldFrame | null>(() => looks && mine ? {
     ...looks, center: position ?? tileCenter(mine.tile), visible, circles
   } : null, [mine, position, looks, visible, circles])
+  const frame = useSteadyFrame(latest, revision)
   const rendering = useWorldCanvas(host, canvas, grid, art, frame)
   const [inspect, setInspect] = useState<{ tile: Tile; text: string; source: SceneArt } | null>(null)
   const movement = useRef<AbortController | null>(null)
@@ -140,7 +142,8 @@ export function WorldViewport(props: Props) {
     movement.current = null
   }, [connection, revision, grid, suspended])
 
-  async function walk(target: Tile) {
+  // mark 是玩家点中的格子。点门时角色走到门前格，标记仍落在门上。
+  async function walk(target: Tile, mark = target) {
     const live = getLiveWorldSnap()
     const expected = live.gate?.presence.revision
     const current = worldControl(live, Date.now())
@@ -150,7 +153,8 @@ export function WorldViewport(props: Props) {
         current.avatar.scene !== grid.scene || suspended || !rendering.ready || send.kind !== 'pilot') return
     const valid = visibleTiles(grid, current.avatar.tile, world.rules.visionRadius)
     if (grid.release !== world.release || !valid.has(tileIndex(grid, target)) || !canStand(grid, target)) {
-      canvas.current?.flashRejected(target)
+      canvas.current?.flashRejected(mark)
+      doors.cancel()
       return
     }
     const session = getSessionVersion()
@@ -158,7 +162,7 @@ export function WorldViewport(props: Props) {
     const batch = new AbortController()
     movement.current = batch
     const input = MoveToRequestSchema.parse({ target: TileSchema.parse(target), expected })
-    canvas.current?.markTarget(input.target)
+    canvas.current?.markTarget(mark)
     const result = await new MoveToAPI(live.lease, input).send(batch.signal)
     const next = getLiveWorldSnap()
     if (movement.current !== batch || batch.signal.aborted || getSessionVersion() !== session ||
@@ -166,7 +170,10 @@ export function WorldViewport(props: Props) {
         next.gate?.presence.revision !== expected || next.lease !== live.lease) return
     movement.current = null
     // 受理票据不改变角色位置，路线和实际落点始终取自 Status。
-    if (result.kind === 'failed') canvas.current?.flashRejected(target)
+    if (result.kind === 'failed') {
+      canvas.current?.flashRejected(mark)
+      doors.cancel()
+    }
   }
 
   function pick(event: MouseEvent<HTMLDivElement>) {
@@ -178,6 +185,7 @@ export function WorldViewport(props: Props) {
     if (!tile) return
     const selection = pickTile(tile, grid, art, visible, avatars, control.canMove)
     setInspect(null)
+    if (selection.kind !== 'portal' && selection.kind !== 'ignore') doors.cancel()
     switch (selection.kind) {
       case 'people': {
         const id = selection.ids[0]
@@ -185,7 +193,13 @@ export function WorldViewport(props: Props) {
         if (id) props.onPick(id, { x: event.clientX - rect.left, y: event.clientY - rect.top })
         break
       }
-      case 'portal': props.onDoor(selection.entrance); break
+      case 'portal': {
+        if (!control.canMove) break
+        const stand = doors.open(selection.entrance)
+        if (stand) void walk(stand, selection.entrance)
+        else canvas.current?.markTarget(selection.entrance)
+        break
+      }
       case 'inspect': setInspect({ tile, text: selection.text, source: art }); break
       case 'walk': void walk(selection.target); break
       case 'reject': canvas.current?.flashRejected(tile); break
@@ -216,6 +230,6 @@ export function WorldViewport(props: Props) {
       </div>
     </aside>}
     <WorldStatus info={info} connection={connection} grid={grid} terrainError={terrainError}
-      nearby={avatars.length} away={control.away} />
+      nearby={avatars.length} away={control.away && connection.kind === 'live'} />
   </section>
 }

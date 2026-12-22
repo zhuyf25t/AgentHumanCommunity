@@ -5,11 +5,11 @@ import type { Tile } from '@/apis/world/objects/Tile'
 import type { Facing } from '@/apis/world/objects/movement/Facing'
 import type { WalkSeq } from '@/apis/world/objects/movement/WalkSeq'
 import { getLiveWorldSnap, subscribeLiveWorld, useLiveWorldSelect } from '@/features/world/stores/liveWorldStore'
-import { interpolate, replayPending } from '../../functions/control/pilot'
+import { interpolate, nextTile, replayPending } from '../../functions/control/pilot'
 import { worldControl } from '../../functions/control/worldControl'
 import { editing, worldKey } from '../../functions/control/worldKeys'
 import { tileCenter } from '../../functions/map/camera'
-import { canStand } from '../../functions/map/terrain'
+import { canStand, portalAt } from '../../functions/map/terrain'
 import type { PendingStep } from '../../objects/PendingStep'
 import type { Pos } from '../../objects/map/Pos'
 import type { TerrainGrid } from '../../objects/map/TerrainGrid'
@@ -24,10 +24,17 @@ function sendStop(send: WorldSender): WalkSeq | null {
   return send.kind === 'pilot' ? send.stop() : null
 }
 
+export type DoorControl = {
+  open: (entrance: Tile) => Tile | null
+  cancel: () => void
+}
+
 export function usePilotMovement(
   grid: TerrainGrid | null, rules: GameRules | null,
-  canMove: boolean, suspended: boolean, send: WorldSender
+  canMove: boolean, suspended: boolean, send: WorldSender, doors?: DoorControl
 ): Pos | null {
+  const latestDoors = useRef(doors)
+  useLayoutEffect(() => { latestDoors.current = doors })
   const grant = useLiveWorldSelect(live => live.connection)
   const revision = useLiveWorldSelect(live => live.gate?.presence.revision)
   const [position, setPosition] = useState<Pos | null>(null)
@@ -146,9 +153,19 @@ export function usePilotMovement(
       repeat = undefined
       const direction = Array.from(held.values()).at(-1)
       if (!direction || paused.current || document.hidden) return
-      if (!currentTile()) { reset(); return }
+      const tile = currentTile()
+      if (!tile) { reset(); return }
       const now = Date.now()
-      if (now - lastStep >= stepMs && pending.length < 4 && stopSeq === null) {
+      // 门格站不上去。确认自己就在门边后，朝门再走一步就是过门，不发送必然被拒的步子。
+      const at = replayPending(tile, getLiveWorldSnap().resolvedThrough, pending, stopSeq, t => canStand(terrain, t)).to
+      const ahead = (direction === 'W' && at.x === 0) || (direction === 'N' && at.y === 0) ? null : nextTile(at, direction)
+      const door = latestDoors.current && ahead && portalAt(terrain, ahead) ? ahead : null
+      if (door && !pending.length && stopSeq === null) {
+        clearKeys()
+        latestDoors.current?.open(door)
+        return
+      }
+      if (!door && now - lastStep >= stepMs && pending.length < 4 && stopSeq === null) {
         const step = sendStep(send, direction, now)
         if (!step || !currentTile()) { reset(); sync(); return }
         pending = [...pending, step]
@@ -168,6 +185,7 @@ export function usePilotMovement(
       const action = worldKey(e)
       if (!action || action === 'map') return
       e.preventDefault()
+      latestDoors.current?.cancel()
       if (action === 'close') { stop(true); return }
       if (held.has(e.code)) return
       held.set(e.code, action)

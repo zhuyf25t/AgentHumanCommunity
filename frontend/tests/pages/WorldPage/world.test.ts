@@ -17,6 +17,8 @@ import { interpolate, replayPending } from '@/pages/WorldPage/functions/control/
 import { teleportCost, teleportPreview } from '@/pages/WorldPage/functions/control/teleport'
 import { worldControl } from '@/pages/WorldPage/functions/control/worldControl'
 import { worldKey } from '@/pages/WorldPage/functions/control/worldKeys'
+import { doorstep } from '@/pages/WorldPage/functions/map/doorstep'
+import { visibleTiles } from '@/pages/WorldPage/functions/map/vision'
 import { tileCenter } from '@/pages/WorldPage/functions/map/camera'
 import { useMpEstimate } from '@/pages/WorldPage/hooks/control/useMpEstimate'
 import { usePilotMovement } from '@/pages/WorldPage/hooks/control/usePilotMovement'
@@ -190,20 +192,77 @@ const ok = { kind: 'succeeded', result: self } satisfies Outcome<SelfStatus>
 const expired = { kind: 'failed', failure: { kind: 'command', error: { kind: 'Unauthenticated' } } } satisfies Outcome<SelfStatus>
 
 describe('同页转场锁与响应归属', () => {
-  it('点击提示不提交，只有相邻确认才发包。双击、同时退区与旧授权回包不释放锁', async () => {
+  it('点远处的门先走到门前，中途换版本号仍继续，站到门边才过门且只发一次', async () => {
+    const { frame } = connect()
+    const far = { ...self, avatar: { ...self.avatar, tile: tile(8, 5) } }
+    act(() => frame({ kind: 'Status', revision, self: far }))
+    const call = vi.spyOn(UsePortalAPI.prototype, 'send').mockResolvedValue(ok)
+    const { result } = renderHook(travelView)
+    let stand: unknown
+    act(() => { stand = result.current.portal.open(door) })
+    expect(stand).toEqual(tile(5, 5))
+    expect(result.current.portal.notice).toContain('正在走到门前')
+    act(() => frame({ kind: 'GateChanged', gate: { ...gate, presence: { ...gate.presence, revision: nextRevision } } }))
+    act(() => frame({ kind: 'Status', revision: nextRevision, self: { ...far, avatar: { ...far.avatar, tile: tile(6, 5) } } }))
+    expect(call).not.toHaveBeenCalled()
+    await act(async () => frame({ kind: 'Status', revision: nextRevision, self }))
+    expect(call).toHaveBeenCalledTimes(1)
+    await act(async () => frame({ kind: 'Status', revision: nextRevision, self }))
+    expect(call).toHaveBeenCalledTimes(1)
+  })
+
+  it('走向门的途中改做别的事，到了门边也不会过门', async () => {
+    const { frame } = connect()
+    act(() => frame({ kind: 'Status', revision, self: { ...self, avatar: { ...self.avatar, tile: tile(8, 5) } } }))
+    const call = vi.spyOn(UsePortalAPI.prototype, 'send').mockResolvedValue(ok)
+    const { result } = renderHook(travelView)
+    act(() => { result.current.portal.open(door) })
+    act(() => result.current.portal.cancel())
+    await act(async () => frame({ kind: 'Status', revision, self }))
+    expect(call).not.toHaveBeenCalled()
+  })
+
+  it('在门边朝门走就是过门，不发送走不动的步子。没有门的方向照常走', () => {
+    const { sender, frames } = connect()
+    const doors = { open: vi.fn(() => null), cancel: vi.fn() }
+    renderHook(() => usePilotMovement(grid, rules, true, false, sender, doors))
+    down('KeyA')
+    advance(1200)
+    expect(doors.open).toHaveBeenCalledTimes(1)
+    expect(doors.open).toHaveBeenCalledWith(door)
+    expect(frames).toEqual([])
+    up('KeyA')
+    down('KeyD')
+    expect(frames).toMatchObject([{ kind: 'Walk', input: { direction: 'E' } }])
+    expect(doors.cancel).toHaveBeenCalledTimes(2)
+  })
+
+  it('门前格避开别人和障碍，被围住时不给出落点', () => {
+    const from = tile(8, 5)
+    const visible = visibleTiles(grid, from, rules.visionRadius)
+    const at = (x: number, y: number) => y * grid.width + x
+    expect(doorstep(grid, from, door, visible, new Set())).toEqual(tile(5, 5))
+    expect(doorstep(grid, from, door, visible, new Set([at(5, 5)]))).not.toEqual(tile(5, 5))
+    expect(doorstep(grid, from, door, visible, new Set([at(5, 5), at(3, 5), at(4, 4), at(4, 6)]))).toBeNull()
+    const cells = grid.cells.map((cell, i) =>
+      [at(7, 5), at(9, 5), at(8, 4), at(8, 6)].includes(i) ? 'OpaqueBarrier' as const : cell)
+    expect(doorstep({ ...grid, cells }, from, door, visible, new Set())).toBeNull()
+  })
+
+  it('不相邻的门不会直接发包，在门边点门才过门。双击、同时退区与旧授权回包不释放锁', async () => {
     const { frame } = connect()
     const first = deferred()
     const second = deferred()
     const portal = vi.spyOn(UsePortalAPI.prototype, 'send').mockReturnValueOnce(first.result).mockReturnValueOnce(second.result)
     const leave = vi.spyOn(LeaveWorldAPI.prototype, 'send')
     const { result } = renderHook(travelView)
-    act(() => { result.current.portal.hint(door); result.current.portal.confirm(tile(4, 4)) })
+    act(() => { result.current.portal.open(tile(9, 9)); result.current.portal.confirm(tile(4, 4)) })
     expect(portal).not.toHaveBeenCalled()
     const selection = selectTravel(getLiveWorldSnap(), { kind: 'leave' })
     if (!selection) throw new Error('缺少有效主控')
     act(() => {
-      result.current.portal.confirm(door)
-      result.current.portal.confirm(door)
+      result.current.portal.open(door)
+      result.current.portal.open(door)
       void result.current.travel.submit(selection, () => true)
     })
     expect(portal).toHaveBeenCalledTimes(1)

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { getSessionVersion } from '@/app/session/sessionStore'
 import { PixelButton } from '@/components/ui/PixelButton'
+import { PixelPanel } from '@/components/ui/PixelPanel'
 import { ChatDock } from '@/features/chat/ChatDock'
 import { useChat } from '@/features/chat/chatStore'
 import { useLoadWorldInfo } from '@/features/world/hooks/useLoadWorldInfo'
@@ -21,6 +22,7 @@ import { PlayerCardHud } from './components/control/PlayerCardHud'
 import { CircleBanner } from './components/social/CircleBanner'
 import { InvitationPrompts } from './components/social/InvitationPrompts'
 import { PlayerPopover } from './components/social/PlayerPopover'
+import { useSeatRecovery } from './hooks/control/useSeatRecovery'
 import { useTravel } from './hooks/travel/useTravel'
 import { useWorldSession } from './hooks/useWorldSession'
 import { useWorldRegions } from './hooks/useWorldRegions'
@@ -31,8 +33,9 @@ export default function WorldPage() {
   const rules = useWorldInfo()?.rules ?? null
   const session = useWorldSession(event => playWorldEffect(canvas.current, event, rules))
   const travel = useTravel()
-  const { location, hud, bar, banner, revision, leaveError, preview } = useWorldRegions(session, travel)
+  const { location, scene, hud, bar, banner, revision, leaveError, preview } = useWorldRegions(session, travel)
   const { accountId, send, refresh, conversation } = session
+  const recovering = useSeatRecovery(accountId, send)
   const { expanded, global } = useChat()
   const nearby = useNearby()
   useLayoutEffect(() => {
@@ -40,7 +43,7 @@ export default function WorldPage() {
     document.body.style.overflow = 'hidden'
     return () => { document.body.style.overflow = previous }
   }, [])
-  if (send.kind === 'occupied') return <OccupiedNotice takeOver={send.takeOver} />
+  if (send.kind === 'occupied' && !recovering) return <OccupiedNotice takeOver={send.takeOver} />
   return <main data-testid="world-page" className="fixed inset-0 flex overflow-hidden bg-ground text-text">
     <section className="@container relative min-w-0 flex-1">
       {location.kind === 'waiting' && <div className="absolute inset-0 grid place-content-center justify-items-center gap-3 text-sm text-muted">
@@ -49,9 +52,14 @@ export default function WorldPage() {
       </div>}
       {location.kind === 'atlas' && <CampusAtlas key={'atlas-' + revision} {...location.atlas} />}
       {location.kind === 'scene' && <>
-        <WorldViewport key={revision} {...location.viewport} canvas={canvas} send={send} />
+        <WorldViewport key={scene} {...location.viewport} canvas={canvas} send={send} />
         <MinimapCorner {...location.minimap} />
         <PortalPrompt {...location.portal} />
+        {location.offline && <PixelPanel
+          className="absolute top-1/3 left-1/2 z-20 grid w-max max-w-[90%] -translate-x-1/2 justify-items-center gap-2 p-3 text-sm">
+          <p role="status">{location.offline.notice}</p>
+          {location.offline.retry && <PixelButton onClick={location.offline.retry}>重新连接</PixelButton>}
+        </PixelPanel>}
         {location.popover && <PlayerPopover key={location.popover.accountId} {...location.popover} />}
       </>}
       <PlayerCardHud key={getSessionVersion()} {...hud} />
@@ -64,7 +72,7 @@ export default function WorldPage() {
         <CircleBanner refresh={refresh} />
         {leaveError && <p className="rounded-control bg-panel p-2 text-xs text-danger" role="status">{leaveError}</p>}
       </div>
-      <ActionBar key={'actions-' + revision} {...bar} />
+      <ActionBar key={'actions-' + (scene ?? revision)} {...bar} />
     </section>
     <ChatDock variant="world" accountId={accountId} nearby={nearby}
       conversation={conversation} refresh={refresh}

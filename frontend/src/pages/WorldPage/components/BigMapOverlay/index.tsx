@@ -76,7 +76,7 @@ export function BigMapOverlay(props: Props) {
 
   const preview = teleportPreview(control, grid, selected, mp, rules)
   const walkable = selected && grid && canStand(grid, selected)
-  const reason = selected && grid && portalAt(grid, selected) ? '请走到门旁，再选择通过' : preview.reason
+  const reason = selected && grid && portalAt(grid, selected) ? '回到场景里直接点这扇门就能过去' : preview.reason
   const blockedHere = !selected || !grid ? reason : portalAt(grid, selected) ? '门要走过去' : walkable ? reason : '站不下，换块空地'
   const failure = teleport?.state.kind === 'failed' && teleport.state !== dismissed &&
     teleport.state.selection.target.kind === 'teleport' ? teleportFailure(teleport.state.failure) : null

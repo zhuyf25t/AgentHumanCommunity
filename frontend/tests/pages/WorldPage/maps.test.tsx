@@ -169,7 +169,7 @@ it('人群按钮只选点，定位门不能穿越，坐标校验通过后再确�
   expect(zoomTo).toHaveBeenCalledWith(3)
   expect(confirm).not.toHaveBeenCalled()
   screen.rerender(<BigMapOverlay {...props} selected={tile(4, 4)} />)
-  expect(screen.getByText('请走到门旁，再选择通过')).toBeTruthy()
+  expect(screen.getByText('回到场景里直接点这扇门就能过去')).toBeTruthy()
   fireEvent.click(screen.getByTestId('teleport-confirm'))
   expect(confirm).not.toHaveBeenCalled()
   expect(screen.queryByTestId('teleport-here')).toBeNull()

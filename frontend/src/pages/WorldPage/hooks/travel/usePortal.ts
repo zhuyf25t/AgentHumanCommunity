@@ -5,6 +5,7 @@ import type { LiveWorld } from '@/features/world/objects/LiveWorld'
 import { getWorldInfoSnap, useWorldInfo } from '@/features/world/stores/worldStore'
 import { describeFailure } from '@/platform/http/describeFailure'
 import { nextTile } from '../../functions/control/pilot'
+import { doorstep } from '../../functions/map/doorstep'
 import { portalAt, tileIndex } from '../../functions/map/terrain'
 import { visibleTiles } from '../../functions/map/vision'
 import type { TravelState } from '../../objects/TravelState'
@@ -33,18 +34,24 @@ function adjacent(grid: TerrainGrid | null, live: LiveWorld): readonly PortalBri
   return choices
 }
 
+type Heading = { entrance: Tile; stand: Tile; grid: TerrainGrid; grant: LiveWorld['connection'] }
+
 export function usePortal(
   grid: TerrainGrid | null, live: LiveWorld, blocked: boolean, travel: TravelController
 ): {
   choices: readonly PortalBrief[]
   state: TravelState
   notice: string | null
-  hint: (entrance: Tile) => void
+  /** 点门：在门边就直接过门，否则返回应当走去的门前格。走不到时返回 null 并给出提示。 */
+  open: (entrance: Tile) => Tile | null
+  cancel: () => void
   confirm: (entrance: Tile) => void
 } {
   const info = useWorldInfo()
   const choices = adjacent(grid, live)
   const [hintText, setHintText] = useState<string | null>(null)
+  const [heading, setHeading] = useState<Heading | null>(null)
+  const walked = useRef(false)
   const active = useRef(false)
   const tile = live.self?.avatar.tile
   const revision = live.gate?.presence.revision
@@ -54,7 +61,7 @@ export function usePortal(
     return () => { active.current = false }
   }, [blocked, grid, live.connection, revision, tile?.x, tile?.y])
   const { state } = travel
-  let notice = hintText
+  let notice = heading ? '正在走到门前…' : hintText
   if (state.kind === 'failed') {
     const target = state.selection.target
     if (target.kind === 'portal' && choices.some(item => sameTile(item.entrance, target.entrance))) {
@@ -64,10 +71,28 @@ export function usePortal(
     }
   }
 
-  // 点门只提示。提交必须来自对应入口的独立确认按钮。
-  function hint(entrance: Tile) {
-    if (!blocked) setHintText(choices.some(item => sameTile(item.entrance, entrance))
-      ? '请点「通过此门」确认' : '请先走到门的正旁边')
+  function open(entrance: Tile): Tile | null {
+    cancel()
+    if (blocked) return null
+    if (choices.some(item => sameTile(item.entrance, entrance))) {
+      confirm(entrance)
+      return null
+    }
+    const avatar = live.self?.avatar
+    if (!grid || !info || !avatar || avatar.scene !== grid.scene) return null
+    const taken = new Set([...live.others.values()].map(other => tileIndex(grid, other.tile)))
+    const stand = doorstep(grid, avatar.tile, entrance,
+      visibleTiles(grid, avatar.tile, info.rules.visionRadius), taken)
+    if (!stand) {
+      setHintText('现在走不到那扇门前')
+      return null
+    }
+    setHeading({ entrance, stand, grid, grant: live.connection })
+    return stand
+  }
+  function cancel() {
+    setHeading(null)
+    setHintText(null)
   }
   const authorizations = choices.map(item => ({
     ...item, selection: selectTravel(live, { kind: 'portal', entrance: item.entrance })
@@ -78,5 +103,21 @@ export function usePortal(
     void travel.submit(selected.selection, latest => adjacent(grid, latest).some(item =>
       item.destination === selected.destination && sameTile(item.entrance, selected.entrance)))
   }
-  return { choices, state, notice, hint, confirm }
+  // 走路本身会更换位置版本，所以只在换连接、换场景或被浮层打断时放弃，到达后用最新授权过门。
+  const walking = !!live.self?.route
+  const placed = !!live.self
+  useLayoutEffect(() => {
+    if (!heading) { walked.current = false; return }
+    if (blocked || live.connection !== heading.grant || grid !== heading.grid) { setHeading(null); return }
+    if (!placed || !tile) return
+    if (sameTile(tile, heading.stand)) {
+      setHeading(null)
+      confirm(heading.entrance)
+    } else if (walking) walked.current = true
+    else if (walked.current) {
+      setHeading(null)
+      setHintText('没能走到门前，请再点一次门')
+    }
+  }, [heading, blocked, live.connection, grid, placed, walking, revision, tile?.x, tile?.y])
+  return { choices, state, notice, open, cancel, confirm }
 }

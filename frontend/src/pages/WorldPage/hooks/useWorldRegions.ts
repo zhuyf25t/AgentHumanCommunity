@@ -1,5 +1,8 @@
 import { useLayoutEffect, useMemo, useState, useSyncExternalStore, type ComponentProps } from 'react'
 import { useNavigate } from 'react-router'
+import type { AccountId } from '@/apis/identity/objects/AccountId'
+import type { Tile } from '@/apis/world/objects/Tile'
+import type { SceneId } from '@/apis/world/objects/campus/SceneId'
 import { useSession } from '@/app/session/sessionStore'
 import { useChat } from '@/features/chat/chatStore'
 import { useSocial } from '@/features/social/socialStore'
@@ -32,6 +35,8 @@ import { useCrowds } from './useCrowds'
 import { useTerrainGrid } from './useTerrainGrid'
 import type { useWorldSession } from './useWorldSession'
 
+type Place = { accountId: AccountId; scene: SceneId; tile: Tile }
+
 type LocationView =
   | { kind: 'waiting'; notice: string; retry?: () => void }
   | { kind: 'atlas'; atlas: ComponentProps<typeof CampusAtlas> }
@@ -42,6 +47,7 @@ type LocationView =
       portal: ComponentProps<typeof PortalPrompt>
       popover: ComponentProps<typeof PlayerPopover> | null
       bigMap: ComponentProps<typeof BigMapOverlay> | null
+      offline: { notice: string; retry?: () => void } | null
     }
 
 type PickedPlayer = Pick<ComponentProps<typeof PlayerPopover>, 'accountId' | 'at'>
@@ -68,12 +74,22 @@ export function useWorldRegions(session: ReturnType<typeof useWorldSession>, tra
     connection.view === 'world' && send.kind !== 'occupied'
   const scene = online ? gate?.presence.scene : undefined
   const revision = gate?.presence.revision
-  const map = world?.maps.find(item => item.scene === scene) ?? null
+  const tile = self && scene && self.avatar.scene === scene ? self.avatar.tile : null
+  // 换位置版本或短暂断线时，仍把上次所在的场景留在屏幕上。只用于显示，不据此发出任何操作。
+  const [last, setLast] = useState<Place | null>(null)
+  if (accountId && scene && tile) {
+    if (last?.accountId !== accountId || last.scene !== scene || last.tile.x !== tile.x || last.tile.y !== tile.y) {
+      setLast({ accountId, scene, tile })
+    }
+  } else if (last && (accountId !== last.accountId || (online && scene !== last.scene))) setLast(null)
+  const place = last && last.accountId === accountId && (!online || scene === last.scene) ? last : null
+  const shown = scene ?? place?.scene
+  const here = tile ?? place?.tile ?? null
+  const map = world?.maps.find(item => item.scene === shown) ?? null
   const terrain = useTerrainGrid(map, active)
-  const ready = terrain.kind === 'ready' && terrain.grid.scene === scene ? terrain : null
+  const ready = terrain.kind === 'ready' && terrain.grid.scene === shown ? terrain : null
   const grid = ready?.grid ?? null
   const art = ready?.art ?? null
-  const tile = self && self.avatar.scene === scene ? self.avatar.tile : null
   const sceneMp = useMpEstimate(rules)
   const mp = !online ? null : scene ? sceneMp : snapshot?.mp ?? null
   const crowds = useCrowds(scene ? accountId : null)
@@ -116,15 +132,15 @@ export function useWorldRegions(session: ReturnType<typeof useWorldSession>, tra
     if (auth.kind === 'anonymous') {
       return { kind: 'atlas', atlas: { kind: 'preview', guest: true, close: () => navigate('/welcome') } }
     }
-    if (!online) {
-      if (connection.kind === 'stopped') {
-        return { kind: 'waiting', notice: '连接已中断，请重新连接校园。', retry: () => window.location.reload() }
-      }
-      return { kind: 'waiting', notice: connection.kind === 'lost' ? '连接已断开，正在重连…' : '正在连接校园…' }
-    }
+    const offline = online ? null
+      : connection.kind === 'stopped'
+        ? { notice: '连接已中断，请重新连接校园。', retry: () => window.location.reload() }
+        : { notice: send.kind === 'occupied' ? '正在恢复操控…'
+          : connection.kind === 'lost' ? '连接已断开，正在重连…' : '正在连接校园…' }
+    if (offline && !(place && rules && map)) return { kind: 'waiting', ...offline }
     if (info.kind === 'failed') return { kind: 'waiting', notice: describeFailure(info.failure), retry: retryWorldInfo }
     if (!rules) return { kind: 'waiting', notice: '正在加载校园信息…' }
-    if (!scene) {
+    if (!shown) {
       if (snapshot) return {
         kind: 'atlas',
         atlas: {
@@ -139,14 +155,15 @@ export function useWorldRegions(session: ReturnType<typeof useWorldSession>, tra
       }
     }
     if (!map) return { kind: 'waiting', notice: '缺少当前场景，请刷新地图资源。', retry: () => window.location.reload() }
-    if (!tile) return { kind: 'waiting', notice: '正在确认角色位置…' }
+    if (!here) return { kind: 'waiting', notice: '正在确认角色位置…' }
     return {
-      kind: 'scene',
+      kind: 'scene', offline,
       viewport: {
         info, grid, control, connection, art, others: live.others,
         terrainError: terrain.kind === 'failed' ? terrain.reason : ready?.warning ?? null,
         ...(terrain.kind === 'failed' ? { onRetryTerrain: terrain.retry } : {}),
-        onDoor: portal.hint, suspended: blocked || busy || !!inView || grid?.release !== world?.release,
+        doors: { open: portal.open, cancel: portal.cancel },
+        suspended: !online || blocked || busy || !!inView || grid?.release !== world?.release,
         onPick(id, at) {
           const now = getLiveWorldSnap()
           if (now.connection === connection && now.gate?.presence.revision === revision && now.others.has(id)) {
@@ -154,18 +171,18 @@ export function useWorldRegions(session: ReturnType<typeof useWorldSession>, tra
           }
         }
       },
-      minimap: { map, grid, art, you: tile, crowds, openMap: big.toggle },
+      minimap: { map, grid, art, you: here, crowds, openMap: big.toggle },
       portal: { portal, canUse: !blocked && control.canMove },
       popover: inView && picked ? { ...picked, onClose: () => setPicked(null), refresh } : null,
       bigMap: big.state.kind === 'open' ? {
-        map, grid, art, rules, control, you: tile, mp, crowds, zoom: big.state.zoom,
+        map, grid, art, rules, control, you: here, mp, crowds, zoom: big.state.zoom,
         selected: big.state.selected, select: next => { if (!busy) big.select(next) },
         zoomTo: big.zoomTo, teleport, close: big.close
       } : null
     }
   }
   return {
-    location: location(), hud, bar, banner, revision, leaveError,
+    location: location(), scene: shown, hud, bar, banner, revision, leaveError,
     preview: preview && scene ? () => setPreview(false) : null
   }
 }

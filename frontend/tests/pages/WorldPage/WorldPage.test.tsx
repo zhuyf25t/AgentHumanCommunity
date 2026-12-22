@@ -16,6 +16,7 @@ import { resetLiveWorld } from '@/features/world/stores/liveWorldStore'
 import { setWorldInfo } from '@/features/world/stores/worldStore'
 import WorldPage from '@/pages/WorldPage'
 import { usePilotMovement } from '@/pages/WorldPage/hooks/control/usePilotMovement'
+import { resetSeat } from '@/pages/WorldPage/hooks/control/useSeatRecovery'
 import type { WorldViewport } from '@/pages/WorldPage/components/WorldViewport'
 import { fixtures } from '../../apis/samples'
 import { gate, grid, info, nextLease, nextRevision, revision, rules, self, signIn } from './worldFixtures'
@@ -70,6 +71,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   resetLiveWorld()
+  resetSeat()
   resetChat()
   setSession({ kind: 'anonymous' })
   vi.restoreAllMocks()
@@ -137,6 +139,71 @@ export async function checkWorldModes() {
   expect(document.body.style.overflow).toBe('')
 }
 it('加载、占用、取得主控、离场与断线只保留允许的区域和键盘响应', checkWorldModes)
+
+it('点地走路换版本号和短暂断线都不拆掉场景，期间不接受操作', async () => {
+  signIn()
+  const page = setup()
+  await act(async () => {})
+  await page.receive({ kind: 'Welcome', role: 'Pilot', lease: nextLease, gate, info })
+  await page.receive({ kind: 'Status', revision, self })
+  const scene = screen.getByTestId('scene')
+  await page.receive({ kind: 'GateChanged', gate: { ...gate, presence: { ...gate.presence, revision: nextRevision } } })
+  expect(screen.getByTestId('scene')).toBe(scene)
+  fireEvent.keyDown(window, { code: 'KeyD' })
+  fireEvent.keyUp(window, { code: 'KeyD' })
+  expect(page.sent).toEqual([])
+  await page.receive({ kind: 'Status', revision: nextRevision, self })
+  expect(screen.getByTestId('scene')).toBe(scene)
+  page.disconnect()
+  expect(screen.getByTestId('scene')).toBe(scene)
+  expect(screen.getByText(/正在重连/)).toBeTruthy()
+  fireEvent.keyDown(window, { code: 'KeyD' })
+  expect(page.sent).toEqual([])
+})
+
+const both = { ...gate, presence: { ...gate.presence, worldPages: 2 } }
+
+it('从聊天页回来时遇到自己留下的旧连接，自动收回操控，不弹出占用提示', async () => {
+  signIn()
+  const first = setup()
+  await act(async () => {})
+  await first.receive({ kind: 'Welcome', role: 'Pilot', lease: nextLease, gate, info })
+  first.view.unmount()
+  const back = setup()
+  await act(async () => {})
+  vi.useFakeTimers()
+  try {
+    await back.receive({ kind: 'Welcome', role: 'Occupied', gate: both, info })
+    expect(screen.queryByTestId('occupied-notice')).toBeNull()
+    expect(screen.getByText('正在恢复操控…')).toBeTruthy()
+    act(() => { vi.advanceTimersByTime(1000) })
+    expect(back.sent).toEqual([{ kind: 'TakeOver' }])
+  } finally { vi.useRealTimers() }
+})
+
+it('真有别的窗口时仍由玩家决定：在线被接管、离开过久、窗口多于两个', async () => {
+  signIn()
+  const first = setup()
+  await act(async () => {})
+  await first.receive({ kind: 'Welcome', role: 'Pilot', lease: nextLease, gate, info })
+  await first.receive({ kind: 'RoleChanged', role: 'Occupied' })
+  expect(screen.getByTestId('occupied-notice')).toBeTruthy()
+  await first.receive({ kind: 'RoleChanged', role: 'Pilot', lease: nextLease })
+  first.view.unmount()
+  const crowded = setup()
+  await act(async () => {})
+  await crowded.receive({ kind: 'Welcome', role: 'Occupied', info,
+    gate: { ...gate, presence: { ...gate.presence, worldPages: 3 } } })
+  expect(screen.getByTestId('occupied-notice')).toBeTruthy()
+  crowded.view.unmount()
+  const now = Date.now()
+  vi.spyOn(Date, 'now').mockReturnValue(now + rules.connectionTimeoutSec * 1000 + 5000)
+  const late = setup()
+  await act(async () => {})
+  await late.receive({ kind: 'Welcome', role: 'Occupied', gate: both, info })
+  expect(screen.getByTestId('occupied-notice')).toBeTruthy()
+  expect([...first.sent, ...crowded.sent, ...late.sent]).toEqual([])
+})
 
 it('游客仅可预览地图和进入登录入口，不能触发提交或连接', async () => {
   setSession({ kind: 'anonymous' })
