@@ -7,6 +7,11 @@ import type { WorldFrame } from '../objects/WorldFrame'
 const font = '"Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif'
 const agentColor = '#c964cf'
 
+// 名牌和气泡里 1px 该画多大。大屏上与 styles.css 的 hud-scale 一起放大，不让名字显得太小。
+function labelUnit({ dpr }: CameraView): number {
+  return window.innerWidth >= 2200 && window.innerHeight >= 1200 ? dpr * 1.25 : dpr
+}
+
 function namePlate(
   ctx: CanvasRenderingContext2D, text: string, color: string,
   x: number, y: number, dpr: number, strong = false
@@ -32,7 +37,8 @@ function paintBubble(
   ctx: CanvasRenderingContext2D, bubble: SpeechBubble, view: CameraView, now: number,
   x: number, nameY: number, below: boolean, people: readonly DOMRectReadOnly[], labels: DOMRectReadOnly[]
 ) {
-  const { dpr, scale, width: viewportWidth } = view
+  const { scale, width: viewportWidth } = view
+  const dpr = labelUnit(view)
   const { at, durationMs, lines, viaAgent } = bubble
   const age = Math.max(0, now - at)
   if (age >= durationMs || !lines.length) return
@@ -69,7 +75,8 @@ export function paintLabels(
   ctx: CanvasRenderingContext2D, view: CameraView, frame: WorldFrame,
   actors: readonly DrawnAvatar[], now: number
 ): void {
-  const { dpr, scale, tileSizePx: size, originX, originY } = view
+  const { scale, tileSizePx: size, originX, originY } = view
+  const dpr = labelUnit(view)
   ctx.save()
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'

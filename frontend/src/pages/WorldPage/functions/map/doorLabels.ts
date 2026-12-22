@@ -35,7 +35,7 @@ function doorsOf({ width, portals }: Doors): { x: number; y: number; scene: Scen
 }
 
 /** 紧挨着门、能站人的那一格，就是门口。 */
-export function doorstep(door: Tile, canStand: (tile: Tile) => boolean): Tile | null {
+export function beside(door: Tile, canStand: (tile: Tile) => boolean): Tile | null {
   for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]] as const) {
     const tile = TileSchema.safeParse({ x: door.x + dx, y: door.y + dy })
     if (tile.success && canStand(tile.data)) return tile.data

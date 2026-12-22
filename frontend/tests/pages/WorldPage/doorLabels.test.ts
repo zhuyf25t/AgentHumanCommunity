@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { TileSchema } from '@/apis/world/objects/Tile'
 import { SceneIdSchema } from '@/apis/world/objects/campus/SceneId'
-import { doorLabels, doorstep, LABEL_GAP, LABEL_HEIGHT, labelWidth } from '@/pages/WorldPage/functions/map/doorLabels'
+import { beside, doorLabels, LABEL_GAP, LABEL_HEIGHT, labelWidth } from '@/pages/WorldPage/functions/map/doorLabels'
 
 const size = { width: 40, height: 30 }
 const scene = (id: string) => SceneIdSchema.parse(id)
@@ -17,8 +17,8 @@ it('joins side-by-side entrances into one door named after its destination', () 
 
 it('steps onto the open tile touching the door', () => {
   const door = TileSchema.parse({ x: 0, y: 4 })
-  expect(doorstep(door, tile => tile.x === 1 || tile.y === 2)).toEqual({ x: 1, y: 4 })
-  expect(doorstep(door, () => false)).toBeNull()
+  expect(beside(door, tile => tile.x === 1 || tile.y === 2)).toEqual({ x: 1, y: 4 })
+  expect(beside(door, () => false)).toBeNull()
 })
 
 it('does not join doors across the left and right edges of the map', () => {
