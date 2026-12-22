@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type RefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type RefObject } from 'react'
 import type { AccountId } from '@/apis/identity/objects/AccountId'
 import type { ConnectionState } from '@/apis/realtime/ConnectionState'
 import type { WorldSender } from '@/apis/realtime/WorldSender'
@@ -9,7 +9,7 @@ import { MoveToRequestSchema } from '@/apis/world/objects/apiTypes/movement/Move
 import type { AvatarView } from '@/apis/world/objects/avatars/AvatarView'
 import { getSessionVersion } from '@/app/session/sessionStore'
 import { PixelButton } from '@/components/ui/PixelButton'
-import { PixelPanel, pixelPanelClass } from '@/components/ui/PixelPanel'
+import { PixelPanel } from '@/components/ui/PixelPanel'
 import { useChat } from '@/features/chat/chatStore'
 import { useCards } from '@/features/profile/stores/cardStore'
 import { usePlayerNames } from '@/features/profile/usePlayerNames'
@@ -34,6 +34,7 @@ import { pickTile } from './functions/pickTile'
 import { orderOnTile, visibleAvatars, visibleCircles } from './functions/visibleScene'
 import type { WorldCanvas } from './objects/WorldCanvas'
 import type { WorldFrame } from './objects/WorldFrame'
+import { InspectNote } from './InspectNote'
 import { ScreenReaderList } from './ScreenReaderList'
 import { useSteadyFrame } from './useSteadyFrame'
 import { useWorldCanvas } from './useWorldCanvas'
@@ -134,6 +135,7 @@ export function WorldViewport(props: Props) {
   const frame = useSteadyFrame(latest, revision)
   const rendering = useWorldCanvas(host, canvas, grid, art, frame)
   const [inspect, setInspect] = useState<{ tile: Tile; text: string; source: SceneArt } | null>(null)
+  const closeInspect = useCallback(() => setInspect(null), [])
   const movement = useRef<AbortController | null>(null)
   const inspectHere = !!(inspect && grid && inspect.source === art &&
     visible.has(tileIndex(grid, inspect.tile)) && !suspended && rendering.ready)
@@ -225,18 +227,11 @@ export function WorldViewport(props: Props) {
       <WorldStatus info={info} connection={connection} grid={grid} terrainError={terrainError}
         nearby={avatars.length} away={control.away && connection.kind === 'live'} />
     </section>
-    {inspectHere && inspect && grid && <aside role="dialog" aria-label="查看场景细节"
-      className={pixelPanelClass + ' relative z-[15] flex min-h-0 w-[calc(100%-24px)] max-w-xs flex-col gap-3 p-4 text-sm ' +
-        '[@media(max-height:640px)]:max-w-md [@media(max-height:640px)]:flex-row [@media(max-height:640px)]:p-2 ' +
-        '[@media(max-height:480px)]:py-1! [@media(max-height:480px)]:text-[13px] [@media(max-height:480px)]:leading-4'}>
-      <p className="min-h-0 min-w-0 overflow-y-auto break-words">{inspect.text}</p>
-      <div className="flex shrink-0 items-center justify-end gap-2">
-        {control.canMove && canStand(grid, inspect.tile) && <PixelButton onClick={() => {
-          setInspect(null)
-          void walk(inspect.tile)
-        }}>走到这里</PixelButton>}
-        <PixelButton onClick={() => setInspect(null)}>关闭</PixelButton>
-      </div>
-    </aside>}
+    {inspectHere && inspect && grid && <InspectNote key={inspect.tile.x + ',' + inspect.tile.y}
+      place={sceneName(grid.scene)} text={inspect.text} onClose={closeInspect}
+      onWalk={control.canMove && canStand(grid, inspect.tile) ? () => {
+        closeInspect()
+        void walk(inspect.tile)
+      } : null} />}
   </>
 }

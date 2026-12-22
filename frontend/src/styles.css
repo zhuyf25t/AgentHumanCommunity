@@ -26,8 +26,12 @@
   --color-danger: #b3261e;
   --font-text: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   --font-hud: "Silkscreen", ui-monospace, Consolas, monospace;
+  --font-prose: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
   --radius-panel: 6px;
   --radius-control: 4px;
   --shadow-pixel: 3px 3px 0 rgb(29 47 47 / 0.22);
   --shadow-key: 0 2px 0 var(--color-edge);
+}
+@keyframes note-in {
+  from { opacity: 0; transform: translateY(6px); }
 }

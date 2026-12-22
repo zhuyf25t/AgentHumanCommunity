@@ -2,6 +2,7 @@ import { z } from 'zod/v3'
 import { TileSchema } from '../../../../../apis/world/objects/Tile'
 import { assetImage, assetText } from '../../../../../platform/art/resources'
 import { parseStrictJson } from '../../../../../platform/http/parseStrictJson'
+import { loadInscriptions } from '../../../functions/map/inscriptions'
 import { tileIndex } from '../../../functions/map/terrain'
 import type { CameraView } from '../../../objects/map/CameraView'
 import type { SceneArt } from '../../../objects/map/SceneArt'
@@ -19,10 +20,11 @@ export async function loadSceneArt(grid: TerrainGrid, signal: AbortSignal): Prom
   const batch = new AbortController()
   const loading = AbortSignal.any([batch.signal, signal])
   try {
-    const [ground, foreground, source] = await Promise.all([
+    const [ground, foreground, source, inscribe] = await Promise.all([
       assetImage(release, { kind: 'scenes', scene, file: 'ground.png' }, loading),
       assetImage(release, { kind: 'scenes', scene, file: 'foreground.png' }, loading),
-      assetText(release, { kind: 'scenes', scene, file: 'inspect.json' }, loading)
+      assetText(release, { kind: 'scenes', scene, file: 'inspect.json' }, loading),
+      loadInscriptions(grid.zoneId, scene)
     ])
     signal.throwIfAborted()
     for (const image of [ground, foreground]) {
@@ -35,7 +37,7 @@ export async function loadSceneArt(grid: TerrainGrid, signal: AbortSignal): Prom
     for (const point of points.data) {
       const i = tileIndex(grid, point.tile)
       if (i < 0 || inspect.has(i) || grid.portals.has(i)) throw new Error('查看点越界、重复或与入口重叠')
-      inspect.set(i, point.text)
+      inspect.set(i, inscribe(point.text))
     }
     return Object.freeze({ release, scene, ground, foreground, inspect })
   } finally {

@@ -1,0 +1,34 @@
+import { useEffect } from 'react'
+import { PixelButton } from '@/components/ui/PixelButton'
+import { pixelPanelClass } from '@/components/ui/PixelPanel'
+import { inscriptionLines } from '../../functions/map/inscriptionLines'
+
+type Props = {
+  place: string
+  text: string
+  onWalk: (() => void) | null
+  onClose: () => void
+}
+
+// 查看点的一小段文字。按句分行，宋体，留出行距；矮屏改成左右排，仍在操作栏上方。
+export function InspectNote({ place, text, onWalk, onClose }: Props) {
+  useEffect(() => {
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !event.defaultPrevented && !event.isComposing) onClose()
+    }
+    window.addEventListener('keydown', dismiss)
+    return () => window.removeEventListener('keydown', dismiss)
+  }, [onClose])
+  return <aside role="dialog" aria-label="查看场景细节"
+    className={pixelPanelClass + ' relative z-[15] flex min-h-0 w-[calc(100%-24px)] max-w-[360px] flex-col gap-3 bg-panel-solid! px-5 pt-4 pb-3 motion-safe:animate-[note-in_160ms_ease-out] ' +
+      '[@media(max-height:640px)]:max-w-lg [@media(max-height:640px)]:flex-row [@media(max-height:640px)]:items-end [@media(max-height:640px)]:px-3 [@media(max-height:640px)]:py-2'}>
+    <p className="m-0 min-h-0 min-w-0 flex-1 overflow-y-auto font-prose text-[16px] leading-[1.8] break-words [@media(max-height:640px)]:text-[14px] [@media(max-height:640px)]:leading-[1.55]">
+      {inscriptionLines(text).map((line, i) => <span key={i} className="block [@media(max-height:640px)]:inline">{line}</span>)}
+    </p>
+    <div className="flex shrink-0 items-center gap-2 [@media(max-height:480px)]:gap-1.5">
+      <span className="mr-auto min-w-0 truncate text-xs text-muted [@media(max-height:640px)]:hidden">{place}</span>
+      {onWalk && <PixelButton onClick={onWalk}>走到这里</PixelButton>}
+      <PixelButton onClick={onClose}>关闭</PixelButton>
+    </div>
+  </aside>
+}
