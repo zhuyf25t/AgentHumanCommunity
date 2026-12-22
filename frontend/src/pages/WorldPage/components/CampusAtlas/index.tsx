@@ -140,7 +140,7 @@ function AtlasPicker({ snapshot, rules, enter, refresh, travelState, refreshStat
     confirm={() => { if (!reason) enter?.(zone.zoneId) }} />
   const crowd = snapshot.zones.reduce((sum, row) => sum + row.online, 0)
   const open = snapshot.zones.filter(row => row.isOpen).length
-  const mood = crowd ? <>此刻园子里有 <b className="font-hud text-base text-human tabular-nums">{crowd}</b> 个人。</> : <>园子里现在很安静。</>
+  const mood = crowd ? <>此刻园子里有 <b className="font-hud text-[19px] text-human tabular-nums">{crowd}</b> 个人。</> : <>园子里现在很安静。</>
   const sampled = new Date(snapshot.sampledAt).toLocaleTimeString('zh-CN', { hour12: false })
   const refreshButton = <PixelButton disabled={busy} pending={refreshing} onClick={refresh} title={'人数采样于 ' + sampled}
     className="min-h-9 px-2! text-xs!">{refreshing ? '刷新中…' : '刷新人数'}</PixelButton>
