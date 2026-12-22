@@ -50,15 +50,14 @@ function DeleteHistory({id,group,refresh}:{id:ConversationId;group:GroupId | nul
 function MessageEditor({editor}:{editor:Composer}) {
   const composing = useRef(false)
   const {draft,sending,setDraft,send} = editor
-  const busy = sending.kind === 'submitting'
   const valid = parseDraft(draft) !== null
   const room = draftRoom(draft)
-  const submit = () => { if (!composing.current && valid && !busy) send() }
+  const submit = () => { if (!composing.current && valid) send() }
   return <div className="shrink-0 border-t border-line px-3 py-2.5">
     <div className="flex items-end gap-2">
       <textarea rows={2} data-testid="chat-input" aria-label="消息正文" placeholder={'输入消息…\nEnter 发送，Shift+Enter 换行'}
         className="field-sizing-content max-h-[min(148px,30dvh)] min-h-14 min-w-0 flex-1 resize-none rounded-control border-2 border-edge/30 bg-field px-2.5 py-1.5 text-sm placeholder:text-muted/70 focus:border-edge focus:outline-none"
-        value={draft} readOnly={busy} onChange={event => setDraft(event.target.value)}
+        value={draft} onChange={event => setDraft(event.target.value)}
         onCompositionStart={() => {composing.current=true}} onCompositionEnd={() => {composing.current=false}}
         onKeyDown={event => {
           // Esc 放下输入框，方向键就又能走路；草稿留着。
@@ -72,7 +71,7 @@ function MessageEditor({editor}:{editor:Composer}) {
           if (!event.repeat) submit()
         }} />
       <PixelButton data-testid="chat-send" tone="primary" className="min-h-[52px]!"
-        disabled={!valid} pending={busy} onClick={submit}>{busy ? '发送中…' : '发送'}</PixelButton>
+        disabled={!valid} onClick={submit}>发送</PixelButton>
     </div>
     {room && <p role="status" data-testid="chat-room" className={'mt-1 text-xs ' + (room.over ? 'text-danger' : 'text-muted')}>{room.text}</p>}
     {draft.trim() && !valid && !room && <p role="alert" className="mt-1 text-xs text-danger">这些字符发不出去，换一种写法试试</p>}

@@ -7,6 +7,7 @@ import { PixelButton } from '../../../../components/ui/PixelButton'
 import { openCard } from '../../../profile/stores/cardDialogStore'
 import { useLiveWorldSelect } from '../../../world/stores/liveWorldStore'
 import { authorLabel, riskNotes, thinkingSince } from '../../functions/messageText'
+import { stillOnTheWay } from '../../functions/stillOnTheWay'
 import { continuesTurn, dayDivider } from '../../functions/threadRhythm'
 import { useChatNames } from '../../hooks/useChatNames'
 import { useNow } from '../../hooks/useNow'
@@ -37,8 +38,10 @@ function position(node: HTMLDivElement): Position {
 }
 
 export function MessageHistory({me,peer,conversation}: Props): React.JSX.Element {
-  const {history, earlier, loadEarlier, refreshHistory} = conversation
+  const {history, earlier, loadEarlier, refreshHistory, access} = conversation
   const messages = history.kind === 'ready' ? history.data.messages : []
+  const onTheWay = access.kind === 'writable' ? stillOnTheWay(access.outbox, access.after, messages, me) : []
+  const waiting = useRef(0)
   const {nameOf,systemOf} = useChatNames(messages.flatMap(m => m.author.kind === 'Player' ? [m.author.id] : []))
   const controller = useLiveWorldSelect(live => peer ? live.others.get(peer)?.controller.kind ?? null : null)
   const since = thinkingSince(messages,me,peer,controller)
@@ -55,11 +58,13 @@ export function MessageHistory({me,peer,conversation}: Props): React.JSX.Element
   }
   useLayoutEffect(() => {
     const node = scroll.current
+    const added = onTheWay.length > waiting.current
+    waiting.current = onTheWay.length
     if (!node || !messages.length) { anchor.current = null; return }
     const prev = anchor.current
     // 自己刚说出口的话总要看得见，即使正翻在上面。
     const spoke = last?.author.kind === 'Player' && last.author.id === me && last.author.via === 'Human' && last.seq !== seen.current
-    if (!prev || prev.bottom || spoke) node.scrollTop = node.scrollHeight
+    if (!prev || prev.bottom || spoke || added) node.scrollTop = node.scrollHeight
     else if (prev.seq) {
       const row = node.querySelector<HTMLElement>(`[data-seq="${prev.seq}"]`)
       if (row) node.scrollTop += row.getBoundingClientRect().top - node.getBoundingClientRect().top - prev.top
@@ -72,7 +77,7 @@ export function MessageHistory({me,peer,conversation}: Props): React.JSX.Element
     className="min-h-12 flex-1 overflow-y-auto overscroll-contain px-3 py-2 text-sm [overflow-anchor:none]">
     {(history.kind === 'loading' || history.kind === 'idle') && <p role="status" className="text-muted">正在加载聊天记录…</p>}
     {history.kind === 'failed' && <p role="alert" className="text-danger">{describeFailure(history.failure)} <PixelButton onClick={refreshHistory}>重试</PixelButton></p>}
-    {history.kind === 'empty' && <p className="py-6 text-center text-xs text-muted">还没有消息</p>}
+    {history.kind === 'empty' && !onTheWay.length && <p className="py-6 text-center text-xs text-muted">还没有消息</p>}
     {history.kind === 'ready' && !history.data.reachedStart && <button type="button" data-testid="history-earlier"
       className="mx-auto mb-2 block min-h-8 px-2 text-xs text-muted underline hover:text-text" disabled={earlier.kind === 'submitting'}
       onClick={() => {
@@ -113,6 +118,11 @@ export function MessageHistory({me,peer,conversation}: Props): React.JSX.Element
           {risk}
         </li></Fragment>
       })}
+      {onTheWay.map((text, i) => <li key={'waiting-' + i} data-testid="message-waiting"
+        className="max-w-[min(85%,36rem)] self-end rounded-control rounded-tr-none border border-dashed border-human/45 bg-[#f7e3d6]/60 px-3 py-1.5 [overflow-wrap:anywhere]">
+        <p className="text-sm leading-snug whitespace-pre-wrap">{text}</p>
+        <p className="text-right text-[11px] text-muted">发送中…</p>
+      </li>)}
       {since !== null && <AgentThinking key={since} since={since} />}
     </ol>
     {behind && <div className="sticky bottom-1 flex h-0 items-end justify-center">

@@ -15,6 +15,7 @@ import { getChatSnap, openThread, resetChat, setChatExpanded, setGlobalChat, sho
 import { mergeHistory } from '@/features/chat/functions/history'
 import { useClearHistory } from '@/features/chat/hooks/useClearHistory'
 import { useConversation } from '@/features/chat/hooks/useConversation'
+import { stillOnTheWay } from '@/features/chat/functions/stillOnTheWay'
 import type { ConversationController } from '@/features/chat/objects/ConversationController'
 import { applySocialRelay, resetSocial, updateSocial } from '@/features/social/socialStore'
 import { setWorldInfo } from '@/features/world/stores/worldStore'
@@ -124,6 +125,60 @@ it('换页面再回来，写了一半的话还在；正在发的那句发完就�
   expect(sends()).toHaveLength(1)
 })
 
+it('上一句还在路上也能接着写，再按发送就按顺序排队，每句只发一次', async () => {
+  const replies = [delayed<Outcome<unknown>>(), delayed<Outcome<unknown>>()]
+  let count = 0
+  request.mockImplementation(async req => req.operation === 'Send' ? replies[count++]?.promise ?? timeout :
+    req.operation === 'GetHistory' ? ok([]) : req.operation === 'MarkRead' ? ok(undefined) : timeout)
+  render(<Dock />)
+  const input = screen.getByTestId('chat-input')
+  const waiting = () => screen.queryAllByTestId('message-waiting').map(row => row.firstElementChild?.textContent)
+  fireEvent.change(input,{target:{value:'到了吗'}})
+  fireEvent.keyDown(input,{key:'Enter'})
+  fireEvent.keyDown(input,{key:'Enter'})
+  expect(input).toHaveProperty('value','')
+  expect(waiting()).toEqual(['到了吗'])
+  fireEvent.change(input,{target:{value:'我在门口'}})
+  fireEvent.keyDown(input,{key:'Enter'})
+  fireEvent.change(input,{target:{value:'还没写完'}})
+  expect(waiting()).toEqual(['到了吗','我在门口'])
+  expect(sends()).toMatchObject([{body:'到了吗'}])
+  await act(async () => { replies[0]?.finish(ok(message(1,'到了吗',me))) })
+  expect(waiting()).toEqual(['我在门口'])
+  expect(sends()).toMatchObject([{body:'到了吗'},{body:'我在门口'}])
+  await act(async () => { replies[1]?.finish(ok(message(2,'我在门口',me))) })
+  expect(waiting()).toEqual([])
+  expect(screen.getAllByTestId('message-body').map(row => row.textContent)).toEqual(['到了吗','我在门口'])
+  expect(input).toHaveProperty('value','还没写完')
+  expect(sends()).toHaveLength(2)
+})
+
+it('排队时有一句没发出去，后面的也停下，连同新写的一起放回输入框', async () => {
+  const reply = delayed<Outcome<unknown>>()
+  request.mockImplementation(async req => req.operation === 'Send' ? reply.promise :
+    req.operation === 'GetHistory' ? ok([]) : req.operation === 'MarkRead' ? ok(undefined) : timeout)
+  render(<Dock />)
+  const input = screen.getByTestId('chat-input')
+  for (const value of ['第一句','第二句']) {
+    fireEvent.change(input,{target:{value}})
+    fireEvent.keyDown(input,{key:'Enter'})
+  }
+  fireEvent.change(input,{target:{value:'第三句'}})
+  await act(async () => { reply.finish(timeout) })
+  expect(input).toHaveProperty('value','第一句\n第二句\n第三句')
+  expect(screen.queryByTestId('message-waiting')).toBeNull()
+  expect(screen.getByTestId('chat-error')).toBeTruthy()
+  expect(sends()).toHaveLength(1)
+})
+
+it('消息比回执先到时，不会同时显示两份', () => {
+  const before = message(4,'晚安',me)
+  expect(stillOnTheWay([' 晚安 ','明天见'],before.seq,[before],me)).toEqual([' 晚安 ','明天见'])
+  expect(stillOnTheWay([' 晚安 ','明天见'],before.seq,[before,message(5,'晚安')],me)).toEqual([' 晚安 ','明天见'])
+  expect(stillOnTheWay([' 晚安 ','明天见'],before.seq,[before,message(5,'晚安',me)],me)).toEqual(['明天见'])
+  expect(stillOnTheWay(['晚安'],null,[message(1,'晚安',me)],me)).toEqual([])
+})
+
 it('未确认的发送重用规范正文和原键，成功后另一次同文意图获得新键', async () => {
   let count = 0
   request.mockImplementation(async req => {
@@ -138,10 +193,12 @@ it('未确认的发送重用规范正文和原键，成功后另一次同文意�
   expect(input).toHaveProperty('value',' 晚安 ')
   fireEvent.change(input,{target:{value:'晚安'}})
   fireEvent.click(screen.getByTestId('chat-send'))
-  await waitFor(() => expect(input).toHaveProperty('value',''))
+  await waitFor(() => expect(screen.queryByTestId('message-waiting')).toBeNull())
+  expect(input).toHaveProperty('value','')
   fireEvent.change(input,{target:{value:'晚安'}})
   fireEvent.click(screen.getByTestId('chat-send'))
-  await waitFor(() => expect(input).toHaveProperty('value',''))
+  await waitFor(() => expect(screen.queryByTestId('message-waiting')).toBeNull())
+  expect(input).toHaveProperty('value','')
   const sent = sends()
   expect(sent).toHaveLength(3)
   expect(sent[1]).toEqual(sent[0])
@@ -159,7 +216,9 @@ it('短限流由界面等完再用原键补发，等待较久的照实提示并�
   const input = screen.getByTestId('chat-input')
   fireEvent.change(input,{target:{value:'慢慢说'}})
   fireEvent.click(screen.getByTestId('chat-send'))
-  await waitFor(() => expect(input).toHaveProperty('value',''))
+  expect(screen.getByTestId('message-waiting').textContent).toContain('慢慢说')
+  await waitFor(() => expect(screen.queryByTestId('message-waiting')).toBeNull())
+  expect(input).toHaveProperty('value','')
   expect(screen.queryByTestId('chat-error')).toBeNull()
   expect(sends()).toHaveLength(2)
   expect(sends()[1]).toEqual(sends()[0])
