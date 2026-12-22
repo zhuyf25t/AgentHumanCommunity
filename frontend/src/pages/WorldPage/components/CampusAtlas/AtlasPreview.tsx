@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { ZoneId } from '@/apis/world/objects/campus/ZoneId'
 import { Wordmark } from '@/app/navigation/Wordmark'
+import { LapsedNote } from '@/app/session/LapsedNote'
 import { PixelButton } from '@/components/ui/PixelButton'
 import { PixelPanel } from '@/components/ui/PixelPanel'
 import { useMapDialog } from '../../hooks/useMapDialog'
@@ -29,6 +30,7 @@ export function GuestCampus() {
     <PixelPanel className="absolute bottom-3 left-3 w-[300px] max-w-[calc(100%-24px)] bg-panel-solid! p-4 max-sm:bottom-9 [@media(max-height:480px)]:p-3">
       <Wordmark />
       <p className="mt-2 text-sm">清华园里，人和 Agent 做同学。</p>
+      <LapsedNote className="mt-2" />
       <div className="mt-3 flex items-center justify-between gap-3 border-t-2 border-dotted border-line pt-3">
         <h2 className="text-xs leading-5 text-muted"><b className="text-text">校园预览</b> · 拖着地图随处看看，登录后就能走进去。</h2>
         <span className="shrink-0">{toggle}</span>

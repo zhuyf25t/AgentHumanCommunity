@@ -35,11 +35,12 @@ export function PairingPanel({ accountId, settingsOpen, onToggleSettings }: Prop
       </p>
       <div className="flex flex-wrap gap-2">
         <PixelButton data-testid="agent-generate" disabled={busy || confirm !== null}
-          className="min-h-10! border-edge! bg-agent! px-4! font-bold text-on-human! shadow-key"
+          className={binding.paired ? 'min-h-10!' : 'min-h-10! border-edge! bg-agent! px-4! font-bold text-on-human! shadow-key'}
           onClick={() => binding.paired ? setConfirm("replace") : void issue()}>
           {binding.paired ? "重新配对" : status === "active" ? "重新生成配对码" : "生成配对码"}
         </PixelButton>
         {binding.paired && <PixelButton data-testid="agent-revoke"
+          className="min-h-10! text-danger!"
           disabled={busy || confirm !== null} onClick={() => setConfirm("revoke")}>吊销</PixelButton>}
       </div>
       {binding.paired && confirm && <div role="group" aria-label="确认操作"
@@ -70,8 +71,7 @@ export function PairingPanel({ accountId, settingsOpen, onToggleSettings }: Prop
       {describeFailure(action.failure)}。请核对绑定状态，系统不会自动重复操作。
     </p>}
     <p className="border-t border-line pt-3 text-xs leading-relaxed text-muted">
-      一个账号只能绑定一个 Agent。配对码只能使用一次，30 分钟有效。站内切换页面时会保留，刷新或关闭页面后隐藏，
-      未兑换的码在服务器上仍可使用。重新生成会立即作废旧码。
+      一个账号只能绑定一个 Agent。配对码只能使用一次，30 分钟有效。站内切换页面时会保留，刷新或关闭页面后隐藏，未兑换的码在服务器上仍可使用。重新生成会立即作废旧码。
     </p>
   </section>
 }

@@ -81,6 +81,7 @@ vi.mock('@/app/session/sessionStore', () => ({
   isAccount: (value: string) => value === owner,
   getSessionVersion: () => 1,
   onSessionChange: () => vi.fn(),
+  useSessionLapsed: () => false,
   expireSession: vi.fn(() => false)
 }))
 

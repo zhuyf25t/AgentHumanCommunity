@@ -1,3 +1,4 @@
+import { describeArtFailure } from '../../../../../platform/art/describeArtFailure'
 import type { AccountId } from '../../../../../apis/identity/objects/AccountId'
 import { TileSchema, type Tile } from '../../../../../apis/world/objects/Tile'
 import type { Hp } from '../../../../../apis/world/objects/avatars/Hp'
@@ -109,7 +110,7 @@ export async function mountWorldCanvas(
       try { draw(now) }
       catch (cause) {
         destroy()
-        onError?.(cause instanceof Error ? cause.message : '地图绘制失败')
+        onError?.(describeArtFailure(cause, '地图绘制失败，请重试'))
       }
     })
   }

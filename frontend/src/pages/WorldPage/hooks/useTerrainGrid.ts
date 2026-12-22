@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { PortalBriefSchema } from '../../../apis/world/objects/apiTypes/campus/PortalBrief'
 import type { MapMeta } from '../../../apis/world/objects/campus/MapMeta'
 import { getWorldInfoSnap, useWorldInfo } from '../../../features/world/stores/worldStore'
+import { describeArtFailure } from '../../../platform/art/describeArtFailure'
 import { assetText, readAssets, refreshAssets, registerAssetScenes, type ActiveAssets } from '../../../platform/art/resources'
 import { loadSpriteAtlas, subscribeSpriteAtlas } from '../../../platform/art/spriteAtlas'
 import { parseStrictJson } from '../../../platform/http/parseStrictJson'
@@ -97,8 +98,7 @@ export function useTerrainGrid(map: MapMeta | null, active: ActiveAssets | null)
     void start(map).catch((cause: unknown) => {
       if (signal.aborted) return
       batch.abort()
-      const reason = cause instanceof Error ? cause.message : '地图资源加载失败'
-      setFailure({ key, reason })
+      setFailure({ key, reason: describeArtFailure(cause) })
     })
     return () => batch.abort()
   }, [map, info, active, key, last, current])

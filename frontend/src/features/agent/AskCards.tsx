@@ -67,12 +67,12 @@ function AskCard({ ask }: { ask: OwnerAsk }): React.JSX.Element | null {
   if (!minutes || !owner) return null
   return (
     <article data-testid="ask-card" data-ask={ask.id}
-      className="grid gap-2 rounded-panel border border-agent/45 bg-agent/8 p-3 text-sm">
+      className="grid gap-2 rounded-panel border-2 border-agent/60 bg-panel-solid p-3 text-sm shadow-pixel">
       <b className="text-xs text-agent">你的 Agent 想问你 · {minutes} 分钟内有效</b>
       <p className="m-0 whitespace-pre-wrap [overflow-wrap:anywhere]">{ask.question}</p>
       <div className="flex flex-wrap gap-1.5">
         {ask.options.map((option, index) => (
-          <PixelButton key={index} data-testid="ask-option" data-choice={index}
+          <PixelButton key={index} data-testid="ask-option" data-choice={index} className="max-w-full pointer-coarse:min-h-10!"
             tone={index === 0 ? 'primary' : 'plain'}
             pending={state.kind === 'submitting' && choice === index}
             disabled={state.kind === 'submitting'} onClick={() => void answer(index)}>
@@ -87,10 +87,10 @@ function AskCard({ ask }: { ask: OwnerAsk }): React.JSX.Element | null {
   )
 }
 
-export function AskCards(): React.JSX.Element | null {
+export function AskCards({ className = '' }: { className?: string }): React.JSX.Element | null {
   const asks = useAsks()
   return asks.length ? (
-    <section aria-label="请示" data-testid="ask-cards" className="grid gap-2 px-3 pb-2">
+    <section aria-label="请示" data-testid="ask-cards" className={'grid gap-2 ' + className}>
       {asks.map(ask => <AskCard key={ask.id} ask={ask} />)}
     </section>
   ) : null

@@ -66,7 +66,7 @@ function WorldStatus({ info, connection, nearby, away, grid, terrainError }:
     className={`hud-scale pointer-events-none absolute bottom-3 left-3 z-[5] m-0 flex items-center gap-1.5 rounded-[3px] border border-edge/30 bg-panel/90 px-2 py-0.5 text-[11px] leading-4 ${problem
       ? 'font-bold text-danger @max-[800px]:bottom-auto @max-[800px]:top-[190px]' : 'text-muted @max-[800px]:hidden [@media(max-height:480px)]:bottom-[84px]'}`}>
     <span aria-hidden="true" className={`size-2 rounded-[1px] ${connection.kind === 'live' ? 'bg-forming' : problem ? 'bg-danger' : 'bg-settled'}`} />
-    {!grid && <span>加载地图中</span>}
+    {!grid && <span>{terrainError ? '地图未载入' : '加载地图中'}</span>}
     {away && <span data-testid="monitor-away">角色不在世界中</span>}
     <span data-testid="connection-state">{message}</span>
     <span data-testid="nearby-count">附近 {nearby} 人</span>

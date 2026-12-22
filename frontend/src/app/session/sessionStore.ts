@@ -7,13 +7,19 @@ import type { SessionState } from './SessionState'
 type Source = 'action' | 'check'
 type Listener = (next: SessionState, previous: SessionState, source: Source) => void
 const listeners = new Set<Listener>()
-const session = createStore<{ state: SessionState; version: number }>(() => ({
+// lapsed：本来登录着，检查时才发现登录已失效。自己登出不算。
+const session = createStore<{ state: SessionState; version: number; lapsed: boolean }>(() => ({
   state: { kind: 'loading' },
-  version: 0
+  version: 0,
+  lapsed: false
 }))
 
 export function useSession(): SessionState {
   return useStore(session, current => current.state)
+}
+
+export function useSessionLapsed(): boolean {
+  return useStore(session, current => current.lapsed)
 }
 
 export function getSessionSnap(): SessionState {
@@ -25,7 +31,7 @@ export function getSessionVersion(): number {
 }
 
 export function setSession(next: SessionState, source: Source = 'action'): void {
-  const { state: previous, version } = session.getState()
+  const { state: previous, version, lapsed: before } = session.getState()
   // Same-account login renews the session. A passive check of that account only updates its details.
   const continuing = source === 'check' && next.kind === 'signedIn' &&
     previous.kind === 'signedIn' && previous.actor.account.id === next.actor.account.id
@@ -36,7 +42,9 @@ export function setSession(next: SessionState, source: Source = 'action'): void 
         ...next.actor, account: Object.freeze({ ...next.actor.account })
       }) })
     : Object.freeze({ ...next })
-  session.setState({ state, version: renew ? version + 1 : version })
+  const lapsed = source === 'check' && next.kind !== 'signedIn' &&
+    (previous.kind === 'signedIn' ? next.kind === 'anonymous' : before)
+  session.setState({ state, version: renew ? version + 1 : version, lapsed })
   for (const notify of listeners) notify(state, previous, source)
 }
 

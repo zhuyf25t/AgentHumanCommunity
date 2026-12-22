@@ -89,7 +89,7 @@ export function BigMapOverlay(props: Props) {
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-2 py-2 sm:px-4">
         <h2 className="text-base font-bold">大地图</h2>
         <span className="text-xs text-muted">
-          {touch ? '拖动平移 · 点按选目的地 · 用 +/− 缩放' : '滚轮缩放 · 拖动平移 · 点击选目的地 · Esc 关闭'}
+          {touch ? '拖动平移 · 双指缩放 · 点按选目的地' : '滚轮缩放 · 拖动平移 · 点击选目的地 · Esc 关闭'}
           {' · '}{zoom.toFixed(2)}×
         </span>
         <div className="ml-auto flex flex-wrap items-center gap-1.5">
@@ -118,7 +118,7 @@ export function BigMapOverlay(props: Props) {
             {groups.map(({ center, count }) =>
               <button key={[center.x, center.y].join(',')} type="button" data-testid="big-map-crowd" data-count={count}
                 title={count + ' 人在这附近，点一下选为目的地'} disabled={pending}
-                className="absolute grid min-h-5 min-w-5 -translate-x-1/2 -translate-y-1/2 cursor-pointer place-items-center rounded-full border-2 border-edge bg-gold px-1 text-[10px] leading-none font-bold text-edge shadow-[0_0_0_2px_rgb(227_174_60/0.35)]"
+                className="absolute grid min-h-5 min-w-5 pointer-coarse:min-h-8 pointer-coarse:min-w-8 pointer-coarse:text-xs -translate-x-1/2 -translate-y-1/2 cursor-pointer place-items-center rounded-full border-2 border-edge bg-gold px-1 text-[10px] leading-none font-bold text-edge shadow-[0_0_0_2px_rgb(227_174_60/0.35)]"
                 style={position(center)} onPointerDown={event => event.stopPropagation()}
                 onClick={event => { event.stopPropagation(); near(center) }}>{count}</button>)}
             {you && <span className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2" style={position(you)} title="你">
@@ -160,7 +160,7 @@ export function BigMapOverlay(props: Props) {
             </label>
             <PixelButton type="submit" disabled={!typed || pending}>定位</PixelButton>
           </form>
-          <span data-testid="selected-label">目的地 <b className="font-hud">{selected ? '(' + selected.x + ', ' + selected.y + ')' : '未选择'}</b></span>
+          <span data-testid="selected-label">目的地 <b className={selected ? 'font-hud' : ''}>{selected ? '(' + selected.x + ', ' + selected.y + ')' : '未选择'}</b></span>
           {teleport && reason && <span className="text-xs text-muted">{reason}</span>}
           {teleport && <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
             {preview.cost !== null && <span data-testid="teleport-cost" className="text-muted">

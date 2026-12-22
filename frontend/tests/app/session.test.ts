@@ -11,8 +11,9 @@ import { CardFaceSchema } from '../../src/apis/profile/objects/CardFace'
 import { SkinSchema } from '../../src/apis/profile/objects/skins/Skin'
 import { installSessionBoundary } from '../../src/app/session/sessionBoundary'
 import {
-  expireSession, getSessionSnap, getSessionVersion, isAccount, retrySession, setSession
+  expireSession, getSessionSnap, getSessionVersion, isAccount, retrySession, setSession, useSessionLapsed
 } from '../../src/app/session/sessionStore'
+import { returnPath, returnState } from '../../src/app/navigation/returnPath'
 import { useLoadSession, verifySession } from '../../src/app/session/useLoadSession'
 import { addAsk, getAsksSnap } from '../../src/features/agent/askStore'
 import { getChatSnap, openThread, updateHistory } from '../../src/features/chat/chatStore'
@@ -103,6 +104,25 @@ it('同一登录被动复查保留票据，切换用户同步清空并丢弃旧�
   expect(expireSession(timeout.failure, me, getSessionVersion())).toBe(false)
   expect(expireSession(expired.failure, me, getSessionVersion())).toBe(true)
   expect(getSessionSnap().kind).toBe('anonymous')
+})
+
+it('只在登录中途失效时提醒，自己登出或重新登录后不提醒', () => {
+  const { result } = renderHook(useSessionLapsed)
+  expect(result.current).toBe(false)
+  act(() => { expireSession(expired.failure, me, getSessionVersion()) })
+  expect(result.current).toBe(true)
+  act(() => setSession({ kind: 'anonymous' }, 'check'))
+  expect(result.current).toBe(true)
+  act(() => setSession({ kind: 'signedIn', actor: alice }))
+  expect(result.current).toBe(false)
+  act(() => setSession({ kind: 'anonymous' }))
+  expect(result.current).toBe(false)
+})
+
+it('登录后只回站内的页面', () => {
+  expect(returnPath(returnState('/people'))).toBe('/people')
+  for (const state of [null, undefined, 'x', {}, { from: 3 }, { from: '//evil.example' }, { from: '/\\evil.example' },
+    { from: 'https://evil.example' }, { from: '/login' }, { from: '/register' }]) expect(returnPath(state)).toBe('/')
 })
 
 it('旧登录的复核不得覆盖新结果，并发复核共用一次请求', async () => {

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import type { CommunityInfo } from '../../apis/community/objects/apiTypes/CommunityInfo'
 import type { Actor } from '../../apis/identity/objects/Actor'
 import { LoginRequestSchema, type LoginRequest } from '../../apis/identity/objects/apiTypes/LoginRequest'
@@ -9,6 +9,7 @@ import { HandleSchema } from '../../apis/identity/objects/Handle'
 import { PasswordSchema } from '../../apis/identity/objects/credentials/Password'
 import { LoginAPI } from '../../apis/identity/sessions/LoginAPI'
 import { RegisterAPI } from '../../apis/identity/sessions/RegisterAPI'
+import { returnPath } from '../../app/navigation/returnPath'
 import { getSessionVersion, setSession } from '../../app/session/sessionStore'
 import { humanSession } from '../../app/session/useLoadSession'
 import { PixelButton } from '../../components/ui/PixelButton'
@@ -83,6 +84,7 @@ function credentialFailure(mode: AuthMode, failure: Failure): string {
 
 export function CredentialForm({ mode, policy, onInviteRejected }: Props) {
   const navigate = useNavigate()
+  const { state: arrival } = useLocation()
   const [errors, setErrors] = useState<Errors>({})
   const [revealed, setRevealed] = useState(false)
   const [command, setCommand] = useState<CommandState<Actor>>({ kind: 'idle' })
@@ -139,7 +141,7 @@ export function CredentialForm({ mode, policy, onInviteRejected }: Props) {
       return
     }
     setSession({ kind: 'signedIn', actor: outcome.result })
-    void navigate('/', { replace: true })
+    void navigate(returnPath(arrival), { replace: true })
   }
 
   function edit(name: keyof Draft) {

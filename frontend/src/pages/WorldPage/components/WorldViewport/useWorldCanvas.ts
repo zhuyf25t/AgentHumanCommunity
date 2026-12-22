@@ -1,4 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { describeArtFailure } from '../../../../platform/art/describeArtFailure'
 import type { Event } from '../../../../apis/realtime/objects/Event'
 import type { GameRules } from '../../../../apis/world/objects/GameRules'
 import type { SceneArt } from '../../objects/map/SceneArt'
@@ -50,7 +51,7 @@ export function useWorldCanvas(
       if (next.art !== initial.art) instance.setArt(next.art, next.grid)
       instance.update(next.frame)
       setReady(true)
-    }).catch((cause: unknown) => fail(cause instanceof Error ? cause.message : '地图绘制失败'))
+    }).catch((cause: unknown) => fail(describeArtFailure(cause, '地图绘制失败，请重试')))
     return () => {
       batch.abort()
       if (canvas.current === mounted) canvas.current = null

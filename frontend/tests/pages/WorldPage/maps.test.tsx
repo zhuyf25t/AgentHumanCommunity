@@ -230,3 +230,32 @@ it('主指针拖动与取消不会选点，留白不命中，触控板横向滚�
   expect(select).toHaveBeenCalledExactlyOnceWith(tile(50, 37))
   expect(releasePointerCapture).toHaveBeenCalledTimes(4)
 })
+
+it('双指张开放大，并指后松手不会误选落点', () => {
+  const select = vi.fn()
+  const zoomTo = vi.fn()
+  const sizes = { clientWidth: 800, clientHeight: 600 }
+  for (const [key, value] of Object.entries(sizes)) vi.spyOn(HTMLElement.prototype, key as 'clientWidth', 'get').mockReturnValue(value)
+  const screen = render(<BigMapOverlay map={map} grid={grid} art={art} rules={GameRulesSchema.parse(fixtures.rules)}
+    control={control} you={you} mp={MpSchema.parse(60)} crowds={null} zoom={2} selected={null}
+    select={select} zoomTo={zoomTo} teleport={null} close={vi.fn()} />)
+  const viewport = screen.getByTestId('big-map-viewport')
+  const surface = screen.getByTestId('big-map-surface')
+  Object.defineProperties(viewport, {
+    setPointerCapture: { value: vi.fn() }, hasPointerCapture: { value: () => false }, releasePointerCapture: { value: vi.fn() }
+  })
+  function touch(type: string, pointerId: number, clientX: number) {
+    const event = new MouseEvent(type, { bubbles: true, clientX, clientY: 300, button: 0 })
+    Object.defineProperties(event, { pointerId: { value: pointerId }, isPrimary: { value: pointerId === 1 }, pointerType: { value: 'touch' } })
+    fireEvent(surface, event)
+  }
+  touch('pointerdown', 1, 350)
+  touch('pointerdown', 2, 450)
+  touch('pointermove', 2, 500)
+  expect(zoomTo).toHaveBeenLastCalledWith(3)
+  touch('pointermove', 2, 1000)
+  expect(zoomTo).toHaveBeenLastCalledWith(6)
+  touch('pointerup', 2, 1000)
+  touch('pointerup', 1, 350)
+  expect(select).not.toHaveBeenCalled()
+})

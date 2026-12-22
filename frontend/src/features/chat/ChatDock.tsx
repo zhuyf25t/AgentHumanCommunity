@@ -48,7 +48,9 @@ export function ChatDock(props: Props): React.JSX.Element {
   return <section data-testid="chat-dock" aria-label="聊天" data-expanded={expanded}
     className={page ? 'flex h-full min-h-0 flex-col bg-panel-solid'
       : expanded ? 'z-20 flex h-full w-[360px] shrink-0 flex-col border-l-2 border-edge bg-panel-solid max-md:absolute max-md:inset-y-0 max-md:right-0 max-md:z-40 max-md:w-full max-md:max-w-[420px] max-[420px]:border-l-0 max-md:pt-[env(safe-area-inset-top)] max-md:pb-[env(safe-area-inset-bottom)]'
-      : 'absolute right-3 bottom-4 z-10 max-h-[60%] max-w-[calc(100%-24px)] overflow-y-auto empty:hidden max-sm:bottom-[84px]'}>
+      // 收起时只剩 Agent 的请示。放不进操作栏右侧的空当，就叠到操作栏上方；矮屏再让开右侧的小地图。
+      : 'hud-scale absolute right-3 bottom-4 z-10 max-h-[60%] max-w-[min(360px,calc(100%-24px))] overflow-y-auto empty:hidden max-[1180px]:bottom-28 max-sm:bottom-[84px] max-[379px]:bottom-[132px]! ' +
+        '[@media(max-height:480px)]:bottom-[84px]! [@media(max-height:480px)]:sm:right-[92px]! [@media(max-height:480px)]:sm:max-w-[min(360px,calc(100%-404px))]!'}>
     {expanded && <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-3 py-2.5">
       <h2 className="flex items-center gap-2 text-sm font-bold">
         {page ? labels[chat.view] : '聊天'}
@@ -71,7 +73,7 @@ export function ChatDock(props: Props): React.JSX.Element {
         <PixelButton aria-label="收起聊天" title="收起聊天" className={small} onClick={() => setChatExpanded(false)}>收起</PixelButton>
       </div>}
     </header>}
-    {me && <AskCards />}
+    {me && <AskCards className={expanded ? 'shrink-0 px-3 pb-2' : 'pr-1 pb-1'} />}
     {props.variant === 'world' && me && props.globalChat}
     {expanded && me && !global && (requests
       ? <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col"><RequestsView refresh={refresh} /></div>

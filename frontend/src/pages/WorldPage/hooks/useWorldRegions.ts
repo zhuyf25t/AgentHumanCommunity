@@ -118,11 +118,11 @@ export function useWorldRegions(session: ReturnType<typeof useWorldSession>, tra
   }, [accountId, connection, scene, revision])
 
   const hud: ComponentProps<typeof PlayerCardHud> = {
-    session: auth, rules, control, mp, cooldownUntil: self?.socialCooldownUntil ?? null
+    session: auth, rules, control, place: shown && here ? { scene: shown, tile: here } : null, mp, cooldownUntil: self?.socialCooldownUntil ?? null
   }
   const banner: ComponentProps<typeof GateBanner> = { gate, rules }
   const bar: ComponentProps<typeof ActionBar> = {
-    signedIn: accountId !== null, control, nearby, delegation, refresh, openMap: big.toggle
+    signedIn: accountId !== null, inside: !!shown, control, nearby, delegation, refresh, openMap: big.toggle
   }
   const leaveError = travel.state.kind === 'failed' && travel.state.selection.target.kind === 'leave'
     ? describeFailure(travel.state.failure) : null

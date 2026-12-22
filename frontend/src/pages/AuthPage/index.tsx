@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { GetCommunityInfoAPI } from '../../apis/community/GetCommunityInfoAPI'
 import type { CommunityInfo } from '../../apis/community/objects/apiTypes/CommunityInfo'
 import { Wordmark } from '../../app/navigation/Wordmark'
+import { LapsedNote } from '../../app/session/LapsedNote'
 import { PixelButton } from '../../components/ui/PixelButton'
 import { PixelPanel } from '../../components/ui/PixelPanel'
 import type { CommandState } from '../../platform/async/CommandState'
@@ -50,6 +51,7 @@ export default function AuthPage({ mode }: { mode: AuthMode }) {
 
 function AuthScreen({ mode }: { mode: AuthMode }) {
   const { policy, retry, onInviteRejected } = useRegistrationPolicy(mode)
+  const { state } = useLocation()
   const registering = mode === 'register'
   const title = registering ? '注册账号' : '登录账号'
   return <main className="relative isolate grid min-h-dvh grid-cols-[minmax(0,1fr)] content-center justify-items-center px-5 py-8 max-sm:px-3 max-sm:py-5">
@@ -62,6 +64,7 @@ function AuthScreen({ mode }: { mode: AuthMode }) {
         <Greeting />
         <div className="px-[clamp(20px,6vw,32px)] pt-6 pb-5">
           <h1 className="mb-[18px] text-2xl leading-[1.35] font-bold" id="auth-title">{title}</h1>
+          <LapsedNote className="mb-4" />
           {registering && policy.kind === 'failed' && <div role="status" className="mb-4 grid justify-items-start gap-2 text-sm text-muted">
             暂时无法读取注册设置，可以先填写资料。
             <PixelButton onClick={retry}>重新读取注册设置</PixelButton>
@@ -73,7 +76,7 @@ function AuthScreen({ mode }: { mode: AuthMode }) {
           </p>}
           <p className="mt-[22px] border-t border-line pt-[15px] text-center text-sm text-muted">
             {registering ? '已有账号？' : '还没有账号？'} <Link className="font-bold text-text underline underline-offset-[3px]"
-              to={registering ? '/login' : '/register'}>{registering ? '登录' : '注册'}</Link>
+              to={registering ? '/login' : '/register'} state={state}>{registering ? '登录' : '注册'}</Link>
           </p>
         </div>
       </PixelPanel>

@@ -3,7 +3,9 @@ import { Link } from 'react-router'
 import { LogoutAPI } from '@/apis/identity/sessions/LogoutAPI'
 import type { Timestamp } from '@/apis/system/objects/Timestamp'
 import type { GameRules } from '@/apis/world/objects/GameRules'
+import type { Tile } from '@/apis/world/objects/Tile'
 import type { Mp } from '@/apis/world/objects/avatars/Mp'
+import type { SceneId } from '@/apis/world/objects/campus/SceneId'
 import type { SessionState } from '@/app/session/SessionState'
 import { expireSession, getSessionVersion, isAccount, retrySession, setSession } from '@/app/session/sessionStore'
 import { verifySession } from '@/app/session/useLoadSession'
@@ -77,10 +79,12 @@ const portrait = 'size-11 rounded-[2px] bg-raise-2 @max-[640px]:size-10 [@media(
 // 图标在上、两字在下，与快捷栏同一种格子；最窄的卡片里每格也有 44px。
 const entry = 'flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[3px] text-[11px] leading-none whitespace-nowrap text-muted hover:bg-raise hover:text-text focus-visible:outline-2 focus-visible:outline-gold'
 
-export function PlayerCardHud({ session, rules, control, mp, cooldownUntil }: {
+export function PlayerCardHud({ session, rules, control, place, mp, cooldownUntil }: {
   session: SessionState
   rules: GameRules | null
   control: WorldControl
+  /** 画面上停着的地方。断线时用它，位置那一行不忽隐忽现。 */
+  place: { scene: SceneId; tile: Tile } | null
   mp: Mp | null
   cooldownUntil: Timestamp | null
 }) {
@@ -107,6 +111,7 @@ export function PlayerCardHud({ session, rules, control, mp, cooldownUntil }: {
     if (isAccount(id, version)) { locked.current = false; setLogout(result) }
   }
   const { avatar } = control
+  const at = avatar ?? place
   const label = controlLabel(control)
   const position = 'hud-scale absolute left-3 top-3 z-10'
   if (!account) {
@@ -138,9 +143,9 @@ export function PlayerCardHud({ session, rules, control, mp, cooldownUntil }: {
       {cooldownUntil && <CooldownLine key={cooldownUntil} until={cooldownUntil} />}
       {avatar?.controller.kind === 'Agent' && <Gauge name="HP" value={avatar.controller.hp} max={rules?.hpMax} />}
       <Gauge name="MP" value={mp} max={rules?.mpMax} />
-      {avatar && <p className="m-0 flex items-baseline gap-1.5 text-[11px] text-muted">
-        <b className="truncate text-xs text-text">{sceneName(avatar.scene)}</b>
-        <span data-testid="hud-tile" className="font-hud text-[10px] tabular-nums @max-[640px]:hidden">({avatar.tile.x}, {avatar.tile.y})</span>
+      {at && <p className="m-0 flex items-baseline gap-1.5 text-[11px] text-muted">
+        <b className="truncate text-xs text-text">{sceneName(at.scene)}</b>
+        <span data-testid="hud-tile" className="font-hud text-[10px] tabular-nums @max-[640px]:hidden">({at.tile.x}, {at.tile.y})</span>
         {route ? <span data-testid="move-target" className="ml-auto shrink-0 tabular-nums">还有 {route.remaining} 步</span>
           : <SkyLabel />}
       </p>}

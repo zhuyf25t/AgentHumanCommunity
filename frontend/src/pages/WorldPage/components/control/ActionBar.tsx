@@ -23,8 +23,10 @@ function Slot({ icon, children }: { icon: ComponentProps<typeof PixelIcon>['name
   </>
 }
 
-export function ActionBar({ signedIn, control, nearby, delegation, refresh, openMap }: {
+export function ActionBar({ signedIn, inside, control, nearby, delegation, refresh, openMap }: {
   signedIn: boolean
+  /** 画面上是某个场景。短暂断线时仍为真，按钮只置灰、不消失。 */
+  inside: boolean
   control: WorldControl
   nearby: readonly Nearby[]
   delegation: ReturnType<typeof useDelegation>
@@ -40,7 +42,6 @@ export function ActionBar({ signedIn, control, nearby, delegation, refresh, open
   const [, wake] = useState(0)
   const deadline = until ? Date.parse(until) : 0
   const cooling = deadline > Date.now()
-  const inside = !!gate?.presence.scene
   const online = signedIn && (control.role === 'Pilot' || control.role === 'Monitor')
   const agent = control.delegation === 'Agent'
   const { command, temporarySeconds, toggle, takeBody } = delegation
