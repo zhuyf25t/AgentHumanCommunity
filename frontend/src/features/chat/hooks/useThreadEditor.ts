@@ -1,48 +1,38 @@
-import { useMemo, useReducer } from 'react'
+import { useEffect, useReducer } from 'react'
 import { SendAPI } from '../../../apis/chat/SendAPI'
 import type { ConversationId } from '../../../apis/chat/objects/ConversationId'
-import type { Message } from '../../../apis/chat/objects/messages/Message'
-import type { MessageBody } from '../../../apis/chat/objects/messages/MessageBody'
 import type { AccountId } from '../../../apis/identity/objects/AccountId'
-import type { IdempotencyKey } from '../../../apis/system/objects/IdempotencyKey'
-import type { Mp } from '../../../apis/world/objects/avatars/Mp'
 import { expireSession, isAccount } from '../../../app/session/sessionStore'
-import type { CommandState } from '../../../platform/async/CommandState'
 import { newIdempotencyKey } from '../../../platform/http/newIdempotencyKey'
 import { retryThrottled } from '../../../platform/http/retryThrottled'
 import { getLiveWorldSnap } from '../../world/stores/liveWorldStore'
 import { reconcileMpFailure, recordSpend } from '../../world/stores/mpStore'
 import { getWorldInfoSnap } from '../../world/stores/worldStore'
 import { updateHistory } from '../chatStore'
+import { draftsChanged, draftsOf, subscribeDrafts } from '../draftStore'
 import { mergeHistory } from '../functions/history'
 import { parseDraft } from '../functions/messageText'
 import type { ChatAccess } from '../objects/ChatAccess'
 import type { ConversationController } from '../objects/ConversationController'
-
-type Intent = {
-  body: MessageBody
-  key: IdempotencyKey
-  sentAtMs: number
-  cost: Mp
-}
-type Editor = { draft: string; intent: Intent | null; sending: CommandState<Message> }
+import type { ThreadDraft } from '../objects/ThreadDraft'
 
 export function useThreadEditor(
   id: ConversationId | null, me: AccountId | null, version: number, access: ChatAccess,
   current: () => boolean, accessFor: (target: ConversationId) => ChatAccess, refresh: () => void
 ): ConversationController['access'] {
-  const editors = useMemo(() => new Map<ConversationId, Editor>(), [me, version])
+  const editors = draftsOf(me, version)
   const [, changed] = useReducer((n: number) => n + 1, 0)
+  useEffect(() => subscribeDrafts(changed), [])
   if (access.kind !== 'writable') return access
   if (!id || !me) return {kind:'unavailable',reason:'checking'}
   const active = id
   const owner = me
-  function getEditor(): Editor {
+  function getEditor(): ThreadDraft {
     return editors.get(active) ?? {draft:'', intent:null, sending:{kind:'idle'}}
   }
-  function setEditor(editor: Editor) {
+  function setEditor(editor: ThreadDraft) {
     editors.set(active, editor)
-    changed()
+    draftsChanged()
   }
   function setDraft(draft: string) {
     const old = getEditor()

@@ -105,6 +105,25 @@ it('中文组字、切换草稿和重复按键不会误发，换号清除编辑�
   await act(async () => { await Promise.resolve() })
 })
 
+it('换页面再回来，写了一半的话还在；正在发的那句发完就清空', async () => {
+  const reply = delayed<Outcome<unknown>>()
+  request.mockImplementation(async req => req.operation === 'Send' ? reply.promise :
+    req.operation === 'GetHistory' ? ok([]) : req.operation === 'MarkRead' ? ok(undefined) : timeout)
+  const world = render(<Dock />)
+  fireEvent.change(screen.getByTestId('chat-input'),{target:{value:'明天一起去荷塘吗'}})
+  world.unmount()
+  const home = render(<Dock />)
+  expect(screen.getByTestId('chat-input')).toHaveProperty('value','明天一起去荷塘吗')
+  fireEvent.click(screen.getByTestId('chat-send'))
+  await waitFor(() => expect(sends()).toHaveLength(1))
+  home.unmount()
+  render(<Dock />)
+  expect(screen.getByTestId('chat-send')).toHaveProperty('disabled',true)
+  await act(async () => { reply.finish(ok(message(1,'明天一起去荷塘吗',me))) })
+  expect(screen.getByTestId('chat-input')).toHaveProperty('value','')
+  expect(sends()).toHaveLength(1)
+})
+
 it('未确认的发送重用规范正文和原键，成功后另一次同文意图获得新键', async () => {
   let count = 0
   request.mockImplementation(async req => {
