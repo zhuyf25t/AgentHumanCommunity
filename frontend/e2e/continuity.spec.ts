@@ -73,10 +73,12 @@ async function releasing({ browser, baseURL }: Fixture) {
   await withPlayers(browser, baseURL, 1, async pages => {
     const page = requireValue(pages[0])
     await enter(page)
-    // 从当前地图找一段直路，重绘校园后不依赖固定测试坐标。
+    // 从当前地图随机挑一段直路，重绘校园后不依赖固定测试坐标。
+    // 刚退场的测试角色会在原地停一会儿，总选同一段就会踩到上一轮的人，松手时被正常退回空格。
     const { grid: { width, cells }, rules } = await sceneGrid(page)
-    const origin = cells.findIndex((_, i) => [0, 1, 2, 3, 4, 5].every(j => cells[i - j * width] === 'Walkable'))
-    expect(origin, '找不到直路').toBeGreaterThanOrEqual(0)
+    const roads = cells.flatMap((_, i) => [0, 1, 2, 3, 4, 5].every(j => cells[i - j * width] === 'Walkable') ? [i] : [])
+    expect(roads.length, '找不到直路').toBeGreaterThan(0)
+    const origin = requireValue(roads[Math.floor(Math.random() * roads.length)])
     const start = tile(origin % width, Math.floor(origin / width))
     await teleport(page, start)
     const track = await canvas(page).evaluateHandle(el => {

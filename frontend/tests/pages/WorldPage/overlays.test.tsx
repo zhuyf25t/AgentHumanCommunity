@@ -1,0 +1,112 @@
+// @vitest-environment jsdom
+import { transferableAbortController } from 'node:util'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { AccountIdSchema } from '@/apis/identity/objects/AccountId'
+import { RelationsSchema } from '@/apis/social/objects/apiTypes/Relations'
+import { ReleaseIdSchema } from '@/apis/system/objects/ReleaseId'
+import { AvatarViewSchema } from '@/apis/world/objects/avatars/AvatarView'
+import { ZoneIdSchema } from '@/apis/world/objects/campus/ZoneId'
+import { resetSocial, updateSocial } from '@/features/social/socialStore'
+import { resetLiveWorld } from '@/features/world/stores/liveWorldStore'
+import { AtlasStroll } from '@/pages/WorldPage/components/CampusAtlas/AtlasStroll'
+import { InspectNote } from '@/pages/WorldPage/components/WorldViewport/InspectNote'
+import { OccupiedNotice } from '@/pages/WorldPage/components/control/OccupiedNotice'
+import { PlayerPopover } from '@/pages/WorldPage/components/social/PlayerPopover'
+import { describeArtFailure } from '@/platform/art/describeArtFailure'
+import { fixtures } from '../../apis/samples'
+import { connect, revision, rules, signIn, tile } from './worldFixtures'
+
+const target = AccountIdSchema.parse(fixtures.b)
+vi.mock('@/features/world/components/CampusBackdrop', () => ({ CampusBackdrop: () => null }))
+
+beforeEach(() => {
+  vi.stubGlobal('AbortController', transferableAbortController().constructor)
+  vi.stubGlobal('fetch', () => new Promise<Response>(() => undefined))
+  vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} })
+  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
+    configurable: true, value(this: HTMLDialogElement) { this.open = true }
+  })
+  Object.defineProperty(HTMLDialogElement.prototype, 'close', {
+    configurable: true, value(this: HTMLDialogElement) { this.open = false }
+  })
+  signIn()
+})
+afterEach(() => {
+  cleanup()
+  resetLiveWorld()
+  resetSocial()
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
+
+it('Esc 只合上查看卡片，不会传给走路；组字时不理会', () => {
+  const close = vi.fn()
+  const walk = vi.fn()
+  window.addEventListener('keydown', walk)
+  render(<InspectNote place="大礼堂外" text="风从草坪上过。" onWalk={null} onClose={close} />)
+  fireEvent.keyDown(document.body, { key: 'Escape', isComposing: true })
+  expect(close).not.toHaveBeenCalled()
+  walk.mockClear()
+  fireEvent.keyDown(document.body, { key: 'Escape' })
+  expect(close).toHaveBeenCalledTimes(1)
+  expect(walk).not.toHaveBeenCalled()
+  fireEvent.keyDown(document.body, { key: 'w' })
+  expect(walk).toHaveBeenCalledTimes(1)
+  window.removeEventListener('keydown', walk)
+})
+
+it('整图时点一下走近，走近后点地图不再触发；标出自己所在的片区', () => {
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+  const here = ZoneIdSchema.parse('open')
+  const data = {
+    image: new Image(), release: ReleaseIdSchema.parse('rel-' + '2'.repeat(64)), width: 100, height: 120,
+    regions: [{ zoneId: here, polygon: [{ x: 0, y: 0 }, { x: 60, y: 0 }, { x: 60, y: 60 }, { x: 0, y: 60 }] }]
+  }
+  const approach = vi.fn()
+  const view = render(<AtlasStroll data={data} near={false} here={here} approach={approach} />)
+  fireEvent.click(view.getByTestId('atlas-picture'), { clientX: 10, clientY: 10 })
+  expect(approach).toHaveBeenCalledTimes(1)
+  expect(view.getByTestId('atlas-here').textContent).toBe('你在这一片')
+  view.rerender(<AtlasStroll data={data} near here={null} approach={approach} />)
+  fireEvent.click(view.getByTestId('atlas-picture'))
+  expect(approach).toHaveBeenCalledTimes(1)
+  expect(view.queryByTestId('atlas-here')).toBeNull()
+})
+
+it('在别处游玩时先给接管，也能不接管去看消息', () => {
+  const view = render(<MemoryRouter><OccupiedNotice takeOver={() => true} /></MemoryRouter>)
+  const actions = [...view.getByTestId('occupied-notice').querySelectorAll('a,button')]
+  expect(actions[0]).toBe(view.getByTestId('take-over'))
+  expect(actions[1]?.getAttribute('href')).toBe('/home')
+})
+
+it('离得远时可以走过去，走近后换成搭话', () => {
+  const { frame } = connect()
+  const other = (x: number) => AvatarViewSchema.parse({ ...fixtures.avatar, accountId: target, tile: tile(x, 5) })
+  updateSocial(old => ({ ...old, relations: { kind: 'ready', data: RelationsSchema.parse({
+    ...fixtures.relations, friends: [], incoming: [], outgoing: [], blocked: [], circles: []
+  }) } }))
+  const far = 5 + Math.ceil(rules.interactRadius) + 3
+  act(() => { frame({ kind: 'Roster', revision, avatars: [other(far)] }) })
+  const approach = vi.fn()
+  const close = vi.fn()
+  const card = () => <PlayerPopover accountId={target} at={{ x: 100, y: 100 }} onClose={close} refresh={vi.fn()} onApproach={approach} />
+  const view = render(card())
+  expect(view.getByTestId('popover-greet').matches(':disabled')).toBe(true)
+  fireEvent.click(view.getByTestId('popover-approach'))
+  expect(approach).toHaveBeenCalledTimes(1)
+  expect(close).toHaveBeenCalledTimes(1)
+  act(() => { frame({ kind: 'Roster', revision, avatars: [other(6)] }) })
+  expect(view.queryByTestId('popover-approach')).toBeNull()
+  expect(view.getByTestId('popover-greet').matches(':enabled')).toBe(true)
+})
+
+it('浏览器抛的英文错误换成中文，自己写的原因照实显示', () => {
+  expect(describeArtFailure(new TypeError('Failed to fetch'))).toMatch(/^网络不通/)
+  expect(describeArtFailure(Object.assign(new Error('signal timed out'), { name: 'TimeoutError' }))).toMatch(/太慢/)
+  expect(describeArtFailure(new Error('地图资源已换版，请重试'))).toBe('地图资源已换版，请重试')
+  expect(describeArtFailure(new Error('x is undefined'), '地图绘制失败')).toBe('地图绘制失败')
+  expect(describeArtFailure('坏了')).toBe('地图资源加载失败，请重试')
+})

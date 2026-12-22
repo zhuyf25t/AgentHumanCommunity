@@ -5,6 +5,7 @@ import type { Circle } from '../../../../apis/social/objects/circles/Circle'
 import { expireSession, getSessionVersion, isAccount, useSession } from '../../../../app/session/sessionStore'
 import { PixelButton } from '../../../../components/ui/PixelButton'
 import { PixelPanel } from '../../../../components/ui/PixelPanel'
+import { openThread, useChat } from '../../../../features/chat/chatStore'
 import { phaseLabel } from '../../../../features/social/functions/circlePhase'
 import { socialErrorText } from '../../../../features/social/functions/socialText'
 import { getLiveWorldSnap, useLiveWorld } from '../../../../features/world/stores/liveWorldStore'
@@ -32,8 +33,11 @@ export function CircleBanner({ refresh }: Props) {
 
 function Banner({ owner, kind, circle, refresh }: Props & { owner: AccountId } &
   NonNullable<ReturnType<typeof circleBanner>>) {
-  const now = useSocialClock(circle.phase.kind === 'Proposed' || circle.phase.kind === 'Forming')
   const [command, show] = useState<CommandState<Circle>>({ kind: 'idle' })
+  const chat = useChat()
+  const talking = chat.expanded && !chat.global && chat.open === circle.conversation
+  const gathering = circle.phase.kind === 'Proposed' || circle.phase.kind === 'Forming'
+  const now = useSocialClock(gathering)
   const pending = useRef(false)
   const version = getSessionVersion()
 
@@ -56,9 +60,13 @@ function Banner({ owner, kind, circle, refresh }: Props & { owner: AccountId } &
   return <PixelPanel data-testid="circle-banner" data-circle={circle.id} data-kind={kind}
     className="pointer-events-auto px-3 py-2 text-xs">
     <div className="flex items-center justify-between gap-2">
-      <span className="[overflow-wrap:anywhere]">
-        {kind === 'member' ? '你在圈' : '圈'}「{circle.name}」 · {phaseLabel(circle.phase, now)}
+      <span className="grid min-w-0 gap-0.5">
+        <b className="truncate text-[13px]" title={circle.name}>{circle.name}</b>
+        <span className="text-muted">{kind === 'member' ? '你在圈里' : '附近的圈'} · {phaseLabel(circle.phase, now)}{kind === 'member' && gathering && ' · 点人邀请'}</span>
       </span>
+      {/* 人已经在圈里，聊天就在手边，不必再去会话里找。 */}
+      {kind === 'member' && !talking && <PixelButton className="shrink-0 pointer-coarse:min-h-10!" data-testid="circle-talk"
+        onClick={() => openThread(circle.conversation, 'list')}>说话</PixelButton>}
       {kind === 'joinable' && <PixelButton className="shrink-0" data-testid="circle-join"
         pending={command.kind === 'submitting'} disabled={command.kind === 'succeeded'}
         onClick={() => void join()}>{command.kind === 'succeeded' ? '已加入' : '加入'}</PixelButton>}

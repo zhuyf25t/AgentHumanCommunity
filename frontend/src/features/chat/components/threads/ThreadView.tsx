@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { AccountId } from '../../../../apis/identity/objects/AccountId'
 import type { ConversationId } from '../../../../apis/chat/objects/ConversationId'
 import type { GroupId } from '../../../../apis/social/objects/groups/GroupId'
@@ -24,7 +24,7 @@ type Props = { me:AccountId; id:ConversationId; conversation:ConversationControl
 
 const reasons: Record<Exclude<ChatAccess,{kind:'writable'}>['reason'],string> = {
   checking:'正在确认会话权限…', denied:'已无权查看此会话', voting:'表决中，群成立后才能聊天',
-  expiredFriend:'好友关系已过期，再次搭话后可继续聊天', outOfCircle:'进入世界，走进圈内才能发言',
+  expiredFriend:'好友关系已过期，再次搭话后可继续聊天', outOfCircle:'圈里的话要人在圈里说。走进圈内才能发言',
   circleGone:'圈已消散，只能查看记录', groupGone:'群已解散，只能查看记录',
   agentAway:'托管角色不在场，进入世界并走进圈内才能发言', cooldown:'社交冷却中，请稍后再发言'
 }
@@ -59,6 +59,12 @@ function MessageEditor({editor}:{editor:Composer}) {
         value={draft} readOnly={busy} onChange={event => setDraft(event.target.value)}
         onCompositionStart={() => {composing.current=true}} onCompositionEnd={() => {composing.current=false}}
         onKeyDown={event => {
+          // Esc 放下输入框，方向键就又能走路；草稿留着。
+          if (event.key === 'Escape' && !composing.current && !event.nativeEvent.isComposing) {
+            event.stopPropagation()
+            event.currentTarget.blur()
+            return
+          }
           if (event.key !== 'Enter' || event.shiftKey || composing.current || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return
           event.preventDefault()
           if (!event.repeat) submit()
@@ -83,9 +89,16 @@ export function ThreadView({me,id,conversation,refresh}: Props): React.JSX.Eleme
   const peer = friend?.other ?? peerFrom(me, preview, histories.get(id))
   const {nameOf} = useChatNames(peer ? [peer] : [])
   const channel = circle ? 'InCircle' : group ? 'InGroup' : friend ? 'Direct' : preview?.channel.kind
+  const panel = useRef<HTMLDivElement>(null)
+  // 只在点开会话的那一刻把光标放进输入框。之后走进圈里才能发言时不抢焦点，免得正按着的方向键变成打字。
+  // 触屏不自动弹出软键盘。
+  useEffect(() => {
+    if (!window.matchMedia?.('(pointer: fine)').matches) return
+    panel.current?.parentElement?.querySelector<HTMLTextAreaElement>('[data-testid=chat-input]')?.focus({ preventScroll: true })
+  }, [])
   const back = view === 'contacts' ? '返回通讯录' : '返回会话列表'
   return <>
-    <div className="flex shrink-0 items-center gap-2 border-b-2 border-edge/15 px-3 py-2">
+    <div ref={panel} className="flex shrink-0 items-center gap-2 border-b-2 border-edge/15 px-3 py-2">
       <PixelButton data-testid="chat-back" aria-label={back} title={back} className="min-h-7! px-2! text-xs! max-md:min-h-10! max-md:min-w-10! pointer-coarse:min-h-10! pointer-coarse:min-w-10!"
         onClick={() => closeThread(id)}>←</PixelButton>
       {peer ? <button type="button" data-testid="chat-peer-card" title="看名片" onClick={() => openCard(peer)}

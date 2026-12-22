@@ -104,7 +104,7 @@ export function CircleDrawDialog({ onClose, refresh, paused = false }: Props) {
       <h2 id="circle-draw-title" className="m-0 text-base font-bold">在这里画一个圈</h2>
       <p className="mt-1 mb-4 text-xs leading-relaxed text-muted">
         圈会固定在你脚下。{rules
-          ? '第一位受邀者接受并到场加入后开始凝固，' + rules.formingSec + ' 秒后圈里至少有 ' + rules.settleQuorum + ' 人就变成黄圈。'
+          ? '有人接受邀请并走进来，就开始 ' + rules.formingSec + ' 秒倒数。到时圈里至少有 ' + rules.settleQuorum + ' 人，圈就成了，会变成黄色。'
           : '正在获取画圈规则…'}
       </p>
       <label className="grid gap-1.5 text-sm font-bold">圈名

@@ -25,9 +25,10 @@ afterEach(() => {
   setSession({ kind: 'anonymous' }, 'check')
 })
 
-async function visit(path: string) {
+async function visit(path: string, state?: unknown) {
   await act(async () => {
-    render(<StrictMode><MemoryRouter initialEntries={[path]}><Routes>
+    render(<StrictMode><MemoryRouter initialEntries={[{ pathname: path, state }]}><Routes>
+      <Route path="/people" element={<p>找同学页</p>} />
       <Route path="/" element={<p>校园入口</p>} />
       <Route path="/login" element={<AuthPage mode="login" />} />
       <Route path="/register" element={<AuthPage mode="register" />} />
@@ -75,6 +76,21 @@ it('登录不查注册策略，不携带注册字段，密码原样传输，401 
   expect(screen.queryByRole('alert')).toBeNull()
   await submit()
   expect(screen.getByRole('alert').textContent).toBe('邮箱或密码不正确')
+})
+
+it('登录失效后说明缘由，登录完回到原来那页，中途改去注册也不丢', async () => {
+  setSession({ kind: 'signedIn', actor: { account: actor.account, via: 'Human' } })
+  setSession({ kind: 'anonymous' }, 'check')
+  vi.spyOn(GetCommunityInfoAPI.prototype, 'send').mockResolvedValue({ kind: 'succeeded', result: { inviteRequired: false } })
+  vi.spyOn(LoginAPI.prototype, 'send').mockResolvedValue({ kind: 'succeeded', result: actor })
+  await visit('/login', { from: '/people' })
+  expect(screen.getByTestId('session-lapsed')).toBeDefined()
+  await act(async () => { fireEvent.click(screen.getByRole('link', { name: /注册/ })) })
+  expect(screen.getByTestId('auth-handle')).toBeDefined()
+  await act(async () => { fireEvent.click(screen.getByRole('link', { name: /登录/ })) })
+  fill()
+  await submit()
+  expect(screen.getByText('找同学页')).toBeDefined()
 })
 
 it('邮箱和密码按 UTF-16 长度校验，只清除正在编辑的字段提示', async () => {
