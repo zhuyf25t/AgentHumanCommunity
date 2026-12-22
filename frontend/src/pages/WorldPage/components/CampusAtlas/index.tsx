@@ -11,6 +11,7 @@ import { travelBusy } from '../../hooks/travel/useTravel'
 import type { TravelState } from '../../objects/TravelState'
 import { AtlasCredit } from './AtlasCredit'
 import { AtlasPreview, GuestCampus } from './AtlasPreview'
+import { AtlasToday } from './AtlasToday'
 import { EntryCard } from './EntryCard'
 import { ZoneList } from './ZoneList'
 import { ZonePin } from './ZonePin'
@@ -141,6 +142,8 @@ function AtlasPicker({ snapshot, rules, enter, refresh, travelState, refreshStat
   const crowd = snapshot.zones.reduce((sum, row) => sum + row.online, 0)
   const open = snapshot.zones.filter(row => row.isOpen).length
   const mood = crowd ? <>此刻园子里有 <b className="font-hud text-[19px] text-human tabular-nums">{crowd}</b> 个人。</> : <>园子里现在很安静。</>
+  const beside = box ? size.width - box.left - box.width - 38 : 0
+  const beneath = box ? size.height - box.top - box.height : 0
   const sampled = new Date(snapshot.sampledAt).toLocaleTimeString('zh-CN', { hour12: false })
   const refreshButton = <PixelButton disabled={busy} pending={refreshing} onClick={refresh} title={'人数采样于 ' + sampled}
     className="min-h-9 px-2! text-xs!">{refreshing ? '刷新中…' : '刷新人数'}</PixelButton>
@@ -166,25 +169,34 @@ function AtlasPicker({ snapshot, rules, enter, refresh, travelState, refreshStat
               style={{ left: pin.x * 100 + '%', top: pin.y * 100 + '%' }}
               choose={() => choose(row.zoneId)} highlight={on => setHover(on ? row.zoneId : null)} />
           })}
-          <div className="absolute top-1.5 right-1.5">{refreshButton}</div>
-          {failure ? <p role="alert" className="absolute inset-x-1.5 bottom-8 rounded-[3px] border-2 border-danger bg-panel-solid px-2 py-1 text-xs text-danger">{failure}</p>
-            : !zone && <p className={'pointer-events-none absolute left-1.5 rounded-[3px] border-2 border-edge bg-gold px-2 py-0.5 text-xs font-bold text-edge ' + (box.width < 310 ? 'bottom-8' : 'bottom-1.5')}>
+          <div className="absolute top-1.5 right-1.5 z-[2]">{refreshButton}</div>
+          {failure ? <p role="alert" className="absolute inset-x-1.5 bottom-8 z-[2] rounded-[3px] border-2 border-danger bg-panel-solid px-2 py-1 text-xs text-danger">{failure}</p>
+            : !zone && <p className={'pointer-events-none absolute left-1.5 z-[2] rounded-[3px] border-2 border-edge bg-gold px-2 py-0.5 text-xs font-bold text-edge ' + (box.width < 310 ? 'bottom-8' : 'bottom-1.5')}>
               点地图上的片区进入
             </p>}
         </AtlasPicture>
       </div>
-      {!zone && size.width - box.left - box.width >= 230 && <aside className="absolute grid justify-items-start gap-5" style={{ left: box.left + box.width + 34, top: box.top + 8 }}>
+      {!zone && beside >= 192 && <aside className="absolute grid justify-items-start gap-5" style={{ left: box.left + box.width + 34, top: box.top + 8, maxWidth: Math.min(280, beside) }}>
         <p className="border-r-2 border-human/70 pr-3 font-prose text-[52px] leading-none tracking-[0.18em] text-edge [writing-mode:vertical-rl]">清华园</p>
         <p className="text-sm leading-7 whitespace-nowrap text-muted">
           {mood}
           <br />亮着的 {open} 片都能走进去，<br />点哪儿就去哪儿。
         </p>
+        {size.height >= 520 && <AtlasToday zones={snapshot.zones} disabled={busy} choose={choose} />}
+      </aside>}
+      {/* 地图右边放不下时，左下角通常还空着。 */}
+      {!zone && beside < 192 && size.width >= WIDE && size.height >= 440 && <aside className="absolute bottom-0 left-0 grid gap-2" style={{ width: Math.min(280, box.left - 20) }}>
+        <p className="text-sm leading-7 text-muted">{mood}</p>
+        <AtlasToday zones={snapshot.zones} disabled={busy} choose={choose} />
       </aside>}
       {/* 手机上地图下面还空着，题名和人气就放在这里；选了片区，让位给进入卡片。 */}
-      {!zone && !unplaced.length && size.width < WIDE && size.height - box.top - box.height >= 120 && <aside className="absolute inset-x-1 flex items-center gap-4"
+      {!zone && !unplaced.length && size.width < WIDE && beneath >= 120 && <aside className="absolute inset-x-1 flex items-start gap-4"
         style={{ top: box.top + box.height + 22 }}>
         <p className="border-r-2 border-human/70 pr-3 font-prose text-[30px] leading-none tracking-[0.12em] text-edge [writing-mode:vertical-rl]">清华园</p>
-        <p className="text-sm leading-7 text-muted">{mood}<br />亮着的 {open} 片都能走进去，<br />点哪儿就去哪儿。</p>
+        {beneath >= 165 ? <div className="grid min-w-0 flex-1 gap-1 text-sm leading-7 text-muted">
+          <p>{mood}</p>
+          <AtlasToday compact zones={snapshot.zones} disabled={busy} choose={choose} />
+        </div> : <p className="text-sm leading-7 text-muted">{mood}<br />亮着的 {open} 片都能走进去，<br />点哪儿就去哪儿。</p>}
       </aside>}
       {unplaced.length > 0 && <PixelPanel className="absolute right-0 bottom-0 z-10 flex max-h-40 w-56 flex-col bg-panel-solid!">
         <ZoneList zones={unplaced} selected={selected} disabled={busy} choose={choose} />

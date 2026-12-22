@@ -4,6 +4,7 @@ import { SceneIdSchema } from '@/apis/world/objects/campus/SceneId'
 import { ZoneIdSchema } from '@/apis/world/objects/campus/ZoneId'
 import { inscriptionLines } from '@/pages/WorldPage/functions/map/inscriptionLines'
 import { loadInscriptions } from '@/pages/WorldPage/functions/map/inscriptions'
+import { todayNote } from '@/pages/WorldPage/functions/map/todayNote'
 import type { ZoneInscriptions } from '@/pages/WorldPage/objects/map/ZoneInscriptions'
 
 type Point = { tile: { x: number; y: number }; text: string }
@@ -61,6 +62,25 @@ it('原文改过、场景或片区不认识时，照实显示地图里的文字'
   expect(elsewhere(first.text)).toBe(first.text)
   const unknown = await loadInscriptions(ZoneIdSchema.parse('not-a-zone'), SceneIdSchema.parse('stage'))
   expect(unknown(first.text)).toBe(first.text)
+})
+
+it('今日一处：同一天人人相同，只取开放片区里读得懂的文字，换天会换', async () => {
+  const open = ['taoli', 'auditorium', 'jinchunyuan']
+  const days = Array.from({ length: 30 }, (_, i) => '2027-1-' + (i + 1))
+  const notes = await Promise.all(days.map(day => todayNote(open, day)))
+  const again = await Promise.all(days.map(day => todayNote([...open].reverse(), day)))
+  expect(again).toEqual(notes)
+  for (const note of notes) {
+    if (!note) throw new Error('没有挑出文字')
+    expect(open).toContain(note.zone)
+    const lines = book.find(volume => volume.zone === note.zone)?.scenes[note.scene] ?? {}
+    expect(Object.values(lines)).toContain(note.text)
+    expect(note.text).not.toMatch(/箭头|返回总图/)
+  }
+  expect(new Set(notes.map(note => note?.text)).size).toBeGreaterThan(20)
+  expect(new Set(notes.map(note => note?.zone)).size).toBe(open.length)
+  expect(await todayNote([], '2027-1-1')).toBeNull()
+  expect(await todayNote(['not-a-zone'], '2027-1-1')).toBeNull()
 })
 
 it('按句分行，引号里的话不拆开，连起来一字不差', () => {

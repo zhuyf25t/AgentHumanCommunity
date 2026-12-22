@@ -8,14 +8,18 @@ import { RespondFriendAPI } from '@/apis/social/friends/RespondFriendAPI'
 import { RelationsSchema } from '@/apis/social/objects/apiTypes/Relations'
 import { ReleaseIdSchema } from '@/apis/system/objects/ReleaseId'
 import { AvatarViewSchema } from '@/apis/world/objects/avatars/AvatarView'
+import { ZoneCountSchema } from '@/apis/world/objects/apiTypes/campus/ZoneCount'
 import { ZoneIdSchema } from '@/apis/world/objects/campus/ZoneId'
 import { resetSocial, updateSocial } from '@/features/social/socialStore'
 import { resetLiveWorld } from '@/features/world/stores/liveWorldStore'
 import { FirstSteps } from '@/pages/WorldPage/components/FirstSteps'
+import { AtlasToday } from '@/pages/WorldPage/components/CampusAtlas/AtlasToday'
 import { AtlasStroll } from '@/pages/WorldPage/components/CampusAtlas/AtlasStroll'
 import { InspectNote } from '@/pages/WorldPage/components/WorldViewport/InspectNote'
 import { OccupiedNotice } from '@/pages/WorldPage/components/control/OccupiedNotice'
 import { PlayerPopover } from '@/pages/WorldPage/components/social/PlayerPopover'
+import { markRead } from '@/pages/WorldPage/functions/map/readNotes'
+import { todayNote } from '@/pages/WorldPage/functions/map/todayNote'
 import { describeArtFailure } from '@/platform/art/describeArtFailure'
 import { fixtures } from '../../apis/samples'
 import { connect, revision, rules, signIn, tile } from './worldFixtures'
@@ -77,6 +81,24 @@ it('整图时点一下走近，走近后点地图不再触发；标出自己所�
   fireEvent.click(view.getByTestId('atlas-picture'))
   expect(approach).toHaveBeenCalledTimes(1)
   expect(view.queryByTestId('atlas-here')).toBeNull()
+})
+
+it('今日一处只选中片区，不替人进场；读过之后标出来', async () => {
+  const zones = [ZoneCountSchema.parse({ zoneId: 'taoli', name: '桃李园', online: 0, capacity: 25, isOpen: true }),
+    ZoneCountSchema.parse({ zoneId: 'main', name: '主楼', online: 0, capacity: 25, isOpen: false })]
+  const choose = vi.fn()
+  const view = render(<AtlasToday zones={zones} disabled={false} choose={choose} />)
+  const button = await view.findByTestId('atlas-today')
+  fireEvent.click(button)
+  expect(choose).toHaveBeenCalledExactlyOnceWith('taoli')
+  expect(view.queryByTestId('atlas-today-read')).toBeNull()
+  const now = new Date()
+  const note = await todayNote(['taoli'], [now.getFullYear(), now.getMonth() + 1, now.getDate()].join('-'))
+  if (!note) throw new Error('没有挑出文字')
+  expect(button.textContent).toContain(note.text)
+  markRead(AccountIdSchema.parse(fixtures.a), note.scene, note.text)
+  view.unmount()
+  expect((await render(<AtlasToday zones={zones} disabled={false} choose={choose} />).findByTestId('atlas-today-read')).textContent).toContain('去看过了')
 })
 
 it('在别处游玩时先给接管，也能不接管去看消息', () => {

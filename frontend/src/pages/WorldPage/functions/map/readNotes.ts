@@ -26,6 +26,10 @@ function readIn(account: AccountId, scene: SceneId): readonly string[] {
   return Object.hasOwn(read, scene) ? read[scene] ?? [] : []
 }
 
+export function hasRead(account: AccountId, scene: SceneId, text: string): boolean {
+  return readIn(account, scene).includes(codeOf(text))
+}
+
 /** 这一处算看过了。存不下就算了，不打扰人。 */
 export function markRead(account: AccountId, scene: SceneId, text: string): void {
   const codes = readIn(account, scene), code = codeOf(text)
