@@ -143,7 +143,7 @@ export function RequestsView({refresh}: {refresh:()=>void}): React.JSX.Element {
     {requests.kind === 'loading' && <p role="status" className="p-2 text-xs text-muted">正在读取…</p>}
     {requests.kind === 'failed' && <p role="alert" className="p-2 text-danger">{describeFailure(requests.failure)} <PixelButton onClick={reread}>重试</PixelButton></p>}
     {relationState.kind === 'failed' && <p role="alert" className="p-2 text-danger">关系同步失败 <PixelButton onClick={refresh}>重试</PixelButton></p>}
-    {ready && !pending.length && <p className="px-2 pb-2 text-xs text-muted">没有待处理的请求。</p>}
+    {ready && !pending.length && <p className="px-2 pb-2 text-xs leading-5 text-muted">没有等你回应的请求。有人搭话、邀你进圈时，会出现在这里。</p>}
     {notice && <p role="status" className="p-2 text-xs text-forming">{notice}</p>}
     {!!errors.length && <div className="p-2 text-xs text-danger" role="alert">{errors.map((error,index) => <p key={index}>{error}</p>)}</div>}
     <ul className="grid gap-1.5">
@@ -161,7 +161,7 @@ export function RequestsView({refresh}: {refresh:()=>void}): React.JSX.Element {
       })}
     </ul>
     <h3 className="px-2 pt-5 pb-1 text-[11px] font-medium tracking-wide text-muted">错过的 · {missed.length}{keepDays && ` · 保留 ${keepDays} 天`}</h3>
-    {ready && !missed.length && <p className="px-2 pb-2 text-xs text-muted">没有错过的请求。</p>}
+    {ready && !missed.length && <p className="px-2 pb-2 text-xs leading-5 text-muted">没有错过谁。</p>}
     {dismissCommand.state.kind === 'failed' && <p role="alert" className="text-xs text-danger">{describeFailure(dismissCommand.state.failure)}</p>}
     <ul className="grid gap-1.5">
       {missed.map(({invitation:i,expiredAt,senderVisible}) => {

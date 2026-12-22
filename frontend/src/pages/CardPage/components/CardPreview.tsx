@@ -16,8 +16,9 @@ export function CardPreview({ handle, face }: {
       <header className="flex items-end gap-3">
         <AvatarTile skinId={face.skinId} size="lg" />
         <div className="grid min-w-0 gap-0.5 pb-1">
-          <h3 className="text-lg leading-tight font-bold">{face.displayName || "（未填写）"}</h3>
-          <p className="text-xs text-muted">@{handle} · {atlas ? skinName(atlas, face.skinId) : face.skinId}</p>
+          <h3 className={"leading-tight font-bold " + (Array.from(face.displayName).length > 9 ? "text-base" : "text-lg")}>{face.displayName || "（未填写）"}</h3>
+          <p className="truncate text-xs text-muted">@{handle}</p>
+          <p className="text-xs text-muted">{atlas ? skinName(atlas, face.skinId) : face.skinId}</p>
           <CampusLine face={face} />
         </div>
       </header>

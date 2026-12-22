@@ -1,7 +1,7 @@
-import { Link } from "react-router"
 import type { AccountId } from "../../apis/identity/objects/AccountId"
 import { HubContent } from "../../app/navigation/HubContent"
 import { HubLayout } from "../../app/navigation/HubLayout"
+import { NeedLogin } from "../../app/navigation/NeedLogin"
 import { getSessionVersion, useSession } from "../../app/session/sessionStore"
 import { PixelButton } from "../../components/ui/PixelButton"
 import { useCopyText } from "../../platform/browser/useCopyText"
@@ -15,7 +15,7 @@ import { useCardPage } from "./useCardPage"
 export default function CardPage() {
   const s = useSession()
   if (s.kind !== "signedIn" || s.actor.via !== "Human") {
-    return <Link data-testid="need-login" to="/login">请先登录</Link>
+    return <NeedLogin title="登录后写名片" reason="名片是别人认识你的第一眼：换个形象，写两句介绍，贴几个标签。" />
   }
   const accountId = s.actor.account.id
   return <HubLayout active="card">
@@ -42,8 +42,7 @@ function OwnCard({ accountId }: { accountId: AccountId }) {
   const preview = projectCard(draft, original)
   const dirty = hasCardEdits(draft, original)
   const conflicted = page.before !== null && !sameFace(original, face)
-  return <HubContent title="我的名片" subtitle={face.displayName}
-    aside={<span className="text-sm text-muted">@{handle}</span>}>
+  return <HubContent title="我的名片" subtitle="别人在园子里点到你，看到的就是这一张。">
     <CardProposals current={face} proposals={page.proposals}
       dirty={dirty} write={page.write} retry={page.reloadProposals} decide={page.decide} />
     {conflicted && <aside className="grid gap-3 rounded-panel border border-human/50 p-4">

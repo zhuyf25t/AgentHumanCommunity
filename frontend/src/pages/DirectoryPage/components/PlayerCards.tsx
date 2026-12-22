@@ -43,13 +43,15 @@ export function PlayerCards({ me, cards, relations, loading }: Props): ReactElem
         <div className="flex items-center gap-3">
           <AvatarTile skinId={face.skinId} size="sm" />
           <div className="min-w-0 flex-1">
-            <h2 className="text-base font-bold">{face.displayName}</h2>
-            <p className="text-xs text-muted">@{handle}</p>
+            <h2 className="line-clamp-2 text-base leading-snug font-bold" title={face.displayName}>{face.displayName}</h2>
+            <p className="truncate text-xs text-muted">@{handle}</p>
           </div>
+        </div>
+        <div className="flex items-center justify-between gap-2 text-xs text-muted">
+          <span className="truncate">{atlas ? skinName(atlas, face.skinId) : face.skinId}</span>
           {tag === "incoming" ? <Link to="/home" className="shrink-0"
             state={{ view: "requests" } satisfies HomeTarget}>{badge}</Link> : badge}
         </div>
-        <span className="text-xs text-muted">{atlas ? skinName(atlas, face.skinId) : face.skinId}</span>
         <CampusLine face={face} />
         {face.bio && <p className="whitespace-pre-line text-sm">{face.bio}</p>}
         {face.about && <AboutBlock about={face.about} />}

@@ -14,9 +14,9 @@ import { SpriteFace } from '@/features/profile/components/SpriteFace'
 import { useCards } from '@/features/profile/stores/cardStore'
 import { usePlayerNames } from '@/features/profile/usePlayerNames'
 import { InviteFriend } from '@/features/social/InviteFriend'
+import { sceneName } from '@/features/world/functions/sceneName'
 import { useLiveWorldSelect } from '@/features/world/stores/liveWorldStore'
 import type { CommandState } from '@/platform/async/CommandState'
-import { sceneName } from '../../functions/map/sceneName'
 import { useSkyLabel } from '../../hooks/useSkyLabel'
 import type { WorldControl } from '../../objects/WorldControl'
 
@@ -148,7 +148,7 @@ export function PlayerCardHud({ session, rules, control, mp, cooldownUntil }: {
     {/* 入口始终摆在外面：窗口再小也不收进菜单。 */}
     <nav aria-label="玩家名片" className="-mx-1 -mb-1 mt-1.5 flex items-stretch border-t-2 border-dotted border-line pt-1">
       <Link to="/me/card" data-testid="hud-my-card" className={entry}><PixelIcon name="card" className="size-3.5" />名片</Link>
-      <Link to="/people" data-testid="hud-people" className={entry}><PixelIcon name="people" className="size-3.5" />用户</Link>
+      <Link to="/people" data-testid="hud-people" className={entry}><PixelIcon name="people" className="size-3.5" />同学</Link>
       <Link to="/me/agent" data-testid="hud-my-agent" className={entry}><PixelIcon name="agent" className="size-3.5" />Agent</Link>
       <InviteFriend placement="world" />
       <Link to="/welcome" data-testid="hud-guide" className={entry}><PixelIcon name="guide" className="size-3.5" />指南</Link>

@@ -63,18 +63,18 @@ export function InviteFriend({ placement }: { placement: 'world' | 'home' }): Re
   const home = placement === 'home'
   const online = isPublicInvite(urls)
   return (
-    <div ref={box} className="relative">
+    <div ref={box} className={'relative ' + (home ? 'max-md:min-w-0 max-md:flex-1' : 'flex min-w-0 flex-1')}>
       <button ref={trigger} type="button" data-testid="invite-friend" aria-expanded={open}
         aria-controls={open ? id : undefined} onClick={() => setOpen(value => !value)}
         className={home
-          ? 'flex h-9 w-full shrink-0 items-center gap-2.5 rounded-control px-2.5 text-left text-sm text-muted hover:bg-raise hover:text-text aria-expanded:bg-raise aria-expanded:text-text max-md:h-8 max-md:w-auto max-md:gap-1.5 max-md:px-2 max-md:text-xs'
-          : 'flex min-h-11 flex-col items-center justify-center gap-1 rounded-[3px] px-1.5 text-[11px] leading-none whitespace-nowrap text-human hover:bg-raise'}>
-        <PixelIcon name="invite" className={home ? 'h-3.5 w-3.5' : 'h-3 w-3'} />邀请朋友
+          ? 'flex h-9 w-full shrink-0 items-center gap-2.5 rounded-control px-2.5 text-left text-sm text-muted hover:bg-raise hover:text-text aria-expanded:bg-raise aria-expanded:text-text max-md:h-12 max-md:flex-col max-md:justify-center max-md:gap-1 max-md:px-0 max-md:text-[11px] max-md:leading-none max-md:whitespace-nowrap'
+          : 'flex min-h-11 w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-[3px] text-[11px] leading-none whitespace-nowrap text-human hover:bg-raise focus-visible:outline-2 focus-visible:outline-gold'}>
+        <PixelIcon name="invite" />邀请{home && <span className="max-md:hidden">朋友</span>}
       </button>
       {open && (
         <div id={id} role="dialog" aria-label="邀请朋友" data-testid="invite-panel"
           className={'absolute left-0 z-40 grid max-h-[70dvh] w-[280px] gap-2 overflow-y-auto rounded-panel border-2 border-edge bg-panel-solid p-3 text-xs shadow-[4px_4px_0_rgb(29_47_47/0.3)] max-md:fixed max-md:inset-x-3 max-md:top-24 max-md:w-auto ' +
-            (home ? 'md:bottom-full md:mb-2' : 'md:top-full md:mt-2')}>
+            (home ? 'md:fixed md:left-[232px] md:-translate-y-full' : 'md:top-full md:mt-2')}>
           <b className="text-sm text-text">{online ? '把这个地址发给朋友' : '把这个地址发给同一 Wi-Fi 的朋友'}</b>
           {urls.map(url => <UrlRow key={url} url={url} />)}
           <p className="m-0 text-muted">{online

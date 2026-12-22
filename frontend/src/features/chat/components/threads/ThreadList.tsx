@@ -87,7 +87,8 @@ export function ThreadList({me,handle,nearby,refresh}: Props): React.JSX.Element
     {(inboxState.kind === 'empty' || (inboxState.kind === 'ready' && !inbox.length)) &&
       <div className="grid justify-items-center gap-2 px-4 py-10 text-center text-xs text-muted">
         <PixelIcon name="chat" className="h-6 w-6 opacity-60" />
-        <p>暂无会话。走近别人点「搭话」，或在人群里画一个圈。</p>
+        <p className="text-sm font-medium text-text">还没有人和你说话</p>
+        <p className="max-w-60 leading-5 text-balance">在园子里走近一个人，点「搭话」。人多的地方，也可以画个圈一起聊。</p>
       </div>}
     {threadSections(inbox,nearby,handle,now).map(section => section.kind === 'older'
       ? <details key="older" className="py-1" open={inbox.length <= 8}>

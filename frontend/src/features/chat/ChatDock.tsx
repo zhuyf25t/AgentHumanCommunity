@@ -78,8 +78,8 @@ export function ChatDock(props: Props): React.JSX.Element {
           <div className={`min-h-0 min-w-0 flex-1 flex-col ${thread ? 'flex' : 'hidden md:flex'}`}>
             {thread ?? <div className="grid flex-1 place-content-center justify-items-center gap-2 p-8 text-center text-sm text-muted">
               <PixelIcon name="chat" className="h-8 w-8 opacity-50" />
-              <p>选一个会话开始聊天</p>
-              <small className="max-w-xs text-xs">私聊和永久群在这里随时能聊。进入世界，走进圈内就能在圈里发言。</small>
+              <p className="font-medium text-text">选一个会话，接着聊</p>
+              <small className="max-w-xs text-xs leading-5 text-balance">私聊和永久群在这里随时能聊。圈里的话要人在圈里说，得先走进去。</small>
             </div>}
           </div>
         </div> : thread ?? list)}

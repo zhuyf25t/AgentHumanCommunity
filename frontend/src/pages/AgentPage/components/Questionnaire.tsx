@@ -84,7 +84,7 @@ export function Questionnaire({ stored, save, submit, clearFeedback, onDirtyChan
       {attempted && prepared.kind === "invalid" && <p role="alert" className="text-danger">{prepared.reason}</p>}
       <div className="flex flex-wrap items-center gap-2">
         <PixelButton type="submit" data-testid="agent-settings-save" pending={busy} disabled={!changed}
-          className="min-h-10! bg-agent! px-5! font-bold text-[#1e1020]!">{busy ? "保存中…" : "保存设置"}</PixelButton>
+          className="min-h-10! bg-agent! px-5! font-bold text-on-human! enabled:hover:brightness-110">{busy ? "保存中…" : "保存设置"}</PixelButton>
         {save.kind === "succeeded" && <span role="status" data-testid="agent-settings-saved" className="text-forming">✓ 设置已保存</span>}
         {save.kind === "failed" && <span role="alert" className="text-danger">{describeFailure(save.failure)}，已保留草稿。</span>}
       </div>

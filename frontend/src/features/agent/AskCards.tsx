@@ -67,8 +67,8 @@ function AskCard({ ask }: { ask: OwnerAsk }): React.JSX.Element | null {
   if (!minutes || !owner) return null
   return (
     <article data-testid="ask-card" data-ask={ask.id}
-      className="grid gap-2 rounded-panel border border-agent/45 bg-agent/15 p-3 text-sm">
-      <b className="text-xs text-[#eab1ee]">你的 Agent 想问你 · {minutes} 分钟内有效</b>
+      className="grid gap-2 rounded-panel border border-agent/45 bg-agent/8 p-3 text-sm">
+      <b className="text-xs text-agent">你的 Agent 想问你 · {minutes} 分钟内有效</b>
       <p className="m-0 whitespace-pre-wrap [overflow-wrap:anywhere]">{ask.question}</p>
       <div className="flex flex-wrap gap-1.5">
         {ask.options.map((option, index) => (

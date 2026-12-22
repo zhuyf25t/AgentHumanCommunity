@@ -1,7 +1,7 @@
-import { Link } from "react-router"
 import type { AccountId } from "../../apis/identity/objects/AccountId"
 import { HubContent } from "../../app/navigation/HubContent"
 import { HubLayout } from "../../app/navigation/HubLayout"
+import { NeedLogin } from "../../app/navigation/NeedLogin"
 import { getSessionVersion, useSession } from "../../app/session/sessionStore"
 import { PixelButton } from "../../components/ui/PixelButton"
 import { useSocialSync } from "../../features/social/hooks/useSocialSync"
@@ -13,7 +13,7 @@ import { useDirectory } from "./useDirectory"
 export default function DirectoryPage() {
   const s = useSession()
   if (s.kind !== "signedIn" || s.actor.via !== "Human") {
-    return <Link data-testid="need-login" to="/login">请先登录</Link>
+    return <NeedLogin title="登录后找同学" reason="园子里的人都有一张名片。登录后可以按名字、学院或标签找到他们。" />
   }
   const me = s.actor.account.id
   return <SignedInDirectory key={me + "/" + getSessionVersion()} me={me} />
@@ -25,7 +25,7 @@ function SignedInDirectory({ me }: { me: AccountId }) {
   const { relations, relationState } = useSocial()
   const { state } = search
   return <HubLayout active="people">
-    <HubContent title="寻找同学" subtitle="所有公开了名片的玩家。在世界里走近他们，点角色就能搭话。" wide>
+    <HubContent title="找同学" subtitle="园子里每个人的名片都在这儿。想认识谁，就去世界里走近 TA，点一下角色搭话。" wide>
       <DirectorySearch {...search} />
       {relationState.kind === "failed" && <div role="alert" className="flex flex-wrap items-center gap-3 text-sm">
         暂时无法读取好友关系，仍可浏览名片。

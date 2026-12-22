@@ -4,7 +4,7 @@ export const BRAND = 'agenTHUman'
 const titles: Readonly<Record<string, string>> = {
   '/': '清华园',
   '/home': '消息',
-  '/people': '用户列表',
+  '/people': '找同学',
   '/me/card': '我的名片',
   '/me/agent': '我的 Agent',
   '/login': '登录',

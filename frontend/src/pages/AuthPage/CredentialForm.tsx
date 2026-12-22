@@ -84,6 +84,7 @@ function credentialFailure(mode: AuthMode, failure: Failure): string {
 export function CredentialForm({ mode, policy, onInviteRejected }: Props) {
   const navigate = useNavigate()
   const [errors, setErrors] = useState<Errors>({})
+  const [revealed, setRevealed] = useState(false)
   const [command, setCommand] = useState<CommandState<Actor>>({ kind: 'idle' })
   const current = useRef<AbortController | null>(null)
   useLayoutEffect(() => () => {
@@ -154,14 +155,19 @@ export function CredentialForm({ mode, policy, onInviteRejected }: Props) {
     const message = errors[name] ?? hint
     return <div>
       <label className="mb-[5px] block text-[13px] font-medium text-muted" htmlFor={'auth-' + name}>{label}</label>
+      <div className="relative">
       <input
-        className="block h-10 w-full min-w-0 rounded-control border-2 border-edge/30 bg-field px-3 text-text hover:border-edge focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold aria-invalid:border-danger"
-        type={name === 'password' ? 'password' : 'text'} inputMode={name === 'email' ? 'email' : 'text'}
+        className="block h-11 w-full min-w-0 rounded-control border-2 border-edge/30 bg-field px-3 text-text hover:border-edge focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold aria-invalid:border-danger data-[password]:pr-14"
+        data-password={name === 'password' || undefined}
+        type={name === 'password' && !revealed ? 'password' : 'text'} inputMode={name === 'email' ? 'email' : 'text'}
         name={name} id={'auth-' + name} data-testid={'auth-' + name}
         autoComplete={autoComplete} autoCapitalize={name === 'invite' ? 'characters' : 'none'} spellCheck={false}
         maxLength={name === 'invite' ? 20 : undefined} required={name !== 'invite' || required}
         aria-invalid={!!errors[name]} aria-describedby={message ? 'hint-' + name : undefined}
         onChange={() => edit(name)} />
+      {name === 'password' && <button type="button" aria-label="显示密码" aria-pressed={revealed} onClick={() => setRevealed(!revealed)}
+        className="absolute inset-y-1 right-1 cursor-pointer rounded-[3px] px-2.5 text-xs text-muted hover:bg-raise hover:text-text focus-visible:outline-2 focus-visible:outline-gold">{revealed ? '隐藏' : '显示'}</button>}
+      </div>
       {message && <p id={'hint-' + name} data-testid={errors[name] ? 'field-error-' + name : undefined}
         className={'mt-[5px] text-xs leading-[1.45] ' + (errors[name] ? 'text-danger' : 'text-muted')}>{message}</p>}
     </div>
@@ -172,7 +178,7 @@ export function CredentialForm({ mode, policy, onInviteRejected }: Props) {
       {field('email', '邮箱', registering ? 'email' : 'username')}
       {registering && field('handle', '公开昵称（handle）', 'nickname', '3–20 位小写字母、数字或下划线')}
       {field('password', '密码', registering ? 'new-password' : 'current-password',
-        registering ? '创建密码，8–128 位' : '填写当前密码')}
+        registering ? '8–128 位' : undefined)}
       {showInvite && field('invite', '邀请码', 'off',
         required ? '内测期间凭邀请码注册，向邀请你的人索取。' : '可选填，提交时由服务器确认是否需要邀请码。')}
       <PixelButton tone="primary" className="mt-1 min-h-11! w-full text-[15px]!"

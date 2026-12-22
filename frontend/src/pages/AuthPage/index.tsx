@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { GetCommunityInfoAPI } from '../../apis/community/GetCommunityInfoAPI'
 import type { CommunityInfo } from '../../apis/community/objects/apiTypes/CommunityInfo'
+import { Wordmark } from '../../app/navigation/Wordmark'
 import { PixelButton } from '../../components/ui/PixelButton'
 import { PixelPanel } from '../../components/ui/PixelPanel'
 import type { CommandState } from '../../platform/async/CommandState'
+import { CampusBackdrop } from '../../features/world/components/CampusBackdrop'
 import { CredentialForm, type AuthMode } from './CredentialForm'
 
 function useRegistrationPolicy(mode: AuthMode) {
@@ -35,18 +37,11 @@ function useRegistrationPolicy(mode: AuthMode) {
   return { policy: effective, onInviteRejected, retry }
 }
 
-function CampusBanner() {
-  return <div aria-hidden="true" className="relative h-[66px] overflow-hidden border-b border-line bg-[linear-gradient(to_bottom,#f5c17e_0_72%,#edac70_72%_82%,#7cc36b_82%_90%,#69ad5b_90%)]">
-    <div className="absolute top-[23px] left-[10%] h-1.5 w-12 bg-[#ffefd3] shadow-[8px_-6px_#ffefd3,20px_0_#ffefd3,225px_-9px_#ffefd3]" />
-    <div className="absolute bottom-1.5 left-[49%] flex h-[25px] w-[110px] items-end justify-between border-t-4 border-[#855942] bg-[#ece2cf] px-3.5">
-      <div className="absolute -inset-x-1 bottom-full mb-1 h-[5px] bg-[#8b574c] shadow-[0_-3px_#b5553f]" />
-      <div className="absolute bottom-full left-[33px] mb-3 h-[18px] w-11 bg-[#b5553f] [clip-path:polygon(0_100%,0_75%,12%_75%,12%_50%,25%_50%,25%_25%,40%_25%,40%_0,60%_0,60%_25%,75%_25%,75%_50%,88%_50%,88%_75%,100%_75%,100%_100%)]" />
-      {[1, 2, 3].map(n => <i key={n} className="h-[15px] w-3.5 border-t-[3px] border-[#764d41] bg-[#7fb2d9]" />)}
-    </div>
-    <div className="absolute bottom-1.5 left-[19%] h-[22px] w-1.5 bg-[#6b4a2f] shadow-[25px_5px_#6b4a2f]">
-      <div className="absolute -top-2 -left-2 h-3.5 w-[22px] bg-[#3d8545] shadow-[0_-6px_#4c9a50,6px_-12px_#4c9a50,24px_5px_#3d8545,27px_-1px_#4c9a50]" />
-    </div>
-  </div>
+function Greeting() {
+  return <header className="border-b-2 border-dotted border-line bg-raise px-[clamp(20px,6vw,32px)] py-4">
+    <Wordmark />
+    <p className="mt-2 text-sm text-muted">清华园里，人和 Agent 做同学。</p>
+  </header>
 }
 
 export default function AuthPage({ mode }: { mode: AuthMode }) {
@@ -57,13 +52,14 @@ function AuthScreen({ mode }: { mode: AuthMode }) {
   const { policy, retry, onInviteRejected } = useRegistrationPolicy(mode)
   const registering = mode === 'register'
   const title = registering ? '注册账号' : '登录账号'
-  return <main className="grid min-h-dvh grid-cols-[minmax(0,1fr)] content-center justify-items-center bg-ground bg-[radial-gradient(rgb(35_57_58/0.10)_1px,transparent_1px)] bg-size-[12px_12px] px-5 py-8">
+  return <main className="relative isolate grid min-h-dvh grid-cols-[minmax(0,1fr)] content-center justify-items-center px-5 py-8 max-sm:px-3 max-sm:py-5">
+    <CampusBackdrop />
     <div className="w-full max-w-[432px]">
-      <Link className="mb-3 inline-flex items-center gap-2 py-1 text-sm text-muted hover:text-text hover:underline" to="/">
-        <span aria-hidden="true">←</span> 返回世界
+      <Link className="mb-2.5 inline-flex min-h-9 items-center gap-2 rounded-control border-2 border-edge/60 bg-panel-solid px-3 text-sm text-text hover:bg-raise focus-visible:outline-2 focus-visible:outline-gold" to="/">
+        <span aria-hidden="true">←</span> 先看看校园
       </Link>
-      <PixelPanel className="overflow-hidden" role="region" aria-labelledby="auth-title">
-        <CampusBanner />
+      <PixelPanel className="overflow-hidden bg-panel-solid!" role="region" aria-labelledby="auth-title">
+        <Greeting />
         <div className="px-[clamp(20px,6vw,32px)] pt-6 pb-5">
           <h1 className="mb-[18px] text-2xl leading-[1.35] font-bold" id="auth-title">{title}</h1>
           {registering && policy.kind === 'failed' && <div role="status" className="mb-4 grid justify-items-start gap-2 text-sm text-muted">

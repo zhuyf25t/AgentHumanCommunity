@@ -5,6 +5,7 @@ import { joinMixed } from '../../features/chat/functions/messageText'
 import { useCards } from '../../features/profile/stores/cardStore'
 import { usePlayerNames } from '../../features/profile/usePlayerNames'
 import { useSocial } from '../../features/social/socialStore'
+import { sceneName } from '../../features/world/functions/sceneName'
 import { useLiveWorldSelect } from '../../features/world/stores/liveWorldStore'
 import type { HomeTarget } from './HomeTarget'
 import { agoLabel, latestAgentActivity } from './latestAgentActivity'
@@ -35,8 +36,8 @@ export function AgentOnDuty({ me }: { me: AccountId }) {
   const state = offline ? 'offline' : paused ? 'paused' : 'active'
   const where = !scene ? 'Agent 在校园总图，可选区'
     : avatar?.controller.kind === 'Agent' && avatar.scene === scene
-      ? scene + ' (' + avatar.tile.x + ', ' + avatar.tile.y + ') · HP ' + avatar.controller.hp
-      : '所在场景 · ' + scene
+      ? '在' + sceneName(scene) + ' (' + avatar.tile.x + ', ' + avatar.tile.y + ') · HP ' + avatar.controller.hp
+      : '在' + sceneName(scene)
   const info = offline ? '在你的电脑上启动 Agent，它会接着替你社交。'
     : paused ? '你正在控制角色，Agent 已暂停。' : where
   const peerCard = peer ? cards.get(peer) : undefined

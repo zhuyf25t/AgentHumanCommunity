@@ -1,5 +1,4 @@
 import { useLayoutEffect, useMemo, useState, useSyncExternalStore, type ComponentProps } from 'react'
-import { useNavigate } from 'react-router'
 import type { AccountId } from '@/apis/identity/objects/AccountId'
 import type { Tile } from '@/apis/world/objects/Tile'
 import type { SceneId } from '@/apis/world/objects/campus/SceneId'
@@ -65,7 +64,6 @@ export function useWorldRegions(session: ReturnType<typeof useWorldSession>, tra
   const { relations } = useSocial()
   const { expanded } = useChat()
   const wide = useMediaQuery(WIDE)
-  const navigate = useNavigate()
   const control = worldControl(live, Date.now())
   const delegation = useDelegation(accountId)
   const campus = useCampusAtlas(live, control, travel)
@@ -130,7 +128,7 @@ export function useWorldRegions(session: ReturnType<typeof useWorldSession>, tra
 
   function location(): LocationView {
     if (auth.kind === 'anonymous') {
-      return { kind: 'atlas', atlas: { kind: 'preview', guest: true, close: () => navigate('/welcome') } }
+      return { kind: 'atlas', atlas: { kind: 'guest' } }
     }
     const offline = online ? null
       : connection.kind === 'stopped'
@@ -187,6 +185,6 @@ export function useWorldRegions(session: ReturnType<typeof useWorldSession>, tra
   }
   return {
     location: location(), scene: shown, hud, bar, banner, revision, leaveError,
-    preview: preview && scene ? () => setPreview(false) : null
+    preview: preview && scene ? { close: () => setPreview(false), here: map?.zoneId ?? null } : null
   }
 }

@@ -5,6 +5,7 @@ import { PixelButton } from '@/components/ui/PixelButton'
 import { PixelPanel } from '@/components/ui/PixelPanel'
 import { ChatDock } from '@/features/chat/ChatDock'
 import { setChatExpanded, useChat } from '@/features/chat/chatStore'
+import { sceneName } from '@/features/world/functions/sceneName'
 import { useLoadWorldInfo } from '@/features/world/hooks/useLoadWorldInfo'
 import { useWorldInfo } from '@/features/world/stores/worldStore'
 import { useMediaQuery, WIDE } from '@/platform/browser/useMediaQuery'
@@ -26,7 +27,6 @@ import { PlayerCardHud } from './components/control/PlayerCardHud'
 import { CircleBanner } from './components/social/CircleBanner'
 import { InvitationPrompts } from './components/social/InvitationPrompts'
 import { PlayerPopover } from './components/social/PlayerPopover'
-import { sceneName } from './functions/map/sceneName'
 import { useSeatRecovery } from './hooks/control/useSeatRecovery'
 import { useTravel } from './hooks/travel/useTravel'
 import { useWorldSession } from './hooks/useWorldSession'
@@ -72,7 +72,7 @@ export default function WorldPage() {
         {location.popover && <PlayerPopover key={location.popover.accountId} {...location.popover} />}
       </>}
       <PlayerCardHud key={getSessionVersion()} {...hud} />
-      <div className={'pointer-events-none absolute z-10 grid gap-2 [&>*]:pointer-events-auto ' +
+      <div className={'hud-scale pointer-events-none absolute z-10 grid gap-2 [&>*]:pointer-events-auto ' +
         (location.kind === 'scene'
           ? 'top-12 left-1/2 w-72 max-w-[90%] -translate-x-1/2 max-sm:top-[196px] max-sm:w-[calc(100%-24px)] sm:@max-[864px]:top-auto sm:@max-[864px]:bottom-[148px]'
           : 'left-3 w-72 max-w-[calc(100%-24px)] @min-[560px]:top-[190px] @max-[640px]:w-[236px] @max-[560px]:bottom-[116px] @max-[560px]:w-72')}>
@@ -89,7 +89,7 @@ export default function WorldPage() {
     <ChatDock variant="world" accountId={accountId} nearby={nearby}
       conversation={conversation} refresh={refresh}
       globalChat={accountId && <GlobalChat accountId={accountId} visible={expanded && global} />} />
-    {preview && <CampusAtlas kind="preview" close={preview} />}
+    {preview && <CampusAtlas kind="preview" {...preview} />}
     {location.kind === 'scene' && location.bigMap && <BigMapOverlay {...location.bigMap} />}
   </main>
 }
