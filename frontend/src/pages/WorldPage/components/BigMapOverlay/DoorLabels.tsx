@@ -16,7 +16,8 @@ export function DoorLabels({ grid, width, height, disabled, onPick }: {
     const fx = (tile.x + 0.5) / grid.width * 100, fy = (tile.y + 0.5) / grid.height * 100
     return <button key={tile.x + ',' + tile.y} type="button" data-testid="big-map-door" data-shown={shown} disabled={disabled}
       title={'通往' + name + '，点一下选门口为目的地'} aria-label={'通往' + name}
-      className={'absolute cursor-pointer border-edge focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-gold ' + (shown
+      className={'absolute cursor-pointer border-edge pointer-coarse:before:absolute pointer-coarse:before:-inset-x-1 pointer-coarse:before:-inset-y-2.5 '
+        + 'focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-gold ' + (shown
         ? 'rounded-[3px] border bg-panel-solid/90 px-1.5 text-[11px] leading-4 whitespace-nowrap text-text hover:bg-gold'
         : 'size-2 -translate-x-1/2 -translate-y-1/2 rounded-full border bg-gold')}
       style={shown

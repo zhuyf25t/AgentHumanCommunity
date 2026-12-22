@@ -62,7 +62,7 @@ function Banner({ owner, kind, circle, refresh }: Props & { owner: AccountId } &
     <div className="flex items-center justify-between gap-2">
       <span className="grid min-w-0 gap-0.5">
         <b className="truncate text-[13px]" title={circle.name}>{circle.name}</b>
-        <span className="text-muted">{kind === 'member' ? '你在圈里' : '附近的圈'} · {phaseLabel(circle.phase, now)}{kind === 'member' && gathering && ' · 点人邀请'}</span>
+        <span className="break-keep text-muted">{kind === 'member' ? '你在圈里' : '附近的圈'} · {phaseLabel(circle.phase, now)}{kind === 'member' && gathering && ' · 点人邀请'}</span>
       </span>
       {/* 人已经在圈里，聊天就在手边，不必再去会话里找。 */}
       {kind === 'member' && !talking && <PixelButton className="shrink-0 pointer-coarse:min-h-10!" data-testid="circle-talk"

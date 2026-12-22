@@ -80,9 +80,11 @@ export default function WorldPage() {
         {location.popover && <PlayerPopover key={location.popover.accountId} {...location.popover} />}
       </>}
       <PlayerCardHud key={getSessionVersion()} {...hud} />
-      <div data-notices className={'hud-scale pointer-events-none absolute z-10 grid gap-2 [&>*]:pointer-events-auto ' +
+      <div data-notices className={'hud-scale pointer-events-none absolute z-10 grid gap-2 empty:hidden [&>*]:pointer-events-auto ' +
         (location.kind === 'scene'
           ? 'top-12 left-1/2 w-72 max-w-[90%] -translate-x-1/2 max-sm:top-[calc(max(var(--card-foot,204px),var(--map-foot,0px))+8px)] max-sm:w-[calc(100%-24px)] sm:@max-[864px]:top-auto sm:@max-[864px]:bottom-[148px] ' +
+            // 小手机：名片卡下面就是自己的角色，通知改排在操作栏上方，不盖住人。
+            'max-sm:[@media(min-height:481px)_and_(max-height:680px)]:relative! max-sm:[@media(min-height:481px)_and_(max-height:680px)]:top-0! max-sm:[@media(min-height:481px)_and_(max-height:680px)]:left-0! max-sm:[@media(min-height:481px)_and_(max-height:680px)]:translate-x-0! ' +
             // 矮屏：够宽就放在名片卡与小地图之间，否则贴着操作栏，右边让开「返回总图」。
             '[@media(max-height:480px)]:@min-[620px]:top-3! [@media(max-height:480px)]:@min-[620px]:bottom-auto! [@media(max-height:480px)]:@min-[620px]:left-[312px]! [@media(max-height:480px)]:@min-[620px]:max-w-[calc(100%-404px)]! [@media(max-height:480px)]:@min-[620px]:translate-x-0! ' +
             '[@media(max-height:480px)]:@max-[620px]:top-auto! [@media(max-height:480px)]:@max-[620px]:bottom-[86px]! [@media(max-height:480px)]:@max-[620px]:left-3! [@media(max-height:480px)]:@max-[620px]:max-w-[calc(100%-108px)]! [@media(max-height:480px)]:@max-[620px]:translate-x-0!'
