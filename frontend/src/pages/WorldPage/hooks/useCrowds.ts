@@ -8,6 +8,7 @@ import { getLiveWorldSnap, useLiveWorldSelect } from '../../../features/world/st
 import type { CommandState } from '../../../platform/async/CommandState'
 import type { Resource } from '../../../platform/async/Resource'
 import { useVisiblePoll } from '../../../platform/browser/useVisiblePoll'
+import { othersIn } from '../functions/map/crowds'
 
 export function useCrowds(accountId: AccountId | null) {
   const connection = useLiveWorldSelect(live => live.connection)
@@ -57,7 +58,9 @@ export function useCrowds(accountId: AccountId | null) {
       } })
       return 'transport'
     }
-    setSnapshot({ kind: 'ready', data: result.result })
+    const { crowds, invisible } = result.result
+    const me = getLiveWorldSnap().self?.avatar.tile ?? null
+    setSnapshot({ kind: 'ready', data: { ...result.result, crowds: othersIn(crowds, me, invisible) } })
     return true
   }, [scope, current])
   const refresh = useVisiblePoll(scope?.accountId ?? null, 10_000, poll)

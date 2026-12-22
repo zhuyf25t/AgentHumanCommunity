@@ -13,7 +13,7 @@ import { BigMapOverlay } from '@/pages/WorldPage/components/BigMapOverlay'
 import { anchorScroll, geometry } from '@/pages/WorldPage/components/BigMapOverlay/mapGeometry'
 import { MinimapCorner } from '@/pages/WorldPage/components/MinimapCorner'
 import { paintMinimap } from '@/pages/WorldPage/components/MinimapCorner/paintMinimap'
-import { crowdNote, crowdDotPx, landingNear, nearestCrowd } from '@/pages/WorldPage/functions/map/crowds'
+import { crowdNote, crowdDotPx, landingNear, nearestCrowd, othersIn } from '@/pages/WorldPage/functions/map/crowds'
 import { tileToFraction } from '@/pages/WorldPage/functions/map/mapProjection'
 import { useBigMap } from '@/pages/WorldPage/hooks/useBigMap'
 import type { useCrowds } from '@/pages/WorldPage/hooks/useCrowds'
@@ -98,10 +98,21 @@ it('留白和滚动像素取整不改变指针下格号', () => {
 
 it('人群统计里只剩自己时不说附近有人', () => {
   const alone = [{ center: tile(3, 3), count: 1 }]
-  expect(crowdNote(alone, tile(3, 3), false)).toBe('这里暂时只有你')
-  expect(crowdNote([], tile(3, 3), true)).toBe('这里暂时只有你')
-  expect(crowdNote(alone, tile(3, 3), true)).toBe('人群就在附近')
-  expect(crowdNote([{ center: tile(3, 3), count: 2 }], tile(3, 3), false)).toBe('人群就在附近')
+  const note = (crowds: typeof alone, invisible: boolean) => crowdNote(othersIn(crowds, tile(3, 3), invisible), tile(3, 3))
+  expect(note(alone, false)).toBe('这里暂时只有你')
+  expect(note([], true)).toBe('这里暂时只有你')
+  expect(note(alone, true)).toBe('人群就在附近')
+  expect(note([{ center: tile(3, 3), count: 2 }], false)).toBe('人群就在附近')
+})
+
+it('地图上的人数不算本人，只动本人所在的方格', () => {
+  const me = tile(7, 1), far = { center: tile(12, 4), count: 1 }
+  expect(othersIn([{ center: tile(4, 4), count: 1 }, far], me, false)).toEqual([far])
+  expect(othersIn([{ center: tile(5, 2), count: 3 }, far], me, false)).toEqual([{ center: tile(5, 2), count: 2 }, far])
+  expect(othersIn([{ center: tile(4, 4), count: 1 }, far], me, true)).toHaveLength(2)
+  // 位置还没确认时不乱减；全场只有一个人时，那必定是本人。
+  expect(othersIn([{ center: tile(4, 4), count: 1 }, far], null, false)).toHaveLength(2)
+  expect(othersIn([far], null, false)).toEqual([])
 })
 
 it('两层按同一矩形绘制，换场和换版都不借用旧地标', () => {
