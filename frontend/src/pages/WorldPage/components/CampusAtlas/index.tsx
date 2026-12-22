@@ -189,8 +189,8 @@ function AtlasPicker({ snapshot, rules, enter, refresh, travelState, refreshStat
         <p className="text-sm leading-7 text-muted">{mood}</p>
         <AtlasToday zones={snapshot.zones} disabled={busy} choose={choose} />
       </aside>}
-      {/* 手机上地图下面还空着，题名和人气就放在这里；选了片区，让位给进入卡片。 */}
-      {!zone && !unplaced.length && size.width < WIDE && beneath >= 120 && <aside className="absolute inset-x-1 flex items-start gap-4"
+      {/* 手机上地图下面还空着，题名和人气就放在这里；选了片区或来了通知，就让位。 */}
+      {!zone && !unplaced.length && size.width < WIDE && beneath >= 120 && <aside className="absolute inset-x-1 flex items-start gap-4 group-has-[[data-notices]>*]/world:hidden"
         style={{ top: box.top + box.height + 22 }}>
         <p className="border-r-2 border-human/70 pr-3 font-prose text-[30px] leading-none tracking-[0.12em] text-edge [writing-mode:vertical-rl]">清华园</p>
         {beneath >= 165 ? <div className="grid min-w-0 flex-1 gap-1 text-sm leading-7 text-muted">
