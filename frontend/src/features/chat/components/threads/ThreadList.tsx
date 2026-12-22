@@ -1,6 +1,8 @@
+import { useSyncExternalStore } from 'react'
 import type { AccountId } from '../../../../apis/identity/objects/AccountId'
 import type { Circle } from '../../../../apis/social/objects/circles/Circle'
 import type { InboxEntry } from '../../../../apis/chat/objects/apiTypes/InboxEntry'
+import { getSessionVersion } from '../../../../app/session/sessionStore'
 import { PixelButton } from '../../../../components/ui/PixelButton'
 import { PixelIcon } from '../../../../components/ui/PixelIcon'
 import { describeFailure } from '../../../../platform/http/describeFailure'
@@ -8,6 +10,7 @@ import { SpriteFace } from '../../../profile/components/SpriteFace'
 import { pendingInvites } from '../../../social/functions/invitation'
 import { useSocial } from '../../../social/socialStore'
 import { openThread, showDockView, useChat } from '../../chatStore'
+import { draftRevision, draftsOf, subscribeDrafts } from '../../draftStore'
 import { authorLabel } from '../../functions/messageText'
 import { threadSections } from '../../functions/threadSections'
 import { unreadText } from '../../functions/unreadText'
@@ -27,6 +30,8 @@ const labels = { mention:'@我', nearby:'附近 · 你所在与看得见的圈',
 export function ThreadList({me,handle,nearby,refresh}: Props): React.JSX.Element {
   const {inboxState, inbox, relations} = useSocial()
   const {open,histories} = useChat()
+  useSyncExternalStore(subscribeDrafts, draftRevision)
+  const drafts = draftsOf(me, getSessionVersion())
   const now = useNow(!!inbox.length || !!relations?.incoming.length, 15000)
   const requests = pendingInvites(relations?.incoming ?? [], now).length
   const friends = new Map(relations?.friends.map(f => [f.conversation, f]))
@@ -54,6 +59,8 @@ export function ThreadList({me,handle,nearby,refresh}: Props): React.JSX.Element
     const kind = direct ? (expired ? '已过期' : '私聊') : channel.kind === 'InCircle'
       ? (!circle || circle.phase.kind === 'Dissolved' ? '已消散' : '圈') : (group?.phase.kind === 'Dissolved' ? '已解散' : '群')
     const skin = peer && cardOf(peer)?.face.skinId
+    // 正开着的那段，草稿就在眼前，不必再提。
+    const draft = open === id ? '' : drafts.get(id)?.draft.trim()
     const color = direct ? 'bg-human' : channel.kind === 'InCircle' ? 'bg-settled' : 'bg-mp-new'
     return <button type="button" key={id} data-testid="conversation-item" data-conversation={id}
       data-channel={channel.kind} aria-pressed={open === id} onClick={() => openThread(id, 'list')}
@@ -65,9 +72,9 @@ export function ThreadList({me,handle,nearby,refresh}: Props): React.JSX.Element
           <span className="truncate text-sm font-medium">{title}</span>
           {last && <time className="ml-auto shrink-0 text-[10px] text-muted" dateTime={last.sentAt}>{timeLabel(last.sentAt, now)}</time>}
         </span>
-        <small className="truncate text-xs text-muted">{kind} · {!last ? '还没有消息' :
+        <small className="truncate text-xs text-muted">{draft ? <span data-testid="conversation-draft"><span className="font-bold text-danger">草稿</span> {draft}</span> : <>{kind} · {!last ? '还没有消息' :
           last.author.kind === 'System' ? systemOf(last.body)
-            : <><span className={last.author.via === 'Agent' ? 'text-agent' : 'text-human'}>{authorLabel(last.author)}</span> {nameOf(last.author.id)}：{last.body}</>}</small>
+            : <><span className={last.author.via === 'Agent' ? 'text-agent' : 'text-human'}>{authorLabel(last.author)}</span> {last.author.id === me ? '我' : nameOf(last.author.id)}：{last.body}</>}</>}</small>
       </span>
       <span data-testid="conversation-unread" aria-label={`未读 ${unread} 条`}
         className={!unread ? 'sr-only' : direct || mention

@@ -171,6 +171,24 @@ it('排队时有一句没发出去，后面的也停下，连同新写的一起�
   expect(sends()).toHaveLength(1)
 })
 
+it('列表标出还有草稿的会话，自己说的最后一句写作「我」', async () => {
+  updateSocial(state => ({...state,inbox:{kind:'ready',data:[InboxEntrySchema.parse({conversation:a,channel:{kind:'Direct'},last:message(1,'路上见',me),unread:0})]}}))
+  render(<Dock />)
+  const row = () => screen.getByTestId('conversation-item')
+  act(() => showDockView('list'))
+  act(() => openThread(a,'list'))
+  expect(row().textContent).toContain('我：路上见')
+  fireEvent.change(screen.getByTestId('chat-input'),{target:{value:'带上伞'}})
+  expect(screen.queryByTestId('conversation-draft')).toBeNull()
+  act(() => openThread(b,'list'))
+  expect(screen.getByTestId('conversation-draft').textContent).toBe('草稿 带上伞')
+  act(() => openThread(a,'list'))
+  fireEvent.change(screen.getByTestId('chat-input'),{target:{value:'  '}})
+  act(() => openThread(b,'list'))
+  expect(screen.queryByTestId('conversation-draft')).toBeNull()
+  await act(async () => { await Promise.resolve() })
+})
+
 it('消息比回执先到时，不会同时显示两份', () => {
   const before = message(4,'晚安',me)
   expect(stillOnTheWay([' 晚安 ','明天见'],before.seq,[before],me)).toEqual([' 晚安 ','明天见'])

@@ -10,6 +10,7 @@ import { AvatarTile } from '../../features/profile/components/AvatarTile'
 import { useCards } from '../../features/profile/stores/cardStore'
 import { usePlayerNames } from '../../features/profile/usePlayerNames'
 import { InviteFriend } from '../../features/social/InviteFriend'
+import { pendingInvites } from '../../features/social/functions/invitation'
 import { useSocial } from '../../features/social/socialStore'
 import { useLiveWorldSelect } from '../../features/world/stores/liveWorldStore'
 import { useSession } from '../session/sessionStore'
@@ -57,7 +58,7 @@ export function HubLayout({ active, children, onHomeView }: Props) {
   const { inboxState, relationState } = useSocial()
   const unread = inboxState.kind === 'ready'
     ? inboxState.data.reduce((sum, entry) => sum + (entry.channel.kind === 'Direct' ? entry.unread : 0), 0) : 0
-  const pending = relationState.kind === 'ready' ? relationState.data.incoming.length : 0
+  const pending = relationState.kind === 'ready' ? pendingInvites(relationState.data.incoming, Date.now()).length : 0
   const onDuty = useLiveWorldSelect(state => state.accountId === account?.id &&
     state.connection.kind === 'live' && state.connection.view === 'home' && state.gate?.presence.delegation === 'Agent')
 
