@@ -8,6 +8,7 @@ import type { ServerFrame } from '@/apis/realtime/objects/apiTypes/ServerFrame'
 import type { ClientFrame } from '@/apis/realtime/objects/apiTypes/ClientFrame'
 import { CreateCircleAPI } from '@/apis/social/circles/CreateCircleAPI'
 import { EnterWorldAPI } from '@/apis/world/campus/EnterWorldAPI'
+import { LogoutAPI } from '@/apis/identity/sessions/LogoutAPI'
 import { GetAtlasAPI } from '@/apis/world/campus/GetAtlasAPI'
 import { SetDelegationAPI } from '@/apis/world/control/SetDelegationAPI'
 import { AtlasSnapshotSchema } from '@/apis/world/objects/apiTypes/campus/AtlasSnapshot'
@@ -191,6 +192,31 @@ it('画圈填到一半断线，窗口和圈名都保留，恢复前不能提交'
   expect(screen.getByTestId('circle-name-input')).toBe(field)
   expect(field).toHaveProperty('value', '午后散步')
   expect(confirm.hasAttribute('disabled')).toBe(false)
+})
+
+it('触屏误碰登出不会立刻退出，再点一下才登出；鼠标仍是一下', async () => {
+  const send = vi.spyOn(LogoutAPI.prototype, 'send').mockResolvedValue({ kind: 'failed', failure: { kind: 'command', error: { kind: 'RateLimited', retryAfterMs: 1 } } })
+  signIn()
+  setup()
+  await act(async () => {})
+  await act(async () => { fireEvent.click(screen.getByTestId('hud-logout')) })
+  expect(send).toHaveBeenCalledTimes(1)
+  cleanup()
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(pointer: coarse)', addEventListener() {}, removeEventListener() {} }))
+  try {
+    signIn()
+    setup()
+    await act(async () => {})
+    const button = screen.getByTestId('hud-logout')
+    await act(async () => { fireEvent.click(button) })
+    expect(send).toHaveBeenCalledTimes(1)
+    expect(button.textContent).toBe('再点一下')
+    await act(async () => { fireEvent.click(button) })
+    expect(send).toHaveBeenCalledTimes(2)
+    cleanup()
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })
 
 it('附近没人时点搭话会说明怎么做，不打开空名单', async () => {

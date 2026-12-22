@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { LogoutAPI } from '@/apis/identity/sessions/LogoutAPI'
 import type { Timestamp } from '@/apis/system/objects/Timestamp'
@@ -19,6 +19,7 @@ import { InviteFriend } from '@/features/social/InviteFriend'
 import { sceneName } from '@/features/world/functions/sceneName'
 import { useLiveWorldSelect } from '@/features/world/stores/liveWorldStore'
 import type { CommandState } from '@/platform/async/CommandState'
+import { useMediaQuery } from '@/platform/browser/useMediaQuery'
 import { usePanelFoot } from '../../hooks/usePanelFoot'
 import { useSkyLabel } from '../../hooks/useSkyLabel'
 import type { WorldControl } from '../../objects/WorldControl'
@@ -101,8 +102,18 @@ export function PlayerCardHud({ session, rules, control, place, mp, cooldownUnti
   const [logout, setLogout] = useState<CommandState<void>>({ kind: 'idle' })
   const locked = useRef(false)
   const version = getSessionVersion()
+  // 手指容易碰错旁边的「指南」。触屏上第一下只是问一声，几秒不理就当没按过。
+  const touch = useMediaQuery('(pointer: coarse)')
+  const [leaving, setLeaving] = useState(false)
+  useEffect(() => {
+    if (!leaving) return
+    const timer = window.setTimeout(() => setLeaving(false), 4000)
+    return () => window.clearTimeout(timer)
+  }, [leaving])
   async function signOut() {
     if (locked.current || !id || !isAccount(id, version)) return
+    if (touch && !leaving && logout.kind !== 'failed') { setLeaving(true); return }
+    setLeaving(false)
     locked.current = true
     setLogout({ kind: 'submitting' })
     const result = await new LogoutAPI().send()
@@ -161,9 +172,9 @@ export function PlayerCardHud({ session, rules, control, place, mp, cooldownUnti
       <InviteFriend placement="world" />
       <Link to="/welcome" data-testid="hud-guide" className={entry}><PixelIcon name="guide" className="size-3.5" />指南</Link>
       <button type="button" data-testid="hud-logout" onClick={signOut} disabled={logout.kind === 'submitting'}
-        className={entry + ' cursor-pointer disabled:cursor-wait'}>
+        className={entry + ' cursor-pointer disabled:cursor-wait' + (leaving ? ' bg-danger/10 font-bold text-danger!' : '')}>
         <PixelIcon name="exit" className="size-3.5" />
-        {logout.kind === 'failed' ? <span role="alert" className="text-danger">重试登出</span> : logout.kind === 'submitting' ? '登出中' : '登出'}
+        {logout.kind === 'failed' ? <span role="alert" className="text-danger">重试登出</span> : logout.kind === 'submitting' ? '登出中' : <span aria-live="polite">{leaving ? '再点一下' : '登出'}</span>}
       </button>
     </nav>
   </PixelPanel>
