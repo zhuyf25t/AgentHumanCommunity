@@ -190,6 +190,19 @@ it('进入卡片留在区域内且不盖住所选片区，标牌落在片区上�
   expect(cardPlace({ width: 366, height: 580 }, mapBox({ width: 366, height: 580 }, picture), spot).kind).toBe('bottom')
 })
 
+it('矮横屏上进入卡片不压玩家卡片，停到地图右边的空地', () => {
+  const size = { width: 2192, height: 2416 }
+  const area = { width: 820, height: 294 }
+  const box = mapBox(area, size)
+  const at = (left: number, top: number, right: number, bottom: number) =>
+    zoneSpot([{ x: left, y: top }, { x: right, y: top }, { x: right, y: bottom }, { x: left, y: bottom }], size)
+  const place = cardPlace(area, box, at(700, 850, 1140, 1300), [at(1440, 505, 2000, 1156), at(340, 1100, 700, 1530)])
+  if (place.kind !== 'beside') throw new Error('宽屏应贴在片区侧面')
+  expect(place.side).toBe('right')
+  expect(place.left).toBeGreaterThanOrEqual(300)
+  expect(place.left + CARD_WIDTH).toBeLessThanOrEqual(area.width)
+})
+
 it('进入卡片让开旁边开放片区的地名，让不开时仍贴着选中的片区', () => {
   const size = { width: 1000, height: 1000 }
   const box = mapBox({ width: 1600, height: 1000 }, size)
@@ -202,7 +215,8 @@ it('进入卡片让开旁边开放片区的地名，让不开时仍贴着选中�
   const moved = cardPlace(area, box, chosen, [above])
   if (alone.kind !== 'beside' || moved.kind !== 'beside') throw new Error('宽屏应贴在片区侧面')
   expect(alone.side).toBe('right')
-  expect(alone.top).toBeCloseTo(419)
+  // 片区中线在 480，卡片常态高 152，对中就是 404。
+  expect(alone.top).toBeCloseTo(404)
   expect(moved.side).toBe('right')
   expect(moved.top).toBeGreaterThan(alone.top)
   const around = cardPlace(area, box, chosen, [above, at(520, 480, 680, 620)])

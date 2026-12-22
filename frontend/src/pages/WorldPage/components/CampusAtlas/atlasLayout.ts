@@ -3,8 +3,8 @@ type Size = { readonly width: number; readonly height: number }
 
 export const CARD_WIDTH = 256
 // 常态高度用来对中；有拒绝原因或错误时更高，靠下边界按上限留位。
-const CARD_HEIGHT = 122
-const CARD_LIMIT = 190
+const CARD_HEIGHT = 152
+const CARD_LIMIT = 220
 // 左上角留给玩家卡片，两档宽度与 PlayerCardHud 一致；再窄就上下排。
 const HUD_HEIGHT = 184
 const hudWidth = (area: Size) => area.width < 616 ? 248 : 300
@@ -52,18 +52,22 @@ export function cardPlace(area: Size, box: ReturnType<typeof mapBox>, zone: Zone
   const right = box.left + zone.right * box.width + GAP
   const left = box.left + zone.left * box.width - GAP - CARD_WIDTH
   const fits = right + CARD_WIDTH <= area.width
-  const sides = [...(fits ? [{ side: 'right' as const, left: right }] : []),
-    ...(!fits || left >= 0 ? [{ side: 'left' as const, left: Math.max(0, left) }] : [])]
+  const sides = [...(fits ? [{ side: 'right' as const, left: right, cost: 0 }] : []),
+    ...(!fits || left >= 0 ? [{ side: 'left' as const, left: Math.max(0, left), cost: 0 }] : [])]
   const middle = box.top + (zone.top + zone.bottom) / 2 * box.height
   const lowest = Math.max(0, area.height - CARD_LIMIT)
+  // 矮屏上左侧躲不开玩家卡片。地图右边有空地时，宁可离片区远一点，停到图外去。
+  const outside = Math.min(box.left + box.width + GAP, area.width - CARD_WIDTH)
+  if (lowest < HUD_HEIGHT && outside > right) sides.push({ side: 'right', left: outside, cost: 1.5 })
   let best: CardPlace = { kind: 'bottom' }
   let least = Infinity
   for (const at of sides) for (const shift of [0, 12, -12, 24, -24, 36, -36, 44, -44]) {
     const top = Math.min(lowest, Math.max(at.left < hudWidth(area) ? HUD_HEIGHT : 0, middle - CARD_HEIGHT / 2 + shift))
-    const count = covered(box, at.left, top, others)
+    const onHud = at.left < hudWidth(area) && top < HUD_HEIGHT ? 2 : 0
+    const count = at.cost + onHud + covered(box, at.left, top, others)
     if (count >= least) continue
     least = count
-    best = { kind: 'beside', ...at, top, tail: Math.min(CARD_HEIGHT - 20, Math.max(16, middle - top)) }
+    best = { kind: 'beside', side: at.side, left: at.left, top, tail: Math.min(CARD_HEIGHT - 20, Math.max(16, middle - top)) }
   }
   return best
 }

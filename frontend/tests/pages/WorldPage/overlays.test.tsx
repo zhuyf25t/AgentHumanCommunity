@@ -9,16 +9,19 @@ import { RelationsSchema } from '@/apis/social/objects/apiTypes/Relations'
 import { ReleaseIdSchema } from '@/apis/system/objects/ReleaseId'
 import { AvatarViewSchema } from '@/apis/world/objects/avatars/AvatarView'
 import { ZoneCountSchema } from '@/apis/world/objects/apiTypes/campus/ZoneCount'
+import { SceneIdSchema } from '@/apis/world/objects/campus/SceneId'
 import { ZoneIdSchema } from '@/apis/world/objects/campus/ZoneId'
 import { resetSocial, updateSocial } from '@/features/social/socialStore'
 import { resetLiveWorld } from '@/features/world/stores/liveWorldStore'
 import { FirstSteps } from '@/pages/WorldPage/components/FirstSteps'
 import { AtlasToday } from '@/pages/WorldPage/components/CampusAtlas/AtlasToday'
+import { ZoneNotes } from '@/pages/WorldPage/components/CampusAtlas/ZoneNotes'
 import { AtlasStroll } from '@/pages/WorldPage/components/CampusAtlas/AtlasStroll'
 import { InspectNote } from '@/pages/WorldPage/components/WorldViewport/InspectNote'
 import { OccupiedNotice } from '@/pages/WorldPage/components/control/OccupiedNotice'
 import { PlayerPopover } from '@/pages/WorldPage/components/social/PlayerPopover'
 import { markRead } from '@/pages/WorldPage/functions/map/readNotes'
+import { openVolume } from '@/pages/WorldPage/functions/map/volume'
 import { todayNote } from '@/pages/WorldPage/functions/map/todayNote'
 import { describeArtFailure } from '@/platform/art/describeArtFailure'
 import { fixtures } from '../../apis/samples'
@@ -99,6 +102,21 @@ it('今日一处只选中片区，不替人进场；读过之后标出来', asyn
   markRead(AccountIdSchema.parse(fixtures.a), note.scene, note.text)
   view.unmount()
   expect((await render(<AtlasToday zones={zones} disabled={false} choose={choose} />).findByTestId('atlas-today-read')).textContent).toContain('去看过了')
+})
+
+it('进入卡片写明这一片有几处文字、看过几处', async () => {
+  const zone = ZoneIdSchema.parse('taoli')
+  const volume = await openVolume(zone) ?? {}
+  const total = Object.values(volume).reduce((sum, lines) => sum + Object.keys(lines).length, 0)
+  connect()
+  const first = render(<ZoneNotes zone={zone} />)
+  expect((await first.findByText(/藏着/)).textContent).toContain(total + ' 处文字')
+  first.unmount()
+  const [scene, lines] = Object.entries(volume)[0] ?? []
+  for (const text of Object.values(lines ?? {}).slice(0, 2)) markRead(AccountIdSchema.parse(fixtures.a), SceneIdSchema.parse(scene), text)
+  markRead(AccountIdSchema.parse(fixtures.a), SceneIdSchema.parse(scene), '地图后来改掉的一句')
+  const second = render(<ZoneNotes zone={zone} />)
+  expect((await second.findByText(/看过/)).textContent).toBe(`这一片的 ${total} 处文字，你看过 2 处。`)
 })
 
 it('在别处游玩时先给接管，也能不接管去看消息', () => {

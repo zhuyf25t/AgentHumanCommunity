@@ -184,8 +184,8 @@ function AtlasPicker({ snapshot, rules, enter, refresh, travelState, refreshStat
         </p>
         {size.height >= 520 && <AtlasToday zones={snapshot.zones} disabled={busy} choose={choose} />}
       </aside>}
-      {/* 地图右边放不下时，左下角通常还空着。 */}
-      {!zone && beside < 192 && size.width >= WIDE && size.height >= 440 && <aside className="absolute bottom-0 left-0 grid gap-2" style={{ width: Math.min(280, box.left - 20) }}>
+      {/* 地图右边放不下时，左下角通常还空着；左上来了通知，就先让通知说话。 */}
+      {!zone && beside < 192 && size.width >= WIDE && size.height >= 440 && <aside className="absolute bottom-0 left-0 grid gap-2 group-has-[[data-notices]>*]/world:hidden" style={{ width: Math.min(280, box.left - 20) }}>
         <p className="text-sm leading-7 text-muted">{mood}</p>
         <AtlasToday zones={snapshot.zones} disabled={busy} choose={choose} />
       </aside>}

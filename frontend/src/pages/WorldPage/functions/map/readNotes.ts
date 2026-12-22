@@ -21,7 +21,7 @@ function load(account: AccountId): Read {
   } catch { return {} }
 }
 
-function readIn(account: AccountId, scene: SceneId): readonly string[] {
+function readIn(account: AccountId, scene: string): readonly string[] {
   const read = load(account)
   return Object.hasOwn(read, scene) ? read[scene] ?? [] : []
 }
@@ -38,8 +38,9 @@ export function markRead(account: AccountId, scene: SceneId, text: string): void
 }
 
 /** 场景里的这些文字，连同正在看的一处，一共看过几处。 */
-export function countRead(account: AccountId, scene: SceneId, texts: Iterable<string>, current: string): number {
-  const codes = new Set(readIn(account, scene)).add(codeOf(current))
+export function countRead(account: AccountId, scene: string, texts: Iterable<string>, current?: string): number {
+  const codes = new Set(readIn(account, scene))
+  if (current !== undefined) codes.add(codeOf(current))
   let count = 0
   for (const text of texts) if (codes.has(codeOf(text))) count++
   return count
