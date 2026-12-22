@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import * as socket from '@/apis/realtime/openWorldSocket'
+import { EventSchema } from '@/apis/realtime/objects/Event'
 import type { ServerFrame } from '@/apis/realtime/objects/apiTypes/ServerFrame'
 import type { ClientFrame } from '@/apis/realtime/objects/apiTypes/ClientFrame'
 import { CreateCircleAPI } from '@/apis/social/circles/CreateCircleAPI'
@@ -201,6 +202,31 @@ it('附近没人时点搭话会说明怎么做，不打开空名单', async () =
   fireEvent.click(greet)
   expect(screen.getByTestId('acquaint-hint').textContent).toContain('附近还没有人')
   expect(screen.queryByTestId('acquaint-picker')).toBeNull()
+})
+
+it('托管角色被驱赶回总图时说明缘由，再次进园后不再提起', async () => {
+  signIn()
+  const page = setup()
+  await act(async () => {})
+  const hit = (hp: number, target = self.avatar.accountId): ServerFrame => ({ kind: 'Relay', event: EventSchema.parse({
+    kind: 'World', event: { kind: 'Repelled', by: fixtures.b, target, hp }
+  }) })
+  await page.receive({ kind: 'Welcome', role: 'Pilot', lease: nextLease, gate, info })
+  await page.receive({ kind: 'Status', revision, self })
+  // 还有 HP，或被赶走的是别人，都与我无关。
+  await page.receive(hit(25))
+  await page.receive({ kind: 'Relay', event: EventSchema.parse({
+    kind: 'World', event: { kind: 'Repelled', by: self.avatar.accountId, target: fixtures.b, hp: 0 }
+  }) })
+  await page.receive({ kind: 'GateChanged', gate: atlasGate })
+  expect(screen.getByTestId('campus-atlas')).toBeTruthy()
+  expect(screen.queryByTestId('knockout-notice')).toBeNull()
+  await page.receive(hit(0))
+  expect(screen.getByTestId('knockout-notice').textContent).toContain('被人驱赶')
+  await page.receive({ kind: 'GateChanged', gate })
+  await page.receive({ kind: 'Status', revision, self })
+  await page.receive({ kind: 'GateChanged', gate: atlasGate })
+  expect(screen.queryByTestId('knockout-notice')).toBeNull()
 })
 
 const both = { ...gate, presence: { ...gate.presence, worldPages: 2 } }

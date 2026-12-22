@@ -67,7 +67,7 @@ function Banner({ owner, kind, circle, refresh }: Props & { owner: AccountId } &
       {/* 人已经在圈里，聊天就在手边，不必再去会话里找。 */}
       {kind === 'member' && !talking && <PixelButton className="shrink-0 pointer-coarse:min-h-10!" data-testid="circle-talk"
         onClick={() => openThread(circle.conversation, 'list')}>说话</PixelButton>}
-      {kind === 'joinable' && <PixelButton className="shrink-0" data-testid="circle-join"
+      {kind === 'joinable' && <PixelButton className="shrink-0 pointer-coarse:min-h-10!" data-testid="circle-join"
         pending={command.kind === 'submitting'} disabled={command.kind === 'succeeded'}
         onClick={() => void join()}>{command.kind === 'succeeded' ? '已加入' : '加入'}</PixelButton>}
     </div>

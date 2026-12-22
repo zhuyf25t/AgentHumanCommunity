@@ -1,6 +1,7 @@
 import { useCallback, useSyncExternalStore } from 'react'
 
-export const WIDE = '(min-width: 768px)'
+// 放得下地图与聊天并排。手机横过来虽宽却太矮，聊天仍盖在地图上。与 styles.css 的 dock-over 互补。
+export const WIDE = '(min-width: 768px) and (min-height: 480.02px), (min-width: 1000px)'
 export const PHONE = '(max-width: 639.98px)'
 
 const queries = new Map<string, MediaQueryList>()

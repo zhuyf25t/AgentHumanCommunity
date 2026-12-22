@@ -111,7 +111,7 @@ function Prompts({ me, refresh }: Props & { me: AccountId }) {
   return <section aria-label="邀请" className="pointer-events-auto grid max-w-[min(21rem,100vw-1rem)] gap-2 text-xs">
     {notice && <PixelPanel role="status" className="p-2">{notice}</PixelPanel>}
     {mode.kind === 'burst' && <PixelPanel data-testid="invitation-burst" data-count={mode.count}
-      className="flex flex-wrap items-center gap-2 p-2">
+      className="flex flex-wrap items-center gap-2 p-2 pointer-coarse:[&>button]:min-h-10">
       <strong className="mr-auto">{mode.count} 个新请求</strong>
       <PixelButton data-testid="invitation-more" onClick={goToInbox}>查看全部</PixelButton>
       <PixelButton data-testid="invitation-later" onClick={() => snooze(mode.keys)}>稍后</PixelButton>
@@ -132,7 +132,7 @@ function Prompts({ me, refresh }: Props & { me: AccountId }) {
             className="w-fit rounded-[3px] bg-agent/15 px-1.5 text-[11px] leading-5 text-agent">对方当前由 Agent 操控</span>}
         </div>
       </div>
-      <div className="mt-2 flex flex-wrap items-center gap-2">
+      <div className="mt-2 flex flex-wrap items-center gap-2 pointer-coarse:[&>button]:min-h-10">
         <span data-testid="invitation-countdown" className="mr-auto text-muted tabular-nums">
           {invite.expiresAt ? remainingLabel(invite.expiresAt, Date.now()) : '直到圈解散'}
         </span>

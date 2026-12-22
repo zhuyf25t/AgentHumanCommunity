@@ -7,7 +7,8 @@ import { PixelButton } from '../../../../components/ui/PixelButton'
 import { describeFailure } from '../../../../platform/http/describeFailure'
 import { openCard } from '../../../profile/stores/cardDialogStore'
 import { useSocial } from '../../../social/socialStore'
-import { socialErrorText } from '../../../social/functions/socialText'
+import { remainingLabel, socialErrorText } from '../../../social/functions/socialText'
+import { useLiveWorldSelect } from '../../../world/stores/liveWorldStore'
 import { retryWorldInfo, useWorldInfoState } from '../../../world/stores/worldStore'
 import { closeThread, forgetThread, useChat } from '../../chatStore'
 import { parseDraft } from '../../functions/messageText'
@@ -26,7 +27,7 @@ const reasons: Record<Exclude<ChatAccess,{kind:'writable'}>['reason'],string> = 
   checking:'正在确认会话权限…', denied:'已无权查看此会话', voting:'表决中，群成立后才能聊天',
   expiredFriend:'好友关系已过期，再次搭话后可继续聊天', outOfCircle:'圈里的话要人在圈里说。走进圈内才能发言',
   circleGone:'圈已消散，只能查看记录', groupGone:'群已解散，只能查看记录',
-  agentAway:'托管角色不在场，进入世界并走进圈内才能发言', cooldown:'社交冷却中，请稍后再发言'
+  agentAway:'托管角色不在场，进入世界并走进圈内才能发言', cooldown:'社交冷却中，暂时不能发言'
 }
 
 function DeleteHistory({id,group,refresh}:{id:ConversationId;group:GroupId | null;refresh:()=>void}) {
@@ -80,6 +81,7 @@ function MessageEditor({editor}:{editor:Composer}) {
 export function ThreadView({me,id,conversation,refresh}: Props): React.JSX.Element {
   const {relations,inbox,relationState,inboxState} = useSocial()
   const info = useWorldInfoState()
+  const cooldownUntil = useLiveWorldSelect(live => live.self?.socialCooldownUntil)
   const {histories, view} = useChat()
   const preview = inbox.find(e => e.conversation === id)
   const friend = relations?.friends.find(f => f.conversation === id)
@@ -99,7 +101,7 @@ export function ThreadView({me,id,conversation,refresh}: Props): React.JSX.Eleme
   const back = view === 'contacts' ? '返回通讯录' : '返回会话列表'
   return <>
     <div ref={panel} className="flex shrink-0 items-center gap-2 border-b-2 border-edge/15 px-3 py-2">
-      <PixelButton data-testid="chat-back" aria-label={back} title={back} className="min-h-7! px-2! text-xs! max-md:min-h-10! max-md:min-w-10! pointer-coarse:min-h-10! pointer-coarse:min-w-10!"
+      <PixelButton data-testid="chat-back" aria-label={back} title={back} className="min-h-7! px-2! text-xs! dock-over:min-h-10! dock-over:min-w-10! pointer-coarse:min-h-10! pointer-coarse:min-w-10!"
         onClick={() => closeThread(id)}>←</PixelButton>
       {peer ? <button type="button" data-testid="chat-peer-card" title="看名片" onClick={() => openCard(peer)}
           className="truncate py-1 text-sm font-bold underline pointer-coarse:min-h-10 decoration-line decoration-dotted underline-offset-4 hover:decoration-text">{nameOf(peer)}</button>
@@ -120,7 +122,8 @@ export function ThreadView({me,id,conversation,refresh}: Props): React.JSX.Eleme
       </p>}
       {access.kind === 'writable' ? <MessageEditor editor={access} /> :
         <div data-testid="chat-readonly" className="m-3 rounded-control border border-dashed border-edge/35 bg-raise px-2 py-1.5 text-xs text-muted">
-          {reasons[access.reason]}
+          {access.reason === 'cooldown' && cooldownUntil
+            ? '社交冷却中，' + remainingLabel(cooldownUntil, Date.now()) + '后可以继续聊' : reasons[access.reason]}
           {(access.reason === 'circleGone' || (access.reason === 'groupGone' && group)) &&
             <DeleteHistory id={id} group={group?.id ?? null} refresh={refresh} />}
         </div>}

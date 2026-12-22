@@ -33,7 +33,7 @@ export function GlobalChat(props: Props) {
 
 function Channel({ accountId, visible }: Props) {
   const { relations, relationState } = useSocial()
-  const { feed, command, draft, edit, send, hideReported, refresh, retryAtMs } = useGlobalChat(accountId, visible)
+  const { feed, stale, command, draft, edit, send, hideReported, refresh, retryAtMs } = useGlobalChat(accountId, visible)
   const [report, select] = useState<Extract<ReportSelection, { kind: 'line' }> | null>(null)
   const [notice, setNotice] = useState('')
   const list = useRef<HTMLOListElement>(null)
@@ -108,6 +108,7 @@ function Channel({ accountId, visible }: Props) {
           }} />}
       </li>)}
     </ol>
+    {stale && <p role="status" data-testid="global-stale" className="m-0 px-3 py-1 text-xs text-danger">网络不稳，上面的消息可能不是最新，正在重试。</p>}
     {notice && !selected && <p role="status" className="px-3 text-xs text-muted">{notice}</p>}
     <form onSubmit={event => { event.preventDefault(); if (relations) void send() }}
       className="grid gap-1 border-t border-line p-2">

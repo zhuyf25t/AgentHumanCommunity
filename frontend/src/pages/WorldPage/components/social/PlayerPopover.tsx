@@ -83,7 +83,7 @@ function PlayerCard({ accountId: id, at, onClose, refresh, onApproach, me }: Pro
   const busy = submitting || greeting.kind === 'submitting' || repel.command.kind === 'submitting'
   const feedback = note || (greeting.kind === 'failed' ? socialErrorText(greeting.failure, now)
     : repel.command.kind === 'failed' ? socialErrorText(repel.command.failure, now)
-    : repel.command.kind === 'succeeded' ? '已驱赶，生命值以最新位置通知为准。'
+    : repel.command.kind === 'succeeded' ? '已驱赶。HP 归零后，TA 会回到总图。'
     : pending && !friend ? '已搭话，等待对方回应' : '')
 
   async function invite(circle: Circle) {

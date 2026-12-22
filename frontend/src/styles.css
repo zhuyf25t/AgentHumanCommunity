@@ -32,6 +32,10 @@
   --shadow-pixel: 3px 3px 0 rgb(29 47 47 / 0.22);
   --shadow-key: 0 2px 0 var(--color-edge);
 }
+/* 聊天盖在地图上的屏幕，与 useMediaQuery.ts 的 WIDE 互补。 */
+@custom-variant dock-over {
+  @media (max-width: 767.98px), (max-width: 999.98px) and (max-height: 480px) { @slot; }
+}
 /* 大而远的屏幕：HUD 整体放大，画布另按整数倍缩放，不受影响。 */
 @utility hud-scale {
   @media (min-width: 2200px) and (min-height: 1200px) { zoom: 1.25; }

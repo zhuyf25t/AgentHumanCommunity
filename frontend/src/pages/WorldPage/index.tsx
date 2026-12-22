@@ -22,6 +22,7 @@ import type { WorldCanvas } from './components/WorldViewport/objects/WorldCanvas
 import { playWorldEffect } from './components/WorldViewport/useWorldCanvas'
 import { ActionBar } from './components/control/ActionBar'
 import { GateBanner } from './components/control/GateBanner'
+import { KnockoutNotice } from './components/control/KnockoutNotice'
 import { OccupiedNotice } from './components/control/OccupiedNotice'
 import { PlaceActions } from './components/control/PlaceActions'
 import { PlayerCardHud } from './components/control/PlayerCardHud'
@@ -29,6 +30,7 @@ import { CircleBanner } from './components/social/CircleBanner'
 import { InvitationPrompts } from './components/social/InvitationPrompts'
 import { PlayerPopover } from './components/social/PlayerPopover'
 import { useSeatRecovery } from './hooks/control/useSeatRecovery'
+import { useKnockout } from './hooks/useKnockout'
 import { useTravel } from './hooks/travel/useTravel'
 import { useWorldSession } from './hooks/useWorldSession'
 import { useWorldRegions } from './hooks/useWorldRegions'
@@ -37,7 +39,11 @@ export default function WorldPage() {
   const canvas = useRef<WorldCanvas | null>(null)
   useLoadWorldInfo()
   const rules = useWorldInfo()?.rules ?? null
-  const session = useWorldSession(event => playWorldEffect(canvas.current, event, rules))
+  const knockout = useKnockout()
+  const session = useWorldSession(event => {
+    playWorldEffect(canvas.current, event, rules)
+    knockout.receive(event)
+  })
   const travel = useTravel()
   const { location, scene, hud, bar, banner, revision, leaveError, preview } = useWorldRegions(session, travel)
   const { accountId, send, refresh, conversation } = session
@@ -76,11 +82,12 @@ export default function WorldPage() {
       <PlayerCardHud key={getSessionVersion()} {...hud} />
       <div className={'hud-scale pointer-events-none absolute z-10 grid gap-2 [&>*]:pointer-events-auto ' +
         (location.kind === 'scene'
-          ? 'top-12 left-1/2 w-72 max-w-[90%] -translate-x-1/2 max-sm:top-[212px] max-sm:w-[calc(100%-24px)] sm:@max-[864px]:top-auto sm:@max-[864px]:bottom-[148px] ' +
+          ? 'top-12 left-1/2 w-72 max-w-[90%] -translate-x-1/2 max-sm:top-[calc(var(--card-foot,204px)+8px)] max-sm:w-[calc(100%-24px)] sm:@max-[864px]:top-auto sm:@max-[864px]:bottom-[148px] ' +
             // 矮屏：够宽就放在名片卡与小地图之间，否则贴着操作栏。
             '[@media(max-height:480px)]:@min-[700px]:top-3! [@media(max-height:480px)]:@min-[700px]:bottom-auto! [@media(max-height:480px)]:@min-[700px]:left-[312px]! [@media(max-height:480px)]:@min-[700px]:translate-x-0! ' +
             '[@media(max-height:480px)]:@max-[700px]:top-auto! [@media(max-height:480px)]:@max-[700px]:bottom-[86px]!'
-          : 'left-3 w-72 max-w-[calc(100%-24px)] @min-[560px]:top-[190px] @max-[640px]:w-[236px] @max-[560px]:bottom-[116px] @max-[560px]:w-72')}>
+          : 'left-3 w-72 max-w-[calc(100%-24px)] @min-[560px]:top-[calc(var(--card-foot,182px)+8px)] @max-[640px]:w-[236px] @max-[560px]:bottom-[116px] @max-[560px]:w-72')}>
+        {location.kind === 'atlas' && knockout.shown && <KnockoutNotice rules={rules} onClose={knockout.dismiss} />}
         <GateBanner {...banner} />
         <InvitationPrompts refresh={refresh} />
         <CircleBanner refresh={refresh} />

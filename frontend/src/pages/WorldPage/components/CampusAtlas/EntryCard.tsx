@@ -8,11 +8,13 @@ import { zoneState } from './zoneState'
 // 片区本身的限制（维护、满员、余额、控制权）用红字说明，其余是等待中的提示。
 const blocking = ['维护中', '已满', 'MP 不足', '请先接管角色']
 
-export function EntryCard({ zone, snapshot, rules, reason, busy, error, confirm, close, className, style }: {
+export function EntryCard({ zone, snapshot, rules, reason, wait, busy, error, confirm, close, className, style }: {
   zone: ZoneCount
   snapshot: AtlasSnapshot
   rules: GameRules
   reason: string | null
+  /** 还要多少秒 MP 才够进入，够用时为 0。 */
+  wait: number
   busy: boolean
   error: string | null
   confirm: () => void
@@ -43,7 +45,7 @@ export function EntryCard({ zone, snapshot, rules, reason, busy, error, confirm,
     </div>
     {error && <p role="alert" className="text-xs text-danger">{error}</p>}
     <p role="status" className={'text-xs empty:hidden ' + (blocked ? 'font-bold text-danger' : 'text-muted')}>
-      {blocked ? <>无法进入：<b>{reason}</b></> : reason}
+      {blocked ? <>无法进入：<b>{reason}</b>{short && wait > 0 && '，约 ' + wait + ' 秒后够用'}</> : reason}
     </p>
     <PixelButton data-testid="atlas-confirm" tone="primary" pending={busy} disabled={reason !== null}
       className="min-h-11 w-full text-sm" onClick={confirm}>

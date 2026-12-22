@@ -22,6 +22,7 @@ export function validateDraft(raw: string) {
 export function useGlobalChat(accountId: AccountId, visible: boolean) {
   const version = getSessionVersion()
   const [feed, setFeed] = useState<Resource<GlobalFeed>>({ kind: 'idle' })
+  const [stale, setStale] = useState(false)
   const [command, setCommand] = useState<CommandState<GlobalLine>>({ kind: 'idle' })
   const [draft, setDraft] = useState('')
   const [retryAtMs, setRetryAt] = useState(0)
@@ -46,6 +47,7 @@ export function useGlobalChat(accountId: AccountId, visible: boolean) {
 
   const publish = useCallback((value: GlobalFeed) => {
     cache.current = value
+    setStale(false)
     setFeed({ kind: 'ready', data: value })
   }, [])
 
@@ -78,8 +80,11 @@ export function useGlobalChat(accountId: AccountId, visible: boolean) {
     if (start !== generation.current || !active.current || !current() || !isAccount(accountId, version)) return false
     if (page.kind === 'failed') {
       if (expireSession(page.failure, accountId, version)) return false
-      setFeed(page)
-      return page.failure.kind === 'transport' ? 'transport' : true
+      if (page.failure.kind !== 'transport') { setFeed(page); return true }
+      // 网络抖一下时留住已经读到的消息，只提示可能不是最新。
+      if (cache.current && (page.failure.reason === 'network' || page.failure.reason === 'timeout')) setStale(true)
+      else setFeed(page)
+      return 'transport'
     }
     // 合并返回时的最新快照，保留请求期间已举报的序号。
     publish(applyGlobalPage(cache.current, page.result, Date.now()))
@@ -147,5 +152,5 @@ export function useGlobalChat(accountId: AccountId, visible: boolean) {
     publish({ ...old, reported: new Set(old.reported).add(seq) })
   }
 
-  return { feed, command, draft, edit, send, hideReported, refresh, retryAtMs }
+  return { feed, stale, command, draft, edit, send, hideReported, refresh, retryAtMs }
 }

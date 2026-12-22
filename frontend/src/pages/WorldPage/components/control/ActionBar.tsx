@@ -12,9 +12,10 @@ import type { WorldControl } from '../../objects/WorldControl'
 import { AcquaintPicker } from '../social/AcquaintPicker'
 import { CircleDrawDialog } from '../social/CircleDrawDialog'
 
-// 快捷栏的格子与角色同尺度：16px 图标、两字标签，手机上保持 44px 触控高度。
-const slot = 'min-h-[50px] min-w-[54px] flex-col gap-0.5 px-2 py-1 text-xs whitespace-nowrap max-sm:min-h-11 max-sm:min-w-11 max-sm:px-1.5 max-sm:text-[11px]'
-const badge = 'rounded-[2px] px-1 font-hud text-[10px] leading-4 font-bold tabular-nums'
+// 快捷栏的格子与角色同尺度：16px 图标、两字标签，手机上保持 44px 触控高度。最窄的屏上数字移到格角，六格仍排成一行。
+const slot = 'min-h-[50px] min-w-[54px] flex-col gap-0.5 px-2 py-1 text-xs whitespace-nowrap max-sm:min-h-11 max-sm:min-w-11 max-sm:px-1.5 max-sm:text-[11px] '
+  + 'max-[360px]:relative max-[360px]:min-w-10! max-[360px]:px-1!'
+const badge = 'rounded-[2px] px-1 font-hud text-[10px] leading-4 font-bold tabular-nums max-[360px]:absolute max-[360px]:-top-2 max-[360px]:-right-1'
 
 function Slot({ icon, children }: { icon: ComponentProps<typeof PixelIcon>['name']; children: ReactNode }) {
   return <>
@@ -104,15 +105,16 @@ export function ActionBar({ signedIn, inside, control, nearby, delegation, refre
           <Slot icon="map">穿越<kbd className="hidden rounded-[2px] border border-edge/40 px-1 font-hud text-[10px] text-muted sm:inline">M</kbd></Slot>
         </PixelButton>
       </>}
-      <span className="mx-0.5 w-0.5 self-stretch bg-edge/20" aria-hidden="true" />
+      <span className="mx-0.5 w-0.5 self-stretch bg-edge/20 max-[360px]:hidden" aria-hidden="true" />
       {agent && !temporarySeconds && <PixelButton data-testid="takeover" className={slot}
         disabled={!online || switching} title="自己走动，停手 20 秒后自动交还 Agent" onClick={takeBody}>
         <Slot icon="people">我来走</Slot>
       </PixelButton>}
       <PixelButton data-testid="delegation-toggle" className={slot + (agent ? ' bg-agent/15 text-agent' : '')}
-        disabled={!online || switching} onClick={toggle}>
-        <Slot icon="agent"><span className="tabular-nums">{temporarySeconds ? '交还 Agent · ' + temporarySeconds + 's' :
-          agent ? '自己操控' : '委托 Agent'}</span></Slot>
+        disabled={!online || switching} onClick={toggle}
+        title={temporarySeconds ? '现在就把角色交还给 Agent' : agent ? '不再让 Agent 代走，由你自己操控' : '让你的 Agent 代你走动和聊天，随时可以收回'}>
+        <Slot icon="agent"><span className="tabular-nums">{temporarySeconds ? <>交还<span className="max-[360px]:hidden"> Agent</span> · {temporarySeconds}s</> :
+          agent ? '结束委托' : '委托 Agent'}</span></Slot>
       </PixelButton>
     </PixelPanel>
     {/* 操作提示是次要信息：世界区域窄或矮时让位给左下角的连接状态。 */}

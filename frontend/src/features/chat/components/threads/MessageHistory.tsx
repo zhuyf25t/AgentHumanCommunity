@@ -1,6 +1,7 @@
-import { Fragment, useLayoutEffect, useRef } from 'react'
+import { Fragment, useLayoutEffect, useRef, useState } from 'react'
 import type { AccountId } from '../../../../apis/identity/objects/AccountId'
 import { describeFailure } from '../../../../platform/http/describeFailure'
+import type { MessageSeq } from '../../../../apis/chat/objects/MessageSeq'
 import { PixelButton } from '../../../../components/ui/PixelButton'
 import { openCard } from '../../../profile/stores/cardDialogStore'
 import { useLiveWorldSelect } from '../../../world/stores/liveWorldStore'
@@ -42,18 +43,29 @@ export function MessageHistory({me,peer,conversation}: Props): React.JSX.Element
   const since = thinkingSince(messages,me,peer,controller)
   const scroll = useRef<HTMLDivElement>(null)
   const anchor = useRef<Position | null>(null)
+  // 往上翻看时来了新消息，不拽人回底部，只在下沿说一声。
+  const last = messages.at(-1)
+  const seen = useRef<MessageSeq | undefined>(undefined)
+  const [behind, setBehind] = useState(false)
+  function settle(node: HTMLDivElement) {
+    anchor.current = position(node)
+    if (anchor.current.bottom) seen.current = last?.seq
+    setBehind(last !== undefined && seen.current !== last.seq)
+  }
   useLayoutEffect(() => {
     const node = scroll.current
     if (!node || !messages.length) { anchor.current = null; return }
     const prev = anchor.current
-    if (!prev || prev.bottom) node.scrollTop = node.scrollHeight
+    // 自己刚说出口的话总要看得见，即使正翻在上面。
+    const spoke = last?.author.kind === 'Player' && last.author.id === me && last.author.via === 'Human' && last.seq !== seen.current
+    if (!prev || prev.bottom || spoke) node.scrollTop = node.scrollHeight
     else if (prev.seq) {
       const row = node.querySelector<HTMLElement>(`[data-seq="${prev.seq}"]`)
       if (row) node.scrollTop += row.getBoundingClientRect().top - node.getBoundingClientRect().top - prev.top
     }
-    anchor.current = position(node)
+    settle(node)
   })
-  return <div ref={scroll} onScroll={e => {anchor.current=position(e.currentTarget)}} aria-label="聊天记录"
+  return <div ref={scroll} onScroll={e => settle(e.currentTarget)} aria-label="聊天记录"
     className="min-h-12 flex-1 overflow-y-auto overscroll-contain px-3 py-2 text-sm [overflow-anchor:none]">
     {(history.kind === 'loading' || history.kind === 'idle') && <p role="status" className="text-muted">正在加载聊天记录…</p>}
     {history.kind === 'failed' && <p role="alert" className="text-danger">{describeFailure(history.failure)} <PixelButton onClick={refreshHistory}>重试</PixelButton></p>}
@@ -100,5 +112,9 @@ export function MessageHistory({me,peer,conversation}: Props): React.JSX.Element
       })}
       {since !== null && <AgentThinking key={since} since={since} />}
     </ol>
+    {behind && <div className="sticky bottom-1 flex h-0 items-end justify-center">
+      <PixelButton data-testid="history-latest" className="shrink-0 bg-gold! text-xs! pointer-coarse:min-h-10"
+        onClick={() => scroll.current?.scrollTo({ top: scroll.current.scrollHeight })}>有新消息 ↓</PixelButton>
+    </div>}
   </div>
 }

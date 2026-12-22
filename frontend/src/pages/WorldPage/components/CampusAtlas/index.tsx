@@ -116,6 +116,17 @@ function AtlasPicker({ snapshot, rules, enter, refresh, travelState, refreshStat
     return () => window.removeEventListener('keydown', escape)
   }, [selected])
 
+  // MP 每秒都在恢复，采样却要等下一轮。差多少就等多久，够用时自己刷新一次。
+  const wait = snapshot.zones.length && rules.mpRegenPerSec > 0 && snapshot.mp < rules.entryCost
+    ? Math.ceil((rules.entryCost - snapshot.mp) / rules.mpRegenPerSec) : 0
+  const reread = useRef(refresh)
+  useLayoutEffect(() => { reread.current = refresh })
+  useEffect(() => {
+    if (!wait) return
+    const timer = window.setTimeout(() => reread.current(), wait * 1000 + 300)
+    return () => window.clearTimeout(timer)
+  }, [wait, snapshot])
+
   const box = data ? mapBox(size, data) : null
   const spot = zone && spots.get(zone.zoneId)
   const others = snapshot.zones.flatMap(row => {
@@ -125,7 +136,7 @@ function AtlasPicker({ snapshot, rules, enter, refresh, travelState, refreshStat
   const place = box && spot ? cardPlace(size, box, spot, others) : { kind: 'bottom' as const }
   const unplaced = data ? snapshot.zones.filter(row => !spots.has(row.zoneId)) : []
   const card = (className: string, style?: CSSProperties) => zone && <EntryCard key={zone.zoneId} zone={zone} snapshot={snapshot} rules={rules}
-    reason={reason} busy={busy} error={error} close={close} className={className} style={style}
+    reason={reason} wait={wait} busy={busy} error={error} close={close} className={className} style={style}
     confirm={() => { if (!reason) enter?.(zone.zoneId) }} />
   const crowd = snapshot.zones.reduce((sum, row) => sum + row.online, 0)
   const open = snapshot.zones.filter(row => row.isOpen).length
@@ -157,7 +168,7 @@ function AtlasPicker({ snapshot, rules, enter, refresh, travelState, refreshStat
           })}
           <div className="absolute top-1.5 right-1.5">{refreshButton}</div>
           {failure ? <p role="alert" className="absolute inset-x-1.5 bottom-8 rounded-[3px] border-2 border-danger bg-panel-solid px-2 py-1 text-xs text-danger">{failure}</p>
-            : !zone && <p className="pointer-events-none absolute bottom-1.5 left-1.5 rounded-[3px] border-2 border-edge bg-gold px-2 py-0.5 text-xs font-bold text-edge">
+            : !zone && <p className={'pointer-events-none absolute left-1.5 rounded-[3px] border-2 border-edge bg-gold px-2 py-0.5 text-xs font-bold text-edge ' + (box.width < 310 ? 'bottom-8' : 'bottom-1.5')}>
               点地图上的片区进入
             </p>}
         </AtlasPicture>

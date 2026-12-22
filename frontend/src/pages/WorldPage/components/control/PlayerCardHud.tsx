@@ -19,6 +19,7 @@ import { InviteFriend } from '@/features/social/InviteFriend'
 import { sceneName } from '@/features/world/functions/sceneName'
 import { useLiveWorldSelect } from '@/features/world/stores/liveWorldStore'
 import type { CommandState } from '@/platform/async/CommandState'
+import { useCardFoot } from '../../hooks/useCardFoot'
 import { useSkyLabel } from '../../hooks/useSkyLabel'
 import type { WorldControl } from '../../objects/WorldControl'
 
@@ -33,7 +34,7 @@ function CooldownLine({ until }: { until: Timestamp }) {
   }, [seconds, deadline])
   if (seconds <= 0) return null
   return <p data-testid="hud-cooldown" role="status" className="rounded-[3px] border border-hp/40 bg-hp/10 px-2 py-0.5 text-hp-new">
-    社交冷却 <span className="tabular-nums">{Math.floor(seconds / 60)} 分 {seconds % 60} 秒</span>（仍可走动）
+    社交冷却 <span className="tabular-nums">{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</span> · 仍可走动
   </p>
 }
 
@@ -64,7 +65,8 @@ function SkyLabel() {
 // 谁在控制角色：人类操控、Agent 托管、旁观（另一窗口在操控）或尚未连接。
 function controlLabel(control: WorldControl): { text: string; tone: 'human' | 'agent' | 'idle' } {
   if (!control.delegation) return { text: '连接中…', tone: 'idle' }
-  if (control.delegation === 'Agent') return { text: 'Agent 托管', tone: 'agent' }
+  // 托管中途由本人接手：写明此刻是谁在走，不与下方的「Agent 已暂停」互相矛盾。
+  if (control.delegation === 'Agent') return { text: control.canTravel ? '暂由你操控' : 'Agent 托管', tone: 'agent' }
   if (control.role === 'Monitor') return { text: '人类模式 · 旁观', tone: 'idle' }
   return { text: '人类模式', tone: 'human' }
 }
@@ -111,6 +113,7 @@ export function PlayerCardHud({ session, rules, control, place, mp, cooldownUnti
     if (isAccount(id, version)) { locked.current = false; setLogout(result) }
   }
   const { avatar } = control
+  const panel = useCardFoot(id)
   const at = avatar ?? place
   const label = controlLabel(control)
   const position = 'hud-scale absolute left-3 top-3 z-10'
@@ -124,7 +127,7 @@ export function PlayerCardHud({ session, rules, control, place, mp, cooldownUnti
         </>}
     </PixelPanel>
   }
-  return <PixelPanel data-testid="player-card" className={position + ' w-[288px] max-w-[calc(100%-24px)] p-2 @max-[640px]:w-[236px] @max-[340px]:max-w-[calc(100%-104px)]'}>
+  return <PixelPanel ref={panel} data-testid="player-card" className={position + ' w-[288px] max-w-[calc(100%-24px)] p-2 @max-[640px]:w-[236px] @max-[340px]:max-w-[calc(100%-104px)]'}>
     <div className="flex items-start gap-2">
       <div className={'relative shrink-0 rounded-[4px] border-2 p-0.5 ' + (label.tone === 'agent' ? 'border-agent' : 'border-edge')}>
         {face ? <SpriteFace skinId={face.skinId} className={portrait} /> : <div className={portrait} aria-label="像素头像" />}

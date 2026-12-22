@@ -143,6 +143,21 @@ it('同名两区按 ID 分别选择，维护、满员、旁观和余额不足禁
   expect(refresh).toHaveBeenCalledOnce()
 })
 
+it('余额不够时说明还要等几秒，到时自己刷新一次', async () => {
+  const refresh = vi.fn()
+  const low = AtlasSnapshotSchema.parse({ ...atlas, mp: 12 })
+  const slow = { ...rules, mpRegenPerSec: 4 }
+  const screen = render(<CampusAtlas kind="select" snapshot={atlas} rules={slow} refresh={refresh} enter={vi.fn()} />)
+  fireEvent.click(await screen.findByTestId('atlas-region-open'))
+  vi.useFakeTimers()
+  try {
+    screen.rerender(<CampusAtlas kind="select" snapshot={low} rules={slow} refresh={refresh} enter={vi.fn()} />)
+    expect(screen.getByTestId('atlas-selection').textContent).toContain('约 ' + Math.ceil((slow.entryCost - 12) / 4) + ' 秒后够用')
+    vi.advanceTimersByTime(60_000)
+    expect(refresh).toHaveBeenCalledOnce()
+  } finally { vi.useRealTimers() }
+})
+
 it('图上每个片区都是带名字、状态和人数的按钮，选中后焦点进卡片，Esc 关闭并还回焦点', async () => {
   const enter = vi.fn()
   const screen = render(<CampusAtlas kind="select" snapshot={atlas} rules={rules} refresh={vi.fn()} enter={enter} />)

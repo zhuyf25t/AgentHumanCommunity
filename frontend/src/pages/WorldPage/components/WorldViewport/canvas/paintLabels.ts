@@ -114,7 +114,7 @@ export function paintLabels(
     const people = anchors.filter(other => other !== anchor).map(other => other.bounds)
     paintBubble(ctx, actor.bubble, view, now, x, nameY, below, people, labels)
   }
-  for (const { actor, x } of anchors) {
+  for (const { actor, x, nameY, below } of anchors) {
     if (!actor.hit) continue
     const progress = Math.max(0, now - actor.hit.at) / 900
     if (progress >= 1) continue
@@ -122,7 +122,9 @@ export function paintLabels(
     ctx.font = `800 ${15 * dpr}px ${font}`
     ctx.lineWidth = 3 * dpr
     ctx.strokeStyle = 'rgba(14,21,28,0.9)'
-    const y = (actor.y - 18 - 10 * progress) * scale
+    // 从名牌上方升起，不盖住名字。
+    const rest = (actor.y - 14) * scale
+    const y = (below ? rest : Math.min(rest, nameY - 20 * dpr)) - 10 * progress * scale
     const text = '−' + actor.hit.damage
     ctx.strokeText(text, x, y)
     ctx.fillStyle = '#e8604c'

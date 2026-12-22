@@ -173,6 +173,23 @@ it('GET 已切换代次时丢弃迟到的旧 POST，保留在途期间编辑的�
   expect(reads).toBe(2)
 })
 
+it('读过消息后断网，消息留在原处并标明可能不新，恢复后标记消失', async () => {
+  let reads = 0
+  vi.stubGlobal('fetch', async () => {
+    reads++
+    if (reads === 1) return Response.json(page([5]))
+    if (reads === 2) throw new TypeError('Failed to fetch')
+    return Response.json(page([6]))
+  })
+  const { result } = renderHook(() => useGlobalChat(account.id, true))
+  await act(async () => { await vi.advanceTimersByTimeAsync(4000) })
+  expect(result.current.feed).toMatchObject({ kind: 'ready', data: { after: 5, lines: [line(5)] } })
+  expect(result.current.stale).toBe(true)
+  await act(async () => { result.current.refresh() })
+  expect(result.current.feed).toMatchObject({ kind: 'ready', data: { after: 6, lines: [line(5), line(6)] } })
+  expect(result.current.stale).toBe(false)
+})
+
 it('损坏的分页不推进游标，手动补读仍从上次成功的 GET 开始', async () => {
   const requests: Request[] = []
   vi.stubGlobal('fetch', async (request: Request) => {

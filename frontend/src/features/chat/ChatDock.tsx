@@ -26,7 +26,7 @@ type Props = Shared & (
 export const DOCK_WIDTH_PX = 360
 const labels = { list:'消息', contacts:'通讯录', requests:'请求' }
 const count = 'min-w-5 rounded-[3px] bg-hp px-1 text-center text-[11px] font-bold leading-[18px] text-on-human tabular-nums'
-const small = 'min-h-7! px-2! text-xs! aria-pressed:bg-raise-2! max-md:min-h-10! max-md:min-w-10! pointer-coarse:min-h-10! pointer-coarse:min-w-10!'
+const small = 'min-h-7! px-2! text-xs! aria-pressed:bg-raise-2! dock-over:min-h-10! dock-over:min-w-10! pointer-coarse:min-h-10! pointer-coarse:min-w-10!'
 
 export function ChatDock(props: Props): React.JSX.Element {
   const chat = useChat()
@@ -49,7 +49,7 @@ export function ChatDock(props: Props): React.JSX.Element {
 
   return <section data-testid="chat-dock" aria-label="聊天" data-expanded={expanded}
     className={page ? 'flex h-full min-h-0 flex-col bg-panel-solid'
-      : expanded ? 'hud-scale z-20 flex h-full w-[360px] shrink-0 flex-col border-l-2 border-edge bg-panel-solid max-md:absolute max-md:inset-y-0 max-md:right-0 max-md:z-40 max-md:w-full max-md:max-w-[420px] max-[420px]:border-l-0 max-md:pt-[env(safe-area-inset-top)] max-md:pb-[env(safe-area-inset-bottom)]'
+      : expanded ? 'hud-scale z-20 flex h-full w-[360px] shrink-0 flex-col border-l-2 border-edge bg-panel-solid dock-over:absolute dock-over:inset-y-0 dock-over:right-0 dock-over:z-40 dock-over:w-full dock-over:max-w-[420px] max-[420px]:border-l-0 dock-over:pt-[env(safe-area-inset-top)] dock-over:pb-[env(safe-area-inset-bottom)]'
       // 收起时只剩 Agent 的请示。放不进操作栏右侧的空当，就叠到操作栏上方；矮屏再让开右侧的小地图。
       : 'hud-scale absolute right-3 bottom-4 z-10 max-h-[60%] max-w-[min(360px,calc(100%-24px))] overflow-y-auto empty:hidden max-[1180px]:bottom-28 max-sm:bottom-[84px] max-[379px]:bottom-[132px]! ' +
         '[@media(max-height:480px)]:bottom-[84px]! [@media(max-height:480px)]:sm:right-[92px]! [@media(max-height:480px)]:sm:max-w-[min(360px,calc(100%-404px))]!'}>
