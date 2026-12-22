@@ -102,7 +102,7 @@ export default function WorldPage() {
       className="absolute inset-0 z-30 bg-[rgb(20_32_32/0.45)]" />}
     <ChatDock variant="world" accountId={accountId} nearby={nearby}
       conversation={conversation} refresh={refresh}
-      globalChat={accountId && <GlobalChat accountId={accountId} visible={expanded && global} />} />
+      globalChat={accountId && <GlobalChat accountId={accountId} visible={expanded && global} reloadRelations={refresh} />} />
     {preview && <CampusAtlas kind="preview" {...preview} />}
     {location.kind === 'scene' && location.bigMap && <BigMapOverlay {...location.bigMap} />}
   </main>

@@ -7,6 +7,7 @@ import { GlobalChatPageSchema } from '@/apis/community/objects/apiTypes/GlobalCh
 import { GlobalEpochSchema } from '@/apis/community/objects/global/GlobalEpoch'
 import { GlobalLineSchema } from '@/apis/community/objects/global/GlobalLine'
 import { GlobalSpeechGateSchema } from '@/apis/community/objects/global/GlobalSpeechGate'
+import { resetSocial, updateSocial } from '@/features/social/socialStore'
 import { GlobalChat } from '@/pages/WorldPage/components/GlobalChat'
 import { applyGlobalPage, applyGlobalPost, mergeLines, speakNote } from '@/pages/WorldPage/components/GlobalChat/mergeGlobalFeed'
 import { useGlobalChat, validateDraft } from '@/pages/WorldPage/components/GlobalChat/useGlobalChat'
@@ -37,6 +38,7 @@ beforeEach(() => {
 })
 afterEach(() => {
   cleanup()
+  resetSocial()
   vi.useRealTimers()
   vi.unstubAllGlobals()
 })
@@ -82,7 +84,7 @@ it('拒绝删除字符后才能提交的输入，允许 200 个 Unicode 码点',
 
 it('按 Esc 放下全服输入框，方向键才能走路，草稿留着', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => Response.json(page([10]))))
-  render(createElement(GlobalChat, { accountId: account.id, visible: true }))
+  render(createElement(GlobalChat, { accountId: account.id, visible: true, reloadRelations: () => undefined }))
   await act(async () => { await vi.advanceTimersByTimeAsync(0) })
   const input = screen.getByTestId('global-input')
   input.focus()
@@ -92,6 +94,18 @@ it('按 Esc 放下全服输入框，方向键才能走路，草稿留着', async
   fireEvent.keyDown(input, { key: 'Escape' })
   expect(document.activeElement).not.toBe(input)
   expect(input).toHaveProperty('value', '大家好')
+})
+
+it('屏蔽名单没读到时不显示消息，给出重试', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json(page([10]))))
+  updateSocial(state => ({ ...state, relations: { kind: 'failed', failure: { kind: 'transport', reason: 'network', message: '连不上' } } }))
+  const reloadRelations = vi.fn()
+  render(createElement(GlobalChat, { accountId: account.id, visible: true, reloadRelations }))
+  await act(async () => { await vi.advanceTimersByTimeAsync(0) })
+  expect(screen.queryByTestId('global-line')).toBeNull()
+  expect(screen.getByRole('alert').textContent).toContain('屏蔽名单加载失败')
+  fireEvent.click(screen.getByRole('button', { name: '重试' }))
+  expect(reloadRelations).toHaveBeenCalledTimes(1)
 })
 
 export async function checkGlobalGap(): Promise<void> {

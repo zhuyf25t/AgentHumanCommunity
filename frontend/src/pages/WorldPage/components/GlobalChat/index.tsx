@@ -15,7 +15,12 @@ import { ReportForm } from '../social/ReportForm'
 import { speakNote } from './mergeGlobalFeed'
 import { useGlobalChat, validateDraft } from './useGlobalChat'
 
-type Props = { accountId: AccountId; visible: boolean }
+type Props = {
+  accountId: AccountId
+  visible: boolean
+  /** 重新读取关系和屏蔽名单。 */
+  reloadRelations: () => void
+}
 
 function failureNote(failure: Failure) {
   if (failure.kind === 'transport') return '发送结果未知，已保留草稿。请先查看频道再决定是否重发。'
@@ -33,7 +38,7 @@ export function GlobalChat(props: Props) {
   return <Channel key={props.accountId + '/' + getSessionVersion()} {...props} />
 }
 
-function Channel({ accountId, visible }: Props) {
+function Channel({ accountId, visible, reloadRelations }: Props) {
   const { relations, relationState } = useSocial()
   const { feed, stale, command, draft, edit, send, hideReported, refresh, retryAtMs } = useGlobalChat(accountId, visible)
   const [report, select] = useState<Extract<ReportSelection, { kind: 'line' }> | null>(null)
@@ -94,7 +99,9 @@ function Channel({ accountId, visible }: Props) {
     }} className="m-0 grid min-h-0 flex-1 list-none content-start gap-1.5 overflow-y-auto px-3 pb-2">
       {feed.kind === 'failed' ? <li role="alert" className="text-sm">
         {describeFailure(feed.failure)} <PixelButton onClick={refresh}>重试</PixelButton>
-      </li> : relationState.kind === 'failed' ? <li role="alert">屏蔽名单加载失败，暂时无法显示消息。</li>
+      </li> : relationState.kind === 'failed' ? <li role="alert" className="text-sm">
+        屏蔽名单加载失败，暂时无法显示消息。 <PixelButton onClick={reloadRelations}>重试</PixelButton>
+      </li>
       : !data || !relations ? <li role="status" className="text-xs text-muted">正在加载频道和屏蔽名单…</li>
       : !shown.length ? <li className="py-6 text-center text-xs text-muted">
         {!recent.length ? '最近 30 分钟还没有人说话' : '过滤屏蔽和已举报消息后，暂无可见消息'}
