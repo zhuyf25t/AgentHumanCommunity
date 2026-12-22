@@ -94,7 +94,7 @@ function Preview({ grid, art, sample, maps, choose, bigMap, cooldown }: {
   }
 
   return <>
-    <div inert={covered} className={'absolute inset-0 ' + (wide && expanded ? 'right-[360px]!' : '')}>
+    <div inert={covered} className={'@container absolute inset-0 ' + (wide && expanded ? 'right-[360px]!' : '')}>
       <div ref={host} data-testid="world-viewport" className="absolute inset-0"
         onClick={event => inspect(event.clientX, event.clientY)} />
       {view.ready && <ScreenReaderList frame={frame} />}
