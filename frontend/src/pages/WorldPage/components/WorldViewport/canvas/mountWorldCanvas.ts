@@ -70,7 +70,7 @@ export async function mountWorldCanvas(
     signal.removeEventListener('abort', unsubscribe)
   }
   const canvas = ctx.canvas
-  canvas.className = 'absolute inset-0 block h-full w-full cursor-pointer [image-rendering:pixelated]'
+  canvas.className = 'absolute inset-0 block h-full w-full [image-rendering:pixelated]'
   canvas.dataset.testid = 'world-canvas'
   canvas.tabIndex = -1
   canvas.setAttribute('role', 'img')

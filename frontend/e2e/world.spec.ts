@@ -1,8 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
+import type { Tile } from '../src/apis/world/objects/Tile'
 import { MoveToRequestSchema } from '../src/apis/world/objects/apiTypes/movement/MoveToRequest'
 import { api, status, submit } from './http'
 import { contexts, current, disconnected, navigate, observe, pilot, register, requireValue, waitForRole, withPlayers, type Fixture } from './players'
-import { canvas, clickTile, enter, meet, stepRight, teleport, tile, visibleTo, waitTile } from './world'
+import { canvas, clickTile, enter, meet, point, stepRight, teleport, tile, visibleTo, waitTile } from './world'
 
 async function takeOver(page: Page) {
   await waitForRole(page, 'Occupied')
@@ -75,6 +76,15 @@ async function move({ browser, baseURL }: Fixture) {
     const witness = requireValue(pages[1])
     await meet(pages, 58, 33, 4)
     await visibleTo(witness, player)
+    // 指着人时是手形，指着空地不是，看得出哪里点得到。
+    const cursorAt = async (target: Tile) => {
+      const { x, y } = await point(player, target)
+      await player.mouse.move(x, y)
+      return canvas(player).evaluate(el => getComputedStyle(el).cursor)
+    }
+    await visibleTo(player, witness)
+    await expect.poll(() => cursorAt(current(witness).self.avatar.tile)).toBe('pointer')
+    expect(await cursorAt(tile(59, 37))).not.toBe('pointer')
     await stepRight(player)
     await submit(player, 'MoveTo', () => clickTile(player, tile(59, 37)))
     await waitTile(player, tile(59, 37))

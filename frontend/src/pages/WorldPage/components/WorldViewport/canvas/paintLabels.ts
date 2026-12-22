@@ -12,14 +12,19 @@ function labelUnit({ dpr }: CameraView): number {
   return window.innerWidth >= 2200 && window.innerHeight >= 1200 ? dpr * 1.25 : dpr
 }
 
+function plateBox(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, dpr: number, strong = false) {
+  ctx.font = `${strong ? 700 : 500} ${12 * dpr}px ${font}`
+  const width = ctx.measureText(text).width + 18 * dpr
+  const height = 20 * dpr
+  return new DOMRectReadOnly(x - width / 2, y - height / 2, width, height)
+}
+
 function namePlate(
   ctx: CanvasRenderingContext2D, text: string, color: string,
   x: number, y: number, dpr: number, strong = false
 ): DOMRectReadOnly {
-  ctx.font = `${strong ? 700 : 500} ${12 * dpr}px ${font}`
-  const width = ctx.measureText(text).width + 18 * dpr
-  const height = 20 * dpr
-  const box = new DOMRectReadOnly(x - width / 2, y - height / 2, width, height)
+  const box = plateBox(ctx, text, x, y, dpr, strong)
+  const { width, height } = box
   ctx.fillStyle = 'rgba(14,21,28,0.78)'
   ctx.beginPath()
   ctx.roundRect(box.left, box.top, width, height, height / 2)
@@ -71,6 +76,18 @@ function paintBubble(
   lines.forEach((line, i) => ctx.fillText(line, left + width / 2, top + (13.5 + 16 * i) * dpr))
 }
 
+// 名牌被挤到别的行时，用一根细线连回本人，免得认错。
+function leader(ctx: CanvasRenderingContext2D, box: DOMRectReadOnly, x: number, end: number, dpr: number) {
+  const inset = 10 * dpr
+  const start = end > box.bottom ? box.bottom : box.top
+  ctx.beginPath()
+  ctx.moveTo(Math.max(box.left + inset, Math.min(box.right - inset, x)), start)
+  ctx.lineTo(x, end)
+  ctx.strokeStyle = 'rgba(14,21,28,0.78)'
+  ctx.lineWidth = 2 * dpr
+  ctx.stroke()
+}
+
 export function paintLabels(
   ctx: CanvasRenderingContext2D, view: CameraView, frame: WorldFrame,
   actors: readonly DrawnAvatar[], now: number
@@ -96,13 +113,27 @@ export function paintLabels(
     let nameY = foot + (below ? 5 : agent ? -26 : -22) * scale
     const bounds = new DOMRectReadOnly(x - 6 * scale, foot - (agent ? 21 : 18) * scale, 12 * scale,
       (agent ? 19 : 16) * scale)
-    ctx.globalAlpha = faded ? 0.4 : 1
+    let plate: { text: string; color: string; x: number; box: DOMRectReadOnly; moved: boolean } | null = null
     if (name) {
       ctx.font = `500 ${12 * dpr}px ${font}`
       const center = nameCenter(x, nameY, ctx.measureText(name).width + 18 * dpr, 20 * dpr, view.width, labels, below)
+      const moved = Math.abs(center.y - nameY) > 1
       nameY = center.y
-      labels.push(namePlate(ctx, name, agent ? agentColor : '#f28c28', center.x, nameY, dpr))
+      const box = plateBox(ctx, name, center.x, nameY, dpr)
+      labels.push(box)
+      plate = { text: name, color: agent ? agentColor : '#f28c28', x: center.x, box, moved }
     }
+    return { actor, x, nameY, below, bounds, plate, faded }
+  })
+  // 线先画，名牌再盖上去，不划过别人的名字。
+  for (const { plate, bounds, x, below, faded } of anchors) {
+    if (!plate?.moved) continue
+    ctx.globalAlpha = faded ? 0.4 : 1
+    leader(ctx, plate.box, x, below ? bounds.bottom + 2 * scale : bounds.top - scale, dpr)
+  }
+  for (const { actor, bounds, plate, nameY, faded } of anchors) {
+    ctx.globalAlpha = faded ? 0.4 : 1
+    if (plate) namePlate(ctx, plate.text, plate.color, plate.x, nameY, dpr)
     if (actor.stacked) {
       const extra = '+' + actor.stacked
       ctx.font = `700 ${11 * dpr}px ${font}`
@@ -112,8 +143,7 @@ export function paintLabels(
       ctx.fillStyle = '#eef3f6'
       ctx.fillText(extra, bounds.right + 4 * dpr, bounds.top)
     }
-    return { actor, x, nameY, below, bounds }
-  })
+  }
   for (const anchor of anchors) {
     const { actor, x, nameY, below } = anchor
     if (!actor.bubble) continue

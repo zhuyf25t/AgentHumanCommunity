@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type RefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent, type RefObject } from 'react'
 import type { AccountId } from '@/apis/identity/objects/AccountId'
 import type { ConnectionState } from '@/apis/realtime/ConnectionState'
 import type { WorldSender } from '@/apis/realtime/WorldSender'
@@ -234,6 +234,16 @@ export function WorldViewport(props: Props) {
     }
   }
 
+  // 指着人、门和能看的东西时给出手形，一眼知道点得到。直接改属性，不为鼠标移动重渲染。
+  function point(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== 'mouse') return
+    const tile = rendering.ready && !suspended && grid && art && mine
+      ? canvas.current?.tileAt(event.clientX, event.clientY) : null
+    const over = tile && grid && art ? pickTile(tile, grid, art, visible, avatars, control.canMove).kind : 'ignore'
+    const { dataset } = event.currentTarget
+    if (dataset['over'] !== over) dataset['over'] = over
+  }
+
   // 身边不止一处时，再按一次看下一处，看完合上。
   useLookKey(rendering.ready && !suspended && around.length > 0, () => {
     if (!grid || !art) return
@@ -247,7 +257,8 @@ export function WorldViewport(props: Props) {
   const retry = info.kind === 'failed' ? retryWorldInfo : rendering.error ? rendering.retry : props.onRetryTerrain
   return <>
     <section data-testid="world-viewport" aria-label="当前场景" className="absolute inset-0 bg-ground">
-      <div ref={host} className="absolute inset-0" onClick={pick} />
+      <div ref={host} onClick={pick} onPointerMove={point}
+        className="absolute inset-0 data-[over=inspect]:cursor-pointer data-[over=people]:cursor-pointer data-[over=portal]:cursor-pointer" />
       {rendering.ready && frame && <ScreenReaderList frame={frame} />}
       {!rendering.ready && <div className="pointer-events-none absolute inset-0 grid place-items-center">
         {error ? <PixelPanel role="alert" className="pointer-events-auto max-w-xs space-y-3 p-4 text-center text-sm">
