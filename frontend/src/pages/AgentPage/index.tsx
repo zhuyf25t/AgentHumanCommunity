@@ -28,7 +28,7 @@ function OwnerAgent({ id, handle }: { id: AccountId; handle: string }) {
     setDirty(false)
     setOpen(!open)
   }
-  return <HubLayout active="agent" title="我的 Agent">
+  return <HubLayout active="agent">
     <HubContent testId="agent-page" title="我的 Agent" subtitle={label}
       aside={<span className="text-sm text-agent">@{handle}</span>}>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">

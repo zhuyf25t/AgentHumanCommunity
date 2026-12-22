@@ -24,7 +24,7 @@ function SignedInDirectory({ me }: { me: AccountId }) {
   const refresh = useSocialSync(me)
   const { relations, relationState } = useSocial()
   const { state } = search
-  return <HubLayout active="people" title="用户目录">
+  return <HubLayout active="people">
     <HubContent title="寻找同学" subtitle="所有公开了名片的玩家。在世界里走近他们，点角色就能搭话。" wide>
       <DirectorySearch {...search} />
       {relationState.kind === "failed" && <div role="alert" className="flex flex-wrap items-center gap-3 text-sm">

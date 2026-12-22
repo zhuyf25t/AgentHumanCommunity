@@ -1,11 +1,15 @@
 import { Link } from 'react-router'
 import type { AccountId } from '../../apis/identity/objects/AccountId'
 import { HubLayout } from '../../app/navigation/HubLayout'
+import { usePageTitle } from '../../app/navigation/usePageTitle'
 import { getSessionVersion, useSession } from '../../app/session/sessionStore'
 import { pixelPrimaryClass } from '../../components/ui/PixelButton'
 import { ChatDock } from '../../features/chat/ChatDock'
 import { showDockView } from '../../features/chat/chatStore'
+import type { DockView } from '../../features/chat/objects/DockView'
 import { useHome } from './useHome'
+
+const viewTitles: Readonly<Record<DockView, string>> = { list: '消息', contacts: '通讯录', requests: '请求' }
 
 export default function HomePage() {
   const s = useSession()
@@ -23,7 +27,8 @@ export default function HomePage() {
 
 function SignedInHome({ me }: { me: AccountId }) {
   const home = useHome(me)
-  return <HubLayout active={home.view} title="消息" onHomeView={showDockView}>
+  usePageTitle(viewTitles[home.view])
+  return <HubLayout active={home.view} onHomeView={showDockView}>
     <div data-testid="home-page" className="h-full">
       <ChatDock variant="home" accountId={me}
         conversation={home.conversation} refresh={home.refresh} />

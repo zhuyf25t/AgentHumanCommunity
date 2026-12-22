@@ -52,7 +52,6 @@ export default function GalleryPage() {
   useEffect(() => {
     let disposed = false
     let unsubscribe: (() => void) | undefined
-    document.title = '美术预览 · 人机共栖'
     setPreview({ kind: 'loading' })
     queueMicrotask(async () => {
       if (disposed) return

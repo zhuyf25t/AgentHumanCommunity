@@ -18,7 +18,7 @@ export default function CardPage() {
     return <Link data-testid="need-login" to="/login">请先登录</Link>
   }
   const accountId = s.actor.account.id
-  return <HubLayout active="card" title="我的名片">
+  return <HubLayout active="card">
     <OwnCard key={accountId + "/" + getSessionVersion()} accountId={accountId} />
   </HubLayout>
 }

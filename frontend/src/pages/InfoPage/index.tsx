@@ -108,10 +108,7 @@ function Contents({ kind }: { kind: InfoKind }) {
 }
 
 export default function InfoPage({ kind }: { kind: InfoKind }) {
-  useEffect(() => {
-    document.title = titles[kind] + ' · 人机共栖'
-    document.documentElement.scrollTop = 0
-  }, [kind])
+  useEffect(() => { document.documentElement.scrollTop = 0 }, [kind])
   return <main data-testid={'info-' + kind} className="min-h-full bg-ground px-4 py-8 text-text">
     <article className={pixelPanelClass + ' mx-auto grid max-w-2xl gap-5 p-6'}>
       <header className="flex flex-wrap items-center justify-between gap-2">

@@ -57,7 +57,6 @@ function AuthScreen({ mode }: { mode: AuthMode }) {
   const { policy, retry, onInviteRejected } = useRegistrationPolicy(mode)
   const registering = mode === 'register'
   const title = registering ? '注册账号' : '登录账号'
-  useEffect(() => { document.title = title + ' · 人机共栖' }, [title])
   return <main className="grid min-h-dvh grid-cols-[minmax(0,1fr)] content-center justify-items-center bg-ground bg-[radial-gradient(rgb(35_57_58/0.10)_1px,transparent_1px)] bg-size-[12px_12px] px-5 py-8">
     <div className="w-full max-w-[432px]">
       <Link className="mb-3 inline-flex items-center gap-2 py-1 text-sm text-muted hover:text-text hover:underline" to="/">

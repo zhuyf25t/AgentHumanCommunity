@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
+import { usePageTitle } from '@/app/navigation/usePageTitle'
 import { getSessionVersion } from '@/app/session/sessionStore'
 import { PixelButton } from '@/components/ui/PixelButton'
 import { PixelPanel } from '@/components/ui/PixelPanel'
@@ -22,6 +23,7 @@ import { PlayerCardHud } from './components/control/PlayerCardHud'
 import { CircleBanner } from './components/social/CircleBanner'
 import { InvitationPrompts } from './components/social/InvitationPrompts'
 import { PlayerPopover } from './components/social/PlayerPopover'
+import { sceneName } from './functions/map/sceneName'
 import { useSeatRecovery } from './hooks/control/useSeatRecovery'
 import { useTravel } from './hooks/travel/useTravel'
 import { useWorldSession } from './hooks/useWorldSession'
@@ -38,6 +40,7 @@ export default function WorldPage() {
   const recovering = useSeatRecovery(accountId, send)
   const { expanded, global } = useChat()
   const nearby = useNearby()
+  usePageTitle(scene ? sceneName(scene) : '清华园')
   useLayoutEffect(() => {
     const previous = document.body.style.overflow
     document.body.style.overflow = 'hidden'

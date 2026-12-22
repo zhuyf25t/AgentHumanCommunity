@@ -9,6 +9,7 @@ import InfoPage from '../pages/InfoPage'
 import { describeFailure } from '../platform/http/describeFailure'
 import { getSessionVersion, retrySession, useSession } from './session/sessionStore'
 import { useLoadSession } from './session/useLoadSession'
+import { routeTitle } from './navigation/pageTitle'
 
 const WorldPage = lazy(() => import('../pages/WorldPage'))
 const HomePage = lazy(() => import('../pages/HomePage'))
@@ -22,15 +23,19 @@ function Loading() {
   </p>
 }
 
+// 标题跟着地址走，等待登录状态、加载分包和出错时也已经是对的。
+function TitledPages() {
+  const { pathname } = useLocation()
+  useLayoutEffect(() => { document.title = routeTitle(pathname) }, [pathname])
+  return <Outlet />
+}
+
 function SessionPages() {
   useLoadSession()
   const session = useSession()
   const location = useLocation()
   const world = location.pathname === '/'
-  useLayoutEffect(() => {
-    if (world) document.title = '人机共栖社区'
-    return () => closeCard()
-  }, [location.key, world])
+  useLayoutEffect(() => () => closeCard(), [location.key])
   if (session.kind === 'loading') return <Loading />
   if (session.kind === 'failed') return (
     <main role="alert" className="grid min-h-full place-content-center px-4">
@@ -80,7 +85,7 @@ if (import.meta.env.DEV) {
   )
 }
 
-const router = createBrowserRouter(routes)
+const router = createBrowserRouter([{ element: <TitledPages />, children: routes }])
 if (import.meta.hot) import.meta.hot.dispose(() => router.dispose())
 
 export function AppRouter() {

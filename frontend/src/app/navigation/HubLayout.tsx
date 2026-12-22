@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { SkinIdSchema } from '../../apis/profile/objects/skins/SkinId'
 import { pixelPrimaryClass } from '../../components/ui/PixelButton'
@@ -19,7 +19,6 @@ const defaultSkin = SkinIdSchema.parse('default')
 type HubSection = DockView | 'agent' | 'card' | 'people'
 type Props = {
   active: HubSection
-  title: string
   children: ReactNode
   onHomeView?: (view: DockView) => void
 }
@@ -43,7 +42,7 @@ function Badge({ count, agent = false }: { count: number; agent?: boolean }) {
   return <span className={'ml-auto min-w-5 rounded-[3px] px-1 text-center text-[10px] font-bold leading-[18px] ' + (agent ? 'bg-mp-new text-on-human' : 'bg-hp text-on-human')}>{count}</span>
 }
 
-export function HubLayout({ active, title, children, onHomeView }: Props) {
+export function HubLayout({ active, children, onHomeView }: Props) {
   const session = useSession()
   const account = session.kind === 'signedIn' ? session.actor.account : null
   usePlayerNames(account && active !== 'card' ? [account.id] : [])
@@ -57,7 +56,6 @@ export function HubLayout({ active, title, children, onHomeView }: Props) {
   const pending = relationState.kind === 'ready' ? relationState.data.incoming.length : 0
   const onDuty = useLiveWorldSelect(state => state.accountId === account?.id &&
     state.connection.kind === 'live' && state.connection.view === 'home' && state.gate?.presence.delegation === 'Agent')
-  useEffect(() => { document.title = title + ' · 人机共栖' }, [title])
 
   return (
     <div data-testid="hub" className="grid h-full grid-cols-[224px_minmax(0,1fr)] bg-ground max-md:grid-cols-1 max-md:grid-rows-[auto_minmax(0,1fr)]">
@@ -66,7 +64,7 @@ export function HubLayout({ active, title, children, onHomeView }: Props) {
           <AvatarTile skinId={myCard?.face.skinId ?? defaultSkin} size="sm" />
           <div className="min-w-0">
             <div className="truncate text-sm font-bold">{myCard?.face.displayName ?? account?.handle ?? '未登录'}</div>
-            <small className="block truncate text-xs text-muted">{account ? '@' + account.handle : '人机共栖社区'}</small>
+            <small className="block truncate text-xs text-muted">{account ? '@' + account.handle : '登录后就能认识大家'}</small>
           </div>
         </div>
         {account && HOME.map(({ view, icon, label }) => {
