@@ -5,13 +5,15 @@ import { inscriptionLines } from '../../functions/map/inscriptionLines'
 
 type Props = {
   place: string
+  /** 这个场景里看过几处、一共几处。 */
+  seen: { read: number; total: number } | null
   text: string
   onWalk: (() => void) | null
   onClose: () => void
 }
 
 // 查看点的一小段文字。按句分行，宋体，留出行距；矮屏改成左右排，仍在操作栏上方。
-export function InspectNote({ place, text, onWalk, onClose }: Props) {
+export function InspectNote({ place, seen, text, onWalk, onClose }: Props) {
   useEffect(() => {
     // 先于走路的按键处理：Esc 这一下只合上卡片，不顺带停步。
     const dismiss = (event: KeyboardEvent) => {
@@ -30,7 +32,11 @@ export function InspectNote({ place, text, onWalk, onClose }: Props) {
       {inscriptionLines(text).map((line, i) => <span key={i} className="block [@media(max-height:640px)]:inline">{line}</span>)}
     </p>
     <div className="flex shrink-0 items-center gap-2 [@media(max-height:480px)]:gap-1.5">
-      <span className="mr-auto min-w-0 truncate text-xs text-muted [@media(max-height:640px)]:hidden">{place}</span>
+      <span className="mr-auto grid min-w-0 text-xs leading-4 text-muted [@media(max-height:640px)]:hidden">
+        <span className="truncate">{place}</span>
+        {seen && seen.total > 1 && <span data-testid="inspect-seen" className="truncate text-[11px]">
+          {seen.read < seen.total ? '看过 ' + seen.read + ' / ' + seen.total + ' 处' : '这里的 ' + seen.total + ' 处都看过了'}</span>}
+      </span>
       {onWalk && <PixelButton onClick={onWalk}>走到这里</PixelButton>}
       <PixelButton onClick={onClose}>关闭</PixelButton>
     </div>

@@ -84,11 +84,25 @@ export async function clickTile(page: Page, target: Tile) {
   await page.mouse.click(x, y)
 }
 
-// 机器忙时松键会晚到，按住满一格的时间本就该多走一格。按实际按住的时长核对步数。
+// 短按一下恰好走一格。机器忙时松键会晚到，那一下成了长按，可能多走，也可能因积压而急停，
+// 不能拿来核对一格。等角色停稳后再按一次，直到按出真正的短按。
 export async function stepRight(page: Page) {
-  const { x, y } = current(page).self.avatar.tile
-  const before = observe(page).sent.length
   const stepMs = 1000 / requireValue(observe(page).welcome).info.rules.walkSpeedTilesPerSec
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const { x, y } = current(page).self.avatar.tile
+    const before = observe(page).sent.length
+    if (await tapRight(page) < stepMs) {
+      await waitTile(page, tile(x + 1, y))
+      expect(observe(page).sent.slice(before).filter(f => f.kind === 'Walk')).toHaveLength(1)
+      return
+    }
+    await page.waitForTimeout(6 * stepMs)
+    await waitTile(page, current(page).self.avatar.tile)
+  }
+  throw new Error('机器太忙，按不出一次短按')
+}
+
+async function tapRight(page: Page): Promise<number> {
   await page.evaluate(() => {
     let from = 0
     window.addEventListener('keydown', event => { from = event.timeStamp }, { once: true, capture: true })
@@ -97,7 +111,5 @@ export async function stepRight(page: Page) {
     }, { once: true, capture: true })
   })
   await page.keyboard.press('ArrowRight', { delay: 60 })
-  const steps = 1 + Math.floor(Number(await page.locator('html').getAttribute('data-held')) / stepMs)
-  await waitTile(page, tile(x + steps, y))
-  expect(observe(page).sent.slice(before).filter(f => f.kind === 'Walk')).toHaveLength(steps)
+  return Number(await page.locator('html').getAttribute('data-held'))
 }

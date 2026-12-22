@@ -23,6 +23,7 @@ import { useNearby } from '../../circleStore'
 import { worldControl } from '../../functions/control/worldControl'
 import { tileCenter } from '../../functions/map/camera'
 import { doorstep } from '../../functions/map/doorstep'
+import { countRead, markRead } from '../../functions/map/readNotes'
 import { canStand, tileIndex } from '../../functions/map/terrain'
 import { visibleTiles } from '../../functions/map/vision'
 import { usePilotMovement, type DoorControl } from '../../hooks/control/usePilotMovement'
@@ -141,6 +142,13 @@ export function WorldViewport(props: Props) {
   useLayoutEffect(() => {
     if (!inspectHere) setInspect(null)
   }, [inspectHere])
+  const me = mine?.accountId
+  const seen = useMemo(() => me && inspect ? {
+    read: countRead(me, inspect.source.scene, inspect.source.inspect.values(), inspect.text), total: inspect.source.inspect.size
+  } : null, [me, inspect])
+  useEffect(() => {
+    if (me && inspect) markRead(me, inspect.source.scene, inspect.text)
+  }, [me, inspect])
   useLayoutEffect(() => () => {
     movement.current?.abort()
     movement.current = null
@@ -251,7 +259,7 @@ export function WorldViewport(props: Props) {
         nearby={avatars.length} away={control.away && connection.kind === 'live'} />
     </section>
     {inspectHere && inspect && grid && <InspectNote key={inspect.tile.x + ',' + inspect.tile.y}
-      place={sceneName(grid.scene)} text={inspect.text} onClose={closeInspect}
+      place={sceneName(grid.scene)} seen={seen} text={inspect.text} onClose={closeInspect}
       onWalk={control.canMove && canStand(grid, inspect.tile) ? () => {
         closeInspect()
         void walk(inspect.tile)

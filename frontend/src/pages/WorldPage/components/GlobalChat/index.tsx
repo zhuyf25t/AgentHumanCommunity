@@ -38,6 +38,9 @@ function Channel({ accountId, visible }: Props) {
   const [notice, setNotice] = useState('')
   const list = useRef<HTMLOListElement>(null)
   const atEnd = useRef(true)
+  // 往上翻看时来了新消息，只在下沿说一声，与私聊一致。
+  const newest = useRef('')
+  const [behind, setBehind] = useState(false)
   const data = feed.kind === 'ready' ? feed.data : null
   const now = useSocialClock(visible && (retryAtMs > Date.now() || !!data?.lines.length ||
     (!!data && data.gate.kind !== 'Allowed' && Date.parse(data.gate.canSpeakAt) > Date.now())))
@@ -47,15 +50,21 @@ function Channel({ accountId, visible }: Props) {
   const recent = data?.lines.filter(line => Date.parse(line.at) >= now - 30 * 60_000) ?? []
   const shown = relations ? recent.filter(line => !blocked.has(line.from) && !data?.reported.has(line.seq)) : []
   const last = shown.at(-1)
+  const lastKey = last ? last.epoch + '/' + last.seq : ''
   const selected = report && shown.find(line => line.from !== accountId && line.epoch === report.epoch && line.seq === report.seq)
   useEffect(() => {
     if (!visible || !selected) select(null)
   }, [visible, selected])
   useEffect(() => {
     const panel = list.current
-    // 正往上翻看时，新消息不把人拽回底部。自己发的除外。
-    if (visible && panel && !selected && (atEnd.current || last?.from === accountId)) panel.scrollTop = panel.scrollHeight
-  }, [last?.epoch, last?.seq, last?.from, accountId, visible, selected])
+    if (!visible || !panel || selected) return
+    // 正往上翻看时，新消息不把人拽回底部。自己刚发的除外。
+    if (atEnd.current || last?.from === accountId && lastKey !== newest.current) {
+      panel.scrollTop = panel.scrollHeight
+      newest.current = lastKey
+    }
+    setBehind(lastKey !== newest.current)
+  }, [lastKey, last?.from, accountId, visible, selected])
   useEffect(() => { atEnd.current = true }, [visible])
   if (!visible) return null
 
@@ -76,6 +85,7 @@ function Channel({ accountId, visible }: Props) {
     </p>
     <ol ref={list} onScroll={({ currentTarget: panel }) => {
       atEnd.current = panel.scrollHeight - panel.scrollTop - panel.clientHeight < 24
+      if (atEnd.current) { newest.current = lastKey; setBehind(false) }
     }} className="m-0 grid min-h-0 flex-1 list-none content-start gap-1.5 overflow-y-auto px-3 pb-2">
       {feed.kind === 'failed' ? <li role="alert" className="text-sm">
         {describeFailure(feed.failure)} <PixelButton onClick={refresh}>重试</PixelButton>
@@ -108,6 +118,9 @@ function Channel({ accountId, visible }: Props) {
           }} />}
       </li>)}
     </ol>
+    {behind && <div className="relative"><PixelButton data-testid="global-latest"
+      className="absolute bottom-1 left-1/2 -translate-x-1/2 bg-gold! text-xs! pointer-coarse:min-h-10"
+      onClick={() => list.current?.scrollTo({ top: list.current.scrollHeight })}>有新消息 ↓</PixelButton></div>}
     {stale && <p role="status" data-testid="global-stale" className="m-0 px-3 py-1 text-xs text-danger">网络不稳，上面的消息可能不是最新，正在重试。</p>}
     {notice && !selected && <p role="status" className="px-3 text-xs text-muted">{notice}</p>}
     <form onSubmit={event => { event.preventDefault(); if (relations) void send() }}

@@ -60,7 +60,7 @@ export default function WorldPage() {
   if (send.kind === 'occupied' && !recovering) return <OccupiedNotice takeOver={send.takeOver} />
   return <main data-testid="world-page" className="fixed inset-0 flex overflow-hidden bg-ground text-text">
     {/* 画布铺满世界区域。场景说明、门口提示与操作栏按实际高度从底部向上排列。 */}
-    <section inert={covered} className="@container relative flex min-w-0 flex-1 flex-col items-center justify-end gap-2">
+    <section inert={covered} className="group/world @container relative flex min-w-0 flex-1 flex-col items-center justify-end gap-2">
       {location.kind === 'waiting' && <div className="absolute inset-0 grid place-content-center justify-items-center gap-3 text-sm text-muted">
         <p role="status">{location.notice}</p>
         {location.retry && <PixelButton onClick={location.retry}>重试</PixelButton>}
@@ -80,12 +80,12 @@ export default function WorldPage() {
         {location.popover && <PlayerPopover key={location.popover.accountId} {...location.popover} />}
       </>}
       <PlayerCardHud key={getSessionVersion()} {...hud} />
-      <div className={'hud-scale pointer-events-none absolute z-10 grid gap-2 [&>*]:pointer-events-auto ' +
+      <div data-notices className={'hud-scale pointer-events-none absolute z-10 grid gap-2 [&>*]:pointer-events-auto ' +
         (location.kind === 'scene'
           ? 'top-12 left-1/2 w-72 max-w-[90%] -translate-x-1/2 max-sm:top-[calc(max(var(--card-foot,204px),var(--map-foot,0px))+8px)] max-sm:w-[calc(100%-24px)] sm:@max-[864px]:top-auto sm:@max-[864px]:bottom-[148px] ' +
-            // 矮屏：够宽就放在名片卡与小地图之间，否则贴着操作栏。
-            '[@media(max-height:480px)]:@min-[700px]:top-3! [@media(max-height:480px)]:@min-[700px]:bottom-auto! [@media(max-height:480px)]:@min-[700px]:left-[312px]! [@media(max-height:480px)]:@min-[700px]:translate-x-0! ' +
-            '[@media(max-height:480px)]:@max-[700px]:top-auto! [@media(max-height:480px)]:@max-[700px]:bottom-[86px]!'
+            // 矮屏：够宽就放在名片卡与小地图之间，否则贴着操作栏，右边让开「返回总图」。
+            '[@media(max-height:480px)]:@min-[620px]:top-3! [@media(max-height:480px)]:@min-[620px]:bottom-auto! [@media(max-height:480px)]:@min-[620px]:left-[312px]! [@media(max-height:480px)]:@min-[620px]:max-w-[calc(100%-404px)]! [@media(max-height:480px)]:@min-[620px]:translate-x-0! ' +
+            '[@media(max-height:480px)]:@max-[620px]:top-auto! [@media(max-height:480px)]:@max-[620px]:bottom-[86px]! [@media(max-height:480px)]:@max-[620px]:left-3! [@media(max-height:480px)]:@max-[620px]:max-w-[calc(100%-108px)]! [@media(max-height:480px)]:@max-[620px]:translate-x-0!'
           : 'left-3 w-72 max-w-[calc(100%-24px)] @min-[560px]:top-[calc(var(--card-foot,182px)+8px)] @max-[640px]:w-[236px] @max-[560px]:bottom-[116px] @max-[560px]:w-72')}>
         {location.kind === 'atlas' && knockout.shown && <KnockoutNotice rules={rules} onClose={knockout.dismiss} />}
         <GateBanner {...banner} />

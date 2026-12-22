@@ -112,7 +112,7 @@ function Preview({ grid, art, sample, maps, choose, bigMap, cooldown }: {
     <PreviewSocial sample={sample} expanded={expanded} onExpanded={setExpanded} />
     {/* 与世界页同一张查看卡片，便于核对文案与排版。 */}
     {selection?.kind === 'point' && <div className={'pointer-events-none absolute inset-x-0 bottom-[84px] z-20 flex max-h-[60%] justify-center [&>*]:pointer-events-auto ' + (wide && expanded ? 'right-[360px]!' : '')}>
-      <InspectNote place={sceneName(grid.scene)} text={selection.text} onWalk={null} onClose={() => select(null)} />
+      <InspectNote place={sceneName(grid.scene)} seen={null} text={selection.text} onWalk={null} onClose={() => select(null)} />
     </div>}
     {selection?.kind === 'cards' && <PreviewCards sample={sample} ids={selection.ids} close={() => select(null)} />}
     {map.state.kind === 'open' && <BigMapOverlay map={grid} grid={grid} art={art} you={you} circles={circles}

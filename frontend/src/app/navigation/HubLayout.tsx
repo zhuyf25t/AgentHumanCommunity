@@ -35,9 +35,10 @@ const PAGES: ReadonlyArray<{ section: HubSection; to: string; label: string; sho
   { section: 'people', to: '/people', label: '找同学', short: '同学', icon: 'people' }
 ]
 
+// 横放的手机很矮：各行收紧，「返回世界」贴住下沿，不用滚动就看得见。
 // 手机上与世界里的快捷栏同一种格子：图标在上、短名在下，八格排成一行。
 const cell = 'max-md:relative max-md:h-12 max-md:min-w-0 max-md:flex-1 max-md:flex-col max-md:justify-center max-md:gap-1 max-md:px-0 max-md:text-[11px] max-md:leading-none max-md:whitespace-nowrap '
-const item = 'flex h-9 shrink-0 cursor-pointer items-center gap-2.5 rounded-control px-2.5 text-left text-sm text-muted hover:bg-raise hover:text-text ' + cell
+const item = 'flex h-9 shrink-0 cursor-pointer items-center gap-2.5 rounded-control px-2.5 text-left text-sm text-muted hover:bg-raise hover:text-text md:[@media(max-height:480px)]:h-8 ' + cell
   + 'aria-[current=page]:bg-gold/30 aria-[current=page]:font-bold aria-[current=page]:text-text aria-[current=page]:shadow-[inset_3px_0_0_var(--color-human)] max-md:aria-[current=page]:shadow-[inset_0_-3px_0_var(--color-human)]'
 
 function Badge({ count, agent = false }: { count: number; agent?: boolean }) {
@@ -63,7 +64,7 @@ export function HubLayout({ active, children, onHomeView }: Props) {
   return (
     <div data-testid="hub" className="hud-scale grid h-full grid-cols-[224px_minmax(0,1fr)] bg-ground max-md:grid-cols-1 max-md:grid-rows-[auto_minmax(0,1fr)]">
       <nav aria-label="主导航" className="flex min-h-0 flex-col gap-1 overflow-y-auto border-r-2 border-edge bg-panel-solid p-3 max-md:flex-row max-md:flex-wrap max-md:items-center max-md:gap-0.5 max-md:overflow-visible max-md:border-r-0 max-md:border-b-2 max-md:px-1.5 max-md:py-1 max-md:pt-[max(4px,env(safe-area-inset-top))] [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-gold">
-        <div className="mb-2 flex items-center gap-2.5 rounded-panel border border-edge/20 bg-raise p-2 max-md:hidden">
+        <div className="mb-2 flex items-center gap-2.5 rounded-panel border border-edge/20 bg-raise p-2 max-md:hidden md:[@media(max-height:480px)]:p-1">
           <AvatarTile skinId={myCard?.face.skinId ?? defaultSkin} size="sm" />
           <div className="min-w-0">
             <div className="truncate text-sm font-bold">{myCard?.face.displayName ?? account?.handle ?? '未登录'}</div>
@@ -80,7 +81,7 @@ export function HubLayout({ active, children, onHomeView }: Props) {
             : <Link key={view} to="/home" state={{ view } satisfies HomeTarget} data-testid={'home-nav-' + view}
                 aria-current={current} className={item}>{content}</Link>
         })}
-        {account && <div className="my-1.5 h-0.5 bg-edge/15 max-md:hidden" aria-hidden="true" />}
+        {account && <div className="my-1.5 h-0.5 shrink-0 bg-edge/15 max-md:hidden md:[@media(max-height:480px)]:my-0.5" aria-hidden="true" />}
         {account && PAGES.map(({ to, section, icon, label, short }) => (
           <Link key={to} to={to} aria-current={active === section ? 'page' : undefined} className={item}>
             <PixelIcon name={icon} /><span className="max-md:hidden">{label}</span><span className="md:hidden">{short}</span>
@@ -88,12 +89,12 @@ export function HubLayout({ active, children, onHomeView }: Props) {
           </Link>
         ))}
         {account && <InviteFriend placement="home" />}
-        <div className={'mt-auto grid min-w-0 gap-2 rounded-panel p-3 max-md:contents ' + (onDuty
-          ? 'border-2 border-agent/50 bg-agent/8'
+        <div className={'mt-auto grid min-w-0 shrink-0 gap-2 rounded-panel p-3 max-md:contents md:sticky md:bottom-0 md:[@media(max-height:480px)]:p-1.5 ' + (onDuty
+          ? 'border-2 border-agent/50 bg-[#efe8e3]'
           : 'border-2 border-dashed border-edge/25 bg-[#e9efd9]')}>
           {onDuty && account
             ? <div className="min-w-0 max-md:order-last max-md:basis-full max-md:px-1.5 max-md:pb-0.5"><AgentOnDuty me={account.id} /></div>
-            : <p className="text-xs text-muted max-md:hidden">圈聊需要人在圈里。进入世界，走进圈就能发言。</p>}
+            : <p className="text-xs text-muted max-md:hidden md:[@media(max-height:480px)]:hidden">圈聊需要人在圈里。进入世界，走进圈就能发言。</p>}
           <Link to="/" data-testid="home-enter-world" className={pixelPrimaryClass + ' min-h-10! max-md:min-h-11! max-md:min-w-0 max-md:flex-1 max-md:flex-col max-md:gap-1! max-md:px-0! max-md:text-[11px]! max-md:leading-none!'}>
             <PixelIcon name="world" /><span><span className="max-md:hidden">返回</span>世界</span>
           </Link>
