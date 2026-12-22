@@ -145,7 +145,11 @@ function AtlasPicker({ snapshot, rules, enter, refresh, travelState, refreshStat
 
   const box = data ? mapBox(size, data) : null
   const spot = zone && spots.get(zone.zoneId)
-  const place = box && spot ? cardPlace(size, box, spot) : { kind: 'bottom' as const }
+  const others = snapshot.zones.flatMap(row => {
+    const other = row.isOpen && row.zoneId !== selected ? spots.get(row.zoneId) : undefined
+    return other ? [other] : []
+  })
+  const place = box && spot ? cardPlace(size, box, spot, others) : { kind: 'bottom' as const }
   const unplaced = data ? snapshot.zones.filter(row => !spots.has(row.zoneId)) : []
   const card = (className: string, style?: CSSProperties) => zone && <EntryCard key={zone.zoneId} zone={zone} snapshot={snapshot} rules={rules}
     reason={reason} busy={busy} error={error} close={close} className={className} style={style}

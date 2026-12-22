@@ -174,6 +174,30 @@ it('进入卡片留在区域内且不盖住所选片区，标牌落在片区上�
   expect(cardPlace({ width: 366, height: 580 }, mapBox({ width: 366, height: 580 }, picture), spot).kind).toBe('bottom')
 })
 
+it('进入卡片让开旁边开放片区的地名，让不开时仍贴着选中的片区', () => {
+  const size = { width: 1000, height: 1000 }
+  const box = mapBox({ width: 1600, height: 1000 }, size)
+  const at = (left: number, top: number, right: number, bottom: number) =>
+    zoneSpot([{ x: left, y: top }, { x: right, y: top }, { x: right, y: bottom }, { x: left, y: bottom }], size)
+  const chosen = at(300, 400, 450, 560)
+  const area = { width: 1600, height: 1000 }
+  const alone = cardPlace(area, box, chosen)
+  const above = at(520, 300, 680, 460)
+  const moved = cardPlace(area, box, chosen, [above])
+  if (alone.kind !== 'beside' || moved.kind !== 'beside') throw new Error('宽屏应贴在片区侧面')
+  expect(alone.side).toBe('right')
+  expect(alone.top).toBeCloseTo(419)
+  expect(moved.side).toBe('right')
+  expect(moved.top).toBeGreaterThan(alone.top)
+  const around = cardPlace(area, box, chosen, [above, at(520, 480, 680, 620)])
+  if (around.kind !== 'beside') throw new Error('宽屏应贴在片区侧面')
+  expect(around.side).toBe('left')
+  // 靠近右上角的片区：往上挪会压住刷新按钮，往下挪会压住别的片区，于是换到左侧。
+  const corner = cardPlace(area, box, at(600, 20, 700, 200), [at(740, 140, 990, 360)])
+  if (corner.kind !== 'beside') throw new Error('宽屏应贴在片区侧面')
+  expect(corner.side).toBe('left')
+})
+
 it('底图失败仍可用片区列表选择，预览不显示人数和入口', async () => {
   getImage.mockRejectedValueOnce(new Error('无法加载'))
   const enter = vi.fn()

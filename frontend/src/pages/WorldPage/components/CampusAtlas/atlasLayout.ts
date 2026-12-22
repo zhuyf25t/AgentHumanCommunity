@@ -10,6 +10,8 @@ const HUD_HEIGHT = 184
 const hudWidth = (area: Size) => area.width < 616 ? 248 : 300
 export const WIDE = 536
 const GAP = 14
+// 地图右上角的「刷新人数」，连同边距。
+const REFRESH = { width: 78, height: 46 }
 
 export type ZoneSpot = {
   /** 标牌位置与片区外框，均为占底图宽高的比例。 */
@@ -31,16 +33,39 @@ export function mapBox(area: Size, picture: Size) {
   return { left: Math.max(left, (area.width - width) / 2), top: wide ? (area.height - height) / 2 : 0, width, height }
 }
 
-// 卡片贴在片区侧面，优先右侧，不遮住选中的那一块；窄屏改为停在底部。
-export function cardPlace(area: Size, box: ReturnType<typeof mapBox>, zone: ZoneSpot): CardPlace {
+// 卡片会压住几处别的内容：刷新按钮、其他片区的标牌和地名。地名印在底图里，位置大致在片区中部。
+function covered(box: ReturnType<typeof mapBox>, left: number, top: number, others: readonly ZoneSpot[]): number {
+  const hits = (x: number, y: number, w: number, h: number) =>
+    x + w > left && x - w < left + CARD_WIDTH && y + h > top && y - h < top + CARD_HEIGHT
+  return others.reduce((sum, spot) => {
+    const height = (spot.bottom - spot.top) * box.height
+    const name = hits(box.left + (spot.left + spot.right) / 2 * box.width,
+      box.top + (spot.top + spot.bottom) / 2 * box.height, 30, 8 + height / 5)
+    const pin = hits(box.left + spot.pin.x * box.width, box.top + spot.pin.y * box.height, 18, 12)
+    return sum + Number(name) + Number(pin)
+  }, Number(hits(box.left + box.width - REFRESH.width / 2, box.top + REFRESH.height / 2, REFRESH.width / 2, REFRESH.height / 2)))
+}
+
+// 卡片贴在片区侧面，不遮住选中的那一块，并尽量让开其他开放片区；同样合适时优先右侧、对中。窄屏改为停在底部。
+export function cardPlace(area: Size, box: ReturnType<typeof mapBox>, zone: ZoneSpot, others: readonly ZoneSpot[] = []): CardPlace {
   if (area.width < WIDE) return { kind: 'bottom' }
   const right = box.left + zone.right * box.width + GAP
-  const side = right + CARD_WIDTH <= area.width ? 'right' : 'left'
-  const left = side === 'right' ? right : Math.max(0, box.left + zone.left * box.width - GAP - CARD_WIDTH)
+  const left = box.left + zone.left * box.width - GAP - CARD_WIDTH
+  const fits = right + CARD_WIDTH <= area.width
+  const sides = [...(fits ? [{ side: 'right' as const, left: right }] : []),
+    ...(!fits || left >= 0 ? [{ side: 'left' as const, left: Math.max(0, left) }] : [])]
   const middle = box.top + (zone.top + zone.bottom) / 2 * box.height
   const lowest = Math.max(0, area.height - CARD_LIMIT)
-  const top = Math.min(lowest, Math.max(left < hudWidth(area) ? HUD_HEIGHT : 0, middle - CARD_HEIGHT / 2))
-  return { kind: 'beside', side, left, top, tail: Math.min(CARD_HEIGHT - 20, Math.max(16, middle - top)) }
+  let best: CardPlace = { kind: 'bottom' }
+  let least = Infinity
+  for (const at of sides) for (const shift of [0, 12, -12, 24, -24, 36, -36, 44, -44]) {
+    const top = Math.min(lowest, Math.max(at.left < hudWidth(area) ? HUD_HEIGHT : 0, middle - CARD_HEIGHT / 2 + shift))
+    const count = covered(box, at.left, top, others)
+    if (count >= least) continue
+    least = count
+    best = { kind: 'beside', ...at, top, tail: Math.min(CARD_HEIGHT - 20, Math.max(16, middle - top)) }
+  }
+  return best
 }
 
 function inside(p: Point, polygon: readonly Point[]): boolean {
