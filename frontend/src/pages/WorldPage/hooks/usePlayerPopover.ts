@@ -8,11 +8,17 @@ export function usePlayerPopover(at: { x: number; y: number }, onClose: () => vo
     const parent = element?.parentElement
     if (!element || !parent) return
     const position = () => {
-      const { width, height } = element.getBoundingClientRect()
-      const bounds = parent.getBoundingClientRect()
-      const x = at.x - bounds.left
-      const y = at.y - bounds.top
-      const desiredX = x + 16 + width + 12 <= bounds.width ? x + 16 : x - 16 - width
+      // 大屏上名片整体放大，left/top 要按放大前的尺寸写。
+      const zoom = Number(getComputedStyle(element).zoom) || 1
+      const box = element.getBoundingClientRect()
+      const outer = parent.getBoundingClientRect()
+      const width = box.width / zoom
+      const height = box.height / zoom
+      const bounds = { width: outer.width / zoom, height: outer.height / zoom }
+      const x = (at.x - outer.left) / zoom
+      const y = (at.y - outer.top) / zoom
+      // 离点中的地方远一点，别压住那个人。
+      const desiredX = x + 40 + width + 12 <= bounds.width ? x + 40 : x - 40 - width
       element.style.left = Math.max(12, Math.min(desiredX, bounds.width - width - 12)) + 'px'
       element.style.top = Math.max(12, Math.min(y - 40, bounds.height - height - 12)) + 'px'
     }

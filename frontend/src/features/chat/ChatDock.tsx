@@ -24,6 +24,7 @@ type Props = Shared & (
 )
 export const DOCK_WIDTH_PX = 360
 const labels = { list:'消息', contacts:'通讯录', requests:'请求' }
+const count = 'min-w-5 rounded-[3px] bg-hp px-1 text-center text-[11px] font-bold leading-[18px] text-on-human tabular-nums'
 const small = 'min-h-7! px-2! text-xs! aria-pressed:bg-raise-2! max-md:min-h-10! max-md:min-w-10! pointer-coarse:min-h-10! pointer-coarse:min-w-10!'
 
 export function ChatDock(props: Props): React.JSX.Element {
@@ -52,7 +53,8 @@ export function ChatDock(props: Props): React.JSX.Element {
       <h2 className="flex items-center gap-2 text-sm font-bold">
         {page ? labels[chat.view] : '聊天'}
         <span data-testid="chat-unread-total" aria-label={`未读 ${unread} 条`}
-          className={`min-w-5 rounded-[3px] px-1 text-center text-[11px] font-bold leading-[18px] tabular-nums ${unread ? 'bg-hp text-on-human' : 'bg-raise text-muted'}`}>{unread}</span>
+          className={unread && !(page && requests) ? count : 'sr-only'}>{unread}</span>
+        {page && requests && pending > 0 && <span aria-label={`待处理 ${pending} 条`} className={count}>{pending}</span>}
       </h2>
       {!page && <div className="flex items-center gap-1.5">
         <PixelButton data-testid="chat-global" className={small} aria-pressed={global} title="全服聊天，仅限真人"

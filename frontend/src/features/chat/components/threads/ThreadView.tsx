@@ -54,7 +54,7 @@ function MessageEditor({editor}:{editor:Composer}) {
   const submit = () => { if (!composing.current && valid && !busy) send() }
   return <div className="shrink-0 border-t border-line px-3 py-2.5">
     <div className="flex items-end gap-2">
-      <textarea rows={2} data-testid="chat-input" aria-label="消息正文" placeholder="输入消息… Enter 发送，Shift+Enter 换行"
+      <textarea rows={2} data-testid="chat-input" aria-label="消息正文" placeholder={'输入消息…\nEnter 发送，Shift+Enter 换行'}
         className="min-w-0 flex-1 resize-none rounded-control border-2 border-edge/30 bg-field px-2.5 py-1.5 text-sm placeholder:text-muted/70 focus:border-edge focus:outline-none"
         value={draft} readOnly={busy} onChange={event => setDraft(event.target.value)}
         onCompositionStart={() => {composing.current=true}} onCompositionEnd={() => {composing.current=false}}
@@ -86,10 +86,10 @@ export function ThreadView({me,id,conversation,refresh}: Props): React.JSX.Eleme
   const back = view === 'contacts' ? '返回通讯录' : '返回会话列表'
   return <>
     <div className="flex shrink-0 items-center gap-2 border-b-2 border-edge/15 px-3 py-2">
-      <PixelButton data-testid="chat-back" aria-label={back} title={back} className="min-h-7! px-2! text-xs! max-md:min-h-10! max-md:min-w-10!"
+      <PixelButton data-testid="chat-back" aria-label={back} title={back} className="min-h-7! px-2! text-xs! max-md:min-h-10! max-md:min-w-10! pointer-coarse:min-h-10! pointer-coarse:min-w-10!"
         onClick={() => closeThread(id)}>←</PixelButton>
       {peer ? <button type="button" data-testid="chat-peer-card" title="看名片" onClick={() => openCard(peer)}
-          className="truncate text-sm font-bold underline decoration-line decoration-dotted underline-offset-4 hover:decoration-text">{nameOf(peer)}</button>
+          className="truncate py-1 text-sm font-bold underline pointer-coarse:min-h-10 decoration-line decoration-dotted underline-offset-4 hover:decoration-text">{nameOf(peer)}</button>
         : <span className="truncate text-sm font-bold">{group?.name ?? circle?.name ?? (channel === 'InCircle' ? '已消散的圈' : '会话')}</span>}
       {channel && <span className="shrink-0 rounded-[2px] border border-edge/30 px-1 text-[10px] leading-4 text-muted">{channel === 'Direct' ? '私聊' : channel === 'InCircle' ? '圈' : '群'}</span>}
     </div>

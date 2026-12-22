@@ -226,6 +226,9 @@ it('按整格和秒边界判断圈状态，所有用户文本按码点计数', (
   expect(nameError('😀'.repeat(25))).toBeTruthy()
   expect(remainingLabel(at(61000), now)).toBe('1 分 01 秒')
   expect(remainingLabel(at(-50), now)).toBe('0 秒')
+  expect(remainingLabel(at(3600_000), now)).toBe('1 小时 0 分')
+  expect(remainingLabel(at(86398_000), now)).toBe('23 小时 59 分')
+  expect(remainingLabel(at(90000_000), now)).toBe('1 天 1 小时')
   expect(socialErrorText({ kind: 'transport', reason: 'network', message: '内部异常' }, now)).not.toContain('内部异常')
 })
 

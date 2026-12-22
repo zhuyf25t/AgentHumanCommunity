@@ -7,6 +7,7 @@ import { PixelButton } from '@/components/ui/PixelButton'
 import { PixelIcon } from '@/components/ui/PixelIcon'
 import { PixelPanel } from '@/components/ui/PixelPanel'
 import { ProgressBar } from '@/components/ui/ProgressBar'
+import { sceneName } from '@/features/world/functions/sceneName'
 import { SpriteFace } from '@/features/profile/components/SpriteFace'
 import type { PreviewSample } from './PreviewSample'
 import { previewRules } from './previewRules'
@@ -42,12 +43,12 @@ export function PreviewHud({ sample, maps, map, choose, openCard, cooldown }: {
     className="absolute top-3 left-3 z-10 w-[268px] max-w-[calc(100%-24px)] p-2.5 sm:max-w-[calc(100%-234px)]">
     <button type="button" className="flex w-full cursor-pointer items-center gap-2.5 text-left"
       aria-label="查看我的名片" onClick={openCard}>
-      <SpriteFace skinId={me.face.skinId} className="size-11 rounded-[10px] ring-2 ring-human/50" />
+      <SpriteFace skinId={me.face.skinId} className="size-11 rounded-[3px] border-2 border-edge" />
       <span className="min-w-0 flex-1">
         <b className="block truncate text-[15px] leading-5">{me.face.displayName}</b>
         <span className="block truncate text-xs text-muted">@{me.handle}</span>
-        <span className="mt-0.5 inline-flex rounded-full bg-human/15 px-1.5 text-[11px] leading-[18px] text-human">
-          ● 本地预览
+        <span className="mt-0.5 inline-flex rounded-[3px] bg-human/15 px-1.5 text-[11px] leading-[18px] text-human">
+          本地预览
         </span>
       </span>
       <PixelIcon name="card" className="size-4 text-muted" />
@@ -61,22 +62,20 @@ export function PreviewHud({ sample, maps, map, choose, openCard, cooldown }: {
     {maps.length > 1 && <select className="mt-2 w-full rounded-control bg-raise p-1.5 text-xs"
       aria-label="预览场景" value={map.scene}
       onChange={event => { choose(event.target.value); event.target.blur() }}>
-      {maps.map(item => <option key={item.scene} value={item.scene}>{item.scene}</option>)}
+      {maps.map(item => <option key={item.scene} value={item.scene}>{sceneName(item.scene)}</option>)}
     </select>}
   </PixelPanel>
 }
 
 export type Selection =
   | { kind: 'cards'; ids: readonly AccountId[] }
-  | { kind: 'point'; title: string; text: string }
+  | { kind: 'point'; text: string }
 
-export function PreviewCards({ sample, selection, close }: {
-  sample: PreviewSample; selection: Selection; close: () => void
+export function PreviewCards({ sample, ids, close }: {
+  sample: PreviewSample; ids: readonly AccountId[]; close: () => void
 }) {
-  const title = selection.kind === 'point' ? selection.title : '玩家名片'
-  return <Dialog title={title} onDismiss={close}>
-    {selection.kind === 'point' ? <p className="text-sm [overflow-wrap:anywhere]">{selection.text}</p>
-      : selection.ids.map(id => {
+  return <Dialog title="玩家名片" onDismiss={close}>
+    {ids.map(id => {
         const card = sample.cards.get(id)
         if (!card) return null
         const { face, handle } = card

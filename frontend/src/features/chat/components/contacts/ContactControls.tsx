@@ -33,7 +33,7 @@ export function ContactRow({id,kind,unread,title,detail,face,children,toggle,bus
         <span className="block truncate text-muted">{detail}</span>
       </button>
       {toggle && <PixelButton data-testid="contact-menu" aria-label={title + ' 的操作'} aria-expanded={expanded}
-        className="min-h-7! px-2!" disabled={busy} onClick={toggle}>•••</PixelButton>}
+        className="min-h-7! px-2! max-md:min-h-10! max-md:min-w-10! pointer-coarse:min-h-10! pointer-coarse:min-w-10!" disabled={busy} onClick={toggle}>•••</PixelButton>}
     </div>
     {children}
   </li>

@@ -94,6 +94,7 @@ export function useWorldRegions(session: ReturnType<typeof useWorldSession>, tra
   const mp = !online ? null : scene ? sceneMp : snapshot?.mp ?? null
   const crowds = useCrowds(scene ? accountId : null)
   const [picked, setPicked] = useState<PickedPlayer | null>(null)
+  const [approach, setApproach] = useState<{ id: AccountId } | null>(null)
   const [preview, setPreview] = useState(false)
   const enabled = !!(scene && map && tile && rules)
   const chatCoversMap = expanded && !wide
@@ -160,7 +161,7 @@ export function useWorldRegions(session: ReturnType<typeof useWorldSession>, tra
         info, grid, control, connection, art, others: live.others,
         terrainError: terrain.kind === 'failed' ? terrain.reason : ready?.warning ?? null,
         ...(terrain.kind === 'failed' ? { onRetryTerrain: terrain.retry } : {}),
-        doors: { open: portal.open, cancel: portal.cancel },
+        doors: { open: portal.open, cancel: portal.cancel }, approach,
         suspended: !online || blocked || busy || !!inView || grid?.release !== world?.release,
         onPick(id, at) {
           const now = getLiveWorldSnap()
@@ -175,7 +176,10 @@ export function useWorldRegions(session: ReturnType<typeof useWorldSession>, tra
         leave: scene && control.canTravel && !busy && delegation.command.kind !== 'submitting' ? campus.leave : null
       },
       portal: { portal, canUse: !blocked && control.canMove },
-      popover: inView && picked ? { ...picked, onClose: () => setPicked(null), refresh } : null,
+      popover: inView && picked ? {
+        ...picked, onClose: () => setPicked(null), refresh,
+        onApproach: control.canMove ? () => setApproach({ id: picked.accountId }) : null
+      } : null,
       bigMap: big.state.kind === 'open' ? {
         map, grid, art, rules, control, you: here, mp, crowds, zoom: big.state.zoom,
         selected: big.state.selected, select: next => { if (!busy) big.select(next) },

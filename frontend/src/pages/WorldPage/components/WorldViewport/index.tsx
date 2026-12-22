@@ -22,6 +22,7 @@ import { describeFailure } from '@/platform/http/describeFailure'
 import { useNearby } from '../../circleStore'
 import { worldControl } from '../../functions/control/worldControl'
 import { tileCenter } from '../../functions/map/camera'
+import { doorstep } from '../../functions/map/doorstep'
 import { canStand, tileIndex } from '../../functions/map/terrain'
 import { visibleTiles } from '../../functions/map/vision'
 import { usePilotMovement, type DoorControl } from '../../hooks/control/usePilotMovement'
@@ -52,6 +53,8 @@ type Props = {
   doors: DoorControl
   suspended: boolean
   onPick: (id: AccountId, at: { x: number; y: number }) => void
+  /** 要走到谁身边。每次点「走过去」都是新的对象，只走一次。 */
+  approach: { id: AccountId } | null
 }
 
 function WorldStatus({ info, connection, nearby, away, grid, terrainError }:
@@ -171,6 +174,21 @@ export function WorldViewport(props: Props) {
       doors.cancel()
     }
   }
+
+  // 名片关上、地图恢复操作之后再出发。对方可能已经走开，按此刻的位置找旁边的空格。
+  const { approach } = props
+  const approached = useRef(approach)
+  useEffect(() => {
+    if (!approach || approached.current === approach || suspended || !rendering.ready || !grid || !mine) return
+    approached.current = approach
+    const target = avatars.find(avatar => avatar.accountId === approach.id)
+    if (!target) return
+    const taken = new Set(avatars.map(avatar => tileIndex(grid, avatar.tile)))
+    const stand = doorstep(grid, mine.tile, target.tile, visible, taken)
+    doors.cancel()
+    if (stand) void walk(stand)
+    else canvas.current?.flashRejected(target.tile)
+  })
 
   function pick(event: MouseEvent<HTMLDivElement>) {
     if (!rendering.ready || !grid || !art || suspended || !mine) return

@@ -32,6 +32,8 @@ type Props = {
   at: { x: number; y: number }
   onClose: () => void
   refresh: () => void
+  /** 走到对方身边。不能自己走动时为 null。 */
+  onApproach: (() => void) | null
 }
 type PopoverMode = 'actions' | 'circles' | 'confirmBlock' | 'report'
 
@@ -47,7 +49,7 @@ export function PlayerPopover(props: Props) {
     {...props} me={owner} />
 }
 
-function PlayerCard({ accountId: id, at, onClose, refresh, me }: Props & { me: AccountId }) {
+function PlayerCard({ accountId: id, at, onClose, refresh, onApproach, me }: Props & { me: AccountId }) {
   const version = getSessionVersion()
   const box = usePlayerPopover(at, onClose)
   const { self, others } = useLiveWorld()
@@ -140,12 +142,12 @@ function PlayerCard({ accountId: id, at, onClose, refresh, me }: Props & { me: A
   }
 
   return <div ref={box} data-testid="player-popover" data-account={id} role="dialog" aria-label="名片"
-    className="absolute z-30 grid max-h-[calc(100%-24px)] w-[268px] max-w-[calc(100%-24px)] gap-2.5 overflow-y-auto rounded-panel border-2 border-edge bg-panel-solid p-3 text-sm text-text shadow-[4px_4px_0_rgb(29_47_47/0.3)]">
+    className="hud-scale absolute z-30 grid max-h-[calc(100%-24px)] w-[292px] max-w-[calc(100%-24px)] grid-cols-1 gap-2.5 overflow-y-auto rounded-panel border-2 border-edge bg-panel-solid p-3 text-sm text-text shadow-[4px_4px_0_rgb(29_47_47/0.3)]">
     <header className="flex items-center gap-2.5">
       {card ? <AvatarTile skinId={card.face.skinId} size="md" tone={hp !== null ? 'agent' : 'human'} />
         : <span aria-hidden className="size-20 shrink-0 rounded-[4px] border-2 border-edge/30 bg-raise" />}
-      <div className="min-w-0">
-        <h3 className="m-0 truncate text-[15px] font-bold">{card?.face.displayName ?? id.slice(0, 8)}</h3>
+      <div className="min-w-0 flex-1">
+        <h3 className="m-0 line-clamp-2 text-[15px] leading-snug font-bold [overflow-wrap:anywhere]">{card?.face.displayName ?? id.slice(0, 8)}</h3>
         <p className="m-0 flex flex-wrap items-center gap-1.5 text-xs text-muted">
           {card ? '@' + card.handle : entry?.kind === 'unknown' ? '名片暂不可用' : '名片加载中…'}
           <span className={'rounded-[3px] px-1.5 text-[11px] ' + (hp !== null ? 'bg-agent/20 text-agent' : 'bg-human/20 text-human')}>
@@ -154,7 +156,7 @@ function PlayerCard({ accountId: id, at, onClose, refresh, me }: Props & { me: A
         </p>
         {card && <CampusLine face={card.face} />}
       </div>
-      <button type="button" aria-label="关闭名片" className="-mt-1 -mr-1 ml-auto grid size-8 shrink-0 place-items-center self-start rounded-control text-lg text-muted hover:bg-raise hover:text-text" onClick={onClose}>×</button>
+      <button type="button" aria-label="关闭名片" className="-mt-1 -mr-1 ml-auto grid size-8 shrink-0 place-items-center self-start rounded-control text-lg text-muted hover:bg-raise hover:text-text pointer-coarse:size-10" onClick={onClose}>×</button>
     </header>
     {card?.face.bio && <p className="m-0 text-[13px] text-muted [overflow-wrap:anywhere]">{card.face.bio}</p>}
     {card && <AboutBlock about={card.face.about} />}
@@ -184,29 +186,33 @@ function PlayerCard({ accountId: id, at, onClose, refresh, me }: Props & { me: A
         <PixelButton data-testid="confirm-cancel" disabled={busy} onClick={() => changeMode('actions')}>取消</PixelButton>
       </div>
     </div>}
-    {mode === 'actions' && <div className="flex flex-wrap gap-1.5">
+    {mode === 'actions' && <div className="flex flex-wrap items-center gap-1.5 empty:hidden pointer-coarse:[&>button]:min-h-10">
       {relationState.kind === 'failed' && <PixelButton onClick={refresh}>重试加载关系</PixelButton>}
-      {relations && !friend && !blocked && <PixelButton data-testid="popover-greet" tone="primary"
+      {onApproach && !!tooFar && !blocked && <PixelButton data-testid="popover-approach" tone="primary"
+        onClick={() => { onApproach(); onClose() }}>走过去</PixelButton>}
+      {relations && !friend && !blocked && <PixelButton data-testid="popover-greet" tone={tooFar ? 'plain' : 'primary'}
         disabled={busy || pending || tooFar !== 0} onClick={() => { setNote(''); void greet(id) }}>
         {pending ? '等待回应' : '搭话'}
       </PixelButton>}
-      {friend && !blocked && <PixelButton data-testid="popover-chat" tone="primary"
+      {friend && !blocked && <PixelButton data-testid="popover-chat" tone={onApproach && tooFar ? 'plain' : 'primary'}
         onClick={() => { openThread(friend.conversation); onClose() }}>私聊</PixelButton>}
       {relations && !blocked && <PixelButton data-testid="popover-invite" disabled={busy}
         onClick={() => { setNote(''); changeMode('circles') }}>邀请进圈</PixelButton>}
       {repel.enabled && rules && <PixelButton data-testid="popover-repel" className="text-hp!" disabled={busy}
         title={'消耗 ' + rules.repelCost + ' MP，造成 ' + rules.repelDamage + ' 点伤害'}
         onClick={() => { setNote(''); void repel.repel() }}>驱赶 · {rules.repelCost} MP</PixelButton>}
-      {relations && <PixelButton data-testid="popover-block" className="ml-auto text-muted!" disabled={busy}
+    </div>}
+    <div className="flex items-center gap-1 pointer-coarse:[&>button]:min-h-10">
+      <p className="m-0 mr-auto min-w-0 text-xs text-muted" role="status">
+        {feedback || (distance === null ? '等待确认位置' : tooFar && !friend && !blocked
+          ? '再走近 ' + tooFar + ' 格才能搭话' : '距离 ' + distance.toFixed(1) + ' 格')}
+      </p>
+      {mode === 'actions' && relations && <PixelButton data-testid="popover-block" tone="quiet" className="shrink-0 px-2!" disabled={busy}
         onClick={() => { setNote(''); if (blocked) void toggleBlock(); else changeMode('confirmBlock') }}>
         {blocked ? '解除屏蔽' : '屏蔽'}
       </PixelButton>}
-      <PixelButton data-testid="popover-report" className="text-muted!" disabled={busy}
-        onClick={() => { setNote(''); changeMode('report') }}>举报</PixelButton>
-    </div>}
-    <p className="m-0 text-xs text-muted" role="status">
-      {feedback || (distance === null ? '等待确认位置' : tooFar && !friend && !blocked
-        ? '再走近 ' + tooFar + ' 格才能搭话' : '距离 ' + distance.toFixed(1) + ' 格')}
-    </p>
+      {mode === 'actions' && <PixelButton data-testid="popover-report" tone="quiet" className="shrink-0 px-2!" disabled={busy}
+        onClick={() => { setNote(''); changeMode('report') }}>举报</PixelButton>}
+    </div>
   </div>
 }

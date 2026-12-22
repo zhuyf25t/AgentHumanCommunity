@@ -3,9 +3,11 @@ import { useSearchParams } from 'react-router'
 import type { MapMeta } from '@/apis/world/objects/campus/MapMeta'
 import { PixelButton } from '@/components/ui/PixelButton'
 import { PixelPanel } from '@/components/ui/PixelPanel'
+import { sceneName } from '@/features/world/functions/sceneName'
 import { BigMapOverlay } from '@/pages/WorldPage/components/BigMapOverlay'
 import { MinimapCorner } from '@/pages/WorldPage/components/MinimapCorner'
 import { pickTile } from '@/pages/WorldPage/components/WorldViewport/functions/pickTile'
+import { InspectNote } from '@/pages/WorldPage/components/WorldViewport/InspectNote'
 import { ScreenReaderList } from '@/pages/WorldPage/components/WorldViewport/ScreenReaderList'
 import type { WorldCanvas } from '@/pages/WorldPage/components/WorldViewport/objects/WorldCanvas'
 import { useWorldCanvas } from '@/pages/WorldPage/components/WorldViewport/useWorldCanvas'
@@ -87,8 +89,8 @@ function Preview({ grid, art, sample, maps, choose, bigMap, cooldown }: {
     const hit = pickTile(tile, grid, art, frame.visible, actors, false)
     switch (hit.kind) {
       case 'people': select({ kind: 'cards', ids: hit.ids }); break
-      case 'portal': select({ kind: 'point', title: '入口', text: '通往 ' + hit.destination + ' · 仅供本地查看' }); break
-      case 'inspect': select({ kind: 'point', title: '查看地点', text: hit.text }); break
+      case 'portal': select({ kind: 'point', text: '通往' + sceneName(hit.destination) + '。这里只供本地查看，不能过门。' }); break
+      case 'inspect': select({ kind: 'point', text: hit.text }); break
       case 'walk': case 'reject': case 'ignore': break
     }
   }
@@ -108,7 +110,11 @@ function Preview({ grid, art, sample, maps, choose, bigMap, cooldown }: {
         nearby={() => select({ kind: 'cards', ids: frame.others.map(person => person.accountId) })} />
     </div>
     <PreviewSocial sample={sample} expanded={expanded} onExpanded={setExpanded} />
-    {selection && <PreviewCards sample={sample} selection={selection} close={() => select(null)} />}
+    {/* 与世界页同一张查看卡片，便于核对文案与排版。 */}
+    {selection?.kind === 'point' && <div className={'pointer-events-none absolute inset-x-0 bottom-[84px] z-20 flex max-h-[60%] justify-center [&>*]:pointer-events-auto ' + (wide && expanded ? 'right-[360px]!' : '')}>
+      <InspectNote place={sceneName(grid.scene)} text={selection.text} onWalk={null} onClose={() => select(null)} />
+    </div>}
+    {selection?.kind === 'cards' && <PreviewCards sample={sample} ids={selection.ids} close={() => select(null)} />}
     {map.state.kind === 'open' && <BigMapOverlay map={grid} grid={grid} art={art} you={you} circles={circles}
       rules={previewRules} crowds={null} mp={null} teleport={null}
       control={{ role: null, delegation: null, avatar: null, away: true, canTravel: false, canMove: false }}

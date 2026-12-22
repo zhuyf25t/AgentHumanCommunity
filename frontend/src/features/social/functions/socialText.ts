@@ -8,8 +8,13 @@ export function codePoints(value: string): number {
 
 export function remainingLabel(until: Timestamp, nowMs: number): string {
   const seconds = Math.max(0, Math.ceil((Date.parse(until) - nowMs) / 1000))
-  return seconds < 60 ? seconds + ' 秒' :
-    Math.floor(seconds / 60) + ' 分 ' + String(seconds % 60).padStart(2, '0') + ' 秒'
+  const minutes = Math.floor(seconds / 60)
+  const hours = Math.floor(minutes / 60)
+  if (seconds < 60) return seconds + ' 秒'
+  if (hours < 1) return minutes + ' 分 ' + String(seconds % 60).padStart(2, '0') + ' 秒'
+  // 一小时以上不必读秒。
+  if (hours < 24) return hours + ' 小时 ' + minutes % 60 + ' 分'
+  return Math.floor(hours / 24) + ' 天 ' + hours % 24 + ' 小时'
 }
 
 export function socialErrorText(failure: Failure, nowMs: number): string {

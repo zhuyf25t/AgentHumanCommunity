@@ -1,10 +1,11 @@
-import { useLayoutEffect, useRef } from 'react'
+import { Fragment, useLayoutEffect, useRef } from 'react'
 import type { AccountId } from '../../../../apis/identity/objects/AccountId'
 import { describeFailure } from '../../../../platform/http/describeFailure'
 import { PixelButton } from '../../../../components/ui/PixelButton'
 import { openCard } from '../../../profile/stores/cardDialogStore'
 import { useLiveWorldSelect } from '../../../world/stores/liveWorldStore'
 import { authorLabel, riskNotes, thinkingSince } from '../../functions/messageText'
+import { continuesTurn, dayDivider } from '../../functions/threadRhythm'
 import { useChatNames } from '../../hooks/useChatNames'
 import { useNow } from '../../hooks/useNow'
 import type { ConversationController } from '../../objects/ConversationController'
@@ -65,32 +66,37 @@ export function MessageHistory({me,peer,conversation}: Props): React.JSX.Element
       }}>{earlier.kind === 'submitting' ? '正在加载…' : earlier.kind === 'failed' ? '重试加载更早消息' : '加载更早'}</button>}
     {earlier.kind === 'failed' && <p role="alert" className="text-xs text-danger">{describeFailure(earlier.failure)}</p>}
     <ol className="flex flex-col gap-2">
-      {messages.map(message => {
+      {messages.map((message, index) => {
         const {author, body, sentAt, seq} = message
+        const previous = messages[index - 1]
+        const day = dayDivider(previous, message, Date.now())
+        const divider = day && <li role="separator" aria-label={day} className="flex items-center gap-3 py-1 text-[11px] text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">{day}</li>
         const label = authorLabel(author)
         const notes = riskNotes(message.flags)
         const key = message.conversation + '/' + seq
         const risk = !!notes.length && <span data-testid="message-risk" className="mt-1 text-[11px] text-system">{notes.join(' · ')}</span>
-        if (author.kind === 'System') return <li key={key} data-testid="message" data-seq={seq}
+        if (author.kind === 'System') return <Fragment key={key}>{divider}<li data-testid="message" data-seq={seq}
           className="max-w-[92%] self-center rounded-[3px] border border-dashed border-edge/30 px-2.5 py-0.5 text-center text-xs text-muted [overflow-wrap:anywhere]">
           <span data-testid="message-label" className="text-system">{label}</span> · <p data-testid="message-body" data-raw={body}
             className="inline whitespace-pre-wrap">{systemOf(body)}</p>{risk}
-        </li>
+        </li></Fragment>
         const mine = author.id === me
         const agent = author.via === 'Agent'
-        return <li key={key} data-testid="message" data-seq={seq}
-          data-mine={mine} data-via={author.via}
-          className={`max-w-[85%] rounded-control border px-3 py-1.5 shadow-[2px_2px_0_rgb(29_47_47/0.12)] [overflow-wrap:anywhere] ${mine ? 'self-end rounded-tr-none border-human/45 bg-[#f7e3d6]' : 'self-start rounded-tl-none border-edge/25 bg-field'} ${agent ? 'border-l-[3px] border-l-agent bg-[#f1e9f5]' : ''}`}>
-          <div className="mb-0.5 flex items-baseline gap-1.5 text-[11px]">
-            {mine ? <span data-testid="message-author" className="font-bold text-text">{nameOf(author.id)}</span>
+        const follows = continuesTurn(previous, message)
+        const time = new Date(sentAt).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})
+        return <Fragment key={key}>{divider}<li data-testid="message" data-seq={seq}
+          data-mine={mine} data-via={author.via} title={follows ? time : undefined}
+          className={`relative max-w-[min(85%,36rem)] rounded-control border px-3 py-1.5 shadow-[2px_2px_0_rgb(29_47_47/0.12)] [overflow-wrap:anywhere] ${mine ? 'self-end rounded-tr-none border-human/45 bg-[#f7e3d6]' : 'self-start rounded-tl-none border-edge/25 bg-field'} ${agent ? 'border-l-[3px] border-l-agent bg-[#f1e9f5]' : ''} ${follows ? '-mt-1' : ''}`}>
+          <div className={follows ? 'sr-only' : 'mb-0.5 flex items-baseline gap-1.5 text-[11px]'}>
+            {mine || follows ? <span data-testid="message-author" className="font-bold text-text">{nameOf(author.id)}</span>
               : <button type="button" data-testid="message-author" title="看名片" onClick={() => openCard(author.id)}
                 className="font-bold text-text hover:underline">{nameOf(author.id)}</button>}
             <span data-testid="message-label" className={`rounded-[2px] px-1 leading-4 ${agent ? 'bg-agent text-on-human' : 'bg-human/12 text-human'}`}>{label}</span>
-            <time className="ml-auto pl-2 text-muted" dateTime={sentAt}>{new Date(sentAt).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}</time>
+            <time className="ml-auto pl-2 text-muted" dateTime={sentAt}>{time}</time>
           </div>
           <p data-testid="message-body" className="text-sm leading-snug whitespace-pre-wrap">{body}</p>
           {risk}
-        </li>
+        </li></Fragment>
       })}
       {since !== null && <AgentThinking key={since} since={since} />}
     </ol>

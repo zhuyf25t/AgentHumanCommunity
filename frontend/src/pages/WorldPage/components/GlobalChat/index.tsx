@@ -3,6 +3,7 @@ import type { GlobalLine } from '../../../../apis/community/objects/global/Globa
 import type { AccountId } from '../../../../apis/identity/objects/AccountId'
 import { getSessionVersion } from '../../../../app/session/sessionStore'
 import { PixelButton } from '../../../../components/ui/PixelButton'
+import { openCard } from '../../../../features/profile/stores/cardDialogStore'
 import { useSocial } from '../../../../features/social/socialStore'
 import { describeFailure } from '../../../../platform/http/describeFailure'
 import type { Failure } from '../../../../platform/http/Failure'
@@ -36,6 +37,7 @@ function Channel({ accountId, visible }: Props) {
   const [report, select] = useState<Extract<ReportSelection, { kind: 'line' }> | null>(null)
   const [notice, setNotice] = useState('')
   const list = useRef<HTMLOListElement>(null)
+  const atEnd = useRef(true)
   const data = feed.kind === 'ready' ? feed.data : null
   const now = useSocialClock(visible && (retryAtMs > Date.now() || !!data?.lines.length ||
     (!!data && data.gate.kind !== 'Allowed' && Date.parse(data.gate.canSpeakAt) > Date.now())))
@@ -51,8 +53,10 @@ function Channel({ accountId, visible }: Props) {
   }, [visible, selected])
   useEffect(() => {
     const panel = list.current
-    if (visible && panel && !selected) panel.scrollTop = panel.scrollHeight
-  }, [last?.epoch, last?.seq, visible, selected])
+    // 正往上翻看时，新消息不把人拽回底部。自己发的除外。
+    if (visible && panel && !selected && (atEnd.current || last?.from === accountId)) panel.scrollTop = panel.scrollHeight
+  }, [last?.epoch, last?.seq, last?.from, accountId, visible, selected])
+  useEffect(() => { atEnd.current = true }, [visible])
   if (!visible) return null
 
   function startReport(line: GlobalLine) {
@@ -70,7 +74,9 @@ function Channel({ accountId, visible }: Props) {
     <p className="m-0 px-3 py-2 text-[11px] leading-4 text-muted">
       全服聊天仅对真人开放，所有场景都能看到。保留近 30 分钟最多 200 条消息。被举报的消息会保留 30 天供管理员查看。
     </p>
-    <ol ref={list} className="m-0 grid min-h-0 flex-1 list-none content-start gap-1.5 overflow-y-auto px-3 pb-2">
+    <ol ref={list} onScroll={({ currentTarget: panel }) => {
+      atEnd.current = panel.scrollHeight - panel.scrollTop - panel.clientHeight < 24
+    }} className="m-0 grid min-h-0 flex-1 list-none content-start gap-1.5 overflow-y-auto px-3 pb-2">
       {feed.kind === 'failed' ? <li role="alert" className="text-sm">
         {describeFailure(feed.failure)} <PixelButton onClick={refresh}>重试</PixelButton>
       </li> : relationState.kind === 'failed' ? <li role="alert">屏蔽名单加载失败，暂时无法显示消息。</li>
@@ -80,13 +86,14 @@ function Channel({ accountId, visible }: Props) {
       </li>
       : shown.map(line => <li key={line.epoch + '/' + line.seq} data-testid="global-line"
         className="group text-sm leading-5">
-        <span className={'font-bold ' + (line.from === accountId ? 'text-human' : 'text-mp-new')}>@{line.handle}</span>
+        <button type="button" title="看名片" onClick={() => openCard(line.from)}
+          className={'font-bold hover:underline ' + (line.from === accountId ? 'text-human' : 'text-mp-new')}>@{line.handle}</button>
         <time className="ml-1.5 text-[11px] text-muted" dateTime={line.at}>
           {new Date(line.at).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}
         </time>
         {line.from !== accountId && <button type="button" data-testid="global-report"
           aria-label={'举报 @' + line.handle + ' 的消息'} aria-expanded={selected === line}
-          className="ml-1.5 text-[11px] text-muted hover:text-danger focus:opacity-100 md:opacity-0 md:group-hover:opacity-100"
+          className="ml-1.5 text-[11px] text-muted hover:text-danger focus:opacity-100 md:pointer-fine:opacity-0 md:pointer-fine:group-hover:opacity-100"
           onClick={() => selected === line ? select(null) : startReport(line)}>举报</button>}
         <div className="whitespace-pre-wrap [overflow-wrap:anywhere]">{line.text}</div>
         {selected === line && report && <ReportForm target={report} onClose={() => select(null)}
