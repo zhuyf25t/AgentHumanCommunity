@@ -53,6 +53,8 @@ export function ActionBar({ signedIn, control, nearby, delegation, refresh, open
   const reason = !online ? '尚未连接' : !control.avatar ? '等待角色进入场景' :
     agent && !temporarySeconds && gate?.blockers.includes('AgentOffline') ? 'Agent 离线，等待恢复或先接管' :
     cooling ? '社交冷却中，仍可在校园内走动' : null
+  // 短暂断线或位置换版本时，留住正在填的画圈窗口，恢复后接着填。
+  const interrupted = !online || !control.avatar
   const pickerReason = reason ?? (nearby.length === 0 ? '附近没有可以搭话的人' : null)
   const canLeave = leave !== null && control.canTravel && !switching
 
@@ -63,9 +65,9 @@ export function ActionBar({ signedIn, control, nearby, delegation, refresh, open
   }, [cooling, deadline])
 
   useLayoutEffect(() => {
-    if ((dialog === 'leave' && !canLeave) || (dialog === 'circle' && reason) ||
+    if ((dialog === 'leave' && !canLeave) || (dialog === 'circle' && reason && !interrupted) ||
         (dialog === 'acquaint' && pickerReason)) show(null)
-  }, [canLeave, reason, pickerReason, dialog])
+  }, [canLeave, reason, interrupted, pickerReason, dialog])
 
   if (!signedIn) return null
   return <nav data-testid="action-bar" aria-label="世界动作"
@@ -120,7 +122,7 @@ export function ActionBar({ signedIn, control, nearby, delegation, refresh, open
       {control.role === 'Monitor' ? 'Agent 托管中 · 仍可搭话、画圈和聊天 · M 大地图' :
         'WASD 移动 · 点地寻路 · 点人看名片 · M 大地图 · Esc 关闭或停步'}
     </p>}
-    {dialog === 'circle' && !reason && <CircleDrawDialog refresh={refresh} onClose={() => show(null)} />}
+    {dialog === 'circle' && (!reason || interrupted) && <CircleDrawDialog paused={interrupted} refresh={refresh} onClose={() => show(null)} />}
     {dialog === 'leave' && leave && canLeave && <Dialog title="返回校园总图？" onDismiss={() => show(null)}>
       <p className="text-sm">本次退出免费，当前位置的席位会释放。再进入片区{fee ? '将消耗 ' + fee + ' MP' : '将按入区规则扣费'}。</p>
       <div className="mt-4 flex justify-end gap-2">

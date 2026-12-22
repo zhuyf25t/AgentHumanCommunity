@@ -19,10 +19,10 @@ import type { CommandState } from '../../../../platform/async/CommandState'
 import { newIdempotencyKey } from '../../../../platform/http/newIdempotencyKey'
 import { useSocialDialog } from '../../hooks/useSocialDialog'
 
-type Props = { onClose: () => void; refresh: () => void }
+type Props = { onClose: () => void; refresh: () => void; paused?: boolean }
 type Attempt = { input: CircleCreateRequest; sentAt: number; cost: Mp }
 
-export function CircleDrawDialog({ onClose, refresh }: Props) {
+export function CircleDrawDialog({ onClose, refresh, paused = false }: Props) {
   const session = useSession()
   const version = getSessionVersion()
   const me = session.kind === 'signedIn' ? session.actor.account : null
@@ -42,7 +42,7 @@ export function CircleDrawDialog({ onClose, refresh }: Props) {
   const busy = command.kind === 'submitting'
 
   async function create() {
-    if (!me || !isAccount(me.id, version) || !rules || pending.current || error) return
+    if (!me || !isAccount(me.id, version) || !rules || pending.current || error || paused) return
     const { accountId, connection, gate, self } = getLiveWorldSnap()
     if (accountId !== me.id || !self || !gate) return
     const revision = gate.presence.revision
@@ -113,9 +113,10 @@ export function CircleDrawDialog({ onClose, refresh }: Props) {
           onChange={event => { setDraft(event.target.value); setNotice(''); show({ kind: 'idle' }) }} />
       </label>
       {message && <p role="alert" data-testid="circle-draw-error" className="mt-2 text-xs text-danger">{message}</p>}
+      {paused && !busy && <p role="status" className="mt-2 text-xs text-muted">连接恢复后就能继续，已填的内容会保留。</p>}
       <div className="mt-5 flex flex-wrap justify-end gap-2">
         <PixelButton data-testid="circle-draw-cancel" onClick={onClose}>{busy ? '关闭' : '取消'}</PixelButton>
-        <PixelButton type="submit" data-testid="circle-draw-confirm" pending={busy} disabled={!rules || !me || !!error}
+        <PixelButton type="submit" data-testid="circle-draw-confirm" pending={busy} disabled={!rules || !me || !!error || paused}
           tone="primary">
           {busy ? '画圈中…' : uncertain ? '重试本次画圈' : rules ? '画圈（消耗 ' + rules.circleCreateCost + ' MP）' : '画圈'}
         </PixelButton>

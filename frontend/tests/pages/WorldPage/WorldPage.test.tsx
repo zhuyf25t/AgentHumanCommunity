@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import * as socket from '@/apis/realtime/openWorldSocket'
 import type { ServerFrame } from '@/apis/realtime/objects/apiTypes/ServerFrame'
 import type { ClientFrame } from '@/apis/realtime/objects/apiTypes/ClientFrame'
+import { CreateCircleAPI } from '@/apis/social/circles/CreateCircleAPI'
 import { EnterWorldAPI } from '@/apis/world/campus/EnterWorldAPI'
 import { GetAtlasAPI } from '@/apis/world/campus/GetAtlasAPI'
 import { SetDelegationAPI } from '@/apis/world/control/SetDelegationAPI'
@@ -83,17 +84,20 @@ function setup() {
   const close = vi.fn()
   let frame: (event: ServerFrame) => void = () => { throw new Error('连接尚未建立') }
   let disconnect: () => void = () => { throw new Error('连接尚未建立') }
+  let retry: () => void = () => { throw new Error('连接尚未建立') }
   const open = vi.spyOn(socket, 'openWorldSocket').mockImplementation(options => {
     options.onState({ kind: 'connecting', attempt: 0 })
     frame = options.onFrame
     disconnect = () => options.onState({ kind: 'lost', retryInMs: 1000 })
+    retry = () => options.onState({ kind: 'connecting', attempt: 1 })
     return { view: 'world', close, reconnect: vi.fn(), send(value) { sent.push(value); return true } }
   })
   const view = render(<MemoryRouter><WorldPage /></MemoryRouter>)
   return {
     sent, open, close, view,
     receive: (event: ServerFrame) => act(async () => { frame(event) }),
-    disconnect: () => act(() => { disconnect() })
+    disconnect: () => act(() => { disconnect() }),
+    retry: () => act(() => { retry() })
   }
 }
 
@@ -159,6 +163,31 @@ it('点地走路换版本号和短暂断线都不拆掉场景，期间不接受�
   expect(screen.getByText(/正在重连/)).toBeTruthy()
   fireEvent.keyDown(window, { code: 'KeyD' })
   expect(page.sent).toEqual([])
+})
+
+it('画圈填到一半断线，窗口和圈名都保留，恢复前不能提交', async () => {
+  signIn()
+  const page = setup()
+  await act(async () => {})
+  await page.receive({ kind: 'Welcome', role: 'Pilot', lease: nextLease, gate, info })
+  await page.receive({ kind: 'Status', revision, self })
+  fireEvent.click(screen.getByTestId('circle-draw'))
+  const field = screen.getByTestId('circle-name-input')
+  fireEvent.change(field, { target: { value: '午后散步' } })
+  const confirm = screen.getByTestId('circle-draw-confirm')
+  expect(confirm.hasAttribute('disabled')).toBe(false)
+  const create = vi.spyOn(CreateCircleAPI.prototype, 'send')
+  page.disconnect()
+  expect(screen.getByTestId('circle-name-input')).toBe(field)
+  expect(confirm.hasAttribute('disabled')).toBe(true)
+  fireEvent.submit(field)
+  expect(create).not.toHaveBeenCalled()
+  page.retry()
+  await page.receive({ kind: 'Welcome', role: 'Pilot', lease: nextLease, gate, info })
+  await page.receive({ kind: 'Status', revision, self })
+  expect(screen.getByTestId('circle-name-input')).toBe(field)
+  expect(field).toHaveProperty('value', '午后散步')
+  expect(confirm.hasAttribute('disabled')).toBe(false)
 })
 
 const both = { ...gate, presence: { ...gate.presence, worldPages: 2 } }
