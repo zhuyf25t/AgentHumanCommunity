@@ -13,6 +13,7 @@ import { avatarLook } from '@/pages/WorldPage/components/WorldViewport/functions
 import { bubbleLeft, bubbleLines, bubbleMs, nameCenter, tailBase } from '@/pages/WorldPage/components/WorldViewport/functions/bubbleLayout'
 import { advance, followTarget, walkFrame } from '@/pages/WorldPage/components/WorldViewport/functions/chase'
 import { clockHour, skyAt } from '@/pages/WorldPage/components/WorldViewport/functions/daylight'
+import { lookAround } from '@/pages/WorldPage/components/WorldViewport/functions/lookAround'
 import { pickTile } from '@/pages/WorldPage/components/WorldViewport/functions/pickTile'
 import { orderOnTile, visibleAvatars } from '@/pages/WorldPage/components/WorldViewport/functions/visibleScene'
 import { cameraView, screenTile, tileCenter } from '@/pages/WorldPage/functions/map/camera'
@@ -52,6 +53,18 @@ it.each(vectors)('与后端共享视线向量 $name', sample => {
   const visible = visibleTiles(scene, sample.from, sample.radius)
   const result = [...visible].map(i => i % width + ',' + Math.floor(i / width))
   expect(new Set(result)).toEqual(new Set(sample.visible))
+})
+
+it('身边两格内的东西按远近排，同样近时先看面朝的，看不见的不算', () => {
+  const field: TerrainGrid = { ...grid, width: 6, height: 5, cells: Array.from({ length: 30 }, () => 'Walkable' as const), portals: new Map() }
+  const at = (x: number, y: number) => tileIndex(field, tile(x, y))
+  const texts = new Map([[at(1, 2), '左'], [at(3, 2), '右'], [at(2, 0), '上'], [at(5, 2), '太远']])
+  const all = new Set(Array.from({ length: 30 }, (_, i) => i))
+  expect(lookAround(field, texts, all, tile(2, 2), 'E')).toEqual([tile(3, 2), tile(1, 2), tile(2, 0)])
+  expect(lookAround(field, texts, all, tile(2, 2), 'W')[0]).toEqual(tile(1, 2))
+  expect(lookAround(field, texts, new Set([at(2, 0)]), tile(2, 2), 'E')).toEqual([tile(2, 0)])
+  // 右边缘不会折到下一行的左侧。
+  expect(lookAround(field, new Map([[at(0, 3), '下一行']]), all, tile(5, 2), 'E')).toEqual([])
 })
 
 it('地图边界不折回下一行，入口不允许站立', () => {

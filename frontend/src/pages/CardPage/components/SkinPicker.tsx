@@ -40,7 +40,7 @@ export function SkinPicker({ original, selected, options, disabled, refresh, sel
       </span> : <span className="text-muted">当前形象</span>}
       {changed && <PixelButton tone="quiet" className="min-h-8 text-xs" disabled={disabled} onClick={() => select(original)}>恢复原形象</PixelButton>}
     </div>
-    <div className="grid min-w-0 content-start gap-2">
+    <div className="@container grid min-w-0 content-start gap-2">
       {(options.kind === "idle" || options.kind === "loading") &&
         <p role="status" className="text-xs text-muted">正在读取形象…</p>}
       {options.kind === "failed" && <p role="alert" className="text-xs text-danger">
@@ -51,11 +51,11 @@ export function SkinPicker({ original, selected, options, disabled, refresh, sel
         <p role="status" className="text-xs text-muted">暂无可选形象。</p>}
       {changed && (options.kind === "empty" || options.kind === "ready") && !choices.some(s => s.id === selected) &&
         <p role="alert" className="text-xs text-danger">待换形象已不可选，请重新选择或恢复原形象。</p>}
-      {names.length > 1 && <div role="tablist" aria-label="形象系列" className="flex flex-wrap gap-1">
+      {names.length > 1 && <div role="tablist" aria-label="形象系列" className="grid grid-cols-2 gap-1 @min-[300px]:grid-cols-4">
         {names.map(name => <button key={name} type="button" role="tab" aria-selected={name === current}
           onClick={() => setTab(name)}
-          className="min-h-9 cursor-pointer rounded-[3px] border-2 border-transparent px-2.5 text-xs text-muted hover:bg-raise hover:text-text focus-visible:outline-2 focus-visible:outline-gold aria-selected:border-edge aria-selected:bg-raise aria-selected:font-bold aria-selected:text-text">
-          {name} <span className="font-hud text-[10px] tabular-nums">{series.get(name)?.length}</span>
+          className="min-h-9 cursor-pointer rounded-[3px] border-2 border-transparent px-1 text-xs whitespace-nowrap text-muted hover:bg-raise hover:text-text focus-visible:outline-2 focus-visible:outline-gold aria-selected:border-edge aria-selected:bg-raise aria-selected:font-bold aria-selected:text-text">
+          {name} <span className="font-hud text-[10px] tabular-nums @max-[400px]:hidden">{series.get(name)?.length}</span>
         </button>)}
       </div>}
       {Array.from(series, ([name, skins]) => <fieldset key={name} disabled={disabled} hidden={name !== current} className="min-w-0">

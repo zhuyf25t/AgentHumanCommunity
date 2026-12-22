@@ -10,6 +10,7 @@ import { crowdDotPx, crowdNote, nearestCrowd } from '../../functions/map/crowds'
 import { minimapHeightPx } from '../../functions/map/mapProjection'
 import type { useCrowds } from '../../hooks/useCrowds'
 import { useMapMarkers } from '../../hooks/useMapMarkers'
+import { usePanelFoot } from '../../hooks/usePanelFoot'
 import type { SceneArt } from '../../objects/map/SceneArt'
 import type { TerrainGrid } from '../../objects/map/TerrainGrid'
 import { TerrainPreview } from '../TerrainPreview'
@@ -26,6 +27,7 @@ type Props = {
 }
 
 export function MinimapCorner({ map, grid, art, you, crowds, openMap, circles: preview, children }: Props) {
+  const panel = usePanelFoot('--map-foot')
   const snapshot = crowds?.snapshot
   const command = crowds?.command
   const { data, groups, circles, position } = useMapMarkers(map, snapshot, preview)
@@ -37,7 +39,7 @@ export function MinimapCorner({ map, grid, art, you, crowds, openMap, circles: p
   const youSize = overlapsCircle ? 'size-1 border' : 'size-2.5 border-2'
 
   // 窄屏或矮屏放不下小地图时只收起画面，各个按键仍留在同一角。
-  return <PixelPanel className="hud-scale absolute top-3 right-3 z-10 w-[198px] p-1.5 text-[11px] @max-[540px]:w-[72px] @max-[540px]:p-1 [@media(max-height:480px)]:w-[72px] [@media(max-height:480px)]:p-1">
+  return <PixelPanel ref={panel} className="hud-scale absolute top-3 right-3 z-10 w-[198px] p-1.5 text-[11px] @max-[540px]:w-[72px] @max-[540px]:p-1 [@media(max-height:480px)]:w-[72px] [@media(max-height:480px)]:p-1">
     <PixelButton data-testid="minimap-compact" onClick={openMap} disabled={!map} aria-label="打开本场景大地图"
       className="min-h-11 w-full flex-col gap-0.5 px-1! text-[11px]! @min-[540px]:[@media(min-height:481px)]:hidden!">
       <PixelIcon name="map" className="size-4" />地图

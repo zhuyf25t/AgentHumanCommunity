@@ -82,7 +82,7 @@ export default function WorldPage() {
       <PlayerCardHud key={getSessionVersion()} {...hud} />
       <div className={'hud-scale pointer-events-none absolute z-10 grid gap-2 [&>*]:pointer-events-auto ' +
         (location.kind === 'scene'
-          ? 'top-12 left-1/2 w-72 max-w-[90%] -translate-x-1/2 max-sm:top-[calc(var(--card-foot,204px)+8px)] max-sm:w-[calc(100%-24px)] sm:@max-[864px]:top-auto sm:@max-[864px]:bottom-[148px] ' +
+          ? 'top-12 left-1/2 w-72 max-w-[90%] -translate-x-1/2 max-sm:top-[calc(max(var(--card-foot,204px),var(--map-foot,0px))+8px)] max-sm:w-[calc(100%-24px)] sm:@max-[864px]:top-auto sm:@max-[864px]:bottom-[148px] ' +
             // 矮屏：够宽就放在名片卡与小地图之间，否则贴着操作栏。
             '[@media(max-height:480px)]:@min-[700px]:top-3! [@media(max-height:480px)]:@min-[700px]:bottom-auto! [@media(max-height:480px)]:@min-[700px]:left-[312px]! [@media(max-height:480px)]:@min-[700px]:translate-x-0! ' +
             '[@media(max-height:480px)]:@max-[700px]:top-auto! [@media(max-height:480px)]:@max-[700px]:bottom-[86px]!'

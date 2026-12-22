@@ -30,12 +30,14 @@ import type { WorldControl } from '../../objects/WorldControl'
 import type { SceneArt } from '../../objects/map/SceneArt'
 import type { TerrainGrid } from '../../objects/map/TerrainGrid'
 import { avatarLook } from './functions/avatarLook'
+import { lookAround } from './functions/lookAround'
 import { pickTile } from './functions/pickTile'
 import { orderOnTile, visibleAvatars, visibleCircles } from './functions/visibleScene'
 import type { WorldCanvas } from './objects/WorldCanvas'
 import type { WorldFrame } from './objects/WorldFrame'
 import { InspectNote } from './InspectNote'
 import { ScreenReaderList } from './ScreenReaderList'
+import { useLookKey } from './useLookKey'
 import { useSteadyFrame } from './useSteadyFrame'
 import { useWorldCanvas } from './useWorldCanvas'
 
@@ -122,14 +124,17 @@ export function WorldViewport(props: Props) {
   const routing = useLiveWorldSelect(live => !!live.self?.route)
   const { rules, mine, visible, avatars, looks, circles } = useSceneFrame(props)
   const pilot = usePilotMovement(grid, rules, control.canMove && !!mine, suspended, send, doors)
-  // MoveTo 换版本时，首个 Status 可能已经走了一格。输入钩子重置期间也要连续绘制这一步。
-  const latest = useMemo<WorldFrame | null>(() => looks && mine ? {
-    ...looks, ...(pilot ?? { center: tileCenter(mine.tile), motion: routing ? 'walk' : 'snap' }), visible, circles
-  } : null, [mine, pilot, routing, looks, visible, circles])
-  const frame = useSteadyFrame(latest, revision)
-  const rendering = useWorldCanvas(host, canvas, grid, art, frame)
   const [inspect, setInspect] = useState<{ tile: Tile; text: string; source: SceneArt } | null>(null)
   const closeInspect = useCallback(() => setInspect(null), [])
+  const around = useMemo(() => grid && art && mine && art.scene === grid.scene && art.release === grid.release
+    ? lookAround(grid, art.inspect, visible, mine.tile, mine.facing) : [], [grid, art, mine, visible])
+  const look = inspect?.tile ?? around[0] ?? null
+  // MoveTo 换版本时，首个 Status 可能已经走了一格。输入钩子重置期间也要连续绘制这一步。
+  const latest = useMemo<WorldFrame | null>(() => looks && mine ? {
+    ...looks, ...(pilot ?? { center: tileCenter(mine.tile), motion: routing ? 'walk' : 'snap' }), visible, circles, look
+  } : null, [mine, pilot, routing, looks, visible, circles, look])
+  const frame = useSteadyFrame(latest, revision)
+  const rendering = useWorldCanvas(host, canvas, grid, art, frame)
   const movement = useRef<AbortController | null>(null)
   const inspectHere = !!(inspect && grid && inspect.source === art &&
     visible.has(tileIndex(grid, inspect.tile)) && !suspended && rendering.ready)
@@ -220,6 +225,15 @@ export function WorldViewport(props: Props) {
       case 'ignore': break
     }
   }
+
+  // 身边不止一处时，再按一次看下一处，看完合上。
+  useLookKey(rendering.ready && !suspended && around.length > 0, () => {
+    if (!grid || !art) return
+    const open = inspect ? around.findIndex(tile => tile.x === inspect.tile.x && tile.y === inspect.tile.y) : -1
+    const tile = around[open + 1]
+    const text = tile && art.inspect.get(tileIndex(grid, tile))
+    setInspect(tile && text ? { tile, text, source: art } : null)
+  })
 
   const error = info.kind === 'failed' ? describeFailure(info.failure) : rendering.error ?? (!grid && terrainError)
   const retry = info.kind === 'failed' ? retryWorldInfo : rendering.error ? rendering.retry : props.onRetryTerrain

@@ -9,7 +9,7 @@ const titles: Record<InfoKind, string> = { welcome: '新手指南', privacy: '�
 
 const moves: readonly (readonly [string, string])[] = [
   ['点地面', '走过去'], ['点人', '看名片、搭话'], ['点金色箭头', '进门'], ['点小光点', '看看写了什么'],
-  ['WASD', '自己走'], ['M', '大地图'], ['Esc', '关闭或停步']
+  ['WASD', '自己走'], ['E', '看身边的东西'], ['M', '大地图'], ['Esc', '关闭或停步']
 ]
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -36,7 +36,7 @@ function Welcome() {
         <li>按 M 或点小地图查看当前场景。点选目的地，确认费用后就能传送。传送只能在同一场景内进行。</li>
         <li>金色箭头是门。点一下，你会自己走过去并进门；用键盘走到门口再往里走也一样。同一片区里过门不花 MP。门对面没有空位时，你会留在原处。</li>
         <li>小地图下面的「返回总图」随时可用，不花 MP，下次入区要重新付费。「看总图」只是看看，不会离开，也不显示人数。</li>
-        <li>地上闪着小光点的地方可以点开看看，也许有人在那里留了点什么。</li>
+        <li>地上闪着小光点的地方可以点开看看，也许有人在那里留了点什么。走近时它会描上四个角，按 E 也能看；身边有好几处，就再按一次。</li>
       </ul>
     </Section>
     <Section title="去人多的地方">

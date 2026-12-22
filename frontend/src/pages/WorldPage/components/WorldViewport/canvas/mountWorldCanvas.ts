@@ -21,6 +21,7 @@ import type { SpeechBubble } from '../objects/SpeechBubble'
 import type { WorldCanvas } from '../objects/WorldCanvas'
 import type { WorldFrame } from '../objects/WorldFrame'
 import { paintLabels } from './paintLabels'
+import { paintLookMark } from './paintLookMark'
 import { paintWorld } from './paintWorld'
 
 function context() {
@@ -221,6 +222,7 @@ export async function mountWorldCanvas(
     for (const [id, b] of bubbles) if (now - b.at >= b.durationMs) bubbles.delete(id)
     const actors = placeActors(frame, center, view, now)
     paintWorld(buffer, shade, grid, view, frame, art, atlas, actors, sky.value, now, rejection)
+    if (frame.look && frame.visible.has(tileIndex(grid, frame.look))) paintLookMark(buffer, view, frame.look)
     // 本地短暂指示已点选的落点，不预测服务器接受与否，也不修改路线。
     if (targetMark) {
       const { tile } = targetMark
@@ -248,6 +250,8 @@ export async function mountWorldCanvas(
       selfX: center.x, selfY: center.y, tileX: frame.self.tile.x, tileY: frame.self.tile.y,
       originX: view.originX, originY: view.originY, tileSize: view.tileSizePx, scale: view.scale, dpr: view.dpr
     })
+    if (frame.look) canvas.dataset.look = frame.look.x + ',' + frame.look.y
+    else delete canvas.dataset.look
     scheduleNext(now)
   }
 

@@ -19,7 +19,7 @@ import { InviteFriend } from '@/features/social/InviteFriend'
 import { sceneName } from '@/features/world/functions/sceneName'
 import { useLiveWorldSelect } from '@/features/world/stores/liveWorldStore'
 import type { CommandState } from '@/platform/async/CommandState'
-import { useCardFoot } from '../../hooks/useCardFoot'
+import { usePanelFoot } from '../../hooks/usePanelFoot'
 import { useSkyLabel } from '../../hooks/useSkyLabel'
 import type { WorldControl } from '../../objects/WorldControl'
 
@@ -113,7 +113,7 @@ export function PlayerCardHud({ session, rules, control, place, mp, cooldownUnti
     if (isAccount(id, version)) { locked.current = false; setLogout(result) }
   }
   const { avatar } = control
-  const panel = useCardFoot(id)
+  const panel = usePanelFoot('--card-foot', id)
   const at = avatar ?? place
   const label = controlLabel(control)
   const position = 'hud-scale absolute left-3 top-3 z-10'

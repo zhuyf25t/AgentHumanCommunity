@@ -120,7 +120,7 @@ export function ActionBar({ signedIn, inside, control, nearby, delegation, refre
     {/* 操作提示是次要信息：世界区域窄或矮时让位给左下角的连接状态。 */}
     {inside && <p className="hidden rounded-[3px] bg-panel/85 px-2 text-[11px] leading-5 text-muted sm:block @max-[800px]:hidden! [@media(max-height:480px)]:hidden!">
       {control.role === 'Monitor' ? 'Agent 托管中 · 仍可搭话、画圈和聊天 · M 大地图' :
-        'WASD 移动 · 点地寻路 · 点人看名片 · M 大地图 · Esc 关闭或停步'}
+        'WASD 移动 · 点地寻路 · 点人看名片 · E 看身边 · M 大地图 · Esc 关闭或停步'}
     </p>}
     {dialog === 'circle' && (!reason || interrupted) && <CircleDrawDialog paused={interrupted} refresh={refresh} onClose={() => show(null)} />}
   </nav>
