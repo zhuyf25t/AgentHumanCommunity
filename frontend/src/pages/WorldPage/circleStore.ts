@@ -15,12 +15,16 @@ export function getNearbySnap(): readonly Circle[] {
   return state.kind === 'ready' ? state.data : empty
 }
 
+export function getNearbyState(): Resource<readonly Circle[]> {
+  return state
+}
+
 export function useNearby(): readonly Circle[] {
   return useSyncExternalStore(subscribe, getNearbySnap)
 }
 
 export function useNearbyState(): Resource<readonly Circle[]> {
-  return useSyncExternalStore(subscribe, () => state)
+  return useSyncExternalStore(subscribe, getNearbyState)
 }
 
 export function setNearby(next: Resource<readonly Circle[]>): void {

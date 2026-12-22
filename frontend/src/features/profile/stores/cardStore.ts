@@ -7,6 +7,7 @@ import type { CardEntry } from '../CardEntry'
 
 const cache = create<ReadonlyMap<AccountId, CardEntry>>(() => new Map())
 const refreshMs = 30_000
+export const throttledMs = 1_000
 
 export function useCards(): ReadonlyMap<AccountId, CardEntry> {
   return cache()
@@ -56,8 +57,9 @@ export function beginCardRead(
     const failure: Failure = result.kind === 'failed' ? result.failure : {
       kind: 'transport', reason: 'response', message: '返回的名片与请求账号不符'
     }
+    // 还没有名字可显示的人尽快再问；已有旧名片的不急。
     const delay = failure.kind === 'command' && failure.error.kind === 'RateLimited'
-      ? Math.max(refreshMs, failure.error.retryAfterMs) : refreshMs
+      ? Math.max(pending.kind === 'known' ? refreshMs : throttledMs, failure.error.retryAfterMs) : refreshMs
     const retryAfter = Date.now() + delay
     put(id, pending.kind === 'known'
       ? { ...pending, refreshing: false, refreshAt: retryAfter }

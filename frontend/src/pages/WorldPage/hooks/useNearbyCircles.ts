@@ -5,7 +5,8 @@ import type { Tile } from '../../../apis/world/objects/Tile'
 import { expireSession, getSessionVersion, isAccount } from '../../../app/session/sessionStore'
 import { getLiveWorldSnap, useLiveWorldSelect } from '../../../features/world/stores/liveWorldStore'
 import { useVisiblePoll } from '../../../platform/browser/useVisiblePoll'
-import { setNearby } from '../circleStore'
+import { isThrottled } from '../../../platform/http/isThrottled'
+import { getNearbyState, setNearby } from '../circleStore'
 
 export function useNearbyCircles(accountId: AccountId | null, tile: Tile | null): () => void {
   const connection = useLiveWorldSelect(s => s.connection)
@@ -57,6 +58,11 @@ export function useNearbyCircles(accountId: AccountId | null, tile: Tile | null)
         failure.error.reason === 'notInWorld') {
       setNearby({ kind: 'idle' })
       return true
+    }
+    // 换场景或重连时早已清回 loading，所以此刻的 ready 必属于眼前这个场景。留住它，圈里的人才能接着说话。
+    if (isThrottled(response)) {
+      if (getNearbyState().kind !== 'ready') setNearby({ kind: 'failed', failure })
+      return 'transport'
     }
     setNearby({ kind: 'failed', failure })
     return failure.kind === 'transport' ? 'transport' : true

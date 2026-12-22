@@ -8,6 +8,7 @@ import { RespondCircleAPI } from '../../../apis/social/circles/RespondCircleAPI'
 import { RespondGroupAPI } from '../../../apis/social/groups/RespondGroupAPI'
 import { expireSession, getSessionVersion, isAccount } from '../../../app/session/sessionStore'
 import type { Outcome } from '../../../platform/http/Outcome'
+import { retryThrottled } from '../../../platform/http/retryThrottled'
 import { getSocialSnap, updateSocial } from '../socialStore'
 import { invitationKey, inviteExpiryMs } from '../functions/invitation'
 
@@ -38,7 +39,9 @@ export function useInvitationReply(refresh: () => void): {
 
     usePending.setState(old => new Set(old).add(key), true)
     try {
-      const outcome = await submit(invite, accept)
+      // 「全部忽略」会接连回应二十条，限流是常态。
+      const outcome = await retryThrottled(() => submit(invite, accept),
+        () => isAccount(to, version) && inviteExpiryMs(invite) > Date.now())
       if (!isAccount(to, version)) return null
       if (outcome.kind === 'failed' && expireSession(outcome.failure, to, version)) return null
       if (outcome.kind === 'succeeded' ||

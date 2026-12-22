@@ -273,6 +273,22 @@ it('进入前复核快照，收到同一发行号也刷新，入区后旧读取�
   expect(subscribers.size).toBe(0)
 })
 
+it('人群刷新被限流时保留上次的标记，其他失败照实提示', async () => {
+  live = pilot(scene)
+  const known = CrowdMapSchema.parse({ scene, invisible: true, crowds: [] })
+  const get = vi.spyOn(GetCrowdsAPI.prototype, 'send')
+    .mockResolvedValueOnce({ kind: 'succeeded', result: known })
+    .mockResolvedValueOnce({ kind: 'failed', failure: { kind: 'command', error: { kind: 'RateLimited', retryAfterMs: 90 } } })
+    .mockResolvedValue({ kind: 'failed', failure: { kind: 'transport', reason: 'network', message: '连接中断' } })
+  const { result } = renderHook(() => useCrowds(owner))
+  await waitFor(() => expect(result.current.snapshot.kind).toBe('ready'))
+  await act(async () => { result.current.refresh() })
+  expect(get).toHaveBeenCalledTimes(2)
+  expect(result.current.snapshot).toMatchObject({ kind: 'ready', data: { invisible: true } })
+  await act(async () => { result.current.refresh() })
+  expect(result.current.snapshot.kind).toBe('failed')
+})
+
 it('隐身成功拒绝早期读取，阻止重复写入，切换场景立即撤下旧人群', async () => {
   live = pilot(scene)
   const visible = CrowdMapSchema.parse({ scene, invisible: false, crowds: [] })

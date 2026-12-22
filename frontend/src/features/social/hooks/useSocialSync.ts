@@ -6,7 +6,7 @@ import type { Relations } from '../../../apis/social/objects/apiTypes/Relations'
 import { GetRelationsAPI } from '../../../apis/social/requests/GetRelationsAPI'
 import { expireSession, getSessionVersion, isAccount } from '../../../app/session/sessionStore'
 import { useVisiblePoll } from '../../../platform/browser/useVisiblePoll'
-import type { Outcome } from '../../../platform/http/Outcome'
+import { isThrottled } from '../../../platform/http/isThrottled'
 import { forgetThread, getChatSnap } from '../../chat/chatStore'
 import { getSocialSnap, updateSocial } from '../socialStore'
 
@@ -33,11 +33,6 @@ function forgetInaccessible(me: AccountId, relations: Relations, inbox: readonly
   for (const id of cached) if (!active.has(id)) forgetThread(id)
 }
 
-// 限流只是让我们慢一点，手里核实过的关系和收件箱仍然有效，不能因此把正在聊的会话收走。
-function throttled(result: Outcome<unknown>): boolean {
-  return result.kind === 'failed' && result.failure.kind === 'command' && result.failure.error.kind === 'RateLimited'
-}
-
 export function useSocialSync(accountId: AccountId | null): () => void {
   const version = getSessionVersion()
   const wake = useRef<(() => void) | null>(null)
@@ -59,7 +54,7 @@ export function useSocialSync(accountId: AccountId | null): () => void {
           if (result.kind === 'failed' && expireSession(result.failure, accountId, version)) return result
           updateSocial(state => ({
             ...state, relations: result.kind === 'succeeded' ? { kind: 'ready', data: result.result }
-              : throttled(result) && state.relations.kind === 'ready' ? state.relations : result
+              : isThrottled(result) && state.relations.kind === 'ready' ? state.relations : result
           }))
         }
         return result
@@ -69,7 +64,7 @@ export function useSocialSync(accountId: AccountId | null): () => void {
           if (result.kind === 'failed' && expireSession(result.failure, accountId, version)) return result
           updateSocial(state => ({
             ...state, inbox: result.kind === 'failed'
-              ? throttled(result) && (state.inbox.kind === 'ready' || state.inbox.kind === 'empty') ? state.inbox : result :
+              ? isThrottled(result) && (state.inbox.kind === 'ready' || state.inbox.kind === 'empty') ? state.inbox : result :
               result.result.length ? { kind: 'ready', data: result.result } : { kind: 'empty' }
           }))
         }
@@ -85,7 +80,7 @@ export function useSocialSync(accountId: AccountId | null): () => void {
       forgetInaccessible(accountId, contacts.result, messages.result)
     }
     // 限流也按断线的节奏尽快再问，不等下一个半分钟。
-    return [contacts, messages].some(r => throttled(r) || r.kind === 'failed' && r.failure.kind === 'transport')
+    return [contacts, messages].some(r => isThrottled(r) || r.kind === 'failed' && r.failure.kind === 'transport')
       ? 'transport' : true
   }, [accountId, version])
   const refresh = useVisiblePoll(accountId, 30_000, poll)

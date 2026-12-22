@@ -208,6 +208,24 @@ it('移动刷新最小间隔 1 秒，相同坐标换场立即清空旧圈，拒�
   expect(getNearbySnap()).toEqual([])
 })
 
+it('刷新被限流时脚下的圈留在原处并很快重试，换场后不沿用', async () => {
+  const { frame } = connect()
+  const limited = () => Response.json({ kind: 'RateLimited', retryAfterMs: 90 }, { status: 429 })
+  const network = vi.fn(async () => limited()).mockResolvedValueOnce(Response.json([open]))
+  vi.stubGlobal('fetch', network)
+  const { result } = renderHook(() => useNearbyCircles(account.id, useLiveWorld().self?.avatar.tile ?? null))
+  await act(async () => { await vi.advanceTimersByTimeAsync(0) })
+  await act(async () => { result.current(); await vi.advanceTimersByTimeAsync(0) })
+  expect(network).toHaveBeenCalledTimes(2)
+  expect(getNearbySnap()).toEqual([open])
+  await act(async () => { await vi.advanceTimersByTimeAsync(5_000) })
+  expect(network).toHaveBeenCalledTimes(3)
+  expect(getNearbySnap()).toEqual([open])
+  act(() => frame({ kind: 'GateChanged', gate: { ...gate, presence: { ...gate.presence, scene: room, revision: nextRevision } } }))
+  await act(async () => { await vi.advanceTimersByTimeAsync(0) })
+  expect(getNearbySnap()).toEqual([])
+})
+
 it('画圈扣费一次；余额不足时以服务端的 7 MP 为准', async () => {
   connect()
   vi.setSystemTime(now + 10)

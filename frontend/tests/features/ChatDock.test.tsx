@@ -229,6 +229,32 @@ it('批量忽略以点击时的 20 条为准，后续补入两条不被提交', 
   expect(requests('RespondFriend').map(r => r.input)).toEqual(original.map(({from,subject})=>({from,subject,accept:false})))
 }, 15000)
 
+it('全部忽略途中被限流的几条由界面等完再发，列表刷新被限流也不清空', async () => {
+  const limited:Outcome<never> = {kind:'failed',failure:{kind:'command',error:{kind:'RateLimited',retryAfterMs:5}}}
+  const invitations = Array.from({length:3},(_,index) => InvitationSchema.parse({
+    from:uuid(100+index),to:me,subject:{kind:'Acquaint'},expiresAt:new Date(Date.now()+600000).toISOString()
+  }))
+  updateSocial(s => ({...s,relations:{kind:'ready',data:{...relations,incoming:invitations}}}))
+  showDockView('requests')
+  let reads = 0
+  let replies = 0
+  request.mockImplementation(async req => {
+    if (req.operation === 'GetRequests') return ++reads === 1 ? ok({pending:invitations,queued:0,missed:[]}) : limited
+    if (req.operation === 'RespondFriend') return ++replies === 2 ? limited : ok(relations)
+    return timeout
+  })
+  render(<Dock />)
+  const ignore = await screen.findByText('全部忽略')
+  fireEvent.click(ignore)
+  await act(async () => { fireEvent.click(ignore) })
+  await screen.findByText('本次忽略 3 条请求。')
+  const answered = request.mock.calls.flatMap(([req]) => req.operation === 'RespondFriend' ? [req.input.from] : [])
+  expect(answered).toEqual([0,1,1,2].map(i => invitations[i]?.from))
+  await waitFor(() => expect(reads).toBeGreaterThan(1))
+  expect(screen.queryByRole('alert')).toBeNull()
+  expect(screen.getAllByTestId('request-row')).toHaveLength(3)
+})
+
 it('已读等待期间到达新的正文，首个回执确认后立即推进新目标', async () => {
   const first = delayed<Outcome<void>>()
   let sent = 0

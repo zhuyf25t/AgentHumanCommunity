@@ -9,6 +9,7 @@ import { expireSession, getSessionVersion, isAccount } from '../../../../app/ses
 import type { CommandState } from '../../../../platform/async/CommandState'
 import type { Resource } from '../../../../platform/async/Resource'
 import { useVisiblePoll } from '../../../../platform/browser/useVisiblePoll'
+import { isThrottled } from '../../../../platform/http/isThrottled'
 import type { GlobalFeed } from './GlobalFeed'
 import { applyGlobalPage, applyGlobalPost, speakNote } from './mergeGlobalFeed'
 
@@ -80,7 +81,11 @@ export function useGlobalChat(accountId: AccountId, visible: boolean) {
     if (start !== generation.current || !active.current || !current() || !isAccount(accountId, version)) return false
     if (page.kind === 'failed') {
       if (expireSession(page.failure, accountId, version)) return false
-      if (page.failure.kind !== 'transport') { setFeed(page); return true }
+      if (page.failure.kind !== 'transport') {
+        // 四秒后就会再读，限流不值得清空屏幕。
+        if (!cache.current || !isThrottled(page)) setFeed(page)
+        return true
+      }
       // 网络抖一下时留住已经读到的消息，只提示可能不是最新。
       if (cache.current && (page.failure.reason === 'network' || page.failure.reason === 'timeout')) setStale(true)
       else setFeed(page)

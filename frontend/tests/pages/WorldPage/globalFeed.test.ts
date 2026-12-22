@@ -190,6 +190,21 @@ it('读过消息后断网，消息留在原处并标明可能不新，恢复后�
   expect(result.current.stale).toBe(false)
 })
 
+it('读取被限流时已有消息和草稿都留在原处，首次读取就被限流仍照实提示', async () => {
+  let reads = 0
+  const limited = () => Response.json({ kind: 'RateLimited', retryAfterMs: 90 }, { status: 429 })
+  vi.stubGlobal('fetch', async () => ++reads === 2 ? Response.json(page([5])) : limited())
+  const { result } = renderHook(() => useGlobalChat(account.id, true))
+  await act(async () => { await vi.advanceTimersByTimeAsync(0) })
+  expect(result.current.feed.kind).toBe('failed')
+  await act(async () => { await vi.advanceTimersByTimeAsync(4000) })
+  act(() => result.current.edit('写到一半'))
+  await act(async () => { await vi.advanceTimersByTimeAsync(4000) })
+  expect(reads).toBe(3)
+  expect(result.current.feed).toMatchObject({ kind: 'ready', data: { lines: [line(5)] } })
+  expect(result.current.draft).toBe('写到一半')
+})
+
 it('损坏的分页不推进游标，手动补读仍从上次成功的 GET 开始', async () => {
   const requests: Request[] = []
   vi.stubGlobal('fetch', async (request: Request) => {

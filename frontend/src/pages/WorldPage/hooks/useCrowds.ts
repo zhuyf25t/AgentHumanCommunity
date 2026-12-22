@@ -8,6 +8,7 @@ import { getLiveWorldSnap, useLiveWorldSelect } from '../../../features/world/st
 import type { CommandState } from '../../../platform/async/CommandState'
 import type { Resource } from '../../../platform/async/Resource'
 import { useVisiblePoll } from '../../../platform/browser/useVisiblePoll'
+import { isThrottled } from '../../../platform/http/isThrottled'
 import { othersIn } from '../functions/map/crowds'
 
 export function useCrowds(accountId: AccountId | null) {
@@ -49,7 +50,8 @@ export function useCrowds(accountId: AccountId | null) {
     if (!current() || !valid() || write !== writes.current) return true
     if (result.kind === 'failed') {
       if (expireSession(result.failure, scope.accountId, scope.version)) return false
-      setSnapshot(result)
+      const throttled = isThrottled(result)
+      setSnapshot(previous => throttled && previous.kind === 'ready' ? previous : result)
       return result.failure.kind === 'transport' ? 'transport' : true
     }
     if (result.result.scene !== scope.scene) {

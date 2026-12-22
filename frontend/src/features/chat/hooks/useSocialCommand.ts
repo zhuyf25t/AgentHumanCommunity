@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { expireSession, getSessionSnap, getSessionVersion, isAccount } from '../../../app/session/sessionStore'
 import type { CommandState } from '../../../platform/async/CommandState'
 import type { Outcome } from '../../../platform/http/Outcome'
+import { retryThrottled } from '../../../platform/http/retryThrottled'
 import { getLiveWorldSnap } from '../../world/stores/liveWorldStore'
 import { reconcileMpFailure } from '../../world/stores/mpStore'
 
@@ -28,7 +29,7 @@ export function useSocialCommand(refresh: () => void): {
     const start = getLiveWorldSnap()
     const sentAtMs = Date.now()
     try {
-      const response = await request()
+      const response = await retryThrottled(request, () => isAccount(owner, version))
       if (!isAccount(owner, version)) return
       if (response.kind === 'failed') {
         if (expireSession(response.failure, owner, version)) return

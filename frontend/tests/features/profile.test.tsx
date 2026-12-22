@@ -101,6 +101,25 @@ it('多个入口按当前需求查询，重复和乱序不重读，30 秒后仅�
   expect(read).toHaveBeenCalledTimes(3)
 })
 
+it('人多时名片被限流，整批歇一秒再接着读，不让名字空等半分钟', async () => {
+  let budget = 6
+  const read = vi.spyOn(GetCardAPI.prototype, 'send').mockImplementation(async function (this: GetCardAPI) {
+    return budget-- > 0 ? { kind: 'succeeded', result: card('同学', this['input'].accountId) }
+      : { kind: 'failed', failure: { kind: 'command', error: { kind: 'RateLimited', retryAfterMs: 150 } } }
+  })
+  const ids = Array.from({ length: 10 }, (_, index) => AccountIdSchema.parse(uuid(50 + index)))
+  const known = () => ids.filter(id => getCardsSnap().get(id)?.kind === 'known').length
+  renderHook(() => usePlayerNames(ids))
+  await act(() => vi.advanceTimersByTimeAsync(0))
+  expect(known()).toBe(6)
+  const tried = read.mock.calls.length
+  await act(() => vi.advanceTimersByTimeAsync(900))
+  expect(read).toHaveBeenCalledTimes(tried)
+  budget = 10
+  await act(() => vi.advanceTimersByTimeAsync(200))
+  expect(known()).toBe(10)
+})
+
 it('账号切换后在途结果不进入新会话的公开缓存', async () => {
   const pending = delayed<Outcome<PlayerCard>>()
   vi.spyOn(GetCardAPI.prototype, 'send').mockReturnValue(pending.promise)

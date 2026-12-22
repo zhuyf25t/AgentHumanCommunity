@@ -8,6 +8,7 @@ import { PixelButton } from '../../../components/ui/PixelButton'
 import type { Resource } from '../../../platform/async/Resource'
 import { useVisiblePoll } from '../../../platform/browser/useVisiblePoll'
 import { describeFailure } from '../../../platform/http/describeFailure'
+import { isThrottled } from '../../../platform/http/isThrottled'
 import { SpriteFace } from '../../profile/components/SpriteFace'
 import { openCard } from '../../profile/stores/cardDialogStore'
 import { invitationKey, invitationText, pendingInvites } from '../../social/functions/invitation'
@@ -49,8 +50,9 @@ export function RequestsView({refresh}: {refresh:()=>void}): React.JSX.Element {
     if (!current() || !isAccount(me,version) || incoming !== incomingSignature() || ignoring.current) return true
     if (result.kind === 'failed') {
       if (expireSession(result.failure,me,version)) return false
-      setRequests(result)
-      if (result.failure.kind === 'transport') return 'transport'
+      const throttled = isThrottled(result)
+      setRequests(old => throttled && (old.kind === 'ready' || old.kind === 'empty') ? old : result)
+      if (throttled || result.failure.kind === 'transport') return 'transport'
     } else {
       const value = result.result
       if (value.pending.some(i => i.to !== me) || value.missed.some(i => i.invitation.to !== me)) {

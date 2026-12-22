@@ -2,7 +2,8 @@ import { useEffect, useMemo } from 'react'
 import type { AccountId } from '../../apis/identity/objects/AccountId'
 import { GetCardAPI } from '../../apis/profile/GetCardAPI'
 import { expireSession, getSessionVersion, isAccount, useSession } from '../../app/session/sessionStore'
-import { beginCardRead, getCardsSnap, subscribeCards } from './stores/cardStore'
+import { isThrottled } from '../../platform/http/isThrottled'
+import { beginCardRead, getCardsSnap, subscribeCards, throttledMs } from './stores/cardStore'
 
 type Demand = { owner: AccountId; version: number; ids: readonly AccountId[] }
 
@@ -12,6 +13,8 @@ const maxReaders = 4
 let running = 0
 let queued = false
 let timer: number | undefined
+// 人多时名片会用光请求额度。碰上限流就整批歇一下，把额度让给正在做的事。
+let resumeAt = 0
 let unsubscribe: (() => void) | undefined
 
 function schedule() {
@@ -28,6 +31,10 @@ function reconcile() {
   if (!demands.size || document.visibilityState !== 'visible' || running >= maxReaders) return
   const seen = new Set<AccountId>()
   const now = Date.now()
+  if (resumeAt > now) {
+    timer = window.setTimeout(schedule, resumeAt - now)
+    return
+  }
   let due = Infinity
   for (const { owner, version, ids } of demands) {
     if (!isAccount(owner, version)) continue
@@ -47,6 +54,7 @@ function reconcile() {
       void new GetCardAPI({ accountId: id }).send().then(outcome => {
         if (!isAccount(owner, version)) return
         if (outcome.kind === 'failed' && expireSession(outcome.failure, owner, version)) return
+        if (isThrottled(outcome)) resumeAt = Date.now() + throttledMs
         finish(outcome)
       }).finally(() => {
         running--
@@ -79,6 +87,7 @@ export function usePlayerNames(ids: readonly AccountId[]): void {
       if (demands.size) schedule()
       else {
         window.clearTimeout(timer)
+        resumeAt = 0
         unsubscribe?.()
         unsubscribe = undefined
         document.removeEventListener('visibilitychange', schedule)
