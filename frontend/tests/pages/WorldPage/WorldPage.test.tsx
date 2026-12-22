@@ -190,6 +190,19 @@ it('画圈填到一半断线，窗口和圈名都保留，恢复前不能提交'
   expect(confirm.hasAttribute('disabled')).toBe(false)
 })
 
+it('附近没人时点搭话会说明怎么做，不打开空名单', async () => {
+  signIn()
+  const page = setup()
+  await act(async () => {})
+  await page.receive({ kind: 'Welcome', role: 'Pilot', lease: nextLease, gate, info })
+  await page.receive({ kind: 'Status', revision, self })
+  const greet = screen.getByTestId('acquaint-button')
+  expect(greet.getAttribute('aria-disabled')).toBe('true')
+  fireEvent.click(greet)
+  expect(screen.getByTestId('acquaint-hint').textContent).toContain('附近还没有人')
+  expect(screen.queryByTestId('acquaint-picker')).toBeNull()
+})
+
 const both = { ...gate, presence: { ...gate.presence, worldPages: 2 } }
 
 it('从聊天页回来时遇到自己留下的旧连接，自动收回操控，不弹出占用提示', async () => {

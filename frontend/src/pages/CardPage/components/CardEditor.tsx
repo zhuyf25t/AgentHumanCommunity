@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react"
+import { useState, type FocusEvent, type FormEvent } from "react"
 import type { CardFace } from "../../../apis/profile/objects/CardFace"
 import { CampusIdentitySchema } from "../../../apis/profile/objects/fields/CampusIdentity"
 import type { Skin } from "../../../apis/profile/objects/skins/Skin"
@@ -22,16 +22,18 @@ type Props = {
   write: CardWrite
   change: (next: CardDraft) => void
   save: (face: CardFace) => Promise<void>
+  discard: () => void
 }
 
-const field = "block w-full rounded-control border-2 border-edge/30 bg-field px-3 py-2 text-sm text-text placeholder:text-muted/70 focus:border-edge focus:outline-none aria-invalid:border-danger"
+const field = "block w-full scroll-mb-24 rounded-control border-2 border-edge/30 bg-field px-3 py-2 text-sm text-text placeholder:text-muted/70 focus:border-edge focus:outline-none aria-invalid:border-danger"
 const label = "mb-1.5 flex flex-wrap items-baseline gap-2 text-sm font-bold"
 const hint = "text-xs font-normal text-muted"
 const order: readonly (keyof CardDraft)[] = ["displayName", "skinId", "bio", "tags", "college", "campusIdentity", "about"]
 
-export function CardEditor({ original, conflicted, skins, reloadCard, draft, preview, write, change, save }: Props) {
+export function CardEditor({ original, conflicted, skins, reloadCard, draft, preview, write, change, save, discard }: Props) {
   const [attempted, setAttempted] = useState(false)
   const busy = write.state.kind === "submitting"
+  const dirty = hasCardEdits(draft, original)
   const checked = validateCard(preview, original.skinId, skins.kind === "ready" ? skins.data : [])
   const errors = checked.kind === "invalid" && attempted ? checked.errors : {}
   const failure = write.kind === "save" && write.state.kind === "failed" ? write.state.failure : null
@@ -59,10 +61,15 @@ export function CardEditor({ original, conflicted, skins, reloadCard, draft, pre
       if (first) event.currentTarget.querySelector<HTMLElement>('[data-field="' + first + '"]')?.focus()
       return
     }
-    if (hasCardEdits(draft, original)) void save(checked.face)
+    if (dirty) void save(checked.face)
   }
 
-  return <form noValidate onSubmit={submit} className="min-w-0 rounded-panel border-2 border-edge/70 bg-panel-solid p-4 shadow-pixel sm:p-5">
+  // 露出一半的输入框聚焦时浏览器不会滚动，会被底部的保存栏压住。
+  function reveal(event: FocusEvent<HTMLFormElement>) {
+    if (event.target.matches("[data-field]")) event.target.scrollIntoView?.({ block: "nearest" })
+  }
+
+  return <form noValidate onSubmit={submit} onFocus={reveal} className="min-w-0 rounded-panel border-2 border-edge/70 bg-panel-solid p-4 shadow-pixel sm:p-5">
     <fieldset disabled={busy} className="grid min-w-0 gap-5">
       <div>
         <label className={label} htmlFor="card-display-name">显示名 <small className={hint}>1–16 字</small></label>
@@ -119,11 +126,16 @@ export function CardEditor({ original, conflicted, skins, reloadCard, draft, pre
         {error("about")}
         <p className="mt-1 text-xs leading-relaxed text-muted">名片内容对登录玩家和他们的 Agent 公开，请保护个人隐私。</p>
       </div>
-      <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
-        <PixelButton type="submit" data-testid="card-save" disabled={busy || conflicted || unavailable || !hasCardEdits(draft, original)}
+      {/* 有改动时按钮跟着屏幕底边走，不必滚到表单末尾才能保存。 */}
+      <div className={"-mx-4 -mb-4 flex flex-wrap items-center gap-3 rounded-b-panel border-t border-line bg-panel-solid px-4 py-3 sm:-mx-5 sm:-mb-5 sm:px-5 " +
+        (dirty ? "sticky bottom-0 z-10" : "")}>
+        <PixelButton type="submit" data-testid="card-save" disabled={busy || conflicted || unavailable || !dirty}
           tone="primary" className="min-h-10! px-5!">
           {write.kind === "save" && busy ? "保存中…" : "保存名片"}
         </PixelButton>
+        {dirty && !conflicted && <PixelButton tone="quiet" data-testid="card-discard" className="min-h-10!" onClick={() => {
+          if (window.confirm("放弃这次的修改？")) discard()
+        }}>放弃修改</PixelButton>}
         {write.kind === "save" && write.state.kind === "succeeded" &&
           <span role="status" data-testid="card-saved" className="text-sm text-forming">✓ 名片已保存</span>}
         {failure && <span role="alert" data-testid="card-error" className="text-sm text-danger">

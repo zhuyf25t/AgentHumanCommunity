@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState, type ComponentProps, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useState, type ComponentProps, type ReactNode } from 'react'
 import { PixelButton } from '@/components/ui/PixelButton'
 import { PixelIcon } from '@/components/ui/PixelIcon'
 import { PixelPanel } from '@/components/ui/PixelPanel'
@@ -52,6 +52,14 @@ export function ActionBar({ signedIn, inside, control, nearby, delegation, refre
   // 短暂断线或位置换版本时，留住正在填的画圈窗口，恢复后接着填。
   const interrupted = !online || !control.avatar
   const pickerReason = reason ?? (nearby.length === 0 ? '附近没有可以搭话的人' : null)
+  // 附近没人时按钮仍可点，点了说明怎样才能搭话。触屏看不到悬停提示。
+  const alone = !reason && nearby.length === 0
+  const [hinted, setHinted] = useState(false)
+  useEffect(() => {
+    if (!hinted) return
+    const timer = window.setTimeout(() => setHinted(false), 4000)
+    return () => window.clearTimeout(timer)
+  }, [hinted])
 
   useLayoutEffect(() => {
     if (!cooling) return
@@ -70,6 +78,9 @@ export function ActionBar({ signedIn, inside, control, nearby, delegation, refre
     {command.kind === 'failed' && <PixelPanel data-testid="delegation-error" role="alert" className="px-3 py-1 text-xs text-danger!">
       {delegationFailure(command.failure)}
     </PixelPanel>}
+    {alone && hinted && <p role="status" data-testid="acquaint-hint" className="m-0 animate-[note-in_160ms_ease-out] rounded-[3px] border-2 border-edge bg-panel-solid px-3 py-1 text-[13px] leading-5 text-text shadow-pixel motion-reduce:animate-none">
+      附近还没有人。走到谁身边，就能和谁搭话。
+    </p>}
     <PixelPanel className="flex flex-wrap items-stretch justify-center gap-1.5 p-1.5 max-sm:gap-1 max-sm:p-1">
       <PixelButton data-testid="chat-toggle" className={slot + ' aria-expanded:bg-gold/50'}
         aria-expanded={expanded} onClick={() => setChatExpanded(!expanded)}>
@@ -77,9 +88,9 @@ export function ActionBar({ signedIn, inside, control, nearby, delegation, refre
       </PixelButton>
       {inside && <>
         <div className="relative flex">
-          <PixelButton data-testid="acquaint-button" className={slot} disabled={!!pickerReason}
+          <PixelButton data-testid="acquaint-button" className={slot + (alone ? ' opacity-50 shadow-none' : '')} disabled={!!reason} aria-disabled={alone || undefined}
             title={pickerReason ?? '向附近的人搭话'} aria-haspopup="dialog" aria-expanded={dialog === 'acquaint'}
-            onClick={() => show('acquaint')}>
+            onClick={() => alone ? setHinted(true) : show('acquaint')}>
             <Slot icon="wave">搭话<span className={badge + ' ' + (nearby.length ? 'bg-jade text-on-human' : 'bg-edge/15 text-muted')}>{nearby.length}</span></Slot>
           </PixelButton>
           {dialog === 'acquaint' && !pickerReason && <AcquaintPicker nearby={nearby} refresh={refresh} onClose={() => show(null)} />}

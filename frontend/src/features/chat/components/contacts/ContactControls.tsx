@@ -4,6 +4,7 @@ import { PixelButton } from '../../../../components/ui/PixelButton'
 import type { CommandState } from '../../../../platform/async/CommandState'
 import { socialErrorText } from '../../../social/functions/socialText'
 import { openThread, useChat } from '../../chatStore'
+import { unreadText } from '../../functions/unreadText'
 import { useClearHistory } from '../../hooks/useClearHistory'
 
 type RowProps = {
@@ -28,7 +29,7 @@ export function ContactRow({id,kind,unread,title,detail,face,children,toggle,bus
         <span className="flex items-center gap-1.5 text-sm font-medium">
           <span className="truncate">{title}</span>
           {unread > 0 && <span aria-label={`未读 ${unread} 条`}
-            className={kind === 'friend' ? 'rounded-[3px] bg-hp px-1 text-[10px] font-bold text-on-human' : 'h-2 w-2 bg-muted text-[0px]'}>{unread}</span>}
+            className={kind === 'friend' ? 'shrink-0 rounded-[3px] bg-hp px-1 text-[10px] font-bold text-on-human' : 'h-2 w-2 shrink-0 bg-muted text-[0px]'}>{unreadText(unread)}</span>}
         </span>
         <span className="block truncate text-muted">{detail}</span>
       </button>

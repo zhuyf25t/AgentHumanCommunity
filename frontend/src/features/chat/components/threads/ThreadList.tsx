@@ -10,6 +10,7 @@ import { useSocial } from '../../../social/socialStore'
 import { openThread, showDockView, useChat } from '../../chatStore'
 import { authorLabel } from '../../functions/messageText'
 import { threadSections } from '../../functions/threadSections'
+import { unreadText } from '../../functions/unreadText'
 import { peerFrom, useChatNames } from '../../hooks/useChatNames'
 import { useNow } from '../../hooks/useNow'
 
@@ -70,9 +71,9 @@ export function ThreadList({me,handle,nearby,refresh}: Props): React.JSX.Element
       </span>
       <span data-testid="conversation-unread" aria-label={`未读 ${unread} 条`}
         className={!unread ? 'sr-only' : direct || mention
-          ? `min-w-5 rounded-[3px] px-1 text-center text-[10px] font-bold leading-[18px] ${mention ? 'bg-mp-new text-on-human' : 'bg-hp text-on-human'}`
+          ? `min-w-5 shrink-0 rounded-[3px] px-1 text-center text-[10px] font-bold leading-[18px] ${mention ? 'bg-mp-new text-on-human' : 'bg-hp text-on-human'}`
           : 'h-2 w-2 shrink-0 bg-muted text-[0px]'}>
-        {mention && unread ? '@' : ''}{unread}
+        {mention && unread ? '@' : ''}{unreadText(unread)}
       </span>
     </button>
   }

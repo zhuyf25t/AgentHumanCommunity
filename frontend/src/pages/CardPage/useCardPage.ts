@@ -21,6 +21,7 @@ import { hasCardEdits, projectCard, sameFace, validateCard } from "./functions/c
 import { proposalDiff } from "./functions/proposalDiff"
 import type { CardDraft } from "./objects/CardDraft"
 import type { CardWrite } from "./objects/CardWrite"
+import { keepDraft, recallDraft } from "./stores/cardDraftStore"
 
 type Draft = { edit: null; before: null } | { edit: CardDraft; before: CardFace }
 const untouched: Draft = { edit: null, before: null }
@@ -36,7 +37,8 @@ export function useCardPage(accountId: AccountId) {
   const [card, setCard] = useState<Resource<PlayerCard>>({ kind: "loading" })
   const [skins, setSkins] = useState<Resource<readonly Skin[]>>({ kind: "loading" })
   const [proposals, setProposals] = useState<Resource<readonly CardProposal[]>>({ kind: "loading" })
-  const [draft, setDraft] = useState<Draft>(untouched)
+  const [draft, holdDraft] = useState<Draft>(() => recallDraft(accountId, version) ?? untouched)
+  const [restored, setRestored] = useState(draft.edit !== null)
   const [write, setWrite] = useState<CardWrite>(idle)
   const mounted = useRef(false)
   const latestWrite = useRef<CardWrite>(idle)
@@ -139,6 +141,12 @@ export function useCardPage(accountId: AccountId) {
     setWrite(action)
   }
 
+  function setDraft(next: Draft) {
+    holdDraft(next)
+    keepDraft(next.edit ? { accountId, version, ...next } : null)
+    if (!next.edit) setRestored(false)
+  }
+
   function change(next: CardDraft) {
     if (!canWrite() || card.kind !== "ready") return
     const original = draft.before ?? card.data.face
@@ -211,5 +219,5 @@ export function useCardPage(accountId: AccountId) {
     finish({ kind: "decision", id, accept, state: result }, true)
   }
 
-  return { card, skins, proposals, write, change, discard, reloadCard, reloadProposals, save, decide, ...draft }
+  return { card, skins, proposals, restored, write, change, discard, reloadCard, reloadProposals, save, decide, ...draft }
 }

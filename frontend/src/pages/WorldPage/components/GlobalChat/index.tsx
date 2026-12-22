@@ -93,7 +93,7 @@ function Channel({ accountId, visible }: Props) {
         </time>
         {line.from !== accountId && <button type="button" data-testid="global-report"
           aria-label={'举报 @' + line.handle + ' 的消息'} aria-expanded={selected === line}
-          className="ml-1.5 text-[11px] text-muted hover:text-danger focus:opacity-100 md:pointer-fine:opacity-0 md:pointer-fine:group-hover:opacity-100"
+          className="ml-1.5 cursor-pointer text-[11px] text-muted hover:text-danger pointer-coarse:-my-2 pointer-coarse:min-h-9 pointer-coarse:px-2 focus:opacity-100 md:pointer-fine:opacity-0 md:pointer-fine:group-hover:opacity-100"
           onClick={() => selected === line ? select(null) : startReport(line)}>举报</button>}
         <div className="whitespace-pre-wrap [overflow-wrap:anywhere]">{line.text}</div>
         {selected === line && report && <ReportForm target={report} onClose={() => select(null)}

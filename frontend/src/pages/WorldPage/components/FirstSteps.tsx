@@ -20,7 +20,7 @@ export function FirstSteps({ tile }: { tile: Tile }) {
   }, [walked])
   if (!start || walked) return null
   return <p role="status" data-testid="first-steps"
-    className="pointer-events-none relative z-10 m-0 max-w-[calc(100%-24px)] rounded-[3px] border-2 border-edge bg-gold px-3 py-1 text-center text-[13px] leading-5 font-bold text-pretty text-edge shadow-pixel">
+    className="pointer-events-none relative z-10 m-0 max-w-[calc(100%-24px)] rounded-[3px] border-2 border-edge bg-gold px-3 py-1 text-center text-[13px] leading-5 font-bold text-balance text-edge shadow-pixel">
     {touch ? '点一下地面，就会走过去。遇见人，点 TA 看名片。' : '点一下地面就会走过去，也可以按 WASD。遇见人，点 TA 看名片。'}
   </p>
 }

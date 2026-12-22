@@ -1,3 +1,4 @@
+import { useEffect } from "react"
 import type { AccountId } from "../../apis/identity/objects/AccountId"
 import { HubContent } from "../../app/navigation/HubContent"
 import { HubLayout } from "../../app/navigation/HubLayout"
@@ -26,6 +27,13 @@ export default function CardPage() {
 function OwnCard({ accountId }: { accountId: AccountId }) {
   const page = useCardPage(accountId)
   const { copy, state } = useCopyText()
+  const unsaved = page.edit !== null
+  useEffect(() => {
+    if (!unsaved) return
+    function warn(event: BeforeUnloadEvent) { event.preventDefault() }
+    window.addEventListener("beforeunload", warn)
+    return () => window.removeEventListener("beforeunload", warn)
+  }, [unsaved])
   if (page.card.kind !== "ready") {
     return <HubContent title="我的名片">
       {page.write.kind === "decision" && page.write.state.kind === "succeeded" &&
@@ -59,11 +67,13 @@ function OwnCard({ accountId }: { accountId: AccountId }) {
         <span role="status">{state === "copied" ? "已复制草稿" : state === "manual" ? "请从编辑区手动复制。" : ""}</span>
       </div>
     </aside>}
+    {page.restored && !conflicted && <p role="status" data-testid="card-draft-restored"
+      className="rounded-control border-2 border-edge/40 bg-gold/25 px-3 py-2 text-sm">上次没保存的修改还在，可以接着写。</p>}
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
       <CardEditor original={original} conflicted={conflicted} skins={page.skins}
         reloadCard={page.reloadCard} draft={draft} preview={preview}
-        write={page.write} change={page.change} save={page.save} />
-      <CardPreview handle={handle} face={preview} />
+        write={page.write} change={page.change} save={page.save} discard={page.discard} />
+      <div className="min-w-0 lg:sticky lg:top-6"><CardPreview handle={handle} face={preview} /></div>
     </div>
   </HubContent>
 }

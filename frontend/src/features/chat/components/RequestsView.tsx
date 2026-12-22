@@ -32,6 +32,7 @@ export function RequestsView({refresh}: {refresh:()=>void}): React.JSX.Element {
   const {relations,relationState} = useSocial()
   const [requests,setRequests] = useState<Resource<Requests>>({kind:'loading'})
   const [batch,setBatch] = useState(false)
+  const [sure,setSure] = useState(false)
   const [errors,setErrors] = useState<readonly string[]>([])
   const [notice,setNotice] = useState('')
   const ignoring = useRef(false)
@@ -66,6 +67,13 @@ export function RequestsView({refresh}: {refresh:()=>void}): React.JSX.Element {
   useEffect(() => {
     if (!batch && expired) { refresh(); reread() }
   },[batch,expired,signature,refresh,reread])
+
+  // 全部忽略不能撤回，点第二下才算数；过几秒没再点就当没按过。
+  useEffect(() => {
+    if (!sure) return
+    const timer = window.setTimeout(() => setSure(false),4000)
+    return () => window.clearTimeout(timer)
+  },[sure])
 
   const {nameOf,cardOf} = useChatNames([...pending.map(i => i.from),...missed.map(m => m.invitation.from)])
   const {reply,pending:replying} = useInvitationReply(() => {if (!ignoring.current) refresh()})
@@ -138,7 +146,12 @@ export function RequestsView({refresh}: {refresh:()=>void}): React.JSX.Element {
       待处理 · {pending.length}
       {data && data.queued > 0 && <span data-testid="requests-queued">· 另有 {data.queued} 个排队中</span>}
       {pending.length > 1 && <button type="button" disabled={batch || !relations}
-        className="ml-auto text-xs text-mp-new" onClick={() => void ignoreAll([...pending])}>{batch ? '正在忽略…' : '全部忽略'}</button>}
+        className={'ml-auto min-h-7 cursor-pointer rounded-[3px] px-2 text-xs hover:bg-raise focus-visible:outline-2 focus-visible:outline-gold pointer-coarse:min-h-10 ' + (sure ? 'bg-danger/10 font-bold text-danger' : 'text-mp-new')}
+        onClick={() => {
+          if (!sure) { setSure(true); return }
+          setSure(false)
+          void ignoreAll([...pending])
+        }}>{batch ? '正在忽略…' : sure ? `再点一次，忽略这 ${pending.length} 条` : '全部忽略'}</button>}
     </h3>
     {requests.kind === 'loading' && <p role="status" className="p-2 text-xs text-muted">正在读取…</p>}
     {requests.kind === 'failed' && <p role="alert" className="p-2 text-danger">{describeFailure(requests.failure)} <PixelButton onClick={reread}>重试</PixelButton></p>}

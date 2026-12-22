@@ -32,8 +32,8 @@ export function SkinPicker({ original, selected, options, disabled, refresh, sel
   const nameOf = (id: SkinId) => choices.find(s => s.id === id)?.name ?? id
 
   return <div className="grid min-w-0 gap-3 sm:grid-cols-[132px_minmax(0,1fr)]">
-    <div className="grid content-start justify-items-center gap-1.5 rounded-control border-2 border-edge bg-[#efe9d6] p-2 text-center text-xs shadow-pixel">
-      <SpriteFace skinId={selected} className="size-24 rounded-[2px] border border-edge/25 bg-[linear-gradient(#efe9d6_0_62%,#c9d7a4_62%_100%)]!" />
+    <div className="grid content-start justify-items-center gap-1.5 rounded-control border-2 border-edge bg-[#efe9d6] p-2 text-center text-xs shadow-pixel max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3">
+      <SpriteFace skinId={selected} className="size-24 rounded-[2px] border max-sm:size-14 border-edge/25 bg-[linear-gradient(#efe9d6_0_62%,#c9d7a4_62%_100%)]!" />
       <b className="text-sm [overflow-wrap:anywhere]">{nameOf(selected)}</b>
       {changed ? <span className="flex items-center gap-1 text-muted">
         <SpriteFace skinId={original} className="size-6 rounded-[2px]" />原形象 → <span className="font-bold text-human">待保存</span>

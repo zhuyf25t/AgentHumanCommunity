@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import type { AccountId } from '../../apis/identity/objects/AccountId'
 import type { Circle } from '../../apis/social/objects/circles/Circle'
 import { useSession } from '../../app/session/sessionStore'
-import { PixelButton, pixelButtonClass } from '../../components/ui/PixelButton'
+import { PixelButton, pixelButtonClass, pixelPrimaryClass } from '../../components/ui/PixelButton'
 import { PixelIcon } from '../../components/ui/PixelIcon'
 import { AskCards } from '../agent/AskCards'
 import { pendingInvites } from '../social/functions/invitation'
@@ -12,6 +12,7 @@ import { RequestsView } from './components/RequestsView'
 import { Contacts } from './components/contacts/Contacts'
 import { ThreadList } from './components/threads/ThreadList'
 import { ThreadView } from './components/threads/ThreadView'
+import { unreadText } from './functions/unreadText'
 import type { ConversationController } from './objects/ConversationController'
 
 type Shared = {
@@ -30,7 +31,8 @@ const small = 'min-h-7! px-2! text-xs! aria-pressed:bg-raise-2! max-md:min-h-10!
 export function ChatDock(props: Props): React.JSX.Element {
   const chat = useChat()
   const session = useSession()
-  const {inbox, relations} = useSocial()
+  const {inbox, inboxState, relations} = useSocial()
+  const quiet = inboxState.kind === 'empty' || (inboxState.kind === 'ready' && !inbox.length)
   const {accountId: me, refresh, conversation} = props
   const page = props.variant === 'home'
   const expanded = page || (chat.expanded && me !== null)
@@ -47,16 +49,16 @@ export function ChatDock(props: Props): React.JSX.Element {
 
   return <section data-testid="chat-dock" aria-label="聊天" data-expanded={expanded}
     className={page ? 'flex h-full min-h-0 flex-col bg-panel-solid'
-      : expanded ? 'z-20 flex h-full w-[360px] shrink-0 flex-col border-l-2 border-edge bg-panel-solid max-md:absolute max-md:inset-y-0 max-md:right-0 max-md:z-40 max-md:w-full max-md:max-w-[420px] max-[420px]:border-l-0 max-md:pt-[env(safe-area-inset-top)] max-md:pb-[env(safe-area-inset-bottom)]'
+      : expanded ? 'hud-scale z-20 flex h-full w-[360px] shrink-0 flex-col border-l-2 border-edge bg-panel-solid max-md:absolute max-md:inset-y-0 max-md:right-0 max-md:z-40 max-md:w-full max-md:max-w-[420px] max-[420px]:border-l-0 max-md:pt-[env(safe-area-inset-top)] max-md:pb-[env(safe-area-inset-bottom)]'
       // 收起时只剩 Agent 的请示。放不进操作栏右侧的空当，就叠到操作栏上方；矮屏再让开右侧的小地图。
       : 'hud-scale absolute right-3 bottom-4 z-10 max-h-[60%] max-w-[min(360px,calc(100%-24px))] overflow-y-auto empty:hidden max-[1180px]:bottom-28 max-sm:bottom-[84px] max-[379px]:bottom-[132px]! ' +
         '[@media(max-height:480px)]:bottom-[84px]! [@media(max-height:480px)]:sm:right-[92px]! [@media(max-height:480px)]:sm:max-w-[min(360px,calc(100%-404px))]!'}>
     {expanded && <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-3 py-2.5">
       <h2 className="flex items-center gap-2 text-sm font-bold">
-        {page ? labels[chat.view] : '聊天'}
+        {global ? '全服' : page || chat.view !== 'list' ? labels[chat.view] : '聊天'}
         <span data-testid="chat-unread-total" aria-label={`未读 ${unread} 条`}
-          className={unread && !(page && requests) ? count : 'sr-only'}>{unread}</span>
-        {page && requests && pending > 0 && <span aria-label={`待处理 ${pending} 条`} className={count}>{pending}</span>}
+          className={unread && !(page && requests) ? count : 'sr-only'}>{unreadText(unread)}</span>
+        {page && requests && pending > 0 && <span aria-label={`待处理 ${pending} 条`} className={count}>{unreadText(pending)}</span>}
       </h2>
       {!page && <div className="flex items-center gap-1.5">
         <PixelButton data-testid="chat-global" className={small} aria-pressed={global} title="全服聊天，仅限真人"
@@ -65,7 +67,7 @@ export function ChatDock(props: Props): React.JSX.Element {
           onClick={() => showDockView(contacts && !global ? 'list' : 'contacts')}>{contacts && !global ? '会话' : '通讯录'}</PixelButton>
         <PixelButton data-testid="chat-requests-tab" className={small} aria-pressed={requests && !global}
           onClick={() => showDockView(requests && !global ? 'list' : 'requests')}>
-          {requests && !global ? '会话' : <>请求{pending > 0 && <span className="rounded-[3px] bg-hp px-1 text-[10px] font-bold text-on-human">{pending}</span>}</>}
+          {requests && !global ? '会话' : <>请求{pending > 0 && <span className="rounded-[3px] bg-hp px-1 text-[10px] font-bold text-on-human">{unreadText(pending)}</span>}</>}
         </PixelButton>
         <Link to="/home" data-testid="chat-home" aria-label="我的社交主页" title="我的社交主页" className={pixelButtonClass + ' ' + small}>
           <PixelIcon name="home" className="h-3.5 w-3.5" />
@@ -80,10 +82,16 @@ export function ChatDock(props: Props): React.JSX.Element {
       : page ? <div className="flex min-h-0 flex-1 border-t border-line md:[&_[data-testid=chat-back]]:hidden">
           <div className={`flex min-h-0 w-full flex-col md:w-[min(340px,42%)] md:shrink-0 md:border-r md:border-line ${thread ? 'max-md:hidden' : ''}`}>{list}</div>
           <div className={`min-h-0 min-w-0 flex-1 flex-col ${thread ? 'flex' : 'hidden md:flex'}`}>
-            {thread ?? <div className="grid flex-1 place-content-center justify-items-center gap-2 p-8 text-center text-sm text-muted">
+            {/* 宽屏上限住行宽，免得一问一答隔着整块屏幕。 */}
+            {thread ? <div className="flex min-h-0 w-full max-w-4xl flex-1 flex-col border-line min-[1500px]:border-r">{thread}</div>
+              : <div className="grid flex-1 place-content-center justify-items-center gap-2 p-8 text-center text-sm text-muted">
               <PixelIcon name="chat" className="h-8 w-8 opacity-50" />
-              <p className="font-medium text-text">选一个会话，接着聊</p>
+              <p className="font-medium text-text">{quiet ? '第一句话，多半是在路上说的' : '选一个会话，接着聊'}</p>
               <small className="max-w-xs text-xs leading-5 text-balance">私聊和永久群在这里随时能聊。圈里的话要人在圈里说，得先走进去。</small>
+              {quiet && <span className="mt-2 flex flex-wrap justify-center gap-2">
+                <Link to="/" className={pixelPrimaryClass}>去园子里走走</Link>
+                <Link to="/people" className={pixelButtonClass}>翻翻同学的名片</Link>
+              </span>}
             </div>}
           </div>
         </div> : thread ?? list)}

@@ -4,6 +4,7 @@ import { SkinIdSchema } from '../../apis/profile/objects/skins/SkinId'
 import { pixelPrimaryClass } from '../../components/ui/PixelButton'
 import { PixelIcon, type PixelIconName } from '../../components/ui/PixelIcon'
 import { useAsks } from '../../features/agent/askStore'
+import { unreadText } from '../../features/chat/functions/unreadText'
 import type { DockView } from '../../features/chat/objects/DockView'
 import { AvatarTile } from '../../features/profile/components/AvatarTile'
 import { useCards } from '../../features/profile/stores/cardStore'
@@ -41,7 +42,7 @@ const item = 'flex h-9 shrink-0 cursor-pointer items-center gap-2.5 rounded-cont
 
 function Badge({ count, agent = false }: { count: number; agent?: boolean }) {
   if (count <= 0) return null
-  return <span className={'ml-auto min-w-5 rounded-[3px] px-1 text-center text-[10px] font-bold leading-[18px] tabular-nums max-md:absolute max-md:top-0.5 max-md:left-1/2 max-md:ml-1.5 max-md:min-w-4 max-md:leading-4 ' + (agent ? 'bg-mp-new text-on-human' : 'bg-hp text-on-human')}>{count > 99 ? '99+' : count}</span>
+  return <span className={'ml-auto min-w-5 rounded-[3px] px-1 text-center text-[10px] font-bold leading-[18px] tabular-nums max-md:absolute max-md:top-0.5 max-md:left-1/2 max-md:ml-1.5 max-md:min-w-4 max-md:leading-4 ' + (agent ? 'bg-mp-new text-on-human' : 'bg-hp text-on-human')}>{unreadText(count)}</span>
 }
 
 export function HubLayout({ active, children, onHomeView }: Props) {
@@ -60,7 +61,7 @@ export function HubLayout({ active, children, onHomeView }: Props) {
     state.connection.kind === 'live' && state.connection.view === 'home' && state.gate?.presence.delegation === 'Agent')
 
   return (
-    <div data-testid="hub" className="grid h-full grid-cols-[224px_minmax(0,1fr)] bg-ground max-md:grid-cols-1 max-md:grid-rows-[auto_minmax(0,1fr)]">
+    <div data-testid="hub" className="hud-scale grid h-full grid-cols-[224px_minmax(0,1fr)] bg-ground max-md:grid-cols-1 max-md:grid-rows-[auto_minmax(0,1fr)]">
       <nav aria-label="主导航" className="flex min-h-0 flex-col gap-1 overflow-y-auto border-r-2 border-edge bg-panel-solid p-3 max-md:flex-row max-md:flex-wrap max-md:items-center max-md:gap-0.5 max-md:overflow-visible max-md:border-r-0 max-md:border-b-2 max-md:px-1.5 max-md:py-1 max-md:pt-[max(4px,env(safe-area-inset-top))] [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-gold">
         <div className="mb-2 flex items-center gap-2.5 rounded-panel border border-edge/20 bg-raise p-2 max-md:hidden">
           <AvatarTile skinId={myCard?.face.skinId ?? defaultSkin} size="sm" />

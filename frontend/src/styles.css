@@ -36,6 +36,10 @@
 @utility hud-scale {
   @media (min-width: 2200px) and (min-height: 1200px) { zoom: 1.25; }
 }
+/* 触屏上输入框不到 16px 时，iOS 一聚焦就会放大整页。写在层外，压过各处的字号。 */
+@media (pointer: coarse) {
+  input, textarea, select { font-size: 16px; }
+}
 @keyframes plate {
   0%, 100% { opacity: 0; }
   14%, 72% { opacity: 1; }
