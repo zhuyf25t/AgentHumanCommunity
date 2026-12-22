@@ -58,7 +58,7 @@ export default function WorldPage() {
       <div className={'pointer-events-none absolute z-10 grid gap-2 [&>*]:pointer-events-auto ' +
         (location.kind === 'scene'
           ? 'top-12 left-1/2 w-72 max-w-[90%] -translate-x-1/2 max-sm:top-[196px] max-sm:w-[calc(100%-24px)] sm:@max-[864px]:top-auto sm:@max-[864px]:bottom-[148px]'
-          : 'top-3 right-3 w-72 max-w-[calc(100%-304px)] max-sm:max-w-[calc(100%-264px)] max-[360px]:top-36 max-[360px]:max-w-[calc(100%-24px)] @min-[864px]:right-1/2 @min-[864px]:translate-x-1/2')}>
+          : 'left-3 w-72 max-w-[calc(100%-24px)] @min-[560px]:top-[190px] @max-[640px]:w-[236px] @max-[560px]:bottom-[116px] @max-[560px]:w-72')}>
         <GateBanner {...banner} />
         <InvitationPrompts refresh={refresh} />
         <CircleBanner refresh={refresh} />

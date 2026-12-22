@@ -68,7 +68,7 @@ export function InviteFriend({ placement }: { placement: 'world' | 'home' }): Re
         aria-controls={open ? id : undefined} onClick={() => setOpen(value => !value)}
         className={home
           ? 'flex h-9 w-full shrink-0 items-center gap-2.5 rounded-control px-2.5 text-left text-sm text-muted hover:bg-raise hover:text-text aria-expanded:bg-raise aria-expanded:text-text max-md:h-8 max-md:w-auto max-md:gap-1.5 max-md:px-2 max-md:text-xs'
-          : 'flex items-center gap-1 rounded-control px-1.5 py-1 text-human hover:bg-raise'}>
+          : 'flex min-h-11 flex-col items-center justify-center gap-1 rounded-[3px] px-1.5 text-[11px] leading-none whitespace-nowrap text-human hover:bg-raise'}>
         <PixelIcon name="invite" className={home ? 'h-3.5 w-3.5' : 'h-3 w-3'} />邀请朋友
       </button>
       {open && (

@@ -1,6 +1,8 @@
 import type { Circle } from '@/apis/social/objects/circles/Circle'
 import type { MapMeta } from '@/apis/world/objects/campus/MapMeta'
 import type { Tile } from '@/apis/world/objects/Tile'
+import { PixelButton } from '@/components/ui/PixelButton'
+import { PixelIcon } from '@/components/ui/PixelIcon'
 import { PixelPanel } from '@/components/ui/PixelPanel'
 import { describeFailure } from '@/platform/http/describeFailure'
 import { crowdDotPx, nearestCrowd } from '../../functions/map/crowds'
@@ -32,7 +34,13 @@ export function MinimapCorner({ map, grid, art, you, crowds, openMap, circles: p
     Math.abs(you.y - circle.center.y) * (height - 4) < 9 * map.height)
   const youSize = overlapsCircle ? 'size-1 border' : 'size-2.5 border-2'
 
-  return <PixelPanel data-testid="minimap" className="absolute top-3 right-3 z-10 hidden w-[198px] p-1.5 text-[11px] sm:block @max-[540px]:hidden!">
+  // 放不下小地图时只收起画面，地图与隐身两个按键仍留在同一角。
+  return <PixelPanel className="absolute top-3 right-3 z-10 w-[198px] p-1.5 text-[11px] @max-[540px]:w-[72px] @max-[540px]:p-1">
+    <PixelButton data-testid="minimap-compact" onClick={openMap} disabled={!map} aria-label="打开本场景大地图"
+      className="min-h-11 w-full flex-col gap-0.5 px-1! text-[11px]! @min-[540px]:hidden!">
+      <PixelIcon name="map" className="size-4" />地图
+    </PixelButton>
+    <div data-testid="minimap" className="@max-[540px]:hidden">
     <button type="button" data-testid="minimap-open" onClick={openMap} disabled={!map}
       aria-label="打开本场景大地图" title="点击或按 M 打开大地图"
       className="relative block w-[184px] cursor-zoom-in overflow-hidden rounded-[3px] border-2 border-edge bg-[#e9e6d3]"
@@ -56,14 +64,15 @@ export function MinimapCorner({ map, grid, art, you, crowds, openMap, circles: p
       <span data-testid="minimap-coords" className="font-hud">{you ? '(' + you.x + ', ' + you.y + ')' : '—'}</span>
       <span className="text-muted">M · 大地图</span>
     </div>
-    {data && crowds && <div className="mt-0.5 flex items-center justify-between gap-2 px-0.5">
-      {nearest ? <span data-testid="crowd-arrow" title="打开大地图可以穿越到人群附近">
+    </div>
+    {data && crowds && <div className="mt-0.5 flex items-center justify-between gap-2 px-0.5 @max-[540px]:mt-1 @max-[540px]:px-0">
+      {nearest ? <span data-testid="crowd-arrow" className="@max-[540px]:hidden" title="打开大地图可以穿越到人群附近">
         <span aria-hidden="true" className="inline-block text-human" style={{ transform: 'rotate(' + nearest.angle + 'deg)' }}>➜</span>
         {' '}{nearest.crowd.count} 人 · {nearest.distance} 格
-      </span> : <span className="text-muted">{!groups.length ? '暂时没有别人在线' : you ? '人群就在附近' : '正在确认位置'}</span>}
+      </span> : <span className="text-muted @max-[540px]:hidden">{!groups.length ? '暂时没有别人在线' : you ? '人群就在附近' : '正在确认位置'}</span>}
       <button type="button" data-testid="map-invisible" aria-pressed={data.invisible}
         title={data.invisible ? '恢复参与人群统计' : '让别人的小地图不显示你'}
-        className="min-h-6 cursor-pointer rounded-[3px] px-1.5 text-muted hover:bg-raise hover:text-text aria-pressed:bg-edge aria-pressed:text-on-human"
+        className="min-h-6 cursor-pointer rounded-[3px] px-1.5 text-muted hover:bg-raise hover:text-text aria-pressed:bg-edge aria-pressed:text-on-human @max-[540px]:min-h-10 @max-[540px]:w-full @max-[540px]:border-2 @max-[540px]:border-edge/30"
         disabled={command?.kind === 'submitting'} onClick={() => crowds.setInvisible(!data.invisible)}>
         {data.invisible ? '隐身中' : '隐身'}
       </button>

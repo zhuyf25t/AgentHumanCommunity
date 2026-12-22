@@ -66,7 +66,7 @@ function WorldStatus({ info, connection, nearby, away, grid, terrainError }:
   const scene = grid?.scene === 'auditorium-outdoor' ? '大礼堂外' : grid?.scene ?? '加载地图中'
   return <p data-testid="world-status" title={grid?.attribution}
     className={`pointer-events-none absolute bottom-3 left-3 z-[5] m-0 flex items-center gap-1.5 rounded-[3px] border border-edge/30 bg-panel/90 px-2 py-0.5 text-[11px] leading-4 ${problem
-      ? 'font-bold text-danger @max-[800px]:bottom-auto @max-[800px]:top-[164px]' : 'text-muted @max-[800px]:hidden'}`}>
+      ? 'font-bold text-danger @max-[800px]:bottom-auto @max-[800px]:top-[190px]' : 'text-muted @max-[800px]:hidden'}`}>
     <span aria-hidden="true" className={`size-2 rounded-[1px] ${connection.kind === 'live' ? 'bg-forming' : problem ? 'bg-danger' : 'bg-settled'}`} />
     <span>{sky.label}</span>
     <span>{scene}</span>

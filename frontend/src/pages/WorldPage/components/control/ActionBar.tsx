@@ -75,7 +75,6 @@ export function ActionBar({ signedIn, control, nearby, delegation, refresh, open
     </PixelPanel>}
     {/* 搭话面板从快捷栏上方弹出，占用这一行的位置；面板是模态的，此时这一行本就点不到。 */}
     {inside && dialog !== 'acquaint' && <PixelPanel className="flex items-center gap-0.5 p-0.5 text-xs">
-      {!control.canMove && control.avatar && <PixelButton tone="quiet" className="md:hidden" onClick={openMap}>查看地图</PixelButton>}
       <PixelButton tone="quiet" data-testid="preview-campus" onClick={previewCampus}>
         <PixelIcon name="world" className="size-3" />预览校园</PixelButton>
       <PixelButton tone="quiet" data-testid="leave-world" onClick={() => show('leave')} disabled={!canLeave}

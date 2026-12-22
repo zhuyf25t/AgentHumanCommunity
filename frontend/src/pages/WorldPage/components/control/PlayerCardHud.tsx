@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { LogoutAPI } from '@/apis/identity/sessions/LogoutAPI'
 import type { Timestamp } from '@/apis/system/objects/Timestamp'
@@ -16,7 +16,6 @@ import { usePlayerNames } from '@/features/profile/usePlayerNames'
 import { InviteFriend } from '@/features/social/InviteFriend'
 import { useLiveWorldSelect } from '@/features/world/stores/liveWorldStore'
 import type { CommandState } from '@/platform/async/CommandState'
-import { swallowDismissClick } from '../../functions/control/swallowDismissClick'
 import type { WorldControl } from '../../objects/WorldControl'
 
 function CooldownLine({ until }: { until: Timestamp }) {
@@ -68,6 +67,8 @@ const chip = {
   idle: 'border-line bg-raise text-muted'
 }
 const navLink = 'flex min-h-9 items-center gap-1 rounded-[3px] px-1.5 text-muted hover:bg-raise hover:text-text focus-visible:outline-2 focus-visible:outline-gold'
+// 图标在上、两字在下，与快捷栏同一种格子；最窄的卡片里每格也有 44px。
+const entry = 'flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[3px] text-[11px] leading-none whitespace-nowrap text-muted hover:bg-raise hover:text-text focus-visible:outline-2 focus-visible:outline-gold'
 
 export function PlayerCardHud({ session, rules, control, mp, cooldownUntil }: {
   session: SessionState
@@ -85,31 +86,8 @@ export function PlayerCardHud({ session, rules, control, mp, cooldownUntil }: {
   const mine = id ? cards.get(id) : null
   const face = mine?.kind === 'known' ? mine.card.face : null
   const [logout, setLogout] = useState<CommandState<void>>({ kind: 'idle' })
-  const [menu, setMenu] = useState(false)
-  const box = useRef<HTMLDivElement>(null)
   const locked = useRef(false)
   const version = getSessionVersion()
-  const toggle = useRef<HTMLButtonElement>(null)
-  useEffect(() => {
-    if (!menu) return
-    function outside(event: PointerEvent) {
-      if (!(event.target instanceof Node) || box.current?.contains(event.target)) return
-      setMenu(false)
-      swallowDismissClick(event)
-    }
-    function escape(event: KeyboardEvent) {
-      if (event.key !== 'Escape') return
-      event.stopPropagation()
-      setMenu(false)
-      toggle.current?.focus()
-    }
-    window.addEventListener('pointerdown', outside)
-    window.addEventListener('keydown', escape, true)
-    return () => {
-      window.removeEventListener('pointerdown', outside)
-      window.removeEventListener('keydown', escape, true)
-    }
-  }, [menu])
   async function signOut() {
     if (locked.current || !id || !isAccount(id, version)) return
     locked.current = true
@@ -135,7 +113,7 @@ export function PlayerCardHud({ session, rules, control, mp, cooldownUntil }: {
     </PixelPanel>
   }
   return <PixelPanel data-testid="player-card" className={position + ' w-[288px] max-w-[calc(100%-24px)] p-2 @max-[640px]:w-[236px]'}>
-    <div ref={box} className="flex items-start gap-2">
+    <div className="flex items-start gap-2">
       <div className={'relative shrink-0 rounded-[4px] border-2 p-0.5 ' + (label.tone === 'agent' ? 'border-agent' : 'border-edge')}>
         {face ? <SpriteFace skinId={face.skinId} className="size-11 rounded-[2px] bg-raise-2 @max-[640px]:size-10" />
           : <div className="size-11 rounded-[2px] bg-raise-2 @max-[640px]:size-10" aria-label="像素头像" />}
@@ -148,11 +126,6 @@ export function PlayerCardHud({ session, rules, control, mp, cooldownUntil }: {
           <PixelIcon name={label.tone === 'agent' ? 'agent' : 'people'} className="size-2.5" />{label.text}
         </span>
       </div>
-      <button ref={toggle} type="button" data-testid="hud-menu" aria-expanded={menu} aria-label="更多入口"
-        onClick={() => setMenu(value => !value)}
-        className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-[3px] border-2 border-transparent text-muted hover:border-edge/30 hover:bg-raise hover:text-text focus-visible:outline-2 focus-visible:outline-gold aria-expanded:border-edge aria-expanded:bg-raise @min-[640px]:hidden">
-        <PixelIcon name="menu" className="size-3.5" />
-      </button>
     </div>
     <div className="mt-1.5 grid gap-1 text-xs">
       {cooldownUntil && <CooldownLine key={cooldownUntil} until={cooldownUntil} />}
@@ -164,17 +137,17 @@ export function PlayerCardHud({ session, rules, control, mp, cooldownUntil }: {
           : avatar.controller.kind === 'Human' && <span data-testid="hp-immune">人类操控时不会被驱赶</span>}
       </div>}
     </div>
-    <nav aria-label="玩家名片"
-      className={'-mx-1 mt-1.5 items-center border-t-2 border-dotted border-line pt-1 text-xs @max-[640px]:grid @max-[640px]:grid-cols-2 '
-        + (menu ? '@max-[640px]:grid' : '@max-[640px]:hidden') + ' @min-[640px]:flex'}>
-      <Link to="/me/card" data-testid="hud-my-card" className={navLink}><PixelIcon name="card" className="size-3" />名片</Link>
-      <Link to="/people" data-testid="hud-people" className={navLink}><PixelIcon name="people" className="size-3" />用户</Link>
-      <Link to="/me/agent" data-testid="hud-my-agent" className={navLink}><PixelIcon name="agent" className="size-3" />Agent</Link>
+    {/* 入口始终摆在外面：窗口再小也不收进菜单。 */}
+    <nav aria-label="玩家名片" className="-mx-1 -mb-1 mt-1.5 flex items-stretch border-t-2 border-dotted border-line pt-1">
+      <Link to="/me/card" data-testid="hud-my-card" className={entry}><PixelIcon name="card" className="size-3.5" />名片</Link>
+      <Link to="/people" data-testid="hud-people" className={entry}><PixelIcon name="people" className="size-3.5" />用户</Link>
+      <Link to="/me/agent" data-testid="hud-my-agent" className={entry}><PixelIcon name="agent" className="size-3.5" />Agent</Link>
       <InviteFriend placement="world" />
-      <Link to="/welcome" data-testid="hud-guide" className={navLink}>指南</Link>
+      <Link to="/welcome" data-testid="hud-guide" className={entry}><PixelIcon name="guide" className="size-3.5" />指南</Link>
       <button type="button" data-testid="hud-logout" onClick={signOut} disabled={logout.kind === 'submitting'}
-        className={navLink + ' ml-auto cursor-pointer text-[11px] disabled:cursor-wait @max-[640px]:ml-0'}>
-        {logout.kind === 'failed' ? <span role="alert" className="text-danger">登出失败，重试</span> : logout.kind === 'submitting' ? '登出中…' : '登出'}
+        className={entry + ' cursor-pointer disabled:cursor-wait'}>
+        <PixelIcon name="exit" className="size-3.5" />
+        {logout.kind === 'failed' ? <span role="alert" className="text-danger">重试登出</span> : logout.kind === 'submitting' ? '登出中' : '登出'}
       </button>
     </nav>
   </PixelPanel>
