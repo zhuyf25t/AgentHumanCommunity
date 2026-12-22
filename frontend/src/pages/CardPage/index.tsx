@@ -5,9 +5,9 @@ import { HubLayout } from "../../app/navigation/HubLayout"
 import { NeedLogin } from "../../app/navigation/NeedLogin"
 import { getSessionVersion, useSession } from "../../app/session/sessionStore"
 import { PixelButton } from "../../components/ui/PixelButton"
-import { useCopyText } from "../../platform/browser/useCopyText"
 import { describeFailure } from "../../platform/http/describeFailure"
 import { CardEditor } from "./components/CardEditor"
+import { CardConflict } from "./components/CardConflict"
 import { CardPreview } from "./components/CardPreview"
 import { CardProposals } from "./components/CardProposals"
 import { cardDraft, hasCardEdits, projectCard, sameFace } from "./functions/cardForm"
@@ -26,7 +26,6 @@ export default function CardPage() {
 
 function OwnCard({ accountId }: { accountId: AccountId }) {
   const page = useCardPage(accountId)
-  const { copy, state } = useCopyText()
   const unsaved = page.edit !== null
   useEffect(() => {
     if (!unsaved) return
@@ -53,20 +52,9 @@ function OwnCard({ accountId }: { accountId: AccountId }) {
   return <HubContent title="我的名片" subtitle="别人在园子里点到你，看到的就是这一张。">
     <CardProposals current={face} proposals={page.proposals}
       dirty={dirty} write={page.write} retry={page.reloadProposals} decide={page.decide} />
-    {conflicted && <aside className="grid gap-3 rounded-panel border border-human/50 p-4">
-      <p className="text-human" role="alert">正式名片已更新。请先检查并复制要保留的草稿。</p>
-      <div className="grid gap-4 md:grid-cols-2">
-        <section><h2>编辑前</h2><CardPreview handle={handle} face={original} /></section>
-        <section><h2>最新正式名片</h2><CardPreview handle={handle} face={face} /></section>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <PixelButton pending={state === "writing"} onClick={() => void copy(JSON.stringify(draft, null, 2))}>复制草稿</PixelButton>
-        <PixelButton disabled={page.write.state.kind === "submitting"} onClick={() => {
-          if (window.confirm("确认丢弃草稿并使用新名片？")) page.discard()
-        }}>放弃草稿</PixelButton>
-        <span role="status">{state === "copied" ? "已复制草稿" : state === "manual" ? "请从编辑区手动复制。" : ""}</span>
-      </div>
-    </aside>}
+    {conflicted && <CardConflict handle={handle} before={original} latest={face} draft={draft}
+      skins={page.skins.kind === "ready" ? page.skins.data : []} busy={page.write.state.kind === "submitting"}
+      carryOver={page.carryOver} discard={page.discard} />}
     {page.restored && !conflicted && <p role="status" data-testid="card-draft-restored"
       className="rounded-control border-2 border-edge/40 bg-gold/25 px-3 py-2 text-sm">上次没保存的修改还在，可以接着写。</p>}
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">

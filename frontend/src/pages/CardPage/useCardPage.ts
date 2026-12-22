@@ -18,6 +18,7 @@ import type { Resource } from "../../platform/async/Resource"
 import { useVisiblePoll } from "../../platform/browser/useVisiblePoll"
 import type { Outcome } from "../../platform/http/Outcome"
 import { hasCardEdits, projectCard, sameFace, validateCard } from "./functions/cardForm"
+import { mergeDraft } from "./functions/draftEdits"
 import { proposalDiff } from "./functions/proposalDiff"
 import type { CardDraft } from "./objects/CardDraft"
 import type { CardWrite } from "./objects/CardWrite"
@@ -161,6 +162,15 @@ export function useCardPage(accountId: AccountId) {
     if (write.kind === "save") publish(idle)
   }
 
+  /** 名片在别处更新过：把自己改过的几项接到新名片上，仍由用户核对后保存。 */
+  function carryOver() {
+    if (!canWrite() || card.kind !== "ready" || !draft.edit) return
+    const { face } = card.data
+    const edit = mergeDraft(draft.edit, draft.before, face)
+    setDraft(hasCardEdits(edit, face) ? { before: face, edit } : untouched)
+    if (write.kind === "save") publish(idle)
+  }
+
   // Writes invalidate both reads and hold a synchronous lock through the server response.
   function begin(action: CardWrite) {
     const id = ++generation.current
@@ -220,5 +230,5 @@ export function useCardPage(accountId: AccountId) {
     finish({ kind: "decision", id, accept, state: result }, true)
   }
 
-  return { card, skins, proposals, restored, write, change, discard, reloadCard, reloadProposals, save, decide, ...draft }
+  return { card, skins, proposals, restored, write, change, discard, carryOver, reloadCard, reloadProposals, save, decide, ...draft }
 }

@@ -16,6 +16,7 @@ import { ListSkinsAPI } from "../../src/apis/profile/skins/ListSkinsAPI"
 import { clearCards, getCardsSnap } from "../../src/features/profile/stores/cardStore"
 import CardPage from "../../src/pages/CardPage"
 import { cardDraft, hasCardEdits, projectCard, sameFace, validateCard } from "../../src/pages/CardPage/functions/cardForm"
+import { draftEdits, mergeDraft } from "../../src/pages/CardPage/functions/draftEdits"
 import { proposalDiff } from "../../src/pages/CardPage/functions/proposalDiff"
 import { useCardPage } from "../../src/pages/CardPage/useCardPage"
 import type { Outcome } from "../../src/platform/http/Outcome"
@@ -84,6 +85,34 @@ export async function checkCardConflict() {
 }
 
 it("preserves the draft on a decision conflict and allows rejection", checkCardConflict)
+
+it("名片在别处更新后，把自己的改动接到新名片上再保存", async () => {
+  const { get, list, save } = setup()
+  list.mockResolvedValue(ok([]))
+  render(createElement(CardPage))
+  await tick()
+  fireEvent.change(screen.getByTestId("card-display-name"), { target: { value: "小秋" } })
+  get.mockResolvedValue(ok(accepted))
+  await tick(30_000)
+  expect(screen.getByTestId("card-conflict").textContent).toContain("你改过的显示名小秋")
+  expect(screen.getByTestId<HTMLButtonElement>("card-save").disabled).toBe(true)
+  fireEvent.click(screen.getByTestId("card-carry-over"))
+  expect(screen.queryByTestId("card-conflict")).toBeNull()
+  expect(screen.getByTestId<HTMLInputElement>("card-display-name").value).toBe("小秋")
+  expect(screen.getByTestId<HTMLTextAreaElement>("card-bio").value).toBe("最近练习长笛")
+  expect(save).not.toHaveBeenCalled()
+  await act(async () => { fireEvent.click(screen.getByTestId("card-save")) })
+  expect(save.mock.instances[0]).toMatchObject({
+    input: { before: accepted.face, after: { ...accepted.face, displayName: "小秋" } }
+  })
+})
+
+it("同一项两边都改过时保留自己写的，并标出来", () => {
+  const draft = { ...cardDraft(card.face), bio: "我写的", tags: "散步" }
+  const latest = CardFaceSchema.parse({ ...card.face, bio: "别处写的", displayName: "新名字" })
+  expect(draftEdits(draft, card.face, latest).map(({ field, clash }) => [field, clash])).toEqual([["bio", true], ["tags", false]])
+  expect(mergeDraft(draft, card.face, latest)).toEqual({ ...cardDraft(latest), bio: "我写的", tags: "散步" })
+})
 
 it("keeps the listed skins when a background refresh fails", async () => {
   const { skins } = setup()
