@@ -6,11 +6,13 @@ import { loadSpriteAtlas, readSpriteAtlas, subscribeSpriteAtlas } from '../../..
 import { cameraView, screenTile } from '../../../functions/map/camera'
 import { canStand, tileIndex } from '../../../functions/map/terrain'
 import type { CameraView } from '../../../objects/map/CameraView'
+import type { Pos } from '../../../objects/map/Pos'
 import type { SceneArt } from '../../../objects/map/SceneArt'
 import type { TerrainGrid } from '../../../objects/map/TerrainGrid'
 import { bubbleLines, bubbleMs } from '../functions/bubbleLayout'
 import { advance, followTarget, walkFrame } from '../functions/chase'
 import { clockHour, skyAt } from '../functions/daylight'
+import { followPilot, pilotPosition, type PilotMotion } from '../functions/pilotMotion'
 import type { Chase } from '../objects/Chase'
 import type { DrawnAvatar } from '../objects/DrawnAvatar'
 import type { Sky } from '../objects/Sky'
@@ -77,6 +79,8 @@ export async function mountWorldCanvas(
   let rejection: { tile: Tile; at: number } | null = null
   let targetMark: { tile: Tile; paintedAt: number | null } | null = null
   let selfMoving: number | null = null
+  let path: PilotMotion | null = null
+  let lastCenter: Pos | null = null
   let lastMotion = 0
   let frame: WorldFrame | null = null
   let painted: CameraView | null = null
@@ -121,10 +125,10 @@ export async function mountWorldCanvas(
       targetMark = null
       selfMoving = null
       painted = null
-    } else if (next.center.x !== frame.center.x || next.center.y !== frame.center.y) {
-      if (selfMoving === null || now - lastMotion >= 120) selfMoving = now
-      lastMotion = now
+      path = null
+      lastCenter = null
     }
+    path = followPilot(path, lastCenter, next, now)
     if (frame?.others !== next.others || frame.visible !== next.visible ||
         frame.self.accountId !== next.self.accountId) {
       const seen = new Set<AccountId>()
@@ -144,7 +148,7 @@ export async function mountWorldCanvas(
     wake()
   }
 
-  function placeActors(input: WorldFrame, view: CameraView, now: number): readonly DrawnAvatar[] {
+  function placeActors(input: WorldFrame, center: Pos, view: CameraView, now: number): readonly DrawnAvatar[] {
     if (now - lastMotion >= 120) selfMoving = null
     const { originX, originY, tileSizePx: size } = view
     const ordered = [input.self, ...input.others.filter(look => chases.has(look.accountId))]
@@ -158,7 +162,7 @@ export async function mountWorldCanvas(
     for (const look of ordered) {
       const { accountId: id, tile } = look
       const self = look === input.self
-      let pos = input.center
+      let pos = center
       let movingSince = selfMoving
       if (!self) {
         const previous = chases.get(id)
@@ -193,9 +197,16 @@ export async function mountWorldCanvas(
   }
 
   function draw(now: number): void {
-    if (!frame) return
-    const view = cameraView(frame.center, width, height, window.devicePixelRatio || 1, grid.tileSizePx)
+    if (!frame || !path) return
+    // 本人、镜头和点选坐标共用一次采样。画布空闲时无需持续请求动画帧。
+    const center = pilotPosition(path, now)
+    const view = cameraView(center, width, height, window.devicePixelRatio || 1, grid.tileSizePx)
     if (!view) { painted = null; return }
+    if (lastCenter && (center.x !== lastCenter.x || center.y !== lastCenter.y)) {
+      if (selfMoving === null || now - lastMotion >= 120) selfMoving = now
+      lastMotion = now
+    }
+    lastCenter = center
     fit(canvas, view.width, view.height)
     fit(buffer.canvas, view.bufferWidth, view.bufferHeight)
     fit(shade.canvas, view.bufferWidth, view.bufferHeight)
@@ -207,7 +218,7 @@ export async function mountWorldCanvas(
         (targetMark.paintedAt !== null && now - targetMark.paintedAt >= 500))) targetMark = null
     for (const [id, hit] of hits) if (now - hit.at >= 900) hits.delete(id)
     for (const [id, b] of bubbles) if (now - b.at >= b.durationMs) bubbles.delete(id)
-    const actors = placeActors(frame, view, now)
+    const actors = placeActors(frame, center, view, now)
     paintWorld(buffer, shade, grid, view, frame, art, atlas, actors, sky.value, now, rejection)
     // 本地短暂指示已点选的落点，不预测服务器接受与否，也不修改路线。
     if (targetMark) {
@@ -233,14 +244,14 @@ export async function mountWorldCanvas(
       delete canvas.dataset.targetAt
     }
     Object.assign(canvas.dataset, {
-      selfX: frame.center.x, selfY: frame.center.y, tileX: frame.self.tile.x, tileY: frame.self.tile.y,
+      selfX: center.x, selfY: center.y, tileX: frame.self.tile.x, tileY: frame.self.tile.y,
       originX: view.originX, originY: view.originY, tileSize: view.tileSizePx, scale: view.scale, dpr: view.dpr
     })
     scheduleNext(now)
   }
 
   function scheduleNext(now: number): void {
-    if (selfMoving !== null || rejection || hits.size ||
+    if ((path && now < path.start + path.duration) || selfMoving !== null || rejection || hits.size ||
         [...chases.values()].some(chase => chase.movingSince !== null)) return wake()
     let next = (sky?.at ?? now) + 30_000
     if (targetMark && targetMark.paintedAt !== null) next = Math.min(next, targetMark.paintedAt + 500)

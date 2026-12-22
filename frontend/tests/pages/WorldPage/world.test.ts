@@ -70,7 +70,7 @@ it('从确认格重放冻结队列，停步、结算、同序号退回都只改�
 })
 
 describe('键盘意图和主控时限', () => {
-  it('短按只发一步，长按转向后一拍生效，最后松键仍可急停', () => {
+  it('短按只发一步，长按转向后一拍生效，确认积压时松键仍可急停', () => {
     const { sender, frames, frame } = connect()
     const { result } = renderHook(() => usePilotMovement(grid, rules, true, false, sender))
     down()
@@ -78,9 +78,9 @@ describe('键盘意图和主控时限', () => {
     up()
     expect(frames).toHaveLength(1)
     advance(300)
-    expect(result.current).toEqual({ x: 6.5, y: 5.5 })
+    expect(result.current?.center).toEqual({ x: 6.5, y: 5.5 })
     act(() => frame({ kind: 'Status', self, revision, resolvedThrough: seq(1) }))
-    expect(result.current).toEqual({ x: 5.5, y: 5.5 })
+    expect(result.current).toEqual({ center: { x: 5.5, y: 5.5 }, motion: 'correct' })
     down()
     key('keydown', 'KeyD', { repeat: true })
     advance(80)
@@ -97,6 +97,63 @@ describe('键盘意图和主控时限', () => {
     down()
     advance(300)
     expect(frames).toHaveLength(4)
+  })
+
+  it.each([260, 420])('长按 %i ms 后松键，上一格回执早到或晚到都只走完已发出的步子', release => {
+    const { sender, frames, frame } = connect()
+    const { result } = renderHook(() => usePilotMovement(grid, rules, true, false, sender))
+    function confirm(n: number) {
+      const moved = { ...self, avatar: { ...self.avatar, tile: tile(5 + n, 5) } }
+      act(() => frame({ kind: 'Status', self: moved, revision, resolvedThrough: seq(n) }))
+    }
+    down()
+    advance(Math.min(release, 310))
+    if (release < 310) up()
+    advance(Math.max(0, 310 - release))
+    confirm(1)
+    advance(Math.max(0, release - 310))
+    if (release >= 310) up()
+    advance(150)
+    expect(result.current).toEqual({ center: { x: 7.5, y: 5.5 }, motion: 'walk' })
+    confirm(2)
+    advance(1000)
+    expect(frames.map(f => f.kind)).toEqual(['Walk', 'Walk'])
+    expect(result.current?.center).toEqual({ x: 7.5, y: 5.5 })
+  })
+
+  it('松键后回执持续积压，半拍后只发一次急停，等待期间不跳回旧格', () => {
+    const { sender, frames, frame } = connect()
+    const { result } = renderHook(() => usePilotMovement(grid, rules, true, false, sender))
+    down()
+    advance(260)
+    up()
+    advance(114)
+    expect(frames).toHaveLength(2)
+    advance(1)
+    expect(frames.at(-1)).toMatchObject({ kind: 'StopWalk', seq: 3 })
+    expect(result.current?.motion).toBe('hold')
+    act(() => frame({ kind: 'Status', revision, self, resolvedThrough: seq(3) }))
+    expect(result.current?.motion).toBe('correct')
+    advance(500)
+    expect(frames).toHaveLength(3)
+  })
+
+  it('再次按键会取消旧的积压检查，Esc 仍能急停，超时解除画面冻结但不放行未确认的输入', () => {
+    const { sender, frames } = connect()
+    const { result } = renderHook(() => usePilotMovement(grid, rules, true, false, sender))
+    down()
+    advance(260)
+    up()
+    down('KeyS')
+    advance(120)
+    expect(frames).toHaveLength(2)
+    down('Escape')
+    expect(result.current?.motion).toBe('hold')
+    advance(500)
+    expect(result.current?.motion).toBe('correct')
+    down()
+    advance(500)
+    expect(frames.map(f => f.kind)).toEqual(['Walk', 'Walk', 'StopWalk'])
   })
 
   it('没有确认时最多四步，遮罩和失焦合并停步，收起后不复用旧键', () => {
@@ -133,7 +190,7 @@ describe('键盘意图和主控时限', () => {
     down()
     advance(600)
     expect(frames).toEqual([])
-    expect(result.current).toEqual({ x: 5.5, y: 5.5 })
+    expect(result.current?.center).toEqual({ x: 5.5, y: 5.5 })
   })
 
   it('临时控制恰到时限即停止，续期后须重新按键', () => {

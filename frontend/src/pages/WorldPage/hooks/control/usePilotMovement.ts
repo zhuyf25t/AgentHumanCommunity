@@ -5,13 +5,13 @@ import type { Tile } from '@/apis/world/objects/Tile'
 import type { Facing } from '@/apis/world/objects/movement/Facing'
 import type { WalkSeq } from '@/apis/world/objects/movement/WalkSeq'
 import { getLiveWorldSnap, subscribeLiveWorld, useLiveWorldSelect } from '@/features/world/stores/liveWorldStore'
-import { interpolate, nextTile, replayPending } from '../../functions/control/pilot'
+import { nextTile, replayPending } from '../../functions/control/pilot'
 import { worldControl } from '../../functions/control/worldControl'
 import { editing, worldKey } from '../../functions/control/worldKeys'
 import { tileCenter } from '../../functions/map/camera'
 import { canStand, portalAt } from '../../functions/map/terrain'
 import type { PendingStep } from '../../objects/PendingStep'
-import type { Pos } from '../../objects/map/Pos'
+import type { PilotTarget } from '../../objects/map/PilotTarget'
 import type { TerrainGrid } from '../../objects/map/TerrainGrid'
 
 function sendStep(send: WorldSender, direction: Facing, nowMs: number): PendingStep | null {
@@ -32,12 +32,12 @@ export type DoorControl = {
 export function usePilotMovement(
   grid: TerrainGrid | null, rules: GameRules | null,
   canMove: boolean, suspended: boolean, send: WorldSender, doors?: DoorControl
-): Pos | null {
+): PilotTarget | null {
   const latestDoors = useRef(doors)
   useLayoutEffect(() => { latestDoors.current = doors })
   const grant = useLiveWorldSelect(live => live.connection)
   const revision = useLiveWorldSelect(live => live.gate?.presence.revision)
-  const [position, setPosition] = useState<Pos | null>(null)
+  const [target, setTarget] = useState<PilotTarget | null>(null)
   const paused = useRef(suspended)
   const stopForOverlay = useRef<(() => void) | null>(null)
   const speed = rules?.walkSpeedTilesPerSec
@@ -49,7 +49,7 @@ export function usePilotMovement(
   }, [suspended])
 
   useLayoutEffect(() => {
-    setPosition(null)
+    setTarget(null)
     if (!grid || !canMove || !speed || !revision || send.kind !== 'pilot') return
     const terrain = grid
     const stepMs = Math.max(1, Math.round(1000 / speed))
@@ -59,32 +59,33 @@ export function usePilotMovement(
     let lastStep = -Infinity
     let repeat: number | undefined
     let deadline: number | undefined
-    let animation: number | undefined
+    let releaseGuard: number | undefined
+    let holdTimer: number | undefined
     let lastConfirmed: Tile | null = null
-    let sequenceLength = 0
     let disposed = false
 
-    function cancelFrame() {
-      if (animation !== undefined) cancelAnimationFrame(animation)
-      animation = undefined
+    function cancelReleaseGuard() {
+      window.clearTimeout(releaseGuard)
+      releaseGuard = undefined
     }
 
     function clearKeys() {
       held.clear()
-      sequenceLength = 0
+      cancelReleaseGuard()
       window.clearTimeout(repeat)
       repeat = undefined
     }
 
     function reset() {
       clearKeys()
-      cancelFrame()
+      window.clearTimeout(holdTimer)
+      holdTimer = undefined
       window.clearTimeout(deadline)
       pending = []
       lastStep = -Infinity
       stopSeq = null
       lastConfirmed = null
-      if (!disposed) setPosition(null)
+      if (!disposed) setTarget(null)
     }
 
     function currentTile() {
@@ -95,22 +96,10 @@ export function usePilotMovement(
       return control.avatar.tile
     }
 
-    function draw(from: Tile, to: Tile, start: number | null) {
-      cancelFrame()
-      const origin = tileCenter(from)
-      const next = tileCenter(to)
-      if (start === null || (origin.x === next.x && origin.y === next.y)) {
-        setPosition(next)
-        return
-      }
-      const begin = start
-      function frame() {
-        if (!currentTile()) { reset(); return }
-        const progress = (Date.now() - begin) / stepMs
-        setPosition(interpolate(origin, next, progress))
-        animation = progress < 1 ? requestAnimationFrame(frame) : undefined
-      }
-      frame()
+    function aim(tile: Tile, motion: PilotTarget['motion']) {
+      const center = tileCenter(tile)
+      setTarget(old => old?.motion === motion && old.center.x === center.x && old.center.y === center.y
+        ? old : { center, motion })
     }
 
     function sync() {
@@ -128,12 +117,21 @@ export function usePilotMovement(
       const replay = replayPending(tile, live.resolvedThrough, pending, stopSeq, t => canStand(terrain, t))
       pending = replay.remaining
       stopSeq = replay.stopSeq
-      if (predicting || !previous) {
-        draw(replay.from, replay.to, replay.startedAtMs)
+      if (pending.length < 2) cancelReleaseGuard()
+      if (stopSeq === null && holdTimer !== undefined) {
+        window.clearTimeout(holdTimer)
+        holdTimer = undefined
+      }
+      if (stopSeq !== null) {
+        aim(tile, holdTimer === undefined ? 'correct' : 'hold')
+      } else if (predicting) {
+        aim(replay.to, pending.length ? 'walk' : 'correct')
+      } else if (!previous) {
+        aim(tile, live.self?.route ? 'walk' : 'snap')
       } else if (previous.x !== tile.x || previous.y !== tile.y) {
         // 自动寻路只画已确认的相邻格。长距离纠偏直接回到真实位置。
         const adjacent = Math.abs(previous.x - tile.x) + Math.abs(previous.y - tile.y) === 1
-        draw(previous, tile, adjacent ? Date.now() : null)
+        aim(tile, adjacent ? 'walk' : 'snap')
       }
     }
 
@@ -146,6 +144,11 @@ export function usePilotMovement(
       if (!currentTile()) { reset(); return }
       if (seq === null) { reset(); sync(); return }
       stopSeq = seq
+      // 急停先定住画面，等停步回执再校正。超时只解除画面冻结，仍按序号拦截输入。
+      holdTimer = window.setTimeout(() => {
+        holdTimer = undefined
+        sync()
+      }, 2 * stepMs)
       sync()
     }
 
@@ -170,7 +173,6 @@ export function usePilotMovement(
         if (!step || !currentTile()) { reset(); sync(); return }
         pending = [...pending, step]
         lastStep = now
-        sequenceLength++
         sync()
       }
       if (held.size > 0) {
@@ -188,14 +190,21 @@ export function usePilotMovement(
       latestDoors.current?.cancel()
       if (action === 'close') { stop(true); return }
       if (held.has(e.code)) return
+      cancelReleaseGuard()
       held.set(e.code, action)
       if (repeat === undefined) pump()
     }
 
     function up(e: KeyboardEvent) {
       if (!held.delete(e.code) || held.size) return
-      if (sequenceLength > 1 || (sequenceLength > 0 && Date.now() - lastStep >= stepMs)) stop()
-      else clearKeys()
+      // 每条 Walk 只走一格。松键立即停发，让已起步的一格走完，避免取消半步再退回旧格。
+      clearKeys()
+      const oldest = pending[0]
+      if (!oldest || pending.length < 2 || stopSeq !== null) return
+      // 连走时上一格的回执常比下一步稍晚，给它半拍余量。确有积压时仍急停。
+      const grace = oldest.sentAtMs + 1.5 * stepMs - Date.now()
+      if (pending.length > 2 || grace <= 0) stop()
+      else releaseGuard = window.setTimeout(() => stop(), grace)
     }
 
     const interrupt = () => stop()
@@ -222,6 +231,6 @@ export function usePilotMovement(
     }
   }, [grid?.scene, grid?.cells, grid?.portals, grid?.width, grid?.height, speed, grant, revision, send, canMove])
 
-  return canMove && grid && rules ? position : null
+  return canMove && grid && rules ? target : null
 }
 

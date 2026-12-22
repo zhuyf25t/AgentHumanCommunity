@@ -71,7 +71,8 @@ export function ActionBar({ signedIn, control, nearby, delegation, refresh, open
 
   if (!signedIn) return null
   return <nav data-testid="action-bar" aria-label="世界动作"
-    className="absolute bottom-3 left-1/2 z-10 grid w-max max-w-[calc(100%-16px)] -translate-x-1/2 justify-items-center gap-1.5 pb-[env(safe-area-inset-bottom)]">
+    className="relative z-10 mb-3 grid w-max max-w-[calc(100%-16px)] shrink-0 justify-items-center gap-1.5 pb-[env(safe-area-inset-bottom)]
+      [@media(max-height:480px)]:flex flex-wrap items-center justify-center">
     {command.kind === 'failed' && <PixelPanel data-testid="delegation-error" role="alert" className="px-3 py-1 text-xs text-danger!">
       {delegationFailure(command.failure)}
     </PixelPanel>}

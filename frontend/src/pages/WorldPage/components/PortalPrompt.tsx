@@ -12,7 +12,7 @@ export function PortalPrompt({ portal, canUse }: {
   const tile = useLiveWorldSelect(live => live.self?.avatar.tile)
   if (!portal.choices.length && !portal.notice) return null
   return <PixelPanel data-testid="portal-prompt"
-    className="absolute bottom-[158px] left-1/2 z-10 grid @max-[864px]:bottom-[34%] w-max max-w-[94%] -translate-x-1/2 gap-1.5 p-2 text-center text-xs">
+    className="relative z-10 grid w-max max-w-[94%] shrink-0 gap-1.5 p-2 text-center text-xs">
     <div className="flex flex-wrap justify-center gap-1.5">
       {tile && portal.choices.map(({ entrance, destination }) => {
         const direction = entrance.y < tile.y ? '北' : entrance.y > tile.y ? '南' : entrance.x < tile.x ? '西' : '东'

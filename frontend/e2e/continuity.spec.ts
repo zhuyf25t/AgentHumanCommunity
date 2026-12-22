@@ -1,4 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
+import { TileSchema } from '../src/apis/world/objects/Tile'
+import { canStand } from '../src/pages/WorldPage/functions/map/terrain'
+import { parseTerrainGrid } from '../src/pages/WorldPage/functions/map/tiledMap'
 import { submit } from './http'
 import { current, navigate, observe, requireValue, waitForRole, withPlayers, type Fixture } from './players'
 import { canvas, clickTile, enter, teleport, tile, waitTile } from './world'
@@ -25,6 +28,80 @@ async function walking({ browser, baseURL }: Fixture) {
     }
     // 每次走路都换了位置版本，画布必须一直是同一个元素，否则玩家会看到整屏闪白。
     expect(await canvas(page).evaluate((now, before) => now === before, first)).toBe(true)
+  })
+}
+
+async function sceneGrid(page: Page) {
+  const { release, maps, rules } = requireValue(observe(page).welcome).info
+  const map = requireValue(maps.find(m => m.scene === scene(page)))
+  const root = '/assets/' + release + '/scenes/' + map.scene
+  const response = await page.request.get(root + '/map.tmj')
+  const parsed = parseTerrainGrid(await response.text(), release, map, [])
+  if (parsed.kind === 'invalid') throw new Error(parsed.reason)
+  return { root, grid: parsed.grid, rules }
+}
+
+async function inspecting({ browser, baseURL }: Fixture) {
+  await withPlayers(browser, baseURL, 1, async pages => {
+    const page = requireValue(pages[0])
+    await enter(page)
+    const { root, grid } = await sceneGrid(page)
+    const points = await (await page.request.get(root + '/inspect.json')).json()
+    const point = TileSchema.parse(points[0].tile)
+    const { x, y } = point
+    const stand = [tile(x + 1, y), tile(x - 1, y), tile(x, y + 1), tile(x, y - 1)].find(t => canStand(grid, t))
+    await teleport(page, requireValue(stand, '查看点旁没有可站立的格子'))
+    const toggle = page.getByTestId('chat-toggle')
+    if (await toggle.getAttribute('aria-expanded') === 'true') await toggle.click()
+    await clickTile(page, point)
+    const detail = page.getByRole('dialog', { name: '查看场景细节' })
+    await expect(detail).toBeVisible()
+    for (const [width, height] of [[1440, 900], [320, 568], [640, 360]] as const) {
+      await page.setViewportSize({ width, height })
+      const box = requireValue(await detail.boundingBox() ?? undefined)
+      const bar = requireValue(await page.getByTestId('action-bar').boundingBox() ?? undefined)
+      expect(box.y).toBeGreaterThanOrEqual(0)
+      expect(box.y + box.height).toBeLessThan(bar.y)
+      await detail.getByRole('button', { name: '关闭' }).click({ trial: true })
+    }
+    await detail.getByRole('button', { name: '关闭' }).click()
+    await expect(detail).toHaveCount(0)
+  })
+}
+
+async function releasing({ browser, baseURL }: Fixture) {
+  await withPlayers(browser, baseURL, 1, async pages => {
+    const page = requireValue(pages[0])
+    await enter(page)
+    // 从当前地图找一段直路，重绘校园后不依赖固定测试坐标。
+    const { grid: { width, cells }, rules } = await sceneGrid(page)
+    const origin = cells.findIndex((_, i) => [0, 1, 2, 3, 4, 5].every(j => cells[i - j * width] === 'Walkable'))
+    expect(origin, '找不到直路').toBeGreaterThanOrEqual(0)
+    const start = tile(origin % width, Math.floor(origin / width))
+    await teleport(page, start)
+    const track = await canvas(page).evaluateHandle(el => {
+      const samples: number[] = []
+      const watcher = new MutationObserver(() => samples.push(Number(el.getAttribute('data-origin-y'))))
+      watcher.observe(el, { attributes: true, attributeFilter: ['data-origin-y'] })
+      return { watcher, samples }
+    })
+    const before = observe(page).sent.length
+    const stepMs = 1000 / rules.walkSpeedTilesPerSec
+    await page.keyboard.press('ArrowUp', { delay: 1.7 * stepMs })
+    const sent = observe(page).sent.slice(before)
+    const count = sent.filter(f => f.kind === 'Walk').length
+    expect(count).toBeGreaterThanOrEqual(2)
+    const end = tile(start.x, start.y - count)
+    await waitTile(page, end)
+    await expect(canvas(page)).toHaveAttribute('data-self-y', String(end.y + 0.5))
+    const ys = await track.evaluate(({ watcher, samples }) => {
+      watcher.disconnect()
+      return samples
+    })
+    await track.dispose()
+    expect(ys.length).toBeGreaterThan(2)
+    expect(ys).toEqual([...ys].sort((a, b) => b - a))
+    expect(observe(page).sent.slice(before).map(f => f.kind)).toEqual(Array(count).fill('Walk'))
   })
 }
 
@@ -86,6 +163,8 @@ async function secondWindow({ browser, baseURL }: Fixture) {
 }
 
 test('连续点地走路时画布不重建', walking)
+test('场景说明避开底部操作栏，横竖屏都可关闭', inspecting)
+test('长按方向键后松开，镜头不倒退且落点与服务端一致', releasing)
 test('点远处的门走过去就过门，键盘走进门也一样', doors)
 test('从聊天页回来时收回自己留下的旧连接', returning)
 test('另一个窗口正在操控时不抢', secondWindow)

@@ -45,7 +45,8 @@ export default function WorldPage() {
   }, [])
   if (send.kind === 'occupied' && !recovering) return <OccupiedNotice takeOver={send.takeOver} />
   return <main data-testid="world-page" className="fixed inset-0 flex overflow-hidden bg-ground text-text">
-    <section className="@container relative min-w-0 flex-1">
+    {/* 画布铺满世界区域。场景说明、门口提示与操作栏按实际高度从底部向上排列。 */}
+    <section className="@container relative flex min-w-0 flex-1 flex-col items-center justify-end gap-2">
       {location.kind === 'waiting' && <div className="absolute inset-0 grid place-content-center justify-items-center gap-3 text-sm text-muted">
         <p role="status">{location.notice}</p>
         {location.retry && <PixelButton onClick={location.retry}>重试</PixelButton>}

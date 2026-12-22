@@ -68,7 +68,7 @@ function WorldStatus({ info, connection, nearby, away, grid, terrainError }:
   const scene = grid ? sceneName(grid.scene) : '加载地图中'
   return <p data-testid="world-status" title={grid?.attribution}
     className={`pointer-events-none absolute bottom-3 left-3 z-[5] m-0 flex items-center gap-1.5 rounded-[3px] border border-edge/30 bg-panel/90 px-2 py-0.5 text-[11px] leading-4 ${problem
-      ? 'font-bold text-danger @max-[800px]:bottom-auto @max-[800px]:top-[190px]' : 'text-muted @max-[800px]:hidden'}`}>
+      ? 'font-bold text-danger @max-[800px]:bottom-auto @max-[800px]:top-[190px]' : 'text-muted @max-[800px]:hidden [@media(max-height:480px)]:bottom-[84px]'}`}>
     <span aria-hidden="true" className={`size-2 rounded-[1px] ${connection.kind === 'live' ? 'bg-forming' : problem ? 'bg-danger' : 'bg-settled'}`} />
     <span>{sky.label}</span>
     <span>{scene}</span>
@@ -124,11 +124,13 @@ export function WorldViewport(props: Props) {
   const { info, grid, art, terrainError, control, connection, canvas, send, suspended, doors } = props
   const host = useRef<HTMLDivElement>(null)
   const revision = useLiveWorldSelect(live => live.gate?.presence.revision)
+  const routing = useLiveWorldSelect(live => !!live.self?.route)
   const { rules, mine, visible, avatars, looks, circles } = useSceneFrame(props)
-  const position = usePilotMovement(grid, rules, control.canMove && !!mine, suspended, send, doors)
+  const pilot = usePilotMovement(grid, rules, control.canMove && !!mine, suspended, send, doors)
+  // MoveTo 换版本时，首个 Status 可能已经走了一格。输入钩子重置期间也要连续绘制这一步。
   const latest = useMemo<WorldFrame | null>(() => looks && mine ? {
-    ...looks, center: position ?? tileCenter(mine.tile), visible, circles
-  } : null, [mine, position, looks, visible, circles])
+    ...looks, ...(pilot ?? { center: tileCenter(mine.tile), motion: routing ? 'walk' : 'snap' }), visible, circles
+  } : null, [mine, pilot, routing, looks, visible, circles])
   const frame = useSteadyFrame(latest, revision)
   const rendering = useWorldCanvas(host, canvas, grid, art, frame)
   const [inspect, setInspect] = useState<{ tile: Tile; text: string; source: SceneArt } | null>(null)
@@ -210,19 +212,25 @@ export function WorldViewport(props: Props) {
 
   const error = info.kind === 'failed' ? describeFailure(info.failure) : rendering.error ?? (!grid && terrainError)
   const retry = info.kind === 'failed' ? retryWorldInfo : rendering.error ? rendering.retry : props.onRetryTerrain
-  return <section data-testid="world-viewport" aria-label="当前场景" className="absolute inset-0 bg-ground">
-    <div ref={host} className="absolute inset-0" onClick={pick} />
-    {rendering.ready && frame && <ScreenReaderList frame={frame} />}
-    {!rendering.ready && <div className="pointer-events-none absolute inset-0 grid place-items-center">
-      {error ? <PixelPanel role="alert" className="pointer-events-auto max-w-xs space-y-3 p-4 text-center text-sm">
-        <p>{error}</p>
-        {retry && <PixelButton onClick={retry}>重试</PixelButton>}
-      </PixelPanel> : <p role="status" className="text-sm text-muted">{mine ? '正在绘制地图…' : '正在确认角色位置…'}</p>}
-    </div>}
+  return <>
+    <section data-testid="world-viewport" aria-label="当前场景" className="absolute inset-0 bg-ground">
+      <div ref={host} className="absolute inset-0" onClick={pick} />
+      {rendering.ready && frame && <ScreenReaderList frame={frame} />}
+      {!rendering.ready && <div className="pointer-events-none absolute inset-0 grid place-items-center">
+        {error ? <PixelPanel role="alert" className="pointer-events-auto max-w-xs space-y-3 p-4 text-center text-sm">
+          <p>{error}</p>
+          {retry && <PixelButton onClick={retry}>重试</PixelButton>}
+        </PixelPanel> : <p role="status" className="text-sm text-muted">{mine ? '正在绘制地图…' : '正在确认角色位置…'}</p>}
+      </div>}
+      <WorldStatus info={info} connection={connection} grid={grid} terrainError={terrainError}
+        nearby={avatars.length} away={control.away && connection.kind === 'live'} />
+    </section>
     {inspectHere && inspect && grid && <aside role="dialog" aria-label="查看场景细节"
-      className={pixelPanelClass + ' absolute inset-x-4 bottom-24 z-10 mx-auto max-w-xs space-y-3 p-4 text-sm'}>
-      <p className="break-words">{inspect.text}</p>
-      <div className="flex justify-end gap-2">
+      className={pixelPanelClass + ' relative z-[15] flex min-h-0 w-[calc(100%-24px)] max-w-xs flex-col gap-3 p-4 text-sm ' +
+        '[@media(max-height:640px)]:max-w-md [@media(max-height:640px)]:flex-row [@media(max-height:640px)]:p-2 ' +
+        '[@media(max-height:480px)]:py-1! [@media(max-height:480px)]:text-[13px] [@media(max-height:480px)]:leading-4'}>
+      <p className="min-h-0 min-w-0 overflow-y-auto break-words">{inspect.text}</p>
+      <div className="flex shrink-0 items-center justify-end gap-2">
         {control.canMove && canStand(grid, inspect.tile) && <PixelButton onClick={() => {
           setInspect(null)
           void walk(inspect.tile)
@@ -230,7 +238,5 @@ export function WorldViewport(props: Props) {
         <PixelButton onClick={() => setInspect(null)}>关闭</PixelButton>
       </div>
     </aside>}
-    <WorldStatus info={info} connection={connection} grid={grid} terrainError={terrainError}
-      nearby={avatars.length} away={control.away && connection.kind === 'live'} />
-  </section>
+  </>
 }

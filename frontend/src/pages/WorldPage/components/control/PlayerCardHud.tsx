@@ -112,7 +112,7 @@ export function PlayerCardHud({ session, rules, control, mp, cooldownUntil }: {
         </>}
     </PixelPanel>
   }
-  return <PixelPanel data-testid="player-card" className={position + ' w-[288px] max-w-[calc(100%-24px)] p-2 @max-[640px]:w-[236px]'}>
+  return <PixelPanel data-testid="player-card" className={position + ' w-[288px] max-w-[calc(100%-24px)] p-2 @max-[640px]:w-[236px] @max-[340px]:max-w-[calc(100%-104px)]'}>
     <div className="flex items-start gap-2">
       <div className={'relative shrink-0 rounded-[4px] border-2 p-0.5 ' + (label.tone === 'agent' ? 'border-agent' : 'border-edge')}>
         {face ? <SpriteFace skinId={face.skinId} className="size-11 rounded-[2px] bg-raise-2 @max-[640px]:size-10" />

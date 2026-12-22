@@ -1,9 +1,11 @@
 import { type AvatarLook } from './AvatarLook'
 import { type CircleShape } from './CircleShape'
 import { type Pos } from '../../../objects/map/Pos'
+import type { PilotTarget } from '../../../objects/map/PilotTarget'
 
 export type WorldFrame = Readonly<{
   center: Pos
+  motion?: PilotTarget['motion']
   self: AvatarLook
   others: readonly AvatarLook[]
   circles: readonly CircleShape[]
