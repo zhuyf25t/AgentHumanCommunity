@@ -16,6 +16,7 @@ import { ZoneIdSchema } from '@/apis/world/objects/campus/ZoneId'
 import type { LiveWorld } from '@/features/world/objects/LiveWorld'
 import { CampusAtlas } from '@/pages/WorldPage/components/CampusAtlas'
 import { loadAtlasArt, RegionsSchema } from '@/pages/WorldPage/components/CampusAtlas/atlasArt'
+import { CARD_WIDTH, cardPlace, mapBox, zoneSpot } from '@/pages/WorldPage/components/CampusAtlas/atlasLayout'
 import { useCampusAtlas } from '@/pages/WorldPage/components/CampusAtlas/useCampusAtlas'
 import { worldControl } from '@/pages/WorldPage/functions/control/worldControl'
 import type { TravelController } from '@/pages/WorldPage/hooks/travel/useTravel'
@@ -118,12 +119,15 @@ it('同名两区按 ID 分别选择，维护、满员、旁观和余额不足禁
   const enter = vi.fn()
   const refresh = vi.fn()
   const screen = render(<CampusAtlas kind="select" snapshot={atlas} rules={rules} refresh={refresh} enter={enter} />)
-  const confirm = screen.getByTestId('atlas-confirm')
+  await screen.findByTestId('atlas-region-open')
+  expect(screen.queryByTestId('atlas-confirm')).toBeNull()
+  // closed、full 在底图里没有轮廓，仍须能选到。
   for (const zone of ['closed', 'full']) {
     fireEvent.click(screen.getByTestId('atlas-zone-' + zone))
-    expect(confirm.hasAttribute('disabled')).toBe(true)
+    expect(screen.getByTestId('atlas-confirm').hasAttribute('disabled')).toBe(true)
   }
-  fireEvent.click(await screen.findByTestId('atlas-region-open'))
+  fireEvent.click(screen.getByTestId('atlas-region-open'))
+  const confirm = screen.getByTestId('atlas-confirm')
   expect(confirm.hasAttribute('disabled')).toBe(false)
   expect(enter).not.toHaveBeenCalled()
   fireEvent.click(confirm)
@@ -138,11 +142,44 @@ it('同名两区按 ID 分别选择，维护、满员、旁观和余额不足禁
   expect(refresh).toHaveBeenCalledOnce()
 })
 
+it('图上每个片区都是带名字、状态和人数的按钮，选中后焦点进卡片，Esc 关闭并还回焦点', async () => {
+  const enter = vi.fn()
+  const screen = render(<CampusAtlas kind="select" snapshot={atlas} rules={rules} refresh={vi.fn()} enter={enter} />)
+  const pin = await screen.findByRole('button', { name: '同名，开放，1/100 人' })
+  expect(pin.getAttribute('data-testid')).toBe('atlas-zone-open')
+  fireEvent.click(pin)
+  expect(pin.getAttribute('aria-expanded')).toBe('true')
+  expect(document.activeElement).toBe(screen.getByRole('dialog', { name: '进入同名' }))
+  fireEvent.keyDown(window, { key: 'Escape' })
+  expect(screen.queryByTestId('atlas-selection')).toBeNull()
+  expect(document.activeElement).toBe(pin)
+  expect(enter).not.toHaveBeenCalled()
+})
+
+it('进入卡片留在区域内且不盖住所选片区，标牌落在片区上沿', () => {
+  const picture = { width: 2192, height: 2416 }
+  const polygon = [{ x: 1124, y: 505 }, { x: 2000, y: 505 }, { x: 2000, y: 1156 }, { x: 1124, y: 1156 }]
+  const spot = zoneSpot(polygon, picture)
+  expect(spot.pin.y * picture.height).toBeLessThan(505 + 0.16 * (1156 - 505))
+  for (const [width, height] of [[2536, 1340], [1342, 672], [976, 544], [820, 294]] satisfies [number, number][]) {
+    const box = mapBox({ width, height }, picture)
+    const place = cardPlace({ width, height }, box, spot)
+    if (place.kind !== 'beside') throw new Error('宽屏应贴在片区侧面')
+    expect(box.left).toBeGreaterThanOrEqual(300)
+    expect(place.left).toBeGreaterThanOrEqual(0)
+    expect(place.left + CARD_WIDTH).toBeLessThanOrEqual(width)
+    if (place.side === 'right') expect(place.left).toBeGreaterThan(box.left + spot.right * box.width)
+    else expect(place.left + CARD_WIDTH).toBeLessThan(box.left + spot.left * box.width)
+  }
+  expect(cardPlace({ width: 366, height: 580 }, mapBox({ width: 366, height: 580 }, picture), spot).kind).toBe('bottom')
+})
+
 it('底图失败仍可用片区列表选择，预览不显示人数和入口', async () => {
   getImage.mockRejectedValueOnce(new Error('无法加载'))
   const enter = vi.fn()
   const screen = render(<CampusAtlas kind="select" snapshot={atlas} rules={rules} refresh={vi.fn()} enter={enter} />)
   expect(await screen.findByText('校园底图暂时不可用')).toBeTruthy()
+  expect(screen.getByRole('group', { name: '片区列表' })).toBeTruthy()
   fireEvent.click(screen.getByTestId('atlas-zone-open'))
   fireEvent.click(screen.getByTestId('atlas-confirm'))
   expect(enter).toHaveBeenCalledOnce()
