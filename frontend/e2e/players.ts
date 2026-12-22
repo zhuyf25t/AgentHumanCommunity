@@ -4,7 +4,7 @@ import type { TabRole } from '../src/apis/realtime/objects/TabRole'
 import { ClientFrameSchema, type ClientFrame } from '../src/apis/realtime/objects/apiTypes/ClientFrame'
 import { ServerFrameSchema, type ServerFrame } from '../src/apis/realtime/objects/apiTypes/ServerFrame'
 import { parseStrictJson } from '../src/platform/http/parseStrictJson'
-import { api, credentials } from './http'
+import { api, credentials, status } from './http'
 import { base, frontend } from './local'
 
 export type Fixture = { browser: Browser; baseURL: string | undefined }
@@ -166,6 +166,14 @@ export async function navigate(page: Page, path: string, role?: TabRole) {
   }
 }
 
+// 关掉页面后，角色还会在原地留 45 秒。先离场，下一个测试才不会撞上这些人。
+async function leave(context: BrowserContext, state: Observation) {
+  if (!state.lease || !state.status) return
+  await status(context, {
+    operation: 'LeaveWorld', lease: state.lease, input: { expected: state.status.revision }
+  }).catch(() => undefined)
+}
+
 export async function contexts(
   browser: Browser, baseURL: string | undefined, count: number,
   run: (contexts: readonly BrowserContext[]) => Promise<void>, options: BrowserContextOptions = {}
@@ -173,6 +181,7 @@ export async function contexts(
   if (frontend(baseURL).origin !== base.origin) throw new Error('测试来源不一致')
   const all: BrowserContext[] = []
   const states: Observation[] = []
+  const seats: { context: BrowserContext; state: Observation }[] = []
   try {
     for (let i = 0; i < count; i++) {
       const context = await browser.newContext({
@@ -180,7 +189,11 @@ export async function contexts(
         deviceScaleFactor: 1, ...options, baseURL: base.origin
       })
       all.push(context)
-      context.on('page', page => states.push(listen(page)))
+      context.on('page', page => {
+        const state = listen(page)
+        states.push(state)
+        seats.push({ context, state })
+      })
     }
     await run(all)
     expect(states.flatMap(s => [...s.errors]), '页面、服务和协议异常').toEqual([])
@@ -189,11 +202,13 @@ export async function contexts(
       contentType: 'application/json',
       body: JSON.stringify(states.map(s => ({
         role: s.role, connection: s.generation, term: s.term, lease: Boolean(s.lease),
-        position: s.status?.self.avatar.tile, errors: [...s.errors], frames: s.sent.length
+        position: s.status?.self.avatar.tile, others: s.roster?.avatars.map(avatar => avatar.tile),
+        errors: [...s.errors], frames: s.sent.length
       })))
     })
     throw error
   } finally {
+    await Promise.all(seats.map(({ context, state }) => leave(context, state)))
     await Promise.all(all.map(context => context.close()))
   }
 }

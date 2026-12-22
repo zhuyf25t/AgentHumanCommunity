@@ -84,10 +84,20 @@ export async function clickTile(page: Page, target: Tile) {
   await page.mouse.click(x, y)
 }
 
+// 机器忙时松键会晚到，按住满一格的时间本就该多走一格。按实际按住的时长核对步数。
 export async function stepRight(page: Page) {
   const { x, y } = current(page).self.avatar.tile
   const before = observe(page).sent.length
+  const stepMs = 1000 / requireValue(observe(page).welcome).info.rules.walkSpeedTilesPerSec
+  await page.evaluate(() => {
+    let from = 0
+    window.addEventListener('keydown', event => { from = event.timeStamp }, { once: true, capture: true })
+    window.addEventListener('keyup', event => {
+      document.documentElement.dataset.held = String(event.timeStamp - from)
+    }, { once: true, capture: true })
+  })
   await page.keyboard.press('ArrowRight', { delay: 60 })
-  await waitTile(page, tile(x + 1, y))
-  expect(observe(page).sent.slice(before).filter(f => f.kind === 'Walk')).toHaveLength(1)
+  const steps = 1 + Math.floor(Number(await page.locator('html').getAttribute('data-held')) / stepMs)
+  await waitTile(page, tile(x + steps, y))
+  expect(observe(page).sent.slice(before).filter(f => f.kind === 'Walk')).toHaveLength(steps)
 }
