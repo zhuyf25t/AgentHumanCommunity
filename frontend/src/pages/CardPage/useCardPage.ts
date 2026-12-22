@@ -103,7 +103,8 @@ export function useCardPage(accountId: AccountId) {
           setSkins(result.result.length ? { kind: "ready", data: result.result } : { kind: "empty" })
         } else if (!expireSession(result.failure, accountId, version)) {
           if (result.failure.kind === "transport") offline = true
-          setSkins(result)
+          // 后台刷新失败不收走已经列出来的形象，与名片一致。
+          setSkins(prev => prev.kind === "ready" ? prev : result)
         }
       })
     ])

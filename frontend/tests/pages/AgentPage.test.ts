@@ -130,6 +130,20 @@ it("clears secrets on pagehide and invalidates a late write even before unmount"
   expect(getPairingCode(me.id)).toBeNull()
 })
 
+it("keeps waiting for the Agent when a status check is throttled", async () => {
+  rememberPairingCode(me.id, issue, false)
+  vi.spyOn(GetAgentLinkAPI.prototype, "send").mockResolvedValueOnce(ok({ paired: false }))
+    .mockResolvedValueOnce({ kind: "failed", failure: { kind: "command", error: { kind: "RateLimited", retryAfterMs: 400 } } })
+    .mockResolvedValue(ok(paired))
+  const { result } = renderHook(() => usePairing(me.id))
+  await tick()
+  await tick(3_000)
+  expect(result.current.link).toEqual({ kind: "ready", data: { paired: false } })
+  expect(result.current.pairedNotice).toBe(false)
+  await tick(5_000)
+  expect(result.current.pairedNotice).toBe(true)
+})
+
 it("cancels replace without issuing and ignores a delayed poll after successful revocation", async () => {
   const delayed = deferred<Outcome<AgentLink>>()
   const read = vi.spyOn(GetAgentLinkAPI.prototype, "send")

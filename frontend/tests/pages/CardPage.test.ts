@@ -85,6 +85,16 @@ export async function checkCardConflict() {
 
 it("preserves the draft on a decision conflict and allows rejection", checkCardConflict)
 
+it("keeps the listed skins when a background refresh fails", async () => {
+  const { skins } = setup()
+  const { result } = renderHook(() => useCardPage(me.id))
+  await tick()
+  skins.mockResolvedValue({ kind: "failed", failure: { kind: "transport", reason: "network", message: "断网" } })
+  await tick(30_000)
+  expect(skins).toHaveBeenCalledTimes(2)
+  expect(result.current.skins).toEqual({ kind: "ready", data: [original, owl] })
+})
+
 it("uses only ChangeSkin for a skin change, rejects concurrent decisions and ignores stale poll data", async () => {
   const { get, changeSkin, save, decide } = setup()
   const stale = deferred<Outcome<PlayerCard>>()

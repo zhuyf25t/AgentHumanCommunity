@@ -9,6 +9,7 @@ import type { CommandState } from "../../../platform/async/CommandState"
 import type { Resource } from "../../../platform/async/Resource"
 import { useVisiblePoll } from "../../../platform/browser/useVisiblePoll"
 import type { Failure } from "../../../platform/http/Failure"
+import { isThrottled } from "../../../platform/http/isThrottled"
 import { pairingStatus } from "../functions/pairingStatus"
 import { clearPairingCode, expirePairingCode, getPairingCode, rememberPairingCode, usePairingCode } from "../pairingCodeStore"
 
@@ -42,6 +43,8 @@ export function usePairing(accountId: AccountId) {
     if (!current() || !valid() || sequence.current !== id || getPairingCode(accountId) !== original) return false
     if (result.kind === "failed") {
       if (denied(result.failure)) return false
+      // 等 Agent 来配对时碰上限流，过几秒接着问。停下来就不知道配没配上了。
+      if (isThrottled(result) && original?.kind === "issued") return "transport"
       setLink(result)
       return result.failure.kind === "transport" && original?.kind === "issued" ? "transport" : false
     }
