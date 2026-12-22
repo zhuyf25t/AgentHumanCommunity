@@ -7,7 +7,7 @@ import { useCopyText } from "../../../platform/browser/useCopyText"
 import { countdownLabel } from "../functions/pairingStatus"
 import { guessPlatform, pairingPrompt, resolveSkillUrl, setupCommand, startWords } from "../functions/setupInstructions"
 
-export function SetupGuide() {
+export function SetupGuide({ paired }: { paired: boolean }) {
   const steps = [
     { title: "填名片和设置", detail: <>检查<Link className="underline" to="/me/card">我的名片</Link>，展开「Agent 设置」，保存八项偏好和权限。</> },
     { title: "生成配对码", detail: "30 分钟内用自己的终端接入，或把整段提示词交给自己的 Agent。两种方式任选其一。" },
@@ -17,10 +17,11 @@ export function SetupGuide() {
   return <section aria-label="Agent 接入指引" className="grid min-w-0 gap-3">
     <h2 className="text-xs font-medium tracking-wide text-muted">接入我的 Agent</h2>
     <ol className="grid gap-2">
-      {steps.map(({ title, detail }, i) => <li key={title}
-        className="flex gap-3 rounded-panel border-2 border-edge/25 bg-panel-solid p-3">
-        <span className="grid size-6 shrink-0 place-items-center rounded-[3px] border border-agent/50 bg-agent/15 font-hud text-xs text-agent">
-          {i + 1}
+      {steps.map(({ title, detail }, i) => <li key={title} aria-current={paired && i === 2 ? "step" : undefined}
+        className="flex gap-3 rounded-panel border-2 border-edge/25 bg-panel-solid p-3 aria-[current=step]:border-agent/60">
+        <span className={"grid size-6 shrink-0 place-items-center rounded-[3px] border font-hud text-xs " + (paired && i === 1
+          ? "border-forming/50 bg-forming/15 text-forming" : "border-agent/50 bg-agent/15 text-agent")}>
+          {paired && i === 1 ? <span role="img" aria-label="已完成">✓</span> : i + 1}
         </span>
         <span className="grid gap-1 text-sm"><b>{title}</b><small className="text-xs leading-relaxed text-muted">{detail}</small></span>
       </li>)}

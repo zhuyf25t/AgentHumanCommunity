@@ -35,7 +35,8 @@ const missing: Outcome<never> = {
 const saved = StoredAgentSettingsSchema.parse({ settings: RECOMMENDED, updatedAt: new Date(now).toISOString() })
 
 function pairingPanel() {
-  return createElement(PairingPanel, { accountId: me.id, settingsOpen: false, onToggleSettings: vi.fn() })
+  return createElement(MemoryRouter, null,
+    createElement(PairingPanel, { accountId: me.id, settingsOpen: false, onToggleSettings: vi.fn() }))
 }
 
 export async function checkPairingAndDraft() {
@@ -137,6 +138,7 @@ it("cancels replace without issuing and ignores a delayed poll after successful 
   const revoke = vi.spyOn(RevokeAgentAPI.prototype, "send").mockResolvedValue(ok(undefined))
   render(pairingPanel())
   await tick()
+  expect(screen.getByTestId("agent-go-delegate").getAttribute("href")).toBe("/")
   fireEvent.click(screen.getByText("重新配对"))
   fireEvent.click(screen.getByText("取消"))
   expect(generate).not.toHaveBeenCalled()
@@ -152,6 +154,7 @@ it("cancels replace without issuing and ignores a delayed poll after successful 
   expect(revoke).toHaveBeenCalledTimes(1)
   await act(async () => delayed.finish(ok(paired)))
   expect(screen.getByTestId("agent-status").dataset.paired).toBe("false")
+  expect(screen.queryByTestId("agent-go-delegate")).toBeNull()
   expect(getPairingCode(me.id)).toBeNull()
 })
 
