@@ -9,6 +9,7 @@ import { PixelPanel } from '@/components/ui/PixelPanel'
 import { useMediaQuery } from '@/platform/browser/useMediaQuery'
 import { teleportFailure, teleportPreview } from '../../functions/control/teleport'
 import { landingNear } from '../../functions/map/crowds'
+import { doorstep } from '../../functions/map/doorLabels'
 import { parseTileInput } from '../../functions/map/mapProjection'
 import { canStand, portalAt } from '../../functions/map/terrain'
 import { travelBusy } from '../../hooks/travel/useTravel'
@@ -20,6 +21,7 @@ import type { WorldControl } from '../../objects/WorldControl'
 import type { SceneArt } from '../../objects/map/SceneArt'
 import type { TerrainGrid } from '../../objects/map/TerrainGrid'
 import { TerrainPreview } from '../TerrainPreview'
+import { DoorLabels } from './DoorLabels'
 import { geometry } from './mapGeometry'
 import { useMapViewport } from './useMapViewport'
 
@@ -115,6 +117,8 @@ export function BigMapOverlay(props: Props) {
                   borderColor: style.color, borderStyle: style.dashed ? 'dashed' : 'solid' }}>
                 <span className="absolute inset-0 rounded-full" style={{ backgroundColor: style.color, opacity: style.fillAlpha }} />
               </span>)}
+            {grid && g.width > 0 && <DoorLabels grid={grid} width={g.width} height={g.height} disabled={pending}
+              onPick={door => { const step = doorstep(door, tile => canStand(grid, tile)); if (step) locate(step); else near(door) }} />}
             {groups.map(({ center, count }) =>
               <button key={[center.x, center.y].join(',')} type="button" data-testid="big-map-crowd" data-count={count}
                 title={count + ' 人在这附近，点一下选为目的地'} disabled={pending}
