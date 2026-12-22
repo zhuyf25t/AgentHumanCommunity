@@ -111,7 +111,8 @@ export function CircleDrawDialog({ onClose, refresh, paused = false }: Props) {
           ? '画好的那一刻，' + rules.circleRadius + ' 格内的人会自动收到邀请。有人接受，就开始 ' + rules.formingSec + ' 秒倒数；到时圈里至少有 ' + rules.settleQuorum + ' 人，圈就成了，会变成黄色。'
           : '正在获取画圈规则…'}
       </p>
-      {rules && !uncertain && <p role="status" data-testid="circle-around" data-count={around}
+      {/* 断线时不知道身边有谁，不能说「没有别人」。 */}
+      {rules && !uncertain && !paused && <p role="status" data-testid="circle-around" data-count={around}
         className={'mt-2 rounded-control border-l-2 px-2 py-1.5 text-xs leading-relaxed ' + (around ? 'border-forming bg-forming/10' : 'border-gold bg-gold/15')}>
         {around ? <>现在身边有 <b>{around}</b> 人，画好就会邀请他们。</>
           : <><b>现在身边没有别人。</b>没人接应，圈很快会散，MP 也不退。先走到人多的地方再画更好。</>}

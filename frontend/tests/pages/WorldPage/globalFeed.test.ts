@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 import { transferableAbortController } from 'node:util'
-import { act, cleanup, renderHook } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react'
+import { createElement } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { GlobalChatPageSchema } from '@/apis/community/objects/apiTypes/GlobalChatPage'
 import { GlobalEpochSchema } from '@/apis/community/objects/global/GlobalEpoch'
 import { GlobalLineSchema } from '@/apis/community/objects/global/GlobalLine'
 import { GlobalSpeechGateSchema } from '@/apis/community/objects/global/GlobalSpeechGate'
+import { GlobalChat } from '@/pages/WorldPage/components/GlobalChat'
 import { applyGlobalPage, applyGlobalPost, mergeLines, speakNote } from '@/pages/WorldPage/components/GlobalChat/mergeGlobalFeed'
 import { useGlobalChat, validateDraft } from '@/pages/WorldPage/components/GlobalChat/useGlobalChat'
 import { fixtures } from '../../apis/samples'
@@ -76,6 +78,20 @@ it('拒绝删除字符后才能提交的输入，允许 200 个 Unicode 码点',
   expect(validateDraft('a\u0001b').success).toBe(false)
   expect(validateDraft('🙂'.repeat(200)).success).toBe(true)
   expect(validateDraft('🙂'.repeat(201)).success).toBe(false)
+})
+
+it('按 Esc 放下全服输入框，方向键才能走路，草稿留着', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json(page([10]))))
+  render(createElement(GlobalChat, { accountId: account.id, visible: true }))
+  await act(async () => { await vi.advanceTimersByTimeAsync(0) })
+  const input = screen.getByTestId('global-input')
+  input.focus()
+  fireEvent.change(input, { target: { value: '大家好' } })
+  fireEvent.keyDown(input, { key: 'Escape', isComposing: true })
+  expect(document.activeElement).toBe(input)
+  fireEvent.keyDown(input, { key: 'Escape' })
+  expect(document.activeElement).not.toBe(input)
+  expect(input).toHaveProperty('value', '大家好')
 })
 
 export async function checkGlobalGap(): Promise<void> {

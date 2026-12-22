@@ -18,6 +18,7 @@ import { CircleDrawDialog } from '@/pages/WorldPage/components/social/CircleDraw
 import { InvitationPrompts } from '@/pages/WorldPage/components/social/InvitationPrompts'
 import { ReportForm } from '@/pages/WorldPage/components/social/ReportForm'
 import { circleBanner } from '@/pages/WorldPage/functions/social/circleBanner'
+import { circleStanding } from '@/pages/WorldPage/functions/social/circleStanding'
 import { invitableCircles } from '@/pages/WorldPage/functions/social/invitableCircles'
 import { inviteHint } from '@/pages/WorldPage/functions/social/inviteHint'
 import { withinReach } from '@/pages/WorldPage/functions/social/withinReach'
@@ -240,6 +241,16 @@ it('画圈前数得清会邀请到谁，没有圈可邀时说明原因', () => {
   expect(inviteHint(account.id, target, [mine])).toContain('等有人加入')
   expect(inviteHint(account.id, target, [{ ...mine, members: [account.id, target] }])).toContain('同一个圈')
   expect(inviteHint(account.id, target, [{ ...mine, phase: closed.phase }])).toContain('圈主')
+})
+
+it('圈的横幅说清谁能再请人', () => {
+  const mine = { ...closed, creator: account.id, members: [account.id, target] }
+  expect(circleStanding(account.id, 'member', mine, now)).toContain('只有你能请人')
+  expect(circleStanding(target, 'member', mine, now)).toContain('由圈主请人')
+  expect(circleStanding(target, 'visitor', mine, now)).toContain('要圈主邀请')
+  const waiting = { ...mine, phase: circle(3, { kind: 'Proposed', expiresAt: fixtures.expiresAt }).phase }
+  expect(circleStanding(account.id, 'member', waiting, now)).not.toContain('点人邀请')
+  expect(circleStanding(target, 'visitor', waiting, now)).toContain('凭邀请加入')
 })
 
 it('圈到点没成才说一声，几秒后收起；成圈、提前离开或走远都不提', () => {
