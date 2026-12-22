@@ -1,5 +1,6 @@
 import { Fragment, useLayoutEffect, useRef, useState } from 'react'
 import type { AccountId } from '../../../../apis/identity/objects/AccountId'
+import { useResize } from '../../../../platform/browser/useResize'
 import { describeFailure } from '../../../../platform/http/describeFailure'
 import type { MessageSeq } from '../../../../apis/chat/objects/MessageSeq'
 import { PixelButton } from '../../../../components/ui/PixelButton'
@@ -65,6 +66,8 @@ export function MessageHistory({me,peer,conversation}: Props): React.JSX.Element
     }
     settle(node)
   })
+  // 软键盘弹出或输入框长高会把列表压矮：原本看着最后一句的，仍看着最后一句。
+  useResize(scroll, node => { if (anchor.current?.bottom) node.scrollTop = node.scrollHeight })
   return <div ref={scroll} onScroll={e => settle(e.currentTarget)} aria-label="聊天记录"
     className="min-h-12 flex-1 overflow-y-auto overscroll-contain px-3 py-2 text-sm [overflow-anchor:none]">
     {(history.kind === 'loading' || history.kind === 'idle') && <p role="status" className="text-muted">正在加载聊天记录…</p>}

@@ -203,7 +203,7 @@ function PlayerCard({ accountId: id, at, onClose, refresh, onApproach, me }: Pro
         onClick={() => void accept(asked)}>接受搭话</PixelButton>}
       {relations && !friend && !blocked && !asked && <PixelButton data-testid="popover-greet" tone={tooFar ? 'plain' : 'primary'}
         disabled={busy || pending || tooFar !== 0} onClick={() => { setNote(''); void greet(id) }}>
-        {pending ? '等待回应' : '搭话'}
+        {pending ? '等待回应' : <>搭话{rules && ` · ${rules.acquaintCost} MP`}</>}
       </PixelButton>}
       {friend && !blocked && <PixelButton data-testid="popover-chat" tone={onApproach && tooFar ? 'plain' : 'primary'}
         onClick={() => { openThread(friend.conversation); onClose() }}>私聊</PixelButton>}

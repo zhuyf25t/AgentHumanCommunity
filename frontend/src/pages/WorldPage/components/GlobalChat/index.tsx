@@ -4,7 +4,9 @@ import type { AccountId } from '../../../../apis/identity/objects/AccountId'
 import { getSessionVersion } from '../../../../app/session/sessionStore'
 import { PixelButton } from '../../../../components/ui/PixelButton'
 import { openCard } from '../../../../features/profile/stores/cardDialogStore'
+import { codePoints } from '../../../../features/social/functions/socialText'
 import { useSocial } from '../../../../features/social/socialStore'
+import { useResize } from '../../../../platform/browser/useResize'
 import { describeFailure } from '../../../../platform/http/describeFailure'
 import type { Failure } from '../../../../platform/http/Failure'
 import { useSocialClock } from '../../hooks/useSocialClock'
@@ -66,6 +68,7 @@ function Channel({ accountId, visible }: Props) {
     setBehind(lastKey !== newest.current)
   }, [lastKey, last?.from, accountId, visible, selected])
   useEffect(() => { atEnd.current = true }, [visible])
+  useResize(list, node => { if (atEnd.current && !selected) node.scrollTop = node.scrollHeight }, visible)
   if (!visible) return null
 
   function startReport(line: GlobalLine) {
@@ -75,8 +78,10 @@ function Channel({ accountId, visible }: Props) {
   }
 
   const invalid = !validateDraft(draft).success
+  const over = codePoints(draft.trim()) - 200
   const note = limits ?? (remaining > 0 ? '还需等待 ' + remaining + ' 秒再发言' :
-    draft && invalid ? '请写 1 至 200 字，不含非法控制字符' :
+    over > 0 ? `超出 ${over} 字，一条最多 200 字` :
+    draft.trim() && invalid ? '请写 1 至 200 字，不含非法控制字符' :
     command.kind === 'failed' ? failureNote(command.failure) : null)
 
   return <div data-testid="global-chat" className="flex min-h-0 flex-1 flex-col border-t border-line">

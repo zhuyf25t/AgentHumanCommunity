@@ -11,7 +11,7 @@ import { remainingLabel, socialErrorText } from '../../../social/functions/socia
 import { useLiveWorldSelect } from '../../../world/stores/liveWorldStore'
 import { retryWorldInfo, useWorldInfoState } from '../../../world/stores/worldStore'
 import { closeThread, forgetThread, useChat } from '../../chatStore'
-import { parseDraft } from '../../functions/messageText'
+import { draftRoom, parseDraft } from '../../functions/messageText'
 import { useClearHistory } from '../../hooks/useClearHistory'
 import { useSocialCommand } from '../../hooks/useSocialCommand'
 import { peerFrom, useChatNames } from '../../hooks/useChatNames'
@@ -52,11 +52,12 @@ function MessageEditor({editor}:{editor:Composer}) {
   const {draft,sending,setDraft,send} = editor
   const busy = sending.kind === 'submitting'
   const valid = parseDraft(draft) !== null
+  const room = draftRoom(draft)
   const submit = () => { if (!composing.current && valid && !busy) send() }
   return <div className="shrink-0 border-t border-line px-3 py-2.5">
     <div className="flex items-end gap-2">
       <textarea rows={2} data-testid="chat-input" aria-label="消息正文" placeholder={'输入消息…\nEnter 发送，Shift+Enter 换行'}
-        className="min-w-0 flex-1 resize-none rounded-control border-2 border-edge/30 bg-field px-2.5 py-1.5 text-sm placeholder:text-muted/70 focus:border-edge focus:outline-none"
+        className="field-sizing-content max-h-[min(148px,30dvh)] min-h-14 min-w-0 flex-1 resize-none rounded-control border-2 border-edge/30 bg-field px-2.5 py-1.5 text-sm placeholder:text-muted/70 focus:border-edge focus:outline-none"
         value={draft} readOnly={busy} onChange={event => setDraft(event.target.value)}
         onCompositionStart={() => {composing.current=true}} onCompositionEnd={() => {composing.current=false}}
         onKeyDown={event => {
@@ -73,7 +74,8 @@ function MessageEditor({editor}:{editor:Composer}) {
       <PixelButton data-testid="chat-send" tone="primary" className="min-h-[52px]!"
         disabled={!valid} pending={busy} onClick={submit}>{busy ? '发送中…' : '发送'}</PixelButton>
     </div>
-    {draft && !valid && <p role="alert" className="mt-1 text-xs text-danger">请输入 1 至 500 个有效字符</p>}
+    {room && <p role="status" data-testid="chat-room" className={'mt-1 text-xs ' + (room.over ? 'text-danger' : 'text-muted')}>{room.text}</p>}
+    {draft.trim() && !valid && !room && <p role="alert" className="mt-1 text-xs text-danger">这些字符发不出去，换一种写法试试</p>}
     {sending.kind === 'failed' && <p role="alert" data-testid="chat-error" className="mt-1 text-xs text-danger">{socialErrorText(sending.failure,Date.now())}</p>}
   </div>
 }
@@ -112,9 +114,12 @@ export function ThreadView({me,id,conversation,refresh}: Props): React.JSX.Eleme
     {group && relations && access.kind !== 'unavailable' && <GroupBanner group={group} me={me} relations={relations} refresh={refresh} />}
     {access.kind === 'unavailable' ? <div className="flex-1 text-sm text-muted">
       {access.reason === 'voting' && group && relations && <GroupBanner group={group} me={me} relations={relations} refresh={refresh} />}
-      <p className="p-3">{reasons[access.reason]}</p>
-      {(relationState.kind === 'failed' || inboxState.kind === 'failed') && <PixelButton onClick={refresh}>重新读取关系和消息</PixelButton>}
-      {info.kind === 'failed' && <PixelButton onClick={retryWorldInfo}>重新读取世界规则</PixelButton>}
+      <p role="status" className="p-3">{access.reason === 'checking' && relationState.kind === 'failed'
+        ? describeFailure(relationState.failure) + '。连上后会自动回到这段对话，没发出的话还在。' : reasons[access.reason]}</p>
+      <div className="flex flex-wrap gap-2 px-3">
+        {(relationState.kind === 'failed' || inboxState.kind === 'failed') && <PixelButton onClick={refresh}>重新读取关系和消息</PixelButton>}
+        {info.kind === 'failed' && <PixelButton onClick={retryWorldInfo}>重新读取世界规则</PixelButton>}
+      </div>
     </div> : <>
       <MessageHistory key={id} me={me} peer={peer} conversation={conversation} />
       {conversation.readError && conversation.history.kind !== 'failed' && <p role="alert" className="px-3 py-1 text-xs text-danger">

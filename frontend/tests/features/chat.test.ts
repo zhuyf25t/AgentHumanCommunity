@@ -15,7 +15,7 @@ import { afterClear, clearPoint, emptyHistory, mergeHistory, readTarget } from '
 import { fetchPage } from '@/features/chat/functions/loadHistory'
 import { chatAccess } from '@/features/chat/functions/chatAccess'
 import { orderedFriends, promotionState } from '@/features/chat/functions/contacts'
-import { authorLabel, joinMixed, parseDraft, riskNotes, systemText, thinkingSince } from '@/features/chat/functions/messageText'
+import { authorLabel, draftRoom, joinMixed, parseDraft, riskNotes, systemText, thinkingSince } from '@/features/chat/functions/messageText'
 import { mentionsMe, threadSections } from '@/features/chat/functions/threadSections'
 import { closeThread, forgetThread, getChatSnap, openThread, resetChat, setChatExpanded, setGlobalChat, showDockView, updateHistory } from '@/features/chat/chatStore'
 import { applySocialRelay, getSocialSnap, resetSocial, updateSocial } from '@/features/social/socialStore'
@@ -158,6 +158,11 @@ it('正文清理与 JVM 一致，按码点计长，按写入时的作者标识�
   expect(parseDraft('🌱'.repeat(500))).not.toBeNull()
   expect(parseDraft('🌱'.repeat(501))).toBeNull()
   expect(parseDraft('\u2060\u2061')).toBeNull()
+  // 剩余字数与能不能发用同一把尺子：表情算一个字，首尾空白不算。
+  expect(draftRoom('🌱'.repeat(449))).toBeNull()
+  expect(draftRoom(' ' + '🌱'.repeat(450) + ' ')).toEqual({ over: false, text: '还能写 50 字' })
+  expect(draftRoom('🌱'.repeat(500))?.over).toBe(false)
+  expect(draftRoom('🌱'.repeat(503))).toMatchObject({ over: true, text: expect.stringContaining('超出 3 字') })
   expect(authorLabel(msg(4).author)).toBe('Agent')
   expect(riskNotes(['ContainsUrl','CredentialLike','InstructionLike','CodeLike'])).toEqual(['含链接','疑似凭证','疑似指令','含代码'])
   expect(joinMixed(['咱们','agent_2','聊天'])).toBe('咱们 agent_2 聊天')

@@ -51,10 +51,22 @@ export function thinkingSince(
   return controller === 'Agent' ? Date.parse(last.sentAt) : null
 }
 
+const MESSAGE_MAX = 500
+
 // 与 JVM String.trim 的 U+0020 上界保持一致，/u 保留完整的代理对。
-export function parseDraft(raw: string): MessageBody | null {
-  const value = raw.replace(/[\x00-\x09\x0b-\x1f\x7f-\x9f\u200b-\u200f\u2060-\u2064\ud800-\udfff\ufeff]/gu, '')
+function cleanDraft(raw: string): string {
+  return raw.replace(/[\x00-\x09\x0b-\x1f\x7f-\x9f\u200b-\u200f\u2060-\u2064\ud800-\udfff\ufeff]/gu, '')
     .replace(/^[\x00-\x20]+|[\x00-\x20]+$/g, '')
-  const result = MessageBodySchema.safeParse(value)
+}
+
+export function parseDraft(raw: string): MessageBody | null {
+  const result = MessageBodySchema.safeParse(cleanDraft(raw))
   return result.success ? result.data : null
+}
+
+/** 快写满时说还剩多少，写超了说要减多少。平时不出声。 */
+export function draftRoom(raw: string): { over: boolean; text: string } | null {
+  const left = MESSAGE_MAX - Array.from(cleanDraft(raw)).length
+  if (left > 50) return null
+  return left < 0 ? { over: true, text: `超出 ${-left} 字，一条最多 ${MESSAGE_MAX} 字。可以分两条发。` } : { over: false, text: `还能写 ${left} 字` }
 }
