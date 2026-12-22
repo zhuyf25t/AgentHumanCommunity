@@ -100,6 +100,25 @@ it('同题双击只发一次且不锁其他卡，已关闭题的失败回包不�
   expect(screen.queryByRole('alert')).toBeNull()
 })
 
+it('回答途中卡片撤下或离开页面不取消请求，登出才取消', async () => {
+  const signals: (AbortSignal | undefined)[] = []
+  vi.spyOn(AnswerAskAPI.prototype, 'send').mockImplementation(signal => {
+    signals.push(signal)
+    return delayed<Outcome<void>>().promise
+  })
+  addAsk(first)
+  addAsk(next)
+  const view = render(<AskCards />)
+  for (const button of screen.getAllByRole('button', { name: '去图书馆' })) fireEvent.click(button)
+  act(() => removeAsk(first.id))
+  view.unmount()
+  expect(signals.map(signal => signal?.aborted)).toEqual([false, false])
+  render(<AskCards />)
+  fireEvent.click(screen.getByRole('button', { name: '去图书馆' }))
+  act(() => login(another))
+  expect(signals[2]?.aborted).toBe(true)
+})
+
 it('网络失败可重试，服务端确认问题关闭后移除', async () => {
   vi.spyOn(AnswerAskAPI.prototype, 'send').mockResolvedValueOnce({
     kind: 'failed', failure: { kind: 'transport', reason: 'network', message: '断开' }

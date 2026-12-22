@@ -29,8 +29,10 @@ function AskCard({ ask }: { ask: OwnerAsk }): React.JSX.Element | null {
     const timer = window.setTimeout(() => setNow(Date.now()), Math.max(0, next - Date.now()))
     return () => window.clearTimeout(timer)
   }, [minutes, now, ask.expiresAt])
+  // 服务端先推送「问题已关闭」再返回答复结果，卡片会提前撤下；切换页面也会卸载卡片。
+  // 已经发出的回答要让它送完，只有换号或登出才取消。
   useEffect(() => () => {
-    active.current?.abort()
+    if (getSessionVersion() !== version) active.current?.abort()
     active.current = null
   }, [ask.id, version])
 
