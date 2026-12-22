@@ -32,7 +32,7 @@ export function PlayerCards({ me, cards, relations, loading }: Props): ReactElem
   const now = Date.now()
   if (!cards.length) return null
   return <ul aria-label="玩家名片" aria-busy={loading}
-    className="grid list-none grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))] gap-3">
+    className="grid list-none grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))] items-start gap-3">
     {cards.map(({ accountId, handle, face }) => {
       const { tag, chat } = directoryRelation(relations, me, accountId, now)
       const badge = tag && <span data-testid="directory-relation" data-kind={tag}

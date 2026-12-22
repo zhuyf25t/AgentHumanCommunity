@@ -4,6 +4,7 @@ import { PixelButton } from '../../../../components/ui/PixelButton'
 import { describeFailure } from '../../../../platform/http/describeFailure'
 import { usePlayerNames } from '../../../profile/usePlayerNames'
 import { useSocial } from '../../../social/socialStore'
+import { useWorldInfo } from '../../../world/stores/worldStore'
 import { orderedFriends } from '../../functions/contacts'
 import { useNow } from '../../hooks/useNow'
 import { CircleItem } from './CircleItem'
@@ -20,6 +21,7 @@ function Section({title,hint,rows}:{title:string;hint:string;rows:readonly React
 type Props = { me:AccountId; refresh:()=>void }
 export function Contacts({me,refresh}: Props): React.JSX.Element {
   const {relations,relationState,inbox} = useSocial()
+  const needed = useWorldInfo()?.rules.promoteMinMessagesEach
   const clock = !!relations && (
     relations.friends.some(f => f.tier.kind === 'Temporary' && Date.parse(f.tier.expiresAt) > Date.now()) ||
     relations.circles.some(c => (c.phase.kind === 'Proposed' && Date.parse(c.phase.expiresAt) > Date.now()) ||
@@ -37,7 +39,7 @@ export function Contacts({me,refresh}: Props): React.JSX.Element {
       relationState.kind === 'loading' || relationState.kind === 'idle' ? <p role="status" className="p-4 text-muted">正在读取通讯录…</p> :
       <>
         <Section title="临时好友" rows={rows('Temporary')} hint="走近其他玩家，点「搭话」认识新朋友。" />
-        <Section title="永久好友" rows={rows('Permanent')} hint="和临时好友聊够次数，双方就能申请升为永久好友。" />
+        <Section title="永久好友" rows={rows('Permanent')} hint={`和临时好友${needed ? '各说满 '+needed+' 句' : '多聊几句'}，就能申请升为永久好友。`} />
         <Section title="圈" hint="走到几个人中间画个圈，身边的人会自动收到邀请。" rows={(relations?.circles ?? []).map(circle =>
           <CircleItem key={circle.conversation+circle.phase.kind+circle.creator} me={me} circle={circle} nowMs={now}
             unread={unread.get(circle.conversation) ?? 0} refresh={refresh} />)} />

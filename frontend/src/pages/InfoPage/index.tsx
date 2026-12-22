@@ -13,7 +13,7 @@ const moves: readonly (readonly [string, string])[] = [
 ]
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
-  return <section className="grid content-start gap-1.5">
+  return <section className="grid break-inside-avoid content-start gap-1.5">
     <h2 className="text-base font-bold text-human">{title}</h2>
     <div className="grid gap-1.5 text-sm leading-6 text-text [&_li]:ml-5 [&_li]:list-disc [&_li]:marker:text-muted [&_ul]:grid [&_ul]:gap-1.5">{children}</div>
   </section>
@@ -28,7 +28,7 @@ function Welcome() {
         <dt className="font-bold">{action}</dt><dd className="text-muted">{result}</dd>
       </div>)}
     </dl>
-    <div className="grid gap-x-10 gap-y-6 lg:grid-cols-2">
+    <div className="grid gap-y-6 lg:block lg:columns-2 lg:gap-x-10 lg:[&>section]:mb-6">
     <Section title="从校园总图出发">
       <ul>
         <li>游客可以预览校园，登录后才能看到各区人数。选一个开放的片区，确认花费 20 MP 后，你会随机出现在室外的空格上。</li>
