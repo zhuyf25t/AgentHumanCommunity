@@ -1,6 +1,7 @@
 import { PixelButton } from '@/components/ui/PixelButton'
 import { PixelPanel } from '@/components/ui/PixelPanel'
 import { useLiveWorldSelect } from '@/features/world/stores/liveWorldStore'
+import { sceneName } from '../functions/map/sceneName'
 import type { usePortal } from '../hooks/travel/usePortal'
 import { travelBusy } from '../hooks/travel/useTravel'
 
@@ -17,10 +18,10 @@ export function PortalPrompt({ portal, canUse }: {
         const direction = entrance.y < tile.y ? '北' : entrance.y > tile.y ? '南' : entrance.x < tile.x ? '西' : '东'
         return <PixelButton key={entrance.x + ',' + entrance.y}
           disabled={!canUse || travelBusy(portal.state)} onClick={() => portal.confirm(entrance)}>
-          {direction}边的门 → {destination}
+          {direction}边的门 → {sceneName(destination)}
         </PixelButton>
       })}
     </div>
-    {portal.notice && <span role="status" className="text-human">{portal.notice}</span>}
+    {portal.notice && <span role="status" className={portal.problem ? 'text-danger' : 'text-muted'}>{portal.notice}</span>}
   </PixelPanel>
 }

@@ -21,6 +21,7 @@ import { describeFailure } from '@/platform/http/describeFailure'
 import { useNearby } from '../../circleStore'
 import { worldControl } from '../../functions/control/worldControl'
 import { tileCenter } from '../../functions/map/camera'
+import { sceneName } from '../../functions/map/sceneName'
 import { canStand, tileIndex } from '../../functions/map/terrain'
 import { visibleTiles } from '../../functions/map/vision'
 import { usePilotMovement, type DoorControl } from '../../hooks/control/usePilotMovement'
@@ -64,7 +65,7 @@ function WorldStatus({ info, connection, nearby, away, grid, terrainError }:
   const message = connection.kind === 'live' ? '已连接' : connection.kind === 'lost' ? '重连中' :
     connection.kind === 'stopped' ? '连接中断' : '连接中'
   const problem = info.kind === 'failed' || connection.kind === 'lost' || connection.kind === 'stopped' || terrainError
-  const scene = grid?.scene === 'auditorium-outdoor' ? '大礼堂外' : grid?.scene ?? '加载地图中'
+  const scene = grid ? sceneName(grid.scene) : '加载地图中'
   return <p data-testid="world-status" title={grid?.attribution}
     className={`pointer-events-none absolute bottom-3 left-3 z-[5] m-0 flex items-center gap-1.5 rounded-[3px] border border-edge/30 bg-panel/90 px-2 py-0.5 text-[11px] leading-4 ${problem
       ? 'font-bold text-danger @max-[800px]:bottom-auto @max-[800px]:top-[190px]' : 'text-muted @max-[800px]:hidden'}`}>

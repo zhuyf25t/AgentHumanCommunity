@@ -42,6 +42,8 @@ export function usePortal(
   choices: readonly PortalBrief[]
   state: TravelState
   notice: string | null
+  /** 提示是否在说明问题；正在走路只是进度，不用警示色。 */
+  problem: boolean
   /** 点门：在门边就直接过门，否则返回应当走去的门前格。走不到时返回 null 并给出提示。 */
   open: (entrance: Tile) => Tile | null
   cancel: () => void
@@ -62,10 +64,12 @@ export function usePortal(
   }, [blocked, grid, live.connection, revision, tile?.x, tile?.y])
   const { state } = travel
   let notice = heading ? '正在走到门前…' : hintText
+  let problem = !heading && hintText !== null
   if (state.kind === 'failed') {
     const target = state.selection.target
     if (target.kind === 'portal' && choices.some(item => sameTile(item.entrance, target.entrance))) {
       const f = state.failure
+      problem = true
       notice = f.kind === 'command' && f.error.kind === 'Conflict' && f.error.reason === 'noFreeLanding'
         ? '门那边暂时没有空位，稍后再试' : describeFailure(f)
     }
@@ -119,5 +123,5 @@ export function usePortal(
       setHintText('没能走到门前，请再点一次门')
     }
   }, [heading, blocked, live.connection, grid, placed, walking, revision, tile?.x, tile?.y])
-  return { choices, state, notice, open, cancel, confirm }
+  return { choices, state, notice, problem, open, cancel, confirm }
 }
