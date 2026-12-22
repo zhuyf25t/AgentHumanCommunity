@@ -93,7 +93,7 @@ async function community({ browser, baseURL }: Fixture) {
   await withPlayers(browser, baseURL, 2, async pages => {
     const viewer = requireValue(pages[0])
     const player = requireValue(pages[1])
-    await meet(pages, 37, 52)
+    await meet(pages, 55, 46)
     await visibleTo(viewer, player)
     const crowd = async () => (await api(viewer.context(), { operation: 'GetCrowds' }))
       .crowds.reduce((sum, c) => sum + c.count, 0)

@@ -55,7 +55,8 @@ test('离线预览可以走路、查看、选点和聊天，刷新只恢复虚�
   await expect(page.getByTestId('chat-dock')).toHaveAttribute('data-expanded', 'true')
   const coords = page.getByTestId('minimap-coords')
   const initial = await coords.innerText()
-  await page.keyboard.press('ArrowLeft')
+  // 示例的“你”站在离地图中心最近的可站格。礼堂区该格西侧是墙，向东一格是空地。
+  await page.keyboard.press('ArrowRight')
   await expect(coords).not.toHaveText(initial)
   await page.getByRole('button', { name: '附近', exact: true }).click()
   await expect(page.getByRole('dialog', { name: '玩家名片' })).toBeVisible()

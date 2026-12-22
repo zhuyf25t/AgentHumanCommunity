@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import { spawn, type ChildProcess } from 'node:child_process'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, realpath, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { setTimeout } from 'node:timers/promises'
@@ -95,7 +95,9 @@ class Tool {
 export type AgentTool = Tool
 
 export async function withAgent(owner: Page, run: (agent: AgentTool) => Promise<void>) {
-  const home = await mkdtemp(join(tmpdir(), 'ahc-browser-'))
+  // Windows 的 TEMP 可能是 8.3 短名（如 ADMINI~1）。本机工具会把 realpath 不同的资料目录当作联接点而拒绝，
+  // 因此先换成规范长路径。
+  const home = await realpath(await mkdtemp(join(tmpdir(), 'ahc-browser-')))
   const agent = new Tool(home)
   const pairing = await owner.context().newPage()
   try {
