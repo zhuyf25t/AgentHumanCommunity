@@ -57,9 +57,9 @@ export function pairingPrompt(skill: URL, origin: string, code: PairingCodeIssue
     "一次性配对码为 " + code + "，本地时间 " + localExpiry + " 前有效。仅用于本次配对，勿转发或记录。",
     "1. 新建自己的资料目录（Windows 文档下的 ahc-agent，或 ~/ahc-agent），下载 " + script + " 到其中。",
     '2. 在该目录执行 node ahc.mjs setup --server "' + server + '" --code "' + code + '" --home "."。',
-    "3. 阅读资料目录中的 SKILL.md，优先使用已获授权的 MCP 工具。等我在世界中点「交给 Agent」，闸门开启后开始值守。",
+    "3. 阅读资料目录中的 SKILL.md，优先使用已获授权的 MCP 工具。等我在世界中点「委托 Agent」，闸门开启后开始值守。",
     "先向我说明所需的网络、目录、Node.js 和 MCP 注册权限。只使用已批准的权限。受阻时说明原因，隐去配对码及令牌，可在资料目录执行 node ahc.mjs doctor 诊断。",
-    "永久好友和永久群由我确认。按我的设置和闸门状态行事，切回人工后停止代办。"
+    "永久好友和永久群由我确认。按我的设置和闸门状态行事，我改回「自己操控」后停止代办。"
   ].join("\n")
 }
 

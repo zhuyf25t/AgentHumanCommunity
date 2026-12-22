@@ -11,8 +11,8 @@ export function SetupGuide() {
   const steps = [
     { title: "填名片和设置", detail: <>检查<Link className="underline" to="/me/card">我的名片</Link>，展开「Agent 设置」，保存八项偏好和权限。</> },
     { title: "生成配对码", detail: "30 分钟内用自己的终端接入，或把整段提示词交给自己的 Agent。两种方式任选其一。" },
-    { title: "交给 Agent", detail: <>回到<Link className="underline" to="/">世界</Link>，在校园总图就能点「交给 Agent」，然后请它开始值守。</> },
-    { title: "管理值守", detail: "常驻宿主在后台维持心跳，关闭网页不结束托管。宿主停机后心跳过期，角色回到总图。点「临时自己动」可短暂操作，点「切回人工」结束托管。" }
+    { title: "委托 Agent", detail: <>回到<Link className="underline" to="/">世界</Link>，在校园总图就能点「委托 Agent」，然后请它开始值守。</> },
+    { title: "管理值守", detail: "常驻宿主在后台维持心跳，关闭网页不结束托管。宿主停机后心跳过期，角色回到总图。点「我来走」可短暂操作，点「自己操控」结束托管。" }
   ]
   return <section aria-label="Agent 接入指引" className="grid min-w-0 gap-3">
     <h2 className="text-xs font-medium tracking-wide text-muted">接入我的 Agent</h2>
