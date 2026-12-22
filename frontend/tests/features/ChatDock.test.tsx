@@ -129,6 +129,28 @@ it('未确认的发送重用规范正文和原键，成功后另一次同文意�
   expect(sent[2]?.key).not.toEqual(sent[0]?.key)
 })
 
+it('短限流由界面等完再用原键补发，等待较久的照实提示并留住草稿', async () => {
+  const limited = (retryAfterMs:number):Outcome<never> => ({kind:'failed',failure:{kind:'command',error:{kind:'RateLimited',retryAfterMs}}})
+  let count = 0
+  request.mockImplementation(async req => {
+    if (req.operation==='Send') return ++count === 1 ? limited(40) : count === 2 ? ok(message(1,req.input.body,me)) : limited(9000)
+    return req.operation==='GetHistory' ? ok([]) : timeout
+  })
+  render(<Dock />)
+  const input = screen.getByTestId('chat-input')
+  fireEvent.change(input,{target:{value:'慢慢说'}})
+  fireEvent.click(screen.getByTestId('chat-send'))
+  await waitFor(() => expect(input).toHaveProperty('value',''))
+  expect(screen.queryByTestId('chat-error')).toBeNull()
+  expect(sends()).toHaveLength(2)
+  expect(sends()[1]).toEqual(sends()[0])
+  fireEvent.change(input,{target:{value:'再说一句'}})
+  fireEvent.click(screen.getByTestId('chat-send'))
+  expect((await screen.findByTestId('chat-error')).textContent).toContain('9 秒')
+  expect(input).toHaveProperty('value','再说一句')
+  expect(sends()).toHaveLength(3)
+})
+
 it('首次清空超时，重试坚持确认时的序号 5，保留途中收到的 6', async () => {
   updateSocial(s=>({...s,inbox:{kind:'ready',data:[preview(5)]}}))
   updateHistory(a, old=>mergeHistory(a,old,[message(4)]))

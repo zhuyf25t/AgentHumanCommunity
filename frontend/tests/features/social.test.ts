@@ -216,6 +216,26 @@ it('单方失败时保留另一份快照，同轮确认失权后才清除历史'
   expect(getChatSnap().open).toBeNull()
 })
 
+it('刷新被限流时正在聊的会话留在原处并很快重试，待核实的关系不因此放行', async () => {
+  const limited = { kind: 'failed', failure: { kind: 'command', error: { kind: 'RateLimited', retryAfterMs: 96 } } } as const
+  const relation = vi.spyOn(GetRelationsAPI.prototype, 'send').mockResolvedValue(limited)
+  const inbox = vi.spyOn(GetInboxAPI.prototype, 'send').mockResolvedValue(limited)
+  openThread(entry.conversation)
+  renderHook(() => useSocialSync(me))
+  await act(() => vi.advanceTimersByTimeAsync(0))
+  expect(relation).toHaveBeenCalledTimes(1)
+  expect(getSocialSnap()).toMatchObject({ relations: { kind: 'ready', data: empty }, inbox: { kind: 'ready', data: [entry] } })
+  expect(getChatSnap().open).toBe(entry.conversation)
+  updateSocial(state => ({ ...state, relations: { kind: 'loading' } }))
+  await act(() => vi.advanceTimersByTimeAsync(5_000))
+  expect(relation).toHaveBeenCalledTimes(2)
+  expect(getSocialSnap().relations.kind).toBe('failed')
+  relation.mockResolvedValue({ kind: 'succeeded', result: empty })
+  inbox.mockResolvedValue({ kind: 'succeeded', result: [entry] })
+  await act(() => vi.advanceTimersByTimeAsync(10_000))
+  expect(getSocialSnap()).toMatchObject({ relations: { kind: 'ready' }, inbox: { kind: 'ready' } })
+})
+
 it('按整格和秒边界判断圈状态，所有用户文本按码点计数', () => {
   expect(insideCircle(TileSchema.parse({ x: 14, y: 10 }), circle, 4)).toBe(true)
   expect(insideCircle(TileSchema.parse({ x: 14, y: 11 }), circle, 4)).toBe(false)

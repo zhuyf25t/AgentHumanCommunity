@@ -26,6 +26,9 @@ type Intent = {
 }
 type Editor = { draft: string; intent: Intent | null; sending: CommandState<Message> }
 
+// 聊得快时服务端常只要求缓一两秒。这点时间由界面等，不让人再按一次；等不起的仍照实提示。
+const SHORT_WAIT_MS = 2000
+
 export function useThreadEditor(
   id: ConversationId | null, me: AccountId | null, version: number, access: ChatAccess,
   current: () => boolean, accessFor: (target: ConversationId) => ChatAccess, refresh: () => void
@@ -65,7 +68,17 @@ export function useThreadEditor(
       body, key: newIdempotencyKey(), sentAtMs: Date.now(), cost
     }
     setEditor({...old, intent, sending:{kind:'submitting'}})
-    const outcome = await new SendAPI({conversation:active, body, key:intent.key}).send()
+    const post = () => new SendAPI({conversation:active, body, key:intent.key}).send()
+    let outcome = await post()
+    for (let tries = 0; tries < 2; tries++) {
+      if (outcome.kind !== 'failed' || outcome.failure.kind !== 'command' || outcome.failure.error.kind !== 'RateLimited') break
+      const wait = outcome.failure.error.retryAfterMs
+      if (wait > SHORT_WAIT_MS) break
+      await new Promise(resolve => setTimeout(resolve, wait + 50))
+      if (!isAccount(owner, version)) return
+      if (accessFor(active).kind !== 'writable') break
+      outcome = await post()
+    }
     if (!isAccount(owner, version)) return
     const now = getLiveWorldSnap()
     const sameLedger = start.accountId === owner && now.accountId === owner && now.connection === start.connection
