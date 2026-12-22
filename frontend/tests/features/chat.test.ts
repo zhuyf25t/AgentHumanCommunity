@@ -148,6 +148,9 @@ it('临时好友必须双方达标，升级请求未过期时不再提供申请'
   expect(promotionState(ready,[],now)).toBe('ready')
   const invite = InvitationSchema.parse({from:me,to:peer,subject:{kind:'Promote'},expiresAt:at(1)})
   expect(promotionState(ready,[invite],now)).toBe('pending')
+  const asked = InvitationSchema.parse({from:peer,to:me,subject:{kind:'Promote'},expiresAt:at(1)})
+  expect(promotionState(ready,[],now,[asked])).toBe('asked')
+  expect(promotionState(ready,[],now + 2,[asked])).not.toBe('asked')
 })
 
 it('正文清理与 JVM 一致，按码点计长，按写入时的作者标识显示', () => {

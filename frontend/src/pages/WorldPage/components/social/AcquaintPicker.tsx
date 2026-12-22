@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import type { AccountId } from '../../../../apis/identity/objects/AccountId'
+import type { Invitation } from '../../../../apis/social/objects/invitations/Invitation'
 import { BlockAPI } from '../../../../apis/social/friends/BlockAPI'
 import { expireSession, getSessionSnap, getSessionVersion, isAccount } from '../../../../app/session/sessionStore'
 import { PixelButton } from '../../../../components/ui/PixelButton'
@@ -9,6 +10,7 @@ import { useCards } from '../../../../features/profile/stores/cardStore'
 import { usePlayerNames } from '../../../../features/profile/usePlayerNames'
 import { codePoints, socialErrorText } from '../../../../features/social/functions/socialText'
 import { useAcquaint } from '../../../../features/social/hooks/useAcquaint'
+import { useInvitationReply } from '../../../../features/social/hooks/useInvitationReply'
 import { useSocial } from '../../../../features/social/socialStore'
 import { useWorldInfo } from '../../../../features/world/stores/worldStore'
 import type { CommandState } from '../../../../platform/async/CommandState'
@@ -29,6 +31,8 @@ export function AcquaintPicker({ nearby, onClose, refresh }: Props) {
   const rules = useWorldInfo()?.rules
   usePlayerNames(nearby.map(p => p.accountId))
   const { status, greet } = useAcquaint(refresh)
+  const { pending: answering, reply } = useInvitationReply(refresh)
+  const [refused, setRefused] = useState<{ from: AccountId; text: string } | null>(null)
   const [opening, setOpening] = useState('')
   const [confirm, setConfirm] = useState<AccountId | null>(null)
   const [blocks, setBlocks] = useState<ReadonlyMap<AccountId, CommandState<void>>>(new Map())
@@ -36,6 +40,12 @@ export function AcquaintPicker({ nearby, onClose, refresh }: Props) {
   const now = useSocialClock(nearby.length > 0)
   const dialog = useSocialDialog(onClose)
   const tooLong = codePoints(opening.trim()) > 200
+
+  async function accept(invitation: Invitation) {
+    setRefused(null)
+    const result = await reply(invitation, true)
+    if (result?.kind === 'failed') setRefused({ from: invitation.from, text: socialErrorText(result.failure, Date.now()) })
+  }
 
   async function block(other: AccountId) {
     const session = getSessionSnap()
@@ -82,11 +92,13 @@ export function AcquaintPicker({ nearby, onClose, refresh }: Props) {
         const human = controller.kind === 'Human'
         const attempt = status(id)
         const action = blocks.get(id)
-        const { friend, pending, blocked } = contactStatus(id, relations, attempt, now)
+        const { friend, pending, blocked, asked } = contactStatus(id, relations, attempt, now)
         const busy = attempt.kind === 'submitting' || action?.kind === 'submitting'
         const unavailable = !relations || blocked || action?.kind === 'succeeded'
         const note = action?.kind === 'failed' ? socialErrorText(action.failure, now)
           : action?.kind === 'succeeded' ? '已屏蔽'
+          : refused?.from === id && !friend ? refused.text
+          : asked ? 'TA 想和你搭话。接受不花 MP。'
           : pending && !friend ? '已发出邀请，等待对方回应'
           : attempt.kind === 'failed' ? socialErrorText(attempt.failure, now) : null
         return <li key={id} data-testid="acquaint-target" data-account={id} className="border-b border-line py-2.5 last:border-b-0">
@@ -101,11 +113,12 @@ export function AcquaintPicker({ nearby, onClose, refresh }: Props) {
             </span>
           </div>
           <div className="mt-2 flex flex-wrap gap-2">
-            <PixelButton data-testid="acquaint-send" tone="primary"
+            {asked ? <PixelButton data-testid="acquaint-accept" tone="primary" pending={answering(asked)} disabled={busy || unavailable || confirm === id}
+              onClick={() => void accept(asked)}>接受搭话</PixelButton> : <PixelButton data-testid="acquaint-send" tone="primary"
               disabled={busy || unavailable || !!friend || pending || tooLong || !rules || confirm === id}
               onClick={() => void greet(id, opening)}>
               {friend ? '已是好友' : pending ? '等待回应' : attempt.kind === 'submitting' ? '发送中…' : '搭话'}
-            </PixelButton>
+            </PixelButton>}
             <PixelButton data-testid="acquaint-block" className="text-muted!" disabled={busy || unavailable}
               onClick={() => setConfirm(id)}>屏蔽</PixelButton>
           </div>

@@ -9,6 +9,8 @@ import type { ReportSelection } from '../../objects/ReportSelection'
 
 type Props = {
   target: ReportSelection
+  /** 举报玩家时显示的名字。 */
+  name?: string
   onClose: () => void
   onLineExpired?: () => void
   onReported: (target: ReportSelection) => void
@@ -25,7 +27,7 @@ export function ReportForm(props: Props) {
   return <ReportEditor key={version + '/' + key} {...props} me={me} version={version} />
 }
 
-function ReportEditor({ target, onClose, onLineExpired, onReported, me, version }:
+function ReportEditor({ target, name, onClose, onLineExpired, onReported, me, version }:
   Props & { me: AccountId; version: number }) {
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
@@ -75,11 +77,11 @@ function ReportEditor({ target, onClose, onLineExpired, onReported, me, version 
 
   return <form onSubmit={e => { e.preventDefault(); void submit() }}
     className="mt-1 grid gap-2 rounded-control border border-line bg-ground/70 p-2 text-xs">
-    <strong>{target.kind === 'player' ? '举报当前玩家 · ' + target.account.slice(0, 8) : '举报这条消息 · #' + target.seq}</strong>
+    <strong className="[overflow-wrap:anywhere]">{target.kind === 'player' ? '举报 ' + (name ?? target.account.slice(0, 8)) : '举报这条消息'}</strong>
     <div className="flex flex-wrap gap-1">
       {reasons.map(label => <PixelButton key={label} disabled={busy || expired}
         data-testid={player ? 'popover-report-reason' : 'global-report-reason'}
-        className="min-h-6! px-2! text-[11px]!" aria-pressed={reason === label}
+        className="min-h-6! px-2! text-[11px]! pointer-coarse:min-h-10! pointer-coarse:px-3!" aria-pressed={reason === label}
         onClick={() => { setReason(label); setError('') }}>{label}</PixelButton>)}
     </div>
     <label className="grid gap-1 text-muted">
@@ -90,7 +92,7 @@ function ReportEditor({ target, onClose, onLineExpired, onReported, me, version 
     </label>
     {reason && !payload.success && <p role="alert" className="text-danger">请填写 1 至 200 字的有效原因。</p>}
     {error && <p role="alert" className="text-danger">{error}</p>}
-    <div className="flex justify-end gap-1.5">
+    <div className="flex justify-end gap-1.5 pointer-coarse:[&>button]:min-h-10">
       <PixelButton onClick={onClose} disabled={busy}>取消</PixelButton>
       <PixelButton type="submit" pending={busy} data-testid="report-submit"
         disabled={!payload.success || expired} className="text-danger!">提交举报</PixelButton>

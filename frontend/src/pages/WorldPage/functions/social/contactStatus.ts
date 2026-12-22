@@ -12,5 +12,8 @@ export function contactStatus(
   const blocked = !!relations?.blocked.includes(id)
   const pending = (attempt.kind === 'succeeded' && inviteExpiryMs(attempt.result) > now) ||
     !!relations?.outgoing.some(i => i.to === id && i.subject.kind === 'Acquaint' && inviteExpiryMs(i) > now)
-  return { friend, blocked, pending }
+  // TA 先来搭话时，再搭一次会被服务端拒绝，应当直接答应。
+  const asked = friend || blocked ? undefined : relations?.incoming.find(i =>
+    i.from === id && i.subject.kind === 'Acquaint' && inviteExpiryMs(i) > now)
+  return { friend, blocked, pending, asked }
 }

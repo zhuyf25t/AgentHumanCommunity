@@ -5,6 +5,7 @@ import { BlockAPI } from '../../../../apis/social/friends/BlockAPI'
 import { UnblockAPI } from '../../../../apis/social/friends/UnblockAPI'
 import type { Circle } from '../../../../apis/social/objects/circles/Circle'
 import type { CircleId } from '../../../../apis/social/objects/circles/CircleId'
+import type { Invitation } from '../../../../apis/social/objects/invitations/Invitation'
 import type { IdempotencyKey } from '../../../../apis/system/objects/IdempotencyKey'
 import { expireSession, getSessionVersion, isAccount, useSession } from '../../../../app/session/sessionStore'
 import { PixelButton } from '../../../../components/ui/PixelButton'
@@ -16,6 +17,7 @@ import { useCards } from '../../../../features/profile/stores/cardStore'
 import { usePlayerNames } from '../../../../features/profile/usePlayerNames'
 import { socialErrorText } from '../../../../features/social/functions/socialText'
 import { useAcquaint } from '../../../../features/social/hooks/useAcquaint'
+import { useInvitationReply } from '../../../../features/social/hooks/useInvitationReply'
 import { getSocialSnap, useSocial } from '../../../../features/social/socialStore'
 import { getLiveWorldSnap, useLiveWorld } from '../../../../features/world/stores/liveWorldStore'
 import { useWorldInfo } from '../../../../features/world/stores/worldStore'
@@ -59,6 +61,7 @@ function PlayerCard({ accountId: id, at, onClose, refresh, onApproach, me }: Pro
   const cards = useCards()
   usePlayerNames([id])
   const { greet, status } = useAcquaint(refresh)
+  const { pending: answering, reply } = useInvitationReply(refresh)
   const [mode, changeMode] = useState<PopoverMode>('actions')
   const [note, setNote] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -76,7 +79,7 @@ function PlayerCard({ accountId: id, at, onClose, refresh, onApproach, me }: Pro
     ? Math.hypot(player.tile.x - self.avatar.tile.x, player.tile.y - self.avatar.tile.y) : null
   const tooFar = distance !== null && rules ? Math.max(0, Math.ceil(distance - rules.interactRadius)) : null
   const greeting = status(id)
-  const { friend, blocked, pending } = contactStatus(id, relations, greeting, now)
+  const { friend, blocked, pending, asked } = contactStatus(id, relations, greeting, now)
   const relation = !relations ? '正在核对关系' : blocked ? '已屏蔽'
     : !friend ? '陌生' : friend.tier.kind === 'Permanent' ? '永久好友' : '临时好友'
   const circles = relations ? invitableCircles(me, id, true, relations).filter(c => !invited.has(c.id)) : []
@@ -84,7 +87,7 @@ function PlayerCard({ accountId: id, at, onClose, refresh, onApproach, me }: Pro
   const feedback = note || (greeting.kind === 'failed' ? socialErrorText(greeting.failure, now)
     : repel.command.kind === 'failed' ? socialErrorText(repel.command.failure, now)
     : repel.command.kind === 'succeeded' ? '已驱赶。HP 归零后，TA 会回到总图。'
-    : pending && !friend ? '已搭话，等待对方回应' : '')
+    : asked ? 'TA 想和你搭话' : pending && !friend ? '已搭话，等待对方回应' : '')
 
   async function invite(circle: Circle) {
     if (submittingRef.current || !isAccount(me, version)) return
@@ -119,6 +122,12 @@ function PlayerCard({ accountId: id, at, onClose, refresh, onApproach, me }: Pro
       if (result.failure.kind === 'command') keys.current.delete(circle.id)
       setNote(socialErrorText(result.failure, Date.now()))
     }
+  }
+
+  async function accept(invitation: Invitation) {
+    setNote('')
+    const result = await reply(invitation, true)
+    if (result?.kind === 'failed') setNote(socialErrorText(result.failure, Date.now()))
   }
 
   async function toggleBlock() {
@@ -174,7 +183,7 @@ function PlayerCard({ accountId: id, at, onClose, refresh, onApproach, me }: Pro
         className="justify-start!" disabled={busy} onClick={() => void invite(circle)}>{circle.name}</PixelButton>)}
       <PixelButton disabled={busy} onClick={() => changeMode('actions')}>返回</PixelButton>
     </div>}
-    {mode === 'report' && <ReportForm target={{ kind: 'player', account: id }}
+    {mode === 'report' && <ReportForm target={{ kind: 'player', account: id }} {...(card ? { name: card.face.displayName } : {})}
       onClose={() => changeMode('actions')} onReported={() => {
         changeMode('actions')
         setNote('举报已提交给管理员，未自动屏蔽对方。')
@@ -190,7 +199,9 @@ function PlayerCard({ accountId: id, at, onClose, refresh, onApproach, me }: Pro
       {relationState.kind === 'failed' && <PixelButton onClick={refresh}>重试加载关系</PixelButton>}
       {onApproach && !!tooFar && !blocked && <PixelButton data-testid="popover-approach" tone="primary"
         onClick={() => { onApproach(); onClose() }}>走过去</PixelButton>}
-      {relations && !friend && !blocked && <PixelButton data-testid="popover-greet" tone={tooFar ? 'plain' : 'primary'}
+      {asked && <PixelButton data-testid="popover-accept" tone="primary" pending={answering(asked)}
+        onClick={() => void accept(asked)}>接受搭话</PixelButton>}
+      {relations && !friend && !blocked && !asked && <PixelButton data-testid="popover-greet" tone={tooFar ? 'plain' : 'primary'}
         disabled={busy || pending || tooFar !== 0} onClick={() => { setNote(''); void greet(id) }}>
         {pending ? '等待回应' : '搭话'}
       </PixelButton>}

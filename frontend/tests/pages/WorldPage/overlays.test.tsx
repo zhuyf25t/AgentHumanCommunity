@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { AccountIdSchema } from '@/apis/identity/objects/AccountId'
+import { RespondFriendAPI } from '@/apis/social/friends/RespondFriendAPI'
 import { RelationsSchema } from '@/apis/social/objects/apiTypes/Relations'
 import { ReleaseIdSchema } from '@/apis/system/objects/ReleaseId'
 import { AvatarViewSchema } from '@/apis/world/objects/avatars/AvatarView'
@@ -103,6 +104,34 @@ it('离得远时可以走过去，走近后换成搭话', () => {
   act(() => { frame({ kind: 'Roster', revision, avatars: [other(6)] }) })
   expect(view.queryByTestId('popover-approach')).toBeNull()
   expect(view.getByTestId('popover-greet').matches(':enabled')).toBe(true)
+})
+
+it('对方先来搭话时直接接受；举报写到一半，Esc 先放下输入框', async () => {
+  const { frame } = connect()
+  act(() => { frame({ kind: 'Roster', revision, avatars: [AvatarViewSchema.parse({ ...fixtures.avatar, accountId: target, tile: tile(6, 5) })] }) })
+  updateSocial(old => ({ ...old, relations: { kind: 'ready', data: RelationsSchema.parse({
+    ...fixtures.relations, friends: [], outgoing: [], blocked: [], circles: [],
+    incoming: [{ from: target, to: fixtures.a, subject: { kind: 'Acquaint' }, expiresAt: new Date(Date.now() + 60_000).toISOString() }]
+  }) } }))
+  const answer = vi.spyOn(RespondFriendAPI.prototype, 'send').mockReturnValue(new Promise(() => undefined))
+  const close = vi.fn()
+  const view = render(<PlayerPopover accountId={target} at={{ x: 100, y: 100 }} onClose={close} refresh={vi.fn()} onApproach={vi.fn()} />)
+  expect(view.queryByTestId('popover-greet')).toBeNull()
+  fireEvent.click(view.getByTestId('popover-accept'))
+  fireEvent.click(view.getByTestId('popover-accept'))
+  expect(answer).toHaveBeenCalledTimes(1)
+
+  fireEvent.click(view.getByTestId('popover-report'))
+  const reason = view.getByRole('textbox')
+  fireEvent.keyDown(reason, { key: 'Escape', isComposing: true })
+  expect(close).not.toHaveBeenCalled()
+  fireEvent.change(reason, { target: { value: '写到一半' } })
+  reason.focus()
+  fireEvent.keyDown(reason, { key: 'Escape' })
+  expect(close).not.toHaveBeenCalled()
+  expect(document.activeElement).not.toBe(reason)
+  fireEvent.keyDown(document.body, { key: 'Escape' })
+  expect(close).toHaveBeenCalledTimes(1)
 })
 
 it('走路提示迈出第一步就收起，之后不再出现', () => {

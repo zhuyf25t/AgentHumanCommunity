@@ -108,7 +108,7 @@ export function ThreadView({me,id,conversation,refresh}: Props): React.JSX.Eleme
         : <span className="truncate text-sm font-bold">{group?.name ?? circle?.name ?? (channel === 'InCircle' ? '已消散的圈' : '会话')}</span>}
       {channel && <span className="shrink-0 rounded-[2px] border border-edge/30 px-1 text-[10px] leading-4 text-muted">{channel === 'Direct' ? '私聊' : channel === 'InCircle' ? '圈' : '群'}</span>}
     </div>
-    {friend && access.kind === 'writable' && <PromoteBanner friend={friend} outgoing={relations?.outgoing ?? []} refresh={refresh} />}
+    {friend && access.kind === 'writable' && <PromoteBanner friend={friend} outgoing={relations?.outgoing ?? []} incoming={relations?.incoming ?? []} refresh={refresh} />}
     {group && relations && access.kind !== 'unavailable' && <GroupBanner group={group} me={me} relations={relations} refresh={refresh} />}
     {access.kind === 'unavailable' ? <div className="flex-1 text-sm text-muted">
       {access.reason === 'voting' && group && relations && <GroupBanner group={group} me={me} relations={relations} refresh={refresh} />}
