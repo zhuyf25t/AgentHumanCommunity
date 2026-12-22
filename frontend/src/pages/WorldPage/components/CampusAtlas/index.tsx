@@ -129,6 +129,7 @@ function AtlasPicker({ snapshot, rules, enter, refresh, travelState, refreshStat
     confirm={() => { if (!reason) enter?.(zone.zoneId) }} />
   const crowd = snapshot.zones.reduce((sum, row) => sum + row.online, 0)
   const open = snapshot.zones.filter(row => row.isOpen).length
+  const mood = crowd ? <>此刻园子里有 <b className="font-hud text-base text-human tabular-nums">{crowd}</b> 个人。</> : <>园子里现在很安静。</>
   const sampled = new Date(snapshot.sampledAt).toLocaleTimeString('zh-CN', { hour12: false })
   const refreshButton = <PixelButton disabled={busy} pending={refreshing} onClick={refresh} title={'人数采样于 ' + sampled}
     className="min-h-9 px-2! text-xs!">{refreshing ? '刷新中…' : '刷新人数'}</PixelButton>
@@ -164,9 +165,15 @@ function AtlasPicker({ snapshot, rules, enter, refresh, travelState, refreshStat
       {!zone && size.width - box.left - box.width >= 230 && <aside className="absolute grid justify-items-start gap-5" style={{ left: box.left + box.width + 34, top: box.top + 8 }}>
         <p className="border-r-2 border-human/70 pr-3 font-prose text-[52px] leading-none tracking-[0.18em] text-edge [writing-mode:vertical-rl]">清华园</p>
         <p className="text-sm leading-7 whitespace-nowrap text-muted">
-          {crowd ? <>此刻园子里有 <b className="font-hud text-base text-human tabular-nums">{crowd}</b> 个人。</> : <>园子里现在很安静。</>}
+          {mood}
           <br />亮着的 {open} 片都能走进去，<br />点哪儿就去哪儿。
         </p>
+      </aside>}
+      {/* 手机上地图下面还空着，题名和人气就放在这里；选了片区，让位给进入卡片。 */}
+      {!zone && !unplaced.length && size.width < WIDE && size.height - box.top - box.height >= 120 && <aside className="absolute inset-x-1 flex items-center gap-4"
+        style={{ top: box.top + box.height + 22 }}>
+        <p className="border-r-2 border-human/70 pr-3 font-prose text-[30px] leading-none tracking-[0.12em] text-edge [writing-mode:vertical-rl]">清华园</p>
+        <p className="text-sm leading-7 text-muted">{mood}<br />亮着的 {open} 片都能走进去，<br />点哪儿就去哪儿。</p>
       </aside>}
       {unplaced.length > 0 && <PixelPanel className="absolute right-0 bottom-0 z-10 flex max-h-40 w-56 flex-col bg-panel-solid!">
         <ZoneList zones={unplaced} selected={selected} disabled={busy} choose={choose} />

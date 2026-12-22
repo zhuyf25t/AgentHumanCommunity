@@ -10,6 +10,7 @@ import { AvatarViewSchema } from '@/apis/world/objects/avatars/AvatarView'
 import { ZoneIdSchema } from '@/apis/world/objects/campus/ZoneId'
 import { resetSocial, updateSocial } from '@/features/social/socialStore'
 import { resetLiveWorld } from '@/features/world/stores/liveWorldStore'
+import { FirstSteps } from '@/pages/WorldPage/components/FirstSteps'
 import { AtlasStroll } from '@/pages/WorldPage/components/CampusAtlas/AtlasStroll'
 import { InspectNote } from '@/pages/WorldPage/components/WorldViewport/InspectNote'
 import { OccupiedNotice } from '@/pages/WorldPage/components/control/OccupiedNotice'
@@ -37,6 +38,7 @@ afterEach(() => {
   cleanup()
   resetLiveWorld()
   resetSocial()
+  localStorage.clear()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
@@ -101,6 +103,17 @@ it('离得远时可以走过去，走近后换成搭话', () => {
   act(() => { frame({ kind: 'Roster', revision, avatars: [other(6)] }) })
   expect(view.queryByTestId('popover-approach')).toBeNull()
   expect(view.getByTestId('popover-greet').matches(':enabled')).toBe(true)
+})
+
+it('走路提示迈出第一步就收起，之后不再出现', () => {
+  const view = render(<FirstSteps tile={tile(5, 5)} />)
+  expect(view.getByTestId('first-steps').textContent).toMatch(/WASD/)
+  view.rerender(<FirstSteps tile={tile(6, 5)} />)
+  expect(view.queryByTestId('first-steps')).toBeNull()
+  view.rerender(<FirstSteps tile={tile(5, 5)} />)
+  expect(view.queryByTestId('first-steps')).toBeNull()
+  view.unmount()
+  expect(render(<FirstSteps tile={tile(5, 5)} />).queryByTestId('first-steps')).toBeNull()
 })
 
 it('浏览器抛的英文错误换成中文，自己写的原因照实显示', () => {

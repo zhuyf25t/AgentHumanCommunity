@@ -13,7 +13,7 @@ import { BigMapOverlay } from '@/pages/WorldPage/components/BigMapOverlay'
 import { anchorScroll, geometry } from '@/pages/WorldPage/components/BigMapOverlay/mapGeometry'
 import { MinimapCorner } from '@/pages/WorldPage/components/MinimapCorner'
 import { paintMinimap } from '@/pages/WorldPage/components/MinimapCorner/paintMinimap'
-import { crowdDotPx, landingNear, nearestCrowd } from '@/pages/WorldPage/functions/map/crowds'
+import { crowdNote, crowdDotPx, landingNear, nearestCrowd } from '@/pages/WorldPage/functions/map/crowds'
 import { tileToFraction } from '@/pages/WorldPage/functions/map/mapProjection'
 import { useBigMap } from '@/pages/WorldPage/hooks/useBigMap'
 import type { useCrowds } from '@/pages/WorldPage/hooks/useCrowds'
@@ -94,6 +94,14 @@ it('留白和滚动像素取整不改变指针下格号', () => {
     expect(Math.floor((scroll + 91 - 15) / 419 * 100)).toBe(x)
   }
   expect(anchorScroll(0.0799, 0.49, 100, 0, 100)).toBe(7)
+})
+
+it('人群统计里只剩自己时不说附近有人', () => {
+  const alone = [{ center: tile(3, 3), count: 1 }]
+  expect(crowdNote(alone, tile(3, 3), false)).toBe('这里暂时只有你')
+  expect(crowdNote([], tile(3, 3), true)).toBe('这里暂时只有你')
+  expect(crowdNote(alone, tile(3, 3), true)).toBe('人群就在附近')
+  expect(crowdNote([{ center: tile(3, 3), count: 2 }], tile(3, 3), false)).toBe('人群就在附近')
 })
 
 it('两层按同一矩形绘制，换场和换版都不借用旧地标', () => {

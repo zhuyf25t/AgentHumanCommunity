@@ -20,6 +20,12 @@ export function nearestCrowd(crowds: readonly Crowd[], you: Tile | null): Direct
   return nearest
 }
 
+// 没有指得出方向的人群时该说什么。统计里包含自己，只剩自己时别说成「人群就在附近」。
+export function crowdNote(crowds: readonly Crowd[], you: Tile | null, invisible: boolean): string {
+  const others = crowds.reduce((sum, crowd) => sum + crowd.count, 0) - (invisible ? 0 : 1)
+  return others <= 0 ? '这里暂时只有你' : you ? '人群就在附近' : '正在确认位置'
+}
+
 // 落脚点只是选点建议，不能代表某个人的实际位置。
 export function landingNear(center: Tile, canStand: (tile: Tile) => boolean): Tile | null {
   for (const r of [2, 3, 4]) {

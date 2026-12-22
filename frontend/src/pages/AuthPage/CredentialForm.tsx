@@ -73,7 +73,7 @@ function credentialFailure(mode: AuthMode, failure: Failure): string {
   if (error.kind === 'Invalid') return '请检查填写的内容'
   if (error.kind === 'Conflict' && mode === 'register') {
     if (error.reason === 'email') return '邮箱已注册'
-    if (error.reason === 'handle') return '这个 handle 已被占用'
+    if (error.reason === 'handle') return '这个用户名已被占用'
   }
   if (error.kind === 'Forbidden') {
     if (error.reason === 'invite') return '邀请码不可用，请向邀请你的人索取新码'
@@ -178,7 +178,7 @@ export function CredentialForm({ mode, policy, onInviteRejected }: Props) {
   return <form noValidate onSubmit={submit} aria-busy={submitting}>
     <fieldset disabled={submitting} className="grid min-w-0 gap-[15px]">
       {field('email', '邮箱', registering ? 'email' : 'username')}
-      {registering && field('handle', '公开昵称（handle）', 'nickname', '3–20 位小写字母、数字或下划线')}
+      {registering && field('handle', '用户名', 'nickname', '3–20 位小写字母、数字或下划线，别人用 @ 找你。中文名进园后写在名片上。')}
       {field('password', '密码', registering ? 'new-password' : 'current-password',
         registering ? '8–128 位' : undefined)}
       {showInvite && field('invite', '邀请码', 'off',

@@ -6,7 +6,7 @@ import { PixelButton } from '@/components/ui/PixelButton'
 import { PixelIcon } from '@/components/ui/PixelIcon'
 import { PixelPanel } from '@/components/ui/PixelPanel'
 import { describeFailure } from '@/platform/http/describeFailure'
-import { crowdDotPx, nearestCrowd } from '../../functions/map/crowds'
+import { crowdDotPx, crowdNote, nearestCrowd } from '../../functions/map/crowds'
 import { minimapHeightPx } from '../../functions/map/mapProjection'
 import type { useCrowds } from '../../hooks/useCrowds'
 import { useMapMarkers } from '../../hooks/useMapMarkers'
@@ -71,7 +71,7 @@ export function MinimapCorner({ map, grid, art, you, crowds, openMap, circles: p
       {nearest ? <span data-testid="crowd-arrow" className="@max-[540px]:hidden [@media(max-height:480px)]:hidden" title="打开大地图可以穿越到人群附近">
         <span aria-hidden="true" className="inline-block text-human" style={{ transform: 'rotate(' + nearest.angle + 'deg)' }}>➜</span>
         {' '}{nearest.crowd.count} 人 · {nearest.distance} 格
-      </span> : <span className="text-muted @max-[540px]:hidden [@media(max-height:480px)]:hidden">{!groups.length ? '暂时没有别人在线' : you ? '人群就在附近' : '正在确认位置'}</span>}
+      </span> : <span className="text-muted @max-[540px]:hidden [@media(max-height:480px)]:hidden">{crowdNote(groups, you, data.invisible)}</span>}
       <button type="button" data-testid="map-invisible" aria-pressed={data.invisible}
         title={data.invisible ? '恢复参与人群统计' : '让别人的小地图不显示你'}
         className="min-h-6 cursor-pointer rounded-[3px] px-1.5 text-muted hover:bg-raise hover:text-text aria-pressed:bg-edge aria-pressed:text-on-human @max-[540px]:min-h-10 @max-[540px]:w-full [@media(max-height:480px)]:min-h-10 [@media(max-height:480px)]:w-full"
