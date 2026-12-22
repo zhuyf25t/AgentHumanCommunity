@@ -53,7 +53,8 @@ export function ChatDock(props: Props): React.JSX.Element {
       // 收起时只剩 Agent 的请示。放不进操作栏右侧的空当，就叠到操作栏上方；矮屏再让开右侧的小地图。
       : 'hud-scale absolute right-3 bottom-4 z-10 max-h-[60%] max-w-[min(360px,calc(100%-24px))] overflow-y-auto empty:hidden max-[1180px]:bottom-28 max-sm:bottom-[84px] max-[379px]:bottom-[132px]! ' +
         '[@media(max-height:480px)]:bottom-[84px]! [@media(max-height:480px)]:sm:right-[92px]! [@media(max-height:480px)]:sm:max-w-[min(360px,calc(100%-404px))]!'}>
-    {expanded && <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-3 py-2.5">
+    {/* 窄屏点开会话后，导航和会话标题已说明身在何处，这一行让给聊天内容。 */}
+    {expanded && <header className={'flex shrink-0 flex-wrap items-center justify-between gap-2 px-3 py-2.5 ' + (page && thread && !requests ? 'max-md:sr-only' : '')}>
       <h2 className="flex items-center gap-2 text-sm font-bold">
         {global ? '全服' : page || chat.view !== 'list' ? labels[chat.view] : '聊天'}
         <span data-testid="chat-unread-total" aria-label={`未读 ${unread} 条`}
