@@ -19,8 +19,11 @@ import { InvitationPrompts } from '@/pages/WorldPage/components/social/Invitatio
 import { ReportForm } from '@/pages/WorldPage/components/social/ReportForm'
 import { circleBanner } from '@/pages/WorldPage/functions/social/circleBanner'
 import { invitableCircles } from '@/pages/WorldPage/functions/social/invitableCircles'
+import { inviteHint } from '@/pages/WorldPage/functions/social/inviteHint'
+import { withinReach } from '@/pages/WorldPage/functions/social/withinReach'
 import { nearbyPlayers } from '@/pages/WorldPage/functions/social/nearbyPlayers'
 import { advancePrompts, promptMode } from '@/pages/WorldPage/functions/social/promptMode'
+import { useFadedCircle } from '@/pages/WorldPage/hooks/useFadedCircle'
 import { useNearbyCircles } from '@/pages/WorldPage/hooks/useNearbyCircles'
 import { canRepel, useRepel } from '@/pages/WorldPage/hooks/useRepel'
 import type { PromptState } from '@/pages/WorldPage/objects/PromptState'
@@ -224,6 +227,42 @@ it('刷新被限流时脚下的圈留在原处并很快重试，换场后不沿�
   act(() => frame({ kind: 'GateChanged', gate: { ...gate, presence: { ...gate.presence, scene: room, revision: nextRevision } } }))
   await act(async () => { await vi.advanceTimersByTimeAsync(0) })
   expect(getNearbySnap()).toEqual([])
+})
+
+it('画圈前数得清会邀请到谁，没有圈可邀时说明原因', () => {
+  const others = new Map([agent(21, 4, 0), agent(22, 4, 1), agent(23, 0, 1)].map(a => [a.accountId, a]))
+  const here = { self: { ...self, avatar: { ...self.avatar, tile: tile(0, 0) } }, others }
+  expect(withinReach(here, 4, [])).toBe(2)
+  expect(withinReach(here, 4, [AccountIdSchema.parse(fixtures.id(23))])).toBe(1)
+  expect(withinReach({ self: null, others }, 4, [])).toBe(0)
+  const mine = { ...circle(3, { kind: 'Proposed', expiresAt: fixtures.expiresAt }), members: [account.id] }
+  expect(inviteHint(account.id, target, [])).toContain('画圈')
+  expect(inviteHint(account.id, target, [mine])).toContain('等有人加入')
+  expect(inviteHint(account.id, target, [{ ...mine, members: [account.id, target] }])).toContain('同一个圈')
+  expect(inviteHint(account.id, target, [{ ...mine, phase: closed.phase }])).toContain('圈主')
+})
+
+it('圈到点没成才说一声，几秒后收起；成圈、提前离开或走远都不提', () => {
+  const mine = { ...circle(3, { kind: 'Proposed', expiresAt: new Date(now + 60_000).toISOString() }), members: [account.id] }
+  const at = (x: number) => ({ scene: mine.scene, tile: tile(x, 0) })
+  const run = () => renderHook(({ x, circles }) => useFadedCircle(account.id, at(x), circles, 4),
+    { initialProps: { x: 0, circles: [mine] as Parameters<typeof useFadedCircle>[2] } })
+  const early = run()
+  early.rerender({ x: 0, circles: [] })
+  expect(early.result.current).toBeNull()
+  const done = run(), away = run(), settled = run()
+  act(() => { vi.advanceTimersByTime(60_000) })
+  settled.rerender({ x: 0, circles: [{ ...mine, phase: closed.phase }] })
+  settled.rerender({ x: 0, circles: [] })
+  expect(settled.result.current).toBeNull()
+  away.rerender({ x: 9, circles: [] })
+  expect(away.result.current).toBeNull()
+  done.rerender({ x: 0, circles: null })
+  expect(done.result.current).toBeNull()
+  done.rerender({ x: 0, circles: [] })
+  expect(done.result.current).toBe(mine.name)
+  act(() => { vi.advanceTimersByTime(8_000) })
+  expect(done.result.current).toBeNull()
 })
 
 it('画圈扣费一次；余额不足时以服务端的 7 MP 为准', async () => {

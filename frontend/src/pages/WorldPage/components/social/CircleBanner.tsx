@@ -13,6 +13,7 @@ import { getWorldInfoSnap, useWorldInfo } from '../../../../features/world/store
 import type { CommandState } from '../../../../platform/async/CommandState'
 import { getNearbySnap, useNearbyState } from '../../circleStore'
 import { circleBanner } from '../../functions/social/circleBanner'
+import { useFadedCircle } from '../../hooks/useFadedCircle'
 import { useSocialClock } from '../../hooks/useSocialClock'
 
 type Props = { refresh: () => void }
@@ -22,13 +23,17 @@ export function CircleBanner({ refresh }: Props) {
   const { accountId, self } = useLiveWorld()
   const state = useNearbyState()
   const radius = useWorldInfo()?.rules.circleRadius
+  const faded = useFadedCircle(accountId, self?.avatar ?? null, state.kind === 'ready' ? state.data : null, radius)
   if (session.kind !== 'signedIn' || session.actor.account.id !== accountId || !self || radius === undefined) return null
   if (state.kind === 'failed') return <PixelPanel className="pointer-events-auto px-3 py-2 text-xs">
     附近的圈加载失败 <PixelButton onClick={refresh}>重试</PixelButton>
   </PixelPanel>
   if (state.kind !== 'ready') return null
   const selected = circleBanner(accountId, self.avatar.tile, state.data.filter(c => c.scene === self.avatar.scene), radius)
-  return selected && <Banner key={selected.circle.id + '/' + selected.kind} {...selected} owner={accountId} refresh={refresh} />
+  if (selected) return <Banner key={selected.circle.id + '/' + selected.kind} {...selected} owner={accountId} refresh={refresh} />
+  return faded === null ? null : <PixelPanel role="status" data-testid="circle-faded" className="pointer-events-auto px-3 py-2 text-xs [overflow-wrap:anywhere]">
+    「{faded}」没等到足够的人，散了。人多一些的时候，再画一个。
+  </PixelPanel>
 }
 
 function Banner({ owner, kind, circle, refresh }: Props & { owner: AccountId } &
@@ -62,7 +67,8 @@ function Banner({ owner, kind, circle, refresh }: Props & { owner: AccountId } &
     <div className="flex items-center justify-between gap-2">
       <span className="grid min-w-0 gap-0.5">
         <b className="truncate text-[13px]" title={circle.name}>{circle.name}</b>
-        <span className="break-keep text-muted">{kind === 'member' ? '你在圈里' : '附近的圈'} · {phaseLabel(circle.phase, now)}{kind === 'member' && gathering && ' · 点人邀请'}</span>
+        <span className="break-keep text-muted">{kind === 'member' ? '你在圈里' : '附近的圈'} · {phaseLabel(circle.phase, now)}{
+          kind === 'member' && circle.phase.kind === 'Forming' ? ' · 点人邀请' : kind === 'visitor' && ' · 凭邀请加入'}</span>
       </span>
       {/* 人已经在圈里，聊天就在手边，不必再去会话里找。 */}
       {kind === 'member' && !talking && <PixelButton className="shrink-0 pointer-coarse:min-h-10!" data-testid="circle-talk"

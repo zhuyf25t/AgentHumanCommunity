@@ -24,6 +24,7 @@ import { useWorldInfo } from '../../../../features/world/stores/worldStore'
 import { newIdempotencyKey } from '../../../../platform/http/newIdempotencyKey'
 import { contactStatus } from '../../functions/social/contactStatus'
 import { invitableCircles } from '../../functions/social/invitableCircles'
+import { inviteHint } from '../../functions/social/inviteHint'
 import { usePlayerPopover } from '../../hooks/usePlayerPopover'
 import { useRepel } from '../../hooks/useRepel'
 import { useSocialClock } from '../../hooks/useSocialClock'
@@ -178,7 +179,7 @@ function PlayerCard({ accountId: id, at, onClose, refresh, onApproach, me }: Pro
       <span className="rounded-[3px] border border-edge/40 bg-gold/25 px-1.5 text-xs font-bold text-edge">{relation}</span>
     </div>
     {mode === 'circles' && <div className="grid gap-1.5">
-      <p className="m-0 text-xs text-muted">{circles.length ? '邀请免费，对方接受并到场后加入。' : '你手上没有能请 TA 进来的圈。先点下方操作栏的「画圈」，再回来邀请。'}</p>
+      <p className="m-0 text-xs text-muted">{circles.length ? '邀请免费，对方接受并到场后加入。' : inviteHint(me, id, relations?.circles ?? [])}</p>
       {circles.map(circle => <PixelButton key={circle.id} data-testid="popover-pick-circle"
         className="justify-start!" disabled={busy} onClick={() => void invite(circle)}>{circle.name}</PixelButton>)}
       <PixelButton disabled={busy} onClick={() => changeMode('actions')}>返回</PixelButton>

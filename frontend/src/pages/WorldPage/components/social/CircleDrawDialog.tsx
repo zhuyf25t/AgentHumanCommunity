@@ -12,11 +12,13 @@ import { useCards } from '../../../../features/profile/stores/cardStore'
 import { usePlayerNames } from '../../../../features/profile/usePlayerNames'
 import { nameError } from '../../../../features/social/functions/circlePhase'
 import { socialErrorText } from '../../../../features/social/functions/socialText'
-import { getLiveWorldSnap } from '../../../../features/world/stores/liveWorldStore'
+import { useSocial } from '../../../../features/social/socialStore'
+import { getLiveWorldSnap, useLiveWorldSelect } from '../../../../features/world/stores/liveWorldStore'
 import { reconcileMpFailure, recordSpend, refundSpend } from '../../../../features/world/stores/mpStore'
 import { useWorldInfo } from '../../../../features/world/stores/worldStore'
 import type { CommandState } from '../../../../platform/async/CommandState'
 import { newIdempotencyKey } from '../../../../platform/http/newIdempotencyKey'
+import { withinReach } from '../../functions/social/withinReach'
 import { useSocialDialog } from '../../hooks/useSocialDialog'
 
 type Props = { onClose: () => void; refresh: () => void; paused?: boolean }
@@ -27,6 +29,8 @@ export function CircleDrawDialog({ onClose, refresh, paused = false }: Props) {
   const version = getSessionVersion()
   const me = session.kind === 'signedIn' ? session.actor.account : null
   const rules = useWorldInfo()?.rules
+  const blocked = useSocial().relations?.blocked ?? []
+  const around = useLiveWorldSelect(live => rules ? withinReach(live, rules.circleRadius, blocked) : 0)
   usePlayerNames(me ? [me.id] : [])
   const cards = useCards()
   const card = me ? cards.get(me.id) : null
@@ -102,12 +106,17 @@ export function CircleDrawDialog({ onClose, refresh, paused = false }: Props) {
     onCancel={event => { event.preventDefault(); onClose() }}>
     <form onSubmit={event => { event.preventDefault(); void create() }}>
       <h2 id="circle-draw-title" className="m-0 text-base font-bold">在这里画一个圈</h2>
-      <p className="mt-1 mb-4 text-xs leading-relaxed text-muted">
+      <p className="mt-1 text-xs leading-relaxed text-muted">
         圈会固定在你脚下。{rules
-          ? '有人接受邀请并走进来，就开始 ' + rules.formingSec + ' 秒倒数。到时圈里至少有 ' + rules.settleQuorum + ' 人，圈就成了，会变成黄色。'
+          ? '画好的那一刻，' + rules.circleRadius + ' 格内的人会自动收到邀请。有人接受，就开始 ' + rules.formingSec + ' 秒倒数；到时圈里至少有 ' + rules.settleQuorum + ' 人，圈就成了，会变成黄色。'
           : '正在获取画圈规则…'}
       </p>
-      <label className="grid gap-1.5 text-sm font-bold">圈名
+      {rules && !uncertain && <p role="status" data-testid="circle-around" data-count={around}
+        className={'mt-2 rounded-control border-l-2 px-2 py-1.5 text-xs leading-relaxed ' + (around ? 'border-forming bg-forming/10' : 'border-gold bg-gold/15')}>
+        {around ? <>现在身边有 <b>{around}</b> 人，画好就会邀请他们。</>
+          : <><b>现在身边没有别人。</b>没人接应，圈很快会散，MP 也不退。先走到人多的地方再画更好。</>}
+      </p>}
+      <label className="mt-4 grid gap-1.5 text-sm font-bold">圈名
         <input data-testid="circle-name-input" disabled={busy || !!uncertain} value={name} aria-invalid={!!error}
           className="w-full rounded-control border-2 border-edge/30 bg-field px-3 py-2 font-normal focus:border-edge aria-invalid:border-danger"
           onChange={event => { setDraft(event.target.value); setNotice(''); show({ kind: 'idle' }) }} />

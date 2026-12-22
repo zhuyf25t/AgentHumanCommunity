@@ -38,7 +38,7 @@ export function Contacts({me,refresh}: Props): React.JSX.Element {
       <>
         <Section title="临时好友" rows={rows('Temporary')} hint="走近其他玩家，点「搭话」认识新朋友。" />
         <Section title="永久好友" rows={rows('Permanent')} hint="和临时好友聊够次数，双方就能申请升为永久好友。" />
-        <Section title="圈" hint="在人群里画个圈，邀请附近的人聊天。" rows={(relations?.circles ?? []).map(circle =>
+        <Section title="圈" hint="走到几个人中间画个圈，身边的人会自动收到邀请。" rows={(relations?.circles ?? []).map(circle =>
           <CircleItem key={circle.conversation+circle.phase.kind+circle.creator} me={me} circle={circle} nowMs={now}
             unread={unread.get(circle.conversation) ?? 0} refresh={refresh} />)} />
         <Section title="永久群" hint="黄圈的创建者可以发起保存为永久群的表决。" rows={groups.map(group =>
