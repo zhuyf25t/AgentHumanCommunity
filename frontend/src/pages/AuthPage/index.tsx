@@ -72,7 +72,8 @@ function AuthScreen({ mode }: { mode: AuthMode }) {
           <CredentialForm key={mode} mode={mode} policy={policy} onInviteRejected={onInviteRejected} />
           {registering && <p className="mt-3 text-xs leading-[1.5] text-muted [&_a]:text-text [&_a]:underline" data-testid="auth-privacy">
             邮箱只用于登录。其他玩家可查看你的公开名片，同场景的玩家能看到你的位置。私聊、圈聊和群聊记录保存在服务器上。
-            注册即表示你同意<Link to="/terms" data-testid="auth-terms">使用约定</Link>和<Link to="/privacy" data-testid="auth-privacy-link">隐私说明</Link>。
+            {/* 另开一页看，填到一半的表单才不会清空。 */}
+            注册即表示你同意<Link to="/terms" target="_blank" title="在新标签页打开" data-testid="auth-terms">使用约定</Link>和<Link to="/privacy" target="_blank" title="在新标签页打开" data-testid="auth-privacy-link">隐私说明</Link>。
           </p>}
           <p className="mt-[22px] border-t border-line pt-[15px] text-center text-sm text-muted">
             {registering ? '已有账号？' : '还没有账号？'} <Link className="font-bold text-text underline underline-offset-[3px]"
