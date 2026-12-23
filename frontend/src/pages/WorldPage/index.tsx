@@ -71,7 +71,8 @@ export default function WorldPage() {
         <MinimapCorner {...location.minimap}><PlaceActions {...location.place} /></MinimapCorner>
         {scene && <ScenePlate key={'plate-' + scene} name={sceneName(scene)} />}
         <PortalPrompt {...location.portal} />
-        {location.portal.canUse && location.minimap.you && <FirstSteps tile={location.minimap.you} />}
+        {/* 地图还没下来时没有地面可点，先不教走路。 */}
+        {location.viewport.grid && location.portal.canUse && location.minimap.you && <FirstSteps tile={location.minimap.you} />}
         {location.offline && <PixelPanel
           className="absolute top-1/3 left-1/2 z-20 grid w-max max-w-[90%] -translate-x-1/2 justify-items-center gap-2 p-3 text-sm">
           <p role="status">{location.offline.notice}</p>
