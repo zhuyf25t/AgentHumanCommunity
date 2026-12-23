@@ -6,6 +6,7 @@ import { PixelButton } from '../../../../components/ui/PixelButton'
 import { openCard } from '../../../../features/profile/stores/cardDialogStore'
 import { codePoints } from '../../../../features/social/functions/socialText'
 import { useSocial } from '../../../../features/social/socialStore'
+import { useMediaQuery } from '../../../../platform/browser/useMediaQuery'
 import { useResize } from '../../../../platform/browser/useResize'
 import { describeFailure } from '../../../../platform/http/describeFailure'
 import type { Failure } from '../../../../platform/http/Failure'
@@ -40,6 +41,7 @@ export function GlobalChat(props: Props) {
 
 function Channel({ accountId, visible, reloadRelations }: Props) {
   const { relations, relationState } = useSocial()
+  const touch = useMediaQuery('(pointer: coarse)')
   const { feed, stale, command, draft, edit, send, hideReported, refresh, retryAtMs } = useGlobalChat(accountId, visible)
   const [report, select] = useState<Extract<ReportSelection, { kind: 'line' }> | null>(null)
   const [notice, setNotice] = useState('')
@@ -139,7 +141,7 @@ function Channel({ accountId, visible, reloadRelations }: Props) {
       className="grid gap-1 border-t border-line p-2">
       <div className="flex gap-1.5">
         <input data-testid="global-input" aria-label="全服消息" value={draft} disabled={!data || !!limits}
-          placeholder="对全服说点什么… Enter 发送" onChange={event => edit(event.target.value)}
+          enterKeyHint="send" placeholder={touch ? '对全服说点什么…' : '对全服说点什么… Enter 发送'} onChange={event => edit(event.target.value)}
           onKeyDown={event => {
             // 与私聊一致：Esc 放下输入框，方向键就又能走路，草稿留着。
             if (event.key !== 'Escape' || event.nativeEvent.isComposing) return

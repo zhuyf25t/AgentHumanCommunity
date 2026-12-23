@@ -4,6 +4,7 @@ import type { ConversationId } from '../../../../apis/chat/objects/ConversationI
 import type { GroupId } from '../../../../apis/social/objects/groups/GroupId'
 import { LeaveGroupAPI } from '../../../../apis/social/groups/LeaveGroupAPI'
 import { PixelButton } from '../../../../components/ui/PixelButton'
+import { useMediaQuery } from '../../../../platform/browser/useMediaQuery'
 import { describeFailure } from '../../../../platform/http/describeFailure'
 import { openCard } from '../../../profile/stores/cardDialogStore'
 import { useSocial } from '../../../social/socialStore'
@@ -49,13 +50,16 @@ function DeleteHistory({id,group,refresh}:{id:ConversationId;group:GroupId | nul
 
 function MessageEditor({editor}:{editor:Composer}) {
   const composing = useRef(false)
+  // 软键盘按不出 Shift+Enter：触屏上回车就换行，点「发送」发出。接了键盘的平板可以按 Ctrl+Enter。
+  const touch = useMediaQuery('(pointer: coarse)')
   const {draft,sending,setDraft,send} = editor
   const valid = parseDraft(draft) !== null
   const room = draftRoom(draft)
   const submit = () => { if (!composing.current && valid) send() }
   return <div className="shrink-0 border-t border-line px-3 py-2.5">
     <div className="flex items-end gap-2">
-      <textarea rows={2} data-testid="chat-input" aria-label="消息正文" placeholder={'输入消息…\nEnter 发送，Shift+Enter 换行'}
+      <textarea rows={2} data-testid="chat-input" aria-label="消息正文" enterKeyHint={touch ? 'enter' : 'send'}
+        placeholder={touch ? '输入消息…' : '输入消息…\nEnter 发送，Shift+Enter 换行'}
         className="field-sizing-content max-h-[min(148px,30dvh)] min-h-14 min-w-0 flex-1 resize-none rounded-control border-2 border-edge/30 bg-field px-2.5 py-1.5 text-sm placeholder:text-muted/70 focus:border-edge focus:outline-none"
         value={draft} onChange={event => setDraft(event.target.value)}
         onCompositionStart={() => {composing.current=true}} onCompositionEnd={() => {composing.current=false}}
@@ -67,6 +71,7 @@ function MessageEditor({editor}:{editor:Composer}) {
             return
           }
           if (event.key !== 'Enter' || event.shiftKey || composing.current || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return
+          if (touch && !event.ctrlKey && !event.metaKey) return
           event.preventDefault()
           if (!event.repeat) submit()
         }} />

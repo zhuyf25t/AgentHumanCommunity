@@ -108,6 +108,27 @@ it('中文组字、切换草稿和重复按键不会误发，换号清除编辑�
   await act(async () => { await Promise.resolve() })
 })
 
+it('触屏上回车只换行，点发送才发；接了键盘可以按 Ctrl+Enter', async () => {
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(pointer: coarse)', addEventListener() {}, removeEventListener() {} }))
+  request.mockImplementation(async req => req.operation === 'Send' ? ok(message(sends().length,req.input.body,me)) :
+    req.operation === 'GetHistory' ? ok([]) : req.operation === 'MarkRead' ? ok(undefined) : timeout)
+  const view = render(<Dock />)
+  const input = screen.getByTestId('chat-input')
+  expect(input.getAttribute('placeholder')).not.toContain('Enter')
+  fireEvent.change(input,{target:{value:'带伞\n带水'}})
+  // 返回 true 表示没有拦下，浏览器照常插入换行。
+  expect(fireEvent.keyDown(input,{key:'Enter'})).toBe(true)
+  expect(sends()).toEqual([])
+  fireEvent.click(screen.getByTestId('chat-send'))
+  await waitFor(() => expect(screen.queryByTestId('message-waiting')).toBeNull())
+  fireEvent.change(input,{target:{value:'走吧'}})
+  expect(fireEvent.keyDown(input,{key:'Enter',ctrlKey:true})).toBe(false)
+  await waitFor(() => expect(screen.queryByTestId('message-waiting')).toBeNull())
+  expect(sends()).toMatchObject([{body:'带伞\n带水'},{body:'走吧'}])
+  view.unmount()
+  vi.unstubAllGlobals()
+})
+
 it('换页面再回来，写了一半的话还在；正在发的那句发完就清空', async () => {
   const reply = delayed<Outcome<unknown>>()
   request.mockImplementation(async req => req.operation === 'Send' ? reply.promise :
