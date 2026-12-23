@@ -11,6 +11,7 @@ import type { Resource } from '../../../../platform/async/Resource'
 import { useVisiblePoll } from '../../../../platform/browser/useVisiblePoll'
 import { isThrottled } from '../../../../platform/http/isThrottled'
 import type { GlobalFeed } from './GlobalFeed'
+import { keepGlobalDraft, recallGlobalDraft } from './globalDraft'
 import { applyGlobalPage, applyGlobalPost, speakNote } from './mergeGlobalFeed'
 
 // 转换换行、制表符和首尾空格。若规范化还会丢掉正文字符，让用户自行修改。
@@ -25,7 +26,7 @@ export function useGlobalChat(accountId: AccountId, visible: boolean) {
   const [feed, setFeed] = useState<Resource<GlobalFeed>>({ kind: 'idle' })
   const [stale, setStale] = useState(false)
   const [command, setCommand] = useState<CommandState<GlobalLine>>({ kind: 'idle' })
-  const [draft, setDraft] = useState('')
+  const [draft, holdDraft] = useState(() => recallGlobalDraft(accountId, version))
   const [retryAtMs, setRetryAt] = useState(0)
   const cache = useRef<GlobalFeed | null>(null)
   const posting = useRef(false)
@@ -57,7 +58,7 @@ export function useGlobalChat(accountId: AccountId, visible: boolean) {
     cache.current = null
     waitUntil.current = 0
     setRetryAt(0)
-    setDraft('')
+    holdDraft(recallGlobalDraft(accountId, version))
     setFeed({ kind: 'idle' })
     setCommand({ kind: 'idle' })
     return () => { generation.current++ }
@@ -96,6 +97,11 @@ export function useGlobalChat(accountId: AccountId, visible: boolean) {
     return true
   }, [accountId, version, publish])
   const refresh = useVisiblePoll(visible ? accountId : null, 4_000, read)
+
+  function setDraft(text: string) {
+    keepGlobalDraft(accountId, version, text)
+    holdDraft(text)
+  }
 
   function edit(text: string) {
     edited.current++
