@@ -194,6 +194,34 @@ it('排队时有一句没发出去，后面的也停下，连同新写的一起�
   expect(sends()).toHaveLength(1)
 })
 
+it('没等到回执的那句可能已经送到：连着后面的话再发时，它仍用原键单独确认，不会重复', async () => {
+  let count = 0
+  request.mockImplementation(async req => req.operation === 'Send' ? ++count === 1 ? timeout : ok(message(count,req.input.body,me)) :
+    req.operation === 'GetHistory' ? ok([]) : req.operation === 'MarkRead' ? ok(undefined) : timeout)
+  render(<Dock />)
+  const input = screen.getByTestId('chat-input')
+  for (const value of ['第一句 ','第二句']) {
+    fireEvent.change(input,{target:{value}})
+    fireEvent.keyDown(input,{key:'Enter'})
+  }
+  await screen.findByTestId('chat-error')
+  expect(input).toHaveProperty('value','第一句\n第二句')
+  fireEvent.change(input,{target:{value:'第一句\n第二句，还有'}})
+  fireEvent.keyDown(input,{key:'Enter'})
+  await waitFor(() => expect(sends()).toHaveLength(3))
+  await waitFor(() => expect(screen.queryByTestId('message-waiting')).toBeNull())
+  const [first, again, rest] = sends()
+  expect(again).toEqual(first)
+  expect(rest?.body).toBe('第二句，还有')
+  expect(rest?.key).not.toEqual(first?.key)
+  // 都送到之后，同样开头的话就是新的一条。
+  fireEvent.change(input,{target:{value:'第一句\n又一句'}})
+  fireEvent.keyDown(input,{key:'Enter'})
+  await waitFor(() => expect(sends()).toHaveLength(4))
+  expect(sends()[3]?.body).toBe('第一句\n又一句')
+  await waitFor(() => expect(screen.queryByTestId('message-waiting')).toBeNull())
+})
+
 it('列表标出还有草稿的会话，自己说的最后一句写作「我」', async () => {
   updateSocial(state => ({...state,inbox:{kind:'ready',data:[InboxEntrySchema.parse({conversation:a,channel:{kind:'Direct'},last:message(1,'路上见',me),unread:0})]}}))
   render(<Dock />)
