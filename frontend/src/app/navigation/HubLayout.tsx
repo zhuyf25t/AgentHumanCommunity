@@ -56,8 +56,8 @@ export function HubLayout({ active, children, onHomeView }: Props) {
   const myCard = me?.kind === 'known' ? me.card : null
   const asks = useAsks()
   const { inboxState, relationState } = useSocial()
-  const unread = inboxState.kind === 'ready'
-    ? inboxState.data.reduce((sum, entry) => sum + (entry.channel.kind === 'Direct' ? entry.unread : 0), 0) : 0
+  // 与会话标题、世界里的「聊天」同一个数，圈和群里的也算。
+  const unread = inboxState.kind === 'ready' ? inboxState.data.reduce((sum, entry) => sum + entry.unread, 0) : 0
   const pending = relationState.kind === 'ready' ? pendingInvites(relationState.data.incoming, Date.now()).length : 0
   const onDuty = useLiveWorldSelect(state => state.accountId === account?.id &&
     state.connection.kind === 'live' && state.connection.view === 'home' && state.gate?.presence.delegation === 'Agent')

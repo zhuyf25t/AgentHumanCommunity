@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, expectTypeOf, it, vi } from 'vitest'
 import type { ComponentProps } from 'react'
+import { MemoryRouter } from 'react-router'
 import { ConversationIdSchema } from '@/apis/chat/objects/ConversationId'
 import { MessageSchema } from '@/apis/chat/objects/messages/Message'
 import { ClearResultSchema } from '@/apis/chat/objects/apiTypes/ClearResult'
@@ -9,6 +10,7 @@ import { InboxEntrySchema } from '@/apis/chat/objects/apiTypes/InboxEntry'
 import { RelationsSchema } from '@/apis/social/objects/apiTypes/Relations'
 import { InvitationSchema } from '@/apis/social/objects/invitations/Invitation'
 import { WorldInfoSchema } from '@/apis/world/objects/apiTypes/campus/WorldInfo'
+import { HubLayout } from '@/app/navigation/HubLayout'
 import { getSessionVersion, useSession } from '@/app/session/sessionStore'
 import { ChatDock } from '@/features/chat/ChatDock'
 import { getChatSnap, openThread, resetChat, setChatExpanded, setGlobalChat, showDockView, updateHistory } from '@/features/chat/chatStore'
@@ -186,6 +188,15 @@ it('列表标出还有草稿的会话，自己说的最后一句写作「我」'
   fireEvent.change(screen.getByTestId('chat-input'),{target:{value:'  '}})
   act(() => openThread(b,'list'))
   expect(screen.queryByTestId('conversation-draft')).toBeNull()
+  await act(async () => { await Promise.resolve() })
+})
+
+it('侧栏「消息」的角标把群里的未读也算上', async () => {
+  const group = InboxEntrySchema.parse({conversation:b,channel:{kind:'InGroup',group:uuid(31)},
+    last:MessageSchema.parse({...message(4),conversation:b}),unread:4})
+  updateSocial(state => ({...state,inbox:{kind:'ready',data:[preview(1),group]}}))
+  render(<MemoryRouter><HubLayout active="people">页面</HubLayout></MemoryRouter>)
+  expect(screen.getByTestId('home-nav-list').textContent).toBe('消息5')
   await act(async () => { await Promise.resolve() })
 })
 
