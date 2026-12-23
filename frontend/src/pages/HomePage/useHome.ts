@@ -13,6 +13,7 @@ import { useLoadWorldInfo } from '../../features/world/hooks/useLoadWorldInfo'
 import { useWorldConnection } from '../../features/world/hooks/useWorldConnection'
 import { setWorldInfo } from '../../features/world/stores/worldStore'
 import { refreshAssets } from '../../platform/art/resources'
+import { useBackToList } from './useBackToList'
 
 export function useHome(me: AccountId) {
   useLoadWorldInfo()
@@ -38,10 +39,11 @@ export function useHome(me: AccountId) {
   })
 
   const location = useLocation()
-  const handled = useRef<string | null>(null)
+  // 每条位置只照办一次。从会话退回来时不重复跳转，刚切好的页签不会变回去。
+  const handled = useRef(new Set<string>())
   useLayoutEffect(() => {
-    if (handled.current === location.key) return
-    handled.current = location.key
+    if (handled.current.has(location.key)) return
+    handled.current.add(location.key)
     setGlobalChat(false)
     setChatExpanded(true)
     const target = HomeTargetSchema.safeParse(location.state)
@@ -49,5 +51,6 @@ export function useHome(me: AccountId) {
     if ('open' in target.data) openThread(target.data.open, 'list')
     else showDockView(target.data.view)
   }, [location])
+  useBackToList()
   return { view, conversation, refresh }
 }
