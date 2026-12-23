@@ -87,8 +87,9 @@ export function BigMapOverlay(props: Props) {
     onCancel={event => { event.preventDefault(); close() }}
     onClick={event => { if (event.target === event.currentTarget) close() }}
     className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none place-items-center bg-transparent p-2 text-text open:grid backdrop:bg-[rgb(20_32_32/0.62)] sm:p-4">
-    <PixelPanel className="flex h-full max-h-[880px] min-h-0 w-full max-w-[1280px] flex-col overflow-hidden bg-panel-solid!">
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-2 py-2 sm:px-4">
+    {/* 大屏上窗口跟着界面一起放大。地图那块不套缩放，点选的坐标才准。 */}
+    <PixelPanel className="flex h-full max-h-[880px] min-h-0 w-full max-w-[1280px] flex-col overflow-hidden bg-panel-solid! [@media(min-width:2200px)_and_(min-height:1200px)]:max-h-[1180px] [@media(min-width:2200px)_and_(min-height:1200px)]:max-w-[1720px]">
+      <header className="hud-scale flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-2 py-2 sm:px-4">
         <h2 className="text-base font-bold">大地图</h2>
         <span className="text-xs text-muted">
           {touch ? '拖动平移 · 双指缩放 · 点按选目的地' : '滚轮缩放 · 拖动平移 · 点击选目的地 · Esc 关闭'}
@@ -148,7 +149,7 @@ export function BigMapOverlay(props: Props) {
           </div>
         </div>
       </div>
-      <footer className="grid max-h-[40dvh] gap-2 overflow-auto border-t border-line p-2 text-sm sm:px-4 sm:py-3">
+      <footer className="hud-scale grid max-h-[40dvh] gap-2 overflow-auto border-t border-line p-2 text-sm sm:px-4 sm:py-3">
         <div className="flex flex-wrap items-center gap-2">
           <form className="flex items-center gap-2" onSubmit={event => {
             event.preventDefault()
