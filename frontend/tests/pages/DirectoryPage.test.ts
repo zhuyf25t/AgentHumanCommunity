@@ -11,6 +11,7 @@ import { DirectorySearch } from "../../src/pages/DirectoryPage/components/Direct
 import { PlayerCards } from "../../src/pages/DirectoryPage/components/PlayerCards"
 import { directoryRelation } from "../../src/pages/DirectoryPage/functions/directoryRelation"
 import { searchTerm } from "../../src/pages/DirectoryPage/functions/directorySearch"
+import { DirectoryPlaceSchema } from "../../src/pages/DirectoryPage/objects/DirectoryPlace"
 import { useDirectory } from "../../src/pages/DirectoryPage/useDirectory"
 import type { Outcome } from "../../src/platform/http/Outcome"
 import { card, deferred, login, me, now, offline, ok, other, pageFixture, tick } from "./webPeopleFixture"
@@ -126,6 +127,29 @@ it("renders published data and keeps a temporary chat during a pending promotion
   expect(screen.getAllByRole("link", { name: /私聊/ })).toHaveLength(1)
   expect(screen.getByRole("list", { name: "玩家名片" }).getAttribute("aria-busy")).toBe("true")
   expect(document.body.textContent).not.toContain(other.email)
+})
+
+it("reopens at the saved search and page, and saves every move", async () => {
+  const request = vi.spyOn(BrowseDirectoryAPI.prototype, "send").mockResolvedValue(ok(page("apple")))
+  const keep = vi.fn()
+  const saved = DirectoryPlaceSchema.parse({ owner: me.id, number: 3, q: "建筑", after: "apple19" })
+  const { result } = renderHook(() => useDirectory(me.id, saved, keep))
+  await tick()
+  expect(request.mock.instances[0]).toMatchObject({ input: { q: "建筑", after: "apple19" } })
+  expect(result.current.raw).toBe("建筑")
+  expect(result.current.state).toMatchObject({ kind: "ready", page: { number: 3, q: "建筑" } })
+  expect(keep).not.toHaveBeenCalled()
+  act(() => result.current.first())
+  await tick()
+  expect(keep).toHaveBeenLastCalledWith({ owner: me.id, number: 1, q: "建筑" })
+  act(() => result.current.edit("乐队"))
+  await tick(300)
+  expect(keep).toHaveBeenLastCalledWith({ owner: me.id, number: 1, q: "乐队" })
+  act(() => result.current.next())
+  await tick()
+  expect(keep).toHaveBeenLastCalledWith({ owner: me.id, number: 2, q: "乐队", after: "apple19" })
+  expect(DirectoryPlaceSchema.safeParse({ view: "list" }).success).toBe(false)
+  expect(DirectoryPlaceSchema.safeParse(null).success).toBe(false)
 })
 
 it("does not label the last page with an in-progress query", () => {

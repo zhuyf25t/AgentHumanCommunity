@@ -1,3 +1,4 @@
+import { useLocation, useNavigate } from "react-router"
 import type { AccountId } from "../../apis/identity/objects/AccountId"
 import { HubContent } from "../../app/navigation/HubContent"
 import { HubLayout } from "../../app/navigation/HubLayout"
@@ -8,6 +9,7 @@ import { useSocialSync } from "../../features/social/hooks/useSocialSync"
 import { useSocial } from "../../features/social/socialStore"
 import { DirectorySearch } from "./components/DirectorySearch"
 import { PlayerCards } from "./components/PlayerCards"
+import { DirectoryPlaceSchema } from "./objects/DirectoryPlace"
 import { useDirectory } from "./useDirectory"
 
 export default function DirectoryPage() {
@@ -20,7 +22,12 @@ export default function DirectoryPage() {
 }
 
 function SignedInDirectory({ me }: { me: AccountId }) {
-  const search = useDirectory(me)
+  // 搜到哪儿、翻到第几页记在这一条浏览历史里：去私聊再按返回，接着往下找。不进网址。
+  const location = useLocation()
+  const navigate = useNavigate()
+  const saved = DirectoryPlaceSchema.safeParse(location.state)
+  const search = useDirectory(me, saved.success && saved.data.owner === me ? saved.data : null,
+    place => void navigate(location.pathname, { replace: true, state: place, preventScrollReset: true }))
   const refresh = useSocialSync(me)
   const { relations, relationState } = useSocial()
   const { state } = search
