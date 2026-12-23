@@ -104,19 +104,28 @@ it('今日一处只选中片区，不替人进场；读过之后标出来', asyn
   expect((await render(<AtlasToday zones={zones} disabled={false} choose={choose} />).findByTestId('atlas-today-read')).textContent).toContain('去看过了')
 })
 
-it('进入卡片写明这一片有几处文字、看过几处', async () => {
+it('进入卡片写明这一片有几处文字，看过的能翻出来，没看过的不剧透', async () => {
   const zone = ZoneIdSchema.parse('taoli')
   const volume = await openVolume(zone) ?? {}
   const total = Object.values(volume).reduce((sum, lines) => sum + Object.keys(lines).length, 0)
   connect()
-  const first = render(<ZoneNotes zone={zone} />)
+  const first = render(<ZoneNotes zone={zone} name="桃李园" />)
   expect((await first.findByText(/藏着/)).textContent).toContain(total + ' 处文字')
+  expect(first.queryByTestId('atlas-found')).toBeNull()
   first.unmount()
   const [scene, lines] = Object.entries(volume)[0] ?? []
   for (const text of Object.values(lines ?? {}).slice(0, 2)) markRead(AccountIdSchema.parse(fixtures.a), SceneIdSchema.parse(scene), text)
   markRead(AccountIdSchema.parse(fixtures.a), SceneIdSchema.parse(scene), '地图后来改掉的一句')
-  const second = render(<ZoneNotes zone={zone} />)
-  expect((await second.findByText(/看过/)).textContent).toBe(`这一片的 ${total} 处文字，你看过 2 处。`)
+  const second = render(<ZoneNotes zone={zone} name="桃李园" />)
+  fireEvent.click(await second.findByTestId('atlas-found'))
+  expect(second.getByTestId('atlas-notes').textContent).toBe(`${total} 处文字，看过 2 处`)
+  const list = second.getByTestId('found-notes').textContent
+  const [one, two, hidden] = Object.values(lines ?? {})
+  for (const text of [one, two]) expect(list).toContain(text)
+  expect(list).not.toContain(hidden)
+  expect(list).toContain(`还有 ${total - 2} 处没遇见`)
+  fireEvent.click(second.getByRole('button', { name: '关闭' }))
+  expect(second.queryByTestId('found-notes')).toBeNull()
 })
 
 it('在别处游玩时先给接管，也能不接管去看消息', () => {

@@ -44,7 +44,7 @@ export function EntryCard({ zone, snapshot, rules, reason, wait, busy, error, co
       </span>
       <span>余额 <b className={'tabular-nums ' + (short ? 'text-danger' : 'text-mp')}>{Math.floor(snapshot.mp)} MP</b></span>
     </div>
-    {zone.isOpen && <ZoneNotes zone={zone.zoneId} />}
+    {zone.isOpen && <ZoneNotes zone={zone.zoneId} name={zone.name} />}
     {error && <p role="alert" className="text-xs text-danger">{error}</p>}
     <p role="status" className={'text-xs empty:hidden ' + (blocked ? 'font-bold text-danger' : 'text-muted')}>
       {blocked ? <>无法进入：<b>{reason}</b>{short && wait > 0 && '，约 ' + wait + ' 秒后够用'}</> : reason}

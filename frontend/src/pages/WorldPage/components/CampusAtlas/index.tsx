@@ -112,7 +112,10 @@ function AtlasPicker({ snapshot, rules, enter, refresh, travelState, refreshStat
   useLayoutEffect(() => { dismiss.current = close })
   useEffect(() => {
     if (!selected) return
-    function escape(event: KeyboardEvent) { if (event.key === 'Escape') dismiss.current() }
+    // 开着对话框时，Esc 先收对话框。
+    function escape(event: KeyboardEvent) {
+      if (event.key === 'Escape' && !document.querySelector('dialog[open]')) dismiss.current()
+    }
     window.addEventListener('keydown', escape)
     return () => window.removeEventListener('keydown', escape)
   }, [selected])

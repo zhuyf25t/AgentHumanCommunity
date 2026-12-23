@@ -37,11 +37,14 @@ export function markRead(account: AccountId, scene: SceneId, text: string): void
   try { localStorage.setItem(keyOf(account), JSON.stringify({ ...load(account), [scene]: [...codes, code] })) } catch { /* 下次再记。 */ }
 }
 
-/** 场景里的这些文字，连同正在看的一处，一共看过几处。 */
-export function countRead(account: AccountId, scene: string, texts: Iterable<string>, current?: string): number {
+/** 这些文字里看过的那几处，次序不变。 */
+export function readAmong(account: AccountId, scene: string, texts: Iterable<string>, current?: string): readonly string[] {
   const codes = new Set(readIn(account, scene))
   if (current !== undefined) codes.add(codeOf(current))
-  let count = 0
-  for (const text of texts) if (codes.has(codeOf(text))) count++
-  return count
+  return [...texts].filter(text => codes.has(codeOf(text)))
+}
+
+/** 场景里的这些文字，连同正在看的一处，一共看过几处。 */
+export function countRead(account: AccountId, scene: string, texts: Iterable<string>, current: string): number {
+  return readAmong(account, scene, texts, current).length
 }
