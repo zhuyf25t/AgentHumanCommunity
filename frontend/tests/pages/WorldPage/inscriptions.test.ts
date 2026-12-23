@@ -40,13 +40,18 @@ it('地图里每一个查看点都能读到合乎限制的文字', async () => {
   expect(points).toBeGreaterThan(500)
 })
 
-it('文案册里没有对不上地图的条目', () => {
+it('文案册与地图一处对一处，不多也不漏', () => {
   expect(book.map(volume => volume.zone).sort()).toEqual(campus.zones.map(zone => zone.id).sort())
   for (const { zone, scenes } of book) for (const [scene, lines] of Object.entries(scenes)) {
     expect(campus.scenes.find(entry => entry.id === scene)?.zoneId, scene).toBe(zone)
     const originals = pointsOf(scene).map(point => point.text)
     for (const original of Object.keys(lines)) expect(originals, scene).toContain(original)
     expect(new Set(Object.values(lines)).size, scene).toBe(Object.keys(lines).length)
+  }
+  // 照用原文的也要登记，「共几处、看过几处」才数得准。
+  for (const { id, zoneId } of campus.scenes) {
+    const lines = book.find(volume => volume.zone === zoneId)?.scenes[id] ?? {}
+    expect(Object.keys(lines).sort(), id).toEqual([...new Set(pointsOf(id).map(point => point.text))].sort())
   }
 })
 
