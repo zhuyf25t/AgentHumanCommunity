@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import type { AccountId } from "../../apis/identity/objects/AccountId"
 import { HubContent } from "../../app/navigation/HubContent"
 import { HubLayout } from "../../app/navigation/HubLayout"
@@ -7,6 +7,7 @@ import { getSessionVersion, useSession } from "../../app/session/sessionStore"
 import { AgentSettingsPanel } from "./components/AgentSettingsPanel"
 import { PairingPanel } from "./components/PairingPanel"
 import { SetupGuide } from "./components/SetupGuide"
+import { hasAnswers, keepAnswers } from "./stores/settingsDraftStore"
 
 export default function AgentPage() {
   const session = useSession()
@@ -18,11 +19,19 @@ export default function AgentPage() {
 }
 
 function OwnerAgent({ id }: { id: AccountId }) {
-  const [open, setOpen] = useState(false)
+  // 上次填到一半的设置还在，就直接展开。
+  const [open, setOpen] = useState(() => hasAnswers(id, getSessionVersion()))
   const [dirty, setDirty] = useState(false)
   const [paired, setPaired] = useState(false)
+  useEffect(() => {
+    if (!dirty) return
+    function warn(event: BeforeUnloadEvent) { event.preventDefault() }
+    window.addEventListener("beforeunload", warn)
+    return () => window.removeEventListener("beforeunload", warn)
+  }, [dirty])
   function toggle() {
     if (open && dirty && !window.confirm("关闭设置将丢弃未保存的草稿，确认关闭吗？")) return
+    if (open) keepAnswers(null)
     setDirty(false)
     setOpen(!open)
   }

@@ -5,6 +5,7 @@ import { PixelButton } from "../../../components/ui/PixelButton"
 import type { CommandState } from "../../../platform/async/CommandState"
 import { describeFailure } from "../../../platform/http/describeFailure"
 import { answerLabel, matchesRecommendation, prepareSettings, questionTitle, selectedDraft, settingsChanged, toSettingsDraft } from "../functions/settings"
+import type { SettingsAnswers } from "../objects/SettingsAnswers"
 import type { SettingsDraft } from "../objects/SettingsDraft"
 import { LIMITS, QUESTIONS, RECOMMENDED } from "../questionnaireData"
 
@@ -14,13 +15,17 @@ type Props = {
   submit: (value: AgentSettings) => Promise<void>
   clearFeedback: () => void
   onDirtyChange?: ((dirty: boolean) => void) | undefined
+  /** 上次没保存的回答，只在打开时用一次。 */
+  kept?: SettingsAnswers | null
+  keep?: (answers: SettingsAnswers | null) => void
 }
 
-export function Questionnaire({ stored, save, submit, clearFeedback, onDirtyChange }: Props) {
-  const [mode, setMode] = useState<"quick" | "full">(() =>
+export function Questionnaire({ stored, save, submit, clearFeedback, onDirtyChange, kept = null, keep }: Props) {
+  const [restored] = useState(kept !== null)
+  const [mode, setMode] = useState<"quick" | "full">(() => kept ? kept.mode :
     stored && !matchesRecommendation(stored.settings) ? "full" : "quick")
-  const [draft, setDraft] = useState(() => toSettingsDraft(stored?.settings ?? RECOMMENDED))
-  const [accepted, setAccepted] = useState(false)
+  const [draft, setDraft] = useState(() => kept?.draft ?? toSettingsDraft(stored?.settings ?? RECOMMENDED))
+  const [accepted, setAccepted] = useState(kept?.accepted ?? false)
   const [attempted, setAttempted] = useState(false)
   const selected = selectedDraft(mode, stored, draft)
   const changed = settingsChanged(stored, selected)
@@ -28,6 +33,7 @@ export function Questionnaire({ stored, save, submit, clearFeedback, onDirtyChan
   const busy = save.kind === "submitting"
   const dirty = stored ? changed : accepted || QUESTIONS.some(({ key }) => selected[key] !== RECOMMENDED[key])
   useEffect(() => { onDirtyChange?.(dirty) }, [dirty, onDirtyChange])
+  useEffect(() => { keep?.(dirty ? { mode, draft, accepted } : null) }, [dirty, mode, draft, accepted, keep])
 
   function change(next: SettingsDraft) {
     setDraft(next)
@@ -42,6 +48,8 @@ export function Questionnaire({ stored, save, submit, clearFeedback, onDirtyChan
   const tab = "aria-pressed:border-agent/50! aria-pressed:bg-agent/20! aria-pressed:text-agent!"
   return <form onSubmit={saveAnswers} noValidate>
     <fieldset disabled={busy} className="grid min-w-0 gap-4 text-sm">
+      {restored && dirty && <p role="status" data-testid="agent-settings-restored"
+        className="rounded-control border-2 border-edge/40 bg-gold/25 px-3 py-2">上次没保存的回答还在，可以接着填。</p>}
       <div className="flex flex-wrap gap-2" role="group" aria-label="设置方式">
         <PixelButton className={tab} aria-pressed={mode === "quick"} onClick={() => setMode("quick")}>快速设置</PixelButton>
         <PixelButton className={tab} aria-pressed={mode === "full"} onClick={() => setMode("full")}>完整设置</PixelButton>

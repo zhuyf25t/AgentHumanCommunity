@@ -1,8 +1,12 @@
+import { useCallback } from "react"
 import { Link } from "react-router"
 import type { AccountId } from "../../../apis/identity/objects/AccountId"
+import { getSessionVersion } from "../../../app/session/sessionStore"
 import { PixelButton } from "../../../components/ui/PixelButton"
 import { describeFailure } from "../../../platform/http/describeFailure"
 import { useAgentSettings } from "../hooks/useAgentSettings"
+import type { SettingsAnswers } from "../objects/SettingsAnswers"
+import { keepAnswers, recallAnswers } from "../stores/settingsDraftStore"
 import { Questionnaire } from "./Questionnaire"
 
 export function AgentSettingsPanel({ accountId, onDirtyChange }: {
@@ -10,6 +14,10 @@ export function AgentSettingsPanel({ accountId, onDirtyChange }: {
   onDirtyChange?: (dirty: boolean) => void
 }) {
   const { settings, save, reload, submit, clearFeedback } = useAgentSettings(accountId)
+  const version = getSessionVersion()
+  const base = settings.kind === "ready" ? settings.data.updatedAt : null
+  const keep = useCallback((answers: SettingsAnswers | null) =>
+    keepAnswers(answers && { accountId, version, base, answers }), [accountId, version, base])
   if (settings.kind === "idle" || settings.kind === "loading") return <p role="status">正在读取 Agent 设置…</p>
   if (settings.kind === "failed") return <div role="alert" className="flex flex-wrap items-center gap-3 text-sm">
     无法读取设置，{describeFailure(settings.failure)}
@@ -26,6 +34,7 @@ export function AgentSettingsPanel({ accountId, onDirtyChange }: {
       公开资料请到<Link className="underline" to="/me/card">我的名片</Link>修改。关闭设置会丢弃未保存的草稿。
     </p>
     <Questionnaire key={stored?.updatedAt ?? "first"} stored={stored} save={save}
-      submit={submit} clearFeedback={clearFeedback} onDirtyChange={onDirtyChange} />
+      submit={submit} clearFeedback={clearFeedback} onDirtyChange={onDirtyChange}
+      kept={recallAnswers(accountId, version, base)} keep={keep} />
   </section>
 }

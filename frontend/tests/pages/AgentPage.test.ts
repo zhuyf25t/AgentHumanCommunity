@@ -12,7 +12,7 @@ import { PairingCodeIssuedSchema, type PairingCodeIssued } from "../../src/apis/
 import { GetAgentLinkAPI } from "../../src/apis/identity/pairing/GetAgentLinkAPI"
 import { IssuePairingCodeAPI } from "../../src/apis/identity/pairing/IssuePairingCodeAPI"
 import { RevokeAgentAPI } from "../../src/apis/identity/pairing/RevokeAgentAPI"
-import { getSessionSnap, setSession } from "../../src/app/session/sessionStore"
+import { getSessionSnap, getSessionVersion, setSession } from "../../src/app/session/sessionStore"
 import { AgentSettingsPanel } from "../../src/pages/AgentPage/components/AgentSettingsPanel"
 import { PairingPanel } from "../../src/pages/AgentPage/components/PairingPanel"
 import { countdownLabel, pairingStatus } from "../../src/pages/AgentPage/functions/pairingStatus"
@@ -22,6 +22,7 @@ import { useAgentSettings } from "../../src/pages/AgentPage/hooks/useAgentSettin
 import { usePairing } from "../../src/pages/AgentPage/hooks/usePairing"
 import { expirePairingCode, getPairingCode, rememberPairingCode } from "../../src/pages/AgentPage/pairingCodeStore"
 import { QUESTIONS, RECOMMENDED } from "../../src/pages/AgentPage/questionnaireData"
+import { hasAnswers } from "../../src/pages/AgentPage/stores/settingsDraftStore"
 import type { Outcome } from "../../src/platform/http/Outcome"
 import { deferred, login, me, now, offline, ok, other, pageFixture, tick } from "./webPeopleFixture"
 
@@ -249,6 +250,36 @@ it("only offers the first questionnaire on a matching NotFound and preserves edi
   expect(screen.getByTestId("agent-settings-saved")).toBeTruthy()
   expect(screen.queryByRole("checkbox")).toBeNull()
   expect(screen.queryByText("7 人")).toBeNull()
+})
+
+it("keeps unsaved answers while visiting another page, until they are saved, the settings change or someone else logs in", async () => {
+  const newer = StoredAgentSettingsSchema.parse({ settings: RECOMMENDED, updatedAt: new Date(now + 1000).toISOString() })
+  const get = vi.spyOn(GetSettingsAPI.prototype, "send").mockResolvedValue(ok(saved))
+  const open = async () => {
+    const view = render(createElement(MemoryRouter, null, createElement(AgentSettingsPanel, { accountId: me.id })))
+    await tick()
+    return view
+  }
+  const first = await open()
+  expect(hasAnswers(me.id, getSessionVersion())).toBe(false)
+  fireEvent.click(screen.getByText("完整设置"))
+  fireEvent.change(screen.getByLabelText("主动搭话"), { target: { value: "7" } })
+  first.unmount()
+  expect(hasAnswers(me.id, getSessionVersion())).toBe(true)
+  const back = await open()
+  expect(screen.getByTestId("agent-settings-restored")).toBeTruthy()
+  expect(screen.getByLabelText("主动搭话")).toHaveProperty("value", "7")
+  back.unmount()
+  get.mockResolvedValue(ok(newer))
+  const changed = await open()
+  expect(screen.queryByTestId("agent-settings-restored")).toBeNull()
+  expect(hasAnswers(me.id, getSessionVersion())).toBe(false)
+  fireEvent.click(screen.getByText("完整设置"))
+  fireEvent.change(screen.getByLabelText("主动搭话"), { target: { value: "7" } })
+  changed.unmount()
+  login(other)
+  expect(hasAnswers(me.id, getSessionVersion())).toBe(false)
+  expect(hasAnswers(other.id, getSessionVersion())).toBe(false)
 })
 
 it("serializes writes and drops a previous owner's save after a new login", async () => {
