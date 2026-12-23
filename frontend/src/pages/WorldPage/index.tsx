@@ -30,6 +30,7 @@ import { CircleBanner } from './components/social/CircleBanner'
 import { InvitationPrompts } from './components/social/InvitationPrompts'
 import { PlayerPopover } from './components/social/PlayerPopover'
 import { useSeatRecovery } from './hooks/control/useSeatRecovery'
+import { useBackClosesChat } from './hooks/useBackClosesChat'
 import { useKnockout } from './hooks/useKnockout'
 import { useTravel } from './hooks/travel/useTravel'
 import { useWorldSession } from './hooks/useWorldSession'
@@ -50,7 +51,9 @@ export default function WorldPage() {
   const recovering = useSeatRecovery(accountId, send)
   const { expanded, global } = useChat()
   const nearby = useNearby()
-  const covered = !useMediaQuery(WIDE) && expanded && accountId !== null
+  const wide = useMediaQuery(WIDE)
+  const covered = !wide && expanded && accountId !== null
+  useBackClosesChat(wide, covered)
   usePageTitle(scene ? sceneName(scene) : '清华园')
   useLayoutEffect(() => {
     const previous = document.body.style.overflow
