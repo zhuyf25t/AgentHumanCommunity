@@ -5,8 +5,15 @@ export const CARD_WIDTH = 256
 // 常态高度用来对中；有拒绝原因或错误时更高，靠下边界按上限留位。
 const CARD_HEIGHT = 152
 const CARD_LIMIT = 220
+/** 紧凑卡片的高度，用在玩家卡片下面只剩窄窄一条的时候。 */
+export const COMPACT_HEIGHT = 120
+// 再矮就收窄，插进操作栏左边的空当里；那里可以越过区域下沿。
+const SLIM_WIDTH = 192
+const SLIM_OVERHANG = 60
 // 左上角留给玩家卡片，两档宽度与 PlayerCardHud 一致；再窄就上下排。
 const HUD_HEIGHT = 184
+// 矮屏上玩家卡片收紧了，下沿离区域顶约 144，含间距。
+const SHORT_HUD_HEIGHT = 144
 const hudWidth = (area: Size) => area.width < 616 ? 248 : 300
 export const WIDE = 536
 const GAP = 14
@@ -21,7 +28,7 @@ export type ZoneSpot = {
   readonly right: number
   readonly bottom: number
 }
-export type CardPlace = { kind: 'beside'; side: 'left' | 'right'; left: number; top: number; tail: number } | { kind: 'bottom' }
+export type CardPlace = { kind: 'beside'; side: 'left' | 'right'; left: number; top: number; tail: number } | { kind: 'under'; width: number; lowest: number | null } | { kind: 'bottom' }
 
 // 地图尽量居中，只在会压到玩家卡片时右移；窄屏时从顶部排起，把余下的空间留给进入卡片。
 export function mapBox(area: Size, picture: Size) {
@@ -47,6 +54,7 @@ function covered(box: ReturnType<typeof mapBox>, left: number, top: number, othe
 }
 
 // 卡片贴在片区侧面，不遮住选中的那一块，并尽量让开其他开放片区；同样合适时优先右侧、对中。窄屏改为停在底部。
+// 哪边都躲不开玩家卡片时，换成紧凑的一张，停到它正下方。
 export function cardPlace(area: Size, box: ReturnType<typeof mapBox>, zone: ZoneSpot, others: readonly ZoneSpot[] = []): CardPlace {
   if (area.width < WIDE) return { kind: 'bottom' }
   const right = box.left + zone.right * box.width + GAP
@@ -60,6 +68,7 @@ export function cardPlace(area: Size, box: ReturnType<typeof mapBox>, zone: Zone
   const outside = Math.min(box.left + box.width + GAP, area.width - CARD_WIDTH)
   if (lowest < HUD_HEIGHT && outside > right) sides.push({ side: 'right', left: outside, cost: 1.5 })
   let best: CardPlace = { kind: 'bottom' }
+  let hidesHud = false
   let least = Infinity
   for (const at of sides) for (const shift of [0, 12, -12, 24, -24, 36, -36, 44, -44]) {
     const top = Math.min(lowest, Math.max(at.left < hudWidth(area) ? HUD_HEIGHT : 0, middle - CARD_HEIGHT / 2 + shift))
@@ -67,9 +76,13 @@ export function cardPlace(area: Size, box: ReturnType<typeof mapBox>, zone: Zone
     const count = at.cost + onHud + covered(box, at.left, top, others)
     if (count >= least) continue
     least = count
+    hidesHud = onHud > 0
     best = { kind: 'beside', side: at.side, left: at.left, top, tail: Math.min(CARD_HEIGHT - 20, Math.max(16, middle - top)) }
   }
-  return best
+  const spare = area.height - SHORT_HUD_HEIGHT - COMPACT_HEIGHT
+  if (!hidesHud || spare < -SLIM_OVERHANG) return best
+  return spare < 0 ? { kind: 'under', width: SLIM_WIDTH, lowest: null }
+    : { kind: 'under', width: Math.min(CARD_WIDTH, box.left - 8), lowest: area.height - COMPACT_HEIGHT }
 }
 
 function inside(p: Point, polygon: readonly Point[]): boolean {

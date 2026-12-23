@@ -140,7 +140,7 @@ function AtlasPicker({ snapshot, rules, enter, refresh, travelState, refreshStat
   const place = box && spot ? cardPlace(size, box, spot, others) : { kind: 'bottom' as const }
   const unplaced = data ? snapshot.zones.filter(row => !spots.has(row.zoneId)) : []
   const card = (className: string, style?: CSSProperties) => zone && <EntryCard key={zone.zoneId} zone={zone} snapshot={snapshot} rules={rules}
-    reason={reason} wait={wait} busy={busy} error={error} close={close} className={className} style={style}
+    reason={reason} wait={wait} busy={busy} error={error} close={close} compact={place.kind === 'under'} className={className} style={style}
     confirm={() => { if (!reason) enter?.(zone.zoneId) }} />
   const crowd = snapshot.zones.reduce((sum, row) => sum + row.online, 0)
   const open = snapshot.zones.filter(row => row.isOpen).length
@@ -209,6 +209,8 @@ function AtlasPicker({ snapshot, rules, enter, refresh, travelState, refreshStat
           ? { left: place.left - 9, clipPath: 'polygon(100% 0,100% 100%,0 50%)' }
           : { left: place.left + CARD_WIDTH - 1, clipPath: 'polygon(0 0,100% 50%,0 100%)' }) }} />}
       {place.kind === 'beside' ? card('absolute z-20', { width: CARD_WIDTH, left: place.left, top: place.top })
+        : place.kind === 'under' ? card('absolute left-0 z-20', { width: place.width,
+          top: place.lowest === null ? 'calc(var(--card-foot,150px) - 5px)' : `min(var(--card-foot,150px) - 5px, ${place.lowest}px)` })
         : card('absolute inset-x-0 bottom-0 z-20')}
     </>}
   </section>

@@ -203,6 +203,24 @@ it('矮横屏上进入卡片不压玩家卡片，停到地图右边的空地', (
   expect(place.left + CARD_WIDTH).toBeLessThanOrEqual(area.width)
 })
 
+it('更窄的矮横屏上哪边都躲不开玩家卡片时，换紧凑卡片停到它下面', () => {
+  const picture = { width: 2192, height: 2416 }
+  const spot = zoneSpot([{ x: 700, y: 850 }, { x: 1140, y: 850 }, { x: 1140, y: 1300 }, { x: 700, y: 1300 }], picture)
+  const width = (area: { width: number; height: number }) => {
+    const box = mapBox(area, picture)
+    const place = cardPlace(area, box, spot)
+    if (place.kind !== 'under') throw new Error('应停在玩家卡片下面')
+    expect(place.width).toBeLessThan(box.left)
+    return place.width
+  }
+  expect(width({ width: 616, height: 264 })).toBe(CARD_WIDTH)
+  // 最矮的横屏上再收窄，插进操作栏左边。
+  expect(width({ width: 544, height: 224 })).toBeLessThan(200)
+  // 玩家卡片下面也放不下时，仍贴着片区。
+  const tight = { width: 616, height: 190 }
+  expect(cardPlace(tight, mapBox(tight, picture), spot).kind).toBe('beside')
+})
+
 it('进入卡片让开旁边开放片区的地名，让不开时仍贴着选中的片区', () => {
   const size = { width: 1000, height: 1000 }
   const box = mapBox({ width: 1600, height: 1000 }, size)
