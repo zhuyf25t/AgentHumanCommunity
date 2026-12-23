@@ -32,7 +32,7 @@ export function EntryCard({ zone, snapshot, rules, reason, wait, busy, error, co
   const fill = Math.min(100, Math.round(100 * zone.online / zone.capacity))
   const blocked = !busy && reason !== null && blocking.includes(reason)
   const short = snapshot.mp < rules.entryCost
-  return <div ref={card} tabIndex={-1} role="dialog" aria-label={'进入' + zone.name} data-testid="atlas-selection" style={style}
+  return <div ref={card} tabIndex={-1} role="dialog" aria-label={'进入' + zone.name} data-testid="atlas-selection" data-compact={compact || undefined} style={style}
     className={'grid rounded-panel border-2 border-edge bg-panel-solid text-sm shadow-[4px_4px_0_rgb(29_47_47/0.35)] outline-none ' + (compact ? 'gap-1.5 p-2 ' : 'gap-2 p-2.5 ') + className}>
     <div className="flex min-w-0 items-center gap-2">
       <h3 className="min-w-0 flex-1 truncate text-base leading-tight font-bold">{zone.name}</h3>

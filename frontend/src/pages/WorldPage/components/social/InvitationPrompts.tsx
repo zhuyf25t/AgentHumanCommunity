@@ -108,7 +108,7 @@ function Prompts({ me, refresh }: Props & { me: AccountId }) {
   const entry = invite ? cards.get(invite.from) : null
   const card = entry?.kind === 'known' ? entry.card : null
   const goToInbox = () => showDockView('requests')
-  return <section aria-label="邀请" className="pointer-events-auto grid max-w-[min(21rem,100vw-1rem)] gap-2 text-xs">
+  return <section aria-label="邀请" data-invitations className="pointer-events-auto grid max-w-[min(21rem,100vw-1rem)] gap-2 text-xs">
     {notice && <PixelPanel role="status" className="p-2">{notice}</PixelPanel>}
     {mode.kind === 'burst' && <PixelPanel data-testid="invitation-burst" data-count={mode.count}
       className="flex flex-wrap items-center gap-2 p-2 pointer-coarse:[&>button]:min-h-10">

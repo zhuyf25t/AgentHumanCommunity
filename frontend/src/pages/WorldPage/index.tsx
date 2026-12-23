@@ -89,7 +89,10 @@ export default function WorldPage() {
             // 矮屏：够宽就放在名片卡与小地图之间，否则贴着操作栏，右边让开「返回总图」。
             '[@media(max-height:480px)]:@min-[620px]:top-3! [@media(max-height:480px)]:@min-[620px]:bottom-auto! [@media(max-height:480px)]:@min-[620px]:left-[312px]! [@media(max-height:480px)]:@min-[620px]:max-w-[calc(100%-404px)]! [@media(max-height:480px)]:@min-[620px]:translate-x-0! ' +
             '[@media(max-height:480px)]:@max-[620px]:top-auto! [@media(max-height:480px)]:@max-[620px]:bottom-[86px]! [@media(max-height:480px)]:@max-[620px]:left-3! [@media(max-height:480px)]:@max-[620px]:max-w-[calc(100%-108px)]! [@media(max-height:480px)]:@max-[620px]:translate-x-0!'
-          : 'left-3 w-72 max-w-[calc(100%-24px)] @min-[560px]:top-[calc(var(--card-foot,182px)+8px)] @max-[640px]:w-[236px] @max-[560px]:bottom-[116px] @max-[560px]:w-72')}>
+          : 'left-3 w-72 max-w-[calc(100%-24px)] @min-[560px]:top-[calc(var(--card-foot,182px)+8px)] @max-[640px]:w-[236px] @max-[560px]:bottom-[116px] @max-[560px]:w-72 [@media(max-height:345px)]:max-w-[192px] ' +
+            // 开着进入卡片时邀请让到一边：正要点「进入」，不能突然换成「接受」。手机排到卡片上方，矮横屏挪到右边。
+            'has-[[data-invitations]]:z-30 @max-[560px]:group-has-[[data-testid=atlas-selection]]/world:bottom-[268px] ' +
+            'group-has-[[data-compact]]/world:top-14 group-has-[[data-compact]]/world:right-3 group-has-[[data-compact]]/world:left-auto')}>
         {location.kind === 'atlas' && knockout.shown && <KnockoutNotice rules={rules} onClose={knockout.dismiss} />}
         <GateBanner {...banner} />
         <InvitationPrompts refresh={refresh} />
