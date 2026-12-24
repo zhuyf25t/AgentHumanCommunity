@@ -3,16 +3,16 @@ import { transferableAbortController } from 'node:util'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { AccountIdSchema } from '@/apis/identity/objects/AccountId'
-import { RespondFriendAPI } from '@/apis/social/friends/RespondFriendAPI'
-import { RelationsSchema } from '@/apis/social/objects/apiTypes/Relations'
-import { ReleaseIdSchema } from '@/apis/system/objects/ReleaseId'
-import { AvatarViewSchema } from '@/apis/world/objects/avatars/AvatarView'
-import { ZoneCountSchema } from '@/apis/world/objects/apiTypes/campus/ZoneCount'
-import { SceneIdSchema } from '@/apis/world/objects/campus/SceneId'
-import { ZoneIdSchema } from '@/apis/world/objects/campus/ZoneId'
-import { resetSocial, updateSocial } from '@/features/social/socialStore'
-import { resetLiveWorld } from '@/features/world/stores/liveWorldStore'
+import { AccountIdSchema } from '@/objects/identity/AccountId'
+import { RespondFriendAPI } from '@/apis/social/RespondFriendAPI'
+import { RelationsSchema } from '@/objects/social/apiTypes/Relations'
+import { ReleaseIdSchema } from '@/objects/system/ReleaseId'
+import { AvatarViewSchema } from '@/objects/world/AvatarView'
+import { ZoneCountSchema } from '@/objects/world/apiTypes/ZoneCount'
+import { SceneIdSchema } from '@/objects/world/SceneId'
+import { ZoneIdSchema } from '@/objects/world/ZoneId'
+import { resetSocial, updateSocial } from '@/pages/stores/social/socialStore'
+import { resetLiveWorld } from '@/pages/stores/world/liveWorldStore'
 import { FirstSteps } from '@/pages/WorldPage/components/FirstSteps'
 import { AtlasToday } from '@/pages/WorldPage/components/CampusAtlas/AtlasToday'
 import { ZoneNotes } from '@/pages/WorldPage/components/CampusAtlas/ZoneNotes'
@@ -20,15 +20,15 @@ import { AtlasStroll } from '@/pages/WorldPage/components/CampusAtlas/AtlasStrol
 import { InspectNote } from '@/pages/WorldPage/components/WorldViewport/InspectNote'
 import { OccupiedNotice } from '@/pages/WorldPage/components/control/OccupiedNotice'
 import { PlayerPopover } from '@/pages/WorldPage/components/social/PlayerPopover'
-import { markRead } from '@/pages/WorldPage/functions/map/readNotes'
-import { openVolume } from '@/pages/WorldPage/functions/map/volume'
-import { todayNote } from '@/pages/WorldPage/functions/map/todayNote'
-import { describeArtFailure } from '@/platform/art/describeArtFailure'
+import { markRead } from '@/pages/WorldPage/stores/readNotes'
+import { openVolume } from '@/pages/WorldPage/resources/map/volume'
+import { todayNote } from '@/pages/WorldPage/resources/map/todayNote'
+import { describeArtFailure } from '@/system/art/describeArtFailure'
 import { fixtures } from '../../apis/samples'
 import { connect, revision, rules, signIn, tile } from './worldFixtures'
 
 const target = AccountIdSchema.parse(fixtures.b)
-vi.mock('@/features/world/components/CampusBackdrop', () => ({ CampusBackdrop: () => null }))
+vi.mock('@/pages/components/world/CampusBackdrop', () => ({ CampusBackdrop: () => null }))
 
 beforeEach(() => {
   vi.stubGlobal('AbortController', transferableAbortController().constructor)
@@ -87,16 +87,16 @@ it('整图时点一下走近，走近后点地图不再触发；标出自己所�
 })
 
 it('今日一处只选中片区，不替人进场；读过之后标出来', async () => {
-  const zones = [ZoneCountSchema.parse({ zoneId: 'taoli', name: '桃李园', online: 0, capacity: 25, isOpen: true }),
+  const zones = [ZoneCountSchema.parse({ zoneId: 'old-gate', name: '二校门', online: 0, capacity: 25, isOpen: true }),
     ZoneCountSchema.parse({ zoneId: 'main', name: '主楼', online: 0, capacity: 25, isOpen: false })]
   const choose = vi.fn()
   const view = render(<AtlasToday zones={zones} disabled={false} choose={choose} />)
   const button = await view.findByTestId('atlas-today')
   fireEvent.click(button)
-  expect(choose).toHaveBeenCalledExactlyOnceWith('taoli')
+  expect(choose).toHaveBeenCalledExactlyOnceWith('old-gate')
   expect(view.queryByTestId('atlas-today-read')).toBeNull()
   const now = new Date()
-  const note = await todayNote(['taoli'], [now.getFullYear(), now.getMonth() + 1, now.getDate()].join('-'))
+  const note = await todayNote(['old-gate'], [now.getFullYear(), now.getMonth() + 1, now.getDate()].join('-'))
   if (!note) throw new Error('没有挑出文字')
   expect(button.textContent).toContain(note.text)
   markRead(AccountIdSchema.parse(fixtures.a), note.scene, note.text)
@@ -105,18 +105,18 @@ it('今日一处只选中片区，不替人进场；读过之后标出来', asyn
 })
 
 it('进入卡片写明这一片有几处文字，看过的能翻出来，没看过的不剧透', async () => {
-  const zone = ZoneIdSchema.parse('taoli')
+  const zone = ZoneIdSchema.parse('old-gate')
   const volume = await openVolume(zone) ?? {}
   const total = Object.values(volume).reduce((sum, lines) => sum + Object.keys(lines).length, 0)
   connect()
-  const first = render(<ZoneNotes zone={zone} name="桃李园" />)
+  const first = render(<ZoneNotes zone={zone} name="二校门" />)
   expect((await first.findByText(/藏着/)).textContent).toContain(total + ' 处文字')
   expect(first.queryByTestId('atlas-found')).toBeNull()
   first.unmount()
   const [scene, lines] = Object.entries(volume)[0] ?? []
   for (const text of Object.values(lines ?? {}).slice(0, 2)) markRead(AccountIdSchema.parse(fixtures.a), SceneIdSchema.parse(scene), text)
   markRead(AccountIdSchema.parse(fixtures.a), SceneIdSchema.parse(scene), '地图后来改掉的一句')
-  const second = render(<ZoneNotes zone={zone} name="桃李园" />)
+  const second = render(<ZoneNotes zone={zone} name="二校门" />)
   fireEvent.click(await second.findByTestId('atlas-found'))
   expect(second.getByTestId('atlas-notes').textContent).toBe(`${total} 处文字，看过 2 处`)
   const list = second.getByTestId('found-notes').textContent

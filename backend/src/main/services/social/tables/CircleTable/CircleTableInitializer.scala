@@ -15,15 +15,11 @@ object CircleTableInitializer:
   center_x integer NOT NULL,
   center_y integer NOT NULL,
   name text NOT NULL CHECK (char_length(btrim(name)) BETWEEN 1 AND 24),
-  phase text NOT NULL CHECK (phase IN ('proposed','forming','settled','dissolved')),
+  phase text NOT NULL CHECK (phase IN ('proposed','settled','dissolved')),
   deadline timestamptz(3),
-  paused_at timestamptz(3),
-  idle_since timestamptz(3),
-  openness text CHECK (openness IN ('open','closed')),
   created_at timestamptz(3) NOT NULL,
   idempotency_key uuid NOT NULL,
-  CHECK ((phase IN ('proposed','forming')) = (deadline IS NOT NULL)),
-  CHECK ((phase = 'settled') = (openness IS NOT NULL))
+  CHECK ((phase = 'proposed') = (deadline IS NOT NULL))
 );
 CREATE UNIQUE INDEX IF NOT EXISTS circles_creator_key_idx
   ON circles(creator_id,idempotency_key);

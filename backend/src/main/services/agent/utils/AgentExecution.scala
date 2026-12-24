@@ -14,7 +14,7 @@ import services.social.api.*
 import services.social.objects.{CircleId, InvitationSubject}
 import services.social.tables.CircleTable
 import services.system.api.{Connection, KeyedLocks, Transactions}
-import services.system.objects.{CommandError, ConflictReason, ForbiddenReason, IdempotencyKey, Timestamp}
+import services.system.objects.{CommandError, ConflictReason, ForbiddenReason, Timestamp}
 import services.world.api.{GetAvatarsMessage, GetWorldSightMessage, SetBodyMessage, WorldRuntime}
 import services.world.objects.{BodyMode, BodyState, WorldSight}
 
@@ -39,16 +39,6 @@ private[agent] object AgentExecution:
           Left(CommandError.Forbidden(ForbiddenReason.NotMember))
         case Some(_) => Right(())
     })
-
-  private[agent] def invite(
-    connection: Connection, actor: Actor, action: AgentAction.InviteTo, key: IdempotencyKey
-  )(using WorldRuntime, RealtimeRuntime, Transactions): Step[Unit] =
-    for
-      sight <- EitherT(GetWorldSightMessage(actor.account.id).plan(connection))
-      peer <- visible(connection, sight, action.to)
-      _ <- circle(connection, sight, action.circle, requireMember = true)
-      _ <- EitherT(InviteCircleMessage(actor, action.circle, peer, key).plan(connection))
-    yield ()
 
   private[agent] def say(
     connection: Connection, actor: Actor, action: AgentAction.Say
@@ -78,7 +68,7 @@ private[agent] object AgentExecution:
 
   private[agent] def answer(
     connection: Connection, actor: Actor, action: AgentAction.Answer
-  )(using SocialRuntime, WorldRuntime, RealtimeRuntime, KeyedLocks[ConversationId], Transactions): Step[Unit] =
+  )(using WorldRuntime, RealtimeRuntime, KeyedLocks[ConversationId], Transactions): Step[Unit] =
     val account = actor.account.id
     for
       rel <- EitherT(GetRelationsMessage(account).plan(connection))
@@ -90,8 +80,6 @@ private[agent] object AgentExecution:
         case InvitationSubject.Acquaint =>
           EitherT(RespondFriendMessage(actor, invite.from, InvitationSubject.Acquaint, action.accept)
             .plan(connection)).void
-        case InvitationSubject.ToCircle(id) =>
-          EitherT(RespondCircleMessage(actor, id, action.accept).plan(connection)).void
         case InvitationSubject.Promote | InvitationSubject.ToGroup(_) =>
           EitherT.leftT[IO, Unit](CommandError.Forbidden(ForbiddenReason.HumanOnly): CommandError)
     yield ()
@@ -116,7 +104,7 @@ private[agent] object AgentExecution:
 
   private[agent] def block(
     connection: Connection, actor: Actor, action: AgentAction.Block
-  )(using SocialRuntime, WorldRuntime, RealtimeRuntime, Transactions, AgentRuntime): Step[Unit] =
+  )(using WorldRuntime, RealtimeRuntime, Transactions, AgentRuntime): Step[Unit] =
     val account = actor.account.id
     for
       reason <- EitherT.fromEither[IO](AgentAction.checkReason(action.reason))

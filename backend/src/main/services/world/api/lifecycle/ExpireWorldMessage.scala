@@ -14,7 +14,7 @@ import services.world.utils.{Vitals, WorldClock, WorldEdit, WorldRecords}
 /** 结算临时交还与失联离场。 */
 final case class ExpireWorldMessage(
   account: AccountId,
-  expected: WorldRevision,
+  expected: AvatarRevision,
   worldPages: Int,
   browserGraceUntil: Option[Timestamp]
 )(using world: WorldRuntime)
@@ -42,9 +42,9 @@ final case class ExpireWorldMessage(
             else if handoff && online && delegated && agentLive then for
               stored <- lift(WorldRecords.required(connection, account))
               restored = Vitals.restore(stored, now, world.rules)
-              revision <- lift(edit.rotate(account))
+              revision <- lift(edit.renewRevision(account))
               _ <- stopped(edit, account, Some(AgentState(restored.hp, restored.hpAt, revision)))
             yield ()
-            else lift(edit.rotate(account).void)
+            else lift(edit.renewRevision(account).void)
         yield ()
     yield ()).value

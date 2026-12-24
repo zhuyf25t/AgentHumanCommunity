@@ -10,7 +10,6 @@ import java.nio.charset.StandardCharsets.UTF_8
 import java.nio.file.{FileAlreadyExistsException, Files, LinkOption, Path, StandardCopyOption, StandardOpenOption}
 import scala.concurrent.duration.*
 import scala.util.Using
-import services.profile.objects.{SkinAccess, SkinDefinition, SkinId}
 import services.system.objects.{ArtSnapshot, ReleaseId, Timestamp}
 import services.world.objects.{SceneId, ZoneId, ZoneStatus}
 
@@ -20,7 +19,7 @@ private[system] object ArtControl:
     require(slot == "a" || slot == "b", "Invalid asset slot")
 
   final case class Active(
-    pointer: Pointer, zones: Map[ZoneId, ZoneStatus], skins: Set[SkinId],
+    pointer: Pointer, zones: Map[ZoneId, ZoneStatus],
     campus: Option[Map[SceneId, ZoneId]], reopening: Map[ZoneId, Timestamp]
   )
 
@@ -61,15 +60,9 @@ private[system] object ArtControl:
     val zones = field[Map[String, Json]](json, "zones").map { (key, state) =>
       check(ZoneId.parse(key)) -> status(state)
     }
-    val initial = Active(pointer(json), zones, Set.empty, None, Map.empty)
+    val initial = Active(pointer(json), zones, None, Map.empty)
     field[List[Json]](json, "pending").foldLeft(initial) { (state, item) =>
       field[String](item, "kind") match
-        case "ReconcileSkins" =>
-          record(item, "kind", "skins")
-          val list = field[List[SkinId]](item, "skins")
-          require(state.skins.isEmpty && list.nonEmpty && list.distinct.size == list.size,
-            "Invalid skin recovery work")
-          state.copy(skins = list.toSet)
         case "ReconcileCampus" =>
           record(item, "kind", "scenes")
           require(state.campus.isEmpty, "Duplicate campus recovery work")
@@ -87,8 +80,6 @@ private[system] object ArtControl:
     }
 
   private def encodeActive(value: Active): Json =
-    val skins = Option.when(value.skins.nonEmpty)(Json.obj(
-      "kind" -> "ReconcileSkins".asJson, "skins" -> value.skins.toList.sortBy(_.toString).asJson))
     val campus = value.campus.map { scenes =>
       Json.obj("kind" -> "ReconcileCampus".asJson,
         "scenes" -> Json.fromFields(scenes.map((id, zone) => id.toString -> zone.asJson)))
@@ -99,17 +90,13 @@ private[system] object ArtControl:
     Json.obj(
       "slot" -> value.pointer.slot.asJson, "release" -> value.pointer.release.asJson,
       "zones" -> Json.fromFields(value.zones.map((id, state) => id.toString -> encodeStatus(state))),
-      "pending" -> (skins.toList ++ campus.toList ++ reopen).asJson
+      "pending" -> (campus.toList ++ reopen).asJson
     )
 
   private[system] def validate(snapshot: ArtSnapshot): Unit =
     val zones = snapshot.campus.zones
     require(zones.size == snapshot.status.size && zones.map(_.id).toSet == snapshot.status.keySet,
       "Control zones do not match campus")
-    val restricted = snapshot.skins.entries.collect {
-      case SkinDefinition(skin, SkinAccess.Restricted) => skin.id
-    }.toSet
-    require(snapshot.pendingSkins.subsetOf(restricted), "Recovery references an unrestricted skin")
     require(!snapshot.pending || snapshot.reopening.isEmpty, "Conflicting maintenance operations")
     snapshot.reopening.foreach { (zone, at) =>
       require(snapshot.status.get(zone).exists {
@@ -131,7 +118,7 @@ private[system] object ArtControl:
 
   private[system] def state(snapshot: ArtSnapshot): Active =
     Active(Pointer(snapshot.directory.getFileName.toString, snapshot.release), snapshot.status,
-      snapshot.pendingSkins, snapshot.pendingCampus, snapshot.reopening)
+      snapshot.pendingCampus, snapshot.reopening)
 
   private[system] def active(root: Path): Option[Active] =
     val file = root.resolve("active.json")

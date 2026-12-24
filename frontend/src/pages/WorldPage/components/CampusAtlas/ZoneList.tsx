@@ -1,6 +1,6 @@
-import type { ZoneCount } from '@/apis/world/objects/apiTypes/campus/ZoneCount'
-import type { ZoneId } from '@/apis/world/objects/campus/ZoneId'
-import { stateLabel, zoneState, type ZoneState } from './zoneState'
+import type { ZoneCount } from '@/objects/world/apiTypes/ZoneCount'
+import type { ZoneId } from '@/objects/world/ZoneId'
+import { stateLabel, zoneState, type ZoneState } from './functions/zoneState'
 
 const stateDot: Record<ZoneState, string> = { open: 'bg-jade', full: 'bg-human', closed: 'bg-muted/50' }
 

@@ -15,8 +15,8 @@ object MissedRequestTableInitializer:
   expires_at timestamptz(3),
   expired_at timestamptz(3) NOT NULL,
   CHECK (from_id <> to_id),
-  CHECK (subject IN ('acquaint','promote','circle','group')),
-  CHECK ((subject IN ('circle','group')) = (subject_id IS NOT NULL))
+  CHECK (subject IN ('acquaint','promote','group')),
+  CHECK ((subject = 'group') = (subject_id IS NOT NULL))
 );
 CREATE INDEX IF NOT EXISTS missed_requests_inbox_idx
   ON missed_requests(to_id,expired_at DESC,arrival_seq DESC);

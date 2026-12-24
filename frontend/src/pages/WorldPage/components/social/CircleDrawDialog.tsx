@@ -1,23 +1,23 @@
 import { useRef, useState } from 'react'
-import { CreateCircleAPI } from '../../../../apis/social/circles/CreateCircleAPI'
-import type { CircleCreateRequest } from '../../../../apis/social/objects/apiTypes/circles/CircleCreateRequest'
-import { ChannelNameSchema } from '../../../../apis/social/objects/ChannelName'
-import type { Circle } from '../../../../apis/social/objects/circles/Circle'
-import { GetRelationsAPI } from '../../../../apis/social/requests/GetRelationsAPI'
-import type { Mp } from '../../../../apis/world/objects/avatars/Mp'
-import { expireSession, getSessionVersion, isAccount, useSession } from '../../../../app/session/sessionStore'
+import { CreateCircleAPI } from '@/apis/social/CreateCircleAPI'
+import type { CircleCreateRequest } from '@/objects/social/apiTypes/CircleCreateRequest'
+import { ChannelNameSchema } from '@/objects/social/ChannelName'
+import type { Circle } from '@/objects/social/Circle'
+import { GetRelationsAPI } from '@/apis/social/GetRelationsAPI'
+import type { Mp } from '@/objects/world/Mp'
+import { expireSession, getSessionVersion, isAccount, useSession } from '@/system/session/sessionStore'
 import { PixelButton } from '../../../../components/ui/PixelButton'
 import { pixelPanelClass } from '../../../../components/ui/PixelPanel'
-import { useCards } from '../../../../features/profile/stores/cardStore'
-import { usePlayerNames } from '../../../../features/profile/usePlayerNames'
-import { nameError } from '../../../../features/social/functions/circlePhase'
-import { socialErrorText } from '../../../../features/social/functions/socialText'
-import { useSocial } from '../../../../features/social/socialStore'
-import { getLiveWorldSnap, useLiveWorldSelect } from '../../../../features/world/stores/liveWorldStore'
-import { reconcileMpFailure, recordSpend, refundSpend } from '../../../../features/world/stores/mpStore'
-import { useWorldInfo } from '../../../../features/world/stores/worldStore'
-import type { CommandState } from '../../../../platform/async/CommandState'
-import { newIdempotencyKey } from '../../../../platform/http/newIdempotencyKey'
+import { useCards } from '@/pages/stores/profile/cardStore'
+import { usePlayerNames } from '@/pages/hooks/profile/usePlayerNames'
+import { nameError } from '@/pages/functions/social/circlePhase'
+import { socialErrorText } from '@/pages/functions/social/socialText'
+import { useSocial } from '@/pages/stores/social/socialStore'
+import { getLiveWorldSnap, useLiveWorldSelect } from '@/pages/stores/world/liveWorldStore'
+import { reconcileMpFailure, recordSpend, refundSpend } from '@/pages/stores/world/mpStore'
+import { useWorldInfo } from '@/pages/stores/world/worldStore'
+import type { CommandState } from '@/system/async/CommandState'
+import { newIdempotencyKey } from '@/system/api/newIdempotencyKey'
 import { withinReach } from '../../functions/social/withinReach'
 import { useSocialDialog } from '../../hooks/useSocialDialog'
 
@@ -107,15 +107,15 @@ export function CircleDrawDialog({ onClose, refresh, paused = false }: Props) {
     <form onSubmit={event => { event.preventDefault(); void create() }}>
       <h2 id="circle-draw-title" className="m-0 text-base font-bold">在这里画一个圈</h2>
       <p className="mt-1 text-xs leading-relaxed text-muted">
-        圈会固定在你脚下。{rules
-          ? '画好的那一刻，' + rules.circleRadius + ' 格内的人会自动收到邀请。有人接受，就开始 ' + rules.formingSec + ' 秒倒数；到时圈里至少有 ' + rules.settleQuorum + ' 人，圈就成了，会变成黄色。'
+        圈心在你脚下。{rules
+          ? rules.circleRadius + ' 格内的玩家可以主动加入。' + rules.proposedSec + ' 秒内凑齐 ' + rules.settleQuorum + ' 人（含你），圈就会固定并变成黄色。'
           : '正在获取画圈规则…'}
       </p>
       {/* 断线时不知道身边有谁，不能说「没有别人」。 */}
       {rules && !uncertain && !paused && <p role="status" data-testid="circle-around" data-count={around}
         className={'mt-2 rounded-control border-l-2 px-2 py-1.5 text-xs leading-relaxed ' + (around ? 'border-forming bg-forming/10' : 'border-gold bg-gold/15')}>
-        {around ? <>现在身边有 <b>{around}</b> 人，画好就会邀请他们。</>
-          : <><b>现在身边没有别人。</b>没人接应，圈很快会散，MP 也不退。先走到人多的地方再画更好。</>}
+        {around ? <>现在身边有 <b>{around}</b> 人，他们可以自己点「加入」。</>
+          : <><b>现在身边没有别人。</b>到期人数不足会消散，MP 不退。可以先走到人多的地方。</>}
       </p>}
       <label className="mt-4 grid gap-1.5 text-sm font-bold">圈名
         <input data-testid="circle-name-input" disabled={busy || !!uncertain} value={name} aria-invalid={!!error}

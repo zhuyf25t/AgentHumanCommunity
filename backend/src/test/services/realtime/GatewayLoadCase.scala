@@ -10,7 +10,7 @@ import services.identity.objects.AccountId
 import services.realtime.objects.{ClientFrame, PageGrant, ServerFrame}
 import services.system.BoundaryHttp
 import services.system.BoundaryHttp.{Fields, Page, pilot}
-import services.world.objects.{AgentGate, Facing, SelfStatus, TeleportRequest, Tile, WalkInput, WalkSeq, WorldRevision}
+import services.world.objects.{AgentGate, Facing, SelfStatus, TeleportRequest, Tile, WalkInput, WalkSeq, AvatarRevision}
 
 /** The load target owns its loopback server, database, map, and client connections.
   * Each send must be acknowledged by the same avatar in the same world revision. */
@@ -19,7 +19,7 @@ object GatewayLoadCase extends IOApp.Simple:
   private val steps = 12
   private final case class Login(id: AccountId, cookie: Fields):
     override def toString: String = "gateway test login"
-  private final case class Player(page: Page, id: AccountId, version: WorldRevision, start: Tile, auth: Fields):
+  private final case class Player(page: Page, id: AccountId, version: AvatarRevision, start: Tile, auth: Fields):
     override def toString: String = "gateway test player"
   private final case class Result(ack: FiniteDuration, tile: Tile, rosters: Int, visible: Int)
 
@@ -61,7 +61,7 @@ object GatewayLoadCase extends IOApp.Simple:
     val available = anchors.filterNot(ready.map(_.start).toSet)
     require(available.size == pending.size && players.map(_.start).distinct.size == clients)
     pending.zip(available).parTraverse { case (player, target) =>
-      def newVersion: IO[WorldRevision] = player.page.next.flatMap {
+      def newVersion: IO[AvatarRevision] = player.page.next.flatMap {
         case ServerFrame.GateChanged(gate) if gate.presence.revision != player.version =>
           IO.pure(gate.presence.revision)
         case _: ServerFrame.RoleChanged => IO.raiseError(new AssertionError("Lost pilot during setup"))
@@ -80,7 +80,7 @@ object GatewayLoadCase extends IOApp.Simple:
     }.map(ready ++ _)
 
   private def waitFor(
-    socket: Page, id: AccountId, revision: WorldRevision, expected: Option[WalkSeq]
+    socket: Page, id: AccountId, revision: AvatarRevision, expected: Option[WalkSeq]
   ): IO[Result] =
     def receive(rosters: Int, visible: Int): IO[Result] =
       socket.next.flatMap {

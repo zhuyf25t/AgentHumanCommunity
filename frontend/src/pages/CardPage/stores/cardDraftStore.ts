@@ -1,6 +1,6 @@
-import type { AccountId } from "../../../apis/identity/objects/AccountId"
-import type { CardFace } from "../../../apis/profile/objects/CardFace"
-import { isAccount } from "../../../app/session/sessionStore"
+import type { AccountId } from "@/objects/identity/AccountId"
+import type { CardFace } from "@/objects/profile/CardFace"
+import { isAccount } from "@/system/session/sessionStore"
 import type { CardDraft } from "../objects/CardDraft"
 
 type Kept = { accountId: AccountId; version: number; edit: CardDraft; before: CardFace }

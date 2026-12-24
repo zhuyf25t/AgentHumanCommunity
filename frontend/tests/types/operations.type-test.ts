@@ -1,17 +1,17 @@
-import type { BrowserRequest } from '../../src/platform/http/BrowserRequest'
-import { sendRequest } from '../../src/platform/http/sendRequest'
-import { EnterWorldAPI } from '../../src/apis/world/campus/EnterWorldAPI'
-import { LoginAPI } from '../../src/apis/identity/sessions/LoginAPI'
+import type { BrowserRequest } from '../../src/system/api/BrowserRequest'
+import { sendRequest } from '../../src/system/api/sendRequest'
+import { EnterWorldAPI } from '../../src/apis/world/EnterWorldAPI'
+import { LoginAPI } from '../../src/apis/identity/LoginAPI'
 import { BrowseDirectoryAPI } from '../../src/apis/profile/BrowseDirectoryAPI'
-import { type ConversationId } from '../../src/apis/chat/objects/ConversationId'
-import { MessageSchema } from '../../src/apis/chat/objects/messages/Message'
-import { GetGlobalChatAPI } from '../../src/apis/community/global/GetGlobalChatAPI'
-import { type GlobalSeq } from '../../src/apis/community/objects/global/GlobalLine'
-import { type AccountId } from '../../src/apis/identity/objects/AccountId'
-import { type LoginRequest } from '../../src/apis/identity/objects/apiTypes/LoginRequest'
-import { type PilotLeaseId } from '../../src/apis/realtime/objects/PilotLeaseId'
-import { type UsePortalRequest } from '../../src/apis/world/objects/apiTypes/campus/UsePortalRequest'
-import { type WalkSeq } from '../../src/apis/world/objects/movement/WalkSeq'
+import { type ConversationId } from '../../src/objects/chat/ConversationId'
+import { MessageSchema } from '../../src/objects/chat/Message'
+import { GetGlobalChatAPI } from '../../src/apis/community/GetGlobalChatAPI'
+import { type GlobalLineId } from '../../src/objects/community/GlobalLineId'
+import { type AccountId } from '../../src/objects/identity/AccountId'
+import { type LoginRequest } from '../../src/objects/identity/apiTypes/LoginRequest'
+import { type PilotLeaseId } from '../../src/objects/realtime/PilotLeaseId'
+import { type UsePortalRequest } from '../../src/objects/world/apiTypes/UsePortalRequest'
+import { type WalkSeq } from '../../src/objects/world/WalkSeq'
 
 // 只用 tsc 检查。移除约束后，对应的 @ts-expect-error 必须因不再有诊断而报错。
 export function httpNegativeCases(
@@ -51,7 +51,9 @@ export function httpNegativeCases(
   // @ts-expect-error 搜索词需先通过 DirectorySearchTermSchema
   new BrowseDirectoryAPI({ q: 'raw' })
 }
-export function checkGlobalCursor(walk: WalkSeq, position: GlobalSeq) {
+export function checkGlobalCursor(walk: WalkSeq, position: GlobalLineId) {
+  new GetGlobalChatAPI({})
+  // @ts-expect-error 公屏起点由省略游标表示
   new GetGlobalChatAPI({after: 0})
   new GetGlobalChatAPI({after: position})
   // @ts-expect-error 移动步号不能充当全服聊天游标

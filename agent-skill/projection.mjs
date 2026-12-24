@@ -212,35 +212,34 @@ export function project(manifest) {
   }
 
   const act = variants('AgentAction', {
-    Say: ['to','text','key'], Greet: ['to','key','opening?'], Answer: ['to','accept'],
+    Say: ['to','text','key'], Acquaint: ['to','key'], Answer: ['to','accept'],
     Promote: ['to'], DrawCircle: ['name','key'], Join: ['circle'], Leave: ['circle'],
     Body: ['mode','expected'], Read: ['conversation'], Ask: ['question','options'],
-    InviteTo: ['to','circle'], Block: ['to','reason']
+    Block: ['to','reason']
   })
   const modes = variants('BodyMode', {
     Idle: [], Wander: [], SeekCrowd: [], Follow: ['handle'], Stay: ['circle'], GoTo: ['target']
   })
   assert.ok(modes.GoTo && modes.Stay)
-  assert.ok(act.Body && act.Answer && act.Say && act.Greet && act.DrawCircle && act.Read &&
-    act.InviteTo && act.Join && act.Leave && act.Ask && act.Block)
+  assert.ok(act.Body && act.Answer && act.Say && act.Acquaint && act.DrawCircle && act.Read &&
+    act.Join && act.Leave && act.Ask && act.Block)
   assert.ok(defs.AgentView && defs.MeBrief && defs.Blocker && defs.CardFace && defs.MessageBody)
   const tile = fields(defs.Tile, ['x', 'y'])
   for (const coord of Object.values(tile))
     compare([coord.type, coord.minimum, coord.maximum], ['integer', -2147483648, 2147483647], 'Tile')
   link(modes.GoTo.target, 'Tile')
   link(modes.Stay.circle, 'CircleId')
-  link(act.Body.expected, 'WorldRevision')
+  link(act.Body.expected, 'AvatarRevision')
   link(act.Body.mode, 'BodyMode')
-  link(act.Answer.to, 'InviteTarget')
+  link(act.Answer.to, 'Handle')
   link(act.Say.to, 'RoomTarget')
   link(act.Say.text, 'MessageBody')
-  link(act.Greet.opening, 'MessageBody')
-  for (const action of [act.Say,act.Greet,act.DrawCircle]) link(action.key,'IdempotencyKey')
-  for (const action of [act.InviteTo,act.Join,act.Leave]) link(action.circle,'CircleId')
+  for (const action of [act.Say,act.Acquaint,act.DrawCircle]) link(action.key,'IdempotencyKey')
+  for (const action of [act.Join,act.Leave]) link(action.circle,'CircleId')
   link(act.Read.conversation, 'ConversationId')
   link(defs.AgentView.properties.me,'MeBrief')
   link(defs.MeBrief.properties.scene,'SceneId')
-  link(defs.MeBrief.properties.revision,'WorldRevision')
+  link(defs.MeBrief.properties.revision,'AvatarRevision')
   link(defs.MeBrief.properties.tile,'Tile')
   link(defs.AgentView.properties.portals.items,'PortalBrief')
   const door = fields(defs.PortalBrief,['entrance','destination'])
@@ -256,16 +255,16 @@ export function project(manifest) {
   link(fields(defs.ActRequest, ['action']).action, 'AgentAction')
   const portal = fields(http['world.portal'], ['expected','entrance'])
   link(portal.entrance, 'Tile')
-  link(portal.expected, 'WorldRevision')
-  link(fields(http['world.leave'], ['expected']).expected, 'WorldRevision')
+  link(portal.expected, 'AvatarRevision')
+  link(fields(http['world.leave'], ['expected']).expected, 'AvatarRevision')
   const enter = fields(http['world.enter'], ['zoneId','expected'])
-  link(enter.expected, 'WorldRevision')
+  link(enter.expected, 'AvatarRevision')
   link(enter.zoneId, 'ZoneId')
   fields(defs.ZoneCount, ['zoneId','name','online','capacity','isOpen'])
   fields(http['profile.card.skin'], ['expected','skinId'])
   const history = fields(http['agent.history'], ['conversation'], ['before','limit'])
   link(history.conversation, 'ConversationId')
-  const wait = fields(http['agent.wait'], [], ['epoch','after','timeout'])
+  const wait = fields(http['agent.wait'], [], ['after','timeout'])
   for (const n of [deref(history.before),deref(wait.after)])
     compare([n.type,n.minimum,n.maximum],['integer',0,Number.MAX_SAFE_INTEGER],'cursor')
   const proposal = fields(http['agent.proposal'], ['patch','note'])
@@ -285,14 +284,9 @@ export function project(manifest) {
   link(changes.tags.items, 'InterestTag')
   link(changes.bio, 'CardBio')
   link(changes.displayName, 'DisplayName')
-  /** @type {SchemaObject[]} */
-  const targets = deref(defs.InviteTarget).oneOf.map(deref)
-  compare(targets.map(t => tag(t) ?? t.type).sort(), ['ToCircle','ToGroup','string'], 'InviteTarget')
-  const ModelInviteTarget = { oneOf: targets.filter(t => tag(t) !== 'ToGroup') }
   const ModelAction = { oneOf: Object.entries(act).filter(([id]) => id !== 'Promote').map(([id, props]) => {
     const { key, ...publicFields } = props
-    if (id === 'Answer') publicFields.to = ref('ModelInviteTarget')
-    return record(publicFields, Object.keys(publicFields).filter(k => k !== 'opening'))
+    return record(publicFields)
   }) }
   const then_wait = { type: 'boolean', description: '省略时动作成功后继续等待，false 立即返回回执。' }
   /** @param {Definitions} properties @param {string[]} [must] */
@@ -303,7 +297,6 @@ export function project(manifest) {
     return follow({ mode: constant(id === 'SeekCrowd' ? 'crowd' : id.toLowerCase()), ...params, expected:revision })
   }) }
   const aboutHelp = '省略 about 保留长介绍，填写正文替换，明确清空才传空串。禁止 null 和原值。'
-  const greetHelp = '无开场白时省略 opening，填写时禁止空串或 null。'
   const ProposalInput = {
     ...record({
       why: proposal.note, name: changes.displayName, bio: changes.bio,
@@ -318,7 +311,7 @@ export function project(manifest) {
     'agent.wait':ref('WaitInput') }
   const DoInput = { type: 'object', oneOf: manifest.tools.map(t => {
     const input = custom[t.name] ?? http[t.name]
-    const info = t.name === 'agent.act' ? greetHelp : t.name === 'agent.proposal' ? aboutHelp : ''
+    const info = t.name === 'agent.proposal' ? aboutHelp : ''
     const properties = { tool: constant(t.name), ...(input ? { input } : {}) }
     return { ...record(properties, t.name === 'agent.wait' ? ['tool'] : Object.keys(properties)),
       description: t.description + info }
@@ -326,12 +319,11 @@ export function project(manifest) {
   const conversation = history.conversation
   /** @type {Record<string,[SchemaObject,string]>} */
   const model = {
-    ahc_wait: [WaitInput, '等待下一批事件，timeout 默认 25 秒。'],
+    ahc_wait: [WaitInput, '等待新事件并查看当前状态，timeout 默认 25 秒。'],
     ahc_look: [record({}), '只读取最新视图和版本，不标记已读。'],
     ahc_say: [follow({ to: act.Say.to, text: act.Say.text }), '给 @账号名 或完整会话编号发言。'],
-    ahc_greet: [follow({ handle: act.Greet.to, opening: act.Greet.opening }, ['handle']), '向玩家搭话。' + greetHelp],
-    ahc_answer: [follow({ to: ref('ModelInviteTarget'), accept: act.Answer.accept }), '回应临时邀请，永久关系交给主人。'],
-    ahc_invite: [follow({ handle: act.InviteTo.to, circle: act.InviteTo.circle }), '邀请对方加入指定的圈。'],
+    ahc_greet: [follow({ handle: act.Acquaint.to }), '向玩家搭话。'],
+    ahc_answer: [follow({ to: act.Answer.to, accept: act.Answer.accept }), '按发起人的账号名回应搭话，永久关系和群邀请交给主人。'],
     ahc_ask: [follow({ question: act.Ask.question, options: act.Ask.options }), '给主人提交问题和选项。'],
     ahc_body: [BodyInput, '按本次 me.revision 行动。goto 目标为本场景的一格。'],
     ahc_use_portal: [deref(http['world.portal']), '明确调用一次过门。填本次版本和相邻入口，冲突后先重新观察。'],
@@ -339,7 +331,7 @@ export function project(manifest) {
     ahc_history: [record({ conversation, limit: history.limit }, ['conversation']), '读取历史，不标已读。默认 20 行。'],
     ahc_memo: [record({ conversation, text: { type: 'string', maxLength: 1500 } }, ['conversation']), '读取本地摘要。给 text 替换摘要。'],
     ahc_gate: [follow({ timeout: { type: 'integer',minimum: 0,maximum: 60 } }, []), '检查托管权，默认最多等待 20 秒。'],
-    ahc_do: [DoInput, '按 tool 选择已授权的业务输入。' + aboutHelp + greetHelp],
+    ahc_do: [DoInput, '按 tool 选择已授权的业务输入。' + aboutHelp],
     ahc_profile: [record({}), '查看本人资料及允许披露的范围。'],
     ahc_note: [record({ text: { type: 'string',minLength: 1,maxLength: 500 }, about: ref('Handle'),
       from: conversation, private: { type: 'boolean' } }, ['text']), '记录单行笔记。about 为账号名，永久会话资料标记 private。'],
@@ -348,10 +340,10 @@ export function project(manifest) {
     ahc_change_skin: [deref(http['profile.card.skin']), '按本人原皮肤和目标皮肤换装。'],
     ahc_propose: [ProposalInput, '填写 why 和至少一项名片改动，等待主人审批。' + aboutHelp]
   }
-  const projected = { ModelInviteTarget, ModelAction, BodyInput, ProposalInput, WaitInput, DoInput }
+  const projected = { ModelAction, BodyInput, ProposalInput, WaitInput, DoInput }
   const all = { ...defs, ...projected }
   const tools = Object.entries(model).map(([name,[schema,description]]) =>
     ({ name, description, inputSchema: { ...schema, $defs: closure([schema], all) } }))
-  compare(tools.length, 20, 'tools/list')
+  compare(tools.length, 19, 'tools/list')
   return { tools, projected, model: Object.fromEntries(Object.entries(model).map(([n,[s]]) => [n,s])) }
 }

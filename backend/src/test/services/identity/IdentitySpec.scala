@@ -2,7 +2,6 @@ package services.identity
 
 import cats.effect.{Deferred, IO, Ref}
 import cats.syntax.all.*
-import com.comcast.ip4s.*
 import scala.concurrent.duration.*
 import services.identity.api.*
 import services.identity.objects.*
@@ -10,7 +9,7 @@ import services.identity.tables.*
 import services.identity.utils.CredentialSecrets
 import services.system.TestDatabase
 import services.system.api.{APIMessage, Connection, RetryTransaction, Transactions}
-import services.system.objects.{AppConfig, CommandError, ConflictReason, DeploymentMode, ForbiddenReason, Timestamp}
+import services.system.objects.{CommandError, ConflictReason, ForbiddenReason, Timestamp}
 
 /** The entire suite owns a private PostgreSQL. Each test registers distinct accounts. */
 final class IdentitySpec extends munit.CatsEffectSuite:
@@ -18,26 +17,17 @@ final class IdentitySpec extends munit.CatsEffectSuite:
   private val database = ResourceSuiteLocalFixture("identity-postgres", TestDatabase.initialized)
   override def munitFixtures = List(database)
   private def tx: Transactions = database()._2
-  private def config(invite: Boolean): AppConfig =
-    AppConfig(host"127.0.0.1", port"8080", "http://localhost:8080", database()._1,
-      false, None, 30, DeploymentMode.Development, false, false, invite)
-
   private def parsed[A](value: Either[String, A]): A = value.fold(message => fail(message), identity)
   private val password = parsed(Password.parse("Identity tests only"))
   private val wrong = parsed(Password.parse("Not the same password"))
-  private val inviteDenied = CommandError.Forbidden(ForbiddenReason.Invite)
   private val humanOnly = CommandError.Forbidden(ForbiddenReason.HumanOnly)
   private val noCode = CommandError.NotFound("pairingCode")
 
-  private def request(name: String, invite: Option[String] = None): RegisterRequest =
-    RegisterRequest(parsed(Email.parse(s"$name@example.org")), password, parsed(Handle.parse(name)), invite)
+  private def request(name: String): RegisterRequest =
+    RegisterRequest(parsed(Email.parse(s"$name@example.org")), password, parsed(Handle.parse(name)))
 
   private def register(name: String): IO[SessionIssued] =
-    accepted(RegisterMessage(request(name))(using config(false)))
-
-  private def invited(name: String, code: InviteCode): RegisterMessage =
-    val normalizedInput = code.value.toLowerCase(java.util.Locale.ROOT).grouped(4).mkString(" - ")
-    RegisterMessage(request(name, Some(normalizedInput)))(using config(true))
+    accepted(RegisterMessage(request(name)))
 
   private def login(session: SessionIssued): LoginMessage =
     LoginMessage(LoginRequest(session.actor.account.email, password))
@@ -63,41 +53,20 @@ final class IdentitySpec extends munit.CatsEffectSuite:
         f(connection).map(Right(_))
     )
 
-  private def usage(code: InviteCode): IO[InviteCodeRecord] =
-    accepted(ListInviteCodesMessage()).map(_.find(_.code == code).getOrElse(fail("Missing invitation")))
-
-  test("并发争抢最后一个名额，注册冲突回滚邀请用量") {
+  test("并发注册相同账号只有一个成功，重复的邮箱与用户名分别被拒绝") {
+    val input = request("signup_race")
     for
-      first <- accepted(CreateInviteCodeMessage(1, 14, "🍵" * 65))
-      results <- List("contest_a", "contest_b").parTraverse(name => tx.run(invited(name, first)))
+      results <- List.fill(2)(input).parTraverse(r => tx.run(RegisterMessage(r)))
       winner <- IO.fromOption(results.collectFirst { case Right(value) => value })(
         new IllegalStateException("No registration won"))
-      _ <- IO(assertEquals(results.collect { case Left(error) => error }, List(inviteDenied)))
-      record <- usage(first)
-      _ <- IO {
-        assertEquals(record.used, 1)
-        assertEquals(record.note, "🍵" * 60)
-        assert(record.expiresAt.nonEmpty)
-      }
-      _ <- assertIO(inspect(c => InviteCodeTable.create(c, first, 100, 20, "replacement")), false)
-      _ <- assertIO(usage(first), record)
-      second <- accepted(CreateInviteCodeMessage(1, 14, "rollback"))
-      duplicate = request("next_owner", Some(second.value)).copy(
-        email = parsed(Email.parse(winner.actor.account.email.value.toUpperCase(java.util.Locale.ROOT))),
-        handle = winner.actor.account.handle)
-      _ <- rejected(RegisterMessage(duplicate)(using config(true)), CommandError.Conflict(ConflictReason.Email))
-      _ <- rejected(RegisterMessage(duplicate.copy(email = request("next_owner").email))(using config(true)),
+      _ = assertEquals(results.count(_.isRight), 1)
+      _ = assert(results.contains(Left(CommandError.Conflict(ConflictReason.Email))))
+      next = request("next_owner")
+      sameEmail = parsed(Email.parse(winner.actor.account.email.value.toUpperCase(java.util.Locale.ROOT)))
+      _ <- rejected(RegisterMessage(next.copy(email = sameEmail)), CommandError.Conflict(ConflictReason.Email))
+      _ <- rejected(RegisterMessage(next.copy(handle = winner.actor.account.handle)),
         CommandError.Conflict(ConflictReason.Handle))
-      _ <- assertIO(usage(second).map(_.used), 0)
-      other <- accepted(invited("next_owner", second))
-      _ <- assertIO(usage(second).map(_.used), 1)
-      _ <- rejected(RegisterMessage(request("no_invite"))(using config(true)), inviteDenied)
-      _ <- rejected(RegisterMessage(request("invalid_invite", Some("bad")))(using config(true)), inviteDenied)
-      _ <- accepted(RegisterMessage(request("open_signup", Some("bad")))(using config(false)))
-      third <- accepted(CreateInviteCodeMessage(3, 14, "stopped"))
-      _ <- accepted(StopInviteCodeMessage(third))
-      _ <- rejected(invited("stopped_signup", third), inviteDenied)
-      _ <- assertIO(usage(third).map(_.used), 0)
+      other <- register("next_owner")
       ids = Set(winner.actor.account.id, other.actor.account.id)
       _ <- assertIO(inspect(c => AccountTable.lockAll(c, ids)), ids)
       handles <- inspect(c => AccountTable.handles(c, ids))
@@ -174,8 +143,8 @@ final class IdentitySpec extends munit.CatsEffectSuite:
       _ <- rejected(bearer(replacement), CommandError.Unauthenticated)
       _ <- assertIO(accepted(GetAgentLinkMessage(owner.actor)), AgentLink.Unpaired)
       _ <- accepted(pairWith(pending))
-      _ <- assertIO(accepted(RevokeAgentByHandleMessage(owner.actor.account.handle)), true)
-      _ <- assertIO(accepted(RevokeAgentByHandleMessage(owner.actor.account.handle)), false)
+      _ <- assertIO(accepted(RevokeAgentByAdminMessage(owner.actor.account.handle)), true)
+      _ <- assertIO(accepted(RevokeAgentByAdminMessage(owner.actor.account.handle)), false)
       _ <- assertIO(accepted(cookie(owner)), owner.actor)
     yield ()
   }
@@ -234,15 +203,15 @@ final class IdentitySpec extends munit.CatsEffectSuite:
       agent <- accepted(pairWith(issued))
       pending <- accepted(IssuePairingCodeMessage(a.actor))
       handle = a.actor.account.handle
-      concurrent <- (accepted(BanAccountMessage(handle, 1, "🍵" * 210)), tx.run(login(a))).parTupled
+      concurrent <- (accepted(BanAccountByAdminMessage(handle, 1, "🍵" * 210)), tx.run(login(a))).parTupled
       _ <- concurrent._2 match
         case Right(raced) => rejected(cookie(raced), CommandError.Unauthenticated)
         case Left(err) => IO(assertEquals(err, CommandError.Forbidden(ForbiddenReason.Banned)))
       _ <- rejected(login(a), CommandError.Forbidden(ForbiddenReason.Banned))
       _ <- rejected(LoginMessage(LoginRequest(a.actor.account.email, wrong)), CommandError.Unauthenticated)
       _ <- rejected(IssuePairingCodeMessage(a.actor), CommandError.Unauthenticated)
-      _ <- accepted(UnbanAccountMessage(handle))
-      _ <- rejected(UnbanAccountMessage(handle), CommandError.NotFound("ban"))
+      _ <- accepted(UnbanAccountByAdminMessage(handle))
+      _ <- rejected(UnbanAccountByAdminMessage(handle), CommandError.NotFound("ban"))
       _ <- rejected(cookie(a), CommandError.Unauthenticated)
       _ <- rejected(cookie(b), CommandError.Unauthenticated)
       _ <- rejected(bearer(agent), CommandError.Unauthenticated)

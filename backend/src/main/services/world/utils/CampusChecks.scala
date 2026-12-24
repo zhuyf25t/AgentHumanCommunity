@@ -46,7 +46,4 @@ private[world] object CampusChecks:
   ): Boolean =
     !state.online.valuesIterator.exists(a => scenes(a.state.scene)) &&
       !reservations.iterator.exists(_.exists(p => scenes(p.scene))) &&
-      !state.landmarks.valuesIterator.exists {
-        case CircleLandmark.Seekable(center) => scenes(center.scene)
-        case CircleLandmark.AnchorOnly(center) => scenes(center.scene)
-      }
+      !state.landmarks.valuesIterator.exists(mark => scenes(mark.location.scene))

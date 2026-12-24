@@ -7,7 +7,7 @@ import java.util.UUID
 import scala.concurrent.duration.*
 import services.community.api.*
 import services.community.objects.*
-import services.community.tables.{GlobalMuteTable, MapInvisibleTable, ReportTable}
+import services.community.tables.{GlobalMuteTable, ReportTable}
 import services.identity.AccountFixtures
 import services.identity.objects.{Account, AccountId, Actor, ActorKind, Email, Handle}
 import services.identity.tables.AccountTable
@@ -56,7 +56,7 @@ final class CommunityDatabaseSpec extends munit.CatsEffectSuite:
         person <- account("speaker")
         id = person.account.id
         name = person.account.handle
-        idle <- tx.run(GetGlobalChatMessage(id, None, None)).map(success(_))
+        idle <- tx.run(GetGlobalChatMessage(id, None)).map(success(_))
         created <- table(c => AccountTable.createdAt(c, id)).map(_.getOrElse(fail("Missing account")))
         _ = assertEquals(idle.gate, GlobalSpeechGate.NewAccount(created.plusSeconds(600L)))
         _ <- assertIO(tx.live(SayGlobalMessage(person, text)),
@@ -66,31 +66,30 @@ final class CommunityDatabaseSpec extends munit.CatsEffectSuite:
         at <- now
         _ <- table(c => AccountFixtures.setCreatedAt(c, id, at.plusSeconds(-601L)))
         _ <- assertIO(tx.run(GetGlobalSpeechGateMessage(id)), Right(GlobalSpeechGate.Allowed))
-        first <- tx.run(MuteGlobalMessage(name, 5, "first")).map(success(_))
-        until <- tx.run(MuteGlobalMessage(name, 1, "🏫" * 201)).map(success(_))
+        first <- tx.run(MuteGlobalByAdminMessage(name, 5, "first")).map(success(_))
+        until <- tx.run(MuteGlobalByAdminMessage(name, 1, "🏫" * 201)).map(success(_))
         _ = assert(until.isBefore(first))
         _ <- assertIO(table(c => GlobalMuteTable.activeUntil(c, id, until.plusMillis(-1L))), Some(until))
         _ <- assertIO(table(c => GlobalMuteTable.activeUntil(c, id, until)), None)
         _ <- assertIO(tx.live(SayGlobalMessage(person, text)),
           Left(CommandError.Forbidden(ForbiddenReason.Muted)))
-        read <- tx.run(GetGlobalChatMessage(id, Some(0L), Some(idle.epoch))).map(success(_))
+        read <- tx.run(GetGlobalChatMessage(id, None)).map(success(_))
         _ = assertEquals(read, idle.copy(gate = GlobalSpeechGate.Muted(until)))
-        _ <- assertIO(tx.run(UnmuteGlobalMessage(name)), Right(true))
-        _ <- assertIO(tx.run(UnmuteGlobalMessage(name)), Right(false))
+        _ <- assertIO(tx.run(UnmuteGlobalByAdminMessage(name)), Right(true))
+        _ <- assertIO(tx.run(UnmuteGlobalByAdminMessage(name)), Right(false))
         results <- List.fill(2)(tx.live(SayGlobalMessage(person, text))).parSequence
-        _ = assertEquals(results.collect { case Right(line) => line.seq }, List(1L))
+        sent = results.collect { case Right(line) => line }
+        _ = assertEquals(sent.size, 1)
         _ = assertEquals(results.count(_.left.exists {
           case CommandError.RateLimited(wait) => wait > 0L && wait <= 3000L
           case _ => false
         }), 1)
-        seen <- tx.run(GetGlobalChatMessage(id, Some(1L), Some(idle.epoch))).map(success(_))
+        seen <- tx.run(GetGlobalChatMessage(id, sent.headOption.map(_.id))).map(success(_))
         _ = assertEquals(seen, idle.copy(gate = GlobalSpeechGate.Allowed))
-        whole <- tx.run(GetGlobalChatMessage(id, Some(999L), None)).map(success(_))
-        _ = assertEquals(whole.lines.map(_.seq), List(1L))
-        invalid <- tx.run(GetGlobalChatMessage(id, Some(-1L), None))
-        _ = assert(invalid.left.exists { case CommandError.Invalid("after", _) => true; case _ => false })
+        whole <- tx.run(GetGlobalChatMessage(id, None)).map(success(_))
+        _ = assertEquals(whole.lines, sent)
         _ <- List(0, 8761).traverse_ { hours =>
-          tx.run(MuteGlobalMessage(name, hours, "")).map { result =>
+          tx.run(MuteGlobalByAdminMessage(name, hours, "")).map { result =>
             assert(result.left.exists { case CommandError.Invalid("hours", _) => true; case _ => false })
           }
         }
@@ -98,7 +97,7 @@ final class CommunityDatabaseSpec extends munit.CatsEffectSuite:
     }
   }
 
-  test("重启后同序号不误认旧消息，限额包含已处理记录，并发争最后一次只成功一份") {
+  test("窗口重建后旧标识不会指向新消息，限额包含已处理记录，并发争最后一次只成功一份") {
     given Transactions = database()
     val tx = database()
     for
@@ -111,7 +110,7 @@ final class CommunityDatabaseSpec extends munit.CatsEffectSuite:
         given CommunityRuntime = runtime
         for
           line <- tx.live(SayGlobalMessage(writer, text)).map(success(_))
-          target = ReportTarget.Line(line.epoch, line.seq)
+          target = ReportTarget.Line(line.id)
           _ <- List(ReportTarget.Player(writer.account.id), target).traverse_ { self =>
             tx.run(ReportMessage(writer.account.id, self, "self")).map { result =>
               assert(result.left.exists { case CommandError.Invalid("target", _) => true; case _ => false })
@@ -128,26 +127,25 @@ final class CommunityDatabaseSpec extends munit.CatsEffectSuite:
         given CommunityRuntime = runtime
         for
           replacement <- tx.live(SayGlobalMessage(second, text)).map(success(_))
-          _ = assertEquals(first.seq, replacement.seq)
-          _ = assertNotEquals(first.epoch, replacement.epoch)
-          page <- tx.run(GetGlobalChatMessage(reporter, Some(800L), Some(first.epoch))).map(success(_))
+          _ = assertNotEquals(first.id, replacement.id)
+          page <- tx.run(GetGlobalChatMessage(reporter, Some(first.id))).map(success(_))
           _ = assertEquals(page.lines, List(replacement))
-          stale = ReportTarget.Line(first.epoch, first.seq)
+          stale = ReportTarget.Line(first.id)
           _ <- assertIO(tx.run(ReportMessage(reporter, stale, "stale")), Left(CommandError.NotFound("line")))
-          records <- tx.run(ListReportsMessage(false)).map(success(_))
+          records <- tx.run(ListReportsByAdminMessage(false)).map(success(_))
           row = records.find(_.reporter.contains(reporter)).getOrElse(fail("Missing evidence"))
           _ = assertEquals(row.target, writer.account.id)
           _ = assertEquals(row.handle, writer.account.handle)
           _ = assertEquals(row.excerpt, Some(first.text))
           _ = assertEquals(row.reason, "证据\n说明")
-          _ <- assertIO(tx.run(MarkReportHandledMessage(ReportId.compact(row.id))), Right(()))
+          _ <- assertIO(tx.run(MarkReportHandledByAdminMessage(ReportId.compact(row.id))), Right(()))
           _ <- List.fill(18)(tx.run(ReportMessage(reporter, player, "player")).map(success(_))).sequence_
           submissions <- List(player, ReportTarget.Player(second.account.id))
             .parTraverse(t => tx.run(ReportMessage(reporter, t, "quota")))
           _ = assertEquals(submissions.count(_.isRight), 1)
           _ = assertEquals(submissions.collect { case Left(e) => e },
             List(CommandError.Conflict(ConflictReason.ReportDailyLimit)))
-          reports <- tx.run(ListReportsMessage(true)).map(success(_).filter(_.reporter.contains(reporter)))
+          reports <- tx.run(ListReportsByAdminMessage(true)).map(success(_).filter(_.reporter.contains(reporter)))
           _ = assertEquals(reports.size, 20)
           _ = assertEquals(reports.count(_.excerpt.isDefined), 1)
           _ = assertEquals(reports.count(_.handledAt.isDefined), 1)
@@ -173,65 +171,63 @@ final class CommunityDatabaseSpec extends munit.CatsEffectSuite:
         target.account.handle, None, "pending", at, None)
       _ <- table(c => ReportTable.insert(c, base) *> ReportTable.insert(c, base.copy(id = second)))
       _ <- List("1234ABCD", "1234abc%", canonical, "", "1234abc").traverse_ { invalid =>
-        tx.run(MarkReportHandledMessage(invalid)).map { result =>
+        tx.run(MarkReportHandledByAdminMessage(invalid)).map { result =>
           assert(result.left.exists { case CommandError.Invalid("prefix", _) => true; case _ => false })
         }
       }
-      _ <- assertIO(tx.run(MarkReportHandledMessage(short)),
+      _ <- assertIO(tx.run(MarkReportHandledByAdminMessage(short)),
         Left(CommandError.Conflict(ConflictReason.AmbiguousReport)))
-      pending <- tx.run(ListReportsMessage(false)).map(success(_))
+      pending <- tx.run(ListReportsByAdminMessage(false)).map(success(_))
       _ = assertEquals(pending.filter(_.reporter == base.reporter).map(_.id), List(first, second))
-      _ <- assertIO(tx.run(MarkReportHandledMessage(compact)), Right(()))
-      after <- tx.run(ListReportsMessage(true)).map(success(_))
+      _ <- assertIO(tx.run(MarkReportHandledByAdminMessage(compact)), Right(()))
+      after <- tx.run(ListReportsByAdminMessage(true)).map(success(_))
       handled = after.find(_.id == first).flatMap(_.handledAt)
       _ = assert(handled.isDefined)
-      _ <- assertIO(tx.run(MarkReportHandledMessage(compact)), Left(CommandError.NotFound("report")))
-      _ <- assertIO(tx.run(MarkReportHandledMessage(short)), Right(()))
-      done <- tx.run(ListReportsMessage(true)).map(success(_))
+      _ <- assertIO(tx.run(MarkReportHandledByAdminMessage(compact)), Left(CommandError.NotFound("report")))
+      _ <- assertIO(tx.run(MarkReportHandledByAdminMessage(short)), Right(()))
+      done <- tx.run(ListReportsByAdminMessage(true)).map(success(_))
       _ = assertEquals(done.find(_.id == first).flatMap(_.handledAt), handled)
       _ = assert(done.find(_.id == second).exists(_.handledAt.isDefined))
-      _ <- assertIO(tx.run(MarkReportHandledMessage(short)), Left(CommandError.NotFound("report")))
+      _ <- assertIO(tx.run(MarkReportHandledByAdminMessage(short)), Left(CommandError.NotFound("report")))
     yield ()
   }
 
-  test("留存边界既不显示也不提前清扫，24 小时计数同样使用开区间") {
+  test("超过 30 天的举报仍可查看和处理，提交时间与原文保持不变") {
     val tx = database()
     for
-      reporter <- account("retention")
-      accused <- account("retention_target")
+      reporter <- account("archive")
+      accused <- account("archive_target")
       at <- now
-      boundary = at.plusSeconds(-31L * 86400L)
-      reports <- List(-1L, 0L, 1L).traverse { delta =>
-        IO(UUID.randomUUID()).map { uuid =>
-          Report(ReportId.fromGenerated(uuid), Some(reporter.account.id), accused.account.id,
-            accused.account.handle, None, "expiry", boundary.plusMillis(delta), None)
+      id <- IO(UUID.randomUUID()).map(ReportId.fromGenerated)
+      evidence = success(GlobalText.fromStored("早先的公屏原文"))
+      entry = Report(id, Some(reporter.account.id), accused.account.id, accused.account.handle,
+        Some(evidence), "陈述", at.plusSeconds(-90L * 86400L), None)
+      _ <- table(c => ReportTable.insert(c, entry))
+      pending <- tx.run(ListReportsByAdminMessage(false)).map(success(_))
+      _ = assertEquals(pending.find(_.id == id), Some(entry))
+      _ <- assertIO(tx.run(MarkReportHandledByAdminMessage(ReportId.compact(id))), Right(()))
+      remaining <- tx.run(ListReportsByAdminMessage(false)).map(success(_))
+      _ = assert(!remaining.exists(_.id == id))
+      all <- tx.run(ListReportsByAdminMessage(true)).map(success(_))
+      handled = all.find(_.id == id).getOrElse(fail("Missing handled report"))
+      _ = assert(handled.handledAt.isDefined)
+      _ = assertEquals(handled.copy(handledAt = None), entry)
+    yield ()
+  }
+
+  test("举报限额只统计过去 24 小时内的提交，恰好到达边界的记录不计入") {
+    for
+      reporter <- account("quota_edge")
+      accused <- account("quota_target")
+      at <- now
+      boundary = at.plusSeconds(-86400L)
+      _ <- List(-1L, 0L, 1L).traverse_ { delta =>
+        IO(UUID.randomUUID()).flatMap { uuid =>
+          val row = Report(ReportId.fromGenerated(uuid), Some(reporter.account.id), accused.account.id,
+            accused.account.handle, None, "quota", boundary.plusMillis(delta), None)
+          table(c => ReportTable.insert(c, row))
         }
       }
-      _ <- table(c => reports.traverse_(r => ReportTable.insert(c, r)))
-      count <- table(c => ReportTable.countSince(c, reporter.account.id, boundary))
-      _ = assertEquals(count, 1)
-      list <- table(c => ReportTable.recent(c, boundary, true))
-      _ = assertEquals(list.filter(_.reporter.contains(reporter.account.id)), reports.takeRight(1))
-      _ <- assertIO(table(c => ReportTable.prune(c, boundary)), 1)
-      _ <- assertIO(tx.run(PruneReportsMessage()), Right(2))
-      _ <- assertIO(tx.run(PruneReportsMessage()), Right(0))
-    yield ()
-  }
-
-  test("重复改变地图隐身是幂等操作，写事务被拒绝后回滚") {
-    val tx = database()
-    for
-      person <- account("invisible")
-      id = person.account.id
-      _ <- List.fill(2)(assertIO(tx.run(SetVisibilityMessage(id, true)), Right(Visibility(true)))).sequence_
-      _ <- assertIO(table(c => MapInvisibleTable.all(c)), Set(id))
-      rejected <- tx.run(new APIMessage[Either[CommandError, Unit]]:
-        def plan(c: Connection): IO[Either[CommandError, Unit]] =
-          MapInvisibleTable.show(c, id).as(Left(CommandError.Unauthenticated))
-      )
-      _ = assertEquals(rejected, Left(CommandError.Unauthenticated))
-      _ <- assertIO(table(c => MapInvisibleTable.all(c)), Set(id))
-      _ <- List.fill(2)(assertIO(tx.run(SetVisibilityMessage(id, false)), Right(Visibility(false)))).sequence_
-      _ <- assertIO(table(c => MapInvisibleTable.all(c)), Set.empty[AccountId])
+      _ <- assertIO(table(c => ReportTable.countSince(c, reporter.account.id, boundary)), 1)
     yield ()
   }

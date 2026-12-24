@@ -26,8 +26,8 @@ const code = 'ABCDEF23'
 const token = 'T'.repeat(43)
 const account = { id: randomUUID(), email: 'person@example.invalid', handle: 'person' }
 const settings = {
-  settings: { circles: 2, greets: 5, replies: 'FriendsAndCircles', budget: 'Standard',
-    injection: 'PauseAndAsk', lightReader: true, autoAccept: 'Never', reports: 'EachSession' },
+  settings: { circles: 2, greets: 5, replies: 'FriendsAndCircles',
+ lightReader: true, autoAccept: 'Never', reports: 'EachSession' },
   updatedAt: '2026-03-10T10:00:00.000Z'
 }
 const gate = {

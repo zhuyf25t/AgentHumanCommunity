@@ -1,5 +1,5 @@
-import { TileSchema, type Tile } from '../../../../apis/world/objects/Tile'
-import type { MapMeta } from '../../../../apis/world/objects/campus/MapMeta'
+import { TileSchema, type Tile } from '@/objects/world/Tile'
+import type { MapMeta } from '@/objects/world/MapMeta'
 
 export function minimapHeightPx(map: MapMeta | null): number {
   return map ? Math.round(184 * map.height / map.width) : 138

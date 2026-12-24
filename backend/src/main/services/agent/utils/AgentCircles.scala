@@ -2,7 +2,7 @@ package services.agent.utils
 
 import cats.data.EitherT
 import cats.effect.IO
-import services.social.objects.{Circle, CircleId, CirclePhase, Openness}
+import services.social.objects.{Circle, CircleId, CirclePhase}
 import services.social.tables.CircleTable
 import services.system.api.Connection
 import services.system.objects.{ArtSnapshot, CommandError}
@@ -23,7 +23,7 @@ private[agent] object AgentCircles:
       active = current.filter(valid(_, snapshot))
       landmark = active.map { c =>
         c.phase match
-          case CirclePhase.Settled(Openness.Open) => CircleLandmark.Seekable(c.center)
+          case CirclePhase.Settled => CircleLandmark.Seekable(c.center)
           case _ => CircleLandmark.AnchorOnly(c.center)
       }
       _ <- EitherT(UpdateBodyCircleMessage(id, landmark).plan(connection))

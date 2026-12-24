@@ -19,7 +19,6 @@ import services.identity.routes.IdentityRoutes
 import services.profile.routes.ProfileRoutes
 import services.realtime.api.RealtimeRuntime
 import services.realtime.routes.WsRoutes
-import services.social.api.SocialRuntime
 import services.social.routes.SocialRoutes
 import services.system.ContractExport
 import services.system.api.{ArtRuntime, KeyedLocks, Transactions}
@@ -70,7 +69,7 @@ object ApiRouter:
     config: AppConfig, transactions: Transactions,
     limiter: RateLimiter, health: IO[Boolean]
   )(using
-    world: WorldRuntime, realtime: RealtimeRuntime, social: SocialRuntime,
+    world: WorldRuntime, realtime: RealtimeRuntime,
     agent: AgentRuntime, community: CommunityRuntime,
     art: ArtRuntime, locks: KeyedLocks[ConversationId]
   ): WebSocketBuilder2[IO] => HttpApp[IO] =

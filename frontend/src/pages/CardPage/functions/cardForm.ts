@@ -1,6 +1,6 @@
-import { CardFaceSchema, type CardFace } from "../../../apis/profile/objects/CardFace"
-import type { Skin } from "../../../apis/profile/objects/skins/Skin"
-import type { SkinId } from "../../../apis/profile/objects/skins/SkinId"
+import { CardFaceSchema, type CardFace } from "@/objects/profile/CardFace"
+import type { Skin } from "@/objects/profile/Skin"
+import type { SkinId } from "@/objects/profile/SkinId"
 import type { CardDraft } from "../objects/CardDraft"
 import type { CardPreviewData } from "../objects/CardPreviewData"
 
@@ -10,8 +10,6 @@ export function cardDraft(face: CardFace): CardDraft {
     skinId: face.skinId,
     bio: face.bio,
     tags: face.tags.join(", "),
-    college: face.college ?? "",
-    campusIdentity: face.campusIdentity ?? "",
     about: face.about ?? ""
   }
 }
@@ -25,14 +23,11 @@ export function parseTags(text: string): string[] {
 }
 
 export function projectCard(draft: CardDraft, original: CardFace): CardPreviewData {
-  const college = trim(draft.college)
   const about = trim(draft.about)
-  const { skinId, campusIdentity } = draft
+  const { skinId } = draft
   return {
     displayName: trim(draft.displayName), skinId, bio: trim(draft.bio),
     tags: draft.tags === original.tags.join(", ") ? original.tags : parseTags(draft.tags),
-    ...(college && { college }),
-    ...(campusIdentity && { campusIdentity }),
     ...(about && { about })
   }
 }
@@ -40,8 +35,7 @@ export function projectCard(draft: CardDraft, original: CardFace): CardPreviewDa
 export function hasCardEdits(draft: CardDraft, original: CardFace): boolean {
   const seed = cardDraft(original)
   return draft.displayName !== seed.displayName || draft.skinId !== seed.skinId ||
-    draft.bio !== seed.bio || draft.tags !== seed.tags || draft.college !== seed.college ||
-    draft.campusIdentity !== seed.campusIdentity || draft.about !== seed.about
+    draft.bio !== seed.bio || draft.tags !== seed.tags || draft.about !== seed.about
 }
 
 type Errors = Partial<Record<keyof CardDraft, string>>
@@ -59,7 +53,6 @@ export function validateCard(input: CardPreviewData, original: SkinId, skins: re
   if (input.tags.length > 8) errors.tags = "最多可填 8 个标签。"
   else if (input.tags.some(t => !t || length(t) > 12)) errors.tags = "每个标签应为 1 至 12 字。"
   else if (new Set(input.tags).size !== input.tags.length) errors.tags = "标签不能重复。"
-  if (input.college && length(input.college) > 20) errors.college = "学院最多 20 字。"
   if (input.about && length(input.about) > 500) errors.about = "自我介绍最多 500 字。"
 
   const parsed = CardFaceSchema.safeParse(input)
@@ -67,8 +60,7 @@ export function validateCard(input: CardPreviewData, original: SkinId, skins: re
     for (const issue of parsed.error.issues) {
       const field = issue.path[0]
       switch (field) {
-        case "displayName": case "skinId": case "bio": case "tags":
-        case "college": case "campusIdentity": case "about":
+        case "displayName": case "skinId": case "bio": case "tags": case "about":
           errors[field] ??= "内容格式无效，请检查这个字段。"
           break
         default:
@@ -83,6 +75,5 @@ export function validateCard(input: CardPreviewData, original: SkinId, skins: re
 export function sameFace(a: CardFace, b: CardFace): boolean {
   return a.displayName === b.displayName && a.bio === b.bio &&
     a.skinId === b.skinId && a.about === b.about &&
-    a.college === b.college && a.campusIdentity === b.campusIdentity &&
     a.tags.length === b.tags.length && a.tags.every((tag, i) => tag === b.tags[i])
 }

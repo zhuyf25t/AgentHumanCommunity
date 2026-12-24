@@ -1,24 +1,25 @@
 package services.social.api
 
-import cats.data.EitherT
 import cats.effect.IO
+import services.chat.tables.MessageTable
 import services.social.objects.SocialWork
-import services.social.tables.{CircleTable, GroupTable, InvitationTable, MissedRequestTable, SocialInviteReceiptTable}
+import services.social.tables.{CircleTable, GroupTable, InvitationTable}
 import services.system.api.{Connection, NoRequestMessage}
 import services.system.objects.{CommandError, Timestamp}
-import services.world.api.{GetWorldInfoMessage, WorldRuntime}
+import services.world.api.WorldRuntime
 
-/** Candidate IDs are hints. Each scheduled transaction locks and rechecks its own target. */
+/** 只读候选编号。聊天表批量查询足龄固定圈的最后发言，结算时再锁定每个候选。 */
 final case class PrepareSocialWorkMessage()(using world: WorldRuntime)
     extends NoRequestMessage[Either[CommandError, SocialWork]]:
   override def plan(connection: Connection): IO[Either[CommandError, SocialWork]] =
-    (for
-      info <- EitherT(GetWorldInfoMessage().plan(connection))
-      now <- EitherT.liftF(IO.realTimeInstant.map(Timestamp.fromInstant))
-      circles <- EitherT.liftF(CircleTable.liveCircles(connection))
-      groups <- EitherT.liftF(GroupTable.due(connection, now))
-      recipients <- EitherT.liftF(InvitationTable.inboxWork(connection, now, info.rules.pendingRequestCap))
-      _ <- EitherT.liftF(MissedRequestTable.clearOld(connection,
-        now.plusSeconds(-86400L * info.rules.missedKeepDays)))
-      _ <- EitherT.liftF(SocialInviteReceiptTable.clearOld(connection, now))
-    yield SocialWork(circles.map(_._1.id), groups, recipients.distinct)).value
+    val rules = world.gameRules
+    for
+      now <- IO.realTimeInstant.map(Timestamp.fromInstant)
+      cutoff = now.plusSeconds(-3600L * rules.settledIdleExpireHours)
+      expired <- CircleTable.expiredProposals(connection, now)
+      older <- CircleTable.oldSettled(connection, cutoff)
+      latest <- MessageTable.lastMessageAt(connection, older.map(_._2))
+      silent = older.collect { case (id, chat) if !latest.get(chat).exists(cutoff.isBefore) => id }
+      groups <- GroupTable.due(connection, now)
+      recipients <- InvitationTable.inboxWork(connection, now, rules.pendingRequestCap)
+    yield Right(SocialWork(expired ++ silent, groups, recipients.distinct))

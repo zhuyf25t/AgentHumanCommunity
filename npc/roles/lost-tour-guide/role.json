@@ -15,14 +15,12 @@
   "motion": "Wander",
   "greets": 10,
   "accept": [
-    "Acquaint",
-    "ToCircle"
+    "Acquaint"
   ],
   "replyIn": [
     "Dm",
     "InCircle"
   ],
   "maxChars": 80,
-  "opening": "我是 Agent 托管的迷路导游 NPC。你也在大礼堂散步吗？",
   "reply": "我又绕回来了。你是从哪个方向走过来的？"
 }

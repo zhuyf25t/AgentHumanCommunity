@@ -12,7 +12,7 @@ import services.world.utils.{Movement, Occupancy, TerrainGrid, Vision, WorldEdit
 
 /** 核实并安装一个新的托管行动。 */
 final case class SetBodyMessage(
-  account: AccountId, body: BodyState, expected: WorldRevision
+  account: AccountId, body: BodyState, expected: AvatarRevision
 )(
   using world: WorldRuntime
 ) extends APIMessage[Either[CommandError, Unit]]:
@@ -37,7 +37,7 @@ final case class SetBodyMessage(
           yield ()
       now <- prepare(connection, edit, participants, lockRows = false)
       state <- lift(edit.view)
-      _ <- version(state, account, expected)
+      _ <- requireRevision(state, account, expected)
       avatar <- present(state, account)
       _ <- controlled(state, account, ActorKind.Agent, now, world.rules)
       scene <- openScene(edit, avatar.state.scene)
@@ -54,13 +54,10 @@ final case class SetBodyMessage(
                 visible(atRest.position.currentTile, target.state.location)
             }
           case BodyState.GoTo(target) => TerrainGrid.walkable(scene.grid, target)
-          case BodyState.Stay(circle) => latest.landmarks.get(circle).exists {
-            case CircleLandmark.AnchorOnly(center) => center.scene == scene.scene
-            case CircleLandmark.Seekable(center) => center.scene == scene.scene
-          }
+          case BodyState.Stay(circle) => latest.landmarks.get(circle).exists(_.location.scene == scene.scene)
           case BodyState.Idle | BodyState.Wander(_) | BodyState.SeekCrowd(_) => true
         val updated = OnlineAvatar(atRest, avatar.agent.map(_.copy(body = next)))
         Either.cond(valid, (Map(account -> Some(updated)), ()), CommandError.Invalid("target", "unavailable"))
       })
-      _ <- lift(edit.rotate(account))
+      _ <- lift(edit.renewRevision(account))
     yield ()).value

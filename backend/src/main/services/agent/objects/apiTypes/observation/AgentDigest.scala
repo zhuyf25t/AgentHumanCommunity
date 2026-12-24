@@ -8,7 +8,6 @@ import services.system.objects.{JsonConventions}
 import sttp.tapir.{Schema, Validator}
 
 final case class AgentDigest(
-  epoch: EventEpoch,
   cursor: Long,
   gap: Boolean,
   events: List[EventEnvelope],

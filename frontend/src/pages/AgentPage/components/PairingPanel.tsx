@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router"
-import type { AccountId } from "../../../apis/identity/objects/AccountId"
+import type { AccountId } from "@/objects/identity/AccountId"
 import { PixelButton, pixelPrimaryClass } from "../../../components/ui/PixelButton"
-import { describeFailure } from "../../../platform/http/describeFailure"
+import { describeFailure } from "@/system/api/describeFailure"
 import { pairingStatus } from "../functions/pairingStatus"
 import { usePairing } from "../hooks/usePairing"
-import { getPairingCode, pairingGeneration } from "../pairingCodeStore"
+import { getPairingCode, pairingGeneration } from "../stores/pairingCodeStore"
 import { CodeInstructions } from "./SetupGuide"
 
 type Props = {

@@ -1,19 +1,24 @@
 package services.world.objects
 
 import io.circe.{Decoder, Encoder}
-import services.system.objects.JsonConventions.given
-import services.system.objects.{JsonConventions}
+import services.system.objects.JsonConventions
 import sttp.tapir.{Schema, Validator}
 
-opaque type ZoneId = String
+final case class ZoneId private (value: String):
+  require(ZoneId.valid(value), "Invalid ZoneId")
+  override def toString: String = value
 
 object ZoneId:
   private val pattern = "^[a-z0-9]+(-[a-z0-9]+)*$"
-  def parse(raw: String): Either[String, ZoneId] =
-    Either.cond(raw.matches(pattern), raw, "Invalid ZoneId")
+  private val syntax = pattern.r
+  private def valid(s: String): Boolean = s != null && syntax.matches(s)
 
-  given Encoder[ZoneId] = Encoder.encodeString.contramap(identity)
+  def parse(raw: String): Either[String, ZoneId] =
+    Either.cond(valid(raw), ZoneId(raw), "Invalid ZoneId")
+
+  given Encoder[ZoneId] = Encoder.encodeString.contramap(_.value)
   given Decoder[ZoneId] = Decoder.decodeString.emap(parse)
   given Schema[ZoneId] = JsonConventions.named(
-    Schema.schemaForString.as[ZoneId].validate(Validator.pattern(pattern)),
+    Schema.schemaForString.validate(Validator.pattern(pattern))
+      .map[ZoneId](s => parse(s).toOption)(_.value),
     "world", "ZoneId")

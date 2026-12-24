@@ -1,5 +1,5 @@
-import type { PairingCodeIssued } from "../../../apis/identity/objects/apiTypes/PairingCodeIssued"
-import { PairingCodeSchema } from "../../../apis/identity/objects/pairing/PairingCode"
+import type { PairingCodeIssued } from "@/objects/identity/apiTypes/PairingCodeIssued"
+import { PairingCodeSchema } from "@/objects/identity/PairingCode"
 
 type Platform = "windows" | "unix"
 const published = "/skill/SKILL.md"

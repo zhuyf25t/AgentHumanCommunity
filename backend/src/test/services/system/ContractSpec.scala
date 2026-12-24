@@ -63,13 +63,13 @@ final class ContractSpec extends munit.CatsEffectSuite:
 
   test("端点唯一，倒序注册不改变请求、响应和具名字段") {
     val routes = ApiRouter.apiMessages
-    assertEquals(routes.size, 69)
-    assertEquals(routes.map(_.path).distinct.size, 67)
-    assertEquals(routes.count(_.web), 62)
+    assertEquals(routes.size, 64)
+    assertEquals(routes.map(_.path).distinct.size, 62)
+    assertEquals(routes.count(_.web), 57)
     assertEquals(routes.count(_.spatial), 6)
     assertEquals(routes.filter(_.ipLimit).map(_.operationId).toSet, Set("Register", "Login", "PairAgent"))
     assertEquals(routes.filterNot(_.web).map(_.operationId).toSet,
-      Set("PairAgent", "GetTools", "Wait", "Look", "Act", "GetAgentHistory", "GetOwnCard"))
+      Set("PairAgent", "GetTools", "Wait", "Look", "Act", "GetAgentHistory", "GetOwnCardByAgent"))
     assertEquals(routes.filter(_.mode == Execution.Wait).map(_.operationId), List("Wait"))
     assertEquals(routes.find(_.operationId == "Wait").map(_.access), Some(Access.Agent(GatePolicy.RequireOpen)))
     intercept[IllegalArgumentException](ApiRouter.validate(routes :+ routes.head))
@@ -165,7 +165,7 @@ final class ContractSpec extends munit.CatsEffectSuite:
     val components = field(tools, "$defs")
     assert(!keys(components)("PilotLeaseId"))
     assert(!keys(components)("ArtIndex"))
-    assertEquals(field(components, "AgentActionBody", "properties", "expected", "$ref"), "#/$defs/WorldRevision".asJson)
+    assertEquals(field(components, "AgentActionBody", "properties", "expected", "$ref"), "#/$defs/AvatarRevision".asJson)
     assert(required(field(components, "AgentActionBody"))("expected"))
     val options = field(components, "AgentActionAsk", "properties", "options")
     assertEquals(field(options, "minItems"), 2.asJson)
@@ -185,12 +185,12 @@ final class ContractSpec extends munit.CatsEffectSuite:
     val register = """{"email":"join@example.org","password":"example-123","handle":"guest"}"""
     val invitation = register.dropRight(1) + ""","invite":"join-123"}"""
     assert(accepted[RegisterRequest](register))
-    assert(accepted[RegisterRequest](invitation))
+    assert(!accepted[RegisterRequest](invitation))
     assert(!accepted[RegisterRequest](register.dropRight(1) + ""","invite":null}"""))
     assert(!accepted[RegisterRequest](register.dropRight(1) + ""","handle":"guest"}"""))
-    val encoded = JsonConventions.decodeStrict[RegisterRequest](invitation).fold(throw _, _.asJson)
+    val encoded = JsonConventions.decodeStrict[RegisterRequest](register).fold(throw _, _.asJson)
     assertEquals(field(encoded, "password"), "".asJson)
-    assertEquals(field(encoded, "invite"), "join-123".asJson)
+    assertEquals(encoded.asObject.map(_.keys.toSet), Some(Set("email", "handle", "password")))
     val rev = "a21dd2b92f2b45bd90760c7493d14d80"
     val action = s"""{"action":{"kind":"Body","mode":{"kind":"Idle"},"expected":"$rev"}}"""
     assert(accepted[ActRequest](action))

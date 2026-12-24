@@ -1,10 +1,8 @@
-import type { CardFace } from "../../../apis/profile/objects/CardFace"
-import type { PlayerCard } from "../../../apis/profile/objects/PlayerCard"
-import { CampusIdentitySchema } from "../../../apis/profile/objects/fields/CampusIdentity"
-import type { Skin } from "../../../apis/profile/objects/skins/Skin"
+import type { CardFace } from "@/objects/profile/CardFace"
+import type { PlayerCard } from "@/objects/profile/PlayerCard"
+import type { Skin } from "@/objects/profile/Skin"
 import { PixelButton } from "../../../components/ui/PixelButton"
-import { campusIdentityLabels } from "../../../features/profile/campus"
-import { useCopyText } from "../../../platform/browser/useCopyText"
+import { useCopyText } from "@/system/browser/useCopyText"
 import { draftEdits } from "../functions/draftEdits"
 import type { CardDraft } from "../objects/CardDraft"
 import { CardPreview } from "./CardPreview"
@@ -28,9 +26,7 @@ export function CardConflict({ handle, before, latest, draft, skins, busy, carry
   function show(field: keyof CardDraft, value: string) {
     if (!value) return "（空）"
     if (field === "skinId") return skins.find(skin => skin.id === value)?.name ?? value
-    if (field !== "campusIdentity") return value
-    const identity = CampusIdentitySchema.safeParse(value)
-    return identity.success ? campusIdentityLabels[identity.data] : value
+    return value
   }
 
   return <aside aria-label="名片已在别处更新" data-testid="card-conflict"

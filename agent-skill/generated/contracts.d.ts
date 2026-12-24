@@ -30,13 +30,20 @@ export interface components {
             action: components["schemas"]["AgentAction"];
         };
         /** AgentAction */
-        AgentAction: components["schemas"]["AgentActionAnswer"] | components["schemas"]["AgentActionAsk"] | components["schemas"]["AgentActionBlock"] | components["schemas"]["AgentActionBody"] | components["schemas"]["AgentActionDrawCircle"] | components["schemas"]["AgentActionGreet"] | components["schemas"]["AgentActionInviteTo"] | components["schemas"]["AgentActionJoin"] | components["schemas"]["AgentActionLeave"] | components["schemas"]["AgentActionPromote"] | components["schemas"]["AgentActionRead"] | components["schemas"]["AgentActionSay"];
+        AgentAction: components["schemas"]["AgentActionAcquaint"] | components["schemas"]["AgentActionAnswer"] | components["schemas"]["AgentActionAsk"] | components["schemas"]["AgentActionBlock"] | components["schemas"]["AgentActionBody"] | components["schemas"]["AgentActionDrawCircle"] | components["schemas"]["AgentActionJoin"] | components["schemas"]["AgentActionLeave"] | components["schemas"]["AgentActionPromote"] | components["schemas"]["AgentActionRead"] | components["schemas"]["AgentActionSay"];
+        /** AgentActionAcquaint */
+        AgentActionAcquaint: {
+            key: components["schemas"]["IdempotencyKey"];
+            /** @constant */
+            kind: "Acquaint";
+            to: components["schemas"]["Handle"];
+        };
         /** AgentActionAnswer */
         AgentActionAnswer: {
             accept: boolean;
             /** @constant */
             kind: "Answer";
-            to: components["schemas"]["InviteTarget"];
+            to: components["schemas"]["Handle"];
         };
         /** AgentActionAsk */
         AgentActionAsk: {
@@ -54,7 +61,7 @@ export interface components {
         };
         /** AgentActionBody */
         AgentActionBody: {
-            expected: components["schemas"]["WorldRevision"];
+            expected: components["schemas"]["AvatarRevision"];
             /** @constant */
             kind: "Body";
             mode: components["schemas"]["BodyMode"];
@@ -65,21 +72,6 @@ export interface components {
             /** @constant */
             kind: "DrawCircle";
             name: components["schemas"]["ChannelName"];
-        };
-        /** AgentActionGreet */
-        AgentActionGreet: {
-            key: components["schemas"]["IdempotencyKey"];
-            /** @constant */
-            kind: "Greet";
-            opening?: components["schemas"]["MessageBody"];
-            to: components["schemas"]["Handle"];
-        };
-        /** AgentActionInviteTo */
-        AgentActionInviteTo: {
-            circle: components["schemas"]["CircleId"];
-            /** @constant */
-            kind: "InviteTo";
-            to: components["schemas"]["Handle"];
         };
         /** AgentActionJoin */
         AgentActionJoin: {
@@ -121,13 +113,12 @@ export interface components {
         AgentDigest: {
             /** Format: int64 */
             cursor: number;
-            epoch: components["schemas"]["EventEpoch"];
             events: components["schemas"]["EventEnvelope"][];
             gap: boolean;
             view: components["schemas"]["AgentView"];
         };
         /** AgentEvent */
-        AgentEvent: components["schemas"]["AgentEventAnswered"] | components["schemas"]["AgentEventApproached"] | components["schemas"]["AgentEventBodyDone"] | components["schemas"]["AgentEventCircleChanged"] | components["schemas"]["AgentEventDigest"] | components["schemas"]["AgentEventHit"] | components["schemas"]["AgentEventInvited"] | components["schemas"]["AgentEventLeft"] | components["schemas"]["AgentEventSaid"];
+        AgentEvent: components["schemas"]["AgentEventAnswered"] | components["schemas"]["AgentEventApproached"] | components["schemas"]["AgentEventBodyDone"] | components["schemas"]["AgentEventCircleChanged"] | components["schemas"]["AgentEventHit"] | components["schemas"]["AgentEventInvited"] | components["schemas"]["AgentEventLeft"] | components["schemas"]["AgentEventSaid"];
         /** AgentEventAnswered */
         AgentEventAnswered: {
             ask: components["schemas"]["AskId"];
@@ -146,7 +137,7 @@ export interface components {
             /** @constant */
             kind: "BodyDone";
             reason: components["schemas"]["BodyDoneReason"];
-            revision: components["schemas"]["WorldRevision"];
+            revision: components["schemas"]["AvatarRevision"];
         };
         /** AgentEventCircleChanged */
         AgentEventCircleChanged: {
@@ -155,16 +146,6 @@ export interface components {
             kind: "CircleChanged";
             name: components["schemas"]["ChannelName"];
             stage?: components["schemas"]["CircleStage"];
-        };
-        /** AgentEventDigest */
-        AgentEventDigest: {
-            conversation: components["schemas"]["ConversationId"];
-            /** @constant */
-            kind: "Digest";
-            lines: components["schemas"]["Line"][];
-            place: components["schemas"]["ChatPlace"];
-            /** Format: int32 */
-            skipped: number;
         };
         /** AgentEventHit */
         AgentEventHit: {
@@ -190,8 +171,8 @@ export interface components {
             conversation: components["schemas"]["ConversationId"];
             /** @constant */
             kind: "Said";
+            label: components["schemas"]["ConversationLabel"];
             line: components["schemas"]["Line"];
-            place: components["schemas"]["ChatPlace"];
         };
         /** AgentGate */
         AgentGate: {
@@ -204,19 +185,15 @@ export interface components {
          *       "circles": 2,
          *       "greets": 5,
          *       "replies": "FriendsAndCircles",
-         *       "budget": "Standard",
-         *       "injection": "PauseAndAsk",
          *       "lightReader": true,
-         *       "autoAccept": "FriendsOnly",
+         *       "autoAccept": "Never",
          *       "reports": "EachSession"
          *     }
          */
         AgentSettings: {
             autoAccept: components["schemas"]["AutoAccept"];
-            budget: components["schemas"]["TokenBudget"];
             circles: components["schemas"]["CircleRate"];
             greets: components["schemas"]["GreetRate"];
-            injection: components["schemas"]["InjectionPolicy"];
             lightReader: boolean;
             replies: components["schemas"]["ReplyScope"];
             reports: components["schemas"]["ReportPolicy"];
@@ -234,7 +211,7 @@ export interface components {
             accept: boolean;
             /** @description 省略时动作成功后继续等待，false 立即返回回执。 */
             then_wait?: boolean;
-            to: components["schemas"]["ModelInviteTarget"];
+            to: components["schemas"]["Handle"];
         };
         ahc_ask: {
             options: string[];
@@ -249,14 +226,14 @@ export interface components {
             then_wait?: boolean;
         };
         ahc_body: {
-            expected: components["schemas"]["WorldRevision"];
+            expected: components["schemas"]["AvatarRevision"];
             handle: components["schemas"]["Handle"];
             /** @constant */
             mode: "follow";
             /** @description 省略时动作成功后继续等待，false 立即返回回执。 */
             then_wait?: boolean;
         } | {
-            expected: components["schemas"]["WorldRevision"];
+            expected: components["schemas"]["AvatarRevision"];
             /** @constant */
             mode: "goto";
             target: components["schemas"]["Tile"];
@@ -264,25 +241,25 @@ export interface components {
             then_wait?: boolean;
         } | {
             circle: components["schemas"]["CircleId"];
-            expected: components["schemas"]["WorldRevision"];
+            expected: components["schemas"]["AvatarRevision"];
             /** @constant */
             mode: "stay";
             /** @description 省略时动作成功后继续等待，false 立即返回回执。 */
             then_wait?: boolean;
         } | {
-            expected: components["schemas"]["WorldRevision"];
+            expected: components["schemas"]["AvatarRevision"];
             /** @constant */
             mode: "idle";
             /** @description 省略时动作成功后继续等待，false 立即返回回执。 */
             then_wait?: boolean;
         } | {
-            expected: components["schemas"]["WorldRevision"];
+            expected: components["schemas"]["AvatarRevision"];
             /** @constant */
             mode: "crowd";
             /** @description 省略时动作成功后继续等待，false 立即返回回执。 */
             then_wait?: boolean;
         } | {
-            expected: components["schemas"]["WorldRevision"];
+            expected: components["schemas"]["AvatarRevision"];
             /** @constant */
             mode: "wander";
             /** @description 省略时动作成功后继续等待，false 立即返回回执。 */
@@ -361,7 +338,6 @@ export interface components {
         };
         ahc_greet: {
             handle: components["schemas"]["Handle"];
-            opening?: components["schemas"]["MessageBody"];
             /** @description 省略时动作成功后继续等待，false 立即返回回执。 */
             then_wait?: boolean;
         };
@@ -369,12 +345,6 @@ export interface components {
             conversation: components["schemas"]["ConversationId"];
             /** Format: int32 */
             limit?: number;
-        };
-        ahc_invite: {
-            circle: components["schemas"]["CircleId"];
-            handle: components["schemas"]["Handle"];
-            /** @description 省略时动作成功后继续等待，false 立即返回回执。 */
-            then_wait?: boolean;
         };
         ahc_list_skins: Record<string, never>;
         ahc_look: Record<string, never>;
@@ -410,7 +380,7 @@ export interface components {
         /** UsePortalRequest */
         ahc_use_portal: {
             entrance: components["schemas"]["Tile"];
-            expected: components["schemas"]["WorldRevision"];
+            expected: components["schemas"]["AvatarRevision"];
         };
         ahc_wait: {
             /** Format: int32 */
@@ -439,7 +409,7 @@ export interface components {
         /** AtlasSnapshot */
         AtlasSnapshot: {
             mp: components["schemas"]["Mp"];
-            revision: components["schemas"]["WorldRevision"];
+            revision: components["schemas"]["AvatarRevision"];
             sampledAt: components["schemas"]["Timestamp"];
             zones: components["schemas"]["ZoneCount"][];
         };
@@ -447,7 +417,11 @@ export interface components {
          * AutoAccept
          * @enum {string}
          */
-        AutoAccept: "Everyone" | "FriendsOnly" | "Never";
+        AutoAccept: "Everyone" | "Never";
+        /** AvatarRevision */
+        AvatarRevision: string & {
+            readonly __brand: "world.AvatarRevision";
+        };
         /** AvatarView */
         AvatarView: {
             accountId: components["schemas"]["AccountId"];
@@ -467,14 +441,14 @@ export interface components {
          */
         BodyDoneReason: "arrived" | "lost" | "dissolved" | "unreachable";
         BodyInput: {
-            expected: components["schemas"]["WorldRevision"];
+            expected: components["schemas"]["AvatarRevision"];
             handle: components["schemas"]["Handle"];
             /** @constant */
             mode: "follow";
             /** @description 省略时动作成功后继续等待，false 立即返回回执。 */
             then_wait?: boolean;
         } | {
-            expected: components["schemas"]["WorldRevision"];
+            expected: components["schemas"]["AvatarRevision"];
             /** @constant */
             mode: "goto";
             target: components["schemas"]["Tile"];
@@ -482,25 +456,25 @@ export interface components {
             then_wait?: boolean;
         } | {
             circle: components["schemas"]["CircleId"];
-            expected: components["schemas"]["WorldRevision"];
+            expected: components["schemas"]["AvatarRevision"];
             /** @constant */
             mode: "stay";
             /** @description 省略时动作成功后继续等待，false 立即返回回执。 */
             then_wait?: boolean;
         } | {
-            expected: components["schemas"]["WorldRevision"];
+            expected: components["schemas"]["AvatarRevision"];
             /** @constant */
             mode: "idle";
             /** @description 省略时动作成功后继续等待，false 立即返回回执。 */
             then_wait?: boolean;
         } | {
-            expected: components["schemas"]["WorldRevision"];
+            expected: components["schemas"]["AvatarRevision"];
             /** @constant */
             mode: "crowd";
             /** @description 省略时动作成功后继续等待，false 立即返回回执。 */
             then_wait?: boolean;
         } | {
-            expected: components["schemas"]["WorldRevision"];
+            expected: components["schemas"]["AvatarRevision"];
             /** @constant */
             mode: "wander";
             /** @description 省略时动作成功后继续等待，false 立即返回回执。 */
@@ -541,11 +515,6 @@ export interface components {
             /** @constant */
             kind: "Wander";
         };
-        /**
-         * CampusIdentity
-         * @enum {string}
-         */
-        CampusIdentity: "Alumni" | "DoctoralStudent" | "MastersStudent" | "Staff" | "Undergraduate";
         /** CardAbout */
         CardAbout: string & {
             readonly __brand: "profile.CardAbout";
@@ -558,8 +527,6 @@ export interface components {
         CardFace: {
             about?: components["schemas"]["CardAbout"];
             bio: components["schemas"]["CardBio"];
-            campusIdentity?: components["schemas"]["CampusIdentity"];
-            college?: components["schemas"]["College"];
             displayName: components["schemas"]["DisplayName"];
             skinId: components["schemas"]["SkinId"];
             tags: components["schemas"]["InterestTag"][];
@@ -602,30 +569,10 @@ export interface components {
         /** ChatBrief */
         ChatBrief: {
             conversation: components["schemas"]["ConversationId"];
+            label: components["schemas"]["ConversationLabel"];
             lines: components["schemas"]["Line"][];
-            place: components["schemas"]["ChatPlace"];
             /** Format: int32 */
             unread: number;
-        };
-        /** ChatPlace */
-        ChatPlace: components["schemas"]["ChatPlaceDm"] | components["schemas"]["ChatPlaceInCircle"] | components["schemas"]["ChatPlaceInGroup"];
-        /** ChatPlaceDm */
-        ChatPlaceDm: {
-            handle: components["schemas"]["Handle"];
-            /** @constant */
-            kind: "Dm";
-        };
-        /** ChatPlaceInCircle */
-        ChatPlaceInCircle: {
-            /** @constant */
-            kind: "InCircle";
-            name: components["schemas"]["ChannelName"];
-        };
-        /** ChatPlaceInGroup */
-        ChatPlaceInGroup: {
-            /** @constant */
-            kind: "InGroup";
-            name: components["schemas"]["ChannelName"];
         };
         /**
          * ChoiceIndex
@@ -665,17 +612,11 @@ export interface components {
             readonly __brand: "social.CircleId";
         };
         /** CirclePhase */
-        CirclePhase: components["schemas"]["CirclePhaseForming"] | components["schemas"]["CirclePhaseProposed"] | components["schemas"]["CirclePhaseSettled"] | components["schemas"]["CirclePhaseDissolved"];
+        CirclePhase: components["schemas"]["CirclePhaseProposed"] | components["schemas"]["CirclePhaseDissolved"] | components["schemas"]["CirclePhaseSettled"];
         /** CirclePhaseDissolved */
         CirclePhaseDissolved: {
             /** @constant */
             kind: "Dissolved";
-        };
-        /** CirclePhaseForming */
-        CirclePhaseForming: {
-            deadline: components["schemas"]["Timestamp"];
-            /** @constant */
-            kind: "Forming";
         };
         /** CirclePhaseProposed */
         CirclePhaseProposed: {
@@ -687,7 +628,6 @@ export interface components {
         CirclePhaseSettled: {
             /** @constant */
             kind: "Settled";
-            openness: components["schemas"]["Openness"];
         };
         /**
          * CircleRate
@@ -700,11 +640,7 @@ export interface components {
          * CircleStage
          * @enum {string}
          */
-        CircleStage: "Closed" | "Forming" | "Open" | "Proposed";
-        /** College */
-        College: string & {
-            readonly __brand: "profile.College";
-        };
+        CircleStage: "Proposed" | "Settled";
         /** CommandError */
         CommandError: components["schemas"]["CommandErrorConflict"] | components["schemas"]["CommandErrorCooldown"] | components["schemas"]["CommandErrorForbidden"] | components["schemas"]["CommandErrorInvalid"] | components["schemas"]["CommandErrorNotEnoughMp"] | components["schemas"]["CommandErrorNotFound"] | components["schemas"]["CommandErrorOutOfRange"] | components["schemas"]["CommandErrorPaused"] | components["schemas"]["CommandErrorRateLimited"] | components["schemas"]["CommandErrorUnauthenticated"];
         /** CommandErrorConflict */
@@ -774,7 +710,7 @@ export interface components {
          * ConflictReason
          * @enum {string}
          */
-        ConflictReason: "email" | "handle" | "staleWorld" | "idempotencyKey" | "ambiguousReport" | "cardChanged" | "notInWorld" | "wait already pending" | "ask closed" | "proposalDailyLimit" | "reportDailyLimit" | "inZone" | "skinChanged" | "noFreeLanding" | "maintenanceRequired" | "zoneFull" | "pendingAcquaint" | "invitationPending" | "alreadyFriends" | "notTemporaryFriend" | "notEligible" | "friendLimit" | "circleDissolved" | "notSettled" | "circleClosed" | "alreadyMember" | "votePending" | "voteExpired" | "groupDissolved" | "groupVoting" | "groupFull";
+        ConflictReason: "email" | "handle" | "staleWorld" | "idempotencyKey" | "ambiguousReport" | "cardChanged" | "notInWorld" | "wait already pending" | "ask closed" | "proposalDailyLimit" | "reportDailyLimit" | "inZone" | "skinChanged" | "noFreeLanding" | "maintenanceRequired" | "zoneFull" | "pendingAcquaint" | "invitationPending" | "alreadyFriends" | "notTemporaryFriend" | "notEligible" | "friendLimit" | "circleDissolved" | "notSettled" | "alreadyMember" | "votePending" | "voteExpired" | "groupDissolved" | "groupVoting" | "groupFull";
         /** Controller */
         Controller: components["schemas"]["ControllerAgent"] | components["schemas"]["ControllerHuman"];
         /** ControllerAgent */
@@ -794,6 +730,26 @@ export interface components {
          */
         ConversationId: string & {
             readonly __brand: "chat.ConversationId";
+        };
+        /** ConversationLabel */
+        ConversationLabel: components["schemas"]["ConversationLabelDm"] | components["schemas"]["ConversationLabelInCircle"] | components["schemas"]["ConversationLabelInGroup"];
+        /** ConversationLabelDm */
+        ConversationLabelDm: {
+            handle: components["schemas"]["Handle"];
+            /** @constant */
+            kind: "Dm";
+        };
+        /** ConversationLabelInCircle */
+        ConversationLabelInCircle: {
+            /** @constant */
+            kind: "InCircle";
+            name: components["schemas"]["ChannelName"];
+        };
+        /** ConversationLabelInGroup */
+        ConversationLabelInGroup: {
+            /** @constant */
+            kind: "InGroup";
+            name: components["schemas"]["ChannelName"];
         };
         /**
          * Dir8
@@ -871,7 +827,7 @@ export interface components {
         };
         /** EnterWorldRequest */
         EnterWorldRequest: {
-            expected: components["schemas"]["WorldRevision"];
+            expected: components["schemas"]["AvatarRevision"];
             zoneId: components["schemas"]["ZoneId"];
         };
         /** EventEnvelope */
@@ -880,10 +836,6 @@ export interface components {
             event: components["schemas"]["AgentEvent"];
             /** Format: int64 */
             seq: number;
-        };
-        /** EventEpoch */
-        EventEpoch: string & {
-            readonly __brand: "agent.EventEpoch";
         };
         /**
          * Facing
@@ -914,7 +866,7 @@ export interface components {
          * ForbiddenReason
          * @enum {string}
          */
-        ForbiddenReason: "humanOnly" | "agentOnly" | "invite" | "banned" | "origin" | "csrf" | "pilot" | "conversation" | "humanTarget" | "greetDisabled" | "circleDisabled" | "muted" | "newAccount" | "blocked" | "notFriends" | "notCreator" | "notMember" | "groupOwner" | "permanentFriend" | "delegatedToAgent";
+        ForbiddenReason: "humanOnly" | "agentOnly" | "banned" | "origin" | "csrf" | "pilot" | "conversation" | "humanTarget" | "greetDisabled" | "circleDisabled" | "muted" | "newAccount" | "blocked" | "notFriends" | "notCreator" | "notMember" | "groupOwner" | "permanentFriend" | "delegatedToAgent";
         /** Friendship */
         Friendship: {
             conversation: components["schemas"]["ConversationId"];
@@ -946,8 +898,6 @@ export interface components {
             /** Format: int32 */
             connectionTimeoutSec: number;
             entryCost: components["schemas"]["Mp"];
-            /** Format: int32 */
-            formingSec: number;
             hpMax: components["schemas"]["Hp"];
             hpRegenPerMin: components["schemas"]["Hp"];
             /** Format: double */
@@ -973,12 +923,12 @@ export interface components {
             presenceGraceSec: number;
             /** Format: int32 */
             promoteMinMessagesEach: number;
+            /** Format: int32 */
+            proposedSec: number;
             repelCost: components["schemas"]["Mp"];
             repelDamage: components["schemas"]["Hp"];
             /** Format: double */
             repelRadius: number;
-            /** Format: int32 */
-            scatterGraceSec: number;
             /** Format: int32 */
             settledIdleExpireHours: number;
             /** Format: int32 */
@@ -1056,11 +1006,6 @@ export interface components {
         IdempotencyKey: string & {
             readonly __brand: "system.IdempotencyKey";
         };
-        /**
-         * InjectionPolicy
-         * @enum {string}
-         */
-        InjectionPolicy: "BlockSender" | "IgnoreAndLog" | "PauseAndAsk";
         Input_agent_act: components["schemas"]["ActRequest"];
         Input_agent_gate: Record<string, never>;
         Input_agent_history: {
@@ -1075,7 +1020,6 @@ export interface components {
         Input_agent_wait: {
             /** Format: int64 */
             after?: number;
-            epoch?: components["schemas"]["EventEpoch"];
             /** Format: int32 */
             timeout?: number;
         };
@@ -1099,7 +1043,7 @@ export interface components {
             to: components["schemas"]["AccountId"];
         };
         /** InvitationSubject */
-        InvitationSubject: components["schemas"]["InvitationSubjectAcquaint"] | components["schemas"]["InvitationSubjectToCircle"] | components["schemas"]["InvitationSubjectToGroup"] | components["schemas"]["InvitationSubjectPromote"];
+        InvitationSubject: components["schemas"]["InvitationSubjectAcquaint"] | components["schemas"]["InvitationSubjectToGroup"] | components["schemas"]["InvitationSubjectPromote"];
         /** InvitationSubjectAcquaint */
         InvitationSubjectAcquaint: {
             /** @constant */
@@ -1110,12 +1054,6 @@ export interface components {
             /** @constant */
             kind: "Promote";
         };
-        /** InvitationSubjectToCircle */
-        InvitationSubjectToCircle: {
-            circle: components["schemas"]["CircleId"];
-            /** @constant */
-            kind: "ToCircle";
-        };
         /** InvitationSubjectToGroup */
         InvitationSubjectToGroup: {
             group: components["schemas"]["GroupId"];
@@ -1123,7 +1061,7 @@ export interface components {
             kind: "ToGroup";
         };
         /** InviteBrief */
-        InviteBrief: components["schemas"]["InviteBriefAcquaint"] | components["schemas"]["InviteBriefPromote"] | components["schemas"]["InviteBriefToCircle"] | components["schemas"]["InviteBriefToGroup"];
+        InviteBrief: components["schemas"]["InviteBriefAcquaint"] | components["schemas"]["InviteBriefPromote"] | components["schemas"]["InviteBriefToGroup"];
         /** InviteBriefAcquaint */
         InviteBriefAcquaint: {
             /** Format: int32 */
@@ -1140,13 +1078,6 @@ export interface components {
             /** @constant */
             kind: "Promote";
         };
-        /** InviteBriefToCircle */
-        InviteBriefToCircle: {
-            circle: components["schemas"]["CircleId"];
-            from: components["schemas"]["Handle"];
-            /** @constant */
-            kind: "ToCircle";
-        };
         /** InviteBriefToGroup */
         InviteBriefToGroup: {
             /** Format: int32 */
@@ -1156,19 +1087,9 @@ export interface components {
             /** @constant */
             kind: "ToGroup";
         };
-        /** InviteTarget */
-        InviteTarget: `@${string}` | {
-            circle: components["schemas"]["CircleId"];
-            /** @constant */
-            kind: "ToCircle";
-        } | {
-            group: components["schemas"]["GroupId"];
-            /** @constant */
-            kind: "ToGroup";
-        };
         /** LeaveWorldRequest */
         LeaveWorldRequest: {
-            expected: components["schemas"]["WorldRevision"];
+            expected: components["schemas"]["AvatarRevision"];
         };
         /** Line */
         Line: {
@@ -1209,7 +1130,7 @@ export interface components {
             inCircle?: components["schemas"]["CircleId"];
             mp: components["schemas"]["Mp"];
             place?: string;
-            revision: components["schemas"]["WorldRevision"];
+            revision: components["schemas"]["AvatarRevision"];
             scene: components["schemas"]["SceneId"];
             tile: components["schemas"]["Tile"];
         };
@@ -1225,10 +1146,14 @@ export interface components {
             readonly __brand: "chat.MessageSeq";
         };
         ModelAction: {
+            /** @constant */
+            kind: "Acquaint";
+            to: components["schemas"]["Handle"];
+        } | {
             accept: boolean;
             /** @constant */
             kind: "Answer";
-            to: components["schemas"]["ModelInviteTarget"];
+            to: components["schemas"]["Handle"];
         } | {
             /** @constant */
             kind: "Ask";
@@ -1240,7 +1165,7 @@ export interface components {
             reason: string;
             to: components["schemas"]["Handle"];
         } | {
-            expected: components["schemas"]["WorldRevision"];
+            expected: components["schemas"]["AvatarRevision"];
             /** @constant */
             kind: "Body";
             mode: components["schemas"]["BodyMode"];
@@ -1248,16 +1173,6 @@ export interface components {
             /** @constant */
             kind: "DrawCircle";
             name: components["schemas"]["ChannelName"];
-        } | {
-            /** @constant */
-            kind: "Greet";
-            opening?: components["schemas"]["MessageBody"];
-            to: components["schemas"]["Handle"];
-        } | {
-            circle: components["schemas"]["CircleId"];
-            /** @constant */
-            kind: "InviteTo";
-            to: components["schemas"]["Handle"];
         } | {
             circle: components["schemas"]["CircleId"];
             /** @constant */
@@ -1276,11 +1191,6 @@ export interface components {
             text: components["schemas"]["MessageBody"];
             to: components["schemas"]["RoomTarget"];
         };
-        ModelInviteTarget: `@${string}` | {
-            circle: components["schemas"]["CircleId"];
-            /** @constant */
-            kind: "ToCircle";
-        };
         /**
          * Mp
          * Format: double
@@ -1291,8 +1201,6 @@ export interface components {
         /** NearbyBrief */
         NearbyBrief: {
             bio: components["schemas"]["CardBio"];
-            campusIdentity?: components["schemas"]["CampusIdentity"];
-            college?: components["schemas"]["College"];
             dir: components["schemas"]["Dir8"];
             /** Format: int32 */
             dist: number;
@@ -1302,11 +1210,6 @@ export interface components {
             tie: components["schemas"]["Tie"];
             via: components["schemas"]["ActorKind"];
         };
-        /**
-         * Openness
-         * @enum {string}
-         */
-        Openness: "Closed" | "Open";
         Output_agent_act: components["schemas"]["AgentView"];
         Output_agent_gate: components["schemas"]["AgentGate"];
         Output_agent_history: components["schemas"]["Line"][];
@@ -1339,7 +1242,7 @@ export interface components {
             browserGraceUntil?: components["schemas"]["Timestamp"];
             delegation: components["schemas"]["ActorKind"];
             manualUntil?: components["schemas"]["Timestamp"];
-            revision: components["schemas"]["WorldRevision"];
+            revision: components["schemas"]["AvatarRevision"];
             scene?: components["schemas"]["SceneId"];
             /** Format: int32 */
             worldPages: number;
@@ -1443,15 +1346,10 @@ export interface components {
         Timestamp: string & {
             readonly __brand: "system.Timestamp";
         };
-        /**
-         * TokenBudget
-         * @enum {string}
-         */
-        TokenBudget: "Generous" | "Lean" | "Standard";
         /** UsePortalRequest */
         UsePortalRequest: {
             entrance: components["schemas"]["Tile"];
-            expected: components["schemas"]["WorldRevision"];
+            expected: components["schemas"]["AvatarRevision"];
         };
         WaitInput: {
             /** Format: int32 */
@@ -1462,10 +1360,6 @@ export interface components {
             maps: components["schemas"]["MapMeta"][];
             release: components["schemas"]["ReleaseId"];
             rules: components["schemas"]["GameRules"];
-        };
-        /** WorldRevision */
-        WorldRevision: string & {
-            readonly __brand: "world.WorldRevision";
         };
         /** ZoneCount */
         ZoneCount: {
@@ -1497,13 +1391,12 @@ export type ActRequest = components["schemas"]["ActRequest"]
 export type Actor = components["schemas"]["Actor"]
 export type ActorKind = components["schemas"]["ActorKind"]
 export type AgentAction = components["schemas"]["AgentAction"]
+export type AgentActionAcquaint = components["schemas"]["AgentActionAcquaint"]
 export type AgentActionAnswer = components["schemas"]["AgentActionAnswer"]
 export type AgentActionAsk = components["schemas"]["AgentActionAsk"]
 export type AgentActionBlock = components["schemas"]["AgentActionBlock"]
 export type AgentActionBody = components["schemas"]["AgentActionBody"]
 export type AgentActionDrawCircle = components["schemas"]["AgentActionDrawCircle"]
-export type AgentActionGreet = components["schemas"]["AgentActionGreet"]
-export type AgentActionInviteTo = components["schemas"]["AgentActionInviteTo"]
 export type AgentActionJoin = components["schemas"]["AgentActionJoin"]
 export type AgentActionLeave = components["schemas"]["AgentActionLeave"]
 export type AgentActionPromote = components["schemas"]["AgentActionPromote"]
@@ -1516,7 +1409,6 @@ export type AgentEventAnswered = components["schemas"]["AgentEventAnswered"]
 export type AgentEventApproached = components["schemas"]["AgentEventApproached"]
 export type AgentEventBodyDone = components["schemas"]["AgentEventBodyDone"]
 export type AgentEventCircleChanged = components["schemas"]["AgentEventCircleChanged"]
-export type AgentEventDigest = components["schemas"]["AgentEventDigest"]
 export type AgentEventHit = components["schemas"]["AgentEventHit"]
 export type AgentEventInvited = components["schemas"]["AgentEventInvited"]
 export type AgentEventLeft = components["schemas"]["AgentEventLeft"]
@@ -1530,6 +1422,7 @@ export type AskOutcomeExpired = components["schemas"]["AskOutcomeExpired"]
 export type AskOutcomeSelected = components["schemas"]["AskOutcomeSelected"]
 export type AtlasSnapshot = components["schemas"]["AtlasSnapshot"]
 export type AutoAccept = components["schemas"]["AutoAccept"]
+export type AvatarRevision = components["schemas"]["AvatarRevision"]
 export type AvatarView = components["schemas"]["AvatarView"]
 export type Blocker = components["schemas"]["Blocker"]
 export type BodyDoneReason = components["schemas"]["BodyDoneReason"]
@@ -1541,7 +1434,6 @@ export type BodyModeIdle = components["schemas"]["BodyModeIdle"]
 export type BodyModeSeekCrowd = components["schemas"]["BodyModeSeekCrowd"]
 export type BodyModeStay = components["schemas"]["BodyModeStay"]
 export type BodyModeWander = components["schemas"]["BodyModeWander"]
-export type CampusIdentity = components["schemas"]["CampusIdentity"]
 export type CardAbout = components["schemas"]["CardAbout"]
 export type CardBio = components["schemas"]["CardBio"]
 export type CardFace = components["schemas"]["CardFace"]
@@ -1552,22 +1444,16 @@ export type CardProposalRequest = components["schemas"]["CardProposalRequest"]
 export type ChangeSkinRequest = components["schemas"]["ChangeSkinRequest"]
 export type ChannelName = components["schemas"]["ChannelName"]
 export type ChatBrief = components["schemas"]["ChatBrief"]
-export type ChatPlace = components["schemas"]["ChatPlace"]
-export type ChatPlaceDm = components["schemas"]["ChatPlaceDm"]
-export type ChatPlaceInCircle = components["schemas"]["ChatPlaceInCircle"]
-export type ChatPlaceInGroup = components["schemas"]["ChatPlaceInGroup"]
 export type ChoiceIndex = components["schemas"]["ChoiceIndex"]
 export type Circle = components["schemas"]["Circle"]
 export type CircleBrief = components["schemas"]["CircleBrief"]
 export type CircleId = components["schemas"]["CircleId"]
 export type CirclePhase = components["schemas"]["CirclePhase"]
 export type CirclePhaseDissolved = components["schemas"]["CirclePhaseDissolved"]
-export type CirclePhaseForming = components["schemas"]["CirclePhaseForming"]
 export type CirclePhaseProposed = components["schemas"]["CirclePhaseProposed"]
 export type CirclePhaseSettled = components["schemas"]["CirclePhaseSettled"]
 export type CircleRate = components["schemas"]["CircleRate"]
 export type CircleStage = components["schemas"]["CircleStage"]
-export type College = components["schemas"]["College"]
 export type CommandError = components["schemas"]["CommandError"]
 export type CommandErrorConflict = components["schemas"]["CommandErrorConflict"]
 export type CommandErrorCooldown = components["schemas"]["CommandErrorCooldown"]
@@ -1584,13 +1470,16 @@ export type Controller = components["schemas"]["Controller"]
 export type ControllerAgent = components["schemas"]["ControllerAgent"]
 export type ControllerHuman = components["schemas"]["ControllerHuman"]
 export type ConversationId = components["schemas"]["ConversationId"]
+export type ConversationLabel = components["schemas"]["ConversationLabel"]
+export type ConversationLabelDm = components["schemas"]["ConversationLabelDm"]
+export type ConversationLabelInCircle = components["schemas"]["ConversationLabelInCircle"]
+export type ConversationLabelInGroup = components["schemas"]["ConversationLabelInGroup"]
 export type Dir8 = components["schemas"]["Dir8"]
 export type DisplayName = components["schemas"]["DisplayName"]
 export type DoInput = components["schemas"]["DoInput"]
 export type Email = components["schemas"]["Email"]
 export type EnterWorldRequest = components["schemas"]["EnterWorldRequest"]
 export type EventEnvelope = components["schemas"]["EventEnvelope"]
-export type EventEpoch = components["schemas"]["EventEpoch"]
 export type Facing = components["schemas"]["Facing"]
 export type FieldChangeCardBio = components["schemas"]["FieldChangeCardBio"]
 export type FieldChangeDisplayName = components["schemas"]["FieldChangeDisplayName"]
@@ -1612,7 +1501,6 @@ export type GroupPhaseVoting = components["schemas"]["GroupPhaseVoting"]
 export type Handle = components["schemas"]["Handle"]
 export type Hp = components["schemas"]["Hp"]
 export type IdempotencyKey = components["schemas"]["IdempotencyKey"]
-export type InjectionPolicy = components["schemas"]["InjectionPolicy"]
 export type Input_agent_act = components["schemas"]["Input_agent_act"]
 export type Input_agent_gate = components["schemas"]["Input_agent_gate"]
 export type Input_agent_history = components["schemas"]["Input_agent_history"]
@@ -1633,14 +1521,11 @@ export type Invitation = components["schemas"]["Invitation"]
 export type InvitationSubject = components["schemas"]["InvitationSubject"]
 export type InvitationSubjectAcquaint = components["schemas"]["InvitationSubjectAcquaint"]
 export type InvitationSubjectPromote = components["schemas"]["InvitationSubjectPromote"]
-export type InvitationSubjectToCircle = components["schemas"]["InvitationSubjectToCircle"]
 export type InvitationSubjectToGroup = components["schemas"]["InvitationSubjectToGroup"]
 export type InviteBrief = components["schemas"]["InviteBrief"]
 export type InviteBriefAcquaint = components["schemas"]["InviteBriefAcquaint"]
 export type InviteBriefPromote = components["schemas"]["InviteBriefPromote"]
-export type InviteBriefToCircle = components["schemas"]["InviteBriefToCircle"]
 export type InviteBriefToGroup = components["schemas"]["InviteBriefToGroup"]
-export type InviteTarget = components["schemas"]["InviteTarget"]
 export type LeaveWorldRequest = components["schemas"]["LeaveWorldRequest"]
 export type Line = components["schemas"]["Line"]
 export type MapMeta = components["schemas"]["MapMeta"]
@@ -1648,10 +1533,8 @@ export type MeBrief = components["schemas"]["MeBrief"]
 export type MessageBody = components["schemas"]["MessageBody"]
 export type MessageSeq = components["schemas"]["MessageSeq"]
 export type ModelAction = components["schemas"]["ModelAction"]
-export type ModelInviteTarget = components["schemas"]["ModelInviteTarget"]
 export type Mp = components["schemas"]["Mp"]
 export type NearbyBrief = components["schemas"]["NearbyBrief"]
-export type Openness = components["schemas"]["Openness"]
 export type Output_agent_act = components["schemas"]["Output_agent_act"]
 export type Output_agent_gate = components["schemas"]["Output_agent_gate"]
 export type Output_agent_history = components["schemas"]["Output_agent_history"]
@@ -1687,11 +1570,9 @@ export type StoredAgentSettings = components["schemas"]["StoredAgentSettings"]
 export type Tie = components["schemas"]["Tie"]
 export type Tile = components["schemas"]["Tile"]
 export type Timestamp = components["schemas"]["Timestamp"]
-export type TokenBudget = components["schemas"]["TokenBudget"]
 export type UsePortalRequest = components["schemas"]["UsePortalRequest"]
 export type WaitInput = components["schemas"]["WaitInput"]
 export type WorldInfo = components["schemas"]["WorldInfo"]
-export type WorldRevision = components["schemas"]["WorldRevision"]
 export type ZoneCount = components["schemas"]["ZoneCount"]
 export type ZoneId = components["schemas"]["ZoneId"]
 export type ahc_answer = components["schemas"]["ahc_answer"]
@@ -1703,7 +1584,6 @@ export type ahc_do = components["schemas"]["ahc_do"]
 export type ahc_gate = components["schemas"]["ahc_gate"]
 export type ahc_greet = components["schemas"]["ahc_greet"]
 export type ahc_history = components["schemas"]["ahc_history"]
-export type ahc_invite = components["schemas"]["ahc_invite"]
 export type ahc_list_skins = components["schemas"]["ahc_list_skins"]
 export type ahc_look = components["schemas"]["ahc_look"]
 export type ahc_memo = components["schemas"]["ahc_memo"]
@@ -1721,13 +1601,12 @@ export type Decoded = {
   "Actor": Actor
   "ActorKind": ActorKind
   "AgentAction": AgentAction
+  "AgentActionAcquaint": AgentActionAcquaint
   "AgentActionAnswer": AgentActionAnswer
   "AgentActionAsk": AgentActionAsk
   "AgentActionBlock": AgentActionBlock
   "AgentActionBody": AgentActionBody
   "AgentActionDrawCircle": AgentActionDrawCircle
-  "AgentActionGreet": AgentActionGreet
-  "AgentActionInviteTo": AgentActionInviteTo
   "AgentActionJoin": AgentActionJoin
   "AgentActionLeave": AgentActionLeave
   "AgentActionPromote": AgentActionPromote
@@ -1740,7 +1619,6 @@ export type Decoded = {
   "AgentEventApproached": AgentEventApproached
   "AgentEventBodyDone": AgentEventBodyDone
   "AgentEventCircleChanged": AgentEventCircleChanged
-  "AgentEventDigest": AgentEventDigest
   "AgentEventHit": AgentEventHit
   "AgentEventInvited": AgentEventInvited
   "AgentEventLeft": AgentEventLeft
@@ -1754,6 +1632,7 @@ export type Decoded = {
   "AskOutcomeSelected": AskOutcomeSelected
   "AtlasSnapshot": AtlasSnapshot
   "AutoAccept": AutoAccept
+  "AvatarRevision": AvatarRevision
   "AvatarView": AvatarView
   "Blocker": Blocker
   "BodyDoneReason": BodyDoneReason
@@ -1765,7 +1644,6 @@ export type Decoded = {
   "BodyModeSeekCrowd": BodyModeSeekCrowd
   "BodyModeStay": BodyModeStay
   "BodyModeWander": BodyModeWander
-  "CampusIdentity": CampusIdentity
   "CardAbout": CardAbout
   "CardBio": CardBio
   "CardFace": CardFace
@@ -1776,22 +1654,16 @@ export type Decoded = {
   "ChangeSkinRequest": ChangeSkinRequest
   "ChannelName": ChannelName
   "ChatBrief": ChatBrief
-  "ChatPlace": ChatPlace
-  "ChatPlaceDm": ChatPlaceDm
-  "ChatPlaceInCircle": ChatPlaceInCircle
-  "ChatPlaceInGroup": ChatPlaceInGroup
   "ChoiceIndex": ChoiceIndex
   "Circle": Circle
   "CircleBrief": CircleBrief
   "CircleId": CircleId
   "CirclePhase": CirclePhase
   "CirclePhaseDissolved": CirclePhaseDissolved
-  "CirclePhaseForming": CirclePhaseForming
   "CirclePhaseProposed": CirclePhaseProposed
   "CirclePhaseSettled": CirclePhaseSettled
   "CircleRate": CircleRate
   "CircleStage": CircleStage
-  "College": College
   "CommandError": CommandError
   "CommandErrorConflict": CommandErrorConflict
   "CommandErrorCooldown": CommandErrorCooldown
@@ -1808,13 +1680,16 @@ export type Decoded = {
   "ControllerAgent": ControllerAgent
   "ControllerHuman": ControllerHuman
   "ConversationId": ConversationId
+  "ConversationLabel": ConversationLabel
+  "ConversationLabelDm": ConversationLabelDm
+  "ConversationLabelInCircle": ConversationLabelInCircle
+  "ConversationLabelInGroup": ConversationLabelInGroup
   "Dir8": Dir8
   "DisplayName": DisplayName
   "DoInput": DoInput
   "Email": Email
   "EnterWorldRequest": EnterWorldRequest
   "EventEnvelope": EventEnvelope
-  "EventEpoch": EventEpoch
   "Facing": Facing
   "FieldChangeCardBio": FieldChangeCardBio
   "FieldChangeDisplayName": FieldChangeDisplayName
@@ -1836,7 +1711,6 @@ export type Decoded = {
   "Handle": Handle
   "Hp": Hp
   "IdempotencyKey": IdempotencyKey
-  "InjectionPolicy": InjectionPolicy
   "Input_agent_act": Input_agent_act
   "Input_agent_gate": Input_agent_gate
   "Input_agent_history": Input_agent_history
@@ -1857,14 +1731,11 @@ export type Decoded = {
   "InvitationSubject": InvitationSubject
   "InvitationSubjectAcquaint": InvitationSubjectAcquaint
   "InvitationSubjectPromote": InvitationSubjectPromote
-  "InvitationSubjectToCircle": InvitationSubjectToCircle
   "InvitationSubjectToGroup": InvitationSubjectToGroup
   "InviteBrief": InviteBrief
   "InviteBriefAcquaint": InviteBriefAcquaint
   "InviteBriefPromote": InviteBriefPromote
-  "InviteBriefToCircle": InviteBriefToCircle
   "InviteBriefToGroup": InviteBriefToGroup
-  "InviteTarget": InviteTarget
   "LeaveWorldRequest": LeaveWorldRequest
   "Line": Line
   "MapMeta": MapMeta
@@ -1872,10 +1743,8 @@ export type Decoded = {
   "MessageBody": MessageBody
   "MessageSeq": MessageSeq
   "ModelAction": ModelAction
-  "ModelInviteTarget": ModelInviteTarget
   "Mp": Mp
   "NearbyBrief": NearbyBrief
-  "Openness": Openness
   "Output_agent_act": Output_agent_act
   "Output_agent_gate": Output_agent_gate
   "Output_agent_history": Output_agent_history
@@ -1911,11 +1780,9 @@ export type Decoded = {
   "Tie": Tie
   "Tile": Tile
   "Timestamp": Timestamp
-  "TokenBudget": TokenBudget
   "UsePortalRequest": UsePortalRequest
   "WaitInput": WaitInput
   "WorldInfo": WorldInfo
-  "WorldRevision": WorldRevision
   "ZoneCount": ZoneCount
   "ZoneId": ZoneId
   "ahc_answer": ahc_answer
@@ -1927,7 +1794,6 @@ export type Decoded = {
   "ahc_gate": ahc_gate
   "ahc_greet": ahc_greet
   "ahc_history": ahc_history
-  "ahc_invite": ahc_invite
   "ahc_list_skins": ahc_list_skins
   "ahc_look": ahc_look
   "ahc_memo": ahc_memo
@@ -1979,7 +1845,6 @@ export type ModelInputs = {
   "ahc_say": ahc_say
   "ahc_greet": ahc_greet
   "ahc_answer": ahc_answer
-  "ahc_invite": ahc_invite
   "ahc_ask": ahc_ask
   "ahc_body": ahc_body
   "ahc_use_portal": ahc_use_portal
@@ -2001,7 +1866,6 @@ export type ModelCall =
   | { name: "ahc_say", args: ahc_say }
   | { name: "ahc_greet", args: ahc_greet }
   | { name: "ahc_answer", args: ahc_answer }
-  | { name: "ahc_invite", args: ahc_invite }
   | { name: "ahc_ask", args: ahc_ask }
   | { name: "ahc_body", args: ahc_body }
   | { name: "ahc_use_portal", args: ahc_use_portal }
@@ -2016,4 +1880,4 @@ export type ModelCall =
   | { name: "ahc_list_skins", args: ahc_list_skins }
   | { name: "ahc_change_skin", args: ahc_change_skin }
   | { name: "ahc_propose", args: ahc_propose }
-export type ActionCall = Extract<ModelCall, {name: "ahc_say" | "ahc_greet" | "ahc_answer" | "ahc_invite" | "ahc_ask" | "ahc_body" | "ahc_read" | "ahc_block"}>
+export type ActionCall = Extract<ModelCall, {name: "ahc_say" | "ahc_greet" | "ahc_answer" | "ahc_ask" | "ahc_body" | "ahc_read" | "ahc_block"}>

@@ -4,7 +4,7 @@ import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import { StrictMode, useEffect } from 'react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { getChatSnap, resetChat, setChatExpanded, useChat } from '@/features/chat/chatStore'
+import { getChatSnap, resetChat, setChatExpanded, useChat } from '@/pages/stores/chat/chatStore'
 import { useBackClosesChat } from '@/pages/WorldPage/hooks/useBackClosesChat'
 
 let mounts = 0

@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Dialog } from '@/components/ui/Dialog'
 import { PixelButton, pixelButtonClass } from '@/components/ui/PixelButton'
-import { CampusBackdrop } from '@/features/world/components/CampusBackdrop'
+import { CampusBackdrop } from '@/pages/components/world/CampusBackdrop'
 
 export function OccupiedNotice({ takeOver }: { takeOver: () => boolean }) {
   const [phase, setPhase] = useState<'idle' | 'pending' | 'failed'>('idle')

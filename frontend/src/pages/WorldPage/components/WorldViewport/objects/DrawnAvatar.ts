@@ -1,4 +1,4 @@
-import { type Hp } from '../../../../../apis/world/objects/avatars/Hp'
+import { type Hp } from '@/objects/world/Hp'
 import { type AvatarLook } from './AvatarLook'
 import { type SpeechBubble } from './SpeechBubble'
 

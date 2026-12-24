@@ -27,12 +27,6 @@ private[world] object BodyPlanner:
   ): BodyStep =
     new Planning(avatar, grid, seen, scene, now, rules, seed).decide(previous)
 
-  private[world] def toward(
-    grid: WalkGrid, from: Tile, goal: Tile, seen: Set[Tile], taken: Set[Tile]
-  ): Option[List[Tile]] =
-    PathFinder.acrossMap(grid, from, goal)
-      .flatMap(path => visibleSegment(grid, from, path, seen, taken, GameRules.default.moveMaxSteps))
-
   /** A static route gives candidate endpoints only. A second search must
     * prove every step of the segment is visible at planning time.
     */
@@ -111,9 +105,7 @@ private[world] object BodyPlanner:
         scene.circles.get(circle) match
           case None => BodyStep.Finished(stopped, BodyDoneReason.Dissolved)
           case Some(landmark) =>
-            val center = landmark match
-              case CircleLandmark.AnchorOnly(location) => location
-              case CircleLandmark.Seekable(location) => location
+            val center = landmark.location
             BodyStep.Continue(body, if center.scene == avatar.scene then stay(center.tile) else stopped)
       case BodyState.GoTo(goal) =>
         if step.nonEmpty then BodyStep.Continue(body, avatar)
@@ -127,8 +119,8 @@ private[world] object BodyPlanner:
     private def track(target: Tile): AvatarState =
       def distance(t: Tile): Double = TerrainGrid.distance(t, target)
       if distance(here) <= 2.5 then stopped
-      else avatar.movement.next match
-        case MovementPlan.RouteTo(goal, _) if distance(goal) <= 2.5 && !occupied(goal) => avatar
+      else avatar.movement.plan match
+        case MovementPlan.RouteTo(_, goal, _) if distance(goal) <= 2.5 && !occupied(goal) => avatar
         case _ if step.nonEmpty && distance(start) <= 2.5 => avatar
         case _ =>
           val goals = candidates.filter(t => distance(t) < distance(start))

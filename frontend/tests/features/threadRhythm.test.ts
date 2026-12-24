@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
-import { MessageSchema, type Message } from '@/apis/chat/objects/messages/Message'
-import { continuesTurn, dayDivider } from '@/features/chat/functions/threadRhythm'
+import { MessageSchema, type Message } from '@/objects/chat/Message'
+import { continuesTurn, dayDivider } from '@/pages/functions/chat/threadRhythm'
 
 const me = '00000000-0000-4000-8000-000000000001'
 const other = '00000000-0000-4000-8000-000000000002'

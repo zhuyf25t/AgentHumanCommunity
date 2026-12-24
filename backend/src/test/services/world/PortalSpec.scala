@@ -58,30 +58,30 @@ final class PortalSpec extends munit.CatsEffectSuite:
     ok(f.tx.run(GetAtlasMessage(p._1)(using f.world, f.realtime)))
 
   private def entry(
-    f: WorldFixture, p: Pilot, expected: WorldRevision, target: ZoneId = zone
+    f: WorldFixture, p: Pilot, expected: AvatarRevision, target: ZoneId = zone
   ): Command[AgentGate] =
     EnterWorldMessage(p._1, EnterWorldRequest(target, expected), Some(p._2))(using f.world, f.realtime)
 
-  private def buy(f: WorldFixture, p: Pilot, target: ZoneId = zone): IO[WorldRevision] =
+  private def buy(f: WorldFixture, p: Pilot, target: ZoneId = zone): IO[AvatarRevision] =
     for
       initial <- atlas(f, p)
       result <- ok(f.tx.run(entry(f, p, initial.revision, target)))
     yield result.presence.revision
 
   private def portal(
-    f: WorldFixture, p: Pilot, expected: WorldRevision, tile: Tile = entrance
+    f: WorldFixture, p: Pilot, expected: AvatarRevision, tile: Tile = entrance
   ): Command[SelfStatus] =
     UsePortalMessage(p._1, UsePortalRequest(expected, tile), Some(p._2))(using f.world, f.realtime)
 
-  private def leave(f: WorldFixture, p: Pilot, expected: WorldRevision): IO[AgentGate] =
+  private def leave(f: WorldFixture, p: Pilot, expected: AvatarRevision): IO[AgentGate] =
     ok(f.tx.run(LeaveWorldMessage(p._1, LeaveWorldRequest(expected), Some(p._2))(
       using f.world, f.realtime)))
 
   private def close(f: WorldFixture): IO[Unit] =
-    ok(f.tx.live(CloseZoneMessage(zone)(using f.world, f.social, f.realtime, f.locks, f.tx)))
+    ok(f.tx.live(CloseZoneMessage(zone)(using f.world, f.realtime, f.locks, f.tx)))
 
   private def open(f: WorldFixture): IO[Unit] =
-    ok(f.tx.live(OpenZoneMessage(zone)(using f.world, f.social, f.realtime, f.locks, f.tx)))
+    ok(f.tx.live(OpenZoneMessage(zone)(using f.world, f.realtime, f.locks, f.tx)))
 
   private def place(
     f: WorldFixture, p: Pilot, position: OccupantPosition,
@@ -255,14 +255,14 @@ final class PortalSpec extends munit.CatsEffectSuite:
           }
           future <- WorldEdit.clock.map(_.plusSeconds(120L))
           _ <- place(f, p, OccupantPosition.Passing(Tile(50, 45), south),
-            MovementState(next = MovementPlan.AwaitInput(future)))
+            MovementState(MovementPlan.AwaitInput(future)))
           passing <- f.tx.run(portal(f, p, revision))
           _ <- IO(assert(passing.isLeft))
           _ <- place(f, p, OccupantPosition.Standing(south))
           invalid <- f.tx.run(portal(f, p, revision, Tile(49, 43)))
           _ <- IO(assert(invalid.isLeft))
           _ <- place(f, p, OccupantPosition.Standing(Tile(50, 45)), MovementState(
-            stride = Some(Stride(Tile(50, 45), south, future.plusSeconds(-121L), LandingClaim.Reserved, None))))
+            MovementPlan.Manual(Stride(Tile(50, 45), south, future.plusSeconds(-121L), LandingClaim.Reserved, None), Nil)))
           result <- ok(f.tx.run(portal(f, p, revision)))
           _ <- IO(assertEquals(result.avatar.location.scene, hall))
           replay <- f.tx.run(portal(f, p, revision))
@@ -334,7 +334,7 @@ final class PortalSpec extends munit.CatsEffectSuite:
             _ <- place(f, one, OccupantPosition.Standing(south),
               MovementState(resolvedThrough = Some(parsed(WalkSeq.parse(3L)))))
             _ <- place(f, two, OccupantPosition.Passing(south, Tile(49, 44)),
-              MovementState(next = MovementPlan.AwaitInput(until)))
+              MovementState(MovementPlan.AwaitInput(until)))
             before <- f.world.current.get
             _ <- List(Decision.Rollback, Decision.Cancel, Decision.Commit).traverse_ { decision =>
               pending(f, portal(f, one, a), decision) {

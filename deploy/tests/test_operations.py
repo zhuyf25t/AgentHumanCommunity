@@ -68,7 +68,7 @@ class InputChecks(unittest.TestCase):
             (base / "a/ATTRIBUTION.md").write_text("modified", encoding="ascii")
             with self.assertRaisesRegex(ops.Refused, "digest"):
                 ops.snapshot(base)
-            state["pending"] = [{"kind": "ReconcileSkins"}]
+            state["pending"] = [{"kind": "ReconcileCampus"}]
             control.write_text(json.dumps(state), encoding="utf-8")
             with self.assertRaisesRegex(ops.Refused, "pending maintenance"):
                 ops.snapshot(base)
@@ -79,6 +79,18 @@ class InputChecks(unittest.TestCase):
                 with self.assertRaises(FileExistsError), ops.maintenance_lock():
                     self.fail("A second operation must wait")
             self.assertFalse((ops.ASSETS / ".publish-lock").exists())
+
+    def test_flyway_history_matches_schema_and_archives(self):
+        db = ops.Database("local", "ahc_tp", "123")
+        for catalog in ops.CATALOGS:
+            version = 2 if "circle_arrivals" in catalog else 3
+            args = ["160002|123", "ahc_tp|ahc_tp|t|t|t", "\n".join(sorted(catalog))]
+            history = "\n".join(f"{i}|{i}|123|t" for i in range(1, version + 1))
+            with patch.object(ops.Database, "sql", side_effect=args + [history]):
+                self.assertEqual(db.check(empty=False), ops.digest(history.encode()))
+            with patch.object(ops.Database, "sql", side_effect=args + [history.rsplit("\n", 1)[0]]):
+                with self.assertRaisesRegex(ops.Refused, "Flyway"):
+                    db.check(empty=False)
 
     def test_invalid_inputs_and_mismatched_catalog(self):
         with self.assertRaises(ops.Refused):
@@ -147,7 +159,12 @@ class BackupTests(unittest.TestCase):
         dump = self.root / "probe.dump"
         dump.write_bytes(b"PGDMP")
         ops.validate_archive(self.db, dump)
-        for text in (self.archive.replace("accounts ", "other "), self.archive.replace("16.16", "15.2")):
+        self.cmd.return_value = (self.archive + "91; 1259 16501 TABLE public retired_v1 ahc_tp\n").encode()
+        ops.validate_archive(self.db, dump)
+        self.cmd.return_value = (self.archive + "92; 1259 16502 TABLE public retired_v2 ahc_tp\n").encode()
+        ops.validate_archive(self.db, dump)
+        for text in (self.archive.replace("accounts ", "other "), self.archive.replace("16.16", "15.2"),
+                     self.archive + "92; 1259 16502 TABLE public retired_v9 ahc_tp\n"):
             self.cmd.return_value = text.encode()
             with self.assertRaisesRegex(ops.Refused, "archive catalog"):
                 ops.validate_archive(self.db, dump)

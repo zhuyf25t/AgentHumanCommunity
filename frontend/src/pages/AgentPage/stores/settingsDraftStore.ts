@@ -1,6 +1,6 @@
-import type { StoredAgentSettings } from "../../../apis/agent/objects/settings/StoredAgentSettings"
-import type { AccountId } from "../../../apis/identity/objects/AccountId"
-import { isAccount } from "../../../app/session/sessionStore"
+import type { StoredAgentSettings } from "@/objects/agent/StoredAgentSettings"
+import type { AccountId } from "@/objects/identity/AccountId"
+import { isAccount } from "@/system/session/sessionStore"
 import type { SettingsAnswers } from "../objects/SettingsAnswers"
 
 type Kept = { accountId: AccountId; version: number; base: StoredAgentSettings["updatedAt"] | null; answers: SettingsAnswers }

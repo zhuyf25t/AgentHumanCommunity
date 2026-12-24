@@ -1,13 +1,15 @@
 package services.community.objects
 
-import doobie.{Meta}
-import java.util.{UUID}
-import scala.util.{Try}
+import doobie.Meta
+import java.util.UUID
+import scala.util.Try
 
-opaque type ReportId = UUID
+final case class ReportId private (value: UUID):
+  require(value != null, "Invalid ReportId")
+  override def toString: String = value.toString
 
 object ReportId:
-  private[community] def fromGenerated(raw: UUID): ReportId = raw
+  private[community] def fromGenerated(raw: UUID): ReportId = ReportId(raw)
 
   def parse(raw: String): Either[String, ReportId] =
     val canonical =
@@ -17,11 +19,11 @@ object ReportId:
       else raw
     Try(UUID.fromString(canonical)).toOption
       .filter(_.toString.equalsIgnoreCase(canonical))
-      .toRight("Invalid ReportId")
+      .map(ReportId(_)).toRight("Invalid ReportId")
 
   private[services] def compact(id: ReportId): String =
-    id.toString.replace("-", "")
+    id.value.toString.replace("-", "")
 
   private[services] given Meta[ReportId] =
     doobie.postgres.implicits.UuidType
-      .timap[ReportId](raw => raw)(id => id)
+      .timap[ReportId](ReportId(_))(_.value)

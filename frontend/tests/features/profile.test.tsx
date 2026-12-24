@@ -2,30 +2,29 @@
 import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { GetCardAPI } from '../../src/apis/profile/GetCardAPI'
-import { PlayerCardSchema, type PlayerCard } from '../../src/apis/profile/objects/PlayerCard'
-import { SkinIdSchema } from '../../src/apis/profile/objects/skins/SkinId'
-import { RelationsSchema } from '../../src/apis/social/objects/apiTypes/Relations'
+import { PlayerCardSchema, type PlayerCard } from '../../src/objects/profile/PlayerCard'
+import { SkinIdSchema } from '../../src/objects/profile/SkinId'
+import { RelationsSchema } from '../../src/objects/social/apiTypes/Relations'
 import { GetLanInfoAPI } from '../../src/apis/system/GetLanInfoAPI'
-import { ReleaseIdSchema } from '../../src/apis/system/objects/ReleaseId'
-import { getSessionSnap } from '../../src/app/session/sessionStore'
-import { getChatSnap, resetChat, showDockView } from '../../src/features/chat/chatStore'
-import { campusIdentities, campusLine } from '../../src/features/profile/campus'
-import { AboutBlock, CampusLine } from '../../src/features/profile/components/CampusBadges'
-import { CardDialogHost } from '../../src/features/profile/components/CardDialog'
-import { SpriteFace } from '../../src/features/profile/components/SpriteFace'
-import { closeCard, openCard } from '../../src/features/profile/stores/cardDialogStore'
-import { beginCardRead, clearCards, forgetCard, getCardsSnap, rememberCard } from '../../src/features/profile/stores/cardStore'
-import { usePlayerNames } from '../../src/features/profile/usePlayerNames'
-import { InviteFriend } from '../../src/features/social/InviteFriend'
-import { resetSocial, updateSocial } from '../../src/features/social/socialStore'
-import * as atlasApi from '../../src/platform/art/spriteAtlas'
-import { AccountIdSchema } from '../../src/apis/identity/objects/AccountId'
-import type { Outcome } from '../../src/platform/http/Outcome'
+import { ReleaseIdSchema } from '../../src/objects/system/ReleaseId'
+import { getSessionSnap } from '../../src/system/session/sessionStore'
+import { getChatSnap, resetChat, showDockView } from '../../src/pages/stores/chat/chatStore'
+import { AboutBlock } from '../../src/pages/components/profile/AboutBlock'
+import { CardDialogHost } from '../../src/pages/components/profile/CardDialog'
+import { SpriteFace } from '../../src/pages/components/profile/SpriteFace'
+import { closeCard, openCard } from '../../src/pages/stores/profile/cardDialogStore'
+import { beginCardRead, clearCards, forgetCard, getCardsSnap, rememberCard } from '../../src/pages/stores/profile/cardStore'
+import { usePlayerNames } from '../../src/pages/hooks/profile/usePlayerNames'
+import { InviteFriend } from '../../src/pages/components/social/InviteFriend'
+import { resetSocial, updateSocial } from '../../src/pages/stores/social/socialStore'
+import * as atlasApi from '../../src/system/art/spriteAtlas'
+import { AccountIdSchema } from '../../src/objects/identity/AccountId'
+import type { Outcome } from '../../src/system/api/Outcome'
 import { another, delayed, login, me, now, peer, uuid } from './socialFixtures'
 
 function card(displayName: string, accountId = peer): PlayerCard {
   return PlayerCardSchema.parse({ accountId, handle: 'reader', face: {
-    skinId: 'default', displayName, bio: '', tags: ['徒步'], campusIdentity: 'MastersStudent'
+    skinId: 'default', displayName, bio: '', tags: ['徒步']
   } })
 }
 
@@ -185,11 +184,8 @@ it('同一皮肤随图集换版重绘南向静止帧，禁用插值并释放独�
   }
 })
 
-it('学院、身份与长介绍只显示有值的内容，尖括号按原文处理', () => {
-  expect(campusIdentities).toHaveLength(5)
-  expect(campusLine({ college: '   ', campusIdentity: 'MastersStudent' })).toBe('硕士研究生')
-  expect(campusLine({ college: ' 计算机学院 ', campusIdentity: 'Staff' })).toBe('计算机学院 · 教职工')
-  const { container, rerender } = render(<><CampusLine face={{}} /><AboutBlock about={'<script>1</script>\n2'} open /></>)
+it('长介绍只显示有值的内容，尖括号按原文处理', () => {
+  const { container, rerender } = render(<AboutBlock about={'<script>1</script>\n2'} open />)
   expect(container.querySelector('script')).toBeNull()
   expect(container.querySelector('details')?.open).toBe(true)
   expect(container.textContent).toContain('<script>1</script>\n2')

@@ -1,6 +1,6 @@
-import type { PlayerCard } from '../../../../../apis/profile/objects/PlayerCard'
-import type { AvatarView } from '../../../../../apis/world/objects/avatars/AvatarView'
-import type { Hp } from '../../../../../apis/world/objects/avatars/Hp'
+import type { PlayerCard } from '@/objects/profile/PlayerCard'
+import type { AvatarView } from '@/objects/world/AvatarView'
+import type { Hp } from '@/objects/world/Hp'
 import type { AvatarLook } from '../objects/AvatarLook'
 
 export function avatarLook(

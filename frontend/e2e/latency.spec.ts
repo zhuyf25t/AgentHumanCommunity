@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { MoveTicketSchema } from '../src/apis/world/objects/apiTypes/movement/MoveTicket'
+import { MoveTicketSchema } from '../src/objects/world/apiTypes/MoveTicket'
 import { submit } from './http'
 import { measure, p95, report } from './measurement'
 import { current, requireValue, withPlayers, type Fixture } from './players'

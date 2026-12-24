@@ -10,7 +10,6 @@ import services.identity.objects.{Actor, Email, Handle, Password, RegisterReques
 import services.realtime.PilotFixture
 import services.realtime.api.RealtimeRuntime
 import services.realtime.objects.PilotLeaseId
-import services.social.api.SocialRuntime
 import services.system.{ServerFixtures, TestDatabase}
 import services.system.api.{ArtRuntime, KeyedLocks, Transactions}
 import services.system.objects.{AppConfig, DbConfig, DeploymentMode}
@@ -27,7 +26,6 @@ private[services] final class WorldFixture private (
   val art: ArtRuntime,
   val world: WorldRuntime,
   val realtime: RealtimeRuntime,
-  val social: SocialRuntime,
   val locks: KeyedLocks[ConversationId]
 ):
   def register(name: String): IO[SessionIssued] =
@@ -38,7 +36,7 @@ private[services] final class WorldFixture private (
         password <- Password.parse(secret)
         handle <- Handle.parse(name)
       yield RegisterRequest(email, password, handle)).left.map(new IllegalArgumentException(_)))
-      result <- tx.run(RegisterMessage(request)(using config))
+      result <- tx.run(RegisterMessage(request))
       session <- IO.fromEither(result.left.map(e => new AssertionError(s"Registration failed: $e")))
     yield session
 
@@ -65,8 +63,8 @@ private[services] object WorldFixture:
     val (db, tx) = database
     val config = AppConfig(ipv4"127.0.0.1", port"8080", "http://localhost:5173", db,
       cookieSecure = false, assetRoot = Some(root), rateUnauthPerMin = 30,
-      mode = DeploymentMode.Development, trustProxy = false, serveWeb = false, inviteRequired = false)
+      mode = DeploymentMode.Development, trustProxy = false, serveWeb = false)
     for
       runtimes <- ServerFixtures.assembled(tx, rules, Some(root))
-      (art, world, realtime, social, locks) = runtimes
-    yield new WorldFixture(root, config, tx, art, world, realtime, social, locks)
+      (art, world, realtime, locks) = runtimes
+    yield new WorldFixture(root, config, tx, art, world, realtime, locks)

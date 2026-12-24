@@ -8,13 +8,13 @@ import services.system.objects.{CommandError, ConflictReason}
 
 private[agent] object WaitSlot:
   private[agent] def reserve(
-    box: SignallingRef[IO, AgentMailbox], after: Long, timeout: Int, reset: Boolean
+    box: SignallingRef[IO, AgentMailbox], after: Long, timeout: Int
   ): Resource[IO, Either[CommandError, Option[FiniteDuration => IO[Unit]]]] =
     val register: IO[Either[CommandError, Option[FiniteDuration => IO[Unit]]]] =
       box.modify { mail =>
         if mail.waiting then
           (mail, Left(CommandError.Conflict(ConflictReason.WaitAlreadyPending)))
-        else if reset || timeout <= 0 || after != mail.buffer.cursor then
+        else if timeout <= 0 || after != mail.buffer.cursor then
           (mail, Right(None))
         else
           val cursor = mail.buffer.cursor

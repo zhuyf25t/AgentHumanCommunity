@@ -2,16 +2,16 @@
 import { transferableAbortController } from 'node:util'
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { AcquaintRequestSchema, type AcquaintRequest } from '../../src/apis/social/objects/apiTypes/friends/AcquaintRequest'
-import { RelationsSchema } from '../../src/apis/social/objects/apiTypes/Relations'
-import { WorldInfoSchema } from '../../src/apis/world/objects/apiTypes/campus/WorldInfo'
-import { AgentGateSchema } from '../../src/apis/world/objects/control/AgentGate'
-import { MpSchema } from '../../src/apis/world/objects/avatars/Mp'
-import { useAcquaint } from '../../src/features/social/hooks/useAcquaint'
-import { resetSocial, updateSocial } from '../../src/features/social/socialStore'
-import * as live from '../../src/features/world/stores/liveWorldStore'
-import { clearMp, getMpLedgerSnap, resetMp } from '../../src/features/world/stores/mpStore'
-import * as world from '../../src/features/world/stores/worldStore'
+import { AcquaintRequestSchema, type AcquaintRequest } from '../../src/objects/social/apiTypes/AcquaintRequest'
+import { RelationsSchema } from '../../src/objects/social/apiTypes/Relations'
+import { WorldInfoSchema } from '../../src/objects/world/apiTypes/WorldInfo'
+import { AgentGateSchema } from '../../src/objects/world/AgentGate'
+import { MpSchema } from '../../src/objects/world/Mp'
+import { useAcquaint } from '../../src/pages/hooks/social/useAcquaint'
+import { resetSocial, updateSocial } from '../../src/pages/stores/social/socialStore'
+import * as live from '../../src/pages/stores/world/liveWorldStore'
+import { clearMp, getMpLedgerSnap, resetMp } from '../../src/pages/stores/world/mpStore'
+import * as world from '../../src/pages/stores/world/worldStore'
 import { fixtures } from '../apis/samples'
 import { at, delayed, login, me, now, peer } from './socialFixtures'
 
@@ -55,7 +55,7 @@ it('真实 API 序列化保留重试键和首次扣费时间，重复点击只�
   const refresh = vi.fn()
   const { result, unmount } = renderHook(() => useAcquaint(refresh))
   await act(async () => {
-    await Promise.all([result.current.greet(peer, '  你好 '), result.current.greet(peer, '你好')])
+    await Promise.all([result.current.greet(peer), result.current.greet(peer)])
   })
   expect(post).toHaveBeenCalledTimes(1)
   expect(result.current.status(peer).kind).toBe('failed')
@@ -63,30 +63,28 @@ it('真实 API 序列化保留重试键和首次扣费时间，重复点击只�
   unmount()
   const retry = renderHook(() => useAcquaint(refresh))
   vi.advanceTimersByTime(500)
-  await act(() => retry.result.current.greet(peer, '你好'))
+  await act(() => retry.result.current.greet(peer))
   expect(submitted).toHaveLength(2)
-  expect(submitted[0]?.opening).toBe('你好')
+  expect(submitted[0]).toEqual({ to: peer, key: expect.any(String) })
+  expect(AcquaintRequestSchema.safeParse({ ...submitted[0], opening: '你好' }).success).toBe(false)
   expect(submitted[1]).toEqual(submitted[0])
   expect(retry.result.current.status(peer).kind).toBe('succeeded')
   expect(getMpLedgerSnap()?.spends).toEqual([{ sentAtMs: now + 1, cost: fixtures.rules.acquaintCost }])
   expect(refresh).toHaveBeenCalledTimes(1)
 })
 
-it('更改开场白时生成新键，空白不序列化，无效输入和屏蔽都不请求', async () => {
+it('确认后再次搭话生成新键，屏蔽后不请求', async () => {
   const entries: AcquaintRequest[] = []
   const post = vi.spyOn(globalThis, 'fetch').mockImplementation(async raw => {
     if (!(raw instanceof Request)) throw new TypeError('需要 Request')
     entries.push(AcquaintRequestSchema.parse(await raw.json()))
-    throw new Error('中断')
+    return Response.json(response)
   })
   const { result } = renderHook(() => useAcquaint(vi.fn()))
-  await act(() => result.current.greet(peer, '😀'.repeat(201)))
-  expect(post).not.toHaveBeenCalled()
-  await act(() => result.current.greet(peer, '😀'.repeat(200)))
-  await act(() => result.current.greet(peer, ' '))
+  await act(() => result.current.greet(peer))
+  await act(() => result.current.greet(peer))
   expect(entries).toHaveLength(2)
   expect(entries[1]?.key).not.toBe(entries[0]?.key)
-  expect(entries[1]).not.toHaveProperty('opening')
   updateSocial(state => ({ ...state, relations: { kind: 'ready', data: { ...relations, blocked: [peer] } } }))
   await act(() => result.current.greet(peer))
   expect(post).toHaveBeenCalledTimes(2)

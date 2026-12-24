@@ -6,8 +6,8 @@ import cats.syntax.all.*
 import services.identity.objects.{Actor, ActorKind}
 import services.identity.tables.AccountTable
 import services.profile.objects.{ChangeSkinRequest, PlayerCard}
-import services.profile.tables.{PlayerCardTable, SkinGrantTable}
-import services.profile.utils.SkinPolicy
+import services.profile.tables.PlayerCardTable
+import services.profile.utils.CardRules
 import services.realtime.api.{GateMessage, RealtimeRuntime}
 import services.system.api.{APIMessage, ArtRuntime, Connection}
 import services.system.objects.{CommandError, ConflictReason}
@@ -19,7 +19,7 @@ final case class ChangeSkinMessage(actor: Actor, request: ChangeSkinRequest)
   override def plan(connection: Connection): IO[Either[CommandError, PlayerCard]] =
     val account = actor.account.id
     (for
-      release <- EitherT(art.pinCards(connection))
+      release <- EitherT.liftF(art.pin(connection))
       _ <- EitherT(requireControl(connection))
       found <- EitherT.liftF(AccountTable.lock(connection, account))
       _ <- EitherT.cond[IO](found, (), CommandError.NotFound("account"): CommandError)
@@ -27,10 +27,9 @@ final case class ChangeSkinMessage(actor: Actor, request: ChangeSkinRequest)
         CommandError.NotFound("account"): CommandError)
       _ <- EitherT.cond[IO](current.face.skinId == request.expected, (),
         CommandError.Conflict(ConflictReason.SkinChanged): CommandError)
-      grants <- EitherT.liftF(SkinGrantTable.granted(connection, account))
-      target <- EitherT.fromEither[IO](
-        SkinPolicy.validateSkin(request.skinId, release.skins, grants))
-      _ <- EitherT.liftF(PlayerCardTable.updateSkin(connection, account, target)
+      target = request.skinId
+      _ <- EitherT.fromEither[IO](CardRules.validateSkin(target, release.skins))
+      _ <- EitherT.liftF(PlayerCardTable.updateSkin(connection, current, target)
         .whenA(target != current.face.skinId))
     yield current.copy(face = current.face.copy(skinId = target))).value
 

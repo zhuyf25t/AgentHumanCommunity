@@ -4,7 +4,7 @@ import io.circe.{Decoder, Encoder}
 import sttp.tapir.{Schema, Validator}
 
 enum ForbiddenReason:
-  case HumanOnly, AgentOnly, Invite, Banned
+  case HumanOnly, AgentOnly, Banned
   case Origin, Csrf, Pilot, Conversation
   case HumanTarget, GreetDisabled, CircleDisabled, Muted
   case NewAccount
@@ -15,7 +15,6 @@ object ForbiddenReason:
   def toString(value: ForbiddenReason): String = value match
     case ForbiddenReason.HumanOnly => "humanOnly"
     case ForbiddenReason.AgentOnly => "agentOnly"
-    case ForbiddenReason.Invite => "invite"
     case ForbiddenReason.Banned => "banned"
     case ForbiddenReason.Origin => "origin"
     case ForbiddenReason.Csrf => "csrf"

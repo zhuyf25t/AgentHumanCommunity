@@ -4,7 +4,7 @@ import { encodePng } from './png.mjs'
 
 const directions = ['S', 'E', 'N', 'W']
 const steps = [0, 1, 2]
-type Skin = { id: string, name: string, row: number, access: 'public' | 'restricted' | 'retired' }
+type Skin = { id: string, name: string, row: number }
 type Body = { S: string[], N: string[], E: string[] }
 type Palette = Map<string, Buffer>
 
@@ -39,15 +39,12 @@ function catalog(input: unknown, source: boolean, draw: (raw: Record<string, unk
     const skins = list(group.skins, prefix + '.skins', 1).map((item, j) => {
       const path = prefix + '.skins[' + j + ']'
       const entry = record(item, path, source
-        ? ['id','name','access','body','colors','accessory','showOnBack'] : ['id','name','access','row'])
+        ? ['id','name','body','colors','accessory','showOnBack'] : ['id','name','row'])
       const skinId = label(entry.id, path + '.id', skinPattern)
       const row = ids.size
       unique(ids, skinId, path + '.id')
       ensure(row < 1024 && (source || entry.row === row), path + '.row 应为 ' + row + ' 且不能超过 1023')
-      const access = entry.access
-      ensure(access === 'public' || access === 'restricted' || access === 'retired', path + '.access 非法')
-      ensure(skinId !== 'default' || access === 'public', path + ' default 必须公开')
-      const skin: Skin = { id: skinId, name: label(entry.name, path + '.name'), row, access }
+      const skin: Skin = { id: skinId, name: label(entry.name, path + '.name'), row }
       draw(entry, skin, path)
       return skin
     })

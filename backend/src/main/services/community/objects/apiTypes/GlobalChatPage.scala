@@ -8,7 +8,6 @@ import services.system.objects.{JsonConventions}
 import sttp.tapir.{Schema, Validator}
 
 final case class GlobalChatPage(
-  epoch: GlobalEpoch,
   lines: List[GlobalLine],
   gate: GlobalSpeechGate
 )
@@ -18,9 +17,7 @@ object GlobalChatPage:
 
   private[services] def checked(v: GlobalChatPage): Either[String, GlobalChatPage] =
     Either.cond(
-      v.lines.sizeIs <= lineLimit &&
-      v.lines.forall(line => line.epoch == v.epoch && GlobalLine.checked(line).isRight) &&
-      v.lines.zip(v.lines.drop(1)).forall { case (a, b) => a.seq < b.seq },
+      v.lines.sizeIs <= lineLimit && v.lines.distinctBy(_.id).size == v.lines.size,
       v, "Invalid GlobalChatPage")
 
   given Encoder[GlobalChatPage] =

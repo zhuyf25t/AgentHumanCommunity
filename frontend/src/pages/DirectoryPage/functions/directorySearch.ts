@@ -1,4 +1,4 @@
-import { DirectorySearchTermSchema, type DirectorySearchTerm } from "../../../apis/profile/objects/apiTypes/DirectorySearchTerm"
+import { DirectorySearchTermSchema, type DirectorySearchTerm } from "@/objects/profile/apiTypes/DirectorySearchTerm"
 import type { DirectoryState } from "../objects/DirectoryState"
 
 type Query =

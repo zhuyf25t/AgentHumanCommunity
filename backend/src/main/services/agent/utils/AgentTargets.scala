@@ -32,7 +32,7 @@ private[agent] object AgentTargets:
       relations.incoming.iterator.map(_.from) ++ relations.outgoing.iterator.map(_.to)
 
   private[agent] def room(
-    to: AgentTarget[ConversationId], relations: Relations,
+    to: AgentTarget, relations: Relations,
     names: Map[AccountId, Handle]
   ): Either[CommandError, ConversationId] = to match
     case AgentTarget.Id(id) => Right(id)
@@ -46,15 +46,12 @@ private[agent] object AgentTargets:
           else CommandError.Forbidden(ForbiddenReason.NotFriends))
 
   private[agent] def invitation(
-    to: AgentTarget[AgentTarget.Invited], incoming: List[Invitation],
+    to: Handle, incoming: List[Invitation],
     names: Map[AccountId, Handle], at: Timestamp
   ): Either[CommandError, Invitation] =
     val matches = incoming.filter { i =>
-      i.expiresAt.forall(at.isBefore) && (to match
-        case AgentTarget.Person(handle) =>
-          (i.subject == InvitationSubject.Acquaint || i.subject == InvitationSubject.Promote) &&
-            i.expiresAt.isDefined && names.get(i.from).contains(handle)
-        case AgentTarget.Id(subject) => i.subject == subject)
+      (i.subject == InvitationSubject.Acquaint || i.subject == InvitationSubject.Promote) &&
+        i.expiresAt.exists(at.isBefore) && names.get(i.from).contains(to)
     }
     matches match
       case one :: Nil => Right(one)

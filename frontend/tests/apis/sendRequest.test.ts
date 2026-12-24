@@ -1,28 +1,27 @@
 import { it } from 'vitest'
 import assert from 'node:assert/strict'
-import { routes } from '../../src/platform/http/operations'
-import { createRequest } from '../../src/platform/http/createRequest'
-import { describeFailure } from '../../src/platform/http/describeFailure'
-import { newIdempotencyKey } from '../../src/platform/http/newIdempotencyKey'
-import type { Outcome } from '../../src/platform/http/Outcome'
-import { LoginAPI } from '../../src/apis/identity/sessions/LoginAPI'
-import { LogoutAPI } from '../../src/apis/identity/sessions/LogoutAPI'
-import { EnterWorldAPI } from '../../src/apis/world/campus/EnterWorldAPI'
-import { GetMeAPI } from '../../src/apis/identity/sessions/GetMeAPI'
-import { GetAsksAPI } from '../../src/apis/agent/asks/GetAsksAPI'
+import { routes } from '../../src/system/api/operations'
+import { createRequest } from '../../src/system/api/createRequest'
+import { describeFailure } from '../../src/system/api/describeFailure'
+import { newIdempotencyKey } from '../../src/system/api/newIdempotencyKey'
+import type { Outcome } from '../../src/system/api/Outcome'
+import { LoginAPI } from '../../src/apis/identity/LoginAPI'
+import { LogoutAPI } from '../../src/apis/identity/LogoutAPI'
+import { EnterWorldAPI } from '../../src/apis/world/EnterWorldAPI'
+import { GetMeAPI } from '../../src/apis/identity/GetMeAPI'
+import { GetAsksAPI } from '../../src/apis/agent/GetAsksAPI'
 import { GetHistoryAPI } from '../../src/apis/chat/GetHistoryAPI'
-import { GetGlobalChatAPI } from '../../src/apis/community/global/GetGlobalChatAPI'
+import { GetGlobalChatAPI } from '../../src/apis/community/GetGlobalChatAPI'
 import { BrowseDirectoryAPI } from '../../src/apis/profile/BrowseDirectoryAPI'
 import { GetCardAPI } from '../../src/apis/profile/GetCardAPI'
-import { ConversationIdSchema } from '../../src/apis/chat/objects/ConversationId'
-import { MessageSeqSchema } from '../../src/apis/chat/objects/MessageSeq'
-import { GlobalEpochSchema } from '../../src/apis/community/objects/global/GlobalEpoch'
-import { GlobalSeqSchema } from '../../src/apis/community/objects/global/GlobalLine'
-import { AccountIdSchema } from '../../src/apis/identity/objects/AccountId'
-import { LoginRequestSchema } from '../../src/apis/identity/objects/apiTypes/LoginRequest'
-import { DirectorySearchTermSchema } from '../../src/apis/profile/objects/apiTypes/DirectorySearchTerm'
-import { PilotLeaseIdSchema } from '../../src/apis/realtime/objects/PilotLeaseId'
-import { EnterWorldRequestSchema } from '../../src/apis/world/objects/apiTypes/campus/EnterWorldRequest'
+import { ConversationIdSchema } from '../../src/objects/chat/ConversationId'
+import { MessageSeqSchema } from '../../src/objects/chat/MessageSeq'
+import { GlobalLineIdSchema } from '../../src/objects/community/GlobalLineId'
+import { AccountIdSchema } from '../../src/objects/identity/AccountId'
+import { LoginRequestSchema } from '../../src/objects/identity/apiTypes/LoginRequest'
+import { DirectorySearchTermSchema } from '../../src/objects/profile/apiTypes/DirectorySearchTerm'
+import { PilotLeaseIdSchema } from '../../src/objects/realtime/PilotLeaseId'
+import { EnterWorldRequestSchema } from '../../src/objects/world/apiTypes/EnterWorldRequest'
 
 function json(payload: unknown, status = 200) {
   return new Response(JSON.stringify(payload), {
@@ -61,8 +60,8 @@ export async function runHttpTests(): Promise<void> {
   const actor = { via: 'Human', account: { id, email: credentials.email, handle: 'alice' } }
   try {
     const all = Object.values(routes)
-    assert.equal(all.length, 62)
-    assert.equal(new Set(all.map(r => r.method + ' ' + r.path)).size, 62)
+    assert.equal(all.length, 57)
+    assert.equal(new Set(all.map(r => r.method + ' ' + r.path)).size, 57)
     assert.equal(all.filter(r => r.output === null).length, 12)
     assert.deepEqual(all.filter(r => r.pilot).map(r => r.path).sort(),
       ['enter', 'leave', 'move-to', 'portal', 'repel', 'teleport'].map(s => '/api/v1/world/' + s))
@@ -180,11 +179,11 @@ export async function runHttpTests(): Promise<void> {
       reply = async () => json(bad)
       failureOf(await history.send(), 'response')
     }
-    const epoch = GlobalEpochSchema.parse(id)
-    const line = { epoch, from: id, handle: 'alice', seq: 2, at: when, text: 'hi' }
-    reply = async () => json({ epoch, lines: [line], gate: { kind: 'Allowed' } })
-    failureOf(await new GetGlobalChatAPI({ epoch, after: GlobalSeqSchema.parse(2) }).send(), 'response')
-    assert.equal((await new GetGlobalChatAPI({ epoch: GlobalEpochSchema.parse(other), after: GlobalSeqSchema.parse(2) }).send()).kind, 'succeeded')
+    const after = GlobalLineIdSchema.parse(id)
+    const line = { id: after, from: id, handle: 'alice', at: when, text: 'hi' }
+    reply = async () => json({ lines: [line], gate: { kind: 'Allowed' } })
+    failureOf(await new GetGlobalChatAPI({ after }).send(), 'response')
+    assert.equal((await new GetGlobalChatAPI({ after: GlobalLineIdSchema.parse(other) }).send()).kind, 'succeeded')
 
     reply = async () => { throw new Error('private failure text') }
     const previous = requests.length

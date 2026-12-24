@@ -13,7 +13,7 @@ export function incoming(chat, self) {
     'from' in line && line.from === self ? Math.max(seq, line.seq) : seq, 0)
   return chat.lines.filter(line =>
     line.seq > lastMine && 'from' in line && line.from !== self &&
-    (chat.place.kind !== 'Dm' || line.from === chat.place.handle))
+    (chat.label.kind !== 'Dm' || line.from === chat.label.handle))
 }
 
 /**
@@ -26,13 +26,13 @@ export function incoming(chat, self) {
  * @param {boolean} inZone
  */
 export function replyAllowed(role, rights, view, chat, inZone) {
-  const { place } = chat
-  if (chat.unread < 1 || place.kind === 'InGroup' || !role.replyIn.includes(place.kind)) return false
-  if (place.kind === 'InCircle') {
+  const { label } = chat
+  if (chat.unread < 1 || label.kind === 'InGroup' || !role.replyIn.includes(label.kind)) return false
+  if (label.kind === 'InCircle') {
     return rights.replies !== 'PermanentFriends' && inZone && view.me?.inCircle !== undefined &&
       view.circles.some(circle => circle.id === view.me?.inCircle && circle.conversation === chat.conversation)
   }
-  const tie = view.nearby.find(person => person.handle === place.handle)?.tie
+  const tie = view.nearby.find(person => person.handle === label.handle)?.tie
   if (rights.replies === 'PermanentFriends') return tie === 'Friend'
   return tie === undefined || tie === 'Friend' || tie === 'TempFriend' || tie === 'Pending'
 }
@@ -72,16 +72,7 @@ export function choices(role, rights, self, view, state, info, nowMs, key) {
       if (invite.kind === 'Acquaint' && invite.expiresInSec > 0 &&
           rights.autoAccept === 'Everyone' && role.accept.includes('Acquaint')) {
         options.push({
-          tool: 'agent.act', action: { kind: 'Answer', to: `@${invite.from}`, accept: true }
-        })
-      }
-      if (invite.kind === 'ToCircle' && me && here && !committed && role.motion !== 'Idle' &&
-          role.accept.includes('ToCircle') && (rights.autoAccept === 'Everyone' ||
-            tie === 'Friend' || tie === 'TempFriend') &&
-          view.circles.some(circle => circle.id === invite.circle && !circle.conversation)) {
-        options.push({
-          tool: 'agent.act',
-          action: { kind: 'Answer', to: { kind: 'ToCircle', circle: invite.circle }, accept: true }
+          tool: 'agent.act', action: { kind: 'Answer', to: invite.from, accept: true }
         })
       }
     }
@@ -90,10 +81,7 @@ export function choices(role, rights, self, view, state, info, nowMs, key) {
         if (!replyAllowed(role, rights, view, chat, Boolean(here))) continue
         const lines = incoming(chat, self)
         if (!lines.length) continue
-        if (lines.some(line => line.flags?.length !== 0)) {
-          if (rights.injection === 'IgnoreAndLog') continue
-          return []
-        }
+        if (lines.some(line => line.flags?.length !== 0)) continue
         options.push({
           tool: 'agent.act', action: {
             kind: 'Say', to: chat.conversation, text: role.reply, key
@@ -110,7 +98,7 @@ export function choices(role, rights, self, view, state, info, nowMs, key) {
             Object.hasOwn(state.greetedAt, person.handle) ||
             view.invites.some(invite => invite.from === person.handle)) continue
         options.push({
-          tool: 'agent.act', action: { kind: 'Greet', to: person.handle, key, opening: role.opening }
+          tool: 'agent.act', action: { kind: 'Acquaint', to: person.handle, key }
         })
       }
     }
@@ -149,7 +137,7 @@ export function select(role, offered, decision) {
         const text = replyText(answer.text ?? role.reply, role.maxChars)
         return freeze({ tool: 'agent.act', action: { ...action, text } })
       }
-      case 'Greet':
+      case 'Acquaint':
       case 'Answer':
       case 'Body':
         if (answer.text !== undefined) return null

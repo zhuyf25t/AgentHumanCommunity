@@ -9,7 +9,7 @@ import services.system.objects.{ArtSnapshot, LocalKey}
 import services.world.objects.*
 import services.world.utils.WorldEdit
 
-/** One runtime per process. The second map protects work that has not committed yet. */
+/** 进程共享的世界。current 存已提交的状态和其他事务尚未提交的占位，后者防止两人抢到同一落点。 */
 final class WorldRuntime private (
   private[world] val rules: GameRules,
   private[world] val art: ArtRuntime,
@@ -22,9 +22,7 @@ final class WorldRuntime private (
   private[world] def replaceZoneLandmarks(
     scenes: Set[SceneId], valid: Map[CircleId, CircleLandmark]
   ): IO[Unit] =
-    def local(mark: CircleLandmark): Boolean = mark match
-      case CircleLandmark.Seekable(center) => scenes.contains(center.scene)
-      case CircleLandmark.AnchorOnly(center) => scenes.contains(center.scene)
+    def local(mark: CircleLandmark): Boolean = scenes.contains(mark.location.scene)
     current.update { case (state, pending) =>
       val other = state.landmarks.filterNot((_, mark) => local(mark))
       (state.copy(landmarks = other ++ valid.filter((_, mark) => local(mark))), pending)

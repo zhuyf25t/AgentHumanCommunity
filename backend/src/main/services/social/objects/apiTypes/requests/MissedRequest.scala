@@ -9,8 +9,7 @@ import sttp.tapir.{Schema}
 
 final case class MissedRequest(
   invitation: Invitation,
-  expiredAt: Timestamp,
-  senderVisible: Boolean
+  expiredAt: Timestamp
 )
 
 object MissedRequest:

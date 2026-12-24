@@ -14,8 +14,8 @@ import services.identity.api.{IssuePairingCodeMessage, PairAgentMessage, Resolve
 import services.identity.objects.{Actor, ActorKind, PairRequest}
 import services.realtime.api.{AgentSeenMessage, RealtimeRuntime, SubscribeRealtimeMessage}
 import services.realtime.objects.{BusDelivery, BusItem, DroppedCount, Event}
-import services.social.api.{AcquaintMessage, GetRelationsMessage, RemoveFriendMessage, RespondCircleMessage, SocialRuntime}
-import services.social.objects.{ChannelName, CircleId, InvitationSubject}
+import services.social.api.{AcquaintMessage, GetRelationsMessage, RemoveFriendMessage}
+import services.social.objects.{ChannelName, CircleId}
 import services.system.api.{ArtRuntime, KeyedLocks, Transactions}
 import services.system.objects.{CommandError, ConflictReason, ForbiddenReason, IdempotencyKey, Timestamp}
 import services.world.{WorldFixture, WorldTestPlacement}
@@ -35,7 +35,6 @@ final class AgentFlowSpec extends munit.CatsEffectSuite:
       given world: WorldRuntime = f.world
       given realtime: RealtimeRuntime = f.realtime
       given ArtRuntime = f.art
-      given SocialRuntime = f.social
       given KeyedLocks[ConversationId] = f.locks
       for
         owner <- f.register("agent_owner").map(_.actor)
@@ -49,16 +48,14 @@ final class AgentFlowSpec extends munit.CatsEffectSuite:
         _ <- tx.run(SetDelegationMessage(owner, DelegationRequest(ControlChoice.Agent,
           gate.presence.revision))).map(right(_))
         runtime <- tx.live(OpenAgentRuntimeMessage(7)).map(right(_))
-        another <- tx.live(OpenAgentRuntimeMessage(7)).map(right(_))
-        _ = assertNotEquals(runtime.epoch, another.epoch)
         _ <- {
           given AgentRuntime = runtime
           for
-            initial <- tx.live(WaitMessage(agent, 0L, None, Some(0))).map(right(_))
+            initial <- tx.live(WaitMessage(agent, 0L, Some(0))).map(right(_))
             _ = assertEquals(initial.view, AgentView(None, Nil, Nil, Nil, Nil, Nil))
-            _ <- tx.live(WaitMessage(agent, 0L, None, Some(8))).map(r => assert(r.isLeft))
-            _ <- tx.live(WaitMessage(agent, -1L, None, Some(0))).map(r => assert(r.isLeft))
-            _ <- tx.live(WaitMessage(agent, 9007199254740992L, None, Some(0))).map(r => assert(r.isLeft))
+            _ <- tx.live(WaitMessage(agent, 0L, Some(8))).map(r => assert(r.isLeft))
+            _ <- tx.live(WaitMessage(agent, -1L, Some(0))).map(r => assert(r.isLeft))
+            _ <- tx.live(WaitMessage(agent, 9007199254740992L, Some(0))).map(r => assert(r.isLeft))
             _ <- tx.run(GetSettingsMessage(id)).map(r =>
               assertEquals(r, Left(CommandError.NotFound("agentSettings"))))
             zero = AgentSettings.recommended.copy(greets = right(GreetRate.parse(0)),
@@ -86,18 +83,14 @@ final class AgentFlowSpec extends munit.CatsEffectSuite:
               assertEquals(r, Left(CommandError.Conflict(ConflictReason.StaleWorld))))
             _ <- f.open(peer).use { lease =>
               val missing = right(Json.fromString(new UUID(0L, 99L).toString).as[CircleId])
-              val invite = AgentAction.InviteTo(peer.actor.account.handle, missing)
               for
-                first <- tx.live(ActMessage(agent, invite, Some(key(11))))
-                _ = assertEquals(first, Left(CommandError.NotFound("handle")))
                 peerAtlas <- tx.run(GetAtlasMessage(peer.actor)).map(right(_))
                 _ <- tx.run(EnterWorldMessage(peer.actor, request.copy(expected = peerAtlas.revision),
                   Some(lease))).map(right(_))
                 _ <- WorldTestPlacement.cluster(world, List(id, peer.actor.account.id))
-                _ <- assertIO(tx.live(ActMessage(agent, invite, Some(key(11)))), first)
-                _ <- tx.live(ActMessage(agent, invite, Some(key(12)))).map(r =>
+                _ <- tx.live(ActMessage(agent, AgentAction.Join(missing), None)).map(r =>
                   assertEquals(r, Left(CommandError.NotFound("circle"))))
-                _ <- tx.live(ActMessage(agent, AgentAction.Greet(peer.actor.account.handle, key(14)), None))
+                _ <- tx.live(ActMessage(agent, AgentAction.Acquaint(peer.actor.account.handle, key(14)), None))
                   .map(r => assertEquals(r, Left(CommandError.Forbidden(ForbiddenReason.GreetDisabled))))
                 sight <- tx.run(LookMessage(agent)).map(right(_))
                 _ = assertEquals(sight.nearby.map(_.handle), List(peer.actor.account.handle))
@@ -107,7 +100,6 @@ final class AgentFlowSpec extends munit.CatsEffectSuite:
                 _ = assertEquals(next.me.map(_.body), Some(follow))
                 _ <- notices(agent, peer.actor, revision)
                 _ <- directChat(owner, agent, peer.actor)
-                _ <- inviteReplay(f, owner, agent, peer.actor)
               yield ()
             }
             _ <- gateAndLoss(owner, agent)
@@ -119,7 +111,7 @@ final class AgentFlowSpec extends munit.CatsEffectSuite:
 
   private def questions(owner: Actor, agent: Actor, other: Actor)(
     using runtime: AgentRuntime, tx: Transactions, realtime: RealtimeRuntime, world: WorldRuntime,
-    art: ArtRuntime, social: SocialRuntime, locks: KeyedLocks[ConversationId]
+    art: ArtRuntime, locks: KeyedLocks[ConversationId]
   ): IO[Unit] =
     val id = owner.account.id
     val ask: AgentAction.Ask = AgentAction.Ask(" Which? ", List(" A ", "B"))
@@ -170,7 +162,7 @@ final class AgentFlowSpec extends munit.CatsEffectSuite:
       }
     yield ()
 
-  private def notices(agent: Actor, peer: Actor, old: WorldRevision)(
+  private def notices(agent: Actor, peer: Actor, old: AvatarRevision)(
     using runtime: AgentRuntime, tx: Transactions, realtime: RealtimeRuntime,
     world: WorldRuntime, art: ArtRuntime
   ): IO[Unit] =
@@ -209,7 +201,7 @@ final class AgentFlowSpec extends munit.CatsEffectSuite:
       _ <- runtime.dropped.set(None)
       signal = BusItem.SelfChanged(id)
       _ <- tx.run(ConsumeAgentEventMessage(BusDelivery(DroppedCount.zero, signal))).map(right(_))
-      restored <- tx.live(WaitMessage(agent, cursor, Some(runtime.epoch), Some(0))).map(right(_))
+      restored <- tx.live(WaitMessage(agent, cursor, Some(0))).map(right(_))
       _ = assert(restored.gap)
       _ = assertEquals(restored.cursor, cursor + 1L)
       _ <- tx.run(ConsumeAgentEventMessage(BusDelivery(DroppedCount.zero, signal))).map(right(_))
@@ -218,11 +210,11 @@ final class AgentFlowSpec extends munit.CatsEffectSuite:
         tx.run(ConsumeAgentEventMessage(BusDelivery(DroppedCount.max, signal))).map(right(_)))
       _ <- assertIO(ref.get.map(_.buffer.cursor), restored.cursor + 2L)
       current <- tx.run(GetGateMessage(id)).map(right(_))
-      wait = tx.live(WaitMessage(agent, restored.cursor + 2L, Some(runtime.epoch), None))
+      wait = tx.live(WaitMessage(agent, restored.cursor + 2L, None))
       _ <- wait.background.use { completed =>
         for
           _ <- ref.discrete.find(_.waiting).compile.drain.timeout(3.seconds)
-          _ <- tx.live(WaitMessage(agent, 0L, None, Some(0))).map(r =>
+          _ <- tx.live(WaitMessage(agent, 0L, Some(0))).map(r =>
             assertEquals(r, Left(CommandError.Conflict(ConflictReason.WaitAlreadyPending))))
           _ <- tx.run(GetSettingsMessage(id)).timeout(3.seconds).map(right(_))
           gate <- tx.run(SetDelegationMessage(owner, DelegationRequest(ControlChoice.Human,
@@ -242,13 +234,13 @@ final class AgentFlowSpec extends munit.CatsEffectSuite:
 
   private def directChat(owner: Actor, agent: Actor, peer: Actor)(
     using runtime: AgentRuntime, tx: Transactions, realtime: RealtimeRuntime,
-    world: WorldRuntime, art: ArtRuntime, social: SocialRuntime, locks: KeyedLocks[ConversationId]
+    world: WorldRuntime, art: ArtRuntime, locks: KeyedLocks[ConversationId]
   ): IO[Unit] =
     val id = owner.account.id
     val target = peer.account.handle
-    val accept = AgentAction.Answer(AgentTarget.Person(target), true)
+    val accept = AgentAction.Answer(target, true)
     for
-      _ <- tx.run(AcquaintMessage(peer, id, key(18), None)).map(right(_))
+      _ <- tx.run(AcquaintMessage(peer, id, key(18))).map(right(_))
       _ <- tx.live(ActMessage(agent, accept, None)).map(right(_))
       relations <- tx.run(GetRelationsMessage(id)).map(right(_))
       room = relations.friends.find(_.other == peer.account.id).getOrElse(fail("missing friend")).conversation
@@ -264,7 +256,7 @@ final class AgentFlowSpec extends munit.CatsEffectSuite:
           _ <- deliveries.traverse_(d => tx.run(ConsumeAgentEventMessage(d)).map(right(_)))
         yield (first, last)
       }
-      query = tx.live(WaitMessage(agent, before, Some(runtime.epoch), Some(0))).map(right(_))
+      query = tx.live(WaitMessage(agent, before, Some(0))).map(right(_))
       initial <- query
       _ = assertEquals(initial.events.size, 2)
       preview = initial.view.chats.filter(_.conversation == room).flatMap(_.lines)
@@ -288,41 +280,4 @@ final class AgentFlowSpec extends munit.CatsEffectSuite:
       _ = assertEquals(revoked.cursor, initial.cursor)
       _ = assert(revoked.view.chats.isEmpty && revoked.events.isEmpty)
       _ <- tx.run(GetAgentHistoryMessage(agent, room, None, 20)).map(r => assert(r.isLeft))
-    yield ()
-  private def inviteReplay(f: WorldFixture, owner: Actor, agent: Actor, peer: Actor)(
-    using runtime: AgentRuntime, tx: Transactions, realtime: RealtimeRuntime,
-    world: WorldRuntime, art: ArtRuntime, social: SocialRuntime, locks: KeyedLocks[ConversationId]
-  ): IO[Unit] =
-    val id = owner.account.id
-    val create = AgentAction.DrawCircle(right(ChannelName.parse("study")), key(30))
-    for
-      _ <- tx.run(PutSettingsMessage(owner, AgentSettings.recommended)).map(right(_))
-      _ <- tx.run(AgentSeenMessage(id)).map(right(_))
-      proposed <- tx.live(ActMessage(agent, create, None)).map(right(_))
-      circle = proposed.circles.find(_.mine).getOrElse(fail("missing proposed circle")).id
-      _ <- tx.run(RespondCircleMessage(peer, circle, true)).map(right(_))
-      _ <- f.pilot("agent_guest").use { case (guest, lease) =>
-        val target = guest.account.id
-        val invite = AgentAction.InviteTo(guest.account.handle, circle)
-        val send = tx.live(ActMessage(agent, invite, Some(key(31))))
-        def incoming = tx.run(GetRelationsMessage(target)).map(r =>
-          right(r).incoming.filter(_.subject == InvitationSubject.ToCircle(circle)))
-        for
-          atlas <- tx.run(GetAtlasMessage(guest)).map(right(_))
-          request = EnterWorldRequest(right(ZoneId.parse("auditorium")), atlas.revision)
-          _ <- tx.run(EnterWorldMessage(guest, request, Some(lease))).map(right(_))
-          _ <- WorldTestPlacement.cluster(world, List(id, peer.account.id, target))
-          _ <- tx.run(AgentSeenMessage(id)).map(right(_))
-          both <- List(send, send).parSequence.map(_.map(right(_)))
-          _ = assert(both.forall(_.circles.exists(c => c.id == circle && c.mine)))
-          _ <- assertIO(incoming.map(_.size), 1)
-          _ <- tx.live(ActMessage(agent, AgentAction.InviteTo(peer.account.handle, circle), Some(key(31))))
-            .map(r => assertEquals(r, Left(CommandError.Conflict(ConflictReason.IdempotencyKey))))
-          _ <- tx.run(RespondCircleMessage(guest, circle, false)).map(right(_))
-          _ <- tx.live(ActMessage(agent, AgentAction.Leave(circle), None)).map(right(_))
-          replay <- send.map(right(_))
-          _ = assert(replay.circles.forall(c => c.id != circle || !c.mine))
-          _ <- assertIO(incoming.map(_.size), 0)
-        yield ()
-      }
     yield ()

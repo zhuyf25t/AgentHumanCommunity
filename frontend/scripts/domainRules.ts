@@ -9,7 +9,7 @@ export const nominalRecords = new Set([
 ])
 
 const canonical = new Set([
-  'CardAbout', 'CardBio', 'College', 'DisplayName', 'InterestTag', 'ChannelName',
+  'CardAbout', 'CardBio', 'DisplayName', 'InterestTag', 'ChannelName',
   'CardProposal.note', 'MessageBody'
 ])
 
@@ -51,9 +51,6 @@ export function refineField(owner: string, field: string, schema: string): strin
     case 'FieldChangeListInterestTag.before':
     case 'FieldChangeListInterestTag.after':
     case 'CardFace.tags': return schema + '.refine(xs => new Set(xs).size === xs.length)'
-    case 'GetGlobalChat.after': return schema + '.pipe(z.union([z.literal(0), GlobalSeqSchema]))'
-    case 'GlobalLine.seq': return 'GlobalSeqSchema'
-    case 'ReportRequest.seq': return schema + '.pipe(GlobalSeqSchema)'
     case 'Message.seq': return schema + ".brand<'PostedMessageSeq'>()"
     case 'Account.email': return String.raw`z.string().refine(s => s === s.toLowerCase() && !/^[\x00-\x20]|[\x00-\x20]$/.test(s)).pipe(${schema})`
     case 'RepelResult.avatar': return schema + `.refine((a): a is typeof a & {
@@ -88,15 +85,11 @@ export function refineRecord(owner: string, node: SchemaNode): string {
     case 'ZoneCount': return '.refine(v => v.online <= v.capacity)'
     case 'InboxEntry': return '.refine(v => v.last === undefined ? v.unread === 0 : v.last.conversation === v.conversation)'
     case 'GlobalChatPage':
-      return `.refine(v => v.lines.every((line, i) =>
-    line.epoch === v.epoch && (i === 0 || (v.lines[i - 1]?.seq ?? 0) < line.seq)))`
+      return '.refine(v => new Set(v.lines.map(line => line.id)).size === v.lines.length)'
     case 'OwnerAsk':
       return '.refine(v => Date.parse(v.askedAt) < Date.parse(v.expiresAt))'
     case 'Invitation':
-      return `.refine((v): v is typeof v & (
-    | { subject: Extract<typeof v.subject, { kind: 'ToCircle' }>; expiresAt?: never }
-    | { subject: Exclude<typeof v.subject, { kind: 'ToCircle' }> }
-  ) => v.from !== v.to && (v.subject.kind !== 'ToCircle' || v.expiresAt === undefined))`
+      return '.refine(v => v.from !== v.to)'
     case 'Requests':
       return '.refine(v => deliveredInvitations(v.pending) && v.pending.every(i => i.to === v.pending[0]?.to))'
     case 'Relations':
@@ -170,7 +163,7 @@ export function extraExports({name, metadata, node}: Model): string {
   for (const item of items) {
     const sub = item.subject
     if ((sub.kind === 'Acquaint' || sub.kind === 'Promote') && !item.expiresAt) return false
-    const id = sub.kind === 'ToCircle' ? sub.circle : sub.kind === 'ToGroup' ? sub.group : item.from
+    const id = sub.kind === 'ToGroup' ? sub.group : item.from
     const key = [item.to, sub.kind, id].join('/')
     if (seen.has(key)) return false
     seen.add(key)

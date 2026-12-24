@@ -1,10 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { ReportRequestSchema } from '../../../../apis/community/objects/apiTypes/ReportRequest'
-import { ReportAPI } from '../../../../apis/community/reports/ReportAPI'
-import type { AccountId } from '../../../../apis/identity/objects/AccountId'
-import { expireSession, getSessionVersion, isAccount, useSession } from '../../../../app/session/sessionStore'
+import { ReportRequestSchema } from '@/objects/community/apiTypes/ReportRequest'
+import { ReportAPI } from '@/apis/community/ReportAPI'
+import type { AccountId } from '@/objects/identity/AccountId'
+import { expireSession, getSessionVersion, isAccount, useSession } from '@/system/session/sessionStore'
 import { PixelButton } from '../../../../components/ui/PixelButton'
-import { describeFailure } from '../../../../platform/http/describeFailure'
+import { describeFailure } from '@/system/api/describeFailure'
 import type { ReportSelection } from '../../objects/ReportSelection'
 
 type Props = {
@@ -23,7 +23,7 @@ export function ReportForm(props: Props) {
   const target = props.target
   if (target.kind === 'player' && target.account === me) return <p role="status">不能举报本人</p>
   const version = getSessionVersion()
-  const key = target.kind === 'player' ? target.account : target.epoch + '/' + target.seq
+  const key = target.kind === 'player' ? target.account : target.lineId
   return <ReportEditor key={version + '/' + key} {...props} me={me} version={version} />
 }
 
@@ -45,7 +45,7 @@ function ReportEditor({ target, name, onClose, onLineExpired, onReported, me, ve
   const text = reason.trim()
   const payload = ReportRequestSchema.safeParse(target.kind === 'player'
     ? { account: target.account, reason: text }
-    : { epoch: target.epoch, seq: target.seq, reason: text })
+    : { lineId: target.lineId, reason: text })
 
   async function submit() {
     if (!isAccount(me, version) || sending.current || expired || !payload.success) return

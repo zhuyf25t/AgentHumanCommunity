@@ -8,12 +8,12 @@ import services.realtime.utils.{PresenceSync, RosterView}
 import services.system.api.{APIMessage, Connection, LiveCapable}
 import services.system.objects.{CommandError, ConflictReason}
 import services.world.api.{GetVisibleTilesMessage, GetWalkProgressMessage, WorldRuntime}
-import services.world.objects.{AvatarView, WorldRevision}
+import services.world.objects.{AvatarView, AvatarRevision}
 
 /** Share the visibility calculation across this account's eligible tabs.
   * A version race requests a fresh projection after the transaction releases its locks. */
 private[realtime] final case class ProjectRosterMessage(
-  account: AccountId, expected: WorldRevision, avatars: List[AvatarView]
+  account: AccountId, expected: AvatarRevision, avatars: List[AvatarView]
 )(using realtime: RealtimeRuntime) extends APIMessage[Either[CommandError, Set[AccountId]]] with LiveCapable:
   override def plan(connection: Connection): IO[Either[CommandError, Set[AccountId]]] =
     given WorldRuntime = realtime.world

@@ -4,4 +4,4 @@ import services.identity.objects.{AccountId}
 
 enum ReportTarget:
   case Player(account: AccountId)
-  case Line(epoch: GlobalEpoch, seq: Long)
+  case Line(lineId: GlobalLineId)

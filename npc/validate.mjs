@@ -57,33 +57,32 @@ export function replyText(text, max) {
 /** @param {unknown} input @returns {NpcRole} */
 export function decodeRole(input) {
   if (!record(input, ['face', 'brief', 'zoneId', 'allowPortals', 'motion', 'greets',
-    'accept', 'replyIn', 'maxChars', 'opening', 'reply'])) throw new Error('NPC 配置字段不完整或含多余字段')
+    'accept', 'replyIn', 'maxChars', 'reply'])) throw new Error('NPC 配置字段不完整或含多余字段')
   const { brief, allowPortals, motion, maxChars, accept, replyIn } = input
   if (typeof brief !== 'string' || !brief.trim() || /[\0\p{Cs}]/u.test(brief) ||
       typeof allowPortals !== 'boolean' ||
       (motion !== 'Idle' && motion !== 'Wander' && motion !== 'SeekCrowd') ||
       typeof maxChars !== 'number' || !Number.isInteger(maxChars) || maxChars < 1 || maxChars > 500 ||
-      !Array.isArray(accept) || !accept.every(value => value === 'Acquaint' || value === 'ToCircle') ||
+      !Array.isArray(accept) || !accept.every(value => value === 'Acquaint') ||
       !Array.isArray(replyIn) || !replyIn.every(value => value === 'Dm' || value === 'InCircle') ||
       accept.length !== new Set(accept).size || replyIn.length !== new Set(replyIn).size) {
     throw new Error('NPC 配置值无效')
   }
-  if (motion === 'Idle' && (allowPortals || accept.includes('ToCircle'))) {
-    throw new Error('motion=Idle 与 ToCircle 或 allowPortals 冲突')
+  if (motion === 'Idle' && allowPortals) {
+    throw new Error('motion=Idle 与 allowPortals 冲突')
   }
   const face = decode('CardFace', input.face)
-  const opening = message(input.opening, maxChars)
   const reply = message(input.reply, maxChars)
   replyText(reply, maxChars)
-  if (![face.bio, opening].every(s => /\bAgent\b/iu.test(s) && /\bNPC\b/iu.test(s) && /托管/u.test(s))) {
-    throw new Error('简介和开场白均须声明 Agent 托管的 NPC 身份')
+  if (!/\bAgent\b/iu.test(face.bio) || !/\bNPC\b/iu.test(face.bio) || !/托管/u.test(face.bio)) {
+    throw new Error('简介须声明 Agent 托管的 NPC 身份')
   }
-  if ([face.displayName, ...face.tags, face.bio, face.about, face.college].some(
+  if ([face.displayName, ...face.tags, face.bio, face.about].some(
     s => s !== undefined && (s !== s.trim() || /[\0\p{Cs}]/u.test(s))) ||
       new Set(face.tags).size !== face.tags.length) throw new Error('NPC 名片无效')
   return freeze({
     face, brief, zoneId: decode('ZoneId', input.zoneId), allowPortals, motion,
-    greets: decode('GreetRate', input.greets), accept, replyIn, maxChars, opening, reply
+    greets: decode('GreetRate', input.greets), accept, replyIn, maxChars, reply
   })
 }
 

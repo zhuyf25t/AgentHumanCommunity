@@ -5,30 +5,26 @@ import cats.effect.IO
 import cats.syntax.all.*
 import services.chat.objects.ConversationId
 import services.realtime.api.{NotifyCampusMessage, RealtimeRuntime}
-import services.social.api.{MaintainCirclesMessage, SocialRuntime}
-import services.social.objects.{CircleId, CircleMaintenance}
+import services.social.api.DissolveZoneCircleMessage
 import services.system.api.{KeyedLocks, Transactions}
 import services.system.objects.{ArtSnapshot, CommandError}
 import services.world.api.{ListZoneCirclesMessage, WorldRuntime}
-import services.world.objects.{CircleLandmark, ZoneId}
+import services.world.objects.ZoneId
 
-/** Run one short transaction per live circle. A failed batch leaves its durable
-  * Closing or reopening marker in place until the operation is recovered.
-  */
+/** 每个圈独立提交。关区中断后重试时，只需要处理仍有效的圈。 */
 private[world] object ZoneMaintenance:
-  private[world] def circles(
-    zone: ZoneId, expected: ArtSnapshot, action: CircleMaintenance
-  )(using world: WorldRuntime, social: SocialRuntime, realtime: RealtimeRuntime,
+  private[world] def dissolve(
+    zone: ZoneId, expected: ArtSnapshot
+  )(using world: WorldRuntime, realtime: RealtimeRuntime,
     locks: KeyedLocks[ConversationId], tx: Transactions)
-    : EitherT[IO, CommandError, Map[CircleId, CircleLandmark]] =
+      : EitherT[IO, CommandError, Unit] =
     for
       ids <- EitherT(tx.run(ListZoneCirclesMessage(zone, expected)))
-      results <- ids.traverse { id =>
-        val message = MaintainCirclesMessage(id, action)(
-          using world.art, social, realtime, world, locks, tx)
-        EitherT(tx.run(message)).map(_.map(mark => id -> mark))
-      }
-    yield results.flatten.toMap
+      _ <- ids.traverse_(id => EitherT(tx.run(DissolveZoneCircleMessage(id, zone))))
+      remaining <- EitherT(tx.run(ListZoneCirclesMessage(zone, expected)))
+      _ <- EitherT.cond[IO](remaining.isEmpty, (),
+        CommandError.Conflict(services.system.objects.ConflictReason.MaintenanceRequired): CommandError)
+    yield ()
 
   private[world] def notifyPages(using realtime: RealtimeRuntime, tx: Transactions): IO[Unit] =
     tx.live(NotifyCampusMessage()).flatMap {

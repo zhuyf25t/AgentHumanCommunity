@@ -52,6 +52,6 @@ test('two clean builds agree, and each installed script works with no neighborin
     const messages = replies.out.trim().split('\n').map(line => JSON.parse(line))
     assert.equal(messages.length,2)
     assert.equal(messages.find(m => m.id === 1).result.serverInfo.name,'ahc')
-    assert.equal(messages.find(m => m.id === 2).result.tools.length,20)
+    assert.equal(messages.find(m => m.id === 2).result.tools.length,19)
   } finally { await rm(temp,{recursive:true,force:true}) }
 })

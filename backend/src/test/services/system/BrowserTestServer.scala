@@ -12,7 +12,7 @@ object BrowserTestServer extends IOApp.Simple:
   private def local(db: DbConfig, assetRoot: Path, port: Port, web: Port): AppConfig =
     AppConfig(ipv4"127.0.0.1", port, s"http://localhost:${web.value}", db,
       cookieSecure = false, assetRoot = Some(assetRoot), rateUnauthPerMin = 120,
-      mode = DeploymentMode.Development, trustProxy = false, serveWeb = false, inviteRequired = false)
+      mode = DeploymentMode.Development, trustProxy = false, serveWeb = false)
 
   private def localPort(variable: String, host: String, default: Port): IO[Port] =
     IO(sys.env.get(variable)).flatMap {

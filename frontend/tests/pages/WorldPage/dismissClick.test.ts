@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it } from 'vitest'
-import { swallowDismissClick } from '@/pages/WorldPage/functions/control/swallowDismissClick'
+import { swallowDismissClick } from '@/pages/WorldPage/hooks/control/swallowDismissClick'
 
 afterEach(() => { document.body.innerHTML = '' })
 

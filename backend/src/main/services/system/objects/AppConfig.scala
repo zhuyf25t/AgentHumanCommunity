@@ -9,7 +9,7 @@ final case class AppConfig(
   host: Host, port: Port, publicOrigin: String, db: DbConfig,
   cookieSecure: Boolean, assetRoot: Option[Path], rateUnauthPerMin: Int,
   mode: DeploymentMode, trustProxy: Boolean, serveWeb: Boolean,
-  inviteRequired: Boolean, walkTrace: Boolean = false
+  walkTrace: Boolean = false
 )
 
 object AppConfig:
@@ -44,12 +44,11 @@ object AppConfig:
       rate <- positive("AHC_RATE_UNAUTH_PER_MIN", "10")
       proxy <- flag("AHC_TRUST_PROXY", false)
       web <- flag("AHC_SERVE_WEB", prod)
-      invite <- flag("AHC_INVITE_REQUIRED", prod)
       trace <- flag("AHC_WALK_TRACE", false)
       assets <- Try(env.get("AHC_ASSET_ROOT").map(raw => Path.of(raw))).toEither
         .left.map(_ => "Invalid AHC_ASSET_ROOT")
       config <- validate(AppConfig(host, port, origin, DbConfig(url, user, password),
-        secure, assets, rate, mode, proxy, web, invite, trace))
+        secure, assets, rate, mode, proxy, web, trace))
     yield config
 
   private def validOrigin(raw: String): Boolean =

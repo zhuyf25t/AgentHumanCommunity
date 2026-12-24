@@ -1,8 +1,8 @@
 import { useCallback, useLayoutEffect, useMemo, useState } from 'react'
-import type { MapMeta } from '../../../apis/world/objects/campus/MapMeta'
-import { TileSchema, type Tile } from '../../../apis/world/objects/Tile'
-import { useLiveWorldSelect } from '../../../features/world/stores/liveWorldStore'
-import { isPhone } from '../../../platform/browser/useMediaQuery'
+import type { MapMeta } from '@/objects/world/MapMeta'
+import { TileSchema, type Tile } from '@/objects/world/Tile'
+import { useLiveWorldSelect } from '../../stores/world/liveWorldStore'
+import { isPhone } from '@/system/browser/useMediaQuery'
 import { worldKey } from '../functions/control/worldKeys'
 import type { BigMapState } from '../objects/BigMapState'
 

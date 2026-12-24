@@ -18,14 +18,12 @@ object InvitationTable:
     subject match
       case InvitationSubject.Acquaint     => ("acquaint", None)
       case InvitationSubject.Promote      => ("promote", None)
-      case InvitationSubject.ToCircle(id) => ("circle", Some(CircleId.bindTarget(id)))
       case InvitationSubject.ToGroup(id)  => ("group", Some(GroupId.bindTarget(id)))
 
   private def decodeSubject(kind: String, target: Option[UUID]): Either[String, InvitationSubject] =
     (kind, target) match
       case ("acquaint", None)   => Right(InvitationSubject.Acquaint)
       case ("promote", None)    => Right(InvitationSubject.Promote)
-      case ("circle", Some(id)) => Right(InvitationSubject.ToCircle(CircleId.fromTarget(id)))
       case ("group", Some(id))  => Right(InvitationSubject.ToGroup(GroupId.fromTarget(id)))
       case _                   => Left("Invalid invitation subject and target")
 
@@ -54,21 +52,15 @@ object InvitationTable:
         .toQuery0((from, to, kind, target, now, includeQueued)).option
     ).flatMap(_.traverse(decodeInvitation))
 
-  private val acquaintSeqSql: String =
-    """SELECT arrival_seq FROM invitations
-    WHERE from_id = ? AND to_id = ? AND subject = 'acquaint'"""
-  def acquaintSeq(connection: Connection, from: AccountId, to: AccountId): IO[Option[Long]] =
-    connection.run(Query[(AccountId, AccountId), Long](acquaintSeqSql).toQuery0((from, to)).option)
-
   private val enqueueSql: String =
     """INSERT INTO invitations(from_id, to_id, subject, subject_id, expires_at, queued)
-    VALUES (?, ?, ?, ?, ?, true) RETURNING arrival_seq"""
-  def enqueue(connection: Connection, invitation: Invitation): IO[Long] =
+    VALUES (?, ?, ?, ?, ?, true)"""
+  def enqueue(connection: Connection, invitation: Invitation): IO[Unit] =
     val (kind, target) = encodeSubject(invitation.subject)
     connection.run(
-      Query[Row, Long](enqueueSql)
-        .toQuery0((invitation.from, invitation.to, kind, target, invitation.expiresAt)).unique
-    )
+      Update[Row](enqueueSql)
+        .run((invitation.from, invitation.to, kind, target, invitation.expiresAt))
+    ).void
 
   private val admitSql: String =
     """WITH waiting AS (
@@ -143,55 +135,6 @@ object InvitationTable:
       Query[(AccountId, AccountId, AccountId, AccountId, Timestamp), Row](removePairSql)
         .toQuery0((x, y, y, x, now)).to[List]
     ).flatMap(_.traverse(decodeInvitation))
-
-  private val forCircleSql: String =
-    """SELECT from_id, to_id, subject, subject_id, expires_at FROM invitations
-    WHERE subject = 'circle' AND subject_id = ? ORDER BY to_id"""
-  def forCircle(connection: Connection, id: CircleId): IO[List[Invitation]] =
-    connection.run(
-      Query[CircleId, Row](forCircleSql)
-        .toQuery0(id).to[List]
-    ).flatMap(_.traverse(decodeInvitation))
-
-  private val deliveredCircleRecipientsSql: String =
-    """SELECT to_id FROM invitations
-    WHERE subject = 'circle' AND subject_id = ? AND NOT queued"""
-  def deliveredCircleRecipients(connection: Connection, id: CircleId): IO[Set[AccountId]] =
-    connection.run(
-      Query[CircleId, AccountId](deliveredCircleRecipientsSql)
-        .toQuery0(id).to[List]
-    ).map(_.toSet)
-
-  private val hasCircleRequestSql: String =
-    """SELECT EXISTS (
-      SELECT 1 FROM invitations WHERE subject = 'circle' AND subject_id = ? AND to_id = ?
-      UNION ALL
-      SELECT 1 FROM circle_arrivals WHERE circle_id = ? AND account_id = ?
-    )"""
-  def hasCircleRequest(connection: Connection, id: CircleId, to: AccountId): IO[Boolean] =
-    connection.run(
-      Query[(CircleId, AccountId, CircleId, AccountId), Boolean](hasCircleRequestSql)
-        .toQuery0((id, to, id, to)).unique
-    )
-
-  private val consumeCircleInvitationSql: String =
-    """DELETE FROM invitations WHERE subject = 'circle' AND subject_id = ? AND to_id = ?
-      AND NOT queued AND (expires_at IS NULL OR expires_at > ?)"""
-  def consumeCircleInvitation(
-    connection: Connection,
-    id: CircleId,
-    to: AccountId,
-    now: Timestamp
-  ): IO[Boolean] =
-    connection.run(
-      Update[(CircleId, AccountId, Timestamp)](consumeCircleInvitationSql)
-        .run((id, to, now))
-    ).map(_ == 1)
-
-  private val clearCircleInvitationSql: String =
-    """DELETE FROM invitations WHERE subject = 'circle' AND subject_id = ? AND to_id = ?"""
-  def clearCircleInvitation(connection: Connection, id: CircleId, to: AccountId): IO[Unit] =
-    connection.run(Update[(CircleId, AccountId)](clearCircleInvitationSql).run((id, to))).void
 
   private val pendingGroupSql: String =
     """SELECT from_id, to_id, subject, subject_id, expires_at FROM invitations

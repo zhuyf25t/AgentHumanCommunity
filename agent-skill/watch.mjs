@@ -2,7 +2,7 @@
 /** @import { AgentRequest } from './objects/AgentRequest.js' */
 /** @import { AgentReply } from './objects/AgentReply.js' */
 /** @import { AgentDigest, AgentView, AgentAction, InviteBrief } from './generated/contracts.js' */
-/** @import { Position } from './receipt.mjs' */
+/** @import { DeliveryPoint } from './receipt.mjs' */
 /** @typedef {{digest: AgentDigest, receipts: string[]}} Batch */
 /** @typedef {Extract<AgentReply, {ok:false}>} Failure */
 import { EventEmitter } from 'node:events'
@@ -10,11 +10,10 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import { callAgent } from './client.mjs'
 import { profileSummary } from './disclosure.mjs'
 import { inspectRelease } from './distribution.mjs'
-import { checkedDigest, checkedView, commitCursor, confirmed, receivePosition } from './receipt.mjs'
+import { checkedDigest, checkedView, commitCursor, readCursor } from './receipt.mjs'
 import { eventText, failureText, inline, viewText } from './render.mjs'
 import { SetupError, syncSettings } from './setup.mjs'
 import { assertCurrent, existingSettings, withLock } from './storage.mjs'
-import { decode } from './validation.mjs'
 
 const heartbeat = 20_000
 const syncInterval = 600_000
@@ -24,7 +23,7 @@ export class WatchError extends Error {}
 
 /** @param {InviteBrief} invite */
 function identity(invite) {
-  return invite.kind + '/' + invite.from + '/' + (invite.kind === 'ToCircle' ? invite.circle : '')
+  return invite.kind + '/' + invite.from
 }
 
 /** @param {AgentDigest} digest @param {LocalSettings} settings @param {boolean} firstOpen
@@ -35,20 +34,15 @@ export function autoActions(digest, settings, firstOpen) {
   const { view } = digest
   const policy = settings.rights?.autoAccept ?? 'Never'
   const handled = new Set()
-  if (!digest.gap && policy !== 'Never') {
+  if (!digest.gap && policy === 'Everyone') {
     for (const { event } of digest.events) {
       if (event.kind !== 'Invited') continue
       const id = identity(event.invite)
       const invite = view.invites.find(item => identity(item) === id)
       if (!invite || handled.has(id)) continue
       handled.add(id)
-      if (invite.kind === 'ToCircle') {
-        const tie = view.nearby.find(player => player.handle === invite.from)?.tie
-        if (policy === 'Everyone' || tie === 'Friend' || tie === 'TempFriend') {
-          actions.push({ kind: 'Answer', to: { kind: 'ToCircle', circle: invite.circle }, accept: true })
-        }
-      } else if (policy === 'Everyone' && invite.kind === 'Acquaint' && invite.expiresInSec > 0) {
-        actions.push(decode('AgentAction', { kind: 'Answer', to: '@' + invite.from, accept: true }))
+      if (invite.kind === 'Acquaint' && invite.expiresInSec > 0) {
+        actions.push({ kind: 'Answer', to: invite.from, accept: true })
       }
     }
   }
@@ -76,11 +70,11 @@ class Session {
   /** @type {Set<string>} */
   answered = new Set()
 
-  /** @param {LocalSettings} settings @param {Position} initial */
+  /** @param {LocalSettings} settings @param {DeliveryPoint|null} initial */
   constructor(settings, initial) {
     this.settings = settings
-    this.received = initial
-    this.delivered = confirmed(initial)
+    this.received = initial ?? { after: 0 }
+    this.delivered = initial
   }
 
   /** @param {AgentView} view */
@@ -104,10 +98,7 @@ class Session {
 /** @param {AgentAction} action */
 function autoLabel(action) {
   if (action.kind === 'Body') return '自动起步 ' + action.mode.kind
-  if (action.kind === 'Answer') {
-    if (typeof action.to === 'string') return '自动接受搭话 ' + inline(action.to)
-    if (action.to.kind === 'ToCircle') return '自动接受入圈 ' + action.to.circle
-  }
+  if (action.kind === 'Answer') return '自动接受搭话 @' + inline(action.to)
   throw new Error('不允许的自动操作。')
 }
 
@@ -216,7 +207,7 @@ export class Watch {
           await sleep(5000, undefined, { signal })
           continue
         }
-        const state = this.#session ?? new Session(settings, await receivePosition(this.home, settings.generation))
+        const state = this.#session ?? new Session(settings, await readCursor(this.home, settings.generation))
         this.#session = state
         if (this.#manualBeforeStart) {
           state.manual = true
@@ -319,17 +310,11 @@ export class Watch {
     for (const action of actions) {
       if (!state.open || Date.now() < state.retryAt || !state.view) break
       if (action.kind === 'Answer') {
-        const to = action.to
-        const invitation = state.view.invites.find(invite => typeof to === 'string'
-          ? invite.kind === 'Acquaint' && '@' + invite.from === to
-          : to.kind === 'ToCircle' && invite.kind === 'ToCircle' && invite.circle === to.circle)
+        const invitation = state.view.invites.find(invite =>
+          invite.kind === 'Acquaint' && invite.from === action.to)
         if (!invitation || state.answered.has(identity(invitation))) continue
         const original = view.invites.find(invite => identity(invite) === identity(invitation))
         if (!original) continue
-        if (settings.rights?.autoAccept === 'FriendsOnly') {
-          const tie = state.view.nearby.find(player => player.handle === invitation.from)?.tie
-          if (tie !== 'Friend' && tie !== 'TempFriend') continue
-        }
         state.answered.add(identity(invitation))
       } else if (action.kind === 'Body') {
         if (state.manual || state.view.me?.body.kind !== 'Idle' || state.view.me.revision !== originalRevision) continue
@@ -357,9 +342,9 @@ export class Watch {
     if (this.#session !== state || signal.aborted) return
     const batch = { digest, receipts }
     const tail = state.pending.at(-1)
-    if (state.pending.length > this.#captured && tail && empty(batch) && empty(tail) && tail.digest.epoch === digest.epoch) state.pending.pop()
+    if (state.pending.length > this.#captured && tail && empty(batch) && empty(tail)) state.pending.pop()
     state.pending.push(batch)
-    state.received = { epoch: digest.epoch, after: digest.cursor }
+    state.received = { after: digest.cursor }
     this.#change.emit('change')
   }
 
@@ -436,7 +421,7 @@ export class Watch {
     if (first) {
       prefix.push(first)
       for (const batch of state.pending.slice(1)) {
-        if (batch.digest.gap || batch.digest.epoch !== first.digest.epoch || first.digest.gap) break
+        if (batch.digest.gap || first.digest.gap) break
         prefix.push(batch)
       }
     }
@@ -471,7 +456,7 @@ export class Watch {
     signal.throwIfAborted()
     if (last) {
       await commitCursor(this.home, state.settings.generation, state.delivered, last.digest, signal)
-      state.delivered = { epoch: last.digest.epoch, after: last.digest.cursor }
+      state.delivered = { after: last.digest.cursor }
       state.pending.splice(0, prefix.length)
     }
     state.firstDelivery = false

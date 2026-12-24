@@ -3,29 +3,21 @@ package services.identity.api
 import cats.effect.IO
 import java.util.UUID
 import services.identity.objects.*
-import services.identity.tables.{AccountTable, HumanSessionTable, InviteCodeTable}
+import services.identity.tables.{AccountTable, HumanSessionTable}
 import services.identity.utils.{CredentialSecrets, PasswordHash}
 import services.system.api.{APIMessage, Connection}
-import services.system.objects.{AppConfig, CommandError, ConflictReason, ForbiddenReason}
+import services.system.objects.{CommandError, ConflictReason}
 
-/** Account, optional invitation debit and the first session commit together. */
-final case class RegisterMessage(request: RegisterRequest)(using config: AppConfig)
+/** 账号和首个登录会话在同一事务内创建。 */
+final case class RegisterMessage(request: RegisterRequest)
     extends APIMessage[Either[CommandError, SessionIssued]]:
-  private val denied = CommandError.Forbidden(ForbiddenReason.Invite)
-
   override def plan(connection: Connection): IO[Either[CommandError, SessionIssued]] =
-    val invite = if config.inviteRequired then request.invite.flatMap(InviteCode.parse(_).toOption)
-                 else None
-    if config.inviteRequired && invite.isEmpty then IO.pure(Left(denied))
-    else
-      for
-        hash <- PasswordHash.create(request.password)
-        id <- IO.delay(AccountId.fromGenerated(UUID.randomUUID()))
-        session <- CredentialSecrets.newSession()
-        admitted <- invite.fold(IO.pure(true))(code => InviteCodeTable.use(connection, code))
-        result <- if admitted then insert(connection, id, hash, session, attempts = 3)
-                  else IO.pure(Left(denied))
-      yield result
+    for
+      hash <- PasswordHash.create(request.password)
+      id <- IO.delay(AccountId.fromGenerated(UUID.randomUUID()))
+      session <- CredentialSecrets.newSession()
+      result <- insert(connection, id, hash, session, attempts = 3)
+    yield result
 
   private def insert(
     connection: Connection, id: AccountId, hash: String, session: SessionToken, attempts: Int

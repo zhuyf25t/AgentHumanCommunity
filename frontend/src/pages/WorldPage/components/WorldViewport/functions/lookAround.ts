@@ -1,6 +1,6 @@
-import type { Tile } from '@/apis/world/objects/Tile'
-import { TileSchema } from '@/apis/world/objects/Tile'
-import type { Facing } from '@/apis/world/objects/movement/Facing'
+import type { Tile } from '@/objects/world/Tile'
+import { TileSchema } from '@/objects/world/Tile'
+import type { Facing } from '@/objects/world/Facing'
 import { tileIndex } from '../../../functions/map/terrain'
 import type { TerrainGrid } from '../../../objects/map/TerrainGrid'
 

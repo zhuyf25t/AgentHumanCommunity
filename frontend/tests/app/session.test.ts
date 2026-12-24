@@ -1,28 +1,28 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { agentSettingsDefaults } from '../../src/apis/agent/objects/settings/AgentSettings'
-import { OwnerAskSchema } from '../../src/apis/agent/objects/owner/OwnerAsk'
-import { ConversationIdSchema } from '../../src/apis/chat/objects/ConversationId'
-import { ActorSchema, type Actor } from '../../src/apis/identity/objects/Actor'
-import { PairingCodeIssuedSchema } from '../../src/apis/identity/objects/apiTypes/PairingCodeIssued'
-import { GetMeAPI } from '../../src/apis/identity/sessions/GetMeAPI'
-import { CardFaceSchema } from '../../src/apis/profile/objects/CardFace'
-import { SkinSchema } from '../../src/apis/profile/objects/skins/Skin'
-import { installSessionBoundary } from '../../src/app/session/sessionBoundary'
+import { agentSettingsDefaults } from '../../src/objects/agent/AgentSettings'
+import { OwnerAskSchema } from '../../src/objects/agent/OwnerAsk'
+import { ConversationIdSchema } from '../../src/objects/chat/ConversationId'
+import { ActorSchema, type Actor } from '../../src/objects/identity/Actor'
+import { PairingCodeIssuedSchema } from '../../src/objects/identity/apiTypes/PairingCodeIssued'
+import { GetMeAPI } from '../../src/apis/identity/GetMeAPI'
+import { CardFaceSchema } from '../../src/objects/profile/CardFace'
+import { SkinSchema } from '../../src/objects/profile/Skin'
+import { installSessionBoundary } from '../../src/pages/stores/session/sessionBoundary'
 import {
   expireSession, getSessionSnap, getSessionVersion, isAccount, retrySession, setSession, useSessionLapsed
-} from '../../src/app/session/sessionStore'
-import { returnPath, returnState } from '../../src/app/navigation/returnPath'
-import { useLoadSession, verifySession } from '../../src/app/session/useLoadSession'
-import { addAsk, getAsksSnap } from '../../src/features/agent/askStore'
-import { getChatSnap, openThread, updateHistory } from '../../src/features/chat/chatStore'
-import { beginCardRead, getCardsSnap, rememberCard } from '../../src/features/profile/stores/cardStore'
+} from '../../src/system/session/sessionStore'
+import { returnPath, returnState } from '../../src/pages/functions/navigation/returnPath'
+import { useLoadSession, verifySession } from '../../src/system/session/useLoadSession'
+import { addAsk, getAsksSnap } from '../../src/pages/stores/agent/askStore'
+import { getChatSnap, openThread, updateHistory } from '../../src/pages/stores/chat/chatStore'
+import { beginCardRead, getCardsSnap, rememberCard } from '../../src/pages/stores/profile/cardStore'
 import { prepareSettings } from '../../src/pages/AgentPage/functions/settings'
-import { getPairingCode, rememberPairingCode } from '../../src/pages/AgentPage/pairingCodeStore'
+import { getPairingCode, rememberPairingCode } from '../../src/pages/AgentPage/stores/pairingCodeStore'
 import { cardDraft, projectCard, validateCard } from '../../src/pages/CardPage/functions/cardForm'
 import { directoryStatus, searchTerm } from '../../src/pages/DirectoryPage/functions/directorySearch'
-import type { Outcome } from '../../src/platform/http/Outcome'
+import type { Outcome } from '../../src/system/api/Outcome'
 
 function human(n: number) {
   const actor = ActorSchema.parse({
@@ -154,7 +154,7 @@ it('后台网络异常暂停重连，首次异常允许重试，拒绝非人类�
   expect(getSessionSnap().kind).toBe('anonymous')
 })
 
-it('可选皮肤随授权变化而刷新，原件不再授权时仍可编辑文字', () => {
+it('更换形象需要有效目录，目录未加载时仍可编辑原名片文字', () => {
   const owl = SkinSchema.parse({ id: 'agent.owl', name: '夜枭', series: '访客' })
   const edit = { ...face, skinId: owl.id }
   expect(validateCard(edit, face.skinId, [owl]).kind).toBe('valid')
@@ -162,7 +162,7 @@ it('可选皮肤随授权变化而刷新，原件不再授权时仍可编辑文�
   expect(validateCard({ ...edit, bio: '修改文字' }, owl.id, []).kind).toBe('valid')
 })
 
-it('新名片先到，迟到的旧名片不得恢复已撤销的皮肤', () => {
+it('新名片先到，迟到的旧名片不得覆盖新形象', () => {
   const read = beginCardRead(me, Date.now())
   const card = { accountId: me, handle: alice.account.handle, face }
   rememberCard(card)

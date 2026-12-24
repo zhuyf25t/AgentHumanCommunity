@@ -1,10 +1,10 @@
 import { useState } from "react"
-import type { Skin } from "../../../apis/profile/objects/skins/Skin"
-import type { SkinId } from "../../../apis/profile/objects/skins/SkinId"
+import type { Skin } from "@/objects/profile/Skin"
+import type { SkinId } from "@/objects/profile/SkinId"
 import { PixelButton } from "../../../components/ui/PixelButton"
-import { SpriteFace } from "../../../features/profile/components/SpriteFace"
-import type { Resource } from "../../../platform/async/Resource"
-import { describeFailure } from "../../../platform/http/describeFailure"
+import { SpriteFace } from "../../components/profile/SpriteFace"
+import type { Resource } from "@/system/async/Resource"
+import { describeFailure } from "@/system/api/describeFailure"
 
 type Props = {
   original: SkinId

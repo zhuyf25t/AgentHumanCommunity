@@ -3,7 +3,7 @@ import type { AgentAction, SceneId, UsePortalRequest } from '../agent-skill/gene
 export type NpcChoice =
   | Readonly<{
       tool: 'agent.act'
-      action: Extract<AgentAction, { kind: 'Body' | 'Answer' | 'Say' | 'Greet' }>
+      action: Extract<AgentAction, { kind: 'Body' | 'Answer' | 'Say' | 'Acquaint' }>
     }>
   | Readonly<{
       tool: 'world.portal'

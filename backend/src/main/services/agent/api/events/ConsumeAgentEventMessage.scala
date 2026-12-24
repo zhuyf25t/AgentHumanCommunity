@@ -4,7 +4,7 @@ import cats.data.EitherT
 import cats.effect.IO
 import cats.syntax.all.*
 import services.agent.objects.*
-import services.agent.utils.{AgentBriefs, AgentBuffer, AgentCircles, AgentRuntime, AgentTriage}
+import services.agent.utils.{AgentBriefs, AgentBuffer, AgentCircles, AgentRuntime}
 import services.chat.objects.{Author, ChatEvent, Message}
 import services.identity.objects.{AccountId, Handle}
 import services.identity.tables.AccountTable
@@ -12,8 +12,8 @@ import services.realtime.objects.{BusDelivery, BusItem, DroppedCount, Event}
 import services.social.api.GetRelationsMessage
 import services.social.objects.{Circle, Invitation, InvitationSubject, SocialEvent}
 import services.system.api.{APIMessage, Connection}
-import services.system.objects.{CommandError, Timestamp}
-import services.world.api.{GetAvatarsMessage, GetVisibleTilesMessage, GetWorldInfoMessage, WorldRuntime}
+import services.system.objects.{ArtSnapshot, CommandError, Timestamp}
+import services.world.api.{GetObserversMessage, WorldRuntime}
 import services.world.objects.WorldEvent
 
 /** 串行消费订阅。先核对受众和当前资格，再把信箱变化与累计漏投确认安排在一次提交回调。 */
@@ -56,18 +56,11 @@ final case class ConsumeAgentEventMessage(delivery: BusDelivery)(using runtime: 
           case WorldEvent.GateChanged(account, gate) =>
             if gate.blockers.nonEmpty || gate.presence.scene.isEmpty then recheck(account, audience)
             else ignore
-          case WorldEvent.ControlChanged(account, None) => recheck(account, audience)
-          case WorldEvent.ControlChanged(_, Some(_)) | WorldEvent.Repelled(_, _, _) => ignore
+          case WorldEvent.Repelled(_, _, _) => ignore
 
-  private def notifyAccount(
-    id: AccountId, handle: Handle, context: TriageContext, at: Timestamp
-  ): IO[Unit] =
-    AgentTriage.classify(handle, context) match
-      case Wake.Ignore => IO.unit
-      case Wake.Now(event) => runtime.mailbox(id).flatMap(_.update(m =>
-        m.copy(buffer = AgentBuffer.append(m.buffer, event, at))))
-      case Wake.Batch(room, place, line) => runtime.mailbox(id).flatMap(_.update(m =>
-        m.copy(buffer = AgentBuffer.batch(m.buffer, room, place, List(line), at))))
+  private def notifyAccount(id: AccountId, event: AgentEvent, at: Timestamp): IO[Unit] =
+    runtime.mailbox(id).flatMap(_.update(m =>
+      m.copy(buffer = AgentBuffer.append(m.buffer, event, at))))
 
   private def chat(
     connection: Connection, message: Message, author: AccountId, recipients: Set[AccountId], at: Timestamp
@@ -78,11 +71,9 @@ final case class ConsumeAgentEventMessage(delivery: BusDelivery)(using runtime: 
       line = AgentBriefs.line(message, names)
       jobs <- recipients.toList.sorted.traverse { id =>
         EitherT(GetRelationsMessage(id).plan(connection)).map { rel =>
-          val context = for
-            handle <- names.get(id)
-            place <- AgentBriefs.place(message.conversation, rel, names)
-          yield notifyAccount(id, handle, TriageContext.Chat(message.conversation, place, line), at)
-          context.getOrElse(IO.unit)
+          AgentBriefs.label(message.conversation, rel, names).traverse_ { label =>
+            notifyAccount(id, AgentEvent.Said(message.conversation, label, line), at)
+          }
         }
       }
     yield jobs.sequence_
@@ -94,21 +85,19 @@ final case class ConsumeAgentEventMessage(delivery: BusDelivery)(using runtime: 
       _ <- EitherT.liftF[IO, CommandError, Unit](IO.raiseWhen(missingDeadline)(
         new IllegalStateException("Delivered invitation lacks deadline")))
       relations <- EitherT(GetRelationsMessage(item.to).plan(connection))
-      names <- EitherT.liftF(AccountTable.handles(connection, Set(item.to, item.from)))
+      names <- EitherT.liftF(AccountTable.handles(connection, Set(item.from)))
     yield
       val send = for
         active <- relations.incoming.find(_ == item)
-        handle <- names.get(item.to)
         brief <- AgentBriefs.invite(active, names, at)
-      yield notifyAccount(item.to, handle, TriageContext.Incoming(brief), at)
+      yield notifyAccount(item.to, AgentEvent.Invited(brief), at)
       send.getOrElse(IO.unit)
 
   private def circle(
     connection: Connection, hint: Circle, audience: Set[AccountId], at: Timestamp
   ): Prepare[IO[Unit]] =
     for
-      _ <- EitherT(GetWorldInfoMessage().plan(connection))
-      snapshot <- EitherT.liftF(world.pinArt(connection))
+      snapshot <- EitherT.liftF[IO, CommandError, ArtSnapshot](world.pinArt(connection))
       old <- EitherT.liftF(runtime.circles.get.map(_.get(hint.id)))
       active <- AgentCircles.refresh(connection, hint.id, snapshot)
       before = old.flatMap(c => AgentBriefs.stage(c.phase))
@@ -116,22 +105,15 @@ final case class ConsumeAgentEventMessage(delivery: BusDelivery)(using runtime: 
       center = active.orElse(old).filter(AgentCircles.valid(_, snapshot)).map(_.center)
       visible <- center match
         case Some(location) if before != after =>
-          EitherT(GetAvatarsMessage().plan(connection)).flatMap { all =>
-            all.filter(a => audience.contains(a.accountId) && a.location.scene == location.scene)
-              .traverse { a =>
-                EitherT(GetVisibleTilesMessage(a.location).plan(connection))
-                  .map(tiles => Option.when(tiles.contains(location.tile))(a.accountId))
-              }.map(_.flatten.toSet)
-          }
+          EitherT(GetObserversMessage(location).plan(connection))
         case _ => EitherT.rightT[IO, CommandError](Set.empty[AccountId])
       recipients = (visible ++ old.toList.flatMap(_.members) ++ active.toList.flatMap(_.members)) intersect audience
-      names <- EitherT.liftF(AccountTable.handles(connection, recipients))
     yield
       val sync = runtime.circles.update { current =>
         active.fold(current.removed(hint.id))(c => current.updated(c.id, c))
       }
-      val send = active.orElse(old).traverse_ { circle =>
-        val context = TriageContext.CircleUpdate(circle.id, circle.name, before, after)
-        names.toList.traverse_ { case (id, handle) => notifyAccount(id, handle, context, at) }
+      val send = if before == after then IO.unit else active.orElse(old).traverse_ { circle =>
+        val event = AgentEvent.CircleChanged(circle.id, circle.name, after)
+        recipients.toList.sorted.traverse_(id => notifyAccount(id, event, at))
       }
       sync *> send

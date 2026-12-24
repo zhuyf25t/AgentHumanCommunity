@@ -19,9 +19,9 @@ const view = { nearby:[],portals:[],circles:[],chats:[],invites:[] }
 const status = { avatar:{ accountId,scene:'lab-a',tile:{x:3,y:4},facing:'S',controller:{kind:'Agent',hp:3} },mp:55 }
 const gate = { presence:{ delegation:'Agent',revision:expected,worldPages:0 },blockers:[] }
 const inputs = {
-  'agent.act': prepareAction({kind:'Greet',to:'alice'}),
+  'agent.act': prepareAction({kind:'Acquaint',to:'alice'}),
   'agent.history': { conversation,before:0,limit:20 },
-  'agent.wait': { epoch:expected,after:0,timeout:1 },
+  'agent.wait': { after:0,timeout:1 },
   'agent.proposal': { patch:{ about:{ after:'介绍' } },note:'理由' },
   'world.enter': { expected,zoneId:'lab' },
   'world.leave': { expected },
@@ -172,7 +172,7 @@ test('retries keep identical keys, disclosure prevents the next send and actions
     if (actions.length === 1) return new Response('retry',{status:503})
     return Response.json(view)
   },async home => {
-    const args = {handle:'alice',opening:'今天天气很好'}
+    const args = {handle:'alice'}
     let waits = 0
     const watch = {take:async (_,signal,deliver) => { waits++; await deliver('新一批事件') }}
     const results = []
@@ -181,18 +181,21 @@ test('retries keep identical keys, disclosure prevents the next send and actions
     assert.equal(results[0].error,false,results[0].text)
     assert.equal(actions.length,2)
     assert.equal(actions[0].text,actions[1].text)
-    assert.ok(JSON.parse(actions[0].text).action.key)
+    const greeting = JSON.parse(actions[0].text).action
+    assert.ok(greeting.key)
+    assert.deepEqual(greeting,{kind:'Acquaint',to:'alice',key:greeting.key})
     assert.equal(actions[0].headers.get('Idempotency-Key'),null)
     assert.equal(waits,0)
     await callTool(home,watch,'ahc_greet',args,signal,send)
     assert.equal(waits,1)
     assert.match(results[1].text,/新一批事件/)
-    await writeFile(await safePath(home,'local','material.md'),args.opening)
-    const command = parseTool('ahc_greet',args).command
+    const secret = '今天天气很好'
+    await writeFile(await safePath(home,'local','material.md'),secret)
+    const command = parseTool('ahc_say',{to:'@alice',text:secret}).command
     const denied = await callAgent(home,command.request,signal)
     assert.equal(denied.exit,14)
     assert.equal(actions.length,3)
     const journal = await readFile(join(home,'journal.md'),'utf8')
-    assert.ok(!journal.includes(synthetic) && !journal.includes(args.opening))
+    assert.ok(!journal.includes(synthetic) && !journal.includes(secret))
   })
 })

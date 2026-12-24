@@ -1,20 +1,20 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { SkinIdSchema } from '@/apis/profile/objects/skins/SkinId'
-import { ReleaseIdSchema } from '@/apis/system/objects/ReleaseId'
-import { SceneIdSchema } from '@/apis/world/objects/campus/SceneId'
-import { ZoneIdSchema } from '@/apis/world/objects/campus/ZoneId'
-import { TileSchema } from '@/apis/world/objects/Tile'
-import { buildPreviewSample } from '@/dev/DevWorldPage/buildPreviewSample'
-import { PreviewSocial } from '@/dev/DevWorldPage/PreviewSocial'
-import { usePreviewWalk } from '@/dev/DevWorldPage/usePreviewWalk'
+import { SkinIdSchema } from '@/objects/profile/SkinId'
+import { ReleaseIdSchema } from '@/objects/system/ReleaseId'
+import { SceneIdSchema } from '@/objects/world/SceneId'
+import { ZoneIdSchema } from '@/objects/world/ZoneId'
+import { TileSchema } from '@/objects/world/Tile'
+import { buildPreviewSample } from '@/pages/dev/DevWorldPage/functions/buildPreviewSample'
+import { PreviewSocial } from '@/pages/dev/DevWorldPage/components/PreviewSocial'
+import { usePreviewWalk } from '@/pages/dev/DevWorldPage/hooks/usePreviewWalk'
 import { canStand, tileIndex } from '@/pages/WorldPage/functions/map/terrain'
 import type { TerrainGrid } from '@/pages/WorldPage/objects/map/TerrainGrid'
 
 // The sprite subscriber reads a local static index when first mounted.
 // Chat tests exercise the actual conversation UI with no asset server.
-vi.mock('@/platform/art/spriteAtlas', () => ({
+vi.mock('@/system/art/spriteAtlas', () => ({
   readSpriteAtlas: () => null,
   subscribeSpriteAtlas: () => () => undefined
 }))

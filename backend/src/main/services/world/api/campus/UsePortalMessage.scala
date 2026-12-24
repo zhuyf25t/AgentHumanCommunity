@@ -24,7 +24,7 @@ final case class UsePortalMessage(
       _ <- authorize(connection, actor, pilot, request.expected)
       now <- prepare(connection, edit, Set(account))
       state <- lift(edit.view)
-      _ <- version(state, account, request.expected)
+      _ <- requireRevision(state, account, request.expected)
       avatar <- present(state, account)
       _ <- controlled(state, account, actor.via, now, world.rules)
       scene <- openScene(edit, avatar.state.scene)
@@ -33,10 +33,10 @@ final case class UsePortalMessage(
       target <- openScene(edit, portal.destination.scene)
       choices = TerrainGrid.arrivals(target, portal.destination.tile)
       landing <- EitherT(edit.reservePortal(account, portal, choices))
-      revision <- lift(edit.rotate(account))
+      revision <- lift(edit.renewRevision(account))
       next = avatar.state.copy(scene = landing.scene, position = OccupantPosition.Standing(landing.tile),
         movement = MovementState())
       changed = OnlineAvatar(next, avatar.agent.map(a => AgentState(a.hp, a.hpAt, revision)))
       _ <- replace(edit, account, changed)
-      _ <- lift(edit.renew(account, now))
+      _ <- lift(edit.renewManualControl(account, now))
     yield AvatarProjection.self(account, changed)).value

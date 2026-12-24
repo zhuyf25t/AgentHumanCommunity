@@ -32,7 +32,7 @@ final class GatewaySpec extends munit.CatsEffectSuite:
   test("真实 HTTP 登录、WebSocket 移动反馈、接管与注销")(SocketRoundTrip.run)
   test("交接回滚、同页重新授予、请示投递和登录撤销")(GatewayTransactionChecks.run)
 
-  private val revision = WorldRevision.parse("a" * 32).fold(fail(_), identity)
+  private val revision = AvatarRevision.parse("a" * 32).fold(fail(_), identity)
   private val scene = SceneId.parse("campus").fold(fail(_), identity)
   private val clock = Clock[IO].realTimeInstant.map(Timestamp.fromInstant)
   private val human = ActorKind.Human

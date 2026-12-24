@@ -3,7 +3,7 @@ import type { ToolInputs, AgentAction, IdempotencyKey } from '../generated/contr
 export type AgentRequest =
   | ({ tool: 'agent.act', key?: never } & ToolInputs['agent.act'])
   | { tool: 'agent.act', key: IdempotencyKey,
-      action: Extract<AgentAction, { kind: 'Ask' | 'InviteTo' }> }
+      action: Extract<AgentAction, { kind: 'Ask' }> }
   | { tool: 'agent.gate' }
   | ({ tool: 'agent.history' } & ToolInputs['agent.history'])
   | { tool: 'agent.look' }

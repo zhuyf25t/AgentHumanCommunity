@@ -7,13 +7,11 @@ import services.system.objects.JsonConventions.given
 import services.system.objects.{JsonConventions}
 import sttp.tapir.{Schema}
 
-final case class RegisterRequest(email: Email, password: Password, handle: Handle, invite: Option[String] = None):
+final case class RegisterRequest(email: Email, password: Password, handle: Handle):
   override def toString: String = "RegisterRequest([已隐藏])"
 
 object RegisterRequest:
-  given Encoder[RegisterRequest] =
-    JsonConventions.omitAbsentFields(deriveEncoder[RegisterRequest])
+  given Encoder[RegisterRequest] = deriveEncoder[RegisterRequest]
   given Decoder[RegisterRequest] =
-    JsonConventions.rejectNullFields(
-      JsonConventions.closedRecord(ConfiguredDecoder.derived[RegisterRequest]))
+    JsonConventions.closedRecord(ConfiguredDecoder.derived[RegisterRequest])
   given Schema[RegisterRequest] = Schema.derived[RegisterRequest]

@@ -10,7 +10,7 @@ enum ConflictReason:
   case SkinChanged, NoFreeLanding, MaintenanceRequired
   case ZoneFull, PendingAcquaint, InvitationPending, AlreadyFriends
   case NotTemporaryFriend, NotEligible, FriendLimit, CircleDissolved
-  case NotSettled, CircleClosed, AlreadyMember, VotePending
+  case NotSettled, AlreadyMember, VotePending
   case VoteExpired, GroupDissolved, GroupVoting, GroupFull
 
 object ConflictReason:
@@ -39,7 +39,6 @@ object ConflictReason:
     case ConflictReason.FriendLimit => "friendLimit"
     case ConflictReason.CircleDissolved => "circleDissolved"
     case ConflictReason.NotSettled => "notSettled"
-    case ConflictReason.CircleClosed => "circleClosed"
     case ConflictReason.AlreadyMember => "alreadyMember"
     case ConflictReason.VotePending => "votePending"
     case ConflictReason.VoteExpired => "voteExpired"

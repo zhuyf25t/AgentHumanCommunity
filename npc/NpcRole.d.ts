@@ -7,9 +7,8 @@ export type NpcRole = Readonly<{
   allowPortals: boolean
   motion: 'Idle' | 'Wander' | 'SeekCrowd'
   greets: GreetRate
-  accept: readonly ('Acquaint' | 'ToCircle')[]
+  accept: readonly 'Acquaint'[]
   replyIn: readonly ('Dm' | 'InCircle')[]
   maxChars: number
-  opening: MessageBody
   reply: MessageBody
 }>

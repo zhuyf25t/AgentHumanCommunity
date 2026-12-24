@@ -1,9 +1,9 @@
 import { act, cleanup } from "@testing-library/react"
 import { afterEach, beforeEach, vi } from "vitest"
-import { AccountSchema } from "../../src/apis/identity/objects/Account"
-import { PlayerCardSchema } from "../../src/apis/profile/objects/PlayerCard"
-import { setSession } from "../../src/app/session/sessionStore"
-import type { Outcome } from "../../src/platform/http/Outcome"
+import { AccountSchema } from "../../src/objects/identity/Account"
+import { PlayerCardSchema } from "../../src/objects/profile/PlayerCard"
+import { setSession } from "../../src/system/session/sessionStore"
+import type { Outcome } from "../../src/system/api/Outcome"
 
 export const me = AccountSchema.parse({
   id: "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa", handle: "maple", email: "maple@example.test"

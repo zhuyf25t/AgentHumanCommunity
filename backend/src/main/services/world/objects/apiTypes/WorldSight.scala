@@ -3,7 +3,7 @@ package services.world.objects
 import services.system.objects.{Timestamp}
 
 final case class WorldSight(
-  revision: WorldRevision,
+  revision: AvatarRevision,
   self: SelfStatus,
   mode: BodyMode,
   visible: Set[Tile],

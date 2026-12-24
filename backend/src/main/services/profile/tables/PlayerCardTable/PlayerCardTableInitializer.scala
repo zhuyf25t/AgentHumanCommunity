@@ -16,10 +16,6 @@ object PlayerCardTableInitializer:
     cardinality(tags) <= 8 AND COALESCE(array_ndims(tags), 1) = 1
     AND array_position(tags, NULL) IS NULL
   ),
-  college text CHECK (char_length(college) BETWEEN 1 AND 20),
-  campus_identity text CHECK (campus_identity IN (
-    'Undergraduate', 'MastersStudent', 'DoctoralStudent', 'Staff', 'Alumni'
-  )),
   about text CHECK (char_length(about) BETWEEN 1 AND 500),
   updated_at timestamptz(3) NOT NULL
 );"""

@@ -250,7 +250,7 @@ object ContractExport extends ProcessApp:
       ForbiddenReason.values.map(ForbiddenReason.toString).toSet), "ForbiddenReason")
     require(at(defs, "ConflictReason").hcursor.get[Set[String]]("enum").contains(
       ConflictReason.values.map(ConflictReason.toString).toSet), "ConflictReason")
-    require(at(defs, "AgentActionBody", "properties", "expected", "$ref") == (httpRef + "WorldRevision").asJson)
+    require(at(defs, "AgentActionBody", "properties", "expected", "$ref") == (httpRef + "AvatarRevision").asJson)
     require(at(defs, "ArtIndex", "properties", "release", "$ref") == (httpRef + "ReleaseId").asJson)
     require(at(defs, "PortalBrief", "required").asArray.exists(_.contains("entrance".asJson)))
     require(at(defs, "MessageSeq", "minimum") == 0.asJson)

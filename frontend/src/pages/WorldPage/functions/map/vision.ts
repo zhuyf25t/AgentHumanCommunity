@@ -1,4 +1,4 @@
-import { TileSchema, type Tile } from '../../../../apis/world/objects/Tile'
+import { TileSchema, type Tile } from '@/objects/world/Tile'
 import type { TerrainGrid } from '../../objects/map/TerrainGrid'
 import { tileIndex } from './terrain'
 

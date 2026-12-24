@@ -35,8 +35,8 @@ final class BodyPlannerSpec extends munit.FunSuite:
     case other => fail(s"unexpected finish $other")
 
   private def route(avatar: AvatarState): List[Tile] =
-    (avatar.movement.stride, avatar.movement.next) match
-      case (Some(stride), MovementPlan.RouteTo(_, path)) => stride.to :: path
+    avatar.movement.plan match
+      case MovementPlan.RouteTo(stride, _, path) => stride.to :: path
       case _ => fail(s"expected active route, got ${avatar.movement}")
 
   test("Idle 不覆盖显式路线，频繁规划不会重置到达时间") {
@@ -90,8 +90,11 @@ final class BodyPlannerSpec extends munit.FunSuite:
     val passingGoal = BodyState.GoTo(x(1))
     assertEquals(step(passingGoal, passing, 300, taken), BodyStep.Continue(passingGoal, passing))
     val seen = Set(x(0), x(1), x(3))
-    assertEquals(BodyPlanner.toward(line, x(0), x(4), seen, Set.empty), Some(List(x(1))))
-    assertEquals(BodyPlanner.toward(line, x(0), x(4), seen, Set(x(1))), None)
+    val destination = BodyState.GoTo(x(4))
+    def go(occupied: Set[Tile]) = BodyPlanner.advance(
+      destination, player, line, seen, empty.copy(occupied = occupied), at(0), rules, 14)
+    assertEquals(route(continuing(go(Set.empty))._2), List(x(1)))
+    assertEquals(go(Set(x(1))), BodyStep.Continue(destination, player))
   }
 
   test("跟随按账号判定，一次重见即清空丢失时间，连续十秒后才结束") {

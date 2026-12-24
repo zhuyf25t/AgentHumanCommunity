@@ -16,9 +16,8 @@ import sttp.tapir.Schema
 import sttp.tapir.SchemaType.{SCoproduct, SProduct}
 
 final class CommunitySpec extends munit.CatsEffectSuite:
-  private val epoch = GlobalEpoch.fromGenerated(new UUID(1L, 2L))
-  private val otherEpoch = GlobalEpoch.fromGenerated(new UUID(1L, 3L))
-  private val empty = GlobalWindow(epoch, 1L, Vector.empty, Map.empty)
+  private def lineId(n: Long) = GlobalLineId(new UUID(5L, n))
+  private val empty = GlobalWindow(Vector.empty, Map.empty)
   private val now = Timestamp.fromInstant(Instant.parse("2026-01-01T10:00:00Z"))
   private val text = success(GlobalText.parse("早安\n大家 🏫"))
   private val viewer = actor(1)
@@ -42,86 +41,70 @@ final class CommunitySpec extends munit.CatsEffectSuite:
     assertEquals(gate(600, 601), GlobalSpeechGate.Muted(now.plusSeconds(601)))
   }
 
-  test("每隔三秒连续 20 次，提前 1 毫秒重试不重置冷却、不消耗序号") {
+  private def line(n: Long, author: Actor, tick: Long = 0L) =
+    GlobalLine(lineId(n), author.account.id, author.account.handle, text, now.plusMillis(tick))
+
+  test("每隔三秒连续发言，提前一毫秒重试不重置冷却、不写入消息") {
     val state = (0 until 20).foldLeft(empty) { (previous, i) =>
       val tick = i * 3000L
-      val (next, result) = GlobalChatBuffer.append(previous, viewer, text, now.plusMillis(tick), tick)
-      assertEquals(success(result).seq, i + 1L)
+      val item = line(i, viewer, tick)
+      val (next, result) = GlobalChatBuffer.append(previous, item, tick)
+      assertEquals(success(result), item)
       val (unchanged, denied) =
-        GlobalChatBuffer.append(next, viewer, text, now.plusMillis(tick + 2999), tick + 2999)
+        GlobalChatBuffer.append(next, line(100 + i, viewer, tick + 2999), tick + 2999)
       assertEquals(denied, Left(CommandError.RateLimited(1L)))
       assertEquals(unchanged, next)
       next
     }
     assertEquals(state.lines.size, 20)
-    assertEquals(state.next, 21L)
     assertEquals(state.lastSentAt, Map(viewer.account.id -> 57000L))
   }
 
-  test("同账号并发仅一条成功，其他账号独立计时，重建后旧轮次的序号无效") {
+  test("同账号并发仅一条成功，其他账号独立计时") {
     CommunityRuntime.resource.use { runtime =>
-      def send(a: Actor) =
-        runtime.window.modify(GlobalChatBuffer.append(_, a, text, now, 0L))
+      def send(item: GlobalLine) = runtime.window.modify(GlobalChatBuffer.append(_, item, 0L))
       for
-        results <- List.fill(2)(send(viewer)).parSequence
-        _ = assertEquals(results.collect { case Right(line) => line.seq }, List(1L))
+        results <- List(line(1, viewer), line(2, viewer)).parTraverse(send)
+        winners = results.collect { case Right(item) => item }
+        _ = assertEquals(winners.size, 1)
         _ = assertEquals(results.collect { case Left(e) => e }, List(CommandError.RateLimited(3000L)))
-        next <- send(actor(2))
-        _ = assertEquals(success(next).seq, 2L)
+        next <- send(line(3, actor(2)))
         state <- runtime.window.get
-      yield state.epoch
-    }.flatMap { oldEpoch =>
-      CommunityRuntime.resource.use { next =>
-        next.window.get.map { initial =>
-          assertNotEquals(initial.epoch, oldEpoch)
-          assertEquals(initial.lines.size, 0)
-          assertEquals(initial.next, 1L)
-          val (state, _) = GlobalChatBuffer.append(initial, viewer, text, now, 0L)
-          assertEquals(GlobalChatBuffer.lookup(state, oldEpoch, 1L), Left(CommandError.NotFound("line")))
-        }
-      }
+      yield assertEquals(state.lines.toList, winners :+ success(next))
     }
   }
 
   test("只保留最后 200 条和最近 30 分钟，消息被挤出后冷却仍独立有效") {
     val full = (1 to 201).foldLeft(empty) { (state, i) =>
-      GlobalChatBuffer.append(state, actor(i), text, now, 0L)._1
+      GlobalChatBuffer.append(state, line(i, actor(i)), 0L)._1
     }
-    assertEquals(full.lines.map(_.seq), (2L to 201L).toVector)
-    assertEquals(GlobalChatBuffer.lookup(full, epoch, 1L), Left(CommandError.NotFound("line")))
-    assertEquals(GlobalChatBuffer.append(full, viewer, text, now, 2000L)._2,
+    assertEquals(full.lines.map(_.id), (2L to 201L).map(lineId).toVector)
+    assertEquals(GlobalChatBuffer.lookup(full, lineId(1)), Left(CommandError.NotFound("line")))
+    assertEquals(GlobalChatBuffer.append(full, line(202, viewer), 2000L)._2,
       Left(CommandError.RateLimited(1000L)))
     val cutoff = GlobalChatBuffer.prune(full, now.plusSeconds(1800L), 1800000L)
-    assertEquals(success(GlobalChatBuffer.lookup(cutoff, epoch, 2L)).seq, 2L)
+    assertEquals(success(GlobalChatBuffer.lookup(cutoff, lineId(2))).id, lineId(2))
     assertEquals(cutoff.lastSentAt.size, 0)
     val past = GlobalChatBuffer.prune(full, now.plusMillis(1800001L), 1800001L)
-    assertEquals(GlobalChatBuffer.lookup(past, epoch, 2L), Left(CommandError.NotFound("line")))
-    val page = GlobalChatPage(epoch, full.lines.toList, GlobalSpeechGate.Allowed)
+    assertEquals(GlobalChatBuffer.lookup(past, lineId(2)), Left(CommandError.NotFound("line")))
+    val page = GlobalChatPage(full.lines.toList, GlobalSpeechGate.Allowed)
     assertEquals(success(page.asJson.as[GlobalChatPage]), page)
-    val tooMany = page.copy(lines = page.lines :+ page.lines.last.copy(seq = 202L))
+    val tooMany = page.copy(lines = page.lines :+ line(202, viewer))
     assert(GlobalChatPage.checked(tooMany).isLeft)
     intercept[IllegalArgumentException](tooMany.asJson)
   }
 
-  test("单条回执和轮询页共用正安全序号，拒绝跨代、重复、逆序及分配溢出") {
-    val limit = JsonConventions.maxSafeInteger
-    val first = success(GlobalChatBuffer.append(empty, viewer, text, now, 0L)._2)
-    val (exhausted, last) = GlobalChatBuffer.append(empty.copy(next = limit), viewer, text, now, 0L)
-    val lines = List(first, success(last))
-    val page = GlobalChatPage(epoch, lines, GlobalSpeechGate.NewAccount(now))
-    lines.foreach(line => assertEquals(success(line.asJson.as[GlobalLine]), line))
+  test("单条回执和轮询页共用消息标识，按窗口顺序返回，拒绝重复或非法标识") {
+    val first = line(42, viewer)
+    val page = GlobalChatPage(List(first, line(1, actor(2))), GlobalSpeechGate.NewAccount(now))
+    assertEquals(success(first.asJson.as[GlobalLine]), first)
     assertEquals(success(page.asJson.as[GlobalChatPage]), page)
-    val (unchanged, refused) = GlobalChatBuffer.append(exhausted, actor(2), text, now, 0L)
-    assert(refused.isLeft)
-    assertEquals(unchanged, exhausted)
-    List(0L, -1L, limit + 1L).foreach { n =>
-      assert(first.asJson.mapObject(_.add("seq", n.asJson)).as[GlobalLine].isLeft)
-      intercept[IllegalArgumentException](first.copy(seq = n).asJson)
+    List("1-2-3-4-5".asJson, Json.Null, 1.asJson, "".asJson).foreach { invalid =>
+      assert(first.asJson.mapObject(_.add("id", invalid)).as[GlobalLine].isLeft)
     }
-    List(lines.reverse, List(first, first), List(first.copy(epoch = otherEpoch))).foreach { bad =>
-      assert(page.asJson.mapObject(_.add("lines", bad.asJson)).as[GlobalChatPage].isLeft)
-      intercept[IllegalArgumentException](page.copy(lines = bad).asJson)
-    }
+    val repeated = List(first, first.copy(from = actor(2).account.id))
+    assert(page.asJson.mapObject(_.add("lines", repeated.asJson)).as[GlobalChatPage].isLeft)
+    intercept[IllegalArgumentException](page.copy(lines = repeated).asJson)
   }
 
   test("全服正文规范化时保留内部空格和表情，拒绝不规范的已存摘录") {
@@ -135,10 +118,10 @@ final class CommunitySpec extends munit.CatsEffectSuite:
     for bad <- List("", " \t\n", "🏫" * 201, 0.toChar +: "abc", "abc" + 0xdfff.toChar) do
       assert(GlobalText.parse(bad).isLeft)
     assert(GlobalText.parse("🏫" * 200).isRight)
-    assert(Json.obj("text" -> text.asJson, "account" -> viewer.account.id.asJson).as[GlobalSay].isLeft)
+    assert(Json.obj("text" -> text.asJson, "account" -> viewer.account.id.asJson).as[GlobalTextByJSON].isLeft)
     List("0000", "d800", "dc00").foreach { code =>
       val invalid = "\\u" + code
-      assert(JsonConventions.decodeStrict[GlobalSay](s"""{"text":"a${invalid}b"}""").isLeft)
+      assert(JsonConventions.decodeStrict[GlobalTextByJSON](s"""{"text":"a${invalid}b"}""").isLeft)
       assert(JsonConventions.decodeStrict[ReportRequest](
         s"""{"account":${viewer.account.id.asJson.noSpaces},"reason":"a${invalid}b"}""").isLeft)
     }
@@ -146,7 +129,7 @@ final class CommunitySpec extends munit.CatsEffectSuite:
 
   test("举报严格区分玩家和消息目标，保留原因的内部换行和字段位置") {
     val player = ReportTarget.Player(viewer.account.id)
-    val line = ReportTarget.Line(epoch, 1L)
+    val line = ReportTarget.Line(lineId(1))
     val account = viewer.account.id.asJson
     val reason = "早安\n你好"
     List(player, line).foreach { t =>
@@ -160,12 +143,12 @@ final class CommunitySpec extends munit.CatsEffectSuite:
     }
     val valid = ReportRequest(line, reason).asJson
     List(
-      valid.mapObject(_.remove("epoch")),
+      valid.mapObject(_.remove("lineId")),
       valid.mapObject(_.add("account", account)),
       valid.mapObject(_.add("account", Json.Null)),
-      valid.mapObject(_.add("seq", "1".asJson)),
-      valid.mapObject(_.add("seq", 0L.asJson)),
-      valid.mapObject(_.add("seq", (JsonConventions.maxSafeInteger + 1L).asJson)),
+      valid.mapObject(_.add("lineId", "1".asJson)),
+      valid.mapObject(_.add("lineId", 0L.asJson)),
+      valid.mapObject(_.add("lineId", Json.Null)),
       valid.mapObject(_.add("excerpt", text.asJson))
     ).foreach(j => assert(j.as[ReportRequest].isLeft))
   }
@@ -199,7 +182,7 @@ final class CommunitySpec extends munit.CatsEffectSuite:
     assert(Json.obj("kind" -> "Other".asJson).as[GlobalSpeechGate].isLeft)
   }
 
-  test("先按场景和隐身名单过滤再聚合，两人同格各计一次，单人边缘点截断") {
+  test("先筛选同场景的其他账号再聚合，两人同格各计一次，单人边缘点截断") {
     val scene = success(SceneId.parse("hall"))
     val other = success(SceneId.parse("outdoor"))
     val map = MapMeta(scene, success(ZoneId.parse("auditorium")), 10, 9, 32, "test")
@@ -210,12 +193,12 @@ final class CommunitySpec extends munit.CatsEffectSuite:
       AvatarView(actor(4).account.id, Location(other, Tile(8, 8)), Facing.W, Controller.Human),
       AvatarView(actor(5).account.id, Location(scene, Tile(8, 8)), Facing.W, Controller.Human)
     )
-    assertEquals(CrowdCells.visible(avatars, map, Set(actor(5).account.id)),
+    assertEquals(CrowdCells.others(avatars, map, actor(5).account.id),
       List(Crowd(Tile(3, 4), 2), Crowd(Tile(9, 8), 1)))
-    assertEquals(CrowdCells.visible(avatars, map, Set(viewer.account.id)),
+    assertEquals(CrowdCells.others(avatars, map, viewer.account.id),
       List(Crowd(Tile(8, 8), 2), Crowd(Tile(4, 4), 1)))
     val sparse = (0 to 50).reverse.map(i => Tile(i * 8, 0)).toList
     val top = CrowdCells.summarize(sparse, 512, 8)
     assertEquals(top.map(_.center), (0 until 50).map(i => Tile(i * 8 + 4, 4)).toList)
-    assert(CrowdMap.checked(CrowdMap(scene, top :+ Crowd(Tile(404, 4), 1), false)).isLeft)
+    assert(CrowdMap.checked(CrowdMap(scene, top :+ Crowd(Tile(404, 4), 1))).isLeft)
   }

@@ -13,7 +13,7 @@ import { ModelFailure } from '../decide.mjs'
 import { OperationError } from '../observe.mjs'
 import { delayFor, run } from '../run.mjs'
 import { loadRole } from '../validate.mjs'
-import { account, conversation, dm, door, epoch, guide, info, look, nextRevision,
+import { account, conversation, dm, door, guide, info, look, nextRevision,
   question, revision, rights, self, stamp, view } from './fixtures.mjs'
 
 /** @import { AgentAction, AgentSettings, AgentView, Line } from '../../agent-skill/generated/contracts.js' */
@@ -239,7 +239,7 @@ test('未确认的回复保留原键，重启按完整会话查回本人发言�
   await fixture('type-safety-guide', async (game, _home, drive, store) => {
     game.view = look({ chats: [dm] })
     game.loseReceipt = true
-    await store.save({ position: { epoch, after: 42 }, greetedAt: {} })
+    await store.save({ position: { after: 42 }, greetedAt: {} })
     await assert.rejects(drive(), OperationError)
     const pending = (await store.read()).pending
     const action = game.actions[0]
@@ -256,30 +256,29 @@ test('未确认的回复保留原键，重启按完整会话查回本人发言�
   })
 })
 
-test('私聊补看按 before 排除上界，换代缺口重新观察，成功回执后提交整对游标', async () => {
+test('私聊补看按 before 排除上界，漏收后重新观察，成功回执后更新游标', async () => {
   await fixture('type-safety-guide', async (game, _home, drive, store) => {
-    const nextEpoch = decode('EventEpoch', 'e'.repeat(32))
-    await store.save({ position: { epoch, after: 42 }, greetedAt: {} })
+    await store.save({ position: { after: 42 }, greetedAt: {} })
     game.history = Array.from({ length: 22 }, (_, i) => decode('Line', { ...question, seq: 40 - i }))
     game.onWait = async () => {
       if (game.waits.length === 1) {
         game.view = look({ chats: [{ ...dm, unread: 23 }] })
-        return Response.json({ epoch: nextEpoch, cursor: 3, gap: true, events: [], view })
+        return Response.json({ cursor: 53, gap: true, events: [], view })
       }
       game.controller.abort()
       return Response.json({})
     }
     game.beforeWrite = async () => {
       const state = await store.read()
-      assert.deepEqual(state.position, { epoch, after: 42 })
+      assert.deepEqual(state.position, { after: 42 })
       assert.equal(state.pending?.sourceSeq, 41)
     }
     await drive()
     assert.deepEqual(game.pages.map(page => [page.get('before'), page.get('limit')]),
       [['41', '20'], ['21', '2'], ['41', '20'], ['21', '2']])
-    assert.equal(game.waits[1]?.get('epoch'), nextEpoch)
-    assert.equal(game.waits[1]?.get('after'), '3')
-    assert.deepEqual((await store.read()).position, { epoch: nextEpoch, after: 3 })
+    assert.deepEqual(Array.from(game.waits[1]?.keys() ?? []).sort(), ['after', 'timeout'])
+    assert.equal(game.waits[1]?.get('after'), '53')
+    assert.deepEqual((await store.read()).position, { after: 53 })
   })
 })
 

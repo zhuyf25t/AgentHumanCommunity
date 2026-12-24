@@ -4,7 +4,7 @@ import services.agent.objects.*
 import services.chat.objects.{ConversationId, MessageSeq}
 import services.identity.objects.Handle
 import services.system.objects.{JsonConventions, Timestamp}
-import services.world.objects.WorldRevision
+import services.world.objects.AvatarRevision
 
 private[agent] object AgentBuffer:
   private[agent] def next(cursor: Long): Long =
@@ -20,43 +20,19 @@ private[agent] object AgentBuffer:
     buffer.copy(cursor = seq, recent = recent.takeRight(AgentDigest.windowLimit))
 
   private[agent] def after(
-    mail: AgentMailbox, cursor: Long, reset: Boolean
+    mail: AgentMailbox, cursor: Long
   ): (Long, Boolean, List[EventEnvelope]) =
     val b = mail.buffer
-    val restore = reset || cursor > b.cursor
-    val gap = restore || cursor < mail.lostThrough || b.recent.headOption.exists(_.seq - 1L > cursor)
-    (b.cursor, gap, b.recent.iterator.filter(e => restore || e.seq > cursor).toList)
+    val ahead = cursor > b.cursor
+    val gap = ahead || cursor < mail.lostThrough || b.recent.headOption.exists(_.seq - 1L > cursor)
+    (b.cursor, gap, b.recent.iterator.filter(e => ahead || e.seq > cursor).toList)
 
   private[agent] def lost(mail: AgentMailbox): AgentMailbox =
     val seq = next(mail.buffer.cursor)
     mail.copy(buffer = mail.buffer.copy(cursor = seq), lostThrough = seq)
 
-  private[agent] def batch(
-    buffer: EventBuffer, conversation: ConversationId,
-    place: ChatPlace, lines: List[Line], at: Timestamp
-  ): EventBuffer =
-    if lines.isEmpty then buffer
-    else
-      val ready = flush(buffer, at)
-      val old = ready.batches.getOrElse(conversation, PendingLines(place, at, 0, Vector.empty))
-      val batch = old.copy(count = Math.addExact(old.count, lines.size),
-        lines = (old.lines ++ lines).takeRight(AgentEvent.digestLineLimit))
-      if batch.count >= 8 then release(ready, conversation, batch, at)
-      else ready.copy(batches = ready.batches.updated(conversation, batch))
-
-  private[agent] def release(
-    buffer: EventBuffer, room: ConversationId, batch: PendingLines, at: Timestamp
-  ): EventBuffer =
-    val digest = AgentEvent.Digest(room, batch.place, batch.lines.toList, batch.count - batch.lines.size)
-    append(buffer.copy(batches = buffer.batches.removed(room)), digest, at)
-
-  private[agent] def flush(buffer: EventBuffer, at: Timestamp): EventBuffer =
-    buffer.batches.iterator.filterNot(entry => at.isBefore(entry._2.first.plusSeconds(60L)))
-      .toList.sortBy((id, b) => (b.first, id.toString))
-      .foldLeft(buffer) { case (current, (id, pending)) => release(current, id, pending, at) }
-
   private[agent] def sight(
-    buffer: EventBuffer, sightSince: WorldRevision,
+    buffer: EventBuffer, sightSince: AvatarRevision,
     visible: Set[Handle], at: Timestamp
   ): EventBuffer =
     val base = if buffer.sightSince.contains(sightSince) then buffer
@@ -74,7 +50,6 @@ private[agent] object AgentBuffer:
   private[agent] def rooms(events: List[EventEnvelope]): Set[ConversationId] =
     events.iterator.flatMap(_.event match
       case AgentEvent.Said(id, _, _)         => Some(id)
-      case AgentEvent.Digest(id, _, _, _)    => Some(id)
       case _                                 => None
     ).toSet
 
@@ -86,17 +61,10 @@ private[agent] object AgentBuffer:
       readable.contains(id) && summon[Ordering[MessageSeq]].gt(
         line.seq, cleared.getOrElse(id, MessageSeq.zero))
 
-    val events = digest.events.flatMap { env =>
+    val events = digest.events.filter { env =>
       env.event match
-        case AgentEvent.Said(id, _, line) =>
-          Option.when(keep(id, line))(env)
-        case AgentEvent.Digest(id, place, lines, skipped) =>
-          val xs = lines.filter(keep(id, _))
-          // 未保留的行无法逐条校验。只在没有个人清空边界时沿用原计数。
-          val safeSkipped = if cleared.contains(id) then 0 else skipped
-          Option.when(xs.nonEmpty)(env.copy(event =
-            AgentEvent.Digest(id, place, xs, safeSkipped)))
-        case _ => Some(env)
+        case AgentEvent.Said(id, _, line) => keep(id, line)
+        case _ => true
     }
     val chats = digest.view.chats.filter { brief =>
       readable.contains(brief.conversation) && brief.lines.nonEmpty &&

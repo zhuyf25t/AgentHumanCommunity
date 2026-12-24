@@ -4,7 +4,7 @@ import { checkSize } from './png.mjs'
 
 export type Portal = { entrance: Point, destination: { scene: string, tile: Point } }
 type Scene = { id: string, zoneId: string, grid: string, portals: Portal[] }
-type Zone = { id: string, outdoor: string, capacity: number, initiallyOpen: boolean }
+type Zone = { id: string, name: string, outdoor: string, capacity: number, initiallyOpen: boolean }
 export type Campus = { zones: Zone[], scenes: Scene[] }
 
 function portal(input: unknown, path: string): Portal {
@@ -24,13 +24,13 @@ export function parseCampus(input: unknown): Campus {
     const zone = record(value, path, ['id','name','outdoor','capacity','initiallyOpen'])
     const zoneId = id(zone.id, path + '.id')
     unique(zoneIds, zoneId, path + '.id')
-    label(zone.name, path + '.name')
+    const name = label(zone.name, path + '.name')
     const outdoor = id(zone.outdoor, path + '.outdoor')
     ensure(!outdoors.has(outdoor), path + '.outdoor 重复')
     outdoors.set(outdoor, zoneId)
     const capacity = integer(zone.capacity, path + '.capacity', 1)
     ensure(typeof zone.initiallyOpen === 'boolean', path + '.initiallyOpen 应为布尔值')
-    return { id: zoneId, outdoor, capacity, initiallyOpen: zone.initiallyOpen }
+    return { id: zoneId, name, outdoor, capacity, initiallyOpen: zone.initiallyOpen }
   })
   const scenes = list(campus.scenes, 'scenes').map((value, i) => {
     const path = 'campus.json.scenes[' + i + ']'

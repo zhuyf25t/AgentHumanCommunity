@@ -6,75 +6,63 @@ import cats.syntax.all.*
 import java.time.Duration
 import services.agent.objects.GreetRate
 import services.agent.tables.AgentSettingTable
-import services.chat.objects.{ConversationId, MessageBody}
+import services.chat.objects.ConversationId
 import services.identity.objects.{AccountId, Actor, ActorKind}
 import services.realtime.api.RealtimeRuntime
 import services.social.objects.*
 import services.social.tables.{InvitationTable, SocialInviteReceiptTable}
-import services.social.utils.{FriendshipRules, GreetingOpenings, InvitationFlow, SocialSignals}
+import services.social.utils.{FriendshipRules, InvitationFlow, SocialSignals}
 import services.system.api.{APIMessage, Connection, KeyedLocks, Transactions}
-import services.system.objects.{CommandError, ForbiddenReason, IdempotencyKey, Timestamp}
-import services.world.api.{CheckSocialMessage, GetAvatarsMessage, GetWorldInfoMessage, SpendMpMessage, WorldRuntime}
+import services.system.objects.{CommandError, ConflictReason, ForbiddenReason, IdempotencyKey, Timestamp}
+import services.world.api.{CheckSocialMessage, GetAvatarLocationsMessage, SpendMpMessage, WorldRuntime}
 import services.world.objects.{GameRules, SpendingScope}
 
 /** A new greeting costs MP once. A reciprocal one creates the direct conversation immediately. */
-final case class AcquaintMessage(
-  actor: Actor, to: AccountId, key: IdempotencyKey, opening: Option[MessageBody]
-)(using runtime: SocialRuntime, world: WorldRuntime, locks: KeyedLocks[ConversationId],
-        realtime: RealtimeRuntime, tx: Transactions)
+final case class AcquaintMessage(actor: Actor, to: AccountId, key: IdempotencyKey)(
+  using world: WorldRuntime, locks: KeyedLocks[ConversationId], realtime: RealtimeRuntime, tx: Transactions
+)
     extends APIMessage[Either[CommandError, Invitation]]:
   private val me = actor.account.id
-  private val action = to.toString
 
   override def plan(connection: Connection): IO[Either[CommandError, Invitation]] =
     (for
-      info <- EitherT(GetWorldInfoMessage().plan(connection))
+      _ <- EitherT.liftF[IO, CommandError, Unit](world.pinArt(connection).void)
       _ <- EitherT(FriendshipRules.gate(connection, actor))
       _ <- EitherT(CheckSocialMessage(me).plan(connection))
-      _ <- EitherT.fromEither[IO](FriendshipRules.distinct(me, to))
-      old <- EitherT(InvitationFlow.replay(connection, me, InviteScope.Acquaint, key, action))
+      // 两个账号按固定次序加锁。同一发起者的并发重试在检查回执前串行。
+      locked <- EitherT.liftF(FriendshipRules.lockPair(connection, me, to))
+      now <- EitherT.liftF(IO.realTimeInstant.map(Timestamp.fromInstant))
+      old <- EitherT.liftF(SocialInviteReceiptTable.find(connection, me, key, now))
       result <- old match
-        case Some(invitation) => EitherT.pure[IO, CommandError](invitation)
-        case None => withPair(connection, info.rules)
+        case Some(invitation) => EitherT.cond[IO](invitation.to == to, invitation,
+          CommandError.Conflict(ConflictReason.IdempotencyKey): CommandError)
+        case None => EitherT.fromEither[IO](locked).flatMap(_ => withPair(connection, world.gameRules, now))
     yield result).value
 
-  private def withPair(connection: Connection, rules: GameRules): EitherT[IO, CommandError, Invitation] =
+  private def withPair(connection: Connection, rules: GameRules, atLock: Timestamp)
+      : EitherT[IO, CommandError, Invitation] =
     for
-      _ <- EitherT(FriendshipRules.lockPair(connection, me, to))
-      atLock <- EitherT.liftF(IO.realTimeInstant.map(Timestamp.fromInstant))
       forward <- EitherT.liftF(InvitationTable.pending(connection, me, to,
         InvitationSubject.Acquaint, atLock, includeQueued = true))
       reverse <- EitherT.liftF(InvitationTable.pending(connection, to, me,
         InvitationSubject.Acquaint, atLock, includeQueued = true))
       _ <- EitherT(CheckSocialMessage(me, Set(me, to)).plan(connection))
-      avatars <- EitherT(GetAvatarsMessage().plan(connection))
-      _ <- EitherT.fromEither[IO](FriendshipRules.nearby(
-        avatars.find(_.accountId == me).map(_.location),
-        avatars.find(_.accountId == to).map(_.location), rules))
+      locations <- EitherT(GetAvatarLocationsMessage(Set(me, to)).plan(connection))
+      _ <- EitherT.fromEither[IO](FriendshipRules.nearby(locations.get(me), locations.get(to), rules))
       now <- EitherT.liftF(IO.realTimeInstant.map(Timestamp.fromInstant))
       _ <- EitherT(FriendshipRules.mayAcquaint(connection, me, to, now))
       same = forward.filter(_.expiresAt.forall(now.isBefore))
       reciprocal = reverse.filter(_.expiresAt.forall(now.isBefore))
-      line = opening.map(GreetingOpenings.prepare(actor, _, key, now))
       result <- same match
-        case Some(invitation) =>
-          EitherT.liftF[IO, CommandError, Unit](line.traverse_ { fresh =>
-            sequence(connection, me, to).flatMap(arrival =>
-              GreetingOpenings.stage(connection, arrival, Some(fresh)))
-          }).as(invitation)
-        case None => create(connection, rules, now, reciprocal, line)
-      usage = Option.when(actor.via == ActorKind.Agent && same.isEmpty)(to)
-      _ <- EitherT(InvitationFlow.remember(connection, me, InviteScope.Acquaint,
-        key, action, result, now, usage))
+        case Some(invitation) => EitherT.pure[IO, CommandError](invitation)
+        case None => create(connection, rules, now, reciprocal)
+      usage = Option.when(actor.via == ActorKind.Agent && same.isEmpty)(now)
+      stored <- EitherT.liftF(SocialInviteReceiptTable.remember(connection, me, key, to, result.expiresAt, now, usage))
+      _ <- EitherT.cond[IO](stored, (), CommandError.Conflict(ConflictReason.IdempotencyKey): CommandError)
     yield result
 
-  private def sequence(connection: Connection, x: AccountId, y: AccountId): IO[Long] =
-    InvitationTable.acquaintSeq(connection, x, y).flatMap(
-      IO.fromOption(_)(new IllegalStateException("Missing greeting sequence")))
-
   private def create(
-    connection: Connection, rules: GameRules, now: Timestamp,
-    reverse: Option[Invitation], line: Option[Opening]
+    connection: Connection, rules: GameRules, now: Timestamp, reverse: Option[Invitation]
   ): EitherT[IO, CommandError, Invitation] =
     val invitation = Invitation(me, to, InvitationSubject.Acquaint, None)
     for
@@ -82,25 +70,19 @@ final case class AcquaintMessage(
       _ <- EitherT(SpendMpMessage(me, rules.acquaintCost, SpendingScope.InSceneOnly).plan(connection))
       result <- reverse match
         case None =>
-          EitherT.liftF[IO, CommandError, Invitation] {
-            InvitationFlow.offer(connection, invitation, now, rules).flatMap { case (arrival, current) =>
-              line.traverse_(value => GreetingOpenings.stage(connection, arrival, Some(value))).as(current)
-            }
-          }
+          EitherT.liftF(InvitationFlow.offer(connection, invitation, now, rules))
         case Some(first) =>
           val current = invitation.copy(expiresAt = Some(now.plusSeconds(rules.inviteTtlSec.toLong)))
           val parties = Set(me, to)
           for
-            arrival <- EitherT.liftF[IO, CommandError, Long](sequence(connection, to, me))
-            id <- EitherT(FriendshipRules.confirm(connection, actor, first, now, rules))
+            _ <- EitherT(FriendshipRules.confirm(connection, actor, first, now, rules))
             _ <- EitherT.liftF {
               val closed = List(first).filter(_.expiresAt.isDefined) :+ current
               closed.traverse_(i => SocialSignals.publish(connection,
                 SocialEvent.InvitationClosed(i, true), parties)) *>
                 SocialSignals.publish(connection, SocialEvent.FriendshipChanged(me, to), parties) *>
                 parties.toList.sortBy(_.toString).traverse_(account =>
-                  InvitationFlow.refresh(connection, account, now, rules)) *>
-                GreetingOpenings.deliver(connection, arrival, line, id, now)
+                  InvitationFlow.refresh(connection, account, now, rules))
             }
           yield current
     yield result

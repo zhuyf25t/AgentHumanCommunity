@@ -5,7 +5,7 @@ import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
 import java.nio.file.{Files, Path}
 import javax.imageio.ImageIO
-import services.profile.objects.{SkinAccess, SkinId}
+import services.profile.objects.SkinId
 import services.profile.utils.SkinCatalogLoader
 import services.system.objects.CommandError
 
@@ -15,9 +15,9 @@ final class SkinCatalogSpec extends munit.CatsEffectSuite:
       | "size":16, "defaultSkin":"default", "directions":["S","E","N","W"], "steps":[0,1,2],
       | "series":[
       |   {"id":"campus","name":" 校园 ","skins":[
-      |     {"id":"default","name":" 日常 ","row":1,"access":"public"}]},
+      |     {"id":"default","name":" 日常 ","row":1}]},
       |   {"id":"agent","name":"小队","skins":[
-      |     {"id":"agent.owl","name":"夜航鸮","row":0,"access":"restricted"}]}
+      |     {"id":"agent.owl","name":"夜航鸮","row":0}]}
       | ]
       |}""".stripMargin
 
@@ -44,11 +44,10 @@ final class SkinCatalogSpec extends munit.CatsEffectSuite:
         result <- SkinCatalogLoader.load(root)
       yield
         val entries = result.fold(e => fail(e.toString), identity).entries
-        assertEquals(entries.map(_.skin.id.toString), List("default", "agent.owl"))
-        assertEquals(entries.head.skin.id, SkinId.default)
-        assertEquals(entries.head.skin.name, "日常")
-        assertEquals(entries.head.skin.series, "校园")
-        assertEquals(entries.map(_.access), List(SkinAccess.Public, SkinAccess.Restricted))
+        assertEquals(entries.map(_.id.toString), List("default", "agent.owl"))
+        assertEquals(entries.head.id, SkinId.default)
+        assertEquals(entries.head.name, "日常")
+        assertEquals(entries.head.series, "校园")
     }
   }
 
@@ -84,7 +83,6 @@ final class SkinCatalogSpec extends munit.CatsEffectSuite:
           valid.replace(""""row":1""", """"row":1,"other":true"""),
           valid.replace(""""size":16""", """"size":16,"size":16"""),
           valid.replace(""""size":16""", """"size":"16""""),
-          valid.replace(""""access":"public"""", """"access":"restricted""""),
           valid.replace("agent.owl", "default"),
           valid.replace("agent.owl", "../agent"),
           valid.replace(""""id":"agent"""", """"id":"campus""""),
@@ -92,7 +90,7 @@ final class SkinCatalogSpec extends munit.CatsEffectSuite:
           valid.replace("夜航鸮", " "),
           valid.replace(""""N","W"""", """"W","N""""),
           valid.replace("[0,1,2]", "[1,2,0]"),
-          valid.replace(""""access":"restricted"""", """"type":"restricted"""")
+          valid.replace(""""id":"default"""", """"id":"missing"""")
         )
         malformed.zipWithIndex.foreach { (raw, number) =>
           Files.writeString(index, raw)

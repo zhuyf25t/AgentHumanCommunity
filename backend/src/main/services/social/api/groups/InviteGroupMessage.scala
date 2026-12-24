@@ -10,7 +10,7 @@ import services.social.tables.*
 import services.social.utils.{GroupBallot, InvitationFlow}
 import services.system.api.{APIMessage, Connection, Transactions}
 import services.system.objects.{CommandError, ConflictReason, ForbiddenReason, Timestamp}
-import services.world.api.{CheckSocialMessage, GetWorldInfoMessage, WorldRuntime}
+import services.world.api.{CheckSocialMessage, WorldRuntime}
 
 /** 群主向自己的永久好友发出无期限邀请。实际名额在对方接受时分配。 */
 final case class InviteGroupMessage(actor: Actor, group: GroupId, to: AccountId)(
@@ -20,7 +20,6 @@ final case class InviteGroupMessage(actor: Actor, group: GroupId, to: AccountId)
     val me = actor.account.id
     (for
       _ <- GroupBallot.human(actor)
-      info <- EitherT(GetWorldInfoMessage().plan(connection))
       _ <- EitherT(CheckSocialMessage(me).plan(connection))
       current <- EitherT.fromOptionF(GroupTable.lock(connection, group),
         CommandError.NotFound("group"): CommandError)
@@ -39,5 +38,5 @@ final case class InviteGroupMessage(actor: Actor, group: GroupId, to: AccountId)
         CommandError.Conflict(ConflictReason.InvitationPending))
       now <- EitherT.liftF(IO.realTimeInstant.map(Timestamp.fromInstant))
       request = Invitation(me, to, InvitationSubject.ToGroup(group), None)
-      offered <- EitherT.liftF(InvitationFlow.offer(connection, request, now, info.rules))
-    yield offered._2).value
+      offered <- EitherT.liftF(InvitationFlow.offer(connection, request, now, world.gameRules))
+    yield offered).value

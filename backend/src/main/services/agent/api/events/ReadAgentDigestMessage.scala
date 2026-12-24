@@ -8,15 +8,15 @@ import services.chat.objects.{ConversationId, MessageSeq}
 import services.chat.tables.ConversationClearTable
 import services.identity.objects.Actor
 import services.social.api.ListReadableConversationsMessage
-import services.system.api.{APIMessage, ArtRuntime, Connection}
+import services.system.api.{APIMessage, Connection}
 import services.system.objects.CommandError
 import services.world.api.WorldRuntime
 
 /** 用同笔短事务校验候选窗口、个人清空边界和最新可读交集，游标保持原切点。 */
 private[agent] final case class ReadAgentDigestMessage(
-  actor: Actor, epoch: EventEpoch, cursor: Long,
+  actor: Actor, cursor: Long,
   gap: Boolean, events: List[EventEnvelope]
-)(using world: WorldRuntime, art: ArtRuntime)
+)(using world: WorldRuntime)
     extends APIMessage[Either[CommandError, AgentDigest]]:
   override def plan(connection: Connection): IO[Either[CommandError, AgentDigest]] =
     val account = actor.account.id
@@ -29,7 +29,7 @@ private[agent] final case class ReadAgentDigestMessage(
     ).map(_.iterator.map(_._1).toSet)
     (for
       view <- EitherT(LookMessage(actor).plan(connection))
-      snapshot <- validated(AgentDigest(epoch, cursor, gap, events, view))
+      snapshot <- validated(AgentDigest(cursor, gap, events, view))
       ids = AgentBuffer.rooms(snapshot.events) ++ snapshot.view.chats.map(_.conversation)
       before <- if ids.isEmpty then
         EitherT.rightT[IO, CommandError](Set.empty[ConversationId])

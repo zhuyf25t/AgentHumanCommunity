@@ -1,7 +1,7 @@
 package services.social.utils
 
 import services.identity.objects.AccountId
-import services.social.objects.{Circle, CirclePhase, Openness}
+import services.social.objects.{Circle, CirclePhase}
 import services.system.objects.{ArtSnapshot, CommandError, ConflictReason, Timestamp}
 import services.world.objects.{CircleLandmark, GameRules, Location, Terrain, Tile, ZoneId, ZoneStatus}
 
@@ -38,35 +38,25 @@ private[social] object CircleRules:
         validCenter(snapshot, center, scene.zoneId)
     }
 
-  private[social] def reopening(snapshot: ArtSnapshot, center: Location): Boolean =
-    snapshot.campus.scenes.get(center.scene).exists(scene => snapshot.reopening.contains(scene.zoneId))
-
   private[social] def landmark(circle: Circle): Option[CircleLandmark] =
     circle.phase match
       case CirclePhase.Dissolved => None
-      case CirclePhase.Settled(Openness.Open) => Some(CircleLandmark.Seekable(circle.center))
-      case CirclePhase.Settled(Openness.Closed) | CirclePhase.Proposed(_) | CirclePhase.Forming(_) =>
-        Some(CircleLandmark.AnchorOnly(circle.center))
+      case CirclePhase.Settled => Some(CircleLandmark.Seekable(circle.center))
+      case CirclePhase.Proposed(_) => Some(CircleLandmark.AnchorOnly(circle.center))
 
-  private[social] def advance(
-    phase: CirclePhase, present: Int, now: Timestamp,
-    scatteredSince: Option[Timestamp], vacantSince: Option[Timestamp],
-    lastMessageAt: Timestamp, rules: GameRules
-  ): CirclePhase =
-    def elapsed(since: Timestamp, seconds: Long): Boolean = !now.isBefore(since.plusSeconds(seconds))
+  private[social] def active(phase: CirclePhase, now: Timestamp): Boolean = phase match
+    case CirclePhase.Proposed(expiresAt) => now.isBefore(expiresAt)
+    case CirclePhase.Settled => true
+    case CirclePhase.Dissolved => false
+
+  /** 人数只决定何时固定。离场和退圈都不会把已固定的圈改回接纳。 */
+  private[social] def afterJoin(phase: CirclePhase, size: Int, rules: GameRules): CirclePhase =
     phase match
-      case CirclePhase.Proposed(expiresAt) =>
-        if now.isBefore(expiresAt) then phase else CirclePhase.Dissolved
-      case CirclePhase.Forming(deadline) =>
-        if !now.isBefore(deadline) then
-          if present >= rules.settleQuorum then CirclePhase.Settled(Openness.Closed)
-          else CirclePhase.Dissolved
-        else if present < 2 && scatteredSince.exists(elapsed(_, rules.scatterGraceSec)) then
-          CirclePhase.Dissolved
-        else phase
-      case CirclePhase.Settled(_) =>
-        val quiet = elapsed(lastMessageAt, rules.settledIdleExpireHours * 3600L)
-        val vacant = present == 0 && vacantSince.exists(elapsed(_, GameRules.scatteredExpireSec)) &&
-          elapsed(lastMessageAt, GameRules.scatteredExpireSec)
-        if quiet || vacant then CirclePhase.Dissolved else phase
-      case CirclePhase.Dissolved => CirclePhase.Dissolved
+      case CirclePhase.Proposed(_) if size >= rules.settleQuorum => CirclePhase.Settled
+      case _ => phase
+
+  private[social] enum EndReason:
+    case Ordinary, Silent, ZoneClosed
+
+  private[social] def silent(last: Timestamp, now: Timestamp, rules: GameRules): Boolean =
+    !now.isBefore(last.plusSeconds(rules.settledIdleExpireHours * 3600L))

@@ -2,7 +2,7 @@ package services.world.api
 
 import cats.effect.IO
 import services.identity.objects.AccountId
-import services.social.objects.{CircleId, CirclePhase, Openness}
+import services.social.objects.{CircleId, CirclePhase}
 import services.social.tables.CircleTable
 import services.system.api.{APIMessage, Connection}
 import services.system.objects.CommandError
@@ -25,13 +25,11 @@ final case class UpdateBodyCircleMessage(
         else lift(CircleTable.lock(connection, circle).map(_.flatMap { row =>
           row.phase match
             case CirclePhase.Dissolved => None
-            case CirclePhase.Settled(Openness.Open) => Some(CircleLandmark.Seekable(row.center))
+            case CirclePhase.Settled => Some(CircleLandmark.Seekable(row.center))
             case _ => Some(CircleLandmark.AnchorOnly(row.center))
         }))
       valid = current.filter { mark =>
-        val center = mark match
-          case CircleLandmark.Seekable(loc) => loc
-          case CircleLandmark.AnchorOnly(loc) => loc
+        val center = mark.location
         WorldClock.open(edit.snapshot, center.scene) && edit.snapshot.campus.scenes.get(center.scene).exists { scene =>
           scene.reachable.contains(center.tile) && TerrainGrid.walkable(scene.grid, center.tile)
         }
@@ -48,7 +46,7 @@ final case class UpdateBodyCircleMessage(
               case Some(agent) =>
                 for
                   _ <- stopped(edit, id, Some(agent.copy(body = BodyState.Idle)))
-                  _ <- lift(edit.rotate(id))
+                  _ <- lift(edit.renewRevision(id))
                 yield ()
           yield ()
     yield ()).value

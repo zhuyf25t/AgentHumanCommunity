@@ -16,7 +16,6 @@ function checkCall(name,raw) {
     case 'ahc_say': return { name, args:decode(name,args) }
     case 'ahc_greet': return { name, args:decode(name,args) }
     case 'ahc_answer': return { name, args:decode(name,args) }
-    case 'ahc_invite': return { name, args:decode(name,args) }
     case 'ahc_ask': return { name, args:decode(name,args) }
     case 'ahc_body': return { name, args:decode(name,args) }
     case 'ahc_read': return { name, args:decode(name,args) }
@@ -42,7 +41,7 @@ export function parseTool(name,args) {
   const call = checkCall(name,args)
   const thenWait = 'then_wait' in call.args ? call.args.then_wait !== false : true
   switch (call.name) {
-    case 'ahc_say': case 'ahc_greet': case 'ahc_answer': case 'ahc_invite':
+    case 'ahc_say': case 'ahc_greet': case 'ahc_answer':
     case 'ahc_ask': case 'ahc_body': case 'ahc_block':
       return { command:actionCommand(call), thenWait }
     case 'ahc_read': return { command:actionCommand(call), thenWait:false }

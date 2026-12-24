@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, it } from 'vitest'
-import { AccountIdSchema } from '@/apis/identity/objects/AccountId'
-import { SceneIdSchema } from '@/apis/world/objects/campus/SceneId'
-import { countRead, markRead } from '@/pages/WorldPage/functions/map/readNotes'
+import { AccountIdSchema } from '@/objects/identity/AccountId'
+import { SceneIdSchema } from '@/objects/world/SceneId'
+import { countRead, markRead } from '@/pages/WorldPage/stores/readNotes'
 
 const me = AccountIdSchema.parse('00000000-0000-4000-8000-000000000001')
 const other = AccountIdSchema.parse('00000000-0000-4000-8000-000000000002')

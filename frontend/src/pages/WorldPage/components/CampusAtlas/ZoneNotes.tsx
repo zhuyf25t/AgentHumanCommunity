@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import type { ZoneId } from '@/apis/world/objects/campus/ZoneId'
-import { useLiveWorldSelect } from '@/features/world/stores/liveWorldStore'
-import { readAmong } from '../../functions/map/readNotes'
-import { openVolume } from '../../functions/map/volume'
+import type { ZoneId } from '@/objects/world/ZoneId'
+import { useLiveWorldSelect } from '@/pages/stores/world/liveWorldStore'
+import { readAmong } from '../../stores/readNotes'
+import { openVolume } from '../../resources/map/volume'
 import type { ZoneInscriptions } from '../../objects/map/ZoneInscriptions'
 import { FoundNotes } from './FoundNotes'
 

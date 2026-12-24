@@ -10,7 +10,6 @@ import sttp.tapir.{Schema, Validator}
 enum InvitationSubject:
   case Acquaint
   case Promote
-  case ToCircle(circle: CircleId)
   case ToGroup(group: GroupId)
 
 object InvitationSubject:

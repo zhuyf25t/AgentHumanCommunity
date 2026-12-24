@@ -1,20 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
-import type { GlobalLine } from '../../../../apis/community/objects/global/GlobalLine'
-import type { AccountId } from '../../../../apis/identity/objects/AccountId'
-import { getSessionVersion } from '../../../../app/session/sessionStore'
+import type { GlobalLine } from '@/objects/community/GlobalLine'
+import type { AccountId } from '@/objects/identity/AccountId'
+import { getSessionVersion } from '@/system/session/sessionStore'
 import { PixelButton } from '../../../../components/ui/PixelButton'
-import { openCard } from '../../../../features/profile/stores/cardDialogStore'
-import { codePoints } from '../../../../features/social/functions/socialText'
-import { useSocial } from '../../../../features/social/socialStore'
-import { useMediaQuery } from '../../../../platform/browser/useMediaQuery'
-import { useResize } from '../../../../platform/browser/useResize'
-import { describeFailure } from '../../../../platform/http/describeFailure'
-import type { Failure } from '../../../../platform/http/Failure'
+import { openCard } from '@/pages/stores/profile/cardDialogStore'
+import { codePoints } from '@/pages/functions/social/socialText'
+import { useSocial } from '@/pages/stores/social/socialStore'
+import { useMediaQuery } from '@/system/browser/useMediaQuery'
+import { useResize } from '@/system/browser/useResize'
+import { describeFailure } from '@/system/api/describeFailure'
+import type { Failure } from '@/system/api/Failure'
 import { useSocialClock } from '../../hooks/useSocialClock'
 import type { ReportSelection } from '../../objects/ReportSelection'
 import { ReportForm } from '../social/ReportForm'
-import { speakNote } from './mergeGlobalFeed'
-import { useGlobalChat, validateDraft } from './useGlobalChat'
+import { speakNote } from './functions/mergeGlobalFeed'
+import { useGlobalChat, validateDraft } from './hooks/useGlobalChat'
 
 type Props = {
   accountId: AccountId
@@ -57,10 +57,10 @@ function Channel({ accountId, visible, reloadRelations }: Props) {
   const remaining = Math.ceil((retryAtMs - now) / 1000)
   const blocked = new Set(relations?.blocked)
   const recent = data?.lines.filter(line => Date.parse(line.at) >= now - 30 * 60_000) ?? []
-  const shown = relations ? recent.filter(line => !blocked.has(line.from) && !data?.reported.has(line.seq)) : []
+  const shown = relations ? recent.filter(line => !blocked.has(line.from) && !data?.reported.has(line.id)) : []
   const last = shown.at(-1)
-  const lastKey = last ? last.epoch + '/' + last.seq : ''
-  const selected = report && shown.find(line => line.from !== accountId && line.epoch === report.epoch && line.seq === report.seq)
+  const lastKey = last?.id ?? ''
+  const selected = report && shown.find(line => line.from !== accountId && line.id === report.lineId)
   useEffect(() => {
     if (!visible || !selected) select(null)
   }, [visible, selected])
@@ -81,7 +81,7 @@ function Channel({ accountId, visible, reloadRelations }: Props) {
   function startReport(line: GlobalLine) {
     if (line.from === accountId) return
     setNotice('')
-    select({ kind: 'line', epoch: line.epoch, seq: line.seq })
+    select({ kind: 'line', lineId: line.id })
   }
 
   const invalid = !validateDraft(draft).success
@@ -93,7 +93,7 @@ function Channel({ accountId, visible, reloadRelations }: Props) {
 
   return <div data-testid="global-chat" className="flex min-h-0 flex-1 flex-col border-t border-line">
     <p className="m-0 px-3 py-2 text-[11px] leading-4 text-muted">
-      全服聊天仅对真人开放，所有场景都能看到。保留近 30 分钟最多 200 条消息。被举报的消息会保留 30 天供管理员查看。
+      全服聊天仅对真人开放，所有场景都能看到。保留近 30 分钟最多 200 条消息。被举报的消息原文会另存供管理员查看，不设自动清理期限。
     </p>
     <ol ref={list} onScroll={({ currentTarget: panel }) => {
       atEnd.current = panel.scrollHeight - panel.scrollTop - panel.clientHeight < 24
@@ -108,7 +108,7 @@ function Channel({ accountId, visible, reloadRelations }: Props) {
       : !shown.length ? <li className="py-6 text-center text-xs text-muted">
         {!recent.length ? '最近 30 分钟还没有人说话' : '过滤屏蔽和已举报消息后，暂无可见消息'}
       </li>
-      : shown.map(line => <li key={line.epoch + '/' + line.seq} data-testid="global-line"
+      : shown.map(line => <li key={line.id} data-testid="global-line"
         className="group text-sm leading-5">
         <button type="button" title="看名片" onClick={() => openCard(line.from)}
           className={'font-bold hover:underline ' + (line.from === accountId ? 'text-human' : 'text-mp-new')}>@{line.handle}</button>
@@ -126,7 +126,7 @@ function Channel({ accountId, visible, reloadRelations }: Props) {
             refresh()
           }} onReported={target => {
             if (target.kind !== 'line') return
-            hideReported(target.epoch, target.seq)
+            hideReported(target.lineId)
             select(null)
             setNotice('已举报，仅在你的频道窗口隐藏了这条消息。')
           }} />}

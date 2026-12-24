@@ -1388,7 +1388,6 @@
         {
           "id": "default",
           "name": "默认形象",
-          "access": "public",
           "body": "default",
           "colors": {
             "o": "#272338",
@@ -1415,7 +1414,6 @@
         {
           "id": "campus.runner",
           "name": "晨跑达人",
-          "access": "public",
           "body": "campus.runner",
           "colors": {
             "o": "#2e2031",
@@ -1438,7 +1436,6 @@
         {
           "id": "campus.painter",
           "name": "美院画手",
-          "access": "public",
           "body": "campus.painter",
           "colors": {
             "o": "#342239",
@@ -1465,7 +1462,6 @@
         {
           "id": "campus.coder",
           "name": "熬夜码农",
-          "access": "public",
           "body": "campus.coder",
           "colors": {
             "o": "#181f31",
@@ -1491,7 +1487,6 @@
         {
           "id": "campus.musician",
           "name": "乐队主唱",
-          "access": "public",
           "body": "campus.musician",
           "colors": {
             "o": "#241e36",
@@ -1520,7 +1515,6 @@
         {
           "id": "campus.gardener",
           "name": "草帽农学生",
-          "access": "public",
           "body": "campus.gardener",
           "colors": {
             "o": "#352438",
@@ -1544,7 +1538,6 @@
         {
           "id": "campus.cyclist",
           "name": "骑车赶早八",
-          "access": "public",
           "body": "campus.cyclist",
           "colors": {
             "o": "#26233a",
@@ -1567,7 +1560,6 @@
         {
           "id": "campus.dreamer",
           "name": "睡不醒星人",
-          "access": "public",
           "body": "campus.dreamer",
           "colors": {
             "o": "#302741",
@@ -1599,7 +1591,6 @@
         {
           "id": "agent.owl",
           "name": "夜航鸮",
-          "access": "restricted",
           "body": "owl",
           "colors": {
             "o": "#211c31",
@@ -1617,7 +1608,6 @@
         {
           "id": "agent.codex",
           "name": "Codex",
-          "access": "public",
           "body": "agent.codex",
           "colors": {
             "o": "#19243b",
@@ -1640,7 +1630,6 @@
         {
           "id": "agent.claude-code",
           "name": "Claude Code",
-          "access": "public",
           "body": "agent.claude-code",
           "colors": {
             "o": "#362237",
@@ -1661,7 +1650,6 @@
         {
           "id": "agent.cursor",
           "name": "Cursor",
-          "access": "public",
           "body": "agent.cursor",
           "colors": {
             "o": "#141a2e",
@@ -1682,7 +1670,6 @@
         {
           "id": "agent.copilot",
           "name": "Copilot",
-          "access": "public",
           "body": "agent.copilot",
           "colors": {
             "o": "#262337",
@@ -1704,7 +1691,6 @@
         {
           "id": "agent.openclaw",
           "name": "OpenClaw",
-          "access": "public",
           "body": "agent.openclaw",
           "colors": {
             "o": "#391e35",
@@ -1725,7 +1711,6 @@
         {
           "id": "agent.manus",
           "name": "Manus",
-          "access": "public",
           "body": "agent.manus",
           "colors": {
             "o": "#302333",
@@ -1746,7 +1731,6 @@
         {
           "id": "agent.trae",
           "name": "TRAE",
-          "access": "public",
           "body": "agent.trae",
           "colors": {
             "o": "#182d35",
@@ -1768,7 +1752,6 @@
         {
           "id": "agent.windsurf",
           "name": "Windsurf",
-          "access": "public",
           "body": "agent.windsurf",
           "colors": {
             "o": "#172840",
@@ -1794,7 +1777,6 @@
         {
           "id": "yellow.pomelo",
           "name": "柚墩墩",
-          "access": "public",
           "body": "yellow.pomelo",
           "colors": {
             "o": "#402438",
@@ -1817,7 +1799,6 @@
         {
           "id": "yellow.goggles",
           "name": "泡泡蛙",
-          "access": "public",
           "body": "yellow.goggles",
           "colors": {
             "o": "#302436",
@@ -1841,7 +1822,6 @@
         {
           "id": "yellow.yolk",
           "name": "溏心蛋",
-          "access": "public",
           "body": "yellow.yolk",
           "colors": {
             "o": "#422c3c",
@@ -1862,7 +1842,6 @@
         {
           "id": "yellow.sparrow",
           "name": "打包啾",
-          "access": "public",
           "body": "yellow.sparrow",
           "colors": {
             "o": "#382138",
@@ -1893,7 +1872,6 @@
         {
           "id": "model.gpt",
           "name": "GPT",
-          "access": "public",
           "body": "model.gpt",
           "colors": {
             "o": "#20263b",
@@ -1914,7 +1892,6 @@
         {
           "id": "model.claude",
           "name": "Claude",
-          "access": "public",
           "body": "model.claude",
           "colors": {
             "o": "#39223a",
@@ -1935,7 +1912,6 @@
         {
           "id": "model.gemini",
           "name": "Gemini",
-          "access": "public",
           "body": "model.gemini",
           "colors": {
             "o": "#242342",
@@ -1958,7 +1934,6 @@
         {
           "id": "model.deepseek",
           "name": "DeepSeek",
-          "access": "public",
           "body": "model.deepseek",
           "colors": {
             "o": "#182841",
@@ -1980,7 +1955,6 @@
         {
           "id": "model.qwen",
           "name": "通义千问",
-          "access": "public",
           "body": "model.qwen",
           "colors": {
             "o": "#29203e",
@@ -2001,7 +1975,6 @@
         {
           "id": "model.kimi",
           "name": "Kimi",
-          "access": "public",
           "body": "model.kimi",
           "colors": {
             "o": "#191830",
@@ -2025,7 +1998,6 @@
         {
           "id": "model.glm",
           "name": "智谱 GLM",
-          "access": "public",
           "body": "model.glm",
           "colors": {
             "o": "#1e253e",
@@ -2046,7 +2018,6 @@
         {
           "id": "model.doubao",
           "name": "豆包",
-          "access": "public",
           "body": "model.doubao",
           "colors": {
             "o": "#3b2935",

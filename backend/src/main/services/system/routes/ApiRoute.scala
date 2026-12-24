@@ -11,7 +11,6 @@ import services.community.api.CommunityRuntime
 import services.identity.objects.Actor
 import services.realtime.api.RealtimeRuntime
 import services.realtime.objects.PilotLeaseId
-import services.social.api.SocialRuntime
 import services.system.api.{APIMessage, ArtRuntime, KeyedLocks, LiveCapable, Transactions}
 import services.system.objects.{AppConfig, CommandError}
 import services.world.api.WorldRuntime
@@ -36,7 +35,7 @@ final class ApiRoute private (
 object ApiRoute:
   type Bind[A] = (
     AppConfig, Transactions, WorldRuntime, RealtimeRuntime,
-    SocialRuntime, AgentRuntime, CommunityRuntime, ArtRuntime,
+    AgentRuntime, CommunityRuntime, ArtRuntime,
     KeyedLocks[ConversationId]
   ) ?=> A
 

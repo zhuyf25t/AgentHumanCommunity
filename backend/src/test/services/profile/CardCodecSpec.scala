@@ -5,7 +5,7 @@ import io.circe.syntax.*
 import java.util.UUID
 import services.identity.objects.{AccountId, Handle}
 import services.profile.objects.*
-import services.profile.utils.{CardRules, SkinPolicy}
+import services.profile.utils.CardRules
 import services.system.objects.{CommandError, ConflictReason, JsonConventions}
 import sttp.tapir.{Codec, DecodeResult}
 
@@ -31,11 +31,8 @@ final class CardCodecSpec extends munit.FunSuite:
     assert(CardAbout.parse("😀" * 501).isLeft)
     assert(CardBio.parse("😀" * 141).isLeft)
     assert(CardBio.parse("\u0000").isLeft)
-    assert(College.parse("计算机" * 7).isLeft)
     assert(InterestTag.parse("😀" * 13).isLeft)
-    assertEquals(CampusIdentity.values.length, 5)
-    (None :: CampusIdentity.values.toList.map(Some(_))).foreach { role =>
-      val face = base.copy(campusIdentity = role, college = Some(checked(College.parse("法学院"))))
+    List(base, base.copy(about = Some(about))).foreach { face =>
       assertEquals(decode[CardFace](face.asJson.noSpaces), Right(face))
     }
   }
@@ -66,11 +63,13 @@ final class CardCodecSpec extends munit.FunSuite:
     invalid.foreach(v => assert(decode[CardPatch](v).isLeft, v))
     assert(decode[ChangeSkinRequest](
       """{"expected":"default","skinId":"agent.owl","accountId":"me"}""").isLeft)
-    assert(decode[CardFace](base.asJson.deepMerge(Json.obj("college" -> Json.Null)).noSpaces).isLeft)
+    List("college", "campusIdentity").foreach { field =>
+      assert(decode[CardFace](base.asJson.deepMerge(Json.obj(field -> Json.fromString("x"))).noSpaces).isLeft)
+    }
   }
 
   test("局部合并保留换装和未涉及的字段，任何过期项拒绝整份修改") {
-    val current = base.copy(about = Some(about), skinId = owl, campusIdentity = Some(CampusIdentity.Staff))
+    val current = base.copy(about = Some(about), skinId = owl)
     val patch = emptyPatch.copy(
       bio = Some(FieldChange(base.bio, bio)), about = Some(FieldChange(Some(about), None)))
     assertEquals(CardRules.merge(current, patch), Right(current.copy(bio = bio, about = None)))
@@ -84,24 +83,15 @@ final class CardCodecSpec extends munit.FunSuite:
     assert(InterestTag.validList(List("a", "A").map(s => checked(InterestTag.parse(s)))))
   }
 
-  test("下架和缺失编号只可沿用，仍为受限款时必须持有授权") {
-    val wearing = base.copy(skinId = owl)
-    val renamed = wearing.copy(bio = bio)
-    def catalog(access: SkinAccess) = SkinCatalog(List(
-      SkinDefinition(Skin(SkinId.default, "日常", "校园"), SkinAccess.Public),
-      SkinDefinition(Skin(owl, "夜航鸮", "Agent"), access)))
-    val licensed = Set(owl)
-    val restricted = catalog(SkinAccess.Restricted)
-    assert(SkinPolicy.validateForSave(wearing, renamed, restricted, Set.empty).isLeft)
-    assertEquals(SkinPolicy.validateForSave(wearing, renamed, restricted, licensed), Right(renamed))
-    val retired = catalog(SkinAccess.Retired)
-    List(retired, SkinCatalog(retired.entries.take(1))).foreach { c =>
-      assertEquals(SkinPolicy.validateForSave(wearing, renamed, c, Set.empty), Right(renamed))
-      assertEquals(SkinPolicy.validateForSave(wearing, base, c, Set.empty), Right(base))
-      assert(SkinPolicy.validateForSave(base, wearing, c, licensed).isLeft)
-      assert(SkinPolicy.validateSkin(owl, c, licensed).isLeft)
-      assertEquals(SkinPolicy.validateSkin(SkinId.default, c, Set.empty), Right(SkinId.default))
-    }
+  test("目录要求默认形象和唯一编号，合法格式不代表该形象已收录") {
+    val normal = Skin(SkinId.default, "默认", "校园")
+    val night = Skin(owl, "夜航鸮", "小队")
+    assert(SkinCatalog.checked(List(night)).isLeft)
+    assert(SkinCatalog.checked(List(normal, normal)).isLeft)
+    val catalog = checked(SkinCatalog.checked(List(normal, night)))
+    assertEquals(CardRules.validateSkin(owl, catalog), Right(()))
+    val absent = checked(SkinId.parse("unlisted"))
+    assert(CardRules.validateSkin(absent, catalog).isLeft)
   }
 
   test("搜索词往返保留原始大小写，在小写扩展前计算码点") {

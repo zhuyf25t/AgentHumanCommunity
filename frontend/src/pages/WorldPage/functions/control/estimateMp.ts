@@ -1,6 +1,6 @@
-import type { GameRules } from '@/apis/world/objects/GameRules'
-import { MpSchema, type Mp } from '@/apis/world/objects/avatars/Mp'
-import type { MpLedger } from '@/features/world/objects/MpLedger'
+import type { GameRules } from '@/objects/world/GameRules'
+import { MpSchema, type Mp } from '@/objects/world/Mp'
+import type { MpLedger } from '@/pages/objects/world/MpLedger'
 
 export function estimateMp(
   ledger: MpLedger, nowMs: number, rules: GameRules

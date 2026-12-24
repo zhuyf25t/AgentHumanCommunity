@@ -22,6 +22,18 @@ const scene = 'scenes/auditorium-outdoor/'
 const stage = join(assets,'staging')
 const version = await readReady(assets)
 
+test('开服包仅含约定三区，每区开放 50 人，34 个场景和总图热区一致', async () => {
+  const selected = ['auditorium', 'jinchunyuan', 'old-gate']
+  const { zones, scenes } = parseCampus(await readJson(stage, 'campus.json'))
+  assert.deepEqual(zones.map(z => z.id).sort(), selected)
+  assert.ok(zones.every(z => z.initiallyOpen && z.capacity === 50))
+  assert.deepEqual(selected.map(zone => scenes.filter(s => s.zoneId === zone).length), [14, 9, 11])
+  const atlas = record(await readJson(stage, 'public/atlas/regions.json'), 'atlas')
+  assert.deepEqual(list(atlas.regions, 'regions').map(r => record(r, 'region').zoneId).sort(), selected)
+  const fresh = parseCampus(await readJson(campus, 'campus.json'))
+  assert.deepEqual(scenes, fresh.scenes.filter(s => selected.includes(s.zoneId)))
+})
+
 test('PNG 无损往返，保留透明度并拒绝短数据、坏 CRC、尾随数据及极端尺寸', () => {
   const input = Buffer.from([255,0,0,0,0,255,0,255])
   const before = Buffer.from(input)
@@ -56,7 +68,7 @@ test('源稿重复生成相同角色索引、图集、镜像和脚步', async ()
   }
 })
 
-test('不存在的身体模板、未知颜色、重复编号、默认项受限和越界配饰均失败', async () => {
+test('不存在的身体模板、未知颜色、重复编号、多余字段和越界配饰均失败', async () => {
   const source = record(await readJson(campus,'characters/characters.source.json'),'source')
   const campusSeries = record(list(source.series,'series')[0],'campus')
   const skins = list(campusSeries.skins,'skins')
@@ -70,19 +82,19 @@ test('不存在的身体模板、未知颜色、重复编号、默认项受限�
   first.id = 'anything'
   assert.throws(() => buildCharacters(source),/缺少 default/)
   first.id = 'default'
-  first.access = 'restricted'
-  assert.throws(() => buildCharacters(source),/必须公开/)
-  first.access = 'public'
+  first.extra = true
+  assert.throws(() => buildCharacters(source))
+  delete first.extra
   first.accessory = [{ row:13, pixels:'...............z' }]
   assert.throws(() => buildCharacters(source),/row/)
   first.accessory = [{ row:12, pixels:'...............z' }]
   assert.throws(() => buildCharacters(source),/缺少 z/)
   first.accessory = []
-  const added = {...first,id:'campus.old',access:'retired'}
+  const added = {...first,id:'campus.old'}
   campusSeries.skins = [...skins,added]
   const built = buildCharacters(source)
   assert.equal(decodePng(built.png).height,144)
-  assert.match(built.indexText,/retired/)
+  assert.doesNotMatch(built.indexText,/"access"/)
 })
 
 test('离线快照两次试建相同，草稿使用固定参考格与三色预览瓦片', async () => {

@@ -112,24 +112,27 @@ export async function checkBundle(jar, skillDirectory, webDirectory, assetRoot) 
     }
   }
 
+  const migrations = ['V1__baseline.sql', 'V2__simplify_community.sql', 'V3__simplify_circles.sql']
   const entries = await members(jar)
   sameNames(entries.filter(name => name.startsWith('lan/')), [...expected.keys()], 'JAR /lan')
   for (const required of [
     'lan/web/index.html', 'lan/assets/staging/ATTRIBUTION.md', 'lan/assets/ready.json',
-    'db/migration/V1__baseline.sql', 'META-INF/MANIFEST.MF',
+    ...migrations.map(file => 'db/migration/' + file), 'META-INF/MANIFEST.MF',
     ...['LanMain', 'Main', 'Admin'].map(name => 'services/system/' + name + '.class'),
     ...['darwin-x86_64', 'darwin-arm_64', 'windows-x86_64', 'linux-x86_64',
       'linux-arm_64', 'linux-x86_64-alpine_linux'].map(name => 'postgres-' + name + '.txz')
   ]) ensure(entries.includes(required), 'Missing JAR entry: ' + required)
-  ensure(!entries.includes('V1__baseline.sql') && !entries.some(path => /^services\/.*Spec[$.]/.test(path)),
+  ensure(!migrations.some(file => entries.includes(file)) && !entries.some(path => /^services\/.*Spec[$.]/.test(path)),
     'Misplaced baseline or test class in JAR')
   const check = await mkdtemp(join(tmpdir(), 'ahc-bundle-'))
   try {
-    await extract(check, jar, ['META-INF/MANIFEST.MF', 'db/migration/V1__baseline.sql', 'lan/'])
+    await extract(check, jar, ['META-INF/MANIFEST.MF', 'db/migration/', 'lan/'])
     const manifest = await readFile(join(check, 'META-INF/MANIFEST.MF'), 'utf8')
     ensure(/^Main-Class: services\.system\.LanMain\r?$/m.test(manifest), 'LAN entry point is missing')
-    ensure(await digest(join(check, 'db/migration/V1__baseline.sql')) ===
-      await digest(join(repo, 'backend/src/main/resources/V1__baseline.sql')), 'Baseline differs from the verified source')
+    for (const file of migrations) {
+      ensure(await digest(join(check, 'db/migration', file)) ===
+        await digest(join(repo, 'backend/src/main/resources', file)), 'Changed migration: ' + file)
+    }
     for (const [name, source] of expected) {
       ensure(await digest(source) === await digest(join(check, name)), 'Changed JAR resource: ' + name)
     }

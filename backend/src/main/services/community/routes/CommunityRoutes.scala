@@ -9,32 +9,22 @@ import sttp.model.StatusCode
 import sttp.tapir.*
 
 object CommunityRoutes:
-  private def getCommunityInfo: ApiRoute =
-    ApiRoute.publicLive[Unit, CommunityInfo, CommunityInfo, GetCommunityInfoMessage](
-      endpoint.get.in("api" / "v1" / "community" / "info")
-        .errorOut(HttpErrors.output)
-        .out(JsonConventions.jsonBody[CommunityInfo])
-        .tag("community").summary("公开注册是否需要邀请码"),
-      web = true
-    )(_ => GetCommunityInfoMessage(), value => value)
-
   private def getGlobalChat: ApiRoute =
-    ApiRoute.secured[(Option[Long], Option[GlobalEpoch]), GlobalChatPage, GetGlobalChatMessage](
+    ApiRoute.secured[Option[GlobalLineId], GlobalChatPage, GetGlobalChatMessage](
       endpoint.get.in("api" / "v1" / "community" / "chat")
-        .in(query[Option[Long]]("after").validateOption(Validator.min(0L).and(Validator.max(JsonConventions.maxSafeInteger))))
-        .in(query[Option[GlobalEpoch]]("epoch"))
+        .in(query[Option[GlobalLineId]]("after"))
         .errorOut(HttpErrors.output)
         .out(JsonConventions.jsonBody[GlobalChatPage])
         .tag("community").summary("拉取全服消息，同步我的发言资格"),
       Access.Human, Execution.Read, web = true
     ) { (actor, request) =>
-      GetGlobalChatMessage(actor.account.id, request._1, request._2)
+      GetGlobalChatMessage(actor.account.id, request)
     }
 
   private def sayGlobal: ApiRoute =
-    ApiRoute.securedLive[GlobalSay, GlobalLine, SayGlobalMessage](
+    ApiRoute.securedLive[GlobalTextByJSON, GlobalLine, SayGlobalMessage](
       endpoint.post.in("api" / "v1" / "community" / "chat")
-        .in(JsonConventions.jsonBody[GlobalSay])
+        .in(JsonConventions.jsonBody[GlobalTextByJSON])
         .errorOut(HttpErrors.output)
         .out(JsonConventions.jsonBody[GlobalLine])
         .tag("community").summary("真人向全服发一条消息"),
@@ -60,25 +50,13 @@ object CommunityRoutes:
       endpoint.get.in("api" / "v1" / "community" / "crowds")
         .errorOut(HttpErrors.output)
         .out(JsonConventions.jsonBody[CrowdMap])
-        .tag("community").summary("统计本人所在场景的地图人群"),
+        .tag("community").summary("统计本人所在场景的其他玩家"),
       Access.Human, Execution.Read, web = true
     ) { (actor, _) =>
       GetCrowdsMessage(actor.account.id)
     }
 
-  private def setVisibility: ApiRoute =
-    ApiRoute.secured[Visibility, Visibility, SetVisibilityMessage](
-      endpoint.put.in("api" / "v1" / "community" / "visibility")
-        .in(JsonConventions.jsonBody[Visibility])
-        .errorOut(HttpErrors.output)
-        .out(JsonConventions.jsonBody[Visibility])
-        .tag("community").summary("设置本人是否参与人群统计"),
-      Access.Human, Execution.Write, web = true
-    ) { (actor, request) =>
-      SetVisibilityMessage(actor.account.id, request.invisible)
-    }
-
   val apiMessages: List[ApiRoute] = List(
-    getCommunityInfo, getGlobalChat, sayGlobal, report,
-    getCrowds, setVisibility
+    getGlobalChat, sayGlobal, report,
+    getCrowds
   )

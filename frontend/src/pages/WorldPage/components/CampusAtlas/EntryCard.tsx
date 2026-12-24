@@ -1,10 +1,10 @@
 import { useLayoutEffect, useRef, type CSSProperties } from 'react'
-import type { GameRules } from '@/apis/world/objects/GameRules'
-import type { AtlasSnapshot } from '@/apis/world/objects/apiTypes/campus/AtlasSnapshot'
-import type { ZoneCount } from '@/apis/world/objects/apiTypes/campus/ZoneCount'
+import type { GameRules } from '@/objects/world/GameRules'
+import type { AtlasSnapshot } from '@/objects/world/apiTypes/AtlasSnapshot'
+import type { ZoneCount } from '@/objects/world/apiTypes/ZoneCount'
 import { PixelButton } from '@/components/ui/PixelButton'
 import { ZoneNotes } from './ZoneNotes'
-import { zoneState } from './zoneState'
+import { zoneState } from './functions/zoneState'
 
 // 片区本身的限制（维护、满员、余额、控制权）用红字说明，其余是等待中的提示。
 const blocking = ['维护中', '已满', 'MP 不足', '请先接管角色']

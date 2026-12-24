@@ -20,50 +20,42 @@
         {
           "id": "default",
           "name": "默认形象",
-          "row": 0,
-          "access": "public"
+          "row": 0
         },
         {
           "id": "campus.runner",
           "name": "晨跑达人",
-          "row": 1,
-          "access": "public"
+          "row": 1
         },
         {
           "id": "campus.painter",
           "name": "美院画手",
-          "row": 2,
-          "access": "public"
+          "row": 2
         },
         {
           "id": "campus.coder",
           "name": "熬夜码农",
-          "row": 3,
-          "access": "public"
+          "row": 3
         },
         {
           "id": "campus.musician",
           "name": "乐队主唱",
-          "row": 4,
-          "access": "public"
+          "row": 4
         },
         {
           "id": "campus.gardener",
           "name": "草帽农学生",
-          "row": 5,
-          "access": "public"
+          "row": 5
         },
         {
           "id": "campus.cyclist",
           "name": "骑车赶早八",
-          "row": 6,
-          "access": "public"
+          "row": 6
         },
         {
           "id": "campus.dreamer",
           "name": "睡不醒星人",
-          "row": 7,
-          "access": "public"
+          "row": 7
         }
       ]
     },
@@ -74,56 +66,47 @@
         {
           "id": "agent.owl",
           "name": "夜航鸮",
-          "row": 8,
-          "access": "restricted"
+          "row": 8
         },
         {
           "id": "agent.codex",
           "name": "Codex",
-          "row": 9,
-          "access": "public"
+          "row": 9
         },
         {
           "id": "agent.claude-code",
           "name": "Claude Code",
-          "row": 10,
-          "access": "public"
+          "row": 10
         },
         {
           "id": "agent.cursor",
           "name": "Cursor",
-          "row": 11,
-          "access": "public"
+          "row": 11
         },
         {
           "id": "agent.copilot",
           "name": "Copilot",
-          "row": 12,
-          "access": "public"
+          "row": 12
         },
         {
           "id": "agent.openclaw",
           "name": "OpenClaw",
-          "row": 13,
-          "access": "public"
+          "row": 13
         },
         {
           "id": "agent.manus",
           "name": "Manus",
-          "row": 14,
-          "access": "public"
+          "row": 14
         },
         {
           "id": "agent.trae",
           "name": "TRAE",
-          "row": 15,
-          "access": "public"
+          "row": 15
         },
         {
           "id": "agent.windsurf",
           "name": "Windsurf",
-          "row": 16,
-          "access": "public"
+          "row": 16
         }
       ]
     },
@@ -134,26 +117,22 @@
         {
           "id": "yellow.pomelo",
           "name": "柚墩墩",
-          "row": 17,
-          "access": "public"
+          "row": 17
         },
         {
           "id": "yellow.goggles",
           "name": "泡泡蛙",
-          "row": 18,
-          "access": "public"
+          "row": 18
         },
         {
           "id": "yellow.yolk",
           "name": "溏心蛋",
-          "row": 19,
-          "access": "public"
+          "row": 19
         },
         {
           "id": "yellow.sparrow",
           "name": "打包啾",
-          "row": 20,
-          "access": "public"
+          "row": 20
         }
       ]
     },
@@ -164,50 +143,42 @@
         {
           "id": "model.gpt",
           "name": "GPT",
-          "row": 21,
-          "access": "public"
+          "row": 21
         },
         {
           "id": "model.claude",
           "name": "Claude",
-          "row": 22,
-          "access": "public"
+          "row": 22
         },
         {
           "id": "model.gemini",
           "name": "Gemini",
-          "row": 23,
-          "access": "public"
+          "row": 23
         },
         {
           "id": "model.deepseek",
           "name": "DeepSeek",
-          "row": 24,
-          "access": "public"
+          "row": 24
         },
         {
           "id": "model.qwen",
           "name": "通义千问",
-          "row": 25,
-          "access": "public"
+          "row": 25
         },
         {
           "id": "model.kimi",
           "name": "Kimi",
-          "row": 26,
-          "access": "public"
+          "row": 26
         },
         {
           "id": "model.glm",
           "name": "智谱 GLM",
-          "row": 27,
-          "access": "public"
+          "row": 27
         },
         {
           "id": "model.doubao",
           "name": "豆包",
-          "row": 28,
-          "access": "public"
+          "row": 28
         }
       ]
     }

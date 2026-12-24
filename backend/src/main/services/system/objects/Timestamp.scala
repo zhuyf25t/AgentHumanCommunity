@@ -5,30 +5,31 @@ import doobie.Meta
 import java.time.Instant
 import java.time.format.DateTimeFormatterBuilder
 import java.time.temporal.ChronoUnit
-import scala.util.{Try}
-import services.system.objects.JsonConventions.given
-import sttp.tapir.{Schema}
+import scala.util.Try
+import sttp.tapir.Schema
 
-opaque type Timestamp = Instant
+final case class Timestamp private (value: Instant):
+  require(value != null && value == value.truncatedTo(ChronoUnit.MILLIS), "Invalid Timestamp")
+  override def toString: String = value.toString
+  private[services] def toInstant: Instant = value
+  def plusMillis(n: Long): Timestamp = Timestamp.fromInstant(value.plusMillis(n))
+  def plusSeconds(n: Long): Timestamp = Timestamp.fromInstant(value.plusSeconds(n))
+  def iso: String = Timestamp.format.format(value)
+  def isBefore(other: Timestamp): Boolean = value.isBefore(other.value)
 
 object Timestamp:
   private val format = new DateTimeFormatterBuilder()
     .appendInstant(3).toFormatter
   def fromInstant(value: Instant): Timestamp =
-    value.truncatedTo(ChronoUnit.MILLIS)
+    Timestamp(value.truncatedTo(ChronoUnit.MILLIS))
   def parse(raw: String): Either[String, Timestamp] =
     Try(Instant.parse(raw)).toEither.left.map(_ => "Invalid timestamp")
       .map(fromInstant)
-  extension (t: Timestamp)
-    private[services] def toInstant: Instant = t
-    def plusMillis(n: Long): Timestamp = fromInstant(t.plusMillis(n))
-    def iso: String = format.format(t)
-    def plusSeconds(n: Long): Timestamp = fromInstant(t.plusSeconds(n))
-    def isBefore(other: Timestamp): Boolean = t.compareTo(other) < 0
+
   given Ordering[Timestamp] = Ordering.fromLessThan((a, b) => a.isBefore(b))
 
   private[services] given Meta[Timestamp] =
-    doobie.postgres.implicits.JavaInstantMeta.timap[Timestamp](fromInstant)(t => t)
+    doobie.postgres.implicits.JavaInstantMeta.timap[Timestamp](fromInstant)(_.value)
 
   given Encoder[Timestamp] = Encoder.encodeString.contramap(_.iso)
   given Decoder[Timestamp] = Decoder.decodeString.emap(parse)

@@ -4,23 +4,23 @@ import { act, fireEvent, render, renderHook, screen } from "@testing-library/rea
 import { MemoryRouter } from "react-router"
 import { expect, it, vi } from "vitest"
 import { BrowseDirectoryAPI } from "../../src/apis/profile/BrowseDirectoryAPI"
-import { DirectoryPageSchema, type DirectoryPage } from "../../src/apis/profile/objects/apiTypes/DirectoryPage"
-import { RelationsSchema } from "../../src/apis/social/objects/apiTypes/Relations"
-import { getSessionSnap } from "../../src/app/session/sessionStore"
+import { DirectoryPageSchema, type DirectoryPage } from "../../src/objects/profile/apiTypes/DirectoryPage"
+import { RelationsSchema } from "../../src/objects/social/apiTypes/Relations"
+import { getSessionSnap } from "../../src/system/session/sessionStore"
 import { DirectorySearch } from "../../src/pages/DirectoryPage/components/DirectorySearch"
 import { PlayerCards } from "../../src/pages/DirectoryPage/components/PlayerCards"
 import { directoryRelation } from "../../src/pages/DirectoryPage/functions/directoryRelation"
 import { searchTerm } from "../../src/pages/DirectoryPage/functions/directorySearch"
 import { DirectoryPlaceSchema } from "../../src/pages/DirectoryPage/objects/DirectoryPlace"
-import { useDirectory } from "../../src/pages/DirectoryPage/useDirectory"
-import type { Outcome } from "../../src/platform/http/Outcome"
+import { useDirectory } from "../../src/pages/DirectoryPage/hooks/useDirectory"
+import type { Outcome } from "../../src/system/api/Outcome"
 import { card, deferred, login, me, now, offline, ok, other, pageFixture, tick } from "./webPeopleFixture"
 
-vi.mock("../../src/platform/art/spriteAtlas", () => ({
+vi.mock("../../src/system/art/spriteAtlas", () => ({
   readSpriteAtlas: () => null,
   subscribeSpriteAtlas: () => () => {}
 }))
-vi.mock("../../src/features/profile/components/SpriteFace", () => ({ SpriteFace: () => null }))
+vi.mock("../../src/pages/components/profile/SpriteFace", () => ({ SpriteFace: () => null }))
 pageFixture()
 
 function page(prefix: string) {

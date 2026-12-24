@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { setTimeout } from 'node:timers/promises'
-import { SaveAsGroupRequestSchema } from '../src/apis/social/objects/apiTypes/groups/SaveAsGroupRequest'
+import { SaveAsGroupRequestSchema } from '../src/objects/social/apiTypes/SaveAsGroupRequest'
 import { acquaint, conversationItem, history, home, relations, send } from './friends'
 import { api, status, submit } from './http'
 import { current, disconnected, requireValue, waitForRole, withPlayers, type Fixture } from './players'
@@ -72,20 +72,18 @@ async function group({ browser, baseURL }: Fixture) {
     await a.getByTestId('circle-name-input').fill('午后散步')
     await submit(a, 'CreateCircle', () => a.getByTestId('circle-draw-confirm').click())
     const circle = requireValue((await relations(a)).circles[0], '未收到圈')
-    for (const invited of [b, c, d]) {
-      const prompt = invited.locator('[data-testid="invitation-prompt"][data-subject="ToCircle"]')
-      await submit(invited, 'RespondCircle', () => prompt.getByTestId('invitation-accept').click())
-    }
     const input = SaveAsGroupRequestSchema.parse({ circle: circle.id, name: '周末散步群' })
+    await submit(b, 'JoinCircle', () => b.getByTestId('circle-join').click())
     expect([400, 403, 409, 422]).toContain(await status(a.context(), { operation: 'SaveAsGroup', input }))
+    for (const attendee of [c, d]) {
+      await submit(attendee, 'JoinCircle', () => attendee.getByTestId('circle-join').click())
+    }
     if (await a.getByTestId('chat-toggle').getAttribute('aria-expanded') !== 'true') {
       await a.getByTestId('chat-toggle').click()
     }
     await conversationItem(a, circle.conversation).click()
     await send(a, '欢迎大家')
-    await expect.poll(async () => (await relations(a)).circles[0]?.phase.kind, {
-      timeout: 115_000, intervals: [1000, 2000]
-    }).toBe('Settled')
+    await expect.poll(async () => (await relations(a)).circles[0]?.phase.kind).toBe('Settled')
     const group = await api(a.context(), { operation: 'SaveAsGroup', input })
     expect(group.phase.kind).toBe('Voting')
     for (const voter of [b, c]) {

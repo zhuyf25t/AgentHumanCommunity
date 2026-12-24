@@ -13,7 +13,7 @@ import services.world.utils.{Movement, Occupancy, Vision, WorldEdit}
 
 /** 在视野内接续一条新路线。 */
 final case class MoveToMessage(
-  actor: Actor, expected: WorldRevision, target: Tile,
+  actor: Actor, expected: AvatarRevision, target: Tile,
   pilot: PilotLeaseId
 )(using world: WorldRuntime, realtime: RealtimeRuntime)
     extends APIMessage[Either[CommandError, MoveTicket]]:
@@ -25,7 +25,7 @@ final case class MoveToMessage(
       _ <- authorize(connection, actor, Some(pilot), expected)
       now <- prepare(connection, edit, Set(account), lockRows = false)
       state <- lift(edit.view)
-      _ <- version(state, account, expected)
+      _ <- requireRevision(state, account, expected)
       avatar <- present(state, account)
       _ <- controlled(state, account, actor.via, now, world.rules)
       scene <- openScene(edit, avatar.state.scene)
@@ -41,6 +41,6 @@ final case class MoveToMessage(
           (Map(account -> Some(updated)), MoveTicket(path.length, arrival))
         }
       })
-      _ <- lift(edit.rotate(account))
-      _ <- lift(edit.renew(account, now))
+      _ <- lift(edit.renewRevision(account))
+      _ <- lift(edit.renewManualControl(account, now))
     yield ticket).value

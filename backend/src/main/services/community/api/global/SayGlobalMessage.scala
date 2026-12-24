@@ -1,13 +1,14 @@
 package services.community.api
 
 import cats.effect.IO
-import services.community.objects.{GlobalLine, GlobalSpeechGate, GlobalText}
+import java.util.UUID
+import services.community.objects.{GlobalLine, GlobalLineId, GlobalSpeechGate, GlobalText}
 import services.community.utils.GlobalChatBuffer
 import services.identity.objects.{Actor, ActorKind}
 import services.system.api.{APIMessage, Connection, LiveCapable, Transactions}
 import services.system.objects.{CommandError, ForbiddenReason, Timestamp}
 
-/** Release the short gate transaction before allocating the sequence in shared memory. */
+/** 先检查发言资格，再把消息追加到公屏。 */
 final case class SayGlobalMessage(actor: Actor, text: GlobalText)
     (using runtime: CommunityRuntime, tx: Transactions)
     extends APIMessage[Either[CommandError, GlobalLine]] with LiveCapable:
@@ -25,6 +26,8 @@ final case class SayGlobalMessage(actor: Actor, text: GlobalText)
           for
             now <- IO.realTimeInstant.map(Timestamp.fromInstant)
             tick <- IO.monotonic
-            result <- runtime.window.modify(GlobalChatBuffer.append(_, actor, text, now, tick.toMillis))
+            id <- IO(GlobalLineId(UUID.randomUUID()))
+            line = GlobalLine(id, actor.account.id, actor.account.handle, text, now)
+            result <- runtime.window.modify(GlobalChatBuffer.append(_, line, tick.toMillis))
           yield result
       }

@@ -31,11 +31,11 @@ final case class ConsumeWorldNoticeMessage(notice: WorldNotice)(
     notice match
       case WorldNotice.Done(account, revision, reason, at) =>
         connection.afterCommit(history(account, AgentEvent.BodyDone(revision, reason), at)).as(Right(()))
-      case WorldNotice.Hit(target, by, handle, hp, witnesses, at) =>
+      case WorldNotice.Hit(target, by, handle, hp, visibleTo, at) =>
         val feedback: Event.World = Event.World(WorldEvent.Repelled(target, by, hp))
         connection.afterCommit(
           history(target, AgentEvent.Hit(handle, hp), at) *>
-            publish(BusItem.Domain(witnesses, feedback)) *>
+            publish(BusItem.Domain(visibleTo, feedback)) *>
             publish(BusItem.SelfChanged(target)) *> publish(BusItem.SelfChanged(by))
         ).as(Right(()))
       case WorldNotice.Sight(account, revision, visible, at, since) =>

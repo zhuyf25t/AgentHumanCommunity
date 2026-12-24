@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { gunzipSync } from 'node:zlib'
 import { checkInspect, parseCampus, readGrid, verifyPortals, type Campus, type Grid } from './campus.mts'
 import { checkIndex, renderCharacters } from './characters.mts'
-import { ensure, json, label, parseJson, readBytes, readJson, record, releasePattern, repo, skinPattern, utf8 } from './files.mts'
+import { ensure, id, json, label, list, parseJson, readBytes, readJson, record, releasePattern, repo, skinPattern, utf8 } from './files.mts'
 import { checkRegions } from './geometry.mts'
 import { enumerate, manifest, verifyManifest, type Files } from './manifest.mts'
 import { decodePng } from './png.mjs'
@@ -13,6 +13,16 @@ const imageFile = 'public/characters/characters.png'
 const indexFile = 'public/characters/characters.json'
 const atlasFile = 'public/atlas/campus.png'
 const regionsFile = 'public/atlas/regions.json'
+
+// 本次开服的唯一片区清单。保留完整创作源稿，交付包只带选中的地图、门和总图热区。
+const openZones = new Set(['auditorium', 'jinchunyuan', 'old-gate'])
+
+function openingCampus(source: Campus): Campus {
+  const zones = source.zones.filter(zone => openZones.has(zone.id))
+    .map(zone => ({ ...zone, capacity: 50, initiallyOpen: true }))
+  ensure(zones.length === openZones.size, '开服片区在校园源稿中缺失')
+  return { zones, scenes: source.scenes.filter(scene => openZones.has(scene.zoneId)) }
+}
 
 function expected(campus: Campus) {
   const paths = new Set(['campus.json', 'ATTRIBUTION.md', imageFile, indexFile, atlasFile, regionsFile])
@@ -136,10 +146,19 @@ export async function buildRelease(root: string) {
   const files = new Map<string, Buffer>()
   const campusBytes = await readBytes(root, 'campus.json')
   files.set('campus.json',campusBytes)
-  const campus = parseCampus(value(files,'campus.json'))
+  const full = parseCampus(value(files, 'campus.json'))
+  const opening = basename(root) === 'thu'
+  const campus = opening ? openingCampus(full) : full
+  if (opening) files.set('campus.json', Buffer.from(json(campus)))
   for (const path of expected(campus)) {
     if (path === 'campus.json' || (path.startsWith('public/') && (path.endsWith('/map.tmj') || path.endsWith('/portals.json')))) continue
     files.set(path,await readBytes(root,path.replace(/^public\//,'')))
+  }
+  if (opening) {
+    const atlas = record(value(files, regionsFile), regionsFile)
+    const regions = list(atlas.regions, regionsFile).filter(region =>
+      openZones.has(id(record(region, regionsFile).zoneId, 'region.zoneId')))
+    files.set(regionsFile, Buffer.from(json({ ...atlas, regions })))
   }
   const maps = grids(campus,files)
   for (const [scene,grid] of maps) {

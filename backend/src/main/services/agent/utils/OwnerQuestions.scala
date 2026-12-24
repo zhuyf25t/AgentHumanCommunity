@@ -73,7 +73,7 @@ private[agent] object OwnerQuestions:
     tx: Transactions): IO[Either[CommandError, Unit]] =
     val allocate = key match
       case None => IO(AskId.fromGenerated(UUID.randomUUID()))
-      case Some(k) => IO.fromEither(AskId.fromRetryKey(k).left.map(new IllegalStateException(_)))
+      case Some(k) => IO.pure(AskId.fromRetryKey(k))
     allocate.flatMap { id =>
       change[Either[CommandError, Unit]](account, now) { (box, at) =>
         val inbox = box.inbox

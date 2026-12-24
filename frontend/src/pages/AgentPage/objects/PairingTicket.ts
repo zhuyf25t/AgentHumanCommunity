@@ -1,5 +1,5 @@
-import { type AccountId } from '../../../apis/identity/objects/AccountId'
-import { type PairingCodeIssued } from '../../../apis/identity/objects/apiTypes/PairingCodeIssued'
+import { type AccountId } from '@/objects/identity/AccountId'
+import { type PairingCodeIssued } from '@/objects/identity/apiTypes/PairingCodeIssued'
 
 export type PairingTicket =
   | { kind: "issued"; owner: AccountId; issued: PairingCodeIssued; wasPaired: boolean }

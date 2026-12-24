@@ -73,12 +73,12 @@ final class GroupSpec extends munit.CatsEffectSuite:
     table { c =>
       val ids = actors.map(_.account.id).toList
       val center = Location(valid(SceneId.parse("auditorium")), Tile(12, 8))
-      val phase = CirclePhase.Settled(Openness.Closed)
+      val phase = CirclePhase.Settled
       for
         now <- clock
         source = Circle(CircleId.fromGenerated(UUID.randomUUID()), chat, ids.head, center, name,
           CirclePhase.Proposed(now.plusSeconds(60)), ids)
-        _ <- ConversationTable.create(c, source.conversation, ConversationCategory.Circle, now)
+        _ <- ConversationTable.create(c, source.conversation, ConversationKind.InCircle(source.id), now)
         _ <- CircleTable.create(c, source, IdempotencyKey.fromGenerated(UUID.randomUUID()), ActorKind.Human, now)
         _ <- ids.traverse_(id => CircleMemberTable.addMember(c, source.id, id, now))
         _ <- CircleTable.setPhase(c, source.id, phase)
@@ -94,7 +94,7 @@ final class GroupSpec extends munit.CatsEffectSuite:
       val candidate = Group(GroupId.fromGenerated(UUID.randomUUID()), chat, name, source.creator, members,
         GroupPhase.Voting(deadline, GameRules.groupMinMembers))
       for
-        _ <- ConversationTable.create(c, candidate.conversation, ConversationCategory.Group, at)
+        _ <- ConversationTable.create(c, candidate.conversation, ConversationKind.InGroup(candidate.id), at)
         _ <- GroupTable.create(c, candidate, source.id, deadline, GameRules.groupMinMembers, at)
         _ <- members.traverse_(id => GroupMemberTable.join(c, candidate.id, id, at))
         duplicate <- GroupMemberTable.join(c, candidate.id, source.creator, deadline)
@@ -110,7 +110,7 @@ final class GroupSpec extends munit.CatsEffectSuite:
       val to = y.account.id
       for
         at <- clock
-        _ <- ConversationTable.create(c, conversation, ConversationCategory.Direct, at)
+        _ <- ConversationTable.create(c, conversation, ConversationKind.Direct, at)
         _ <- FriendshipTable.befriend(c, me, to, conversation, at, at.plusSeconds(3600))
         promoted <- FriendshipTable.promote(c, me, to, at)
       yield assert(promoted)

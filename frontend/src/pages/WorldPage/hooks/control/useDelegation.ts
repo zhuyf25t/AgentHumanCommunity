@@ -1,10 +1,10 @@
 import { useLayoutEffect, useReducer, useRef, useState } from 'react'
-import type { AccountId } from '@/apis/identity/objects/AccountId'
-import type { ControlChoice } from '@/apis/world/objects/apiTypes/control/ControlChoice'
-import { SetDelegationAPI } from '@/apis/world/control/SetDelegationAPI'
-import { expireSession, getSessionVersion, isAccount } from '@/app/session/sessionStore'
-import { getLiveWorldSnap, useLiveWorldSelect } from '@/features/world/stores/liveWorldStore'
-import type { CommandState } from '@/platform/async/CommandState'
+import type { AccountId } from '@/objects/identity/AccountId'
+import type { ControlChoice } from '@/objects/world/apiTypes/ControlChoice'
+import { SetDelegationAPI } from '@/apis/world/SetDelegationAPI'
+import { expireSession, getSessionVersion, isAccount } from '@/system/session/sessionStore'
+import { getLiveWorldSnap, useLiveWorldSelect } from '@/pages/stores/world/liveWorldStore'
+import type { CommandState } from '@/system/async/CommandState'
 
 export function useDelegation(accountId: AccountId | null): {
   command: CommandState<void>

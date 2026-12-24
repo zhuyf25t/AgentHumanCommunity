@@ -82,20 +82,20 @@ private[services] object BoundaryHttp:
       campus <- CampusFixtures.withDoors
       config = AppConfig(ipv4"127.0.0.1", port"0", origin, db, cookieSecure = false,
         assetRoot = Some(campus), rateUnauthPerMin = 10, mode = DeploymentMode.Development,
-        trustProxy = false, serveWeb = false, inviteRequired = false)
+        trustProxy = false, serveWeb = false)
       pool <- Database.resource(db)
       tx <- Transactions.resource(pool)
       rt <- Main.runtime(config, tx)
       _ <-
         if timers then
           Main.background(tx, rt.bus)(
-            using rt.world, rt.realtime, rt.social, rt.agent, rt.community, rt.art, rt.locks)
+            using rt.world, rt.realtime, rt.agent, rt.community, rt.art, rt.locks)
         else Resource.pure[IO, Unit](())
       clock <- Resource.eval(Ref.of[IO, Long](0L))
       limiter <- Resource.eval(RateLimiter.create(clock.get, maxKeys = 1000))
       build = (cfg: AppConfig, transactions: Transactions, health: IO[Boolean]) =>
         ApiRouter.httpApp(cfg, transactions, limiter, health)(
-          using rt.world, rt.realtime, rt.social, rt.agent, rt.community, rt.art, rt.locks)
+          using rt.world, rt.realtime, rt.agent, rt.community, rt.art, rt.locks)
       server <- HttpServer.resource(config, build(config, tx, Database.health(pool)))
       client <- Resource.eval(IO.blocking(HttpClient.newBuilder()
         .connectTimeout(Duration.ofSeconds(8)).version(HttpClient.Version.HTTP_1_1).build()))

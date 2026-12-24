@@ -1,4 +1,4 @@
-import type { Tile } from '../../../../../apis/world/objects/Tile'
+import type { Tile } from '@/objects/world/Tile'
 import { tileCenter } from '../../../functions/map/camera'
 import type { Chase } from '../objects/Chase'
 

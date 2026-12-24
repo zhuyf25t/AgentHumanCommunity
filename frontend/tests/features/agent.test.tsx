@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { AnswerAskAPI } from '../../src/apis/agent/asks/AnswerAskAPI'
-import { GetAsksAPI } from '../../src/apis/agent/asks/GetAsksAPI'
-import { OwnerAskSchema, type OwnerAsk } from '../../src/apis/agent/objects/owner/OwnerAsk'
-import { AskCards } from '../../src/features/agent/AskCards'
-import { selectAnswer } from '../../src/features/agent/answerAsk'
-import { addAsk, beginAskRead, clearAsks, getAsksSnap, removeAsk } from '../../src/features/agent/askStore'
-import { useLoadAsks } from '../../src/features/agent/useLoadAsks'
-import type { Outcome } from '../../src/platform/http/Outcome'
+import { AnswerAskAPI } from '../../src/apis/agent/AnswerAskAPI'
+import { GetAsksAPI } from '../../src/apis/agent/GetAsksAPI'
+import { OwnerAskSchema, type OwnerAsk } from '../../src/objects/agent/OwnerAsk'
+import { AskCards } from '../../src/pages/components/agent/AskCards'
+import { selectAnswer } from '../../src/pages/functions/agent/answerAsk'
+import { addAsk, beginAskRead, clearAsks, getAsksSnap, removeAsk } from '../../src/pages/stores/agent/askStore'
+import { useLoadAsks } from '../../src/pages/hooks/agent/useLoadAsks'
+import type { Outcome } from '../../src/system/api/Outcome'
 import { another, at, delayed, login, me, now, uuid } from './socialFixtures'
 
 const first = OwnerAskSchema.parse({

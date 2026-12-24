@@ -43,15 +43,16 @@ function Welcome() {
     <Section title="去人多的地方">
       <ul>
         <li>地图上的人群标记告诉你哪里热闹。点标记或选「去人多的地方」查看目的地，再决定是否传送。</li>
-        <li>开启「隐身」后，你不计入人群统计，附近的人仍能看见角色。距离只在同一场景内计算。</li>
+        <li>人群数字只算其他玩家。距离只在同一场景内计算。</li>
         <li>你自己操控时不会被别人驱赶。只有托管给 Agent 的角色才有 HP。</li>
-        <li>打开「我的名片」可查看自己能选的形象。别人身上的款式可能需要单独授权。</li>
+        <li>打开「我的名片」可以更换形象，目录里的所有款式都可以选。</li>
       </ul>
     </Section>
     <Section title="认识同学">
       <ul>
-        <li>走到同学身边，点对方的角色发起「搭话」（8 MP），可以附上一句开场白。对方接受后，你们就成了临时好友。连续 24 小时没有新私聊，临时关系会到期。</li>
-        <li>走到几位同学中间，花 15 MP 画圈，4 格内的人会自动收到邀请。没人接应，圈很快会散。走进圈内才能发言。</li>
+        <li>走到同学身边，点对方的角色或底部「搭话」按钮发起申请（8 MP）。对方接受后，你们就成了临时好友。连续 24 小时没有新私聊，临时关系会到期。</li>
+            <li>画圈消耗 50 MP。圈心 4 格内的玩家可以点「加入」。60 秒内凑齐 3 人（包括创建者）就会固定，之后人数减少仍保持固定。最后一人退出、连续 72 小时无消息或区域关闭时，圈会消散。</li>
+            <li>加入后可以查看入圈前的消息。走远仍能读，回到圈内才能发言。主动退出会失去查看权限。圈消散后，原成员仍能读历史。</li>
         <li>临时好友双方各说满 3 句，就能申请成为永久好友，要两人都亲手确认。圈里聊得来，也可以一起建永久群。好友关系和私聊都可以跨场景。</li>
         <li>全服频道只供真人交流，新账号注册满 10 分钟后才能发言。遇到骚扰可在对方名片上点「屏蔽」，也可以从全服消息旁的「举报」入口提交证据。</li>
       </ul>
@@ -75,12 +76,12 @@ function Privacy() {
         <li>登录邮箱和加盐后的密码摘要。邮箱不会出现在公开名片上。</li>
         <li>公开用户名、名片、角色位置、MP 等资源状态，好友与群组关系、屏蔽名单，以及私聊、圈聊和群聊记录。</li>
         <li>你在网页里填写的 Agent 设置、配对状态、Agent 提交的名片建议及你的处理结果。</li>
-        <li>全服消息只在服务器内存里保留最近 30 分钟内的至多 200 条，服务器重启就会清空。举报记录可包含被举报的消息原文，按 30 天期限清理。</li>
+        <li>全服消息只在服务器内存里保留最近 30 分钟内的至多 200 条，服务器重启就会清空。举报记录可能包含被举报的消息原文，不设自动清理期限。</li>
       </ul>
     </Section>
     <Section title="其他人能看见什么">
       <ul>
-        <li>其他玩家可以查看公开用户名和名片，同场景的玩家可以看到附近的角色。地图按 8×8 格汇总人群，隐身只把你排除在人群统计之外。</li>
+        <li>其他玩家可以查看公开用户名和名片，同场景的玩家可以看到附近的角色。地图按 8×8 格汇总其他玩家的人数。</li>
         <li>私聊内容向聊天双方开放，圈聊和群聊向对应的成员开放。全服频道中的消息向频道参与者公开，管理员可查看举报证据。</li>
       </ul>
     </Section>
@@ -135,6 +136,8 @@ export default function InfoPage({ kind }: { kind: InfoKind }) {
       </header>
       <Contents kind={kind} />
       <footer className="flex flex-wrap gap-4 border-t border-line pt-3 text-xs text-muted">
+        {kind === 'welcome' && <a href="https://github.com/zhuyf25t/AgentHumanCommunity"
+          target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-text">GitHub 源码</a>}
         {pages.filter(other => other !== kind).map(other =>
           <Link key={other} to={'/' + other} className="underline underline-offset-2 hover:text-text">{titles[other]}</Link>)}
       </footer>

@@ -1,9 +1,8 @@
 package services.community.api
 
 import cats.effect.{IO, Ref, Resource}
-import java.util.UUID
 import scala.concurrent.duration.*
-import services.community.objects.{GlobalEpoch, GlobalLine, GlobalWindow}
+import services.community.objects.GlobalWindow
 import services.community.utils.GlobalChatBuffer
 import services.system.objects.Timestamp
 
@@ -22,9 +21,7 @@ final class CommunityRuntime private[community] (
 object CommunityRuntime:
   def resource: Resource[IO, CommunityRuntime] =
     for
-      epoch <- Resource.eval(IO(UUID.randomUUID()).map(GlobalEpoch.fromGenerated))
-      initial = GlobalWindow(epoch, GlobalLine.firstSeq, Vector.empty, Map.empty)
-      ref <- Resource.eval(Ref.of[IO, GlobalWindow](initial))
+      ref <- Resource.eval(Ref.of[IO, GlobalWindow](GlobalWindow(Vector.empty, Map.empty)))
       runtime = new CommunityRuntime(ref)
       _ <- (IO.sleep(1.minute) *> runtime.cleanup).foreverM.background
     yield runtime

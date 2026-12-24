@@ -1,6 +1,6 @@
-import { TileSchema, type Tile } from '@/apis/world/objects/Tile'
-import type { Facing } from '@/apis/world/objects/movement/Facing'
-import type { WalkSeq } from '@/apis/world/objects/movement/WalkSeq'
+import { TileSchema, type Tile } from '@/objects/world/Tile'
+import type { Facing } from '@/objects/world/Facing'
+import type { WalkSeq } from '@/objects/world/WalkSeq'
 import type { Pos } from '../../objects/map/Pos'
 import type { PendingStep } from '../../objects/PendingStep'
 

@@ -1,12 +1,12 @@
-import type { AccountId } from '../../apis/identity/objects/AccountId'
-import { HubLayout } from '../../app/navigation/HubLayout'
-import { NeedLogin } from '../../app/navigation/NeedLogin'
-import { usePageTitle } from '../../app/navigation/usePageTitle'
-import { getSessionVersion, useSession } from '../../app/session/sessionStore'
-import { ChatDock } from '../../features/chat/ChatDock'
-import { showDockView } from '../../features/chat/chatStore'
-import type { DockView } from '../../features/chat/objects/DockView'
-import { useHome } from './useHome'
+import type { AccountId } from '../../objects/identity/AccountId'
+import { HubLayout } from '../components/navigation/HubLayout'
+import { NeedLogin } from '../components/navigation/NeedLogin'
+import { usePageTitle } from '../hooks/navigation/usePageTitle'
+import { getSessionVersion, useSession } from '../../system/session/sessionStore'
+import { ChatDock } from '../components/chat/ChatDock'
+import { showDockView } from '../stores/chat/chatStore'
+import type { DockView } from '../objects/chat/DockView'
+import { useHome } from './hooks/useHome'
 
 const viewTitles: Readonly<Record<DockView, string>> = { list: '消息', contacts: '通讯录', requests: '请求' }
 

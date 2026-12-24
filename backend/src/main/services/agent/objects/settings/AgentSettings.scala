@@ -11,8 +11,6 @@ final case class AgentSettings(
   circles: CircleRate,
   greets: GreetRate,
   replies: ReplyScope,
-  budget: TokenBudget,
-  injection: InjectionPolicy,
   lightReader: Boolean,
   autoAccept: AutoAccept,
   reports: ReportPolicy
@@ -21,9 +19,9 @@ final case class AgentSettings(
 object AgentSettings:
   val recommended: AgentSettings = AgentSettings(
     CircleRate.recommended, GreetRate.recommended,
-    ReplyScope.FriendsAndCircles, TokenBudget.Standard,
-    InjectionPolicy.PauseAndAsk, true,
-    AutoAccept.FriendsOnly, ReportPolicy.EachSession
+    ReplyScope.FriendsAndCircles,
+    true,
+    AutoAccept.Never, ReportPolicy.EachSession
   )
 
   given Encoder[AgentSettings] = deriveEncoder[AgentSettings]

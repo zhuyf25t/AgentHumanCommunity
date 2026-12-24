@@ -7,12 +7,12 @@ import services.chat.objects.{AccessMode, ConversationId, ConversationKind}
 import services.chat.tables.ConversationTable
 import services.identity.objects.{AccountId, Actor}
 import services.identity.tables.AccountTable
-import services.social.objects.{Circle, CirclePhase}
+import services.social.objects.Circle
 import services.social.tables.{CircleTable, FriendshipTable, GroupTable}
-import services.social.utils.CircleRules
+import services.social.utils.{CircleAccess, CircleRules}
 import services.system.api.{APIMessage, Connection}
 import services.system.objects.{CommandError, ConflictReason, ForbiddenReason, Timestamp}
-import services.world.api.{CheckSocialMessage, GetAvatarsMessage, GetWorldInfoMessage, WorldRuntime}
+import services.world.api.{CheckSocialMessage, GetAvatarLocationsMessage, WorldRuntime}
 
 /** Read access follows membership. Writes pin the relationship before settling the sender's movement. */
 final case class CheckConversationAccessMessage(
@@ -23,7 +23,7 @@ final case class CheckConversationAccessMessage(
 
   override def plan(connection: Connection): IO[Either[CommandError, ConversationKind]] =
     (for
-      _ <- if mode == AccessMode.Write then EitherT(GetWorldInfoMessage().plan(connection)).void
+      _ <- if mode == AccessMode.Write then EitherT.liftF[IO, CommandError, Unit](world.pinArt(connection).void)
            else EitherT.pure[IO, CommandError](())
       exists <- EitherT.liftF(ConversationTable.exists(connection, conversation))
       _ <- EitherT.cond[IO](exists, (), CommandError.NotFound("conversation"))
@@ -64,7 +64,8 @@ final case class CheckConversationAccessMessage(
       for
         current <- EitherT.fromOptionF(CircleTable.lock(connection, initial.id), denied)
         _ <- EitherT.cond[IO](current.conversation == conversation && current.members.contains(me), (), denied)
-        _ <- EitherT.cond[IO](current.phase != CirclePhase.Dissolved, (),
+        now <- EitherT.liftF(CircleAccess.now)
+        _ <- EitherT.cond[IO](CircleRules.active(current.phase, now), (),
           CommandError.Conflict(ConflictReason.CircleDissolved))
         snap <- EitherT.liftF(world.pinArt(connection))
         _ <- EitherT.cond[IO](CircleRules.open(snap, current.center), (),
@@ -72,8 +73,8 @@ final case class CheckConversationAccessMessage(
         locked <- EitherT.liftF(AccountTable.lock(connection, me))
         _ <- EitherT.cond[IO](locked, (), denied)
         _ <- EitherT(CheckSocialMessage(me, Set(me)).plan(connection))
-        avatars <- EitherT(GetAvatarsMessage().plan(connection))
-        here = avatars.find(_.accountId == me).map(_.location)
+        locations <- EitherT(GetAvatarLocationsMessage(Set(me)).plan(connection))
+        here = locations.get(me)
         _ <- EitherT.fromEither[IO](CircleRules.inRange(current.center, here, world.gameRules))
       yield kind
 

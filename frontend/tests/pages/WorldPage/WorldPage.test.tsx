@@ -2,21 +2,21 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import * as socket from '@/apis/realtime/openWorldSocket'
-import { EventSchema } from '@/apis/realtime/objects/Event'
-import type { ServerFrame } from '@/apis/realtime/objects/apiTypes/ServerFrame'
-import type { ClientFrame } from '@/apis/realtime/objects/apiTypes/ClientFrame'
-import { CreateCircleAPI } from '@/apis/social/circles/CreateCircleAPI'
-import { EnterWorldAPI } from '@/apis/world/campus/EnterWorldAPI'
-import { LogoutAPI } from '@/apis/identity/sessions/LogoutAPI'
-import { GetAtlasAPI } from '@/apis/world/campus/GetAtlasAPI'
-import { SetDelegationAPI } from '@/apis/world/control/SetDelegationAPI'
-import { AtlasSnapshotSchema } from '@/apis/world/objects/apiTypes/campus/AtlasSnapshot'
-import { AgentGateSchema } from '@/apis/world/objects/control/AgentGate'
-import { setSession } from '@/app/session/sessionStore'
-import { resetChat } from '@/features/chat/chatStore'
-import { resetLiveWorld } from '@/features/world/stores/liveWorldStore'
-import { setWorldInfo } from '@/features/world/stores/worldStore'
+import * as socket from '@/system/api/realtime/openWorldSocket'
+import { EventSchema } from '@/objects/realtime/Event'
+import type { ServerFrame } from '@/objects/realtime/apiTypes/ServerFrame'
+import type { ClientFrame } from '@/objects/realtime/apiTypes/ClientFrame'
+import { CreateCircleAPI } from '@/apis/social/CreateCircleAPI'
+import { EnterWorldAPI } from '@/apis/world/EnterWorldAPI'
+import { LogoutAPI } from '@/apis/identity/LogoutAPI'
+import { GetAtlasAPI } from '@/apis/world/GetAtlasAPI'
+import { SetDelegationAPI } from '@/apis/world/SetDelegationAPI'
+import { AtlasSnapshotSchema } from '@/objects/world/apiTypes/AtlasSnapshot'
+import { AgentGateSchema } from '@/objects/world/AgentGate'
+import { setSession } from '@/system/session/sessionStore'
+import { resetChat } from '@/pages/stores/chat/chatStore'
+import { resetLiveWorld } from '@/pages/stores/world/liveWorldStore'
+import { setWorldInfo } from '@/pages/stores/world/worldStore'
 import WorldPage from '@/pages/WorldPage'
 import { usePilotMovement } from '@/pages/WorldPage/hooks/control/usePilotMovement'
 import { resetSeat } from '@/pages/WorldPage/hooks/control/useSeatRecovery'
@@ -25,23 +25,23 @@ import { fixtures } from '../../apis/samples'
 import { gate, grid, info, nextLease, nextRevision, revision, rules, self, signIn } from './worldFixtures'
 
 // 保留页面装配、真实世界仓库、控制与转场 Hook。隔离画布和与本组测试无关的外部 I/O。
-vi.mock('@/platform/art/resources', () => ({
+vi.mock('@/system/art/resources', () => ({
   readAssets: () => null, refreshAssets: async () => ({ release: info.release }),
   subscribeAssets: () => () => undefined, registerAssetScenes: vi.fn()
 }))
-vi.mock('@/features/world/hooks/useLoadWorldInfo', () => ({ useLoadWorldInfo: vi.fn() }))
-vi.mock('@/features/profile/usePlayerNames', () => ({ usePlayerNames: vi.fn() }))
-vi.mock('@/features/social/InviteFriend', () => ({ InviteFriend: () => null }))
-vi.mock('@/features/social/hooks/useSocialSync', () => ({ useSocialSync: () => vi.fn() }))
-vi.mock('@/features/agent/useLoadAsks', () => ({ useLoadAsks: vi.fn() }))
-vi.mock('@/features/chat/hooks/useConversation', () => ({ useConversation: () => ({ refreshHistory: vi.fn() }) }))
-vi.mock('@/features/chat/ChatDock', () => ({ ChatDock: () => <aside data-testid="chat" /> }))
+vi.mock('@/pages/hooks/world/useLoadWorldInfo', () => ({ useLoadWorldInfo: vi.fn() }))
+vi.mock('@/pages/hooks/profile/usePlayerNames', () => ({ usePlayerNames: vi.fn() }))
+vi.mock('@/pages/components/social/InviteFriend', () => ({ InviteFriend: () => null }))
+vi.mock('@/pages/hooks/social/useSocialSync', () => ({ useSocialSync: () => vi.fn() }))
+vi.mock('@/pages/hooks/agent/useLoadAsks', () => ({ useLoadAsks: vi.fn() }))
+vi.mock('@/pages/hooks/chat/useConversation', () => ({ useConversation: () => ({ refreshHistory: vi.fn() }) }))
+vi.mock('@/pages/components/chat/ChatDock', () => ({ ChatDock: () => <aside data-testid="chat" /> }))
 vi.mock('@/pages/WorldPage/hooks/useNearbyCircles', () => ({ useNearbyCircles: () => vi.fn() }))
 vi.mock('@/pages/WorldPage/hooks/useCrowds', () => ({ useCrowds: () => ({ snapshot: { kind: 'idle' } }) }))
 vi.mock('@/pages/WorldPage/hooks/useTerrainGrid', () => ({
   useTerrainGrid: () => ({ kind: 'ready', grid, art: null, warning: null })
 }))
-vi.mock('@/pages/WorldPage/components/CampusAtlas/atlasArt', () => ({
+vi.mock('@/pages/WorldPage/components/CampusAtlas/hooks/atlasArt', () => ({
   useAtlasArt: () => ({ data: null, failed: false, reload: vi.fn() })
 }))
 vi.mock('@/pages/WorldPage/components/MinimapCorner', () => ({ MinimapCorner: () => null }))

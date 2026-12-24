@@ -12,7 +12,7 @@ final class SystemConventionsSpec extends munit.FunSuite:
     val local = AppConfig(ipv4"0.0.0.0", port"8765", "http://localhost:8765",
       DbConfig("jdbc:postgresql://127.0.0.1:54321/postgres", "postgres", ""),
       cookieSecure = false, assetRoot = None, rateUnauthPerMin = 10, mode = DeploymentMode.LAN,
-      trustProxy = false, serveWeb = true, inviteRequired = false)
+      trustProxy = false, serveWeb = true)
     assertEquals(AppConfig.validate(local), Right(local))
     assert(AppConfig.validate(local.copy(trustProxy = true)).isLeft)
     assert(AppConfig.validate(local.copy(db = local.db.copy(url = "jdbc:postgresql://remote/postgres"))).isLeft)

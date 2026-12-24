@@ -10,7 +10,7 @@ import services.world.utils.WorldAction.*
 
 /** 接收一个方向，等落地再确认。 */
 final case class WalkMessage(
-  account: AccountId, expected: WorldRevision, input: WalkInput
+  account: AccountId, expected: AvatarRevision, input: WalkInput
 )(using world: WorldRuntime)
     extends APIMessage[Either[CommandError, Unit]]:
   override def plan(connection: Connection): IO[Either[CommandError, Unit]] =

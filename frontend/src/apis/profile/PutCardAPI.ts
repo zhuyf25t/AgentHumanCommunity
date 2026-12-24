@@ -1,8 +1,8 @@
 // 由 scripts/generateApis.ts 根据公开契约生成，修改契约后运行 npm run gen:api。
-import type { Outcome } from '../../platform/http/Outcome'
-import { sendRequest } from '../../platform/http/sendRequest'
-import type { CardFaceChange } from './objects/apiTypes/CardFaceChange'
-import type { PlayerCard } from './objects/PlayerCard'
+import type { Outcome } from '../../system/api/Outcome'
+import { sendRequest } from '../../system/api/sendRequest'
+import type { CardFaceChange } from '../../objects/profile/apiTypes/CardFaceChange'
+import type { PlayerCard } from '../../objects/profile/PlayerCard'
 
 // PUT /api/v1/profile/card
 export class PutCardAPI {

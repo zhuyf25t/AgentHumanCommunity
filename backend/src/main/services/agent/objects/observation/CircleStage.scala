@@ -4,7 +4,7 @@ import io.circe.{Decoder, Encoder}
 import sttp.tapir.{Schema}
 
 enum CircleStage:
-  case Proposed, Forming, Open, Closed
+  case Proposed, Settled
 
 object CircleStage:
   def toString(value: CircleStage): String = value.toString

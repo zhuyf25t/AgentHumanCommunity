@@ -2,7 +2,7 @@ import { useLayoutEffect, useState } from 'react'
 import { Dialog } from '@/components/ui/Dialog'
 import { PixelButton } from '@/components/ui/PixelButton'
 import { PixelIcon } from '@/components/ui/PixelIcon'
-import { useWorldInfo } from '@/features/world/stores/worldStore'
+import { useWorldInfo } from '@/pages/stores/world/worldStore'
 
 const place = 'flex min-h-8 min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[3px] text-[11px] whitespace-nowrap text-muted hover:bg-raise hover:text-text focus-visible:outline-2 focus-visible:outline-gold '
   + 'disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-muted @max-[540px]:min-h-10 @max-[540px]:gap-1 [@media(max-height:480px)]:min-h-10 [@media(max-height:480px)]:gap-1'

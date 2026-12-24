@@ -13,7 +13,7 @@ import { exchange, NetworkError } from './network.mjs'
 export function prepareAction(action) {
   const checked = decode('ModelAction',canonical(action))
   switch (checked.kind) {
-    case 'Say': case 'Greet': case 'DrawCircle':
+    case 'Say': case 'Acquaint': case 'DrawCircle':
       return decode('ActRequest',{ action:{ ...checked, key: randomUUID() } })
     default: return decode('ActRequest',{ action:checked })
   }
@@ -40,7 +40,7 @@ export async function getRelations(home,signal) {
 function retryKey(request) {
   if (request.tool !== 'agent.act') return request
   const action = request.action
-  if (action.kind === 'Ask' || action.kind === 'InviteTo')
+  if (action.kind === 'Ask')
     return { tool:request.tool, action, key:request.key ?? decode('IdempotencyKey',randomUUID()) }
   return request
 }

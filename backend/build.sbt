@@ -17,8 +17,7 @@ val pgBinaryVersion   = "16.16.0"
 lazy val lanResources = taskKey[File]("Stage the built frontend, map and Agent skill for the LAN jar")
 
 
-lazy val verifyBaseline = taskKey[Unit]("Validate the initial schema")
-lazy val writeBaseline = taskKey[Unit]("Build the initial schema before first release")
+lazy val verifyBaseline = taskKey[Unit]("Validate table initializers against the published migrations")
 lazy val loadTest = taskKey[Unit]("Run the isolated gateway load test")
 lazy val root = (project in file(".")).settings(
     name := "ahc-tp-backend",
@@ -35,7 +34,6 @@ lazy val root = (project in file(".")).settings(
     }.taskValue,
     scalacOptions ++= Seq("-deprecation", "-feature", "-unchecked", "-Yno-enrich-error-messages", "-Xmax-inlines:128"),
     verifyBaseline := Baseline.verify(baseDirectory.value),
-    writeBaseline := Baseline.write(baseDirectory.value),
     maxErrors := 3000,
     libraryDependencies ++= Seq(
       "org.tpolecat"                  %% "doobie-core"         % doobieVersion,

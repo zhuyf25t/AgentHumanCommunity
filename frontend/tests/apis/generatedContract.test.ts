@@ -24,10 +24,10 @@ it('同一导出在两次离线生成及磁盘内容间保持一致', {timeout: 
   const files = generateApis(http, frames)
   expect([...generateApis(http, frames)]).toEqual([...files])
   expect(await syncGenerated(frontend, files, true)).toEqual([])
-  expect(Object.keys(at(http, 'paths'))).toHaveLength(67)
-  expect(Object.values(at(http, 'paths')).flatMap(group => Object.keys(object(group, 'path')))).toHaveLength(69)
-  expect([...files.keys()].filter(name => name.endsWith('API.ts'))).toHaveLength(62)
-  expect([...files.keys()].filter(name => name.includes('/objects/'))).toHaveLength(148)
+  expect(Object.keys(at(http, 'paths'))).toHaveLength(62)
+  expect(Object.values(at(http, 'paths')).flatMap(group => Object.keys(object(group, 'path')))).toHaveLength(64)
+  expect([...files.keys()].filter(name => name.endsWith('API.ts'))).toHaveLength(57)
+  expect([...files.keys()].filter(name => name.includes('/objects/'))).toHaveLength(138)
   const pilot = readOperations(http).filter(op => op.pilot === 'human').map(op => op.operationId)
   expect(pilot).toEqual(['EnterWorld', 'LeaveWorld', 'MoveTo', 'Repel', 'Teleport', 'UsePortal'])
   expect(files.has(modelPath('ArtIndex'))).toBe(true)
@@ -41,7 +41,7 @@ it('仅调整网页公开范围时检查可以定位已有调用和索引的差�
   at(changed, 'paths', '/api/v1/lan/info', 'get')['x-web'] = false
   const diffs = await syncGenerated(frontend, generateApis(changed, frames), true)
   expect(diffs).toContain('残留 src/apis/system/GetLanInfoAPI.ts')
-  expect(diffs).toContain('变动 src/platform/http/operations.ts')
+  expect(diffs).toContain('变动 src/system/api/operations.ts')
   expect(diffs.some(path => path.includes('sendRequest'))).toBe(false)
 })
 
@@ -51,7 +51,7 @@ it('共用模型、品牌、分支和错误映射被篡改时在写入前拒绝'
   message.required = uniqueStrings(message.required, 'Message').filter(key => key !== 'flags')
   expect(() => generateApis(http, optional)).toThrow(/Message/)
   const wrongRoot = structuredClone(http)
-  at(wrongRoot, 'components', 'schemas', 'ArtIndex', 'properties', 'release').$ref = '#/components/schemas/WorldRevision'
+  at(wrongRoot, 'components', 'schemas', 'ArtIndex', 'properties', 'release').$ref = '#/components/schemas/AvatarRevision'
   expect(() => generateApis(wrongRoot, frames)).toThrow(/ArtIndex/)
   const wrongType = structuredClone(http)
   at(wrongType, 'components', 'schemas', 'PilotLeaseId')['x-brand'] = 'AccountId'

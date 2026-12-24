@@ -63,7 +63,13 @@ GRANT CONNECT ON DATABASE ahc_tp TO ahc_tp;
 GRANT USAGE, CREATE ON SCHEMA public TO ahc_tp;
 ```
 
-遇到同名库、同名角色或陌生业务表时停止并调查。Flyway 由服务端执行，首次建立 28 张业务表。不要提前执行基线、引入旧账号或存档，也不要改写已发布的 V1。
+遇到同名库、同名角色或陌生业务表时停止并调查。Flyway 由服务端执行，新库顺序应用 V1、V2、V3，最终保留 24 张业务表，另有 Flyway 历史表。不要提前执行基线、引入旧账号或存档，也不要改写已发布的 V1 或 V2。
+
+V2 移除名片的学院与校园身份两列，以及注册邀请码、皮肤授权和小地图隐身三张表。全新数据库没有归档表。若已有 V1 数据，先用原版本备份，在隔离环境验证恢复。升级只在有旧值时留下 `retired_v1`，包含退出使用的字段和旧记录，仍须按私有数据保护，应用不会查询。V2 提交后旧程序不再适用，退回应使用变更前的备份和匹配的资源包。
+
+V3 取消圈邀请、到场记录、开放开关和暂停计时，保留原成员、会话及群邀请。此前因关区暂停的圈会消散。其余未固定的圈按成员数转换，满三人固定，人数不足沿用原截止时间。原有固定圈仍固定。旧设置移除预算与注入策略，原先仅对好友圈邀请生效的自动接受选项收紧为不自动接受。若有退役的圈、邀请或回执数据，会额外留下 `retired_v2`，同样按私有数据保护。两个归档表均不计入业务表数。
+
+首次运行使用空库即可。已有数据升级前，用对应旧版本备份并在隔离副本验证。新旧问卷、聊天事件和圈子协议不同，网页、后端及 Agent 工具需一同更新。恢复旧版时使用升级前的备份及配套程序、资源。
 
 ### 每版本配置
 
@@ -75,7 +81,6 @@ GRANT USAGE, CREATE ON SCHEMA public TO ahc_tp;
 | `password` | 仅供应用角色 `ahc_tp` 使用的口令 |
 | `cluster` | 已核对的 `system_identifier` 十进制字符串 |
 | `caddy`、`postgres`、`jre` | 各镜像的审批摘要，省略 `sha256:` 前缀 |
-| `invite` | 可选布尔值，默认开启邀请 |
 | `rate` | 可选正整数，未认证请求每分钟上限，默认 30 |
 | `offsite` | 可选的受限 SSH 目标，格式为 `user@host:/absolute/directory`。预设私钥和可信主机指纹，无交互执行，并能读回自己写入的副本 |
 
@@ -83,7 +88,7 @@ GRANT USAGE, CREATE ON SCHEMA public TO ahc_tp;
 
 ## 升级、探测和回滚
 
-维护窗口开始前，确认没有未完成的清场、皮肤收尾或资源提交。请从随当前数据库生成的最近一次备份元数据取得 `history` 和 `active.release`，在预发布环境确认 Flyway 历史、账号、消息、存档、资源与新程序可兼容。检查保留两版程序和完整备份所需的可用空间。
+维护窗口开始前，确认没有未完成的清场或资源提交。请从随当前数据库生成的最近一次备份元数据取得 `history` 和 `active.release`，在预发布环境确认 Flyway 历史、账号、消息、存档、资源与新程序可兼容。检查保留两版程序和完整备份所需的可用空间。
 
 每个方向的批准独立留存在 `config/compatibility/原提交号-目标提交号.json`，含六个字段。`from` 和 `to` 为完整提交号，`history` 为当前 Flyway 历史摘要，`release` 为实际生效的完整资源号，`readable` 和 `writesCompatible` 必须经过审核才能设为 `true`。反向批准还须确认新版写出的持久数据能被旧程序安全读取。结构变更、凭据轮换、域名或数据库切换应另行审批和演练。
 
@@ -100,11 +105,17 @@ GRANT USAGE, CREATE ON SCHEMA public TO ahc_tp;
 仅维护人员可在实际运行容器内用同一个服务账号执行管理命令。先用 `docker ps` 核对唯一容器、项目名和当前镜像，将该实例 ID 置于 `BACKEND_ID`。敏感命令只能在有真实 TTY 的受控终端交互执行。
 
 ```bash
-docker exec -it --user 10001:10001 "$BACKEND_ID" java -cp /app/ahc.jar services.system.Admin invite list
+docker exec -it --user 10001:10001 "$BACKEND_ID" java -cp /app/ahc.jar services.system.Admin reports
 docker exec -it --user 10001:10001 "$BACKEND_ID" java -cp /app/ahc.jar services.system.Admin assets reload
 ```
 
-管理参数包括 `invite new`、`invite stop CODE`、`reports`、`reports done PREFIX`、`mute HANDLE HOURS`、`unmute HANDLE`、`ban HANDLE DAYS`、`unban HANDLE`、`revoke-agent HANDLE`、`skin grant HANDLE SKIN`、`skin revoke HANDLE SKIN` 以及 `zone close ZONE`、`zone open ZONE`。凭据轮换时先验证新凭据再撤销旧权限。皮肤变更以生效包的授权目录为准。
+`reports` 与 `reports --all` 每条输出三行。标题列出举报编号、时间、被举报账号和状态。第二行只显示服务端保存的公屏原文，账号举报显示“无（账号举报）”。第三行是举报人的陈述，不能当作经过核实的原文。双引号、反斜线、换行和终端控制字符使用转义显示。两条记录间有空行。检查证据后再决定是否处理。`reports done` 只更新处理状态。
+
+举报按提交时间倒序列出，`reports` 显示最新 200 条待处理记录，`reports --all` 显示最新 200 条记录并包含已处理项。旧举报仍可用完整编号处理。系统不按时间自动清除举报及其原文。活动结束后，按实际需要处置数据库及其备份，限制存档访问。公屏的 30 分钟窗口和每人 24 小时举报限额独立计算。
+
+命令对应的后端消息见[管理员命令对照](精简说明.md#从管理员命令追到执行者)。输入命令时无需加 `ByAdmin`。
+
+管理参数包括 `reports`、`reports done PREFIX`、`mute HANDLE HOURS`、`unmute HANDLE`、`ban HANDLE DAYS`、`unban HANDLE`、`revoke-agent HANDLE` 以及 `zone close ZONE`、`zone open ZONE`。凭据轮换时先验证新凭据再撤销旧权限。注册无需邀请码，配对码仍用于授权 Agent。生效角色目录中的所有皮肤都可选。发布时使用本版的角色清单，旧清单的 `access` 字段已移除。
 
 在运维机用 `flock -n /srv/ahc-tp/state/operation.lock bash` 取得独占维护会话。在其内对涉及门、格网或规则变化的已有片区逐一执行 `zone close ZONE` 并确认 `Closed`。纯美术变更或新增独立片区无需清场。用有权限写资源根的 UID 10001 在已审核工具目录执行下列命令。确保该账号只能访问所需的工具和候选目录。
 
@@ -123,5 +134,5 @@ node scripts/assets/packAssets.mjs --install "$STAGE" --root /srv/ahc-tp/assets 
 1. 在无生产网络或生产卷的隔离主机使用 `/srv/ahc-tp-rehearsal`，预建相同结构、权限和信任目录。导入已复核的对应版本、相同后端镜像和三份备份文件。将备份清单的可信摘要单独放到 `config/trusted/$DUMP_ID.sha256`。`DUMP_ID` 使用备份文件去掉扩展名后的完整名称。
 2. 在独立的内部 Docker 网络 `ahc_tp_restore` 中只运行一个名为 `ahc-tp-restore-pg` 的 PostgreSQL 16 容器，无宿主机端口。使用新集群、新的非超级用户角色 `ahc_tp` 及新密码。先创建以 `ahc_tp_rehearsal_` 开头的专用空库，安装 `citext`，授予 public 建表权限。将新集群标识字符串和该角色密码分别放入 `config/rehearsal.json` 的 `cluster` 和 `password`。
 3. 从对应源稿在隔离环境重新生成同一校区包。将校验通过的 `staging` 内容放入演练根下 `assets/` 内元数据指定的槽。仅在这个新建的演练根，根据备份的 `active` 对象恢复 `assets/active.json`，确保 UID 10001 可使用。不能重建相同清单、维护开关和发行号时停止。
-4. 从演练机匹配的版本目录执行 `bash deploy/restore.sh verify "$DUMP_ID" "$TARGET_DB"`。验证来源、摘要、集群隔离、空库、受限角色、归档目录和版本后，单事务恢复。检查 Flyway、28 张表、会话、皮肤授权、名片、消息和暂停圈，再启动无外部端口的短期实例检查健康和资源。重启不会恢复在线角色位置。演练流程不修改生产连接目标。
+4. 从演练机匹配的版本目录执行 `bash deploy/restore.sh verify "$DUMP_ID" "$TARGET_DB"`。验证来源、摘要、集群隔离、空库、受限角色、归档目录和版本后，单事务恢复。检查 Flyway、会话、名片、消息以及圈对应的区域。V3 有 24 张业务表，活动圈所在区域必须开放。演练旧备份时按归档时的版本核对表和程序，再启动无外部端口的短期实例检查健康和资源。重启不会恢复在线角色位置。演练流程不修改生产连接目标。
 5. 真正切换数据源需要额外授权。先列明备份后新增写入、预计损失和可接受恢复点。停写并保护当前源库，复查新库后执行获批的切换计划。保留原库与所有故障证据。

@@ -1,16 +1,16 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { InboxEntrySchema } from '../../src/apis/chat/objects/apiTypes/InboxEntry'
-import { AccountSchema } from '../../src/apis/identity/objects/Account'
-import type { Event as Relay } from '../../src/apis/realtime/objects/Event'
-import { HomeTargetSchema } from '../../src/app/navigation/HomeTarget'
-import { agoLabel, latestAgentActivity } from '../../src/app/navigation/latestAgentActivity'
-import { getSessionVersion, setSession } from '../../src/app/session/sessionStore'
-import { useRelaySync } from '../../src/app/session/useRelaySync'
-import { resetSocial } from '../../src/features/social/socialStore'
-import { useCopyText } from '../../src/platform/browser/useCopyText'
-import { useVisiblePoll } from '../../src/platform/browser/useVisiblePoll'
+import { InboxEntrySchema } from '../../src/objects/chat/apiTypes/InboxEntry'
+import { AccountSchema } from '../../src/objects/identity/Account'
+import type { Event as Relay } from '../../src/objects/realtime/Event'
+import { HomeTargetSchema } from '../../src/pages/objects/navigation/HomeTarget'
+import { agoLabel, latestAgentActivity } from '../../src/pages/functions/navigation/latestAgentActivity'
+import { getSessionVersion, setSession } from '../../src/system/session/sessionStore'
+import { useRelaySync } from '../../src/pages/hooks/session/useRelaySync'
+import { resetSocial } from '../../src/pages/stores/social/socialStore'
+import { useCopyText } from '../../src/system/browser/useCopyText'
+import { useVisiblePoll } from '../../src/system/browser/useVisiblePoll'
 
 const account = AccountSchema.parse({ id: '9f044d9b-b73f-4583-a321-ba2d003b6e81', email: 'moon@school.invalid', handle: 'moon' })
 const me = account.id

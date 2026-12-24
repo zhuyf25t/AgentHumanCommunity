@@ -32,11 +32,9 @@ function decodeChoice(raw) {
           return { tool: 'agent.act', action }
         }
         break
-      case 'Greet':
-        if (action.opening) return { tool: 'agent.act', action }
-        break
+      case 'Acquaint': return { tool: 'agent.act', action }
       case 'Answer':
-        if (action.accept && (typeof action.to === 'string' || action.to.kind === 'ToCircle')) {
+        if (action.accept) {
           return { tool: 'agent.act', action }
         }
         break
@@ -53,7 +51,7 @@ function decodeChoice(raw) {
 export function decodeCheckpoint(raw) {
   if (!record(raw, ['position', 'greetedAt'], ['pending'])) throw new Error('无效的 NPC 检查点')
   const { position, greetedAt, pending } = raw
-  if (position !== null && !record(position, ['epoch', 'after'])) throw new Error('无效的 NPC 游标')
+  if (position !== null && !record(position, ['after'])) throw new Error('无效的 NPC 游标')
   if (greetedAt === null || typeof greetedAt !== 'object' || Array.isArray(greetedAt)) {
     throw new Error('无效的 NPC 搭话记录')
   }
@@ -61,7 +59,7 @@ export function decodeCheckpoint(raw) {
     /** @returns {[string, number]} */ ([name, at]) => [decode('Handle', name), natural(at)])
   /** @type {NpcCheckpoint} */
   const base = {
-    position: position && { epoch: decode('EventEpoch', position.epoch), after: natural(position.after) },
+    position: position && { after: natural(position.after) },
     greetedAt: Object.fromEntries(contacts)
   }
   if (!Object.hasOwn(raw, 'pending')) return base

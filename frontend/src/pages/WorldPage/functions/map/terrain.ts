@@ -1,5 +1,5 @@
-import type { Tile } from '../../../../apis/world/objects/Tile'
-import type { SceneId } from '../../../../apis/world/objects/campus/SceneId'
+import type { Tile } from '@/objects/world/Tile'
+import type { SceneId } from '@/objects/world/SceneId'
 import type { Terrain } from '../../objects/map/Terrain'
 import type { TerrainGrid } from '../../objects/map/TerrainGrid'
 

@@ -26,10 +26,8 @@ function act(action) {
 export function actionCommand(call) {
   switch (call.name) {
     case 'ahc_say': return act({ kind:'Say', to:call.args.to, text:call.args.text })
-    case 'ahc_greet': return act({ kind:'Greet', to:call.args.handle,
-      ...(call.args.opening === undefined ? {} : { opening:call.args.opening }) })
+    case 'ahc_greet': return act({ kind:'Acquaint', to:call.args.handle })
     case 'ahc_answer': return act({ kind:'Answer', to:call.args.to, accept:call.args.accept })
-    case 'ahc_invite': return act({ kind:'InviteTo', to:call.args.handle, circle:call.args.circle })
     case 'ahc_ask': return act({ kind:'Ask', question:call.args.question, options:call.args.options })
     case 'ahc_body': return act({ kind:'Body', mode:bodyMode(call.args), expected:call.args.expected })
     case 'ahc_read': return act({ kind:'Read', conversation:call.args.conversation })

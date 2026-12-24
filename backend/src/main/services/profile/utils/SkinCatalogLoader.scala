@@ -98,7 +98,7 @@ private[profile] object SkinCatalogLoader:
       }.toEither.left.map(_ => "Cannot decode PNG")
     yield image
 
-  private[profile] def decodeIndex(json: Json): Either[String, List[(SkinDefinition, Int)]] =
+  private[profile] def decodeIndex(json: Json): Either[String, List[(Skin, Int)]] =
     def record(value: Json, keys: String*): Either[String, JsonObject] =
       value.asObject.filter(_.keys.toSet == keys.toSet).toRight("Invalid index fields")
     def text(obj: JsonObject, key: String): Either[String, String] =
@@ -109,15 +109,14 @@ private[profile] object SkinCatalogLoader:
       value.asNumber.flatMap(_.toInt).toRight("Expected integer")
     def array(obj: JsonObject, key: String): Either[String, List[Json]] =
       obj(key).flatMap(_.asArray).filter(_.nonEmpty).map(_.toList).toRight("Invalid " + key)
-    def item(value: Json, series: String): Either[String, (SkinDefinition, Int)] =
+    def item(value: Json, series: String): Either[String, (Skin, Int)] =
       for
-        obj <- record(value, "id", "name", "row", "access")
+        obj <- record(value, "id", "name", "row")
         id <- text(obj, "id").flatMap(SkinId.parse)
         name <- label(obj, "name")
         row <- obj("row").toRight("Missing row").flatMap(number)
-        access <- text(obj, "access").flatMap(SkinAccess.fromString)
-      yield (SkinDefinition(Skin(id, name, series), access), row)
-    def group(value: Json): Either[String, (String, List[(SkinDefinition, Int)])] =
+      yield (Skin(id, name, series), row)
+    def group(value: Json): Either[String, (String, List[(Skin, Int)])] =
       for
         obj <- record(value, "id", "name", "skins")
         id <- label(obj, "id")
@@ -141,18 +140,14 @@ private[profile] object SkinCatalogLoader:
     yield groups.flatMap(_._2)
 
   private[profile] def verify(
-    rows: List[(SkinDefinition, Int)], image: BufferedImage
+    rows: List[(Skin, Int)], image: BufferedImage
   ): Either[String, SkinCatalog] =
     val entries = rows.map(_._1)
-    val ids = entries.map(_.skin.id)
-    val defaults = entries.filter(_.skin.id == SkinId.default)
     for
-      _ <- Either.cond(ids.distinct == ids, (), "Duplicate SkinId")
-      _ <- Either.cond(defaults.map(_.access) == List(SkinAccess.Public),
-        (), "Invalid default skin")
+      catalog <- SkinCatalog.checked(entries)
       _ <- Either.cond(rows.map(_._2).sorted == entries.indices.toList,
         (), "Invalid atlas rows")
       _ <- Either.cond(image.getWidth == 16 * 4 * 3 &&
         image.getHeight.toLong == 16L * entries.length,
         (), "Atlas dimensions do not match")
-    yield SkinCatalog(entries)
+    yield catalog

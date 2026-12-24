@@ -40,7 +40,6 @@ services:
       AHC_TRUST_PROXY: "true"
       AHC_SERVE_WEB: "true"
       AHC_ASSET_ROOT: /assets
-      AHC_INVITE_REQUIRED: ${AHC_INVITE_REQUIRED:-true}
       AHC_RATE_UNAUTH_PER_MIN: ${AHC_RATE_UNAUTH_PER_MIN:-30}
     read_only: true
     tmpfs: ["/tmp:rw,nosuid,nodev,size=128m,uid=10001,gid=10001"]

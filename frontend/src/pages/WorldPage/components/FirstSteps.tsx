@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import type { Tile } from '@/apis/world/objects/Tile'
-import { useMediaQuery } from '@/platform/browser/useMediaQuery'
+import type { Tile } from '@/objects/world/Tile'
+import { useMediaQuery } from '@/system/browser/useMediaQuery'
 
 const KEY = 'ahc-first-steps'
 

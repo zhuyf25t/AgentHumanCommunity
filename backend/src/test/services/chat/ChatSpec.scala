@@ -61,7 +61,7 @@ final class ChatSpec extends munit.CatsEffectSuite:
     transact { c =>
       for
         at <- now
-        _ <- ConversationTable.create(c, room, ConversationCategory.Direct, at)
+        _ <- ConversationTable.create(c, room, ConversationKind.Direct, at)
         _ <- FriendshipTable.befriend(c, a.account.id, b.account.id, room, at, at.plusSeconds(3600L))
       yield room
     }
@@ -70,11 +70,11 @@ final class ChatSpec extends munit.CatsEffectSuite:
     val ids = members.map(_.account.id)
     val room = fresh[ConversationId]
     val circle = Circle(fresh[CircleId], room, ids.head, center, checked(ChannelName.parse("阅读圈")),
-      CirclePhase.Settled(Openness.Closed), ids)
+      CirclePhase.Settled, ids)
     transact { c =>
       for
         at <- now
-        _ <- ConversationTable.create(c, room, ConversationCategory.Circle, at)
+        _ <- ConversationTable.create(c, room, ConversationKind.InCircle(circle.id), at)
         _ <- CircleTable.create(c, circle.copy(phase = CirclePhase.Proposed(at.plusSeconds(60))),
           fresh[IdempotencyKey], ActorKind.Human, at)
         _ <- ids.traverse_(id => CircleMemberTable.addMember(c, circle.id, id, at).map(ok => assert(ok)))
@@ -325,7 +325,7 @@ final class ChatSpec extends munit.CatsEffectSuite:
         GroupPhase.Voting(deadline, 3))
       _ <- transact { conn =>
         for
-          _ <- ConversationTable.create(conn, room, ConversationCategory.Group, at)
+          _ <- ConversationTable.create(conn, room, ConversationKind.InGroup(group.id), at)
           _ <- GroupTable.create(conn, group, source.id, deadline, 3, at)
           _ <- ids.traverse_(id => GroupMemberTable.join(conn, group.id, id, at))
         yield ()

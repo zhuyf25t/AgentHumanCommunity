@@ -41,8 +41,8 @@ npm.cmd --prefix frontend run dev
 ## 改动接口
 
 - `backend/src/main/services/` 包含服务、表和授权逻辑。更改后从 backend 运行 `sbt "runMain services.system.ContractExport ../contract"`。审核 `contract/` 的 OpenAPI 和实时帧、`agent-skill/tools.json` 的变更。
-- 从 frontend 运行 `npm run gen:api`，审核 `src/apis/` 和调用映射，运行 `npm run gen:check`。生成的消息与解码器对齐后端，页面状态留在 `src/pages/` 的七个页面内，跨页业务放在 `src/features/`。
-- 查看 [修订讲义](docs/Architecture.Revised.html#revisions)、[实施清单](docs/实施对照.csv)、[验收记录](docs/验收记录.md) 和 [原版讲义](docs/Architecture.html)。
+- 从 frontend 运行 `npm run gen:api`，再运行 `npm run gen:check`。调用类在 `src/apis/<服务>/`，公开模型与接口专用类型分别在 `src/objects/<服务>/` 和其 `apiTypes/` 下。通用请求与连接机制在 `src/system/api/`。七个页面各自管理局部内容，跨页复用的组件、对象、计算、状态与 hooks 按职责放在 `src/pages/` 下。
+- 查看 [当前精简说明](docs/精简说明.md)、[接口对照](docs/接口对照.csv)、[修订讲义](docs/Architecture.Revised.html#revisions)、[历史实施清单](docs/实施对照.csv)、[历史验收记录](docs/验收记录.md) 和 [原版讲义](docs/Architecture.html)。
 
 ## 复验与本地打包
 

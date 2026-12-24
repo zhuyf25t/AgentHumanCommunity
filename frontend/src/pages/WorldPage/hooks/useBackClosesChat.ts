@@ -1,6 +1,6 @@
 import { useLayoutEffect } from 'react'
-import { useBackCloses } from '@/app/navigation/useBackCloses'
-import { getChatSnap, setChatExpanded } from '@/features/chat/chatStore'
+import { useBackCloses } from '@/pages/hooks/navigation/useBackCloses'
+import { getChatSnap, setChatExpanded } from '@/pages/stores/chat/chatStore'
 
 /** 窄屏的聊天盖住整张地图，「返回」先收起它，不离开校园。 */
 export function useBackClosesChat(wide: boolean, covered: boolean): void {

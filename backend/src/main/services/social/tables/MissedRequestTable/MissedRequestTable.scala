@@ -18,14 +18,12 @@ object MissedRequestTable:
     subject match
       case InvitationSubject.Acquaint     => ("acquaint", None)
       case InvitationSubject.Promote      => ("promote", None)
-      case InvitationSubject.ToCircle(id) => ("circle", Some(CircleId.bindTarget(id)))
       case InvitationSubject.ToGroup(id)  => ("group", Some(GroupId.bindTarget(id)))
 
   private def decodeSubject(kind: String, target: Option[UUID]): Either[String, InvitationSubject] =
     (kind, target) match
       case ("acquaint", None)   => Right(InvitationSubject.Acquaint)
       case ("promote", None)    => Right(InvitationSubject.Promote)
-      case ("circle", Some(id)) => Right(InvitationSubject.ToCircle(CircleId.fromTarget(id)))
       case ("group", Some(id))  => Right(InvitationSubject.ToGroup(GroupId.fromTarget(id)))
       case _                   => Left("Invalid invitation subject and target")
 
@@ -54,16 +52,6 @@ object MissedRequestTable:
     SELECT from_id, to_id, subject, subject_id, expires_at, expires_at, arrival_seq FROM moved"""
   def archiveExpiredGroup(connection: Connection, id: GroupId, now: Timestamp): IO[Int] =
     connection.run(Update[(GroupId, Timestamp)](archiveExpiredGroupSql).run((id, now)))
-
-  private val archiveCircleSql: String =
-    """WITH moved AS (
-      DELETE FROM invitations WHERE subject = 'circle' AND subject_id = ?
-      RETURNING from_id, to_id, subject, subject_id, expires_at, arrival_seq
-    )
-    INSERT INTO missed_requests(from_id, to_id, subject, subject_id, expires_at, expired_at, arrival_seq)
-    SELECT from_id, to_id, subject, subject_id, expires_at, ?::timestamptz, arrival_seq FROM moved"""
-  def archiveCircle(connection: Connection, id: CircleId, now: Timestamp): IO[Int] =
-    connection.run(Update[(CircleId, Timestamp)](archiveCircleSql).run((id, now)))
 
   private val forMemberSql: String =
     """SELECT from_id, to_id, subject, subject_id, expires_at, expired_at FROM missed_requests

@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from "react"
-import type { PlayerCard } from "../../../apis/profile/objects/PlayerCard"
-import { AboutBlock, CampusLine } from "../../../features/profile/components/CampusBadges"
-import { AvatarTile } from "../../../features/profile/components/AvatarTile"
-import { readSpriteAtlas, skinName, subscribeSpriteAtlas } from "../../../platform/art/spriteAtlas"
+import type { PlayerCard } from "@/objects/profile/PlayerCard"
+import { AboutBlock } from "../../components/profile/AboutBlock"
+import { AvatarTile } from "../../components/profile/AvatarTile"
+import { readSpriteAtlas, skinName, subscribeSpriteAtlas } from "@/system/art/spriteAtlas"
 import type { CardPreviewData } from "../objects/CardPreviewData"
 
 export function CardPreview({ handle, face }: {
@@ -19,7 +19,6 @@ export function CardPreview({ handle, face }: {
           <h3 className={"leading-tight font-bold " + (Array.from(face.displayName).length > 9 ? "text-base" : "text-lg")}>{face.displayName || "（未填写）"}</h3>
           <p className="truncate text-xs text-muted">@{handle}</p>
           <p className="text-xs text-muted">{atlas ? skinName(atlas, face.skinId) : face.skinId}</p>
-          <CampusLine face={face} />
         </div>
       </header>
       <p className="whitespace-pre-wrap text-sm text-muted">{face.bio || "还没有简介。"}</p>

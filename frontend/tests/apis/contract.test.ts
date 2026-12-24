@@ -1,19 +1,19 @@
 import { it } from 'vitest'
 import { responseSample } from './samples'
 import assert from "node:assert/strict"
-import type { Outcome } from '../../src/platform/http/Outcome'
-import { GetMeAPI } from '../../src/apis/identity/sessions/GetMeAPI'
-import { RegisterAPI } from '../../src/apis/identity/sessions/RegisterAPI'
-import { LoginAPI } from '../../src/apis/identity/sessions/LoginAPI'
-import { LogoutAPI } from '../../src/apis/identity/sessions/LogoutAPI'
-import { IssuePairingCodeAPI } from '../../src/apis/identity/pairing/IssuePairingCodeAPI'
-import { RevokeAgentAPI } from '../../src/apis/identity/pairing/RevokeAgentAPI'
-import { GetAgentLinkAPI } from '../../src/apis/identity/pairing/GetAgentLinkAPI'
-import { GetWorldInfoAPI } from '../../src/apis/world/campus/GetWorldInfoAPI'
-import { TeleportAPI } from '../../src/apis/world/movement/TeleportAPI'
-import { MoveToAPI } from '../../src/apis/world/movement/MoveToAPI'
-import { RepelAPI } from '../../src/apis/world/movement/RepelAPI'
-import { SetDelegationAPI } from '../../src/apis/world/control/SetDelegationAPI'
+import type { Outcome } from '../../src/system/api/Outcome'
+import { GetMeAPI } from '../../src/apis/identity/GetMeAPI'
+import { RegisterAPI } from '../../src/apis/identity/RegisterAPI'
+import { LoginAPI } from '../../src/apis/identity/LoginAPI'
+import { LogoutAPI } from '../../src/apis/identity/LogoutAPI'
+import { IssuePairingCodeAPI } from '../../src/apis/identity/IssuePairingCodeAPI'
+import { RevokeAgentAPI } from '../../src/apis/identity/RevokeAgentAPI'
+import { GetAgentLinkAPI } from '../../src/apis/identity/GetAgentLinkAPI'
+import { GetWorldInfoAPI } from '../../src/apis/world/GetWorldInfoAPI'
+import { TeleportAPI } from '../../src/apis/world/TeleportAPI'
+import { MoveToAPI } from '../../src/apis/world/MoveToAPI'
+import { RepelAPI } from '../../src/apis/world/RepelAPI'
+import { SetDelegationAPI } from '../../src/apis/world/SetDelegationAPI'
 import { GetCardAPI } from '../../src/apis/profile/GetCardAPI'
 import { PutCardAPI } from '../../src/apis/profile/PutCardAPI'
 import { BrowseDirectoryAPI } from '../../src/apis/profile/BrowseDirectoryAPI'
@@ -22,118 +22,108 @@ import { GetHistoryAPI } from '../../src/apis/chat/GetHistoryAPI'
 import { MarkReadAPI } from '../../src/apis/chat/MarkReadAPI'
 import { GetInboxAPI } from '../../src/apis/chat/GetInboxAPI'
 import { ClearHistoryAPI } from '../../src/apis/chat/ClearHistoryAPI'
-import { SaveAsGroupAPI } from '../../src/apis/social/groups/SaveAsGroupAPI'
-import { RespondGroupAPI } from '../../src/apis/social/groups/RespondGroupAPI'
-import { InviteGroupAPI } from '../../src/apis/social/groups/InviteGroupAPI'
-import { LeaveGroupAPI } from '../../src/apis/social/groups/LeaveGroupAPI'
-import { GetRequestsAPI } from '../../src/apis/social/requests/GetRequestsAPI'
-import { DismissMissedAPI } from '../../src/apis/social/requests/DismissMissedAPI'
-import { InviteCircleAPI } from '../../src/apis/social/circles/InviteCircleAPI'
-import { GetRelationsAPI } from '../../src/apis/social/requests/GetRelationsAPI'
-import { AcquaintAPI } from '../../src/apis/social/friends/AcquaintAPI'
-import { PromoteAPI } from '../../src/apis/social/friends/PromoteAPI'
-import { RespondFriendAPI } from '../../src/apis/social/friends/RespondFriendAPI'
-import { RemoveFriendAPI } from '../../src/apis/social/friends/RemoveFriendAPI'
-import { BlockAPI } from '../../src/apis/social/friends/BlockAPI'
-import { UnblockAPI } from '../../src/apis/social/friends/UnblockAPI'
-import { CreateCircleAPI } from '../../src/apis/social/circles/CreateCircleAPI'
-import { RespondCircleAPI } from '../../src/apis/social/circles/RespondCircleAPI'
-import { JoinCircleAPI } from '../../src/apis/social/circles/JoinCircleAPI'
-import { LeaveCircleAPI } from '../../src/apis/social/circles/LeaveCircleAPI'
-import { RenameCircleAPI } from '../../src/apis/social/circles/RenameCircleAPI'
-import { SetOpennessAPI } from '../../src/apis/social/circles/SetOpennessAPI'
-import { GetNearbyCirclesAPI } from '../../src/apis/social/circles/GetNearbyCirclesAPI'
+import { SaveAsGroupAPI } from '../../src/apis/social/SaveAsGroupAPI'
+import { RespondGroupAPI } from '../../src/apis/social/RespondGroupAPI'
+import { InviteGroupAPI } from '../../src/apis/social/InviteGroupAPI'
+import { LeaveGroupAPI } from '../../src/apis/social/LeaveGroupAPI'
+import { GetRequestsAPI } from '../../src/apis/social/GetRequestsAPI'
+import { DismissMissedAPI } from '../../src/apis/social/DismissMissedAPI'
+import { GetRelationsAPI } from '../../src/apis/social/GetRelationsAPI'
+import { AcquaintAPI } from '../../src/apis/social/AcquaintAPI'
+import { PromoteAPI } from '../../src/apis/social/PromoteAPI'
+import { RespondFriendAPI } from '../../src/apis/social/RespondFriendAPI'
+import { RemoveFriendAPI } from '../../src/apis/social/RemoveFriendAPI'
+import { BlockAPI } from '../../src/apis/social/BlockAPI'
+import { UnblockAPI } from '../../src/apis/social/UnblockAPI'
+import { CreateCircleAPI } from '../../src/apis/social/CreateCircleAPI'
+import { JoinCircleAPI } from '../../src/apis/social/JoinCircleAPI'
+import { LeaveCircleAPI } from '../../src/apis/social/LeaveCircleAPI'
+import { RenameCircleAPI } from '../../src/apis/social/RenameCircleAPI'
+import { GetNearbyCirclesAPI } from '../../src/apis/social/GetNearbyCirclesAPI'
 import { GetGateAPI } from '../../src/apis/agent/GetGateAPI'
-import { GetAsksAPI } from '../../src/apis/agent/asks/GetAsksAPI'
-import { AnswerAskAPI } from '../../src/apis/agent/asks/AnswerAskAPI'
-import { GetSettingsAPI } from '../../src/apis/agent/settings/GetSettingsAPI'
-import { PutSettingsAPI } from '../../src/apis/agent/settings/PutSettingsAPI'
-import { ProposeCardAPI } from '../../src/apis/agent/proposals/ProposeCardAPI'
-import { GetProposalsAPI } from '../../src/apis/agent/proposals/GetProposalsAPI'
-import { DecideProposalAPI } from '../../src/apis/agent/proposals/DecideProposalAPI'
-import { GetCommunityInfoAPI } from '../../src/apis/community/GetCommunityInfoAPI'
-import { GetGlobalChatAPI } from '../../src/apis/community/global/GetGlobalChatAPI'
-import { SayGlobalAPI } from '../../src/apis/community/global/SayGlobalAPI'
-import { ReportAPI } from '../../src/apis/community/reports/ReportAPI'
-import { GetCrowdsAPI } from '../../src/apis/community/crowds/GetCrowdsAPI'
-import { SetVisibilityAPI } from '../../src/apis/community/crowds/SetVisibilityAPI'
+import { GetAsksAPI } from '../../src/apis/agent/GetAsksAPI'
+import { AnswerAskAPI } from '../../src/apis/agent/AnswerAskAPI'
+import { GetSettingsAPI } from '../../src/apis/agent/GetSettingsAPI'
+import { PutSettingsAPI } from '../../src/apis/agent/PutSettingsAPI'
+import { ProposeCardAPI } from '../../src/apis/agent/ProposeCardAPI'
+import { GetProposalsAPI } from '../../src/apis/agent/GetProposalsAPI'
+import { DecideProposalAPI } from '../../src/apis/agent/DecideProposalAPI'
+import { GetGlobalChatAPI } from '../../src/apis/community/GetGlobalChatAPI'
+import { SayGlobalAPI } from '../../src/apis/community/SayGlobalAPI'
+import { ReportAPI } from '../../src/apis/community/ReportAPI'
+import { GetCrowdsAPI } from '../../src/apis/community/GetCrowdsAPI'
 import { GetLanInfoAPI } from '../../src/apis/system/GetLanInfoAPI'
-import { GetAtlasAPI } from '../../src/apis/world/campus/GetAtlasAPI'
-import { EnterWorldAPI } from '../../src/apis/world/campus/EnterWorldAPI'
-import { LeaveWorldAPI } from '../../src/apis/world/campus/LeaveWorldAPI'
-import { ListSkinsAPI } from '../../src/apis/profile/skins/ListSkinsAPI'
-import { ChangeSkinAPI } from '../../src/apis/profile/skins/ChangeSkinAPI'
-import { UsePortalAPI } from '../../src/apis/world/campus/UsePortalAPI'
-import { AskAnswerRequestSchema } from '../../src/apis/agent/objects/apiTypes/owner/AskAnswerRequest'
-import { CardProposalDecisionSchema } from '../../src/apis/agent/objects/apiTypes/owner/CardProposalDecision'
-import { CardProposalRequestSchema } from '../../src/apis/agent/objects/apiTypes/owner/CardProposalRequest'
-import { CardProposalSchema } from '../../src/apis/agent/objects/owner/CardProposal'
-import { OwnerAskSchema } from '../../src/apis/agent/objects/owner/OwnerAsk'
-import { agentSettingsDefaults } from '../../src/apis/agent/objects/settings/AgentSettings'
-import { StoredAgentSettingsSchema } from '../../src/apis/agent/objects/settings/StoredAgentSettings'
-import { ConversationIdSchema } from '../../src/apis/chat/objects/ConversationId'
-import { ClearRequestSchema } from '../../src/apis/chat/objects/apiTypes/ClearRequest'
-import { ClearResultSchema } from '../../src/apis/chat/objects/apiTypes/ClearResult'
-import { InboxEntrySchema } from '../../src/apis/chat/objects/apiTypes/InboxEntry'
-import { ReadRequestSchema } from '../../src/apis/chat/objects/apiTypes/ReadRequest'
-import { SendRequestSchema } from '../../src/apis/chat/objects/apiTypes/SendRequest'
-import { MessageSchema } from '../../src/apis/chat/objects/messages/Message'
-import { CommunityInfoSchema } from '../../src/apis/community/objects/apiTypes/CommunityInfo'
-import { CrowdMapSchema } from '../../src/apis/community/objects/apiTypes/CrowdMap'
-import { GlobalChatPageSchema } from '../../src/apis/community/objects/apiTypes/GlobalChatPage'
-import { GlobalSaySchema } from '../../src/apis/community/objects/apiTypes/GlobalSay'
-import { ReportRequestSchema } from '../../src/apis/community/objects/apiTypes/ReportRequest'
-import { VisibilitySchema } from '../../src/apis/community/objects/apiTypes/Visibility'
-import { GlobalEpochSchema } from '../../src/apis/community/objects/global/GlobalEpoch'
-import { GlobalLineSchema, GlobalSeqSchema } from '../../src/apis/community/objects/global/GlobalLine'
-import { AccountIdSchema } from '../../src/apis/identity/objects/AccountId'
-import { ActorSchema } from '../../src/apis/identity/objects/Actor'
-import { AgentLinkSchema } from '../../src/apis/identity/objects/apiTypes/AgentLink'
-import { LoginRequestSchema } from '../../src/apis/identity/objects/apiTypes/LoginRequest'
-import { PairingCodeIssuedSchema } from '../../src/apis/identity/objects/apiTypes/PairingCodeIssued'
-import { RegisterRequestSchema } from '../../src/apis/identity/objects/apiTypes/RegisterRequest'
-import { PlayerCardSchema } from '../../src/apis/profile/objects/PlayerCard'
-import { CardFaceChangeSchema } from '../../src/apis/profile/objects/apiTypes/CardFaceChange'
-import { ChangeSkinRequestSchema } from '../../src/apis/profile/objects/apiTypes/ChangeSkinRequest'
-import { DirectoryPageSchema } from '../../src/apis/profile/objects/apiTypes/DirectoryPage'
-import { DirectorySearchTermSchema } from '../../src/apis/profile/objects/apiTypes/DirectorySearchTerm'
-import { SkinSchema } from '../../src/apis/profile/objects/skins/Skin'
-import { PilotLeaseIdSchema } from '../../src/apis/realtime/objects/PilotLeaseId'
-import { RelationsSchema } from '../../src/apis/social/objects/apiTypes/Relations'
-import { CircleCreateRequestSchema } from '../../src/apis/social/objects/apiTypes/circles/CircleCreateRequest'
-import { CircleInviteRequestSchema } from '../../src/apis/social/objects/apiTypes/circles/CircleInviteRequest'
-import { CircleOpennessRequestSchema } from '../../src/apis/social/objects/apiTypes/circles/CircleOpennessRequest'
-import { CircleRenameRequestSchema } from '../../src/apis/social/objects/apiTypes/circles/CircleRenameRequest'
-import { CircleRequestSchema } from '../../src/apis/social/objects/apiTypes/circles/CircleRequest'
-import { CircleRespondRequestSchema } from '../../src/apis/social/objects/apiTypes/circles/CircleRespondRequest'
-import { AcquaintRequestSchema } from '../../src/apis/social/objects/apiTypes/friends/AcquaintRequest'
-import { OtherRequestSchema } from '../../src/apis/social/objects/apiTypes/friends/OtherRequest'
-import { PromoteRequestSchema } from '../../src/apis/social/objects/apiTypes/friends/PromoteRequest'
-import { RespondRequestSchema } from '../../src/apis/social/objects/apiTypes/friends/RespondRequest'
-import { GroupInviteRequestSchema } from '../../src/apis/social/objects/apiTypes/groups/GroupInviteRequest'
-import { GroupRequestSchema } from '../../src/apis/social/objects/apiTypes/groups/GroupRequest'
-import { GroupRespondRequestSchema } from '../../src/apis/social/objects/apiTypes/groups/GroupRespondRequest'
-import { SaveAsGroupRequestSchema } from '../../src/apis/social/objects/apiTypes/groups/SaveAsGroupRequest'
-import { DismissMissedRequestSchema } from '../../src/apis/social/objects/apiTypes/requests/DismissMissedRequest'
-import { RequestsSchema } from '../../src/apis/social/objects/apiTypes/requests/Requests'
-import { CircleSchema } from '../../src/apis/social/objects/circles/Circle'
-import { GroupSchema } from '../../src/apis/social/objects/groups/Group'
-import { InvitationSchema } from '../../src/apis/social/objects/invitations/Invitation'
-import { IdempotencyKeySchema } from '../../src/apis/system/objects/IdempotencyKey'
-import { LanInfoSchema } from '../../src/apis/system/objects/apiTypes/LanInfo'
-import { AtlasSnapshotSchema } from '../../src/apis/world/objects/apiTypes/campus/AtlasSnapshot'
-import { EnterWorldRequestSchema } from '../../src/apis/world/objects/apiTypes/campus/EnterWorldRequest'
-import { LeaveWorldRequestSchema } from '../../src/apis/world/objects/apiTypes/campus/LeaveWorldRequest'
-import { UsePortalRequestSchema } from '../../src/apis/world/objects/apiTypes/campus/UsePortalRequest'
-import { WorldInfoSchema } from '../../src/apis/world/objects/apiTypes/campus/WorldInfo'
-import { DelegationRequestSchema } from '../../src/apis/world/objects/apiTypes/control/DelegationRequest'
-import { RepelRequestSchema } from '../../src/apis/world/objects/apiTypes/control/RepelRequest'
-import { RepelResultSchema } from '../../src/apis/world/objects/apiTypes/control/RepelResult'
-import { MoveTicketSchema } from '../../src/apis/world/objects/apiTypes/movement/MoveTicket'
-import { MoveToRequestSchema } from '../../src/apis/world/objects/apiTypes/movement/MoveToRequest'
-import { TeleportRequestSchema } from '../../src/apis/world/objects/apiTypes/movement/TeleportRequest'
-import { SelfStatusSchema } from '../../src/apis/world/objects/avatars/SelfStatus'
-import { AgentGateSchema } from '../../src/apis/world/objects/control/AgentGate'
+import { GetAtlasAPI } from '../../src/apis/world/GetAtlasAPI'
+import { EnterWorldAPI } from '../../src/apis/world/EnterWorldAPI'
+import { LeaveWorldAPI } from '../../src/apis/world/LeaveWorldAPI'
+import { ListSkinsAPI } from '../../src/apis/profile/ListSkinsAPI'
+import { ChangeSkinAPI } from '../../src/apis/profile/ChangeSkinAPI'
+import { UsePortalAPI } from '../../src/apis/world/UsePortalAPI'
+import { AskAnswerRequestSchema } from '../../src/objects/agent/apiTypes/AskAnswerRequest'
+import { CardProposalDecisionSchema } from '../../src/objects/agent/apiTypes/CardProposalDecision'
+import { CardProposalRequestSchema } from '../../src/objects/agent/apiTypes/CardProposalRequest'
+import { CardProposalSchema } from '../../src/objects/agent/CardProposal'
+import { OwnerAskSchema } from '../../src/objects/agent/OwnerAsk'
+import { agentSettingsDefaults } from '../../src/objects/agent/AgentSettings'
+import { StoredAgentSettingsSchema } from '../../src/objects/agent/StoredAgentSettings'
+import { ConversationIdSchema } from '../../src/objects/chat/ConversationId'
+import { ClearRequestSchema } from '../../src/objects/chat/apiTypes/ClearRequest'
+import { ClearResultSchema } from '../../src/objects/chat/apiTypes/ClearResult'
+import { InboxEntrySchema } from '../../src/objects/chat/apiTypes/InboxEntry'
+import { ReadRequestSchema } from '../../src/objects/chat/apiTypes/ReadRequest'
+import { SendRequestSchema } from '../../src/objects/chat/apiTypes/SendRequest'
+import { MessageSchema } from '../../src/objects/chat/Message'
+import { CrowdMapSchema } from '../../src/objects/community/apiTypes/CrowdMap'
+import { GlobalChatPageSchema } from '../../src/objects/community/apiTypes/GlobalChatPage'
+import { GlobalTextByJSONSchema } from '../../src/objects/community/apiTypes/GlobalTextByJSON'
+import { ReportRequestSchema } from '../../src/objects/community/apiTypes/ReportRequest'
+import { GlobalLineIdSchema } from '../../src/objects/community/GlobalLineId'
+import { GlobalLineSchema } from '../../src/objects/community/GlobalLine'
+import { AccountIdSchema } from '../../src/objects/identity/AccountId'
+import { ActorSchema } from '../../src/objects/identity/Actor'
+import { AgentLinkSchema } from '../../src/objects/identity/apiTypes/AgentLink'
+import { LoginRequestSchema } from '../../src/objects/identity/apiTypes/LoginRequest'
+import { PairingCodeIssuedSchema } from '../../src/objects/identity/apiTypes/PairingCodeIssued'
+import { RegisterRequestSchema } from '../../src/objects/identity/apiTypes/RegisterRequest'
+import { PlayerCardSchema } from '../../src/objects/profile/PlayerCard'
+import { CardFaceChangeSchema } from '../../src/objects/profile/apiTypes/CardFaceChange'
+import { ChangeSkinRequestSchema } from '../../src/objects/profile/apiTypes/ChangeSkinRequest'
+import { DirectoryPageSchema } from '../../src/objects/profile/apiTypes/DirectoryPage'
+import { DirectorySearchTermSchema } from '../../src/objects/profile/apiTypes/DirectorySearchTerm'
+import { SkinSchema } from '../../src/objects/profile/Skin'
+import { PilotLeaseIdSchema } from '../../src/objects/realtime/PilotLeaseId'
+import { RelationsSchema } from '../../src/objects/social/apiTypes/Relations'
+import { CircleCreateRequestSchema } from '../../src/objects/social/apiTypes/CircleCreateRequest'
+import { CircleRenameRequestSchema } from '../../src/objects/social/apiTypes/CircleRenameRequest'
+import { CircleMembershipRequestSchema } from '../../src/objects/social/apiTypes/CircleMembershipRequest'
+import { AcquaintRequestSchema } from '../../src/objects/social/apiTypes/AcquaintRequest'
+import { OtherRequestSchema } from '../../src/objects/social/apiTypes/OtherRequest'
+import { PromoteRequestSchema } from '../../src/objects/social/apiTypes/PromoteRequest'
+import { RespondRequestSchema } from '../../src/objects/social/apiTypes/RespondRequest'
+import { GroupInviteRequestSchema } from '../../src/objects/social/apiTypes/GroupInviteRequest'
+import { LeaveGroupRequestSchema } from '../../src/objects/social/apiTypes/LeaveGroupRequest'
+import { GroupRespondRequestSchema } from '../../src/objects/social/apiTypes/GroupRespondRequest'
+import { SaveAsGroupRequestSchema } from '../../src/objects/social/apiTypes/SaveAsGroupRequest'
+import { DismissMissedRequestSchema } from '../../src/objects/social/apiTypes/DismissMissedRequest'
+import { RequestsSchema } from '../../src/objects/social/apiTypes/Requests'
+import { CircleSchema } from '../../src/objects/social/Circle'
+import { GroupSchema } from '../../src/objects/social/Group'
+import { InvitationSchema } from '../../src/objects/social/Invitation'
+import { IdempotencyKeySchema } from '../../src/objects/system/IdempotencyKey'
+import { LanInfoSchema } from '../../src/objects/system/apiTypes/LanInfo'
+import { AtlasSnapshotSchema } from '../../src/objects/world/apiTypes/AtlasSnapshot'
+import { EnterWorldRequestSchema } from '../../src/objects/world/apiTypes/EnterWorldRequest'
+import { LeaveWorldRequestSchema } from '../../src/objects/world/apiTypes/LeaveWorldRequest'
+import { UsePortalRequestSchema } from '../../src/objects/world/apiTypes/UsePortalRequest'
+import { WorldInfoSchema } from '../../src/objects/world/apiTypes/WorldInfo'
+import { DelegationRequestSchema } from '../../src/objects/world/apiTypes/DelegationRequest'
+import { RepelRequestSchema } from '../../src/objects/world/apiTypes/RepelRequest'
+import { RepelResultSchema } from '../../src/objects/world/apiTypes/RepelResult'
+import { MoveTicketSchema } from '../../src/objects/world/apiTypes/MoveTicket'
+import { MoveToRequestSchema } from '../../src/objects/world/apiTypes/MoveToRequest'
+import { TeleportRequestSchema } from '../../src/objects/world/apiTypes/TeleportRequest'
+import { SelfStatusSchema } from '../../src/objects/world/SelfStatus'
+import { AgentGateSchema } from '../../src/objects/world/AgentGate'
 
 type Check = [
   { send(): Promise<Outcome<unknown>> },
@@ -167,24 +157,20 @@ export async function runContractTests(): Promise<void> {
   const pSaveAsGroupRequest = SaveAsGroupRequestSchema.parse({ circle, name })
   const pGroupRespondRequest = GroupRespondRequestSchema.parse({ group, accept: true })
   const pGroupInviteRequest = GroupInviteRequestSchema.parse({ group, to: id })
-  const pGroupRequest = GroupRequestSchema.parse({ group })
+  const pLeaveGroupRequest = LeaveGroupRequestSchema.parse({ group })
   const pDismissMissedRequest = DismissMissedRequestSchema.parse({ from: id, subject })
-  const pCircleInviteRequest = CircleInviteRequestSchema.parse({ circle, to: id, key })
-  const pAcquaintRequest = AcquaintRequestSchema.parse({ to: id, key, opening: "Hi" })
+  const pAcquaintRequest = AcquaintRequestSchema.parse({ to: id, key })
   const pPromoteRequest = PromoteRequestSchema.parse({ to: id })
   const pRespondRequest = RespondRequestSchema.parse({ from: id, subject, accept: true })
   const pOtherRequest = OtherRequestSchema.parse({ other: id })
   const pCircleCreateRequest = CircleCreateRequestSchema.parse({ name, key })
-  const pCircleRespondRequest = CircleRespondRequestSchema.parse({ circle, accept: true })
-  const pCircleRequest = CircleRequestSchema.parse({ circle })
+  const pCircleMembershipRequest = CircleMembershipRequestSchema.parse({ circle })
   const pCircleRenameRequest = CircleRenameRequestSchema.parse({ circle, name })
-  const pCircleOpennessRequest = CircleOpennessRequestSchema.parse({ circle, openness: "Open" })
   const pAskAnswerRequest = AskAnswerRequestSchema.parse({ ask: id, choice: 1 })
   const pCardProposalRequest = CardProposalRequestSchema.parse({ patch: { bio: { before: "", after: "Updated" } }, note: "Update" })
   const pCardProposalDecision = CardProposalDecisionSchema.parse({ id, accept: true })
-  const pGlobalSay = GlobalSaySchema.parse({ text: "Hello" })
+  const pGlobalTextByJSON = GlobalTextByJSONSchema.parse({ text: "Hello" })
   const pReportRequest = ReportRequestSchema.parse({ account: id, reason: "Reason" })
-  const pVisibility = VisibilitySchema.parse({ invisible: true })
   const pEnterWorldRequest = EnterWorldRequestSchema.parse({ zoneId: "east", expected })
   const pLeaveWorldRequest = LeaveWorldRequestSchema.parse({ expected })
   const pChangeSkinRequest = ChangeSkinRequestSchema.parse({ expected: "default", skinId: "owl" })
@@ -220,10 +206,9 @@ export async function runContractTests(): Promise<void> {
     [new SaveAsGroupAPI(pSaveAsGroupRequest), 'POST', 'social/circle/save-as-group', 200, pSaveAsGroupRequest, false, groupResult],
     [new RespondGroupAPI(pGroupRespondRequest), 'POST', 'social/group/respond', 200, pGroupRespondRequest, false, groupResult],
     [new InviteGroupAPI(pGroupInviteRequest), 'POST', 'social/group/invite', 200, pGroupInviteRequest, false, { ...invitation, subject: { kind: 'ToGroup', group } }],
-    [new LeaveGroupAPI(pGroupRequest), 'POST', 'social/group/leave', 204, pGroupRequest, false, undefined],
+    [new LeaveGroupAPI(pLeaveGroupRequest), 'POST', 'social/group/leave', 204, pLeaveGroupRequest, false, undefined],
     [new GetRequestsAPI(), 'GET', 'social/requests', 200, null, false, responseSample(RequestsSchema)],
     [new DismissMissedAPI(pDismissMissedRequest), 'POST', 'social/requests/dismiss-missed', 204, pDismissMissedRequest, false, undefined],
-    [new InviteCircleAPI(pCircleInviteRequest), 'POST', 'social/circle/invite', 200, pCircleInviteRequest, false, { ...invitation, subject: { kind: 'ToCircle', circle } }],
     [new GetRelationsAPI(), 'GET', 'social/relations', 200, null, false, responseSample(RelationsSchema)],
     [new AcquaintAPI(pAcquaintRequest), 'POST', 'social/friend/acquaint', 200, pAcquaintRequest, false, { ...invitation, subject }],
     [new PromoteAPI(pPromoteRequest), 'POST', 'social/friend/promote', 200, pPromoteRequest, false, { ...invitation, subject: { kind: 'Promote' } }],
@@ -232,11 +217,9 @@ export async function runContractTests(): Promise<void> {
     [new BlockAPI(pOtherRequest), 'POST', 'social/block', 204, pOtherRequest, false, undefined],
     [new UnblockAPI(pOtherRequest), 'POST', 'social/unblock', 204, pOtherRequest, false, undefined],
     [new CreateCircleAPI(pCircleCreateRequest), 'POST', 'social/circle/create', 200, pCircleCreateRequest, false, circleResult],
-    [new RespondCircleAPI(pCircleRespondRequest), 'POST', 'social/circle/respond', 200, pCircleRespondRequest, false, circleResult],
-    [new JoinCircleAPI(pCircleRequest), 'POST', 'social/circle/join', 200, pCircleRequest, false, circleResult],
-    [new LeaveCircleAPI(pCircleRequest), 'POST', 'social/circle/leave', 204, pCircleRequest, false, undefined],
+    [new JoinCircleAPI(pCircleMembershipRequest), 'POST', 'social/circle/join', 200, pCircleMembershipRequest, false, circleResult],
+    [new LeaveCircleAPI(pCircleMembershipRequest), 'POST', 'social/circle/leave', 204, pCircleMembershipRequest, false, undefined],
     [new RenameCircleAPI(pCircleRenameRequest), 'POST', 'social/circle/rename', 200, pCircleRenameRequest, false, circleResult],
-    [new SetOpennessAPI(pCircleOpennessRequest), 'POST', 'social/circle/openness', 200, pCircleOpennessRequest, false, { ...circleResult, phase: { kind: 'Settled', openness: 'Open' } }],
     [new GetNearbyCirclesAPI(), 'GET', 'social/circle/nearby', 200, null, false, [responseSample(CircleSchema)]],
     [new GetGateAPI(), 'GET', 'agent/gate', 200, null, false, responseSample(AgentGateSchema)],
     [new GetAsksAPI(), 'GET', 'agent/asks', 200, null, false, [responseSample(OwnerAskSchema)]],
@@ -246,12 +229,10 @@ export async function runContractTests(): Promise<void> {
     [new ProposeCardAPI(pCardProposalRequest), 'POST', 'agent/proposal', 200, pCardProposalRequest, false, { ...CardProposalSchema.parse(responseSample(CardProposalSchema)), ...pCardProposalRequest }],
     [new GetProposalsAPI(), 'GET', 'agent/proposals', 200, null, false, [responseSample(CardProposalSchema)]],
     [new DecideProposalAPI(pCardProposalDecision), 'POST', 'agent/proposals/decide', 204, pCardProposalDecision, false, undefined],
-    [new GetCommunityInfoAPI(), 'GET', 'community/info', 200, null, false, responseSample(CommunityInfoSchema)],
-    [new GetGlobalChatAPI({ after: GlobalSeqSchema.parse(3), epoch: GlobalEpochSchema.parse(id) }), 'GET', 'community/chat?after=3&epoch=' + id, 200, null, false, responseSample(GlobalChatPageSchema)],
-    [new SayGlobalAPI(pGlobalSay), 'POST', 'community/chat', 200, pGlobalSay, false, { ...GlobalLineSchema.parse(responseSample(GlobalLineSchema)), text: pGlobalSay.text }],
+    [new GetGlobalChatAPI({ after: GlobalLineIdSchema.parse(id) }), 'GET', 'community/chat?after=' + id, 200, null, false, responseSample(GlobalChatPageSchema)],
+    [new SayGlobalAPI(pGlobalTextByJSON), 'POST', 'community/chat', 200, pGlobalTextByJSON, false, { ...GlobalLineSchema.parse(responseSample(GlobalLineSchema)), text: pGlobalTextByJSON.text }],
     [new ReportAPI(pReportRequest), 'POST', 'community/report', 204, pReportRequest, false, undefined],
     [new GetCrowdsAPI(), 'GET', 'community/crowds', 200, null, false, responseSample(CrowdMapSchema)],
-    [new SetVisibilityAPI(pVisibility), 'PUT', 'community/visibility', 200, pVisibility, false, responseSample(VisibilitySchema)],
     [new GetLanInfoAPI(), 'GET', 'lan/info', 200, null, false, responseSample(LanInfoSchema)],
     [new GetAtlasAPI(), 'GET', 'world/atlas', 200, null, false, responseSample(AtlasSnapshotSchema)],
     [new EnterWorldAPI(lease, pEnterWorldRequest), 'POST', 'world/enter', 200, pEnterWorldRequest, true, { ...gate, presence: { ...gate.presence, scene: 'plaza' } }],
@@ -260,7 +241,7 @@ export async function runContractTests(): Promise<void> {
     [new ChangeSkinAPI(pChangeSkinRequest), 'PUT', 'profile/card/skin', 200, pChangeSkinRequest, false, { accountId: id, handle: 'alice', face: { ...card, skinId: pChangeSkinRequest.skinId } }],
     [new UsePortalAPI(lease, pUsePortalRequest), 'POST', 'world/portal', 200, pUsePortalRequest, true, responseSample(SelfStatusSchema)],
   ]
-  assert.equal(cases.length, 62)
+  assert.equal(cases.length, 57)
   const original = globalThis.fetch
   const oldLocation = Object.getOwnPropertyDescriptor(globalThis, 'location')
   const pending: Request[] = []
@@ -282,8 +263,8 @@ export async function runContractTests(): Promise<void> {
     let transmitted = 0
     let accepted200 = 0
     globalThis.fetch = async () => { transmitted++; return new Response(null, {status: 204}) }
-    const unexpectedField = {...pCircleInviteRequest, extra: 42}
-    const refused = await new InviteCircleAPI(unexpectedField).send()
+    const unexpectedField = {...pCircleMembershipRequest, extra: 42}
+    const refused = await new JoinCircleAPI(unexpectedField).send()
     assert.equal(refused.kind, 'failed')
     assert.equal(refused.failure.kind, 'transport')
     assert.equal(refused.failure.reason, 'request')
@@ -327,12 +308,12 @@ export async function runContractTests(): Promise<void> {
       globalThis.fetch = async () => Response.json(error, { status: 401 })
       assert.deepEqual(await api.send(), { kind: 'failed', failure: { kind: 'command', error } })
     }
-    assert.equal(accepted200, 50)
-    console.log('verified 50 x 200, 12 x 204, 62 malformed bodies, 62 x 401')
+    assert.equal(accepted200, 45)
+    console.log('verified 45 x 200, 12 x 204, 57 malformed bodies, 57 x 401')
   } finally {
     globalThis.fetch = original
     if (!oldLocation) Reflect.deleteProperty(globalThis, 'location')
   }
 }
 
-it('62 个浏览器操作逐项发送和解码', runContractTests)
+it('57 个浏览器操作逐项发送和解码', runContractTests)

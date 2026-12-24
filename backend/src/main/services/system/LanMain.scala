@@ -36,5 +36,5 @@ object LanMain extends ProcessApp:
     LanDatabase.resource(root, reset).flatMap { db =>
       Main.server(AppConfig(bind, port, origin, db, cookieSecure = false, assetRoot = None,
         rateUnauthPerMin = 10, mode = DeploymentMode.LAN, trustProxy = false,
-        serveWeb = true, inviteRequired = false))
+        serveWeb = true))
     }.use(_ => IO.println(s"${label}试玩已启动，请在本机打开 $origin") *> IO.never[Unit])

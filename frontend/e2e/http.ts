@@ -1,8 +1,8 @@
 import { expect, type BrowserContext, type Page } from '@playwright/test'
 import { randomBytes, randomUUID } from 'node:crypto'
-import { RegisterRequestSchema } from '../src/apis/identity/objects/apiTypes/RegisterRequest'
-import { responseFor, routeFor, type BrowserRequest, type SuccessFor } from '../src/platform/http/BrowserRequest'
-import { parseStrictJson } from '../src/platform/http/parseStrictJson'
+import { RegisterRequestSchema } from '../src/objects/identity/apiTypes/RegisterRequest'
+import { responseFor, routeFor, type BrowserRequest, type SuccessFor } from '../src/system/api/BrowserRequest'
+import { parseStrictJson } from '../src/system/api/parseStrictJson'
 import { base } from './local'
 
 export function credentials() {

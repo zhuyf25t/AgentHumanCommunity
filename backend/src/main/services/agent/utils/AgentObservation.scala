@@ -6,12 +6,12 @@ import services.profile.tables.PlayerCardTable
 import services.social.objects.Relations
 import services.social.tables.CircleTable
 import services.system.api.Connection
-import services.world.objects.{Controller, GameRules, WorldSight}
+import services.world.objects.{Controller, WorldSight}
 
 private[agent] object AgentObservation:
   /** 所有距离使用本帧实际脚下格，先按精确距离排序，最后才取整显示。 */
   private[agent] def space(
-    connection: Connection, sight: Option[WorldSight], rules: GameRules, relations: Relations
+    connection: Connection, sight: Option[WorldSight], circleRadius: Double, relations: Relations
   ): IO[AgentView] = sight match
     case None => IO.pure(AgentView(None, Nil, Nil, Nil, Nil, Nil))
     case Some(s) =>
@@ -30,7 +30,7 @@ private[agent] object AgentObservation:
           NearbyBrief(card.handle, face.displayName, AgentBriefs.controller(p.controller),
             math.round(AgentBriefs.distance(here.tile, p.location.tile)).toInt,
             AgentBriefs.direction(here.tile, p.location.tile), AgentBriefs.tie(p.accountId, relations),
-            face.bio, face.tags, face.college, face.campusIdentity)
+            face.bio, face.tags)
         }
         val circles = AgentTargets.circles(s, rows).map { c =>
           (c, AgentBriefs.distance(here.tile, c.center.tile))
@@ -43,7 +43,7 @@ private[agent] object AgentObservation:
           }
         }
         val inCircle = circles.collectFirst {
-          case (c, d) if d <= rules.circleRadius && c.members.contains(me.accountId) => c.id
+          case (c, d) if d <= circleRadius && c.members.contains(me.accountId) => c.id
         }
         val hp = me.controller match
           case Controller.Agent(value) => Some(value)

@@ -111,6 +111,13 @@
       "title" : "AuthorSystem",
       "x-service" : "chat"
     },
+    "AvatarRevision" : {
+      "pattern" : "^[0-9a-f]{32}$",
+      "x-service" : "world",
+      "x-brand" : "AvatarRevision",
+      "type" : "string",
+      "title" : "AvatarRevision"
+    },
     "AvatarView" : {
       "type" : "object",
       "properties" : {
@@ -262,25 +269,21 @@
     "CirclePhase" : {
       "oneOf" : [
         {
-          "$ref" : "#/$defs/CirclePhaseForming"
-        },
-        {
           "$ref" : "#/$defs/CirclePhaseProposed"
         },
         {
-          "$ref" : "#/$defs/CirclePhaseSettled"
+          "$ref" : "#/$defs/CirclePhaseDissolved"
         },
         {
-          "$ref" : "#/$defs/CirclePhaseDissolved"
+          "$ref" : "#/$defs/CirclePhaseSettled"
         }
       ],
       "discriminator" : {
         "propertyName" : "kind",
         "mapping" : {
-          "Forming" : "#/$defs/CirclePhaseForming",
           "Proposed" : "#/$defs/CirclePhaseProposed",
-          "Settled" : "#/$defs/CirclePhaseSettled",
-          "Dissolved" : "#/$defs/CirclePhaseDissolved"
+          "Dissolved" : "#/$defs/CirclePhaseDissolved",
+          "Settled" : "#/$defs/CirclePhaseSettled"
         }
       },
       "title" : "CirclePhase",
@@ -299,25 +302,6 @@
       ],
       "additionalProperties" : false,
       "title" : "CirclePhaseDissolved",
-      "x-service" : "social"
-    },
-    "CirclePhaseForming" : {
-      "type" : "object",
-      "properties" : {
-        "kind" : {
-          "type" : "string",
-          "const" : "Forming"
-        },
-        "deadline" : {
-          "$ref" : "#/$defs/Timestamp"
-        }
-      },
-      "required" : [
-        "kind",
-        "deadline"
-      ],
-      "additionalProperties" : false,
-      "title" : "CirclePhaseForming",
       "x-service" : "social"
     },
     "CirclePhaseProposed" : {
@@ -345,14 +329,10 @@
         "kind" : {
           "type" : "string",
           "const" : "Settled"
-        },
-        "openness" : {
-          "$ref" : "#/$defs/Openness"
         }
       },
       "required" : [
-        "kind",
-        "openness"
+        "kind"
       ],
       "additionalProperties" : false,
       "title" : "CirclePhaseSettled",
@@ -681,19 +661,13 @@
           "type" : "integer",
           "maximum" : 2147483647
         },
-        "formingSec" : {
+        "proposedSec" : {
           "minimum" : 1,
           "format" : "int32",
           "type" : "integer",
           "maximum" : 2147483647
         },
         "settleQuorum" : {
-          "minimum" : 1,
-          "format" : "int32",
-          "type" : "integer",
-          "maximum" : 2147483647
-        },
-        "scatterGraceSec" : {
           "minimum" : 1,
           "format" : "int32",
           "type" : "integer",
@@ -706,6 +680,12 @@
           "maximum" : 2147483647
         },
         "tempFriendTtlHours" : {
+          "minimum" : 1,
+          "format" : "int32",
+          "type" : "integer",
+          "maximum" : 2147483647
+        },
+        "promoteMinMessagesEach" : {
           "minimum" : 1,
           "format" : "int32",
           "type" : "integer",
@@ -740,12 +720,6 @@
           "format" : "int32",
           "type" : "integer",
           "maximum" : 2147483647
-        },
-        "promoteMinMessagesEach" : {
-          "minimum" : 1,
-          "format" : "int32",
-          "type" : "integer",
-          "maximum" : 2147483647
         }
       },
       "required" : [
@@ -773,17 +747,16 @@
         "inviteTtlSec",
         "missedKeepDays",
         "pendingRequestCap",
-        "formingSec",
+        "proposedSec",
         "settleQuorum",
-        "scatterGraceSec",
         "settledIdleExpireHours",
         "tempFriendTtlHours",
+        "promoteMinMessagesEach",
         "wsPingSec",
         "connectionTimeoutSec",
         "presenceGraceSec",
         "agentTimeoutSec",
-        "observeMaxWaitSec",
-        "promoteMinMessagesEach"
+        "observeMaxWaitSec"
       ],
       "additionalProperties" : false,
       "title" : "GameRules",
@@ -972,9 +945,6 @@
           "$ref" : "#/$defs/InvitationSubjectAcquaint"
         },
         {
-          "$ref" : "#/$defs/InvitationSubjectToCircle"
-        },
-        {
           "$ref" : "#/$defs/InvitationSubjectToGroup"
         },
         {
@@ -985,7 +955,6 @@
         "propertyName" : "kind",
         "mapping" : {
           "Acquaint" : "#/$defs/InvitationSubjectAcquaint",
-          "ToCircle" : "#/$defs/InvitationSubjectToCircle",
           "ToGroup" : "#/$defs/InvitationSubjectToGroup",
           "Promote" : "#/$defs/InvitationSubjectPromote"
         }
@@ -1021,25 +990,6 @@
       ],
       "additionalProperties" : false,
       "title" : "InvitationSubjectPromote",
-      "x-service" : "social"
-    },
-    "InvitationSubjectToCircle" : {
-      "type" : "object",
-      "properties" : {
-        "kind" : {
-          "type" : "string",
-          "const" : "ToCircle"
-        },
-        "circle" : {
-          "$ref" : "#/$defs/CircleId"
-        }
-      },
-      "required" : [
-        "kind",
-        "circle"
-      ],
-      "additionalProperties" : false,
-      "title" : "InvitationSubjectToCircle",
       "x-service" : "social"
     },
     "InvitationSubjectToGroup" : {
@@ -1162,15 +1112,6 @@
       "type" : "number",
       "title" : "Mp"
     },
-    "Openness" : {
-      "enum" : [
-        "Closed",
-        "Open"
-      ],
-      "type" : "string",
-      "title" : "Openness",
-      "x-service" : "social"
-    },
     "OwnerAsk" : {
       "type" : "object",
       "properties" : {
@@ -1233,7 +1174,7 @@
           "$ref" : "#/$defs/SceneId"
         },
         "revision" : {
-          "$ref" : "#/$defs/WorldRevision"
+          "$ref" : "#/$defs/AvatarRevision"
         },
         "worldPages" : {
           "minimum" : 0,
@@ -1366,7 +1307,7 @@
           "const" : "Roster"
         },
         "revision" : {
-          "$ref" : "#/$defs/WorldRevision"
+          "$ref" : "#/$defs/AvatarRevision"
         },
         "avatars" : {
           "type" : "array",
@@ -1617,7 +1558,7 @@
           "const" : "Status"
         },
         "revision" : {
-          "$ref" : "#/$defs/WorldRevision"
+          "$ref" : "#/$defs/AvatarRevision"
         },
         "self" : {
           "$ref" : "#/$defs/SelfStatus"
@@ -1643,7 +1584,7 @@
           "const" : "StopWalk"
         },
         "revision" : {
-          "$ref" : "#/$defs/WorldRevision"
+          "$ref" : "#/$defs/AvatarRevision"
         },
         "seq" : {
           "$ref" : "#/$defs/WalkSeq"
@@ -1712,7 +1653,7 @@
           "const" : "Walk"
         },
         "revision" : {
-          "$ref" : "#/$defs/WorldRevision"
+          "$ref" : "#/$defs/AvatarRevision"
         },
         "input" : {
           "$ref" : "#/$defs/WalkInput"
@@ -1845,9 +1786,6 @@
     "WorldEvent" : {
       "oneOf" : [
         {
-          "$ref" : "#/$defs/WorldEventControlChanged"
-        },
-        {
           "$ref" : "#/$defs/WorldEventGateChanged"
         },
         {
@@ -1857,34 +1795,11 @@
       "discriminator" : {
         "propertyName" : "kind",
         "mapping" : {
-          "ControlChanged" : "#/$defs/WorldEventControlChanged",
           "GateChanged" : "#/$defs/WorldEventGateChanged",
           "Repelled" : "#/$defs/WorldEventRepelled"
         }
       },
       "title" : "WorldEvent",
-      "x-service" : "world"
-    },
-    "WorldEventControlChanged" : {
-      "type" : "object",
-      "properties" : {
-        "kind" : {
-          "type" : "string",
-          "const" : "ControlChanged"
-        },
-        "account" : {
-          "$ref" : "#/$defs/AccountId"
-        },
-        "controller" : {
-          "$ref" : "#/$defs/Controller"
-        }
-      },
-      "required" : [
-        "kind",
-        "account"
-      ],
-      "additionalProperties" : false,
-      "title" : "WorldEventControlChanged",
       "x-service" : "world"
     },
     "WorldEventGateChanged" : {
@@ -1961,13 +1876,6 @@
       "additionalProperties" : false,
       "title" : "WorldInfo",
       "x-service" : "world"
-    },
-    "WorldRevision" : {
-      "pattern" : "^[0-9a-f]{32}$",
-      "x-service" : "world",
-      "x-brand" : "WorldRevision",
-      "type" : "string",
-      "title" : "WorldRevision"
     },
     "ZoneId" : {
       "pattern" : "^[a-z0-9]+(-[a-z0-9]+)*$",

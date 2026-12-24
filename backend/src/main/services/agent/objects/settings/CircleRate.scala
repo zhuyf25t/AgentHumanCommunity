@@ -1,24 +1,28 @@
 package services.agent.objects
 
 import io.circe.{Decoder, Encoder}
-import services.system.objects.JsonConventions.given
-import services.system.objects.{JsonConventions}
+import services.system.objects.JsonConventions
 import sttp.tapir.{Schema, Validator}
 
-opaque type CircleRate = Int
+final case class CircleRate private (value: Int):
+  require(CircleRate.valid(value), "Invalid CircleRate")
+  override def toString: String = value.toString
+  def toInt: Int = value
 
 object CircleRate:
   private val max = 10
-  val recommended: CircleRate = 2
+  private def valid(n: Int): Boolean = n >= 0 && n <= max
+
+  val recommended: CircleRate = CircleRate(2)
   def parse(n: Int): Either[String, CircleRate] =
-    Either.cond(n >= 0 && n <= max, n, "Invalid CircleRate")
+    Either.cond(valid(n), CircleRate(n), "Invalid CircleRate")
 
-  extension (rate: CircleRate) def toInt: Int = rate
   def permits(limit: CircleRate, used: Int): Boolean =
-    used >= 0 && used < limit
+    used >= 0 && used < limit.value
 
-  given Encoder[CircleRate] = Encoder.encodeInt.contramap(identity)
+  given Encoder[CircleRate] = Encoder.encodeInt.contramap(_.value)
   given Decoder[CircleRate] = JsonConventions.strictInt.emap(parse)
   given Schema[CircleRate] = JsonConventions.named(
-    Schema.schemaForInt.as[CircleRate].validate(Validator.min(0))
-      .validate(Validator.max(max)), "agent", "CircleRate")
+    Schema.schemaForInt.validate(Validator.min(0))
+      .validate(Validator.max(max))
+      .map[CircleRate](n => parse(n).toOption)(_.value), "agent", "CircleRate")

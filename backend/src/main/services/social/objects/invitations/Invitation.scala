@@ -17,20 +17,15 @@ final case class Invitation(
 
 object Invitation:
   private[services] def checked(v: Invitation): Either[String, Invitation] =
-    Either.cond(
-      v.from != v.to && (v.subject match
-        case InvitationSubject.ToCircle(_) => v.expiresAt.isEmpty
-        case InvitationSubject.ToGroup(_) | InvitationSubject.Acquaint |
-             InvitationSubject.Promote => true),
-      v, "Invalid Invitation")
+    Either.cond(v.from != v.to, v, "Invalid Invitation")
 
   private[social] def validDelivered(xs: List[Invitation]): Boolean =
     def hasDeadline(i: Invitation): Boolean = i.subject match
       case InvitationSubject.Acquaint | InvitationSubject.Promote => i.expiresAt.isDefined
-      case InvitationSubject.ToCircle(_) | InvitationSubject.ToGroup(_) => true
+      case InvitationSubject.ToGroup(_) => true
     def senderKey(i: Invitation): Option[AccountId] = i.subject match
       case InvitationSubject.Acquaint | InvitationSubject.Promote => Some(i.from)
-      case InvitationSubject.ToCircle(_) | InvitationSubject.ToGroup(_) => None
+      case InvitationSubject.ToGroup(_) => None
     xs.forall(i => checked(i).isRight && hasDeadline(i)) &&
       xs.distinctBy(i => (i.to, i.subject, senderKey(i))).size == xs.size
 

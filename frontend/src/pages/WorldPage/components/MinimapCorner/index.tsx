@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
-import type { Circle } from '@/apis/social/objects/circles/Circle'
-import type { MapMeta } from '@/apis/world/objects/campus/MapMeta'
-import type { Tile } from '@/apis/world/objects/Tile'
+import type { Circle } from '@/objects/social/Circle'
+import type { MapMeta } from '@/objects/world/MapMeta'
+import type { Tile } from '@/objects/world/Tile'
 import { PixelButton } from '@/components/ui/PixelButton'
 import { PixelIcon } from '@/components/ui/PixelIcon'
 import { PixelPanel } from '@/components/ui/PixelPanel'
-import { describeFailure } from '@/platform/http/describeFailure'
+import { describeFailure } from '@/system/api/describeFailure'
 import { crowdDotPx, crowdNote, nearestCrowd } from '../../functions/map/crowds'
 import { minimapHeightPx } from '../../functions/map/mapProjection'
 import type { useCrowds } from '../../hooks/useCrowds'
@@ -29,7 +29,6 @@ type Props = {
 export function MinimapCorner({ map, grid, art, you, crowds, openMap, circles: preview, children }: Props) {
   const panel = usePanelFoot('--map-foot')
   const snapshot = crowds?.snapshot
-  const command = crowds?.command
   const { data, groups, circles, position } = useMapMarkers(map, snapshot, preview)
   const nearest = nearestCrowd(groups, you)
   const height = minimapHeightPx(map)
@@ -69,24 +68,15 @@ export function MinimapCorner({ map, grid, art, you, crowds, openMap, circles: p
       <span className="text-muted">M · 大地图</span>
     </div>
     </div>
-    {data && crowds && <div className="mt-0.5 flex items-center justify-between gap-2 px-0.5 @max-[540px]:mt-1 @max-[540px]:px-0 [@media(max-height:480px)]:mt-1 [@media(max-height:480px)]:px-0">
-      {nearest ? <span data-testid="crowd-arrow" className="@max-[540px]:hidden [@media(max-height:480px)]:hidden" title="打开大地图可以穿越到人群附近">
+    {data && <div className="mt-0.5 px-0.5 @max-[540px]:hidden [@media(max-height:480px)]:hidden">
+      {nearest ? <span data-testid="crowd-arrow" title="打开大地图可以穿越到人群附近">
         <span aria-hidden="true" className="inline-block text-human" style={{ transform: 'rotate(' + nearest.angle + 'deg)' }}>➜</span>
         {' '}{nearest.crowd.count} 人 · {nearest.distance} 格
-      </span> : <span className="text-muted @max-[540px]:hidden [@media(max-height:480px)]:hidden">{crowdNote(groups, you)}</span>}
-      <button type="button" data-testid="map-invisible" aria-pressed={data.invisible}
-        title={data.invisible ? '恢复参与人群统计' : '让别人的小地图不显示你'}
-        className="min-h-6 cursor-pointer rounded-[3px] px-1.5 text-muted hover:bg-raise hover:text-text aria-pressed:bg-edge aria-pressed:text-on-human @max-[540px]:min-h-10 @max-[540px]:w-full [@media(max-height:480px)]:min-h-10 [@media(max-height:480px)]:w-full"
-        disabled={command?.kind === 'submitting'} onClick={() => crowds.setInvisible(!data.invisible)}>
-        {data.invisible ? '隐身中' : '隐身'}
-      </button>
+      </span> : <span className="text-muted">{crowdNote(groups, you)}</span>}
     </div>}
     {children}
     {crowds && snapshot?.kind === 'failed' && <p role="alert" className="text-danger">
       {describeFailure(snapshot.failure)} <button type="button" className="underline" onClick={crowds.refresh}>重试</button>
-    </p>}
-    {command?.kind === 'failed' && <p role="alert" className="text-danger">
-      {describeFailure(command.failure)}，请重新点击隐身开关
     </p>}
   </PixelPanel>
 }

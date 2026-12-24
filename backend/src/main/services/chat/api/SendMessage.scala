@@ -11,8 +11,8 @@ import services.social.api.{CheckConversationAccessMessage, ConversationAudience
 import services.social.tables.FriendshipTable
 import services.system.api.{APIMessage, Connection, KeyedLocks, Transactions}
 import services.system.objects.{CommandError, ConflictReason, ForbiddenReason, IdempotencyKey, Timestamp}
-import services.world.api.{GetWorldInfoMessage, SpendMpMessage, WorldRuntime}
-import services.world.objects.{GameRules, SpendingScope}
+import services.world.api.{SpendMpMessage, WorldRuntime}
+import services.world.objects.{Mp, SpendingScope}
 
 /** Authorize even a retry. A successful new write, its MP charge and friendship renewal
   * share this connection. Only a committed write can enqueue a Posted event.
@@ -26,7 +26,7 @@ final case class SendMessage(
 
   override def plan(connection: Connection): IO[Either[CommandError, Message]] =
     (for
-      info <- EitherT(GetWorldInfoMessage().plan(connection))
+      _ <- EitherT.liftF[IO, CommandError, Unit](world.pinArt(connection).void)
       _ <- ChatAccess.agentGate(connection, actor)
       channel <- EitherT(CheckConversationAccessMessage(actor, conversation, AccessMode.Write).plan(connection))
       _ <- EitherT.liftF(MessageTable.lockKey(connection, account, key))
@@ -36,17 +36,19 @@ final case class SendMessage(
       result <- existing match
         case Some(original) =>
           EitherT.cond[IO](original.conversation == conversation && original.body == body, original, conflict)
-        case None => append(connection, info.rules, channel)
+        case None =>
+          val rules = world.gameRules
+          append(connection, channel, rules.messageCost, rules.tempFriendTtlHours)
     yield result).value
 
   private def append(
-    connection: Connection, rules: GameRules, channel: ConversationKind
+    connection: Connection, channel: ConversationKind, messageCost: Mp, tempFriendTtlHours: Int
   ): EitherT[IO, CommandError, Message] =
     val scope = channel match
       case ConversationKind.InCircle(_)                         => SpendingScope.InSceneOnly
       case ConversationKind.Direct | ConversationKind.InGroup(_) => SpendingScope.AtlasAllowed
     for
-      _ <- EitherT(SpendMpMessage(account, rules.messageCost, scope).plan(connection))
+      _ <- EitherT(SpendMpMessage(account, messageCost, scope).plan(connection))
       _ <- channel match
         case ConversationKind.InCircle(_) =>
           EitherT(CheckConversationAccessMessage(actor, conversation, AccessMode.Write).plan(connection))
@@ -60,7 +62,7 @@ final case class SendMessage(
       inserted <- EitherT.liftF(MessageTable.insert(connection, posted, Some(key)))
       _ <- EitherT.cond[IO](inserted, (), conflict)
       _ <- EitherT.liftF(IO.whenA(channel == ConversationKind.Direct) {
-        FriendshipTable.extend(connection, conversation, account, at.plusSeconds(3600L * rules.tempFriendTtlHours))
+        FriendshipTable.extend(connection, conversation, account, at.plusSeconds(3600L * tempFriendTtlHours))
       })
       audience <- EitherT(ConversationAudienceMessage(conversation).plan(connection))
       _ <- EitherT.liftF(ChatDelivery.stage(connection, posted, audience))

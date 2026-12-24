@@ -1,11 +1,11 @@
-import type {LiveWorld} from '../../src/features/world/objects/LiveWorld'
+import type {LiveWorld} from '../../src/pages/objects/world/LiveWorld'
 import type {WorldControl} from '../../src/pages/WorldPage/objects/WorldControl'
-import type {LiveOptions} from '../../src/features/world/stores/liveWorldStore'
-import type {WorldSender} from '../../src/apis/realtime/WorldSender'
-import type {WsHandle} from '../../src/apis/realtime/WsHandle'
-import {useWorldConnection} from '../../src/features/world/hooks/useWorldConnection'
-import { type PilotLeaseId } from '../../src/apis/realtime/objects/PilotLeaseId'
-import { type WalkSeq } from '../../src/apis/world/objects/movement/WalkSeq'
+import type {LiveOptions} from '../../src/pages/stores/world/liveWorldStore'
+import type {WorldSender} from '../../src/system/api/realtime/WorldSender'
+import type {WsHandle} from '../../src/system/api/realtime/WsHandle'
+import {useWorldConnection} from '../../src/pages/hooks/world/useWorldConnection'
+import { type PilotLeaseId } from '../../src/objects/realtime/PilotLeaseId'
+import { type WalkSeq } from '../../src/objects/world/WalkSeq'
 
 // 仅由 tsc 检验，错误用例均在未调用的函数里。
 export function usePermissionExamples(

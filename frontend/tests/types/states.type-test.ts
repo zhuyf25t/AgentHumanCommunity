@@ -1,41 +1,41 @@
-import { type AskAnswerRequest } from '../../src/apis/agent/objects/apiTypes/owner/AskAnswerRequest'
-import { ChoiceIndexSchema } from '../../src/apis/agent/objects/apiTypes/owner/ChoiceIndex'
-import { type OwnerAsk } from '../../src/apis/agent/objects/owner/OwnerAsk'
-import { type ConversationId } from '../../src/apis/chat/objects/ConversationId'
-import { type MessageSeq } from '../../src/apis/chat/objects/MessageSeq'
-import { MessageSchema, type Message } from '../../src/apis/chat/objects/messages/Message'
-import { type ReportRequest } from '../../src/apis/community/objects/apiTypes/ReportRequest'
-import { type GlobalEpoch } from '../../src/apis/community/objects/global/GlobalEpoch'
-import { type GlobalLine } from '../../src/apis/community/objects/global/GlobalLine'
-import { type AccountId } from '../../src/apis/identity/objects/AccountId'
-import { type Actor } from '../../src/apis/identity/objects/Actor'
-import { type ActorKind } from '../../src/apis/identity/objects/ActorKind'
-import { type Handle } from '../../src/apis/identity/objects/Handle'
-import { type LoginRequest } from '../../src/apis/identity/objects/apiTypes/LoginRequest'
-import { type DirectoryPage } from '../../src/apis/profile/objects/apiTypes/DirectoryPage'
-import { type PilotLeaseId } from '../../src/apis/realtime/objects/PilotLeaseId'
-import { type ServerFrame } from '../../src/apis/realtime/objects/apiTypes/ServerFrame'
-import { InviteCircleAPI } from '../../src/apis/social/circles/InviteCircleAPI'
-import { type CircleInviteRequest } from '../../src/apis/social/objects/apiTypes/circles/CircleInviteRequest'
-import { type CircleId } from '../../src/apis/social/objects/circles/CircleId'
-import { type Invitation } from '../../src/apis/social/objects/invitations/Invitation'
-import { type Timestamp } from '../../src/apis/system/objects/Timestamp'
-import { EnterWorldAPI } from '../../src/apis/world/campus/EnterWorldAPI'
-import { type Tile } from '../../src/apis/world/objects/Tile'
-import { type EnterWorldRequest } from '../../src/apis/world/objects/apiTypes/campus/EnterWorldRequest'
-import { type WalkSeq } from '../../src/apis/world/objects/movement/WalkSeq'
-import { type ChatState } from '../../src/features/chat/objects/ChatState'
-import { useWorldConnection } from '../../src/features/world/hooks/useWorldConnection'
-import { type LiveWorld } from '../../src/features/world/objects/LiveWorld'
+import { type AskAnswerRequest } from '../../src/objects/agent/apiTypes/AskAnswerRequest'
+import { ChoiceIndexSchema } from '../../src/objects/agent/apiTypes/ChoiceIndex'
+import { type OwnerAsk } from '../../src/objects/agent/OwnerAsk'
+import { type ConversationId } from '../../src/objects/chat/ConversationId'
+import { type MessageSeq } from '../../src/objects/chat/MessageSeq'
+import { MessageSchema, type Message } from '../../src/objects/chat/Message'
+import { type ReportRequest } from '../../src/objects/community/apiTypes/ReportRequest'
+import { type GlobalLineId } from '../../src/objects/community/GlobalLineId'
+import { type GlobalLine } from '../../src/objects/community/GlobalLine'
+import { type AccountId } from '../../src/objects/identity/AccountId'
+import { type Actor } from '../../src/objects/identity/Actor'
+import { type ActorKind } from '../../src/objects/identity/ActorKind'
+import { type Handle } from '../../src/objects/identity/Handle'
+import { type LoginRequest } from '../../src/objects/identity/apiTypes/LoginRequest'
+import { type DirectoryPage } from '../../src/objects/profile/apiTypes/DirectoryPage'
+import { type PilotLeaseId } from '../../src/objects/realtime/PilotLeaseId'
+import { type ServerFrame } from '../../src/objects/realtime/apiTypes/ServerFrame'
+import { JoinCircleAPI } from '../../src/apis/social/JoinCircleAPI'
+import { type CircleMembershipRequest } from '../../src/objects/social/apiTypes/CircleMembershipRequest'
+import { type CircleId } from '../../src/objects/social/CircleId'
+import { type Invitation } from '../../src/objects/social/Invitation'
+import { type Timestamp } from '../../src/objects/system/Timestamp'
+import { EnterWorldAPI } from '../../src/apis/world/EnterWorldAPI'
+import { type Tile } from '../../src/objects/world/Tile'
+import { type EnterWorldRequest } from '../../src/objects/world/apiTypes/EnterWorldRequest'
+import { type WalkSeq } from '../../src/objects/world/WalkSeq'
+import { type ChatState } from '../../src/pages/objects/chat/ChatState'
+import { useWorldConnection } from '../../src/pages/hooks/world/useWorldConnection'
+import { type LiveWorld } from '../../src/pages/objects/world/LiveWorld'
 import { type BigMapState } from '../../src/pages/WorldPage/objects/BigMapState'
 import { type ReportSelection } from '../../src/pages/WorldPage/objects/ReportSelection'
 import { type WorldControl } from '../../src/pages/WorldPage/objects/WorldControl'
-import { type BrowserRequest } from '../../src/platform/http/BrowserRequest'
-import { type Outcome } from '../../src/platform/http/Outcome'
-import { sendRequest } from '../../src/platform/http/sendRequest'
+import { type BrowserRequest } from '../../src/system/api/BrowserRequest'
+import { type Outcome } from '../../src/system/api/Outcome'
+import { sendRequest } from '../../src/system/api/sendRequest'
 
 declare const agentKind: ActorKind
-declare const user:AccountId,other:AccountId,conv:ConversationId,circle:CircleId,cursor:MessageSeq,token:PilotLeaseId,epoch:GlobalEpoch,req:EnterWorldRequest,tile:Tile,live:LiveWorld,seq:WalkSeq,time:Timestamp,msg:Message,handle:Handle,line:GlobalLine,invite:CircleInviteRequest;
+declare const user:AccountId,other:AccountId,conv:ConversationId,circle:CircleId,cursor:MessageSeq,token:PilotLeaseId,lineId:GlobalLineId,req:EnterWorldRequest,tile:Tile,live:LiveWorld,seq:WalkSeq,time:Timestamp,msg:Message,handle:Handle,line:GlobalLine,join:CircleMembershipRequest;
 declare const failed:Extract<Outcome<Actor>,{kind:"failed"}>;
 declare const twoOptions:OwnerAsk & {options:readonly ["A","B"]};
 
@@ -44,7 +44,7 @@ const badFrame: ServerFrame = {kind:"RoleChanged",role:"Monitor",lease:token} //
 // @ts-expect-error A5 · 必须由编译器拒绝
 const badPilot: ServerFrame = {kind:"RoleChanged",role:"Pilot"} // A5
 // @ts-expect-error A6 · 必须由编译器拒绝
-const mixedReport: ReportRequest = {account:user,epoch,seq:line.seq,reason:"x"} // A6
+const mixedReport: ReportRequest = {account:user,lineId,reason:"x"} // A6
 // @ts-expect-error A7 · 必须由编译器拒绝
 new EnterWorldAPI(req) // A7
 // @ts-expect-error A8 · 必须由编译器拒绝
@@ -80,13 +80,13 @@ const badDirectory: DirectoryPage = {cards:[],next:handle} // C3
 // C5 · 此值的结构合法，交给运行时边界验证
 const choice: AskAnswerRequest = {ask:twoOptions.id,choice:ChoiceIndexSchema.parse(3)} // C5
 // C6 · 此值的结构合法，交给运行时边界验证
-const excess = {...invite,extra:42}; new InviteCircleAPI(excess) // C6
+const excess = {...join,extra:42}; new JoinCircleAPI(excess) // C6
 // @ts-expect-error C7 · 必须由编译器拒绝
 const emptyLogin: LoginRequest={email:"",password:""} // C7
 // @ts-expect-error C8 · 必须由编译器拒绝
 const explicit:ServerFrame = {kind:"RoleChanged",role:"Monitor",lease:undefined} // C8
 // @ts-expect-error C9 · 必须由编译器拒绝
-const badSelection:ReportSelection={kind:"line",epoch,seq:-2} // C9
+const badSelection:ReportSelection={kind:"line",lineId:user} // C9
 const okRole:ServerFrame={kind:"RoleChanged",role:"Pilot",lease:token} // D1
 const okReport:ReportRequest={account:user,reason:"test"} // D2
 new EnterWorldAPI(token,req) // D3

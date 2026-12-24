@@ -1,6 +1,6 @@
-import { TileSchema, type Tile } from '@/apis/world/objects/Tile'
-import type { SceneId } from '@/apis/world/objects/campus/SceneId'
-import { sceneName } from '@/features/world/functions/sceneName'
+import { TileSchema, type Tile } from '@/objects/world/Tile'
+import type { SceneId } from '@/objects/world/SceneId'
+import { sceneName } from '@/pages/functions/world/sceneName'
 import type { DoorLabel } from '../../objects/map/DoorLabel'
 import type { TerrainGrid } from '../../objects/map/TerrainGrid'
 

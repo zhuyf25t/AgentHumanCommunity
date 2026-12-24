@@ -425,7 +425,7 @@
       "method" : "GET",
       "path" : "/api/v1/agent/wait",
       "summary" : "等到有判断价值的事件再返回视图",
-      "description" : "等待当前账号的事件，返回摘要和最新视图。首次从 0 开始，继续等待时使用上次的代次与游标。",
+      "description" : "等待当前账号的事件，返回摘要和最新视图。首次从 0 开始，将上次返回的 cursor 作为下次的 after。",
       "auth" : "bearer",
       "csrf" : false,
       "gated" : true,
@@ -439,9 +439,6 @@
               "minimum" : 0,
               "format" : "int64",
               "type" : "integer"
-            },
-            "epoch" : {
-              "$ref" : "#/$defs/EventEpoch"
             },
             "timeout" : {
               "minimum" : 0,
@@ -648,8 +645,8 @@
       "name" : "profile.skins",
       "method" : "GET",
       "path" : "/api/v1/profile/skins",
-      "summary" : "查询本账号可选的皮肤与系列",
-      "description" : "主人和已配对 Agent 查询同一账号的可选皮肤。不同账号持有的受限款可以不同。",
+      "summary" : "查询全部皮肤与系列",
+      "description" : "所有账号使用同一份皮肤目录。",
       "auth" : "bearer",
       "csrf" : false,
       "gated" : false,
@@ -1118,6 +1115,9 @@
     "AgentAction" : {
       "oneOf" : [
         {
+          "$ref" : "#/$defs/AgentActionAcquaint"
+        },
+        {
           "$ref" : "#/$defs/AgentActionAnswer"
         },
         {
@@ -1131,12 +1131,6 @@
         },
         {
           "$ref" : "#/$defs/AgentActionDrawCircle"
-        },
-        {
-          "$ref" : "#/$defs/AgentActionGreet"
-        },
-        {
-          "$ref" : "#/$defs/AgentActionInviteTo"
         },
         {
           "$ref" : "#/$defs/AgentActionJoin"
@@ -1158,20 +1152,42 @@
         "propertyName" : "kind",
         "mapping" : {
           "Read" : "#/$defs/AgentActionRead",
-          "Promote" : "#/$defs/AgentActionPromote",
           "Body" : "#/$defs/AgentActionBody",
           "Join" : "#/$defs/AgentActionJoin",
           "Say" : "#/$defs/AgentActionSay",
           "Block" : "#/$defs/AgentActionBlock",
           "DrawCircle" : "#/$defs/AgentActionDrawCircle",
           "Answer" : "#/$defs/AgentActionAnswer",
-          "InviteTo" : "#/$defs/AgentActionInviteTo",
-          "Greet" : "#/$defs/AgentActionGreet",
+          "Acquaint" : "#/$defs/AgentActionAcquaint",
+          "Promote" : "#/$defs/AgentActionPromote",
           "Ask" : "#/$defs/AgentActionAsk",
           "Leave" : "#/$defs/AgentActionLeave"
         }
       },
       "title" : "AgentAction",
+      "x-service" : "agent"
+    },
+    "AgentActionAcquaint" : {
+      "type" : "object",
+      "properties" : {
+        "kind" : {
+          "type" : "string",
+          "const" : "Acquaint"
+        },
+        "to" : {
+          "$ref" : "#/$defs/Handle"
+        },
+        "key" : {
+          "$ref" : "#/$defs/IdempotencyKey"
+        }
+      },
+      "required" : [
+        "kind",
+        "to",
+        "key"
+      ],
+      "additionalProperties" : false,
+      "title" : "AgentActionAcquaint",
       "x-service" : "agent"
     },
     "AgentActionAnswer" : {
@@ -1182,7 +1198,7 @@
           "const" : "Answer"
         },
         "to" : {
-          "$ref" : "#/$defs/InviteTarget"
+          "$ref" : "#/$defs/Handle"
         },
         "accept" : {
           "type" : "boolean"
@@ -1265,7 +1281,7 @@
           "$ref" : "#/$defs/BodyMode"
         },
         "expected" : {
-          "$ref" : "#/$defs/WorldRevision"
+          "$ref" : "#/$defs/AvatarRevision"
         }
       },
       "required" : [
@@ -1298,55 +1314,6 @@
       ],
       "additionalProperties" : false,
       "title" : "AgentActionDrawCircle",
-      "x-service" : "agent"
-    },
-    "AgentActionGreet" : {
-      "type" : "object",
-      "properties" : {
-        "kind" : {
-          "type" : "string",
-          "const" : "Greet"
-        },
-        "to" : {
-          "$ref" : "#/$defs/Handle"
-        },
-        "key" : {
-          "$ref" : "#/$defs/IdempotencyKey"
-        },
-        "opening" : {
-          "$ref" : "#/$defs/MessageBody"
-        }
-      },
-      "required" : [
-        "kind",
-        "to",
-        "key"
-      ],
-      "additionalProperties" : false,
-      "title" : "AgentActionGreet",
-      "x-service" : "agent"
-    },
-    "AgentActionInviteTo" : {
-      "type" : "object",
-      "properties" : {
-        "kind" : {
-          "type" : "string",
-          "const" : "InviteTo"
-        },
-        "to" : {
-          "$ref" : "#/$defs/Handle"
-        },
-        "circle" : {
-          "$ref" : "#/$defs/CircleId"
-        }
-      },
-      "required" : [
-        "kind",
-        "to",
-        "circle"
-      ],
-      "additionalProperties" : false,
-      "title" : "AgentActionInviteTo",
       "x-service" : "agent"
     },
     "AgentActionJoin" : {
@@ -1455,9 +1422,6 @@
     "AgentDigest" : {
       "type" : "object",
       "properties" : {
-        "epoch" : {
-          "$ref" : "#/$defs/EventEpoch"
-        },
         "cursor" : {
           "maximum" : 9007199254740991,
           "minimum" : 0,
@@ -1479,7 +1443,6 @@
         }
       },
       "required" : [
-        "epoch",
         "cursor",
         "gap",
         "events",
@@ -1504,9 +1467,6 @@
           "$ref" : "#/$defs/AgentEventCircleChanged"
         },
         {
-          "$ref" : "#/$defs/AgentEventDigest"
-        },
-        {
           "$ref" : "#/$defs/AgentEventHit"
         },
         {
@@ -1526,11 +1486,10 @@
           "Invited" : "#/$defs/AgentEventInvited",
           "Left" : "#/$defs/AgentEventLeft",
           "BodyDone" : "#/$defs/AgentEventBodyDone",
+          "Approached" : "#/$defs/AgentEventApproached",
           "CircleChanged" : "#/$defs/AgentEventCircleChanged",
           "Answered" : "#/$defs/AgentEventAnswered",
-          "Said" : "#/$defs/AgentEventSaid",
-          "Approached" : "#/$defs/AgentEventApproached",
-          "Digest" : "#/$defs/AgentEventDigest"
+          "Said" : "#/$defs/AgentEventSaid"
         }
       },
       "title" : "AgentEvent",
@@ -1586,7 +1545,7 @@
           "const" : "BodyDone"
         },
         "revision" : {
-          "$ref" : "#/$defs/WorldRevision"
+          "$ref" : "#/$defs/AvatarRevision"
         },
         "reason" : {
           "$ref" : "#/$defs/BodyDoneReason"
@@ -1625,45 +1584,6 @@
       ],
       "additionalProperties" : false,
       "title" : "AgentEventCircleChanged",
-      "x-service" : "agent"
-    },
-    "AgentEventDigest" : {
-      "type" : "object",
-      "properties" : {
-        "kind" : {
-          "type" : "string",
-          "const" : "Digest"
-        },
-        "conversation" : {
-          "$ref" : "#/$defs/ConversationId"
-        },
-        "place" : {
-          "$ref" : "#/$defs/ChatPlace"
-        },
-        "lines" : {
-          "maxItems" : 20,
-          "minItems" : 1,
-          "type" : "array",
-          "items" : {
-            "$ref" : "#/$defs/Line"
-          }
-        },
-        "skipped" : {
-          "minimum" : 0,
-          "format" : "int32",
-          "type" : "integer",
-          "maximum" : 2147483647
-        }
-      },
-      "required" : [
-        "kind",
-        "conversation",
-        "place",
-        "lines",
-        "skipped"
-      ],
-      "additionalProperties" : false,
-      "title" : "AgentEventDigest",
       "x-service" : "agent"
     },
     "AgentEventHit" : {
@@ -1737,8 +1657,8 @@
         "conversation" : {
           "$ref" : "#/$defs/ConversationId"
         },
-        "place" : {
-          "$ref" : "#/$defs/ChatPlace"
+        "label" : {
+          "$ref" : "#/$defs/ConversationLabel"
         },
         "line" : {
           "$ref" : "#/$defs/Line"
@@ -1747,7 +1667,7 @@
       "required" : [
         "kind",
         "conversation",
-        "place",
+        "label",
         "line"
       ],
       "additionalProperties" : false,
@@ -1788,12 +1708,6 @@
         "replies" : {
           "$ref" : "#/$defs/ReplyScope"
         },
-        "budget" : {
-          "$ref" : "#/$defs/TokenBudget"
-        },
-        "injection" : {
-          "$ref" : "#/$defs/InjectionPolicy"
-        },
         "lightReader" : {
           "type" : "boolean"
         },
@@ -1808,8 +1722,6 @@
         "circles",
         "greets",
         "replies",
-        "budget",
-        "injection",
         "lightReader",
         "autoAccept",
         "reports"
@@ -1821,10 +1733,8 @@
         "circles" : 2,
         "greets" : 5,
         "replies" : "FriendsAndCircles",
-        "budget" : "Standard",
-        "injection" : "PauseAndAsk",
         "lightReader" : true,
-        "autoAccept" : "FriendsOnly",
+        "autoAccept" : "Never",
         "reports" : "EachSession"
       }
     },
@@ -1946,7 +1856,7 @@
           "$ref" : "#/$defs/Timestamp"
         },
         "revision" : {
-          "$ref" : "#/$defs/WorldRevision"
+          "$ref" : "#/$defs/AvatarRevision"
         },
         "mp" : {
           "$ref" : "#/$defs/Mp"
@@ -1971,12 +1881,18 @@
     "AutoAccept" : {
       "enum" : [
         "Everyone",
-        "FriendsOnly",
         "Never"
       ],
       "type" : "string",
       "title" : "AutoAccept",
       "x-service" : "agent"
+    },
+    "AvatarRevision" : {
+      "pattern" : "^[0-9a-f]{32}$",
+      "x-service" : "world",
+      "x-brand" : "AvatarRevision",
+      "type" : "string",
+      "title" : "AvatarRevision"
     },
     "AvatarView" : {
       "type" : "object",
@@ -2165,18 +2081,6 @@
       "title" : "BodyModeWander",
       "x-service" : "world"
     },
-    "CampusIdentity" : {
-      "enum" : [
-        "Alumni",
-        "DoctoralStudent",
-        "MastersStudent",
-        "Staff",
-        "Undergraduate"
-      ],
-      "type" : "string",
-      "title" : "CampusIdentity",
-      "x-service" : "profile"
-    },
     "CardAbout" : {
       "x-service" : "profile",
       "x-brand" : "CardAbout",
@@ -2211,12 +2115,6 @@
           "items" : {
             "$ref" : "#/$defs/InterestTag"
           }
-        },
-        "college" : {
-          "$ref" : "#/$defs/College"
-        },
-        "campusIdentity" : {
-          "$ref" : "#/$defs/CampusIdentity"
         },
         "about" : {
           "$ref" : "#/$defs/CardAbout"
@@ -2341,8 +2239,8 @@
         "conversation" : {
           "$ref" : "#/$defs/ConversationId"
         },
-        "place" : {
-          "$ref" : "#/$defs/ChatPlace"
+        "label" : {
+          "$ref" : "#/$defs/ConversationLabel"
         },
         "unread" : {
           "minimum" : 1,
@@ -2361,92 +2259,12 @@
       },
       "required" : [
         "conversation",
-        "place",
+        "label",
         "unread",
         "lines"
       ],
       "additionalProperties" : false,
       "title" : "ChatBrief",
-      "x-service" : "agent"
-    },
-    "ChatPlace" : {
-      "oneOf" : [
-        {
-          "$ref" : "#/$defs/ChatPlaceDm"
-        },
-        {
-          "$ref" : "#/$defs/ChatPlaceInCircle"
-        },
-        {
-          "$ref" : "#/$defs/ChatPlaceInGroup"
-        }
-      ],
-      "discriminator" : {
-        "propertyName" : "kind",
-        "mapping" : {
-          "Dm" : "#/$defs/ChatPlaceDm",
-          "InCircle" : "#/$defs/ChatPlaceInCircle",
-          "InGroup" : "#/$defs/ChatPlaceInGroup"
-        }
-      },
-      "title" : "ChatPlace",
-      "x-service" : "agent"
-    },
-    "ChatPlaceDm" : {
-      "type" : "object",
-      "properties" : {
-        "kind" : {
-          "type" : "string",
-          "const" : "Dm"
-        },
-        "handle" : {
-          "$ref" : "#/$defs/Handle"
-        }
-      },
-      "required" : [
-        "kind",
-        "handle"
-      ],
-      "additionalProperties" : false,
-      "title" : "ChatPlaceDm",
-      "x-service" : "agent"
-    },
-    "ChatPlaceInCircle" : {
-      "type" : "object",
-      "properties" : {
-        "kind" : {
-          "type" : "string",
-          "const" : "InCircle"
-        },
-        "name" : {
-          "$ref" : "#/$defs/ChannelName"
-        }
-      },
-      "required" : [
-        "kind",
-        "name"
-      ],
-      "additionalProperties" : false,
-      "title" : "ChatPlaceInCircle",
-      "x-service" : "agent"
-    },
-    "ChatPlaceInGroup" : {
-      "type" : "object",
-      "properties" : {
-        "kind" : {
-          "type" : "string",
-          "const" : "InGroup"
-        },
-        "name" : {
-          "$ref" : "#/$defs/ChannelName"
-        }
-      },
-      "required" : [
-        "kind",
-        "name"
-      ],
-      "additionalProperties" : false,
-      "title" : "ChatPlaceInGroup",
       "x-service" : "agent"
     },
     "ChoiceIndex" : {
@@ -2519,22 +2337,12 @@
     },
     "CircleStage" : {
       "enum" : [
-        "Closed",
-        "Forming",
-        "Open",
-        "Proposed"
+        "Proposed",
+        "Settled"
       ],
       "type" : "string",
       "title" : "CircleStage",
       "x-service" : "agent"
-    },
-    "College" : {
-      "x-service" : "profile",
-      "x-brand" : "College",
-      "minLength" : 1,
-      "maxLength" : 20,
-      "type" : "string",
-      "title" : "College"
     },
     "CommandError" : {
       "oneOf" : [
@@ -2830,7 +2638,6 @@
         "friendLimit",
         "circleDissolved",
         "notSettled",
-        "circleClosed",
         "alreadyMember",
         "votePending",
         "voteExpired",
@@ -2902,6 +2709,86 @@
       "type" : "string",
       "title" : "ConversationId"
     },
+    "ConversationLabel" : {
+      "oneOf" : [
+        {
+          "$ref" : "#/$defs/ConversationLabelDm"
+        },
+        {
+          "$ref" : "#/$defs/ConversationLabelInCircle"
+        },
+        {
+          "$ref" : "#/$defs/ConversationLabelInGroup"
+        }
+      ],
+      "discriminator" : {
+        "propertyName" : "kind",
+        "mapping" : {
+          "Dm" : "#/$defs/ConversationLabelDm",
+          "InCircle" : "#/$defs/ConversationLabelInCircle",
+          "InGroup" : "#/$defs/ConversationLabelInGroup"
+        }
+      },
+      "title" : "ConversationLabel",
+      "x-service" : "agent"
+    },
+    "ConversationLabelDm" : {
+      "type" : "object",
+      "properties" : {
+        "kind" : {
+          "type" : "string",
+          "const" : "Dm"
+        },
+        "handle" : {
+          "$ref" : "#/$defs/Handle"
+        }
+      },
+      "required" : [
+        "kind",
+        "handle"
+      ],
+      "additionalProperties" : false,
+      "title" : "ConversationLabelDm",
+      "x-service" : "agent"
+    },
+    "ConversationLabelInCircle" : {
+      "type" : "object",
+      "properties" : {
+        "kind" : {
+          "type" : "string",
+          "const" : "InCircle"
+        },
+        "name" : {
+          "$ref" : "#/$defs/ChannelName"
+        }
+      },
+      "required" : [
+        "kind",
+        "name"
+      ],
+      "additionalProperties" : false,
+      "title" : "ConversationLabelInCircle",
+      "x-service" : "agent"
+    },
+    "ConversationLabelInGroup" : {
+      "type" : "object",
+      "properties" : {
+        "kind" : {
+          "type" : "string",
+          "const" : "InGroup"
+        },
+        "name" : {
+          "$ref" : "#/$defs/ChannelName"
+        }
+      },
+      "required" : [
+        "kind",
+        "name"
+      ],
+      "additionalProperties" : false,
+      "title" : "ConversationLabelInGroup",
+      "x-service" : "agent"
+    },
     "Dir8" : {
       "enum" : [
         "E",
@@ -2942,7 +2829,7 @@
           "$ref" : "#/$defs/ZoneId"
         },
         "expected" : {
-          "$ref" : "#/$defs/WorldRevision"
+          "$ref" : "#/$defs/AvatarRevision"
         }
       },
       "required" : [
@@ -2977,13 +2864,6 @@
       "additionalProperties" : false,
       "title" : "EventEnvelope",
       "x-service" : "agent"
-    },
-    "EventEpoch" : {
-      "pattern" : "^[0-9a-f]{32}$",
-      "x-service" : "agent",
-      "x-brand" : "EventEpoch",
-      "type" : "string",
-      "title" : "EventEpoch"
     },
     "Facing" : {
       "enum" : [
@@ -3078,7 +2958,6 @@
       "enum" : [
         "humanOnly",
         "agentOnly",
-        "invite",
         "banned",
         "origin",
         "csrf",
@@ -3204,19 +3083,13 @@
           "type" : "integer",
           "maximum" : 2147483647
         },
-        "formingSec" : {
+        "proposedSec" : {
           "minimum" : 1,
           "format" : "int32",
           "type" : "integer",
           "maximum" : 2147483647
         },
         "settleQuorum" : {
-          "minimum" : 1,
-          "format" : "int32",
-          "type" : "integer",
-          "maximum" : 2147483647
-        },
-        "scatterGraceSec" : {
           "minimum" : 1,
           "format" : "int32",
           "type" : "integer",
@@ -3229,6 +3102,12 @@
           "maximum" : 2147483647
         },
         "tempFriendTtlHours" : {
+          "minimum" : 1,
+          "format" : "int32",
+          "type" : "integer",
+          "maximum" : 2147483647
+        },
+        "promoteMinMessagesEach" : {
           "minimum" : 1,
           "format" : "int32",
           "type" : "integer",
@@ -3263,12 +3142,6 @@
           "format" : "int32",
           "type" : "integer",
           "maximum" : 2147483647
-        },
-        "promoteMinMessagesEach" : {
-          "minimum" : 1,
-          "format" : "int32",
-          "type" : "integer",
-          "maximum" : 2147483647
         }
       },
       "required" : [
@@ -3296,17 +3169,16 @@
         "inviteTtlSec",
         "missedKeepDays",
         "pendingRequestCap",
-        "formingSec",
+        "proposedSec",
         "settleQuorum",
-        "scatterGraceSec",
         "settledIdleExpireHours",
         "tempFriendTtlHours",
+        "promoteMinMessagesEach",
         "wsPingSec",
         "connectionTimeoutSec",
         "presenceGraceSec",
         "agentTimeoutSec",
-        "observeMaxWaitSec",
-        "promoteMinMessagesEach"
+        "observeMaxWaitSec"
       ],
       "additionalProperties" : false,
       "title" : "GameRules",
@@ -3351,16 +3223,6 @@
       "type" : "string",
       "title" : "IdempotencyKey"
     },
-    "InjectionPolicy" : {
-      "enum" : [
-        "BlockSender",
-        "IgnoreAndLog",
-        "PauseAndAsk"
-      ],
-      "type" : "string",
-      "title" : "InjectionPolicy",
-      "x-service" : "agent"
-    },
     "InterestTag" : {
       "x-service" : "profile",
       "x-brand" : "InterestTag",
@@ -3378,9 +3240,6 @@
           "$ref" : "#/$defs/InviteBriefPromote"
         },
         {
-          "$ref" : "#/$defs/InviteBriefToCircle"
-        },
-        {
           "$ref" : "#/$defs/InviteBriefToGroup"
         }
       ],
@@ -3389,7 +3248,6 @@
         "mapping" : {
           "Acquaint" : "#/$defs/InviteBriefAcquaint",
           "Promote" : "#/$defs/InviteBriefPromote",
-          "ToCircle" : "#/$defs/InviteBriefToCircle",
           "ToGroup" : "#/$defs/InviteBriefToGroup"
         }
       },
@@ -3448,29 +3306,6 @@
       "title" : "InviteBriefPromote",
       "x-service" : "agent"
     },
-    "InviteBriefToCircle" : {
-      "type" : "object",
-      "properties" : {
-        "kind" : {
-          "type" : "string",
-          "const" : "ToCircle"
-        },
-        "from" : {
-          "$ref" : "#/$defs/Handle"
-        },
-        "circle" : {
-          "$ref" : "#/$defs/CircleId"
-        }
-      },
-      "required" : [
-        "kind",
-        "from",
-        "circle"
-      ],
-      "additionalProperties" : false,
-      "title" : "InviteBriefToCircle",
-      "x-service" : "agent"
-    },
     "InviteBriefToGroup" : {
       "type" : "object",
       "properties" : {
@@ -3500,55 +3335,11 @@
       "title" : "InviteBriefToGroup",
       "x-service" : "agent"
     },
-    "InviteTarget" : {
-      "oneOf" : [
-        {
-          "pattern" : "^@[a-z0-9_]{3,20}$",
-          "type" : "string"
-        },
-        {
-          "type" : "object",
-          "properties" : {
-            "kind" : {
-              "const" : "ToCircle",
-              "type" : "string"
-            },
-            "circle" : {
-              "$ref" : "#/$defs/CircleId"
-            }
-          },
-          "required" : [
-            "kind",
-            "circle"
-          ],
-          "additionalProperties" : false
-        },
-        {
-          "type" : "object",
-          "properties" : {
-            "kind" : {
-              "const" : "ToGroup",
-              "type" : "string"
-            },
-            "group" : {
-              "$ref" : "#/$defs/GroupId"
-            }
-          },
-          "required" : [
-            "kind",
-            "group"
-          ],
-          "additionalProperties" : false
-        }
-      ],
-      "title" : "InviteTarget",
-      "x-service" : "agent"
-    },
     "LeaveWorldRequest" : {
       "type" : "object",
       "properties" : {
         "expected" : {
-          "$ref" : "#/$defs/WorldRevision"
+          "$ref" : "#/$defs/AvatarRevision"
         }
       },
       "required" : [
@@ -3681,7 +3472,7 @@
           "$ref" : "#/$defs/Tile"
         },
         "revision" : {
-          "$ref" : "#/$defs/WorldRevision"
+          "$ref" : "#/$defs/AvatarRevision"
         },
         "place" : {
           "type" : "string"
@@ -3774,12 +3565,6 @@
           "items" : {
             "$ref" : "#/$defs/InterestTag"
           }
-        },
-        "college" : {
-          "$ref" : "#/$defs/College"
-        },
-        "campusIdentity" : {
-          "$ref" : "#/$defs/CampusIdentity"
         }
       },
       "required" : [
@@ -3849,7 +3634,7 @@
           "$ref" : "#/$defs/SceneId"
         },
         "revision" : {
-          "$ref" : "#/$defs/WorldRevision"
+          "$ref" : "#/$defs/AvatarRevision"
         },
         "worldPages" : {
           "minimum" : 0,
@@ -4066,21 +3851,11 @@
       "type" : "string",
       "title" : "Timestamp"
     },
-    "TokenBudget" : {
-      "enum" : [
-        "Generous",
-        "Lean",
-        "Standard"
-      ],
-      "type" : "string",
-      "title" : "TokenBudget",
-      "x-service" : "agent"
-    },
     "UsePortalRequest" : {
       "type" : "object",
       "properties" : {
         "expected" : {
-          "$ref" : "#/$defs/WorldRevision"
+          "$ref" : "#/$defs/AvatarRevision"
         },
         "entrance" : {
           "$ref" : "#/$defs/Tile"
@@ -4118,13 +3893,6 @@
       "additionalProperties" : false,
       "title" : "WorldInfo",
       "x-service" : "world"
-    },
-    "WorldRevision" : {
-      "pattern" : "^[0-9a-f]{32}$",
-      "x-service" : "world",
-      "x-brand" : "WorldRevision",
-      "type" : "string",
-      "title" : "WorldRevision"
     },
     "ZoneCount" : {
       "type" : "object",

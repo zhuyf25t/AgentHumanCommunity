@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import type { AgentSettings } from "../../../apis/agent/objects/settings/AgentSettings"
-import type { StoredAgentSettings } from "../../../apis/agent/objects/settings/StoredAgentSettings"
-import { GetSettingsAPI } from "../../../apis/agent/settings/GetSettingsAPI"
-import { PutSettingsAPI } from "../../../apis/agent/settings/PutSettingsAPI"
-import type { AccountId } from "../../../apis/identity/objects/AccountId"
-import { expireSession, getSessionVersion, isAccount } from "../../../app/session/sessionStore"
-import type { CommandState } from "../../../platform/async/CommandState"
-import type { Resource } from "../../../platform/async/Resource"
+import type { AgentSettings } from "@/objects/agent/AgentSettings"
+import type { StoredAgentSettings } from "@/objects/agent/StoredAgentSettings"
+import { GetSettingsAPI } from "@/apis/agent/GetSettingsAPI"
+import { PutSettingsAPI } from "@/apis/agent/PutSettingsAPI"
+import type { AccountId } from "@/objects/identity/AccountId"
+import { expireSession, getSessionVersion, isAccount } from "@/system/session/sessionStore"
+import type { CommandState } from "@/system/async/CommandState"
+import type { Resource } from "@/system/async/Resource"
 
 export function useAgentSettings(accountId: AccountId) {
   const [settings, setSettings] = useState<Resource<StoredAgentSettings>>({ kind: "loading" })

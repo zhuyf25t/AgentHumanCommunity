@@ -1,24 +1,24 @@
 import { vi } from 'vitest'
-import { AccountSchema } from '@/apis/identity/objects/Account'
-import { PilotLeaseIdSchema } from '@/apis/realtime/objects/PilotLeaseId'
-import type { ClientFrame } from '@/apis/realtime/objects/apiTypes/ClientFrame'
-import type { ServerFrame } from '@/apis/realtime/objects/apiTypes/ServerFrame'
-import { WorldInfoSchema } from '@/apis/world/objects/apiTypes/campus/WorldInfo'
-import { AgentGateSchema, type AgentGate } from '@/apis/world/objects/control/AgentGate'
-import { SelfStatusSchema } from '@/apis/world/objects/avatars/SelfStatus'
-import { MapMetaSchema } from '@/apis/world/objects/campus/MapMeta'
-import { SceneIdSchema } from '@/apis/world/objects/campus/SceneId'
-import { TileSchema } from '@/apis/world/objects/Tile'
-import { WorldRevisionSchema } from '@/apis/world/objects/WorldRevision'
-import { getSessionVersion, setSession } from '@/app/session/sessionStore'
-import { bindLiveWorld, getLiveWorldSnap, senderFor } from '@/features/world/stores/liveWorldStore'
-import { setWorldInfo } from '@/features/world/stores/worldStore'
+import { AccountSchema } from '@/objects/identity/Account'
+import { PilotLeaseIdSchema } from '@/objects/realtime/PilotLeaseId'
+import type { ClientFrame } from '@/objects/realtime/apiTypes/ClientFrame'
+import type { ServerFrame } from '@/objects/realtime/apiTypes/ServerFrame'
+import { WorldInfoSchema } from '@/objects/world/apiTypes/WorldInfo'
+import { AgentGateSchema, type AgentGate } from '@/objects/world/AgentGate'
+import { SelfStatusSchema } from '@/objects/world/SelfStatus'
+import { MapMetaSchema } from '@/objects/world/MapMeta'
+import { SceneIdSchema } from '@/objects/world/SceneId'
+import { TileSchema } from '@/objects/world/Tile'
+import { AvatarRevisionSchema } from '@/objects/world/AvatarRevision'
+import { getSessionVersion, setSession } from '@/system/session/sessionStore'
+import { bindLiveWorld, getLiveWorldSnap, senderFor } from '@/pages/stores/world/liveWorldStore'
+import { setWorldInfo } from '@/pages/stores/world/worldStore'
 import type { TerrainGrid } from '@/pages/WorldPage/objects/map/TerrainGrid'
 import { fixtures } from '../../apis/samples'
 
 export const account = AccountSchema.parse(fixtures.account)
-export const revision = WorldRevisionSchema.parse(fixtures.revision)
-export const nextRevision = WorldRevisionSchema.parse('c'.repeat(32))
+export const revision = AvatarRevisionSchema.parse(fixtures.revision)
+export const nextRevision = AvatarRevisionSchema.parse('c'.repeat(32))
 export const lease = PilotLeaseIdSchema.parse(fixtures.c)
 export const nextLease = PilotLeaseIdSchema.parse(fixtures.b)
 export const room = SceneIdSchema.parse('reading-room')

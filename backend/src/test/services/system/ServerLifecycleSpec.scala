@@ -53,19 +53,19 @@ final class ServerLifecycleSpec extends munit.CatsEffectSuite:
         .version(HttpClient.Version.HTTP_1_1).connectTimeout(Duration.ofSeconds(5)).build()))
       config = AppConfig(ipv4"127.0.0.1", port"0", "http://localhost:5173", db, cookieSecure = false,
         assetRoot = Some(root), rateUnauthPerMin = 10, mode = DeploymentMode.Development, trustProxy = false,
-        serveWeb = false, inviteRequired = false)
+        serveWeb = false)
     yield (client, root, Main.server(config))
 
     resources.use { (client, root, server) =>
       server.use { running =>
         for
           index <- check(client, running)
-          result <- LocalChannel.submit(root, LocalCommand.Reload)
+          result <- LocalChannel.submit(root, LocalCommand.ReloadArtByAdmin)
           _ = assertEquals(result, Right(s"release=${index.release} pending=false"))
           zone <- IO.fromEither(ZoneId.parse("auditorium").left.map(new IllegalArgumentException(_)))
-          closed <- LocalChannel.submit(root, LocalCommand.Close(zone))
+          closed <- LocalChannel.submit(root, LocalCommand.CloseZoneByAdmin(zone))
           _ = assertEquals(closed, Right("Closed"))
-          duplicate <- LocalChannel.submit(root, LocalCommand.Close(zone))
+          duplicate <- LocalChannel.submit(root, LocalCommand.CloseZoneByAdmin(zone))
           _ = assertEquals(duplicate, Right("Closed"))
           secret <- IO(UUID.randomUUID().toString)
           body = s"""{"email":"restart@example.test","handle":"restart","password":"$secret"}"""
@@ -80,7 +80,7 @@ final class ServerLifecycleSpec extends munit.CatsEffectSuite:
           for
             index <- check(client, restarted)
             _ = assertEquals(index.release, release)
-            opened <- LocalChannel.submit(root, LocalCommand.Open(zone))
+            opened <- LocalChannel.submit(root, LocalCommand.OpenZoneByAdmin(zone))
             _ = assertEquals(opened, Right("Open"))
             response <- request(client, restarted, "/api/v1/identity/me", cookie = Some(cookie))
             _ = assertEquals(response.statusCode(), 200)

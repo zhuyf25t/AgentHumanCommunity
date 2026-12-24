@@ -1,6 +1,6 @@
 import { type AvatarLook } from './AvatarLook'
 import { type CircleShape } from './CircleShape'
-import type { Tile } from '../../../../../apis/world/objects/Tile'
+import type { Tile } from '@/objects/world/Tile'
 import { type Pos } from '../../../objects/map/Pos'
 import type { PilotTarget } from '../../../objects/map/PilotTarget'
 

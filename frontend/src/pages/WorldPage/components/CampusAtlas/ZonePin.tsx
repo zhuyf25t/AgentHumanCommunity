@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
-import type { ZoneCount } from '@/apis/world/objects/apiTypes/campus/ZoneCount'
+import type { ZoneCount } from '@/objects/world/apiTypes/ZoneCount'
 import { PixelIcon } from '@/components/ui/PixelIcon'
-import { stateLabel, zoneState } from './zoneState'
+import { stateLabel, zoneState } from './functions/zoneState'
 
 // 地图上的片区标牌。人点轮廓或标牌都行；键盘、读屏和操作网页的 Agent 靠它按名字、人数、状态选区。
 export function ZonePin({ zone, selected, disabled, style, choose, highlight }: {

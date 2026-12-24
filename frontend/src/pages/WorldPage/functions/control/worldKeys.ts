@@ -1,4 +1,4 @@
-import type { Facing } from '@/apis/world/objects/movement/Facing'
+import type { Facing } from '@/objects/world/Facing'
 
 export function editing(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) return false

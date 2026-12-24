@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
-import type { AgentGate } from '@/apis/world/objects/control/AgentGate'
-import type { GameRules } from '@/apis/world/objects/GameRules'
+import type { AgentGate } from '@/objects/world/AgentGate'
+import type { GameRules } from '@/objects/world/GameRules'
 import { pixelPanelClass } from '@/components/ui/PixelPanel'
 import { gateLines } from '../../functions/control/worldControl'
 

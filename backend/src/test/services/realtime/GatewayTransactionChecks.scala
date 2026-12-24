@@ -69,9 +69,9 @@ private[realtime] object GatewayTransactionChecks:
   private def deliveries(owner: Peer, other: Peer)
       (using runtime: RealtimeRuntime, tx: Transactions): IO[Unit] =
     val ask = Json.fromString("12345678-1234-1234-1234-123456789012").as[AskId].fold(throw _, identity)
-    val unauthorized = BusItem.Domain(Set(other.account),
-      Event.World(WorldEvent.ControlChanged(owner.account, None)))
     for
+      gate <- success(tx.run(GateMessage(owner.account)))
+      unauthorized = BusItem.Domain(Set(other.account), Event.World(WorldEvent.GateChanged(owner.account, gate)))
       rejected <- tx.live(PublishRealtimeMessage(unauthorized))
       _ = assert(rejected.isLeft)
       _ <- success(tx.live(PublishRealtimeMessage(BusItem.AskClosed(owner.account, ask))))

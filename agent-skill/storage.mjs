@@ -267,12 +267,19 @@ function decodeSettings(value) {
       Object.keys(value).some(key => !['server', 'accountId', 'generation', 'rights', 'source', 'updatedAt', 'autoBody'].includes(key))) {
     throw new InputError('本地配置无效')
   }
+  const rights = value.rights
+  if (record(rights)) {
+    // 升级已有的本地偏好，旧选项只授权过好友圈邀请。
+    delete rights.budget
+    delete rights.injection
+    if (rights.autoAccept === 'FriendsOnly') rights.autoAccept = 'Never'
+  }
   return {
     server: serverUrl(value.server).href.replace(/\/$/, ''),
     accountId: decode('AccountId', value.accountId),
     generation: value.generation,
     autoBody: value.autoBody,
-    ...(value.rights === undefined ? {} : { rights: decode('AgentSettings', value.rights) }),
+    ...(rights === undefined ? {} : { rights: decode('AgentSettings', rights) }),
     ...(value.source === undefined ? {} : { source: value.source }),
     ...(value.updatedAt === undefined ? {} : { updatedAt: decode('Timestamp', value.updatedAt) })
   }

@@ -3,26 +3,25 @@ import { transferableAbortController } from 'node:util'
 import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react'
 import { createElement } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { GlobalChatPageSchema } from '@/apis/community/objects/apiTypes/GlobalChatPage'
-import { GlobalEpochSchema } from '@/apis/community/objects/global/GlobalEpoch'
-import { GlobalLineSchema } from '@/apis/community/objects/global/GlobalLine'
-import { GlobalSpeechGateSchema } from '@/apis/community/objects/global/GlobalSpeechGate'
-import { resetSocial, updateSocial } from '@/features/social/socialStore'
+import { GlobalChatPageSchema } from '@/objects/community/apiTypes/GlobalChatPage'
+import { GlobalLineIdSchema } from '@/objects/community/GlobalLineId'
+import { GlobalLineSchema } from '@/objects/community/GlobalLine'
+import { GlobalSpeechGateSchema } from '@/objects/community/GlobalSpeechGate'
+import { resetSocial, updateSocial } from '@/pages/stores/social/socialStore'
 import { GlobalChat } from '@/pages/WorldPage/components/GlobalChat'
-import { applyGlobalPage, applyGlobalPost, mergeLines, speakNote } from '@/pages/WorldPage/components/GlobalChat/mergeGlobalFeed'
-import { useGlobalChat, validateDraft } from '@/pages/WorldPage/components/GlobalChat/useGlobalChat'
+import { applyGlobalPage, applyGlobalPost, speakNote } from '@/pages/WorldPage/components/GlobalChat/functions/mergeGlobalFeed'
+import { useGlobalChat, validateDraft } from '@/pages/WorldPage/components/GlobalChat/hooks/useGlobalChat'
 import { fixtures } from '../../apis/samples'
 import { account, signIn } from './worldFixtures'
 
-const epoch = GlobalEpochSchema.parse(fixtures.b)
-const other = GlobalEpochSchema.parse(fixtures.c)
+const lineId = (n: number) => GlobalLineIdSchema.parse('11111111-1111-4111-a111-' + String(n).padStart(12, '0'))
 const now = Date.parse('2026-01-01T00:00:00.000Z')
-const line = (seq: number, run = epoch, at = now) => GlobalLineSchema.parse({
-  epoch: run, seq, from: seq === 12 ? account.id : fixtures.b,
-  handle: 'campus', text: '消息' + seq, at: new Date(at).toISOString()
+const line = (n: number, at = now) => GlobalLineSchema.parse({
+  id: lineId(n), from: n === 12 ? account.id : fixtures.b,
+  handle: 'campus', text: '消息' + n, at: new Date(at).toISOString()
 })
-const page = (seqs: number[], run = epoch) => GlobalChatPageSchema.parse({
-  epoch: run, lines: seqs.map(seq => line(seq, run)), gate: { kind: 'Allowed' }
+const page = (numbers: number[]) => GlobalChatPageSchema.parse({
+  lines: numbers.map(n => line(n)), gate: { kind: 'Allowed' }
 })
 function delay<T>() {
   let resolve: (result: T) => void = () => { throw new Error('未初始化测试请求') }
@@ -43,35 +42,38 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-it('按序补回缺口，换代后同序号可独立举报，空页也更新发言资格', () => {
+it('按服务端顺序补回缺口，同一消息只显示一次，空页也更新发言资格', () => {
   const initial = applyGlobalPage(null, page([10]), now)
   const posted = applyGlobalPost(initial, line(12), now)
-  expect(posted.after).toBe(10)
+  expect(posted.after).toBe(lineId(10))
   const complete = applyGlobalPage(posted, page([11, 12]), now)
-  expect(complete.lines.map(l => l.seq)).toEqual([10, 11, 12])
-  expect(complete.after).toBe(12)
+  expect(complete.lines).toEqual([line(10), line(11), line(12)])
+  expect(complete.after).toBe(lineId(12))
   expect(initial.lines).toHaveLength(1)
   const gate = GlobalSpeechGateSchema.parse({ kind: 'Muted', canSpeakAt: new Date(now + 1).toISOString() })
   const quiet = applyGlobalPage(complete, { ...page([]), gate }, now)
   expect(quiet.gate).toEqual(gate)
-  expect(quiet.after).toBe(12)
+  expect(quiet.after).toBe(lineId(12))
   expect(speakNote(quiet.gate, now)).toContain('禁言')
   expect(speakNote(quiet.gate, now + 1)).toBeNull()
-  const reported = { ...quiet, reported: new Set([line(10).seq]) }
-  const restarted = applyGlobalPage(reported, page([], other), now)
-  expect(restarted.after).toBe(0)
-  expect(restarted.reported.size).toBe(0)
-  expect(applyGlobalPost(restarted, line(12), now)).toBe(restarted)
+  const reported = { ...quiet, reported: new Set([lineId(10)]) }
+  const overlap = applyGlobalPage(reported, page([10, 11, 12, 4]), now)
+  expect(overlap.lines).toEqual([line(10), line(11), line(12), line(4)])
+  expect(overlap.after).toBe(lineId(4))
+  expect(overlap.reported).toEqual(new Set([lineId(10)]))
+  expect(applyGlobalPost(overlap, line(12), now)).toBe(overlap)
 })
 
-it('包含恰好 30 分钟的行，先过滤代次再截取最新 200 条', () => {
-  const boundary = line(1, epoch, now - 30 * 60_000)
-  const expired = line(2, epoch, now - 30 * 60_000 - 1)
-  expect(mergeLines(epoch, [expired, boundary], [line(3, other)], now)).toEqual([boundary])
-  const sorted = mergeLines(epoch, [], Array.from({ length: 205 }, (_, i) => line(205 - i)), now)
-  expect(sorted).toHaveLength(200)
-  expect(sorted[0]?.seq).toBe(6)
-  expect(sorted.at(-1)?.seq).toBe(205)
+it('包含恰好 30 分钟的行，只保留最新 200 条，移出窗口的举报标记同时释放', () => {
+  const boundary = line(1, now - 30 * 60_000)
+  const expired = line(2, now - 30 * 60_000 - 1)
+  const feed = applyGlobalPage(null, { ...page([]), lines: [expired, boundary] }, now)
+  expect(feed.lines).toEqual([boundary])
+  const reported = { ...feed, reported: new Set([boundary.id]) }
+  const full = page(Array.from({ length: 200 }, (_, i) => 205 - i))
+  const merged = applyGlobalPage(reported, full, now)
+  expect(merged.lines).toEqual(full.lines)
+  expect(merged.reported.size).toBe(0)
 })
 
 it('拒绝删除字符后才能提交的输入，允许 200 个 Unicode 码点', () => {
@@ -144,43 +146,30 @@ export async function checkGlobalGap(): Promise<void> {
   vi.stubGlobal('fetch', network)
   const { result } = renderHook(() => useGlobalChat(account.id, true))
   await act(async () => { await vi.advanceTimersByTimeAsync(0) })
-  expect(result.current.feed).toMatchObject({ kind: 'ready', data: { after: 10 } })
+  expect(result.current.feed).toMatchObject({ kind: 'ready', data: { after: lineId(10) } })
   act(() => result.current.edit('消息12'))
   await act(async () => { await Promise.all([result.current.send(), result.current.send()]) })
   expect(requests.map(request => request.method)).toEqual(['GET', 'POST', 'GET'])
   expect(await requests[1]?.json()).toEqual({ text: '消息12' })
   expect(new URL(requests[0]?.url ?? '').search).toBe('')
   const cursor = new URL(requests[2]?.url ?? '').searchParams
-  expect(cursor.get('epoch')).toBe(epoch)
-  expect(cursor.get('after')).toBe('10')
-  expect(result.current.feed).toMatchObject({ kind: 'ready', data: { after: 10, lines: [line(10), line(12)] } })
+  expect([...cursor.entries()]).toEqual([['after', lineId(10)]])
+  expect(result.current.feed).toMatchObject({ kind: 'ready', data: { after: lineId(10), lines: [line(10), line(12)] } })
   await act(async () => { next.resolve(Response.json(page([11, 12]))) })
-  expect(result.current.feed).toMatchObject({ kind: 'ready', data: { after: 12, lines: [line(10), line(11), line(12)] } })
+  expect(result.current.feed).toMatchObject({ kind: 'ready', data: { after: lineId(12), lines: [line(10), line(11), line(12)] } })
 }
-it('POST 先确认 12，GET 仍用 after=10，补齐 11、12 后不漏不重', checkGlobalGap)
+it('POST 先确认，GET 仍从上一次读到的消息开始，补齐中间的消息', checkGlobalGap)
 
-it('新代次发送回执先返回，旧 GET 不得复活旧消息，下次 GET 不带游标', async () => {
-  const stale = delay<Response>()
-  const requests: Request[] = []
-  vi.stubGlobal('fetch', async (request: Request) => {
-    requests.push(request)
-    if (request.method === 'POST') return Response.json(line(12, other))
-    if (requests.length === 1) return Response.json(page([7]))
-    if (requests.length === 2) return stale.promise
-    return Response.json(page([7, 12], other))
-  })
+it('读取期间产生的举报标记不会被稍后返回的页面覆盖', async () => {
+  const next = delay<Response>()
+  let reads = 0
+  vi.stubGlobal('fetch', async () => ++reads === 1 ? Response.json(page([7])) : next.promise)
   const { result } = renderHook(() => useGlobalChat(account.id, true))
   await act(async () => { await vi.advanceTimersByTimeAsync(4_000) })
-  act(() => {
-    result.current.hideReported(epoch, line(7).seq)
-    result.current.edit('消息12')
-  })
-  await act(async () => { await result.current.send() })
-  expect(result.current.feed.kind).toBe('loading')
-  await act(async () => { stale.resolve(Response.json(page([8]))) })
-  expect(new URL(requests.at(-1)?.url ?? '').search).toBe('')
+  act(() => result.current.hideReported(lineId(7)))
+  await act(async () => { next.resolve(Response.json(page([8]))) })
   expect(result.current.feed).toMatchObject({ kind: 'ready', data: {
-    epoch: other, after: 12, reported: new Set(), lines: [line(7, other), line(12, other)]
+    after: lineId(8), reported: new Set([lineId(7)]), lines: [line(7), line(8)]
   } })
 })
 
@@ -207,12 +196,12 @@ it('隐藏面板停读，重新打开保留草稿；429 以服务器给出的毫
   expect(result.current.draft).toBe('你好')
 })
 
-it('GET 已切换代次时丢弃迟到的旧 POST，保留在途期间编辑的新草稿', async () => {
+it('GET 已看见消息时迟到的 POST 不重复追加，保留在途期间编辑的新草稿', async () => {
   const stale = delay<Response>()
   let reads = 0
   vi.stubGlobal('fetch', async (request: Request) => {
     if (request.method === 'POST') return stale.promise
-    return Response.json(++reads === 1 ? page([7]) : page([1], other))
+    return Response.json(++reads === 1 ? page([7]) : reads === 2 ? page([12]) : page([]))
   })
   const { result } = renderHook(() => useGlobalChat(account.id, true))
   await act(async () => { await vi.advanceTimersByTimeAsync(0) })
@@ -221,10 +210,10 @@ it('GET 已切换代次时丢弃迟到的旧 POST，保留在途期间编辑的�
   act(() => result.current.edit('另一段文字'))
   await act(async () => { await vi.advanceTimersByTimeAsync(4_000) })
   await act(async () => { stale.resolve(Response.json(line(12))) })
-  expect(result.current.feed).toMatchObject({ data: { epoch: other, after: 1, lines: [line(1, other)] } })
+  expect(result.current.feed).toMatchObject({ data: { after: lineId(12), lines: [line(7), line(12)] } })
   expect(result.current.draft).toBe('另一段文字')
-  expect(result.current.command.kind).toBe('idle')
-  expect(reads).toBe(2)
+  expect(result.current.command.kind).toBe('succeeded')
+  expect(reads).toBe(3)
 })
 
 it('读过消息后断网，消息留在原处并标明可能不新，恢复后标记消失', async () => {
@@ -237,10 +226,10 @@ it('读过消息后断网，消息留在原处并标明可能不新，恢复后�
   })
   const { result } = renderHook(() => useGlobalChat(account.id, true))
   await act(async () => { await vi.advanceTimersByTimeAsync(4000) })
-  expect(result.current.feed).toMatchObject({ kind: 'ready', data: { after: 5, lines: [line(5)] } })
+  expect(result.current.feed).toMatchObject({ kind: 'ready', data: { after: lineId(5), lines: [line(5)] } })
   expect(result.current.stale).toBe(true)
   await act(async () => { result.current.refresh() })
-  expect(result.current.feed).toMatchObject({ kind: 'ready', data: { after: 6, lines: [line(5), line(6)] } })
+  expect(result.current.feed).toMatchObject({ kind: 'ready', data: { after: lineId(6), lines: [line(5), line(6)] } })
   expect(result.current.stale).toBe(false)
 })
 
@@ -264,13 +253,13 @@ it('损坏的分页不推进游标，手动补读仍从上次成功的 GET 开�
   vi.stubGlobal('fetch', async (request: Request) => {
     requests.push(request)
     if (requests.length === 1) return Response.json(page([5]))
-    if (requests.length === 2) return Response.json({ ...page([]), lines: [line(7), line(6)] })
+    if (requests.length === 2) return Response.json({ ...page([]), lines: [line(6), line(6)] })
     return Response.json(page([6, 7]))
   })
   const { result } = renderHook(() => useGlobalChat(account.id, true))
   await act(async () => { await vi.advanceTimersByTimeAsync(4000) })
   expect(result.current.feed).toMatchObject({ kind: 'failed', failure: { reason: 'response' } })
   await act(async () => { result.current.refresh() })
-  expect(new URL(requests.at(-1)?.url ?? '').searchParams.get('after')).toBe('5')
-  expect(result.current.feed).toMatchObject({ data: { after: 7, lines: [line(5), line(6), line(7)] } })
+  expect(new URL(requests.at(-1)?.url ?? '').searchParams.get('after')).toBe(lineId(5))
+  expect(result.current.feed).toMatchObject({ data: { after: lineId(7), lines: [line(5), line(6), line(7)] } })
 })

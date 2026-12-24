@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
-import type { Tile } from '../src/apis/world/objects/Tile'
-import { MoveToRequestSchema } from '../src/apis/world/objects/apiTypes/movement/MoveToRequest'
+import type { Tile } from '../src/objects/world/Tile'
+import { MoveToRequestSchema } from '../src/objects/world/apiTypes/MoveToRequest'
 import { api, status, submit } from './http'
 import { contexts, current, disconnected, navigate, observe, pilot, register, requireValue, waitForRole, withPlayers, type Fixture } from './players'
 import { canvas, clickTile, enter, meet, point, stepRight, teleport, tile, visibleTo, waitTile } from './world'

@@ -1,12 +1,12 @@
 import { useCallback, useLayoutEffect, useRef } from 'react'
-import type { AccountId } from '../../../apis/identity/objects/AccountId'
-import { GetNearbyCirclesAPI } from '../../../apis/social/circles/GetNearbyCirclesAPI'
-import type { Tile } from '../../../apis/world/objects/Tile'
-import { expireSession, getSessionVersion, isAccount } from '../../../app/session/sessionStore'
-import { getLiveWorldSnap, useLiveWorldSelect } from '../../../features/world/stores/liveWorldStore'
-import { useVisiblePoll } from '../../../platform/browser/useVisiblePoll'
-import { isThrottled } from '../../../platform/http/isThrottled'
-import { getNearbyState, setNearby } from '../circleStore'
+import type { AccountId } from '@/objects/identity/AccountId'
+import { GetNearbyCirclesAPI } from '@/apis/social/GetNearbyCirclesAPI'
+import type { Tile } from '@/objects/world/Tile'
+import { expireSession, getSessionVersion, isAccount } from '@/system/session/sessionStore'
+import { getLiveWorldSnap, useLiveWorldSelect } from '../../stores/world/liveWorldStore'
+import { useVisiblePoll } from '@/system/browser/useVisiblePoll'
+import { isThrottled } from '@/system/api/isThrottled'
+import { getNearbyState, setNearby } from '../stores/circleStore'
 
 export function useNearbyCircles(accountId: AccountId | null, tile: Tile | null): () => void {
   const connection = useLiveWorldSelect(s => s.connection)

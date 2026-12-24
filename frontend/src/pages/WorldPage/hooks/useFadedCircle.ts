@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import type { AccountId } from '../../../apis/identity/objects/AccountId'
-import type { Circle } from '../../../apis/social/objects/circles/Circle'
-import type { AvatarView } from '../../../apis/world/objects/avatars/AvatarView'
-import { insideCircle } from '../../../features/social/functions/circlePhase'
+import type { AccountId } from '@/objects/identity/AccountId'
+import type { Circle } from '@/objects/social/Circle'
+import type { AvatarView } from '@/objects/world/AvatarView'
+import { insideCircle } from '../../functions/social/circlePhase'
 
 const SHOW_MS = 8000
 
 function deadline({ phase }: Circle): number | null {
-  return phase.kind === 'Proposed' ? Date.parse(phase.expiresAt) : phase.kind === 'Forming' ? Date.parse(phase.deadline) : null
+  return phase.kind === 'Proposed' ? Date.parse(phase.expiresAt) : null
 }
 
 /** 自己站在里面的圈到点没成，返回它的名字，几秒后自动收起。主动离开或走远不算。 */

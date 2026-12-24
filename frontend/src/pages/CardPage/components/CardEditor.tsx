@@ -1,11 +1,9 @@
 import { useState, type FocusEvent, type FormEvent } from "react"
-import type { CardFace } from "../../../apis/profile/objects/CardFace"
-import { CampusIdentitySchema } from "../../../apis/profile/objects/fields/CampusIdentity"
-import type { Skin } from "../../../apis/profile/objects/skins/Skin"
+import type { CardFace } from "@/objects/profile/CardFace"
+import type { Skin } from "@/objects/profile/Skin"
 import { PixelButton } from "../../../components/ui/PixelButton"
-import { campusIdentities, campusIdentityLabels } from "../../../features/profile/campus"
-import type { Resource } from "../../../platform/async/Resource"
-import { describeFailure } from "../../../platform/http/describeFailure"
+import type { Resource } from "@/system/async/Resource"
+import { describeFailure } from "@/system/api/describeFailure"
 import { hasCardEdits, validateCard } from "../functions/cardForm"
 import type { CardDraft } from "../objects/CardDraft"
 import type { CardPreviewData } from "../objects/CardPreviewData"
@@ -28,7 +26,7 @@ type Props = {
 const field = "block w-full scroll-mb-24 rounded-control border-2 border-edge/30 bg-field px-3 py-2 text-sm text-text placeholder:text-muted/70 focus:border-edge focus:outline-none aria-invalid:border-danger"
 const label = "mb-1.5 flex flex-wrap items-baseline gap-2 text-sm font-bold"
 const hint = "text-xs font-normal text-muted"
-const order: readonly (keyof CardDraft)[] = ["displayName", "skinId", "bio", "tags", "college", "campusIdentity", "about"]
+const order: readonly (keyof CardDraft)[] = ["displayName", "skinId", "bio", "tags", "about"]
 
 export function CardEditor({ original, conflicted, skins, reloadCard, draft, preview, write, change, save, discard }: Props) {
   const [attempted, setAttempted] = useState(false)
@@ -97,25 +95,6 @@ export function CardEditor({ original, conflicted, skins, reloadCard, draft, pre
           data-field="tags" {...a11y("tags")} value={draft.tags} onChange={e => change({ ...draft, tags: e.currentTarget.value })} />
         <p id="card-tags-help" className="mt-1 text-xs text-muted">用中英文逗号或空格分隔，每个标签最多 12 字。</p>
         {error("tags")}
-      </div>
-      <div>
-        <label className={label} htmlFor="card-college">学院 / 专业 <small className={hint}>选填，最多 20 字</small></label>
-        <input id="card-college" name="college" data-testid="card-college" className={field}
-          data-field="college" {...a11y("college")} value={draft.college} placeholder="建筑学院 · 城乡规划"
-          onChange={e => change({ ...draft, college: e.currentTarget.value })} />
-        {error("college")}
-      </div>
-      <div>
-        <label className={label} htmlFor="card-campus-identity">校园身份</label>
-        <select id="card-campus-identity" data-field="campusIdentity" name="campusIdentity" className={field}
-          {...a11y("campusIdentity")} value={draft.campusIdentity} onChange={e => {
-            const value = e.currentTarget.value
-            change({ ...draft, campusIdentity: value === "" ? "" : CampusIdentitySchema.parse(value) })
-          }}>
-          <option value="">不显示</option>
-          {campusIdentities.map(id => <option key={id} value={id}>{campusIdentityLabels[id]}</option>)}
-        </select>
-        {error("campusIdentity")}
       </div>
       <div>
         <label className={label} htmlFor="card-about">更多自我介绍 <small className={hint}>

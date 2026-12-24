@@ -9,7 +9,7 @@ import services.realtime.objects.{BusItem, Event}
 import services.social.objects.{Circle, Group, SocialEvent}
 import services.system.api.{Connection, Transactions}
 import services.system.objects.CommandError
-import services.world.api.{GetAvatarsMessage, GetVisibleTilesMessage, WorldRuntime}
+import services.world.api.{GetObserversMessage, WorldRuntime}
 
 /** Request and relationship updates carry no private messages. */
 private[social] object SocialSignals:
@@ -39,15 +39,7 @@ private[social] object SocialSignals:
     (for
       snap <- EitherT.liftF[IO, CommandError, services.system.objects.ArtSnapshot](world.pinArt(connection))
       observers <- if CircleRules.open(snap, center) then
-        for
-          avatars <- EitherT(GetAvatarsMessage().plan(connection))
-          local = avatars.filter(a => a.location.scene == center.scene && !involved.contains(a.accountId))
-          visible <- local.traverse { avatar =>
-            EitherT(GetVisibleTilesMessage(avatar.location).plan(connection)).map { tiles =>
-              Option.when(tiles.contains(center.tile))(avatar.accountId)
-            }
-          }
-        yield visible.flatten.toSet
+        EitherT(GetObserversMessage(center).plan(connection))
       else EitherT.pure[IO, CommandError](Set.empty[AccountId])
       _ <- EitherT.liftF(publish(connection, SocialEvent.CircleChanged(current), involved ++ observers))
     yield ()).value

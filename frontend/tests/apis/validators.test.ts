@@ -1,54 +1,54 @@
 import { it } from 'vitest'
 import { samples, fixtures } from './samples'
 import assert from 'node:assert/strict'
-import {selectAnswer} from '../../src/features/agent/answerAsk'
-import { ChoiceIndexSchema } from '../../src/apis/agent/objects/apiTypes/owner/ChoiceIndex'
-import { OwnerAskSchema } from '../../src/apis/agent/objects/owner/OwnerAsk'
-import { InboxEntrySchema } from '../../src/apis/chat/objects/apiTypes/InboxEntry'
-import { MessageSchema } from '../../src/apis/chat/objects/messages/Message'
-import { MessageBodySchema } from '../../src/apis/chat/objects/messages/MessageBody'
-import { GlobalChatPageSchema } from '../../src/apis/community/objects/apiTypes/GlobalChatPage'
-import { ReportRequestSchema } from '../../src/apis/community/objects/apiTypes/ReportRequest'
-import { GlobalLineSchema } from '../../src/apis/community/objects/global/GlobalLine'
-import { GlobalTextSchema } from '../../src/apis/community/objects/global/GlobalText'
-import { AccountSchema } from '../../src/apis/identity/objects/Account'
-import { EmailSchema } from '../../src/apis/identity/objects/Email'
-import { AgentLinkSchema } from '../../src/apis/identity/objects/apiTypes/AgentLink'
-import { LoginRequestSchema } from '../../src/apis/identity/objects/apiTypes/LoginRequest'
-import { RegisterRequestSchema } from '../../src/apis/identity/objects/apiTypes/RegisterRequest'
-import { PasswordSchema } from '../../src/apis/identity/objects/credentials/Password'
-import { PairingCodeSchema } from '../../src/apis/identity/objects/pairing/PairingCode'
-import { CardFaceSchema } from '../../src/apis/profile/objects/CardFace'
-import { CardPatchSchema } from '../../src/apis/profile/objects/CardPatch'
-import { DirectoryPageSchema } from '../../src/apis/profile/objects/apiTypes/DirectoryPage'
-import { DirectorySearchTermSchema } from '../../src/apis/profile/objects/apiTypes/DirectorySearchTerm'
-import { CardBioSchema } from '../../src/apis/profile/objects/fields/CardBio'
-import { DisplayNameSchema } from '../../src/apis/profile/objects/fields/DisplayName'
-import { PilotLeaseIdSchema } from '../../src/apis/realtime/objects/PilotLeaseId'
-import { ClientFrameSchema } from '../../src/apis/realtime/objects/apiTypes/ClientFrame'
-import { ServerFrameSchema } from '../../src/apis/realtime/objects/apiTypes/ServerFrame'
-import { RelationsSchema } from '../../src/apis/social/objects/apiTypes/Relations'
-import { CircleInviteRequestSchema } from '../../src/apis/social/objects/apiTypes/circles/CircleInviteRequest'
-import { RespondRequestSchema } from '../../src/apis/social/objects/apiTypes/friends/RespondRequest'
-import { RequestsSchema } from '../../src/apis/social/objects/apiTypes/requests/Requests'
-import { CircleSchema } from '../../src/apis/social/objects/circles/Circle'
-import { GroupSchema } from '../../src/apis/social/objects/groups/Group'
-import { InvitationSchema } from '../../src/apis/social/objects/invitations/Invitation'
-import { CommandErrorSchema } from '../../src/apis/system/objects/CommandError'
-import { GameRulesSchema } from '../../src/apis/world/objects/GameRules'
-import { TileSchema } from '../../src/apis/world/objects/Tile'
-import { WorldEventSchema } from '../../src/apis/world/objects/WorldEvent'
-import { AtlasSnapshotSchema } from '../../src/apis/world/objects/apiTypes/campus/AtlasSnapshot'
-import { WorldInfoSchema } from '../../src/apis/world/objects/apiTypes/campus/WorldInfo'
-import { ZoneCountSchema } from '../../src/apis/world/objects/apiTypes/campus/ZoneCount'
-import { RepelResultSchema } from '../../src/apis/world/objects/apiTypes/control/RepelResult'
-import { HpSchema } from '../../src/apis/world/objects/avatars/Hp'
-import { MpSchema } from '../../src/apis/world/objects/avatars/Mp'
-import { AgentGateSchema } from '../../src/apis/world/objects/control/AgentGate'
+import {selectAnswer} from '../../src/pages/functions/agent/answerAsk'
+import { ChoiceIndexSchema } from '../../src/objects/agent/apiTypes/ChoiceIndex'
+import { OwnerAskSchema } from '../../src/objects/agent/OwnerAsk'
+import { InboxEntrySchema } from '../../src/objects/chat/apiTypes/InboxEntry'
+import { MessageSchema } from '../../src/objects/chat/Message'
+import { MessageBodySchema } from '../../src/objects/chat/MessageBody'
+import { GlobalChatPageSchema } from '../../src/objects/community/apiTypes/GlobalChatPage'
+import { ReportRequestSchema } from '../../src/objects/community/apiTypes/ReportRequest'
+import { GlobalLineSchema } from '../../src/objects/community/GlobalLine'
+import { GlobalTextSchema } from '../../src/objects/community/GlobalText'
+import { AccountSchema } from '../../src/objects/identity/Account'
+import { EmailSchema } from '../../src/objects/identity/Email'
+import { AgentLinkSchema } from '../../src/objects/identity/apiTypes/AgentLink'
+import { LoginRequestSchema } from '../../src/objects/identity/apiTypes/LoginRequest'
+import { RegisterRequestSchema } from '../../src/objects/identity/apiTypes/RegisterRequest'
+import { PasswordSchema } from '../../src/objects/identity/Password'
+import { PairingCodeSchema } from '../../src/objects/identity/PairingCode'
+import { CardFaceSchema } from '../../src/objects/profile/CardFace'
+import { CardPatchSchema } from '../../src/objects/profile/CardPatch'
+import { DirectoryPageSchema } from '../../src/objects/profile/apiTypes/DirectoryPage'
+import { DirectorySearchTermSchema } from '../../src/objects/profile/apiTypes/DirectorySearchTerm'
+import { CardBioSchema } from '../../src/objects/profile/CardBio'
+import { DisplayNameSchema } from '../../src/objects/profile/DisplayName'
+import { PilotLeaseIdSchema } from '../../src/objects/realtime/PilotLeaseId'
+import { ClientFrameSchema } from '../../src/objects/realtime/apiTypes/ClientFrame'
+import { ServerFrameSchema } from '../../src/objects/realtime/apiTypes/ServerFrame'
+import { RelationsSchema } from '../../src/objects/social/apiTypes/Relations'
+import { CircleMembershipRequestSchema } from '../../src/objects/social/apiTypes/CircleMembershipRequest'
+import { RespondRequestSchema } from '../../src/objects/social/apiTypes/RespondRequest'
+import { RequestsSchema } from '../../src/objects/social/apiTypes/Requests'
+import { CircleSchema } from '../../src/objects/social/Circle'
+import { GroupSchema } from '../../src/objects/social/Group'
+import { InvitationSchema } from '../../src/objects/social/Invitation'
+import { CommandErrorSchema } from '../../src/objects/system/CommandError'
+import { GameRulesSchema } from '../../src/objects/world/GameRules'
+import { TileSchema } from '../../src/objects/world/Tile'
+import { WorldEventSchema } from '../../src/objects/world/WorldEvent'
+import { AtlasSnapshotSchema } from '../../src/objects/world/apiTypes/AtlasSnapshot'
+import { WorldInfoSchema } from '../../src/objects/world/apiTypes/WorldInfo'
+import { ZoneCountSchema } from '../../src/objects/world/apiTypes/ZoneCount'
+import { RepelResultSchema } from '../../src/objects/world/apiTypes/RepelResult'
+import { HpSchema } from '../../src/objects/world/Hp'
+import { MpSchema } from '../../src/objects/world/Mp'
+import { AgentGateSchema } from '../../src/objects/world/AgentGate'
 
 
-it('148 个传输模型接受正例，拒绝非法结构和错误取值', () => {
-  const { id, a, b, c, conversation, key, at, expiresAt, revision, login, account, face, card, ask, message, channel, scene, circle, group, inv, friend, missed, friendship, relations, epoch, line, speech, rules, map, info, zone, presence, gate, avatar, self, walk } = fixtures
+it('138 个传输模型接受正例，拒绝非法结构和错误取值', () => {
+  const { id, a, b, c, conversation, key, at, expiresAt, revision, login, account, face, card, ask, message, channel, scene, circle, group, inv, friend, missed, friendship, relations, lineId, line, speech, rules, map, info, zone, presence, gate, avatar, self, walk } = fixtures
   type Decoder = {safeParse(input: unknown): {success: boolean}}
   let accepted = 0
   let rejected = 0
@@ -65,7 +65,7 @@ it('148 个传输模型接受正例，拒绝非法结构和错误取值', () => 
     invalid(schema,null)
     if (input !== null && typeof input === 'object') invalid(schema,{ ...input, unwanted: 1 })
   }
-  assert.equal(accepted,148)
+  assert.equal(accepted,138)
   invalid(RepelResultSchema,{kind:'InScene',avatar})
   invalid(RepelResultSchema,{kind:'InScene',avatar:{...avatar,controller:{kind:'Agent',hp:0}}})
   valid(RepelResultSchema,{kind:'ReturnedToAtlas',target:a})
@@ -123,7 +123,7 @@ it('148 个传输模型接受正例，拒绝非法结构和错误取值', () => 
   invalid(AccountSchema,{...account,email:'Demo@Example.Test'})
   invalid(AccountSchema,{...account,email:' demo@example.test'})
   invalid(EmailSchema,'foo@example')
-  invalid(RegisterRequestSchema,{...login,handle:'abc',invite:undefined})
+  invalid(RegisterRequestSchema,{...login,handle:'abc',invite:'ABCDEF'})
   invalid(RegisterRequestSchema,{...login,handle:'abc',invite:null})
   invalid(LoginRequestSchema,{email:'',password:''})
   valid(PasswordSchema,'🙂'.repeat(4))
@@ -137,7 +137,8 @@ it('148 个传输模型接受正例，拒绝非法结构和错误取值', () => 
   invalid(ChoiceIndexSchema,4)
   invalid(CardFaceSchema,{...face,tags:['x','x']})
   invalid(CardFaceSchema,{...face,about:undefined})
-  invalid(CardFaceSchema,{...face,campusIdentity:null})
+  invalid(CardFaceSchema,{...face,campusIdentity:'Staff'})
+  invalid(CardFaceSchema,{...face,college:'学院'})
   valid(DisplayNameSchema,'🙂'.repeat(16))
   invalid(DisplayNameSchema,'🙂'.repeat(17))
   invalid(DisplayNameSchema,'x\u0000y')
@@ -161,27 +162,29 @@ it('148 个传输模型接受正例，拒绝非法结构和错误取值', () => 
   invalid(GroupSchema,{...group,members:[b,c,id(7)]})
   invalid(CircleSchema,{...circle,members:[a,a]})
   invalid(RelationsSchema,{...relations,friends:[{...friendship,tier:{kind:'Temporary',expiresAt}}]})
-  invalid(InvitationSchema,{...inv,expiresAt})
+  valid(InvitationSchema,{...inv,expiresAt})
+  invalid(InvitationSchema,{...inv,expiresAt:null})
+  invalid(InvitationSchema,{...inv,subject:{kind:'ToCircle',circle:circle.id}})
   invalid(InvitationSchema,{...inv,to:a})
   invalid(RespondRequestSchema,{from:a,subject:inv.subject,accept:true})
   invalid(RequestsSchema,{pending:[inv,{...inv,from:c}],missed:[],queued:0})
   invalid(RequestsSchema,{pending:[{from:a,to:b,subject:friend.subject}],missed:[],queued:0})
-  invalid(ReportRequestSchema,{account:a,epoch,seq:1,reason:'违规'})
+  invalid(ReportRequestSchema,{account:a,lineId,reason:'违规'})
   invalid(ReportRequestSchema,{account:a,reason:'  '})
-  invalid(ReportRequestSchema,{epoch,seq:0,reason:'违规'})
-  invalid(GlobalChatPageSchema,{epoch,lines:[{...line,epoch:c}],gate:speech})
-  invalid(GlobalChatPageSchema,{epoch,lines:[line,line],gate:speech})
-  invalid(GlobalChatPageSchema,{epoch,lines:Array.from({length:201},(_,i)=>({...line,seq:i+1})),gate:speech})
-  invalid(GlobalLineSchema,{...line,seq:Number.MAX_SAFE_INTEGER+1})
+  invalid(ReportRequestSchema,{lineId:0,reason:'违规'})
+  invalid(GlobalChatPageSchema,{lines:[{...line,id:"bad"}],gate:speech})
+  invalid(GlobalChatPageSchema,{lines:[line,line],gate:speech})
+  invalid(GlobalChatPageSchema,{lines:Array.from({length:201},(_,i)=>({...line,id:id(i+1)})),gate:speech})
+  invalid(GlobalLineSchema,{...line,id:null})
   invalid(GlobalTextSchema,'line\nbreak')
-  console.log('schemas', {objects:148,accepted,rejected})
+  console.log('schemas', {objects:138,accepted,rejected})
 
   const pendingAsk = OwnerAskSchema.parse(ask)
   assert.equal(selectAnswer(pendingAsk,3,Date.parse(at)),null)
   assert.equal(selectAnswer(pendingAsk,1,Date.parse(expiresAt)),null)
   assert.deepEqual(selectAnswer(pendingAsk,1,Date.parse(at)),{ask:c,choice:1})
-  const knownGood=CircleInviteRequestSchema.parse({circle:c,to:b,key})
-  const extendedInvite={...knownGood,extra:42}
-  assert.equal(CircleInviteRequestSchema.safeParse(extendedInvite).success,false)
+  const knownGood=CircleMembershipRequestSchema.parse({circle:c})
+  const extendedJoin={...knownGood,extra:42}
+  assert.equal(CircleMembershipRequestSchema.safeParse(extendedJoin).success,false)
   console.log('C5, C6 context/extra-field checks OK')
 })

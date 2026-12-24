@@ -7,7 +7,7 @@ import services.system.objects.JsonConventions.given
 import services.system.objects.{JsonConventions}
 import sttp.tapir.{Schema}
 
-final case class TeleportRequest(expected: WorldRevision, target: Tile)
+final case class TeleportRequest(expected: AvatarRevision, target: Tile)
 
 object TeleportRequest:
   given Encoder[TeleportRequest] = deriveEncoder[TeleportRequest]

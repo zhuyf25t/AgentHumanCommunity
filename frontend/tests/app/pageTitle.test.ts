@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
-import { BRAND, routeTitle } from '@/app/navigation/pageTitle'
+import { BRAND, routeTitle } from '@/pages/functions/navigation/pageTitle'
 
 it('首屏静态标题就是品牌名，之后每一页都以它结尾', () => {
   expect(readFileSync('index.html', 'utf8')).toContain('<title>' + BRAND + '</title>')

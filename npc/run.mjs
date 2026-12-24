@@ -12,7 +12,7 @@ import { decide, ModelFailure, restrictedModel } from './decide.mjs'
 import { completePreview, connect, needsLook, OperationError, resolved } from './observe.mjs'
 import { loadRole } from './validate.mjs'
 
-/** @import { AccountId, AgentDigest, AgentView, Handle, WorldInfo, WorldRevision } from '../agent-skill/generated/contracts.js' */
+/** @import { AccountId, AgentDigest, AgentView, Handle, WorldInfo, AvatarRevision } from '../agent-skill/generated/contracts.js' */
 /** @import { AgentRequest } from '../agent-skill/objects/AgentRequest.js' */
 /** @import { NpcRole } from './NpcRole.js' */
 /** @import { NpcChoice } from './NpcChoice.js' */
@@ -67,13 +67,11 @@ function source(view, choice) {
   const { action } = choice
   switch (action.kind) {
     case 'Body': return view.me?.body
-    case 'Greet': return view.nearby.find(person => person.handle === action.to)
+    case 'Acquaint': return view.nearby.find(person => person.handle === action.to)
     case 'Say': return view.chats.find(chat => chat.conversation === action.to)
     case 'Answer': {
       const to = action.to
-      const invite = view.invites.find(item => typeof to === 'string'
-        ? item.kind === 'Acquaint' && '@' + item.from === to
-        : item.kind === 'ToCircle' && to.kind === 'ToCircle' && item.circle === to.circle)
+      const invite = view.invites.find(item => item.kind === 'Acquaint' && item.from === to)
       return invite && { from: invite.from, kind: invite.kind }
     }
   }
@@ -88,7 +86,7 @@ function source(view, choice) {
  * @param {NpcCheckpoint} state
  * @param {AgentView} view
  * @param {WorldInfo} info
- * @param {WorldRevision} control
+ * @param {AvatarRevision} control
  * @param {'program'|'agent'} driver
  * @param {AbortSignal} signal
  * @param {Model} model
@@ -142,7 +140,7 @@ async function propose(send, roleId, role, expected, self, state, view, info, co
 function finish(state, success) {
   const { position, greetedAt, pending } = state
   const choice = pending?.choice
-  if (success && pending && choice?.tool === 'agent.act' && choice.action.kind === 'Greet') {
+  if (success && pending && choice?.tool === 'agent.act' && choice.action.kind === 'Acquaint') {
     return { position, greetedAt: { ...greetedAt, [choice.action.to]: pending.startedAtMs } }
   }
   return { position, greetedAt }
@@ -265,7 +263,7 @@ export async function run(roleId, home, expected, driver, minutes, signal, model
           if (choice.tool !== 'agent.act') receipt = await send({ tool: 'agent.look' })
         }
         if (batch) {
-          state = { ...state, position: { epoch: batch.epoch, after: batch.cursor } }
+          state = { ...state, position: { after: batch.cursor } }
           await store.save(state)
           batch = undefined
         }

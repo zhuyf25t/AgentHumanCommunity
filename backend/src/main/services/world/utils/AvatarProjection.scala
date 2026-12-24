@@ -10,9 +10,9 @@ private[world] object AvatarProjection:
 
   private[world] def self(id: AccountId, settled: OnlineAvatar): SelfStatus =
     val s = settled.state
-    val route = s.movement.next match
-      case MovementPlan.RouteTo(target, path) =>
-        Some(Route(target, path.length + s.movement.stride.size))
+    val route = s.movement.plan match
+      case MovementPlan.RouteTo(_, target, path) =>
+        Some(Route(target, path.length + 1))
       case _ => None
     SelfStatus(publicView(id, settled), s.mp, s.socialCooldownUntil, route)
 

@@ -4,7 +4,7 @@ import cats.effect.IO
 import cats.syntax.all.*
 import java.util.UUID
 import scala.concurrent.duration.*
-import services.chat.objects.{AccessMode, ConversationCategory, ConversationId, ConversationKind, MessageSeq}
+import services.chat.objects.{AccessMode, ConversationId, ConversationKind, MessageSeq}
 import services.chat.tables.{ConversationTable, MessageTable}
 import services.identity.objects.{Actor, ActorKind}
 import services.realtime.api.RealtimeRuntime
@@ -25,7 +25,7 @@ final class CircleGroupSpec extends munit.CatsEffectSuite:
   private def value[E, A](result: Either[E, A]): A = result.fold(e => fail(e.toString), identity)
   private def key = IdempotencyKey.fromGenerated(UUID.randomUUID())
   private val name = value(ChannelName.parse("夜读"))
-  private val rules = GameRules.default.copy(mpRegenPerSec = 0, mpMax = value(Mp.parse(120)))
+  private val rules = GameRules.default.copy(mpRegenPerSec = 0, mpMax = value(Mp.parse(160)))
   private val start = value(Timestamp.parse("2026-01-01T00:00:00Z"))
   private val outdoor = value(SceneId.parse("auditorium-outdoor"))
   private val zone = value(ZoneId.parse("auditorium"))
@@ -33,10 +33,10 @@ final class CircleGroupSpec extends munit.CatsEffectSuite:
   override def munitFixtures = List(fixture)
 
   private type Pilot = (Actor, PilotLeaseId)
-  private def scenario(run: (WorldRuntime, RealtimeRuntime, Transactions, SocialRuntime,
+  private def scenario(run: (WorldRuntime, RealtimeRuntime, Transactions,
       KeyedLocks[ConversationId], ArtRuntime) ?=> IO[Unit]): IO[Unit] =
     val f = fixture()
-    run(using f.world, f.realtime, f.tx, f.social, f.locks, f.art).timeout(75.seconds)
+    run(using f.world, f.realtime, f.tx, f.locks, f.art).timeout(75.seconds)
 
   private def call[A](message: APIMessage[Either[CommandError, A]])(using tx: Transactions): IO[A] =
     tx.run(message).map(result => value(result))
@@ -64,7 +64,7 @@ final class CircleGroupSpec extends munit.CatsEffectSuite:
   private def tail(circle: Circle, expected: Long)(using Transactions): IO[Unit] =
     table(c => MessageTable.tail(c, circle.conversation)).map(n => assertEquals(n, value(MessageSeq.parse(expected))))
 
-  test("按完成格判定在场，凝固、散场、空圈与静默都按精确边界结算") {
+  test("同场景按半径加入，接纳有截止时间，固定后不因人数减少降级") {
     val center = Location(outdoor, Tile(5, 5))
     val edge = center.copy(tile = Tile(9, 5))
     val hall = center.copy(scene = value(SceneId.parse("auditorium-hall")))
@@ -74,27 +74,17 @@ final class CircleGroupSpec extends munit.CatsEffectSuite:
     assertEquals(CircleRules.inRange(center, None, rules), Left(CommandError.Conflict(ConflictReason.NotInWorld)))
     assertEquals(CircleRules.inRange(center, Some(hall), rules), Left(CommandError.OutOfRange(4)))
     val proposed = CirclePhase.Proposed(start.plusSeconds(60))
-    val forming = CirclePhase.Forming(start.plusSeconds(90))
-    val settled = CirclePhase.Settled(Openness.Closed)
-    val gone = CirclePhase.Dissolved
-    def step(phase: CirclePhase, at: Long, n: Int, since: Long, last: Long = 0): CirclePhase =
-      CircleRules.advance(phase, n, start.plusSeconds(at), Some(start.plusSeconds(since)),
-        Some(start.plusSeconds(since)), start.plusSeconds(last), rules)
-    assertEquals(step(proposed, 59, 1, 0), proposed)
-    assertEquals(step(proposed, 60, 1, 0), gone)
-    assertEquals(step(forming, 30, 2, 0), forming)
-    assertEquals(step(forming, 60, 1, 31), forming)
-    assertEquals(step(forming, 61, 1, 31), gone)
-    assertEquals(step(forming, 90, 2, 0), gone)
-    assertEquals(step(forming, 90, 3, 0), settled)
-    assertEquals(step(settled, 2000, 0, 200, 1000), settled)
-    assertEquals(step(settled, 2800, 0, 200, 1000), gone)
-    assertEquals(step(settled, 2800, 1, 200, 1000), settled)
-    assertEquals(step(settled, 72 * 3600, 1, 0), gone)
-    assertEquals(step(gone, 72 * 3600, 3, 0), gone)
+    assert(CircleRules.active(proposed, start.plusSeconds(59)))
+    assert(!CircleRules.active(proposed, start.plusSeconds(60)))
+    assertEquals(CircleRules.afterJoin(proposed, 2, rules), proposed)
+    assertEquals(CircleRules.afterJoin(proposed, 3, rules), CirclePhase.Settled)
+    assertEquals(CircleRules.afterJoin(CirclePhase.Settled, 1, rules), CirclePhase.Settled)
+    assertEquals(CircleRules.afterJoin(CirclePhase.Dissolved, 3, rules), CirclePhase.Dissolved)
+    assert(!CircleRules.silent(start, start.plusSeconds(72 * 3600 - 1), rules))
+    assert(CircleRules.silent(start, start.plusSeconds(72 * 3600), rules))
   }
 
-  test("并发重放只扣一次，圈外同意等待到场，首位实到开始计时，退圈撤销历史和管理权") {
+  test("重放一次建圈只扣 50 MP，无自动邀请，到场自愿加入，第三人固定，主动退出失去历史和管理权") {
     scenario {
       val f = fixture()
       val tx = f.tx
@@ -109,7 +99,7 @@ final class CircleGroupSpec extends munit.CatsEffectSuite:
             _ <- List(owner, friend, third).traverse_(enter)
             center <- WorldTestPlacement.cluster(f.world, ids)
             before <- call(GetWorldSightMessage(alice.account.id))
-            _ = assertEquals(before.self.mp, value(Mp.parse(100)))
+            _ = assertEquals(before.self.mp, value(Mp.parse(140)))
             created <- List.fill(2)(call(create)).parSequence
             first = created.head
             _ = assertEquals(created.distinct, List(first))
@@ -117,165 +107,129 @@ final class CircleGroupSpec extends munit.CatsEffectSuite:
             _ = assertEquals(first.members, List(alice.account.id))
             _ = assertEquals(CircleRules.landmark(first), Some(CircleLandmark.AnchorOnly(center)))
             after <- call(GetWorldSightMessage(alice.account.id))
-            _ = assertEquals(after.self.mp, value(Mp.parse(85)))
+            _ = assertEquals(after.self.mp, value(Mp.parse(90)))
             _ <- tail(first, 1)
             _ <- warp(friend, center.tile.copy(x = center.tile.x + 6))
-            waiting <- call(RespondCircleMessage(bob, first.id, true))
-            _ = assertEquals(waiting, first)
-            records <- table(c => CircleArrivalTable.forCircle(c, first.id))
-            _ = assertEquals(records, List(PendingArrival(bob.account.id, alice.account.id, ActorKind.Human)))
+            requests <- call(GetRequestsMessage(bob))
+            _ = assert(requests.pending.isEmpty && requests.queued == 0)
+            remote <- tx.run(JoinCircleMessage(bob, first.id))
+            _ = assertEquals(remote.left.toOption, Some(CommandError.OutOfRange(4)))
             denied <- tx.run(CheckConversationAccessMessage(bob, first.conversation, AccessMode.Read))
             _ = assert(denied.isLeft)
-            none <- call(SweepCircleMessage(first.id))
-            _ = assert(none.isEmpty)
+            _ <- call(SweepCircleMessage(first.id))
             _ <- warp(friend, center.tile.copy(x = center.tile.x + 4))
             _ <- List.fill(2)(call(SweepCircleMessage(first.id))).parSequence
-            forming <- get(first.id)
-            _ = assertEquals(forming.members.toSet, ids.take(2).toSet)
-            _ = assert(forming.phase match
-              case CirclePhase.Forming(_) => true
-              case _ => false)
+            unchanged <- get(first.id)
+            _ = assertEquals(unchanged, first)
+            second <- call(JoinCircleMessage(bob, first.id))
+            _ = assertEquals(second.members.toSet, ids.take(2).toSet)
+            _ = assertEquals(second.phase, first.phase)
             _ <- tail(first, 2)
             kind <- call(CheckConversationAccessMessage(bob, first.conversation, AccessMode.Write))
             _ = assertEquals(kind, ConversationKind.InCircle(first.id))
-            thirdJoined <- call(RespondCircleMessage(cara, first.id, true))
-            _ = assertEquals(thirdJoined.phase, forming.phase)
-            _ <- table(c => CircleTable.setPhase(c, first.id, CirclePhase.Forming(start)))
-            _ <- List.fill(2)(call(SweepCircleMessage(first.id))).parSequence
-            settled <- get(first.id)
-            _ = assertEquals(settled.phase, CirclePhase.Settled(Openness.Closed))
+            settled <- call(JoinCircleMessage(cara, first.id))
+            _ = assertEquals(settled.phase, CirclePhase.Settled)
+            history <- call(services.chat.api.GetHistoryMessage(cara, first.conversation, None, 20))
+            _ = assertEquals(history.size, 4)
             _ <- tail(first, 4)
             _ <- warp(owner, center.tile.copy(y = center.tile.y + 6))
             changed <- call(RenameCircleMessage(alice, first.id, value(ChannelName.parse("晚读"))))
             _ = assertEquals(changed.conversation, first.conversation)
-            opened <- call(SetOpennessMessage(alice, first.id, Openness.Open))
-            _ = assertEquals(CircleRules.landmark(opened), Some(CircleLandmark.Seekable(center)))
+            _ = assertEquals(CircleRules.landmark(settled), Some(CircleLandmark.Seekable(center)))
             _ <- call(LeaveCircleMessage(alice, first.id))
             deniedName <- tx.run(RenameCircleMessage(alice, first.id, name))
-            deniedOpen <- tx.run(SetOpennessMessage(alice, first.id, Openness.Closed))
             deniedGroup <- tx.run(SaveAsGroupMessage(alice, first.id, name))
-            _ = assert(List(deniedName.left.toOption, deniedOpen.left.toOption, deniedGroup.left.toOption)
+            _ = assert(List(deniedName.left.toOption, deniedGroup.left.toOption)
               .forall(_.contains(CommandError.Forbidden(ForbiddenReason.NotCreator))))
             noRead <- tx.run(CheckConversationAccessMessage(alice, first.conversation, AccessMode.Read))
             _ = assert(noRead.isLeft)
-            _ <- tail(first, 7)
+            _ <- tail(first, 6)
+            two <- get(first.id)
+            _ = assertEquals(two.phase, CirclePhase.Settled)
             _ <- call(LeaveCircleMessage(bob, first.id))
+            one <- get(first.id)
+            _ = assertEquals(one.phase, CirclePhase.Settled)
             _ <- call(LeaveCircleMessage(cara, first.id))
-            _ <- tail(first, 10)
+            _ <- tail(first, 9)
             archived <- call(create)
             _ = assertEquals(archived.phase, CirclePhase.Dissolved)
             _ = assertEquals(CircleRules.landmark(archived), None)
             _ = assertEquals(archived.id, first.id)
             nearby <- call(GetNearbyCirclesMessage(cara.account.id))
             _ = assert(!nearby.exists(_.id == first.id))
-            _ <- guided(f, third, owner, friend)
+            _ <- agentJoin(f, third, owner, friend)
             _ <- joinAndRollback(f, owner, friend, third)
           yield ()
       }
     }
   }
 
-  private def guided(f: WorldFixture, owner: Pilot, peer: Pilot, visitor: Pilot)(
-      using WorldRuntime, RealtimeRuntime, Transactions, SocialRuntime, KeyedLocks[ConversationId]
+  private def agentJoin(f: WorldFixture, owner: Pilot, peer: Pilot, visitor: Pilot)(
+      using WorldRuntime, RealtimeRuntime, Transactions, KeyedLocks[ConversationId]
   ): IO[Unit] =
     val tx = f.tx
     val me = visitor._1.account.id
     val ids = List(owner, peer, visitor).map(_._1.account.id)
     val agent = visitor._1.copy(via = ActorKind.Agent)
-    val ticket = key
     for
       center <- WorldTestPlacement.cluster(f.world, ids)
       created <- call(CreateCircleMessage(owner._1, name, key))
-      _ <- call(RespondCircleMessage(peer._1, created.id, true))
-      _ <- call(RespondCircleMessage(visitor._1, created.id, false))
+      _ <- call(JoinCircleMessage(peer._1, created.id))
       _ <- warp(visitor, center.tile.copy(x = center.tile.x + 6))
-      offer = InviteCircleMessage(owner._1, created.id, me, ticket)
-      invitation <- call(offer)
       _ <- call(MarkAgentSeenMessage(me))
       view <- call(GetWorldSightMessage(me))
       gate <- call(SetDelegationMessage(visitor._1, DelegationRequest(ControlChoice.Agent, view.revision)))
       _ = assert(gate.blockers.isEmpty)
-      answer = RespondCircleMessage(agent, created.id, true)
-      acknowledged <- call(answer)
-      _ = assert(!acknowledged.members.contains(me))
-      replay <- call(offer)
-      _ = assertEquals(replay, invitation)
-      pending <- tx.run(InviteCircleMessage(peer._1, created.id, me, key))
-      _ = assertEquals(pending.left.toOption, Some(CommandError.Conflict(ConflictReason.InvitationPending)))
-      record <- table(c => CircleArrivalTable.forCircle(c, created.id))
-      _ = assertEquals(record, List(PendingArrival(me, owner._1.account.id, ActorKind.Agent)))
-      approaching <- call(SweepCircleMessage(created.id))
-      _ = assertEquals(approaching, List(CircleGuidance.Approaching(me)))
-      marching <- call(GetWorldSightMessage(me))
-      _ = assert(marching.mode match
-        case BodyMode.GoTo(_) => true
-        case _ => false)
-      _ <- call(GuideCircleAgentMessage(created.id, CircleGuidance.Approaching(me)))
+      action = JoinCircleMessage(agent, created.id)
+      before <- call(GetWorldSightMessage(me))
+      distant <- tx.run(action)
+      _ = assertEquals(distant.left.toOption, Some(CommandError.OutOfRange(4)))
+      _ <- call(SweepCircleMessage(created.id))
       unchanged <- call(GetWorldSightMessage(me))
-      _ = assertEquals(unchanged.revision, marching.revision)
+      _ = assertEquals(unchanged.mode, before.mode)
+      _ = assertEquals(unchanged.revision, before.revision)
       _ <- WorldTestPlacement.cluster(f.world, ids)
-      race <- (tx.run(answer), call(SweepCircleMessage(created.id))).parTupled.timeout(15.seconds)
-      _ = assertEquals(race._1.left.toOption, Some(CommandError.NotFound("invitation")))
-      _ = assertEquals(race._2, List(CircleGuidance.Joined(me)))
-      _ <- call(GuideCircleAgentMessage(created.id, CircleGuidance.Joined(me)))
-      stayed <- call(GetWorldSightMessage(me))
-      _ = assertEquals(stayed.mode, BodyMode.Stay(created.id))
-      _ <- tail(created, 3)
-      explicit = center.tile.copy(y = center.tile.y + 2)
-      _ <- call(SetBodyMessage(me, BodyState.GoTo(explicit), stayed.revision))
-      _ <- call(GuideCircleAgentMessage(created.id, CircleGuidance.Joined(me)))
+      _ <- call(SweepCircleMessage(created.id))
+      waiting <- get(created.id)
+      _ = assert(!waiting.members.contains(me))
+      arrived <- call(GetWorldSightMessage(me))
+      joined <- call(action)
+      _ = assertEquals(joined.phase, CirclePhase.Settled)
+      _ <- call(SweepCircleMessage(created.id))
       newer <- call(GetWorldSightMessage(me))
-      _ = assertEquals(newer.mode, BodyMode.GoTo(explicit))
+      _ = assertEquals(newer.mode, arrived.mode)
       _ <- call(SetBodyMessage(me, BodyState.Stay(created.id), newer.revision))
       _ <- call(LeaveCircleMessage(agent, created.id))
       stopped <- call(GetWorldSightMessage(me))
       _ = assertEquals(stopped.mode, BodyMode.Idle)
-      _ <- call(GuideCircleAgentMessage(created.id, CircleGuidance.Joined(me)))
       still <- call(GetWorldSightMessage(me))
       _ = assertEquals(still.revision, stopped.revision)
       _ <- call(SetDelegationMessage(visitor._1, DelegationRequest(ControlChoice.Human, still.revision)))
       _ <- call(LeaveCircleMessage(peer._1, created.id))
       _ <- call(LeaveCircleMessage(owner._1, created.id))
-      _ <- deadlineRace(f, owner, peer, visitor)
+      _ <- deadlineRace(f, owner, peer)
     yield ()
 
-  private def deadlineRace(f: WorldFixture, owner: Pilot, peer: Pilot, visitor: Pilot)(
-      using WorldRuntime, RealtimeRuntime, Transactions, SocialRuntime, KeyedLocks[ConversationId]
+  private def deadlineRace(f: WorldFixture, owner: Pilot, peer: Pilot)(
+      using WorldRuntime, RealtimeRuntime, Transactions, KeyedLocks[ConversationId]
   ): IO[Unit] =
     val tx = f.tx
     for
       source <- call(CreateCircleMessage(owner._1, name, key))
       _ <- table(c => CircleTable.setPhase(c, source.id, CirclePhase.Proposed(start)))
-      before = RespondCircleMessage(peer._1, source.id, true)
+      before = JoinCircleMessage(peer._1, source.id)
       both <- (tx.run(before), call(SweepCircleMessage(source.id))).parTupled.timeout(15.seconds)
       current <- get(source.id)
-      _ = both._1 match
-        case Right(accepted) =>
-          assertEquals(accepted, current)
-          assertEquals(current.members.size, 2)
-          assert(current.phase match
-            case CirclePhase.Forming(_) => true
-            case _ => false)
-        case Left(error) =>
-          assertEquals(error, CommandError.NotFound("invitation"))
-          assertEquals(current.phase, CirclePhase.Dissolved)
+      _ = assertEquals(both._1.left.toOption, Some(CommandError.Conflict(ConflictReason.CircleDissolved)))
+      _ = assertEquals(current.phase, CirclePhase.Dissolved)
       _ <- tail(source, 2)
-      _ <- if current.phase != CirclePhase.Dissolved then
-        table(c => CircleTable.setPhase(c, source.id, CirclePhase.Forming(start)))
-      else IO.unit
-      _ <- List.fill(2)(call(SweepCircleMessage(source.id))).parSequence
-      finalCircle <- get(source.id)
-      _ = assertEquals(finalCircle.phase, CirclePhase.Dissolved)
-      _ <- tail(source, if both._1.isRight then 3 else 2)
-      missed <- table(c => MissedRequestTable.forMember(c, visitor._1.account.id, start))
-      _ = assert(missed.exists(_._1.subject == InvitationSubject.ToCircle(source.id)))
       kind <- call(CheckConversationAccessMessage(owner._1, source.conversation, AccessMode.Read))
       _ = assertEquals(kind, ConversationKind.InCircle(source.id))
       write <- tx.run(CheckConversationAccessMessage(owner._1, source.conversation, AccessMode.Write))
     yield assertEquals(write.left.toOption, Some(CommandError.Conflict(ConflictReason.CircleDissolved)))
 
   private def joinAndRollback(f: WorldFixture, owner: Pilot, friend: Pilot, peer: Pilot)(
-      using WorldRuntime, RealtimeRuntime, Transactions, SocialRuntime, KeyedLocks[ConversationId]
+      using WorldRuntime, RealtimeRuntime, Transactions, KeyedLocks[ConversationId]
   ): IO[Unit] =
     val tx = f.tx
     val creator = owner._1.account.id
@@ -296,19 +250,22 @@ final class CircleGroupSpec extends munit.CatsEffectSuite:
       after <- call(GetWorldSightMessage(creator))
       _ = assertEquals(after.self.mp, before.self.mp)
       source <- call(request)
-      _ <- table(c => CircleTable.setPhase(c, source.id, CirclePhase.Settled(Openness.Open)))
       joined <- List(friend, peer).parTraverse(p => call(JoinCircleMessage(p._1, source.id)))
       _ = assertEquals(joined.map(_.members.size).sorted, List(2, 3))
       updated <- get(source.id)
       _ = assertEquals(updated.members.toSet, ids.toSet)
-      gone <- table(c => InvitationTable.forCircle(c, source.id))
-      _ = assert(gone.isEmpty)
+      _ = assertEquals(updated.phase, CirclePhase.Settled)
       again <- tx.run(JoinCircleMessage(friend._1, source.id))
       _ = assertEquals(again.left.toOption, Some(CommandError.Conflict(ConflictReason.AlreadyMember)))
-      _ <- tail(source, 3)
+      _ <- tail(source, 4)
+      remaining <- call(GetWorldSightMessage(creator))
+      denied <- tx.run(CreateCircleMessage(owner._1, name, key))
+      _ = assertEquals(denied.left.toOption, Some(CommandError.NotEnoughMp(rules.circleCreateCost, remaining.self.mp)))
+      afterFailure <- call(GetWorldSightMessage(creator))
+      _ = assertEquals(afterFailure.self.mp, remaining.self.mp)
     yield ()
 
-  test("暂停恢复重放不重复加时，维护中产生的公告从重开时算起，额度窗口排除左端点") {
+  test("消散保留历史和幂等结果，建圈额度窗口排除左端点") {
     scenario {
       val f = fixture()
       for
@@ -317,23 +274,13 @@ final class CircleGroupSpec extends munit.CatsEffectSuite:
         circle = Circle(CircleId.fromGenerated(UUID.randomUUID()), ConversationId.fromGenerated(UUID.randomUUID()),
           creator, Location(outdoor, Tile(20, 20)), name, CirclePhase.Proposed(start.plusSeconds(60)), List(creator))
         requestKey = key
-        paused = start.plusSeconds(43)
-        resumed = paused.plusSeconds(7200)
         _ <- table { c =>
           for
-            _ <- ConversationTable.create(c, circle.conversation, ConversationCategory.Circle, start)
+            _ <- ConversationTable.create(c, circle.conversation, ConversationKind.InCircle(circle.id), start)
             _ <- CircleTable.create(c, circle, requestKey, ActorKind.Agent, start)
             _ <- CircleMemberTable.addMember(c, circle.id, creator, start)
-            _ <- CircleTable.pause(c, circle.id, paused)
-            _ <- CircleTable.pause(c, circle.id, paused.plusSeconds(20))
-            _ <- CircleTable.resume(c, circle.id, resumed, paused.plusSeconds(100))
-            _ <- CircleTable.resume(c, circle.id, resumed.plusSeconds(20), paused)
           yield ()
         }
-        adjusted <- get(circle.id)
-        _ = assertEquals(adjusted.phase, CirclePhase.Proposed(resumed.plusSeconds(17)))
-        base <- table(c => CircleTable.idleSince(c, circle.id))
-        _ = assertEquals(base, Some(resumed))
         _ <- table(c => CircleTable.setPhase(c, circle.id, CirclePhase.Dissolved))
         good <- table(c => CircleTable.agentCreationsSinceHour(c, creator, start.plusMillis(3599999)))
         expired <- table(c => CircleTable.agentCreationsSinceHour(c, creator, start.plusSeconds(3600)))
@@ -344,6 +291,6 @@ final class CircleGroupSpec extends munit.CatsEffectSuite:
         current <- table(c => CircleTable.forMember(c, creator))
         _ = assert(current.isEmpty)
         byKey <- table(c => CircleTable.byKey(c, creator, requestKey))
-      yield assertEquals(byKey, Some(adjusted.copy(phase = CirclePhase.Dissolved)))
+      yield assertEquals(byKey, Some(circle.copy(phase = CirclePhase.Dissolved)))
     }
   }

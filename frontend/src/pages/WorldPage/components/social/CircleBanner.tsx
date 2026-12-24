@@ -1,16 +1,16 @@
 import { useRef, useState } from 'react'
-import type { AccountId } from '../../../../apis/identity/objects/AccountId'
-import { JoinCircleAPI } from '../../../../apis/social/circles/JoinCircleAPI'
-import type { Circle } from '../../../../apis/social/objects/circles/Circle'
-import { expireSession, getSessionVersion, isAccount, useSession } from '../../../../app/session/sessionStore'
+import type { AccountId } from '@/objects/identity/AccountId'
+import { JoinCircleAPI } from '@/apis/social/JoinCircleAPI'
+import type { Circle } from '@/objects/social/Circle'
+import { expireSession, getSessionVersion, isAccount, useSession } from '@/system/session/sessionStore'
 import { PixelButton } from '../../../../components/ui/PixelButton'
 import { PixelPanel } from '../../../../components/ui/PixelPanel'
-import { openThread, showDockView, useChat } from '../../../../features/chat/chatStore'
-import { socialErrorText } from '../../../../features/social/functions/socialText'
-import { getLiveWorldSnap, useLiveWorld } from '../../../../features/world/stores/liveWorldStore'
-import { getWorldInfoSnap, useWorldInfo } from '../../../../features/world/stores/worldStore'
-import type { CommandState } from '../../../../platform/async/CommandState'
-import { getNearbySnap, useNearbyState } from '../../circleStore'
+import { openThread, showDockView, useChat } from '@/pages/stores/chat/chatStore'
+import { socialErrorText } from '@/pages/functions/social/socialText'
+import { getLiveWorldSnap, useLiveWorld } from '@/pages/stores/world/liveWorldStore'
+import { getWorldInfoSnap, useWorldInfo } from '@/pages/stores/world/worldStore'
+import type { CommandState } from '@/system/async/CommandState'
+import { getNearbySnap, useNearbyState } from '../../stores/circleStore'
 import { circleBanner } from '../../functions/social/circleBanner'
 import { circleStanding } from '../../functions/social/circleStanding'
 import { useFadedCircle } from '../../hooks/useFadedCircle'
@@ -41,7 +41,7 @@ function Banner({ owner, kind, circle, refresh }: Props & { owner: AccountId } &
   const [command, show] = useState<CommandState<Circle>>({ kind: 'idle' })
   const chat = useChat()
   const talking = chat.expanded && !chat.global && chat.open === circle.conversation
-  const gathering = circle.phase.kind === 'Proposed' || circle.phase.kind === 'Forming'
+  const gathering = circle.phase.kind === 'Proposed'
   const now = useSocialClock(gathering)
   const pending = useRef(false)
   const version = getSessionVersion()
@@ -67,12 +67,11 @@ function Banner({ owner, kind, circle, refresh }: Props & { owner: AccountId } &
     <div className="flex items-center justify-between gap-2">
       <span className="grid min-w-0 gap-0.5">
         <b className="truncate text-[13px]" title={circle.name}>{circle.name}</b>
-        <span className="break-keep text-muted">{circleStanding(owner, kind, circle, now)}</span>
+        <span className="break-keep text-muted">{circleStanding(kind, circle, now)}</span>
       </span>
       <span className="flex shrink-0 gap-1.5">
-        {/* 开放入圈、改名、存成永久群都在通讯录里，成圈时给圈主指个路。 */}
         {kind === 'member' && circle.phase.kind === 'Settled' && circle.creator === owner && <PixelButton data-testid="circle-manage"
-          className="pointer-coarse:min-h-10!" title="开放入圈、改名、存成永久群" onClick={() => showDockView('contacts')}>管理</PixelButton>}
+          className="pointer-coarse:min-h-10!" title="改名、存成永久群" onClick={() => showDockView('contacts')}>管理</PixelButton>}
         {/* 人已经在圈里，聊天就在手边，不必再去会话里找。 */}
         {kind === 'member' && !talking && <PixelButton className="pointer-coarse:min-h-10!" data-testid="circle-talk"
           onClick={() => openThread(circle.conversation, 'list')}>说话</PixelButton>}

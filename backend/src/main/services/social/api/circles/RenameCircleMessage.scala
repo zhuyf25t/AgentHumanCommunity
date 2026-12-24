@@ -20,16 +20,14 @@ final case class RenameCircleMessage(actor: Actor, circle: CircleId, name: Chann
   override def plan(connection: Connection): IO[Either[CommandError, Circle]] =
     (for
       _ <- CircleAccess.check(actor.via == ActorKind.Human, CommandError.Forbidden(ForbiddenReason.HumanOnly))
-      _ <- EitherT(GetWorldInfoMessage().plan(connection))
-      snapshot <- EitherT.liftF(world.pinArt(connection))
+      snapshot <- EitherT.liftF[IO, CommandError, ArtSnapshot](world.pinArt(connection))
       current <- CircleAccess.lock(connection, circle)
-      _ <- CircleAccess.check(current.phase != CirclePhase.Dissolved,
+      now <- EitherT.liftF(CircleAccess.now)
+      _ <- CircleAccess.check(CircleRules.active(current.phase, now),
         CommandError.Conflict(ConflictReason.CircleDissolved))
       _ <- CircleAccess.check(CircleRules.canManage(current, actor.account.id),
         CommandError.Forbidden(ForbiddenReason.NotCreator))
-      _ <- CircleAccess.check(!CircleRules.reopening(snapshot, current.center),
-        CommandError.Conflict(ConflictReason.MaintenanceRequired))
-      now <- EitherT.liftF(CircleAccess.now)
+      _ <- CircleAccess.requireOpen(snapshot, current.center)
       _ <- EitherT.liftF(CircleTable.rename(connection, circle, name))
       _ <- CircleMembership.announce(connection, current,
         s"@${actor.account.handle} 将圈名改为「${name.text}」。", now)

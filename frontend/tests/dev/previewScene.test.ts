@@ -1,17 +1,17 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { SkinIdSchema } from '@/apis/profile/objects/skins/SkinId'
-import { ReleaseIdSchema } from '@/apis/system/objects/ReleaseId'
-import { MapMetaSchema, type MapMeta } from '@/apis/world/objects/campus/MapMeta'
-import { usePreviewScene } from '@/dev/DevWorldPage/usePreviewScene'
+import { SkinIdSchema } from '@/objects/profile/SkinId'
+import { ReleaseIdSchema } from '@/objects/system/ReleaseId'
+import { MapMetaSchema, type MapMeta } from '@/objects/world/MapMeta'
+import { usePreviewScene } from '@/pages/dev/DevWorldPage/hooks/usePreviewScene'
 import { loadSceneArt } from '@/pages/WorldPage/components/WorldViewport/canvas/paintTerrain'
 import type { SceneArt } from '@/pages/WorldPage/objects/map/SceneArt'
-import { assetText, refreshAssets, setPreviewAssets } from '@/platform/art/resources'
-import { loadSpriteAtlas, readSpriteAtlas, subscribeSpriteAtlas } from '@/platform/art/spriteAtlas'
+import { assetText, refreshAssets, setPreviewAssets } from '@/system/art/resources'
+import { loadSpriteAtlas, readSpriteAtlas, subscribeSpriteAtlas } from '@/system/art/spriteAtlas'
 
-vi.mock('@/platform/art/resources')
-vi.mock('@/platform/art/spriteAtlas')
+vi.mock('@/system/art/resources')
+vi.mock('@/system/art/spriteAtlas')
 vi.mock('@/pages/WorldPage/components/WorldViewport/canvas/paintTerrain')
 
 const release = ReleaseIdSchema.parse('rel-' + 'b'.repeat(64))

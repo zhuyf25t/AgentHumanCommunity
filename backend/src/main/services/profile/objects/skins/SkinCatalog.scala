@@ -1,12 +1,12 @@
 package services.profile.objects
 
-import io.circe.generic.semiauto.{deriveDecoder, deriveEncoder}
-import io.circe.{Decoder, Encoder}
-import sttp.tapir.{Schema}
-
-final case class SkinCatalog(entries: List[SkinDefinition])
+/** 本次发布的款式，按菜单顺序排列。 */
+final case class SkinCatalog private (entries: List[Skin])
 
 object SkinCatalog:
-  given Encoder[SkinCatalog] = deriveEncoder[SkinCatalog]
-  given Decoder[SkinCatalog] = deriveDecoder[SkinCatalog]
-  given Schema[SkinCatalog] = Schema.derived[SkinCatalog]
+  private[profile] def checked(entries: List[Skin]): Either[String, SkinCatalog] =
+    val ids = entries.map(_.id)
+    for
+      _ <- Either.cond(ids.distinct == ids, (), "Duplicate SkinId")
+      _ <- Either.cond(ids.contains(SkinId.default), (), "Missing default skin")
+    yield SkinCatalog(entries)

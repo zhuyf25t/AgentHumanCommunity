@@ -4,7 +4,7 @@ import io.circe.derivation.{ConfiguredDecoder}
 import io.circe.generic.semiauto.{deriveEncoder}
 import io.circe.{Decoder, Encoder}
 import services.identity.objects.{ActorKind, Handle}
-import services.profile.objects.{CampusIdentity, CardBio, College, DisplayName, InterestTag}
+import services.profile.objects.{CardBio, DisplayName, InterestTag}
 import services.system.objects.JsonConventions.given
 import services.system.objects.{JsonConventions}
 import sttp.tapir.{Schema, Validator}
@@ -17,9 +17,7 @@ final case class NearbyBrief(
   dir: Dir8,
   tie: Tie,
   bio: CardBio,
-  tags: List[InterestTag],
-  college: Option[College],
-  campusIdentity: Option[CampusIdentity]
+  tags: List[InterestTag]
 )
 
 object NearbyBrief:
@@ -29,12 +27,10 @@ object NearbyBrief:
       v, "Invalid NearbyBrief")
 
   given Encoder[NearbyBrief] =
-    JsonConventions.checkedEncoder(
-      JsonConventions.omitAbsentFields(deriveEncoder[NearbyBrief]), checked)
+    JsonConventions.checkedEncoder(deriveEncoder[NearbyBrief], checked)
   given Decoder[NearbyBrief] =
     given Decoder[Int] = JsonConventions.strictInt
-    JsonConventions.rejectNullFields(
-      JsonConventions.closedRecord(ConfiguredDecoder.derived[NearbyBrief])).emap(checked)
+    JsonConventions.closedRecord(ConfiguredDecoder.derived[NearbyBrief]).emap(checked)
   given Schema[NearbyBrief] =
     Schema.derived[NearbyBrief]
       .modify(_.dist)(_.validate(Validator.min(0)))

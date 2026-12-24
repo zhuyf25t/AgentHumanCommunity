@@ -4,9 +4,9 @@ import { act, cleanup, render, waitFor } from '@testing-library/react'
 import { StrictMode } from 'react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { ConversationIdSchema } from '@/apis/chat/objects/ConversationId'
-import { closeThread, getChatSnap, openThread, resetChat } from '@/features/chat/chatStore'
-import { useBackToList } from '@/pages/HomePage/useBackToList'
+import { ConversationIdSchema } from '@/objects/chat/ConversationId'
+import { closeThread, getChatSnap, openThread, resetChat } from '@/pages/stores/chat/chatStore'
+import { useBackToList } from '@/pages/HomePage/hooks/useBackToList'
 
 const first = ConversationIdSchema.parse('00000000-0000-4000-8000-000000000001')
 const second = ConversationIdSchema.parse('00000000-0000-4000-8000-000000000002')

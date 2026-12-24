@@ -7,11 +7,11 @@ import services.world.objects.{AvatarView, MapMeta, Tile}
 private[community] object CrowdCells:
   private val side = 8
 
-  private[community] def visible(
-      avatars: List[AvatarView], map: MapMeta, hidden: Set[AccountId]
+  private[community] def others(
+      avatars: List[AvatarView], map: MapMeta, viewer: AccountId
   ): List[Crowd] =
     val tiles = avatars.collect {
-      case avatar if avatar.location.scene == map.scene && !hidden.contains(avatar.accountId) =>
+      case avatar if avatar.location.scene == map.scene && avatar.accountId != viewer =>
         avatar.location.tile
     }
     summarize(tiles, map.width, map.height)

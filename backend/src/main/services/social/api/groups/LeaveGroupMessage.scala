@@ -12,7 +12,7 @@ import services.social.tables.*
 import services.social.utils.{GroupBallot, SocialSignals}
 import services.system.api.{APIMessage, Connection, KeyedLocks, Transactions}
 import services.system.objects.{CommandError, ConflictReason, ForbiddenReason, Timestamp}
-import services.world.api.{GetWorldInfoMessage, WorldRuntime}
+import services.world.api.WorldRuntime
 import services.world.objects.GameRules
 
 /** 移除本人的历史访问权。群主退出时按入群顺序继任，未达人数下限的群转为留档。 */
@@ -24,7 +24,6 @@ final case class LeaveGroupMessage(actor: Actor, group: GroupId)(
     val me = actor.account.id
     (for
       _ <- GroupBallot.human(actor)
-      info <- EitherT(GetWorldInfoMessage().plan(connection))
       current <- EitherT.fromOptionF(GroupTable.lock(connection, group),
         CommandError.NotFound("group"): CommandError)
       _ <- GroupBallot.check(current.phase == GroupPhase.Active || current.phase == GroupPhase.Dissolved,
@@ -39,7 +38,7 @@ final case class LeaveGroupMessage(actor: Actor, group: GroupId)(
         else EitherT.rightT[IO, CommandError](())
       now <- EitherT.liftF(IO.realTimeInstant.map(Timestamp.fromInstant))
       notified <- EitherT.liftF(
-        if withdraw then GroupBallot.withdraw(connection, group, now, info.rules)
+        if withdraw then GroupBallot.withdraw(connection, group, now, world.gameRules)
         else IO.pure(Set.empty[AccountId]))
       removed <- EitherT.liftF(GroupMemberTable.leave(connection, group, me))
       _ <- GroupBallot.check(removed, CommandError.Forbidden(ForbiddenReason.NotMember))

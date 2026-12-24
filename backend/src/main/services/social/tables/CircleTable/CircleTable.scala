@@ -5,38 +5,32 @@ import cats.syntax.all.*
 import doobie.{Query, Query0, Update}
 import services.chat.objects.{ConversationId, ConversationKind}
 import services.identity.objects.{AccountId, ActorKind}
-import services.social.objects.{ChannelName, Circle, CircleId, CirclePhase, Openness}
+import services.social.objects.{ChannelName, Circle, CircleId, CirclePhase}
 import services.system.api.Connection
 import services.system.objects.{IdempotencyKey, Timestamp}
 import services.world.objects.{Location, SceneId, Tile}
 
 object CircleTable:
   private type Row = (CircleId, ConversationId, AccountId, SceneId, Int, Int, String,
-    String, Option[Timestamp], Option[String], List[AccountId], Timestamp)
+    String, Option[Timestamp], List[AccountId], Timestamp)
 
-  private def decodePhase(value: String, deadline: Option[Timestamp],
-      openness: Option[String]): Either[String, CirclePhase] =
-    (value, deadline, openness) match
-      case ("proposed", Some(at), None)     => Right(CirclePhase.Proposed(at))
-      case ("forming", Some(at), None)      => Right(CirclePhase.Forming(at))
-      case ("settled", None, Some("open"))  => Right(CirclePhase.Settled(Openness.Open))
-      case ("settled", None, Some("closed")) => Right(CirclePhase.Settled(Openness.Closed))
-      case ("dissolved", None, None)        => Right(CirclePhase.Dissolved)
-      case _                               => Left("Invalid stored circle phase")
+  private def decodePhase(value: String, deadline: Option[Timestamp]): Either[String, CirclePhase] =
+    (value, deadline) match
+      case ("proposed", Some(at)) => Right(CirclePhase.Proposed(at))
+      case ("settled", None) => Right(CirclePhase.Settled)
+      case ("dissolved", None) => Right(CirclePhase.Dissolved)
+      case _ => Left("Invalid stored circle phase")
 
-  private def encodePhase(phase: CirclePhase): (String, Option[Timestamp], Option[String]) =
-    phase match
-      case CirclePhase.Proposed(at)             => ("proposed", Some(at), None)
-      case CirclePhase.Forming(at)              => ("forming", Some(at), None)
-      case CirclePhase.Settled(Openness.Open)   => ("settled", None, Some("open"))
-      case CirclePhase.Settled(Openness.Closed) => ("settled", None, Some("closed"))
-      case CirclePhase.Dissolved                => ("dissolved", None, None)
+  private def encodePhase(phase: CirclePhase): (String, Option[Timestamp]) = phase match
+    case CirclePhase.Proposed(at) => ("proposed", Some(at))
+    case CirclePhase.Settled => ("settled", None)
+    case CirclePhase.Dissolved => ("dissolved", None)
 
   private def decodeCircle(row: Row): Either[String, (Circle, Timestamp)] =
-    val (id, chat, creator, scene, x, y, raw, phaseKey, deadline, openness, members, created) = row
+    val (id, chat, creator, scene, x, y, raw, phaseKey, deadline, members, created) = row
     for
       name <- ChannelName.parse(raw)
-      phase <- decodePhase(phaseKey, deadline, openness)
+      phase <- decodePhase(phaseKey, deadline)
     yield (Circle(id, chat, creator, Location(scene, Tile(x, y)), name, phase, members), created)
 
   private def read(row: Row): IO[(Circle, Timestamp)] =
@@ -50,7 +44,7 @@ object CircleTable:
 
   private val selectSql: String =
     """SELECT c.id, c.conversation_id, c.creator_id, c.scene_id, c.center_x, c.center_y,
-              c.name, c.phase, c.deadline, c.openness,
+              c.name, c.phase, c.deadline,
               ARRAY(SELECT m.account_id FROM circle_members m
                     WHERE m.circle_id = c.id
                     ORDER BY m.joined_at, (m.account_id = c.creator_id) DESC, m.account_id),
@@ -78,6 +72,16 @@ object CircleTable:
       case None => IO.pure(None)
     }
 
+  private val expiredProposalsSql =
+    """SELECT id FROM circles WHERE phase = 'proposed' AND deadline <= ? ORDER BY deadline, id"""
+  def expiredProposals(connection: Connection, now: Timestamp): IO[List[CircleId]] =
+    connection.run(Query[Timestamp, CircleId](expiredProposalsSql).to[List](now))
+
+  private val oldSettledSql =
+    """SELECT id, conversation_id FROM circles WHERE phase = 'settled' AND created_at <= ? ORDER BY id"""
+  def oldSettled(connection: Connection, cutoff: Timestamp): IO[List[(CircleId, ConversationId)]] =
+    connection.run(Query[Timestamp, (CircleId, ConversationId)](oldSettledSql).to[List](cutoff))
+
   private val liveCirclesSql = selectSql + "WHERE c.phase <> 'dissolved' ORDER BY c.created_at, c.id"
   def liveCircles(connection: Connection): IO[List[(Circle, Timestamp)]] =
     connection.run(Query0[Row](liveCirclesSql, None).to[List]).flatMap(_.traverse(read))
@@ -87,12 +91,6 @@ object CircleTable:
   def inScene(connection: Connection, scene: SceneId): IO[List[Circle]] =
     connection.run(Query[SceneId, Row](inSceneSql).to[List](scene))
       .flatMap(_.traverse(row => read(row).map(_._1)))
-
-  private val unpausedInSceneSql =
-    """SELECT EXISTS(SELECT 1 FROM circles
-       WHERE scene_id = ? AND phase <> 'dissolved' AND paused_at IS NULL)"""
-  def unpausedInScene(connection: Connection, scene: SceneId): IO[Boolean] =
-    connection.run(Query[SceneId, Boolean](unpausedInSceneSql).unique(scene))
 
   private val forMemberSql = selectSql +
     """WHERE c.phase <> 'dissolved'
@@ -118,14 +116,11 @@ object CircleTable:
         ))).flatMap(requireOne)
       case _ => IO.raiseError(new IllegalArgumentException("A new circle must be proposed"))
 
-  private val setPhaseSql =
-    """UPDATE circles SET phase = ?, deadline = ?, openness = ?,
-       paused_at = CASE WHEN ? = 'dissolved' THEN NULL ELSE paused_at END,
-       idle_since = CASE WHEN ? = 'dissolved' THEN NULL ELSE idle_since END WHERE id = ?"""
+  private val setPhaseSql = "UPDATE circles SET phase = ?, deadline = ? WHERE id = ?"
   def setPhase(connection: Connection, id: CircleId, phase: CirclePhase): IO[Unit] =
-    val (key, deadline, openness) = encodePhase(phase)
-    connection.run(Update[(String, Option[Timestamp], Option[String], String, String, CircleId)](
-      setPhaseSql).run((key, deadline, openness, key, key, id))).flatMap(requireOne)
+    val (key, deadline) = encodePhase(phase)
+    connection.run(Update[(String, Option[Timestamp], CircleId)](
+      setPhaseSql).run((key, deadline, id))).flatMap(requireOne)
 
   private val renameSql = "UPDATE circles SET name = ? WHERE id = ?"
   def rename(connection: Connection, id: CircleId, name: ChannelName): IO[Unit] =
@@ -154,36 +149,6 @@ object CircleTable:
       now: Timestamp): IO[List[Timestamp]] =
     connection.run(Query[(AccountId, Timestamp, Timestamp), Timestamp](agentCreationsSql)
       .to[List]((creator, now, now)))
-
-  private val pauseSql =
-    """UPDATE circles SET paused_at = ?
-       WHERE id = ? AND paused_at IS NULL AND phase <> 'dissolved'"""
-  def pause(connection: Connection, id: CircleId, since: Timestamp): IO[Unit] =
-    connection.run(Update[(Timestamp, CircleId)](pauseSql).run((since, id))).void
-
-  private val pausedAtSql = "SELECT paused_at FROM circles WHERE id = ?"
-  private[social] def pausedAt(connection: Connection, id: CircleId): IO[Option[Timestamp]] =
-    connection.run(Query[CircleId, Option[Timestamp]](pausedAtSql).unique(id))
-
-  private val resumeSql =
-    """UPDATE circles
-       SET deadline = deadline + (?::timestamptz - paused_at),
-           idle_since = LEAST(paused_at, GREATEST(idle_since, ?::timestamptz))
-                        + (?::timestamptz - paused_at),
-           paused_at = NULL
-       WHERE id = ? AND paused_at IS NOT NULL AND phase <> 'dissolved'"""
-  def resume(connection: Connection, id: CircleId, at: Timestamp, lastActivity: Timestamp): IO[Unit] =
-    pausedAt(connection, id).flatMap {
-      case Some(since) if at.isBefore(since) =>
-        IO.raiseError(new IllegalArgumentException("Resume time before circle pause"))
-      case _ =>
-        connection.run(Update[(Timestamp, Timestamp, Timestamp, CircleId)](resumeSql)
-          .run((at, lastActivity, at, id))).void
-    }
-
-  private val idleSinceSql = "SELECT idle_since FROM circles WHERE id = ?"
-  def idleSince(connection: Connection, id: CircleId): IO[Option[Timestamp]] =
-    connection.run(Query[CircleId, Option[Timestamp]](idleSinceSql).unique(id))
 
   private val createdAtSql = "SELECT created_at FROM circles WHERE id = ?"
   private[social] def createdAt(connection: Connection, id: CircleId): IO[Timestamp] =

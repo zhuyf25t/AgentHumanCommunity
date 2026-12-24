@@ -5,7 +5,7 @@ import cats.effect.IO
 import cats.syntax.all.*
 import java.util.UUID
 import services.chat.api.PostSystemMessage
-import services.chat.objects.{ConversationCategory, ConversationId, MessageBody}
+import services.chat.objects.{ConversationId, ConversationKind, MessageBody}
 import services.chat.tables.{ConversationTable, MessageTable}
 import services.identity.objects.{AccountId, Actor, ActorKind}
 import services.identity.tables.AccountTable
@@ -103,7 +103,7 @@ private[social] object FriendshipRules:
   private[social] def confirm(
     connection: Connection, recipient: Actor, invitation: Invitation, now: Timestamp, rules: GameRules
   )(using locks: KeyedLocks[ConversationId], realtime: RealtimeRuntime,
-          tx: Transactions): IO[Either[CommandError, ConversationId]] =
+          tx: Transactions): IO[Either[CommandError, Unit]] =
     val x = invitation.from
     val y = recipient.account.id
     if invitation.to != y || x == y then IO.pure(Left(CommandError.NotFound("invitation")))
@@ -114,13 +114,13 @@ private[social] object FriendshipRules:
           id <- EitherT.liftF(previous.fold {
             for
               fresh <- IO(ConversationId.fromGenerated(UUID.randomUUID()))
-              _ <- ConversationTable.create(connection, fresh, ConversationCategory.Direct, now)
+              _ <- ConversationTable.create(connection, fresh, ConversationKind.Direct, now)
             yield fresh
           }(IO.pure))
           _ <- EitherT.liftF(FriendshipTable.befriend(connection, x, y, id, now,
             now.plusSeconds(3600L * rules.tempFriendTtlHours)))
           _ <- EitherT(announce(connection, x, y, id, InvitationSubject.Acquaint, now))
-        yield id).value
+        yield ()).value
       case InvitationSubject.Promote =>
         (for
           _ <- EitherT.fromEither[IO](human(recipient))
@@ -128,8 +128,8 @@ private[social] object FriendshipRules:
           updated <- EitherT.liftF(FriendshipTable.promote(connection, x, y, now))
           _ <- EitherT.cond[IO](updated, (), CommandError.Conflict(ConflictReason.NotTemporaryFriend))
           _ <- EitherT(announce(connection, x, y, id, InvitationSubject.Promote, now))
-        yield id).value
-      case InvitationSubject.ToCircle(_) | InvitationSubject.ToGroup(_) =>
+        yield ()).value
+      case InvitationSubject.ToGroup(_) =>
         IO.pure(Left(CommandError.Invalid("subject", "Expected a friend request")))
 
   private[social] def announce(

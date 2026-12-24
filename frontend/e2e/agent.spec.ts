@@ -1,14 +1,14 @@
 import { expect, test } from '@playwright/test'
 import { z } from 'zod/v3'
 import { setTimeout } from 'node:timers/promises'
-import { ActorSchema } from '../src/apis/identity/objects/Actor'
-import { parseStrictJson } from '../src/platform/http/parseStrictJson'
+import { ActorSchema } from '../src/objects/identity/Actor'
+import { parseStrictJson } from '../src/system/api/parseStrictJson'
 import { withAgent } from './agent'
 import { acquaint, history, home, send } from './friends'
 import { api, status, submit } from './http'
 import { navigate, observe, pilot, requireValue, waitForRole, withPlayers, type Fixture } from './players'
 import { enter, meet } from './world'
-import { MoveToRequestSchema } from '../src/apis/world/objects/apiTypes/movement/MoveToRequest'
+import { MoveToRequestSchema } from '../src/objects/world/apiTypes/MoveToRequest'
 
 async function delegate({ browser, baseURL }: Fixture) {
   await withPlayers(browser, baseURL, 2, async pages => {

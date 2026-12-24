@@ -1,5 +1,5 @@
-import type { Invitation } from '../../../../apis/social/objects/invitations/Invitation'
-import { invitationKey, inviteExpiryMs, pendingInvites } from '../../../../features/social/functions/invitation'
+import type { Invitation } from '@/objects/social/Invitation'
+import { invitationKey, inviteExpiryMs, pendingInvites } from '@/pages/functions/social/invitation'
 import type { PromptState } from '../../objects/PromptState'
 
 function candidates(items: readonly Invitation[], nowMs: number) {

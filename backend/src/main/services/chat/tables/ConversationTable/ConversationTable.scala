@@ -2,7 +2,7 @@ package services.chat.tables
 
 import cats.effect.IO
 import doobie.{Query, Update}
-import services.chat.objects.{ConversationCategory, ConversationId}
+import services.chat.objects.{ConversationId, ConversationKind}
 import services.system.api.Connection
 import services.system.objects.Timestamp
 
@@ -10,13 +10,13 @@ object ConversationTable:
   private val createSql: String =
     "INSERT INTO conversations (id, kind, created_at) VALUES (?, ?, ?)"
   def create(
-    connection: Connection, id: ConversationId, category: ConversationCategory, at: Timestamp
+    connection: Connection, id: ConversationId, kind: ConversationKind, at: Timestamp
   ): IO[Unit] =
-    val kind = category match
-      case ConversationCategory.Direct => "direct"
-      case ConversationCategory.Circle => "circle"
-      case ConversationCategory.Group  => "group"
-    connection.run(Update[(ConversationId, String, Timestamp)](createSql).run((id, kind, at)))
+    val tag = kind match
+      case ConversationKind.Direct      => "direct"
+      case ConversationKind.InCircle(_) => "circle"
+      case ConversationKind.InGroup(_)  => "group"
+    connection.run(Update[(ConversationId, String, Timestamp)](createSql).run((id, tag, at)))
       .flatMap(count => IO.raiseUnless(count == 1)(new IllegalStateException("Conversation not created")))
 
   private val existsSql: String = "SELECT EXISTS (SELECT 1 FROM conversations WHERE id = ?)"

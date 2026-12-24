@@ -10,16 +10,14 @@ import java.util.UUID
 import org.http4s.{Method, Request, Response, Status, Uri}
 import org.typelevel.ci.CIString
 import scala.concurrent.duration.*
-import services.chat.objects.{ConversationCategory, ConversationId}
+import services.chat.objects.{ConversationId, ConversationKind}
 import services.chat.tables.ConversationTable
 import services.identity.api.RegisterMessage
 import services.identity.objects.{Actor, Email, Handle, Password, RegisterRequest}
-import services.profile.api.{ChangeSkinMessage, LoadSkinCatalogMessage, ReconcileSkinsMessage}
-import services.profile.objects.{ChangeSkinRequest, SkinAccess, SkinCatalog, SkinDefinition, SkinId}
-import services.profile.tables.PlayerCardTable
+import services.profile.api.{ChangeSkinMessage, GetCardMessage, ListSkinsMessage}
+import services.profile.objects.{ChangeSkinRequest, SkinId}
 import services.realtime.api.RealtimeRuntime
-import services.social.api.{MaintainCirclesMessage, SocialRuntime}
-import services.social.objects.{ChannelName, Circle, CircleId, CircleMaintenance, CirclePhase}
+import services.social.objects.{ChannelName, Circle, CircleId, CirclePhase}
 import services.social.tables.{CircleMemberTable, CircleTable}
 import services.system.api.*
 import services.system.objects.*
@@ -41,15 +39,14 @@ final class ArtReleaseSpec extends munit.CatsEffectSuite:
   private def config(root: Option[Path]): AppConfig =
     AppConfig(ipv4"127.0.0.1", port"0", "http://localhost:5173", database()._1,
       cookieSecure = false, assetRoot = root, rateUnauthPerMin = 30,
-      mode = DeploymentMode.Development, trustProxy = false, serveWeb = false, inviteRequired = false)
+      mode = DeploymentMode.Development, trustProxy = false, serveWeb = false)
 
   private def unwrap[A](result: Either[CommandError, A]): A = result.fold(e => fail(e.toString), identity)
 
   private final case class Setup(
     root: Path, tx: Transactions, art: ArtRuntime, world: WorldRuntime,
     realtime: RealtimeRuntime, reload: ReloadArtMessage,
-    close: ZoneId => IO[Either[CommandError, Unit]], open: ZoneId => IO[Either[CommandError, Unit]],
-    resume: (CircleId, Timestamp) => IO[Unit]
+    close: ZoneId => IO[Either[CommandError, Unit]], open: ZoneId => IO[Either[CommandError, Unit]]
   ):
     def applyCandidate: IO[Either[CommandError, ReleaseId]] = tx.live(reload)
     def http(path: String, method: Method = Method.GET): IO[Response[IO]] =
@@ -61,16 +58,13 @@ final class ArtReleaseSpec extends munit.CatsEffectSuite:
     for
       art <- ArtRuntime.bootstrap(config(Some(root)), tx)
       world <- WorldRuntime.resource(GameRules.default, art)
-      social <- SocialRuntime.resource
       realtime <- RealtimeRuntime.resource(using world, tx, art)
       locks <- Resource.eval(KeyedLocks.create[ConversationId])
-      reload = ReloadArtMessage(root)(using art, world, social, realtime, locks, tx)
+      reload = ReloadArtMessage(root)(using art, world, realtime, locks, tx)
       _ <- Resource.eval(reload.recover.map(unwrap).whenA(recover))
     yield Setup(root, tx, art, world, realtime, reload,
-      id => tx.live(CloseZoneMessage(id)(using world, social, realtime, locks, tx)),
-      id => tx.live(OpenZoneMessage(id)(using world, social, realtime, locks, tx)),
-      (circle, at) => tx.run(MaintainCirclesMessage(circle, CircleMaintenance.Resume(at))(
-        using art, social, realtime, world, locks, tx)).map(unwrap).void)
+      id => tx.live(CloseZoneMessage(id)(using world, realtime, locks, tx)),
+      id => tx.live(OpenZoneMessage(id)(using world, realtime, locks, tx)))
 
   private def edit(file: Path)(change: Json => Json): IO[Unit] =
     IO.blocking {
@@ -99,7 +93,7 @@ final class ArtReleaseSpec extends munit.CatsEffectSuite:
         _ <- IO.blocking(Files.write(s.root.resolve("b/public/atlas/campus.png"), Array[Byte](0)))
         result <- s.applyCandidate
         _ = assert(result.isLeft)
-        ready <- s.art.candidateReady
+        ready <- IO.blocking(ArtControl.hasCandidate(s.root))
         _ = assert(!ready)
         after <- s.art.read
         _ = assert(after eq before)
@@ -122,7 +116,6 @@ final class ArtReleaseSpec extends munit.CatsEffectSuite:
         body <- index.bodyText.compile.string
         _ = assertEquals(cache(index), Some("no-store"))
         _ = assertEquals(JsonConventions.decodeStrict[ArtIndex](body), Right(current.publicIndex))
-        _ = assertEquals(current.pendingSkins, ArtRuntime.tightened(None, current.skins))
       yield assert(!Files.exists(current.directory.resolve("active.json")))
     }
   }
@@ -230,7 +223,7 @@ final class ArtReleaseSpec extends munit.CatsEffectSuite:
         closing <- s.applyCandidate
         _ = assertEquals(closing, Left(conflict))
         _ <- s.close(first).map(unwrap)
-        ready <- s.art.candidateReady
+        ready <- IO.blocking(ArtControl.hasCandidate(s.root))
         _ = assert(!ready)
         old <- s.art.read
         _ = assertEquals(before.release, old.release)
@@ -306,24 +299,10 @@ final class ArtReleaseSpec extends munit.CatsEffectSuite:
     }
   }
 
-  test("重启继续皮肤核对与重开待办，不用新候选掩盖损坏的控制记录") {
+  test("重启继续区域重开待办，不用新候选掩盖损坏的控制记录") {
     CampusFixtures.withDoors.use { root =>
       for
-        initial <- start(root, recover = false).use { s =>
-          s.art.read.flatTap { snapshot =>
-            val restricted = snapshot.skins.entries.collect {
-              case SkinDefinition(skin, SkinAccess.Restricted) => skin.id
-            }.toSet
-            IO {
-              assertEquals(snapshot.pendingSkins, restricted)
-              assert(restricted.nonEmpty)
-              val retired = SkinCatalog(snapshot.skins.entries.map(_.copy(access = SkinAccess.Retired)))
-              assertEquals(ArtRuntime.tightened(Some(retired), snapshot.skins), restricted)
-              assertEquals(ArtRuntime.tightened(Some(snapshot.skins), snapshot.skins),
-                Set.empty[SkinId])
-            }
-          }
-        }
+        initial <- start(root, recover = false).use(_.art.read)
         at <- start(root).use { s =>
           for
             cleared <- s.art.read
@@ -355,69 +334,30 @@ final class ArtReleaseSpec extends munit.CatsEffectSuite:
     val email = Email.parse(s"$name@example.test").fold(fail(_), identity)
     val handle = Handle.parse(name).fold(fail(_), identity)
     val password = Password.parse(UUID.randomUUID().toString).fold(fail(_), identity)
-    s.tx.run(RegisterMessage(RegisterRequest(email, password, handle))(using config(Some(s.root))))
+    s.tx.run(RegisterMessage(RegisterRequest(email, password, handle)))
       .map(result => unwrap(result).actor)
 
-  private def worn(s: Setup, actor: Actor): IO[SkinId] =
-    val query = new APIMessage[Either[CommandError, SkinId]]:
-      def plan(connection: Connection): IO[Either[CommandError, SkinId]] =
-        s.art.pin(connection) *> PlayerCardTable.cardOf(connection, actor.account.id)
-          .map(_.map(_.face.skinId).toRight(CommandError.NotFound("card")))
-    s.tx.run(query).map(unwrap)
-
-  test("公开款改为受限款，切包后先暂停换装，名片已提交但待办未清时可恢复") {
-    CampusFixtures.packaged.use { root =>
+  test("更换图集里的显示名，已穿着的编号继续有效") {
+    CampusFixtures.packaged.flatMap(root => start(root)).use { s =>
       val runner = SkinId.parse("campus.runner").fold(fail(_), identity)
       for
-        owner <- start(root).use { s =>
-          for
-            player <- member(s, "art_runner")
-            change = ChangeSkinRequest(skinId = runner, expected = SkinId.default)
-            _ <- s.tx.run(ChangeSkinMessage(player, change)(using s.realtime, s.art)).map(unwrap)
-            _ <- edit(root.resolve("staging/public/characters/characters.json")) { raw =>
-              raw.hcursor.downField("series").downArray.downField("skins").downN(1)
-                .downField("access").set("restricted".asJson).top.getOrElse(fail("Missing skin"))
-            }
-            _ <- CampusFixtures.seal(root, "b")
-            base <- s.art.read
-            pointer <- IO.blocking(ArtControl.candidate(root))
-            dir = root.resolve(pointer.slot)
-            _ <- IO.blocking(ArtFiles.verify(dir, pointer.release))
-            _ <- IO.blocking(ArtFiles.validate(dir, base.campus))
-            catalog <- s.tx.live(LoadSkinCatalogMessage(dir.resolve("public/characters"))).map(unwrap)
-            targets = ArtRuntime.tightened(Some(base.skins), catalog)
-            _ = assertEquals(targets, Set(runner))
-            next = base.copy(publicIndex = ArtIndex(pointer.release), skins = catalog,
-              directory = dir, pendingSkins = targets, pendingCampus = Some(Map.empty))
-            _ <- s.art.install(base, next).map(unwrap)
-            blocked <- s.tx.run(ChangeSkinMessage(player, change)(using s.realtime, s.art))
-            _ = assertEquals(blocked, Left(conflict))
-            stillWorn <- worn(s, player)
-            _ = assertEquals(stillWorn, runner)
-          yield player
+        player <- member(s, "art_runner")
+        change = ChangeSkinRequest(skinId = runner, expected = SkinId.default)
+        worn <- s.tx.run(ChangeSkinMessage(player, change)(using s.realtime, s.art)).map(unwrap)
+        _ <- edit(s.root.resolve("staging/public/characters/characters.json")) { raw =>
+          raw.hcursor.downField("series").downArray.downField("skins").downN(1)
+            .downField("name").set("晨跑新装".asJson).top.getOrElse(fail("Missing skin"))
         }
-        _ <- start(root, recover = false).use { s =>
-          for
-            active <- s.art.read
-            _ = assertEquals(active.pendingSkins, Set(runner))
-            _ <- s.tx.run(ReconcileSkinsMessage(active.skins, active.pendingSkins)).map(unwrap)
-            adjusted <- worn(s, owner)
-          yield assertEquals(adjusted, SkinId.default)
-        }
-        _ <- start(root).use { s =>
-          for
-            active <- s.art.read
-            _ = assert(!active.pending)
-            duplicate <- s.applyCandidate.map(unwrap)
-            _ = assertEquals(duplicate, active.release)
-            current <- worn(s, owner)
-          yield assertEquals(current, SkinId.default)
-        }
-      yield ()
+        _ <- CampusFixtures.seal(s.root, "b")
+        _ <- s.applyCandidate.map(unwrap)
+        skins <- s.tx.run(ListSkinsMessage()(using s.art)).map(unwrap)
+        _ = assert(skins.exists(skin => skin.id == runner && skin.name == "晨跑新装"))
+        current <- s.tx.run(GetCardMessage(player.account.id)).map(unwrap)
+      yield assertEquals(current, worn)
     }
   }
 
-  private def circle(s: Setup, actor: Actor, tile: Tile): IO[Circle] =
+  private def circle(s: Setup, actor: Actor, tile: Tile, settled: Boolean = false): IO[Circle] =
     val seed = new APIMessage[Either[CommandError, Circle]]:
       def plan(connection: Connection): IO[Either[CommandError, Circle]] =
         for
@@ -429,10 +369,11 @@ final class ArtReleaseSpec extends munit.CatsEffectSuite:
           name = ChannelName.parse("晚读会").fold(fail(_), identity)
           proposed = Circle(id, conversation, actor.account.id, Location(hall, tile),
             name, CirclePhase.Proposed(at.plusSeconds(30)), List(actor.account.id))
-          _ <- ConversationTable.create(connection, conversation, ConversationCategory.Circle, at)
+          _ <- ConversationTable.create(connection, conversation, ConversationKind.InCircle(id), at)
           _ <- CircleTable.create(connection, proposed, key, actor.via, at)
           added <- CircleMemberTable.addMember(connection, id, actor.account.id, at)
-        yield Either.cond(added, proposed, conflict)
+          _ <- CircleTable.setPhase(connection, id, if settled then CirclePhase.Settled else proposed.phase)
+        yield Either.cond(added, if settled then proposed.copy(phase = CirclePhase.Settled) else proposed, conflict)
     s.tx.run(seed).map(unwrap)
 
   private def lookup(s: Setup, id: CircleId): IO[Circle] =
@@ -442,11 +383,7 @@ final class ArtReleaseSpec extends munit.CatsEffectSuite:
           .map(_.toRight(CommandError.NotFound("circle")))
     s.tx.run(query).map(unwrap)
 
-  private def deadline(circle: Circle): Long = circle.phase match
-    case CirclePhase.Proposed(expires) => expires.toInstant.toEpochMilli
-    case _ => fail("Expected the circle to stay proposed")
-
-  test("核对失效格，保留合法成员圈，中断重开后的倒计时只顺延一次") {
+  test("关区立即消散接纳圈和固定圈，保留成员，换图和中断重开均不复活") {
     CampusFixtures.withDoors.use { root =>
       for
         interrupted <- start(root).use { s =>
@@ -454,12 +391,14 @@ final class ArtReleaseSpec extends munit.CatsEffectSuite:
             a <- member(s, "art_reader_a")
             b <- member(s, "art_reader_b")
             invalid <- circle(s, a, Tile(2, 3))
-            preserved <- circle(s, b, Tile(3, 3))
+            preserved <- circle(s, b, Tile(3, 3), settled = true)
             _ <- s.close(first).map(unwrap)
             closed <- s.art.read
-            since = closed.status(first) match
-              case ZoneStatus.Closed(at) => at
-              case _ => fail("Close did not complete")
+            _ = assert(closed.status(first).isInstanceOf[ZoneStatus.Closed])
+            early <- lookup(s, invalid.id)
+            fixed <- lookup(s, preserved.id)
+            _ = assertEquals(early, invalid.copy(phase = CirclePhase.Dissolved))
+            _ = assertEquals(fixed, preserved.copy(phase = CirclePhase.Dissolved))
             _ <- List("staging", "staging/public").traverse_ { base =>
               edit(root.resolve(s"$base/scenes/$hall/map.tmj")) { data =>
                 data.hcursor.downField("layers").downArray.downField("data")
@@ -470,26 +409,16 @@ final class ArtReleaseSpec extends munit.CatsEffectSuite:
             _ <- s.applyCandidate.map(unwrap)
             archived <- lookup(s, invalid.id)
             _ = assertEquals(archived.phase, CirclePhase.Dissolved)
-            paused <- lookup(s, preserved.id)
-            _ = assertEquals(paused.members, preserved.members)
-            _ = assertEquals(paused.phase, preserved.phase)
             before <- s.art.read
-            at <- s.art.beginReopening(first, before).map(unwrap)
-            _ <- s.resume(preserved.id, at)
-            partial <- lookup(s, preserved.id)
-            _ = assertEquals(deadline(partial) - deadline(preserved),
-              at.toInstant.toEpochMilli - since.toInstant.toEpochMilli)
-          yield (preserved, since)
+            _ <- s.art.beginReopening(first, before).map(unwrap)
+          yield preserved
         }
         _ <- start(root).use { s =>
-          val (preserved, since) = interrupted
+          val preserved = interrupted
           for
-            before <- now
             _ <- s.open(first).map(unwrap)
-            after <- now
             resumed <- lookup(s, preserved.id)
-            resumeAt = since.toInstant.toEpochMilli + deadline(resumed) - deadline(preserved)
-            _ = assert(resumeAt >= before.toInstant.toEpochMilli && resumeAt <= after.toInstant.toEpochMilli)
+            _ = assertEquals(resumed, preserved.copy(phase = CirclePhase.Dissolved))
             _ <- s.open(first).map(unwrap)
             same <- lookup(s, preserved.id)
           yield assertEquals(same.phase, resumed.phase)

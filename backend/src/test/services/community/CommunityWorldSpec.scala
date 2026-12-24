@@ -1,11 +1,8 @@
 package services.community
 
-import cats.effect.{IO, Resource}
-import io.circe.Json
-import io.circe.syntax.*
+import cats.effect.IO
 import scala.concurrent.duration.*
-import services.community.api.{GetCommunityInfoMessage, GetCrowdsMessage, SetVisibilityMessage}
-import services.community.objects.Visibility
+import services.community.api.GetCrowdsMessage
 import services.identity.objects.Actor
 import services.realtime.api.RealtimeRuntime
 import services.realtime.objects.PilotLeaseId
@@ -21,22 +18,13 @@ final class CommunityWorldSpec extends munit.CatsEffectSuite:
   private def success[E, A](result: Either[E, A]): A =
     result.fold(error => fail(error.toString), identity)
 
-  test("人群图隐身只影响同场景聚合，不改变实际占位与视野") {
+  test("人群图只计算同场景其他玩家，不改变占位与视野") {
     val session = for
       root <- CampusFixtures.withDoors
       database <- TestDatabase.initialized
-      start = WorldFixture.start(root, database, GameRules.default)
-      issued <- Resource.eval(start.use { original =>
-        for
-          user <- original.register("crowd_neighbor")
-          _ <- assertIO(original.tx.run(SetVisibilityMessage(user.actor.account.id, true)), Right(Visibility(true)))
-        yield user
-      })
-      // Rebuild the world and the gateway while keeping only the committed database and asset root.
-      fixture <- start
+      fixture <- WorldFixture.start(root, database, GameRules.default)
       viewer <- fixture.pilot("crowd_viewer")
-      lease <- fixture.open(issued)
-      neighbor = (issued.actor, lease)
+      neighbor <- fixture.pilot("crowd_neighbor")
       visitor <- fixture.pilot("crowd_visitor")
     yield (fixture, viewer, neighbor, visitor)
     session.use { (fixture, viewer, neighbor, visitor) =>
@@ -55,36 +43,22 @@ final class CommunityWorldSpec extends munit.CatsEffectSuite:
         yield ()
 
       for
-        info <- tx.live(GetCommunityInfoMessage()(using fixture.config.copy(inviteRequired = true))).map(success(_))
-        _ = assertEquals(info.asJson, Json.obj("inviteRequired" -> Json.True))
         _ <- assertIO(tx.run(GetCrowdsMessage(observer)), Left(CommandError.Conflict(ConflictReason.NotInWorld)))
         _ <- enter(viewer, "auditorium")
         _ <- enter(neighbor, "auditorium")
         _ <- enter(visitor, "jinchunyuan")
         _ <- WorldTestPlacement.cluster(fixture.world, List(observer, nearby))
-        restored <- tx.run(GetCrowdsMessage(nearby)).map(success(_))
-        _ = assert(restored.invisible)
-        _ = assertEquals(restored.crowds.map(_.count).sum, 1)
-        _ <- assertIO(tx.run(SetVisibilityMessage(nearby, false)), Right(Visibility(false)))
+        avatars <- tx.live(GetAvatarsMessage()).map(success(_))
+        peer <- tx.run(GetCrowdsMessage(nearby)).map(success(_))
+        _ = assertEquals(peer.crowds.map(_.count).sum, 1)
         before <- tx.run(GetCrowdsMessage(observer)).map(success(_))
-        _ = assertEquals(before.crowds.map(_.count).sum, 2)
+        _ = assertEquals(before.crowds.map(_.count).sum, 1)
         other <- tx.run(GetCrowdsMessage(visitor._1.account.id)).map(success(_))
         _ = assertNotEquals(before.scene, other.scene)
-        _ = assertEquals(other.crowds.map(_.count).sum, 1)
-        avatars <- tx.live(GetAvatarsMessage()).map(success(_))
+        _ = assertEquals(other.crowds.map(_.count).sum, 0)
         sight <- tx.run(GetWorldSightMessage(observer)).map(success(_))
         _ = assertEquals(sight.nearby.map(_.accountId), List(nearby))
-        _ <- assertIO(tx.run(SetVisibilityMessage(nearby, true)), Right(Visibility(true)))
-        after <- tx.run(GetCrowdsMessage(observer)).map(success(_))
-        _ = assertEquals(after.crowds.map(_.count).sum, 1)
-        _ = assert(!after.invisible)
-        self <- tx.run(GetCrowdsMessage(nearby)).map(success(_))
-        _ = assert(self.invisible)
-        _ = assertEquals(self.crowds, after.crowds)
         _ <- assertIO(tx.live(GetAvatarsMessage()), Right(avatars))
-        current <- tx.run(GetWorldSightMessage(observer)).map(success(_))
-        _ = assertEquals(current.nearby, sight.nearby)
-        _ <- assertIO(tx.run(SetVisibilityMessage(nearby, false)), Right(Visibility(false)))
         _ <- assertIO(tx.run(GetCrowdsMessage(observer)), Right(before))
       yield ()
     }

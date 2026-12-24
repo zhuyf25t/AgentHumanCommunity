@@ -29,7 +29,7 @@ private[agent] object AgentBriefs:
   private[agent] def tie(peer: AccountId, relations: Relations): Tie =
     def pending(i: Invitation) = i.subject match
       case InvitationSubject.Acquaint | InvitationSubject.Promote => true
-      case InvitationSubject.ToCircle(_) | InvitationSubject.ToGroup(_) => false
+      case InvitationSubject.ToGroup(_) => false
     if relations.blocked.contains(peer) then Tie.Blocked
     else if relations.incoming.exists(i => i.from == peer && pending(i)) ||
         relations.outgoing.exists(i => i.to == peer && pending(i)) then Tie.Pending
@@ -40,9 +40,7 @@ private[agent] object AgentBriefs:
 
   private[agent] def stage(phase: CirclePhase): Option[CircleStage] = phase match
     case CirclePhase.Proposed(_) => Some(CircleStage.Proposed)
-    case CirclePhase.Forming(_) => Some(CircleStage.Forming)
-    case CirclePhase.Settled(Openness.Open) => Some(CircleStage.Open)
-    case CirclePhase.Settled(Openness.Closed) => Some(CircleStage.Closed)
+    case CirclePhase.Settled => Some(CircleStage.Settled)
     case CirclePhase.Dissolved => None
 
   private[agent] def invite(
@@ -55,18 +53,17 @@ private[agent] object AgentBriefs:
       item.subject match
         case InvitationSubject.Acquaint => InviteBrief.Acquaint(from, required)
         case InvitationSubject.Promote => InviteBrief.Promote(from, required)
-        case InvitationSubject.ToCircle(id) => InviteBrief.ToCircle(from, id)
         case InvitationSubject.ToGroup(id) => InviteBrief.ToGroup(from, id, expires)
     }
 
-  private[agent] def place(
+  private[agent] def label(
     room: ConversationId, relations: Relations, names: Map[AccountId, Handle]
-  ): Option[ChatPlace] =
-    relations.friends.find(_.conversation == room).flatMap(f => names.get(f.other).map(ChatPlace.Dm(_)))
-      .orElse(relations.circles.find(_.conversation == room).map(c => ChatPlace.InCircle(c.name)))
+  ): Option[ConversationLabel] =
+    relations.friends.find(_.conversation == room).flatMap(f => names.get(f.other).map(ConversationLabel.Dm(_)))
+      .orElse(relations.circles.find(_.conversation == room).map(c => ConversationLabel.InCircle(c.name)))
       .orElse(relations.groups.find(g => g.conversation == room && (g.phase match
         case GroupPhase.Voting(_, _) => false
-        case GroupPhase.Active | GroupPhase.Dissolved => true)).map(g => ChatPlace.InGroup(g.name)))
+        case GroupPhase.Active | GroupPhase.Dissolved => true)).map(g => ConversationLabel.InGroup(g.name)))
 
   private[agent] def author(message: Message): Option[AccountId] = message.author match
     case Author.Player(id, _) => Some(id)

@@ -9,13 +9,13 @@ import services.chat.api.{GetHistoryMessage, GetInboxMessage}
 import services.identity.objects.{Actor, ActorKind}
 import services.identity.tables.AccountTable
 import services.social.api.GetRelationsMessage
-import services.system.api.{ArtRuntime, Connection, NoRequestMessage}
+import services.system.api.{Connection, NoRequestMessage}
 import services.system.objects.{CommandError, ConflictReason, ForbiddenReason, Timestamp}
-import services.world.api.{GetWorldInfoMessage, GetWorldSightMessage, WorldRuntime}
+import services.world.api.{GetWorldSightMessage, WorldRuntime}
 import services.world.objects.WorldSight
 
 /** 调用者已通过闸门。用一次空间采样投影视野，再在本连接中按个人资格读取未读消息。 */
-final case class LookMessage(actor: Actor)(using world: WorldRuntime, art: ArtRuntime)
+final case class LookMessage(actor: Actor)(using world: WorldRuntime)
     extends NoRequestMessage[Either[CommandError, AgentView]]:
   override def plan(connection: Connection): IO[Either[CommandError, AgentView]] =
     val account = actor.account.id
@@ -26,12 +26,10 @@ final case class LookMessage(actor: Actor)(using world: WorldRuntime, art: ArtRu
       })
     if actor.via != ActorKind.Agent then IO.pure(Left(CommandError.Forbidden(ForbiddenReason.AgentOnly)))
     else (for
-      _ <- EitherT(art.pinCards(connection))
-      info <- EitherT(GetWorldInfoMessage().plan(connection))
       sight <- sample
       at <- EitherT.liftF(sight.fold(IO.realTimeInstant.map(Timestamp.fromInstant))(s => IO.pure(s.at)))
       relations <- EitherT(GetRelationsMessage(account).plan(connection))
-      space <- EitherT.liftF(AgentObservation.space(connection, sight, info.rules, relations))
+      space <- EitherT.liftF(AgentObservation.space(connection, sight, world.gameRules.circleRadius, relations))
       inbox <- EitherT(GetInboxMessage(account).plan(connection))
       unread = inbox.filter(_.unread > 0).take(AgentView.chatLimit)
       pages <- unread.traverse { e =>
@@ -44,8 +42,8 @@ final case class LookMessage(actor: Actor)(using world: WorldRuntime, art: ArtRu
           pages.flatMap(_._2.flatMap(AgentBriefs.author))))
       invites = relations.incoming.filter(_.to == account).flatMap(AgentBriefs.invite(_, names, at))
       chats = pages.flatMap { case (entry, rows) =>
-        AgentBriefs.place(entry.conversation, relations, names).filter(_ => rows.nonEmpty).map { place =>
-          ChatBrief(entry.conversation, place, entry.unread, rows.map(AgentBriefs.line(_, names)))
+        AgentBriefs.label(entry.conversation, relations, names).filter(_ => rows.nonEmpty).map { label =>
+          ChatBrief(entry.conversation, label, entry.unread, rows.map(AgentBriefs.line(_, names)))
         }
       }
       view <- EitherT.liftF(IO.fromEither(AgentView.checked(space.copy(invites = invites, chats = chats))

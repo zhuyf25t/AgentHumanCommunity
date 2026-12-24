@@ -74,10 +74,10 @@ private[system] final class WireSchemas(referenceRoot: String):
     }
     // Explicit wire aliases hide the private helper records and their package names.
     val projected = schema.name.map(_.fullName).collect {
-      case "AgentLink" | "Email" | "PairingCode" | "InviteCode" => "identity"
+      case "AgentLink" | "Email" | "PairingCode" => "identity"
       case "Circle" | "FriendInvitationSubject" => "social"
       case "AvatarView" | "BodyDoneReason" => "world"
-      case "RoomTarget" | "InviteTarget" | "Line" => "agent"
+      case "RoomTarget" | "Line" => "agent"
       case "ConflictReason" | "ForbiddenReason" => "system"
       case "ReportRequest" => "community"
     }
@@ -157,7 +157,7 @@ private[system] final class WireSchemas(referenceRoot: String):
       case _ => base.deepMerge(annotations(s))
     name match
       case None => shape
-      case Some(alias @ ("Email" | "PairingCode" | "InviteCode")) =>
+      case Some(alias @ ("Email" | "PairingCode")) =>
         register(alias, service, shape.mapObject(_.add("x-brand", alias.asJson)))
       case Some("PilotLeaseId") =>
         register("PilotLeaseId", service, shape.deepMerge(Json.obj(

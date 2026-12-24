@@ -1,5 +1,5 @@
-import type { AgentLink } from "../../../apis/identity/objects/apiTypes/AgentLink"
-import type { Timestamp } from "../../../apis/system/objects/Timestamp"
+import type { AgentLink } from "@/objects/identity/apiTypes/AgentLink"
+import type { Timestamp } from "@/objects/system/Timestamp"
 import type { PairingTicket } from "../objects/PairingTicket"
 
 export function pairingStatus(link: AgentLink, ticket: PairingTicket | null,

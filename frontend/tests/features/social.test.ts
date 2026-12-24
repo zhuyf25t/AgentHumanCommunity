@@ -2,28 +2,27 @@
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { GetInboxAPI } from '../../src/apis/chat/GetInboxAPI'
-import { InboxEntrySchema, type InboxEntry } from '../../src/apis/chat/objects/apiTypes/InboxEntry'
-import { MessageSchema } from '../../src/apis/chat/objects/messages/Message'
-import { RespondFriendAPI } from '../../src/apis/social/friends/RespondFriendAPI'
-import { RespondCircleAPI } from '../../src/apis/social/circles/RespondCircleAPI'
-import { RespondGroupAPI } from '../../src/apis/social/groups/RespondGroupAPI'
-import { RelationsSchema, type Relations } from '../../src/apis/social/objects/apiTypes/Relations'
-import { CircleSchema } from '../../src/apis/social/objects/circles/Circle'
-import { GroupSchema } from '../../src/apis/social/objects/groups/Group'
-import { InvitationSchema } from '../../src/apis/social/objects/invitations/Invitation'
-import { GetRelationsAPI } from '../../src/apis/social/requests/GetRelationsAPI'
-import { TileSchema } from '../../src/apis/world/objects/Tile'
-import { getChatSnap, openThread, resetChat, updateHistory } from '../../src/features/chat/chatStore'
-import { afterClear } from '../../src/features/chat/functions/history'
-import { applyRelationEvent } from '../../src/features/social/functions/applyRelationEvent'
-import { insideCircle, nameError, phaseLabel } from '../../src/features/social/functions/circlePhase'
-import { invitationKey, invitationText, pendingInvites } from '../../src/features/social/functions/invitation'
-import { inviteUrls, isPrivateHost, isPublicInvite } from '../../src/features/social/functions/inviteUrls'
-import { codePoints, remainingLabel, socialErrorText } from '../../src/features/social/functions/socialText'
-import { useInvitationReply } from '../../src/features/social/hooks/useInvitationReply'
-import { useSocialSync } from '../../src/features/social/hooks/useSocialSync'
-import { applySocialRelay, getSocialSnap, resetSocial, updateSocial } from '../../src/features/social/socialStore'
-import type { Outcome } from '../../src/platform/http/Outcome'
+import { InboxEntrySchema, type InboxEntry } from '../../src/objects/chat/apiTypes/InboxEntry'
+import { MessageSchema } from '../../src/objects/chat/Message'
+import { RespondFriendAPI } from '../../src/apis/social/RespondFriendAPI'
+import { RespondGroupAPI } from '../../src/apis/social/RespondGroupAPI'
+import { RelationsSchema, type Relations } from '../../src/objects/social/apiTypes/Relations'
+import { CircleSchema } from '../../src/objects/social/Circle'
+import { GroupSchema } from '../../src/objects/social/Group'
+import { InvitationSchema } from '../../src/objects/social/Invitation'
+import { GetRelationsAPI } from '../../src/apis/social/GetRelationsAPI'
+import { TileSchema } from '../../src/objects/world/Tile'
+import { getChatSnap, openThread, resetChat, updateHistory } from '../../src/pages/stores/chat/chatStore'
+import { afterClear } from '../../src/pages/functions/chat/history'
+import { applyRelationEvent } from '../../src/pages/functions/social/applyRelationEvent'
+import { insideCircle, nameError, phaseLabel } from '../../src/pages/functions/social/circlePhase'
+import { invitationKey, invitationText, pendingInvites } from '../../src/pages/functions/social/invitation'
+import { inviteUrls, isPrivateHost, isPublicInvite } from '../../src/pages/functions/social/inviteUrls'
+import { codePoints, remainingLabel, socialErrorText } from '../../src/pages/functions/social/socialText'
+import { useInvitationReply } from '../../src/pages/hooks/social/useInvitationReply'
+import { useSocialSync } from '../../src/pages/hooks/social/useSocialSync'
+import { applySocialRelay, getSocialSnap, resetSocial, updateSocial } from '../../src/pages/stores/social/socialStore'
+import type { Outcome } from '../../src/system/api/Outcome'
 import { another, at, delayed, login, me, now, peer, uuid } from './socialFixtures'
 
 const empty = RelationsSchema.parse({ friends: [], groups: [], circles: [], incoming: [], outgoing: [], blocked: [] })
@@ -83,30 +82,24 @@ export async function checkInviteAndRelations(): Promise<void> {
 
 it('两个入口共享锁，撤回后冲突和旧点击不能复活请求或建立好友关系', checkInviteAndRelations)
 
-it('圈和群走独立接口，圈外接受不自行授予资格，失效群邀请只移除对应条目', async () => {
-  const toCircle = InvitationSchema.parse({ from: peer, to: me, subject: { kind: 'ToCircle', circle: circle.id } })
+it('失效群邀请只移除对应条目，搭话申请不受影响', async () => {
   const toGroup = InvitationSchema.parse({ from: peer, to: me, subject: { kind: 'ToGroup', group: uuid(27) } })
   const friends = vi.spyOn(RespondFriendAPI.prototype, 'send')
-  const circles = vi.spyOn(RespondCircleAPI.prototype, 'send').mockResolvedValue({
-    kind: 'succeeded', result: { ...circle, members: [peer] }
-  })
   const groups = vi.spyOn(RespondGroupAPI.prototype, 'send').mockResolvedValue({
     kind: 'failed', failure: { kind: 'command', error: { kind: 'NotFound', what: 'invitation' } }
   })
   updateSocial(state => ({ ...state, relations: { kind: 'ready', data: {
-    ...empty, incoming: [toCircle, toGroup, first]
+    ...empty, incoming: [toGroup, first]
   } } }))
   const refresh = vi.fn()
   const { result } = renderHook(() => useInvitationReply(refresh))
   await act(async () => {
-    expect(await result.current.reply(toCircle, true)).toMatchObject({ result: { members: [peer] } })
     expect(await result.current.reply(toGroup, false)).toMatchObject({ kind: 'failed' })
   })
-  expect(circles.mock.instances[0]).toMatchObject({ input: { circle: circle.id, accept: true } })
   expect(groups.mock.instances[0]).toMatchObject({ input: { group: uuid(27), accept: false } })
   expect(friends).not.toHaveBeenCalled()
   expect(getSocialSnap().relations).toMatchObject({ data: { incoming: [first], circles: [] } })
-  expect(refresh).toHaveBeenCalledTimes(2)
+  expect(refresh).toHaveBeenCalledTimes(1)
 })
 
 it('相关好友变化先停止使用旧授权，不相关事件不影响当前关系', () => {
@@ -147,8 +140,8 @@ it('同一人的群邀请按具体目标和表决期限区分，解散留档与�
   const b = InvitationSchema.parse({ from: peer, to: me, subject: { kind: 'ToGroup', group: uuid(22) } })
   expect(invitationKey(a)).not.toBe(invitationKey(b))
   expect(pendingInvites([a, b], now + 1)).toEqual([b])
-  expect(invitationText(a, [], [])).toContain('投票')
-  expect(invitationText(b, [], [])).not.toContain('投票')
+  expect(invitationText(a, [])).toContain('投票')
+  expect(invitationText(b, [])).not.toContain('投票')
   const initial = { ...empty, incoming: [a, b] }
   const closed = applyRelationEvent(initial, me, { kind: 'InvitationClosed', invitation: a, accepted: false })
   expect(closed.relations?.incoming).toEqual([b])

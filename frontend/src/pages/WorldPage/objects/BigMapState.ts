@@ -1,4 +1,4 @@
-import { type Tile } from '../../../apis/world/objects/Tile'
+import { type Tile } from '@/objects/world/Tile'
 
 export type BigMapState =
   | { kind: "closed" }

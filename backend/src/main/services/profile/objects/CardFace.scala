@@ -12,8 +12,6 @@ final case class CardFace(
   skinId: SkinId,
   bio: CardBio,
   tags: List[InterestTag],
-  college: Option[College] = None,
-  campusIdentity: Option[CampusIdentity] = None,
   about: Option[CardAbout] = None
 )
 

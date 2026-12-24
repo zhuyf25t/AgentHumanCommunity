@@ -43,7 +43,7 @@ final case class ReportMessage(reporter: AccountId, target: ReportTarget, reason
   private def lookup(
       line: ReportTarget.Line, now: Timestamp
   ): EitherT[IO, CommandError, GlobalLine] =
-    EitherT(runtime.snapshot(now).map(GlobalChatBuffer.lookup(_, line.epoch, line.seq)))
+    EitherT(runtime.snapshot(now).map(GlobalChatBuffer.lookup(_, line.lineId)))
 
   // A line may expire or leave the window while the transaction waits for the two rows.
   private def capture(

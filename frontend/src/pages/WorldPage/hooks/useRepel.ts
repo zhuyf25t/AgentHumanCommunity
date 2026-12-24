@@ -1,15 +1,15 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import type { AccountId } from '../../../apis/identity/objects/AccountId'
-import type { ConnectionState } from '../../../apis/realtime/ConnectionState'
-import { RepelAPI } from '../../../apis/world/movement/RepelAPI'
-import type { RepelResult } from '../../../apis/world/objects/apiTypes/control/RepelResult'
-import type { WorldRevision } from '../../../apis/world/objects/WorldRevision'
-import { expireSession, getSessionVersion, isAccount } from '../../../app/session/sessionStore'
-import type { LiveWorld } from '../../../features/world/objects/LiveWorld'
-import { getLiveWorldSnap, invalidatePilot, useLiveWorld } from '../../../features/world/stores/liveWorldStore'
-import { reconcileMpFailure, recordSpend } from '../../../features/world/stores/mpStore'
-import { getWorldInfoSnap, useWorldInfo } from '../../../features/world/stores/worldStore'
-import type { CommandState } from '../../../platform/async/CommandState'
+import type { AccountId } from '@/objects/identity/AccountId'
+import type { ConnectionState } from '@/system/api/realtime/ConnectionState'
+import { RepelAPI } from '@/apis/world/RepelAPI'
+import type { RepelResult } from '@/objects/world/apiTypes/RepelResult'
+import type { AvatarRevision } from '@/objects/world/AvatarRevision'
+import { expireSession, getSessionVersion, isAccount } from '@/system/session/sessionStore'
+import type { LiveWorld } from '../../objects/world/LiveWorld'
+import { getLiveWorldSnap, invalidatePilot, useLiveWorld } from '../../stores/world/liveWorldStore'
+import { reconcileMpFailure, recordSpend } from '../../stores/world/mpStore'
+import { getWorldInfoSnap, useWorldInfo } from '../../stores/world/worldStore'
+import type { CommandState } from '@/system/async/CommandState'
 import { worldControl } from '../functions/control/worldControl'
 
 export function canRepel(live: LiveWorld, target: AccountId, radius: number, nowMs: number): boolean {
@@ -22,7 +22,7 @@ export function canRepel(live: LiveWorld, target: AccountId, radius: number, now
 }
 
 // 凭证仅停留在同步发起阶段。等待回执时只需要授权引用和版本。
-function beginRepel(target: AccountId, grant: ConnectionState, revision: WorldRevision, version: number) {
+function beginRepel(target: AccountId, grant: ConnectionState, revision: AvatarRevision, version: number) {
   const rules = getWorldInfoSnap()?.rules
   const current = getLiveWorldSnap()
   const owner = current.accountId

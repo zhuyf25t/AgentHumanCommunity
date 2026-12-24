@@ -116,7 +116,7 @@ final class SpatialTransactionSpec extends munit.CatsEffectSuite:
           val id = human.account.id
           val target = neighbor.account.id
           val accounts = List(id, target)
-          def revision(of: AccountId): IO[WorldRevision] =
+          def revision(of: AccountId): IO[AvatarRevision] =
             tx.run(GetWorldPresenceMessage(of, 0, None)).map(accepted(_).revision)
 
           for
@@ -143,8 +143,8 @@ final class SpatialTransactionSpec extends munit.CatsEffectSuite:
             hit <- applyOrAbort(RepelMessage(human, revisionAtDoor, target, lease), accounts)
             notice <- fixture.world.notices.tryTake
             _ = assert(notice.exists {
-              case WorldNotice.Hit(victim, by, _, _, witnesses, _) =>
-                victim == target && by == id && witnesses.contains(id) && witnesses.contains(target)
+              case WorldNotice.Hit(victim, by, _, _, visibleTo, _) =>
+                victim == target && by == id && visibleTo.contains(id) && visibleTo.contains(target)
               case _ => false
             })
             _ = assertNotEquals(hit.states(id).status.map(_.mp), moved.states(id).status.map(_.mp))

@@ -26,21 +26,21 @@
       "name": "桃李园",
       "outdoor": "taoli-outdoor",
       "capacity": 50,
-      "initiallyOpen": true
+      "initiallyOpen": false
     },
     {
       "id": "east-sports",
       "name": "东操",
       "outdoor": "east-sports-outdoor",
       "capacity": 50,
-      "initiallyOpen": true
+      "initiallyOpen": false
     },
     {
       "id": "sixth",
       "name": "六教",
       "outdoor": "sixth-outdoor",
-      "capacity": 25,
-      "initiallyOpen": false
+      "capacity": 50,
+      "initiallyOpen": true
     },
     {
       "id": "main",

@@ -1,24 +1,24 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { ConversationIdSchema, type ConversationId } from '@/apis/chat/objects/ConversationId'
-import { MessageSeqSchema } from '@/apis/chat/objects/MessageSeq'
-import { InboxEntrySchema } from '@/apis/chat/objects/apiTypes/InboxEntry'
-import { MessageSchema } from '@/apis/chat/objects/messages/Message'
-import { RelationsSchema } from '@/apis/social/objects/apiTypes/Relations'
-import { CircleSchema } from '@/apis/social/objects/circles/Circle'
-import { FriendshipSchema } from '@/apis/social/objects/friends/Friendship'
-import { GroupSchema } from '@/apis/social/objects/groups/Group'
-import { InvitationSchema } from '@/apis/social/objects/invitations/Invitation'
-import { GameRulesSchema } from '@/apis/world/objects/GameRules'
-import { TileSchema } from '@/apis/world/objects/Tile'
+import { ConversationIdSchema, type ConversationId } from '@/objects/chat/ConversationId'
+import { MessageSeqSchema } from '@/objects/chat/MessageSeq'
+import { InboxEntrySchema } from '@/objects/chat/apiTypes/InboxEntry'
+import { MessageSchema } from '@/objects/chat/Message'
+import { RelationsSchema } from '@/objects/social/apiTypes/Relations'
+import { CircleSchema } from '@/objects/social/Circle'
+import { FriendshipSchema } from '@/objects/social/Friendship'
+import { GroupSchema } from '@/objects/social/Group'
+import { InvitationSchema } from '@/objects/social/Invitation'
+import { GameRulesSchema } from '@/objects/world/GameRules'
+import { TileSchema } from '@/objects/world/Tile'
 import { GetHistoryAPI } from '@/apis/chat/GetHistoryAPI'
-import { afterClear, clearPoint, emptyHistory, mergeHistory, readTarget } from '@/features/chat/functions/history'
-import { fetchPage } from '@/features/chat/functions/loadHistory'
-import { chatAccess } from '@/features/chat/functions/chatAccess'
-import { orderedFriends, promotionState } from '@/features/chat/functions/contacts'
-import { authorLabel, draftRoom, joinMixed, parseDraft, riskNotes, systemText, thinkingSince } from '@/features/chat/functions/messageText'
-import { mentionsMe, threadSections } from '@/features/chat/functions/threadSections'
-import { closeThread, forgetThread, getChatSnap, openThread, resetChat, setChatExpanded, setGlobalChat, showDockView, updateHistory } from '@/features/chat/chatStore'
-import { applySocialRelay, getSocialSnap, resetSocial, updateSocial } from '@/features/social/socialStore'
+import { afterClear, clearPoint, emptyHistory, mergeHistory, readTarget } from '@/pages/functions/chat/history'
+import { fetchPage } from '@/pages/hooks/chat/loadHistory'
+import { chatAccess } from '@/pages/functions/chat/chatAccess'
+import { orderedFriends, promotionState } from '@/pages/functions/chat/contacts'
+import { authorLabel, draftRoom, joinMixed, parseDraft, riskNotes, systemText, thinkingSince } from '@/pages/functions/chat/messageText'
+import { mentionsMe, threadSections } from '@/pages/functions/chat/threadSections'
+import { closeThread, forgetThread, getChatSnap, openThread, resetChat, setChatExpanded, setGlobalChat, showDockView, updateHistory } from '@/pages/stores/chat/chatStore'
+import { applySocialRelay, getSocialSnap, resetSocial, updateSocial } from '@/pages/stores/social/socialStore'
 import { fixtures } from '../apis/samples'
 import { another, at, login, me, now, peer, uuid } from './socialFixtures'
 
@@ -111,7 +111,7 @@ it('确认清空后首次推送相隔多页，补到个人下界前不报告已�
 
 const friend = FriendshipSchema.parse({other:peer,conversation:a,tier:{kind:'Temporary',expiresAt:at(1)},progress:{mine:8,theirs:2,needed:3}})
 const circle = CircleSchema.parse({id:uuid(9),conversation:b,creator:me,scene:'school',center:{x:6,y:6},
-  members:[me,peer],phase:{kind:'Settled',openness:'Open'},name:'晚风'})
+  members:[me,peer],phase:{kind:'Settled'},name:'晚风'})
 const group = GroupSchema.parse({id:uuid(10),conversation:c,name:'读书',members:[me,peer,another],owner:peer,phase:{kind:'Active'}})
 const direct = InboxEntrySchema.parse({conversation:a,channel:{kind:'Direct'},unread:0,last:{...msg(5),sentAt:at(-86400000)}})
 

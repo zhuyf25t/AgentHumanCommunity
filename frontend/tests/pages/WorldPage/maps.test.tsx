@@ -1,19 +1,19 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { CrowdMapSchema } from '@/apis/community/objects/apiTypes/CrowdMap'
-import { AccountIdSchema } from '@/apis/identity/objects/AccountId'
-import { ReleaseIdSchema } from '@/apis/system/objects/ReleaseId'
-import { GameRulesSchema } from '@/apis/world/objects/GameRules'
-import { TileSchema, type Tile } from '@/apis/world/objects/Tile'
-import { MpSchema } from '@/apis/world/objects/avatars/Mp'
-import { MapMetaSchema } from '@/apis/world/objects/campus/MapMeta'
-import { SceneIdSchema } from '@/apis/world/objects/campus/SceneId'
+import { CrowdMapSchema } from '@/objects/community/apiTypes/CrowdMap'
+import { AccountIdSchema } from '@/objects/identity/AccountId'
+import { ReleaseIdSchema } from '@/objects/system/ReleaseId'
+import { GameRulesSchema } from '@/objects/world/GameRules'
+import { TileSchema, type Tile } from '@/objects/world/Tile'
+import { MpSchema } from '@/objects/world/Mp'
+import { MapMetaSchema } from '@/objects/world/MapMeta'
+import { SceneIdSchema } from '@/objects/world/SceneId'
 import { BigMapOverlay } from '@/pages/WorldPage/components/BigMapOverlay'
-import { anchorScroll, geometry } from '@/pages/WorldPage/components/BigMapOverlay/mapGeometry'
+import { anchorScroll, geometry } from '@/pages/WorldPage/components/BigMapOverlay/functions/mapGeometry'
 import { MinimapCorner } from '@/pages/WorldPage/components/MinimapCorner'
 import { paintMinimap } from '@/pages/WorldPage/components/MinimapCorner/paintMinimap'
-import { crowdNote, crowdDotPx, landingNear, nearestCrowd, othersIn } from '@/pages/WorldPage/functions/map/crowds'
+import { crowdNote, crowdDotPx, landingNear, nearestCrowd } from '@/pages/WorldPage/functions/map/crowds'
 import { tileToFraction } from '@/pages/WorldPage/functions/map/mapProjection'
 import { useBigMap } from '@/pages/WorldPage/hooks/useBigMap'
 import type { useCrowds } from '@/pages/WorldPage/hooks/useCrowds'
@@ -39,14 +39,14 @@ const control: WorldControl = {
   avatar: { accountId, scene: map.scene, tile: you, facing: 'N', controller: { kind: 'Human' } }
 }
 const groups = [{ center: tile(3, 4), count: 1 }, { center: tile(0, 9), count: 2 }, { center: tile(10, 10), count: 5 }]
-const data = CrowdMapSchema.parse({ scene: map.scene, invisible: false, crowds: groups })
+const data = CrowdMapSchema.parse({ scene: map.scene, crowds: groups })
 const draw = vi.fn()
 const crowds: ReturnType<typeof useCrowds> = {
-  snapshot: { kind: 'ready', data }, command: { kind: 'idle' }, setInvisible: vi.fn(), refresh: vi.fn()
+  snapshot: { kind: 'ready', data }, refresh: vi.fn()
 }
 let phone = false
-vi.mock('@/platform/browser/useMediaQuery', () => ({ isPhone: () => phone, useMediaQuery: () => phone }))
-vi.mock('@/features/social/socialStore', () => ({ useSocial: () => ({ relations: null }) }))
+vi.mock('@/system/browser/useMediaQuery', () => ({ isPhone: () => phone, useMediaQuery: () => phone }))
+vi.mock('@/pages/stores/social/socialStore', () => ({ useSocial: () => ({ relations: null }) }))
 
 beforeEach(() => {
   phone = false
@@ -96,23 +96,12 @@ it('留白和滚动像素取整不改变指针下格号', () => {
   expect(anchorScroll(0.0799, 0.49, 100, 0, 100)).toBe(7)
 })
 
-it('人群统计里只剩自己时不说附近有人', () => {
-  const alone = [{ center: tile(3, 3), count: 1 }]
-  const note = (crowds: typeof alone, invisible: boolean) => crowdNote(othersIn(crowds, tile(3, 3), invisible), tile(3, 3))
-  expect(note(alone, false)).toBe('这里暂时只有你')
-  expect(note([], true)).toBe('这里暂时只有你')
-  expect(note(alone, true)).toBe('人群就在附近')
-  expect(note([{ center: tile(3, 3), count: 2 }], false)).toBe('人群就在附近')
-})
-
-it('地图上的人数不算本人，只动本人所在的方格', () => {
-  const me = tile(7, 1), far = { center: tile(12, 4), count: 1 }
-  expect(othersIn([{ center: tile(4, 4), count: 1 }, far], me, false)).toEqual([far])
-  expect(othersIn([{ center: tile(5, 2), count: 3 }, far], me, false)).toEqual([{ center: tile(5, 2), count: 2 }, far])
-  expect(othersIn([{ center: tile(4, 4), count: 1 }, far], me, true)).toHaveLength(2)
-  // 位置还没确认时不乱减；全场只有一个人时，那必定是本人。
-  expect(othersIn([{ center: tile(4, 4), count: 1 }, far], null, false)).toHaveLength(2)
-  expect(othersIn([far], null, false)).toEqual([])
+it('服务端已排除本人，同格的一个人也应显示', () => {
+  const me = tile(3, 3)
+  const neighbor = [{ center: tile(3, 3), count: 1 }]
+  expect(crowdNote([], me)).toBe('这里暂时只有你')
+  expect(crowdNote(neighbor, me)).toBe('人群就在附近')
+  expect(crowdNote(neighbor, null)).toBe('正在确认位置')
 })
 
 it('两层按同一矩形绘制，换场和换版都不借用旧地标', () => {
@@ -125,13 +114,13 @@ it('两层按同一矩形绘制，换场和换版都不借用旧地标', () => {
   expect(draw).toHaveBeenCalledTimes(2)
 })
 
-it('小图只在图层变化时重画，隐身按钮不打开地图，换场撤下旧人群', () => {
+it('小图只在图层变化时重画，换场撤下旧人群', () => {
   const openMap = vi.fn()
   const props = { map, grid, art, crowds, openMap, you }
   const screen = render(<MinimapCorner {...props} />)
   expect(screen.getByTestId('crowd-arrow').textContent).toContain('9 格')
-  fireEvent.click(screen.getByTestId('map-invisible'))
-  expect(crowds.setInvisible).toHaveBeenCalledWith(true)
+  expect(screen.getAllByTestId('minimap-crowd').map(node => Number(node.dataset.count)))
+    .toEqual(groups.map(group => group.count))
   expect(openMap).not.toHaveBeenCalled()
   screen.rerender(<MinimapCorner {...props} you={tile(1, 0)} />)
   expect(draw).toHaveBeenCalledTimes(2)

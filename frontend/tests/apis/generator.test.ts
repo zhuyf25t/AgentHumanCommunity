@@ -48,7 +48,7 @@ describe('读取面向浏览器的契约', () => {
     const [operation] = readOperations({paths: {'/api/v1/lan/info': {get}}})
     if (!operation) throw new Error('缺少局域网接口')
     const source = emitApi(operation)
-    expect(source).toContain("from './objects/apiTypes/LanInfo'")
+    expect(source).toContain("from '../../objects/system/apiTypes/LanInfo'")
     expect(source).not.toContain('constructor')
     expect(source).not.toContain('lease')
   })
@@ -95,13 +95,13 @@ describe('读取面向浏览器的契约', () => {
 it('检查只读，生成只更新所有权明确的文件，残留调用会被移除', {timeout: 60_000}, async () => {
   const root = await mkdtemp(join(tmpdir(), 'ahc-generator-'))
   const tile = modelPath('Tile')
-  const caller = 'src/apis/world/campus/UsePortalAPI.ts'
+  const caller = 'src/apis/world/UsePortalAPI.ts'
   const source = marker + '\nexport const version = 1\n'
   const files = new Map([[operationsPath, source], [caller, source], [tile, source]])
   try {
     await syncGenerated(root, files, false)
     expect(await syncGenerated(root, files, true)).toEqual([])
-    const hand = join(root, 'src/platform/http/sendRequest.ts')
+    const hand = join(root, 'src/system/api/sendRequest.ts')
     await writeFile(hand, 'export function sendRequest() {}')
     const changed = new Map([[operationsPath, source + '\n'], [modelPath('WalkSeq'), source], [tile, source]])
     expect(await syncGenerated(root, changed, true)).toEqual([

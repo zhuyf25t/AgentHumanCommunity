@@ -7,7 +7,9 @@ import services.system.objects.JsonConventions.given
 import services.system.objects.{JsonConventions}
 import sttp.tapir.{Schema, Validator}
 
+/** 开局配置和前端收到的规则使用同一份数据。单项业务只取需要的字段。 */
 final case class GameRules(
+  // MP 与行动消耗
   entryCost: Mp,
   mpMax: Mp,
   mpRegenPerSec: Double,
@@ -19,30 +21,37 @@ final case class GameRules(
   acquaintCost: Mp,
   messageCost: Mp,
   repelCost: Mp,
+
+  // 生命值与击退
   hpMax: Hp,
   hpRegenPerMin: Hp,
   repelDamage: Hp,
   knockoutCooldownSec: Int,
+
+  // 视野、交互与移动
   visionRadius: Int,
   interactRadius: Double,
   repelRadius: Double,
   circleRadius: Double,
   walkSpeedTilesPerSec: Double,
   moveMaxSteps: Int,
+
+  // 邀请、圈与好友关系
   inviteTtlSec: Int,
   missedKeepDays: Int,
   pendingRequestCap: Int,
-  formingSec: Int,
+  proposedSec: Int,
   settleQuorum: Int,
-  scatterGraceSec: Int,
   settledIdleExpireHours: Int,
   tempFriendTtlHours: Int,
+  promoteMinMessagesEach: Int,
+
+  // 连接、临时接管与 Agent 等待
   wsPingSec: Int,
   connectionTimeoutSec: Int,
   presenceGraceSec: Int,
   agentTimeoutSec: Int,
-  observeMaxWaitSec: Int,
-  promoteMinMessagesEach: Int
+  observeMaxWaitSec: Int
 )
 
 object GameRules:
@@ -54,46 +63,50 @@ object GameRules:
     teleportBaseCost = Mp.literal(20.0),
     teleportCostPerTile = Mp.literal(0.1),
     teleportMaxCost = Mp.literal(60.0),
-    circleCreateCost = Mp.literal(15.0),
+    circleCreateCost = Mp.literal(50.0),
     acquaintCost = Mp.literal(8.0),
     messageCost = Mp.literal(1.0),
     repelCost = Mp.literal(10.0),
+
     hpMax = Hp.literal(100),
     hpRegenPerMin = Hp.literal(6),
     repelDamage = Hp.literal(25),
     knockoutCooldownSec = 300,
+
     visionRadius = 10,
     interactRadius = 4.0,
     repelRadius = 3.0,
     circleRadius = 4.0,
     walkSpeedTilesPerSec = 4.0,
     moveMaxSteps = 40,
+
     inviteTtlSec = 600,
     missedKeepDays = 7,
     pendingRequestCap = 20,
-    formingSec = 90,
+    proposedSec = 60,
     settleQuorum = 3,
-    scatterGraceSec = 30,
     settledIdleExpireHours = 72,
     tempFriendTtlHours = 24,
+    promoteMinMessagesEach = 3,
+
     wsPingSec = 20,
     connectionTimeoutSec = 45,
     presenceGraceSec = 90,
     agentTimeoutSec = 60,
-    observeMaxWaitSec = 25,
-    promoteMinMessagesEach = 3
+    observeMaxWaitSec = 25
   )
+
+  // 固定的服务端限制，无需随欢迎帧发送。
   val maxQueued: Int = 4
-  val proposedSec: Int = 60
-  val scatteredExpireSec: Int = 1800
   val friendLimit: Int = 200
   val groupMinMembers: Int = 3
   val groupMemberLimit: Int = 50
   val groupVoteHours: Int = 24
+
   def checked(r: GameRules): Either[String, GameRules] =
     val rates = List(r.mpRegenPerSec, r.interactRadius, r.repelRadius, r.circleRadius)
     val durations = List(
-      r.inviteTtlSec, r.missedKeepDays, r.formingSec, r.scatterGraceSec,
+      r.inviteTtlSec, r.missedKeepDays, r.proposedSec,
       r.settledIdleExpireHours, r.tempFriendTtlHours, r.wsPingSec,
       r.connectionTimeoutSec, r.agentTimeoutSec, r.observeMaxWaitSec)
     val counts = List(r.moveMaxSteps, r.pendingRequestCap, r.settleQuorum,
@@ -127,9 +140,8 @@ object GameRules:
       .modify(_.inviteTtlSec)(_.validate(Validator.min(1)))
       .modify(_.missedKeepDays)(_.validate(Validator.min(1)))
       .modify(_.pendingRequestCap)(_.validate(Validator.min(1)))
-      .modify(_.formingSec)(_.validate(Validator.min(1)))
+      .modify(_.proposedSec)(_.validate(Validator.min(1)))
       .modify(_.settleQuorum)(_.validate(Validator.min(1)))
-      .modify(_.scatterGraceSec)(_.validate(Validator.min(1)))
       .modify(_.settledIdleExpireHours)(_.validate(Validator.min(1)))
       .modify(_.tempFriendTtlHours)(_.validate(Validator.min(1)))
       .modify(_.wsPingSec)(_.validate(Validator.min(1)))

@@ -10,7 +10,7 @@ import services.world.utils.{AvatarProjection, Vitals, WorldEdit}
 
 /** 读取本人精确位置与余额。 */
 final case class GetSelfStatusMessage(
-  account: AccountId, expected: Option[WorldRevision] = None
+  account: AccountId, expected: Option[AvatarRevision] = None
 )(using world: WorldRuntime)
     extends APIMessage[Either[CommandError, Option[SelfStatus]]]:
   override def plan(connection: Connection): IO[Either[CommandError, Option[SelfStatus]]] =

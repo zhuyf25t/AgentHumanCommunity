@@ -10,8 +10,7 @@ import sttp.tapir.{Schema, Validator}
 
 final case class CrowdMap(
   scene: SceneId,
-  crowds: List[Crowd],
-  invisible: Boolean
+  crowds: List[Crowd]
 )
 
 object CrowdMap:

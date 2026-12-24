@@ -1,8 +1,8 @@
-import { AgentSettingsSchema, type AgentSettings } from "../../../apis/agent/objects/settings/AgentSettings"
-import type { StoredAgentSettings } from "../../../apis/agent/objects/settings/StoredAgentSettings"
+import { AgentSettingsSchema, type AgentSettings } from "@/objects/agent/AgentSettings"
+import type { StoredAgentSettings } from "@/objects/agent/StoredAgentSettings"
 import type { AgentQuestion } from "../objects/AgentQuestion"
 import type { SettingsDraft } from "../objects/SettingsDraft"
-import { LIMITS, QUESTIONS, RECOMMENDED } from "../questionnaireData"
+import { LIMITS, QUESTIONS, RECOMMENDED } from "../objects/questionnaireData"
 
 export function toSettingsDraft(value: AgentSettings): SettingsDraft {
   return { ...value }

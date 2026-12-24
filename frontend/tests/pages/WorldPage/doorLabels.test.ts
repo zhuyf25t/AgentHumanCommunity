@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
-import { TileSchema } from '@/apis/world/objects/Tile'
-import { SceneIdSchema } from '@/apis/world/objects/campus/SceneId'
+import { TileSchema } from '@/objects/world/Tile'
+import { SceneIdSchema } from '@/objects/world/SceneId'
 import { beside, doorLabels, LABEL_GAP, LABEL_HEIGHT, labelWidth } from '@/pages/WorldPage/functions/map/doorLabels'
 
 const size = { width: 40, height: 30 }

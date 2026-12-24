@@ -1,17 +1,17 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { decodeFrame } from '../../src/apis/realtime/openWorldSocket'
-import { decodeCommandFailure } from '../../src/platform/http/decodeJson'
-import { parseStrictJson } from '../../src/platform/http/parseStrictJson'
-import { sendRequest } from '../../src/platform/http/sendRequest'
-import type { BrowserRequest } from '../../src/platform/http/BrowserRequest'
-import { CreateCircleAPI } from '../../src/apis/social/circles/CreateCircleAPI'
-import { LoginRequestSchema } from '../../src/apis/identity/objects/apiTypes/LoginRequest'
-import { PromoteRequestSchema } from '../../src/apis/social/objects/apiTypes/friends/PromoteRequest'
-import { CircleInviteRequestSchema } from '../../src/apis/social/objects/apiTypes/circles/CircleInviteRequest'
-import { CircleCreateRequestSchema } from '../../src/apis/social/objects/apiTypes/circles/CircleCreateRequest'
-import { SendRequestSchema } from '../../src/apis/chat/objects/apiTypes/SendRequest'
-import { RepelRequestSchema } from '../../src/apis/world/objects/apiTypes/control/RepelRequest'
-import { PilotLeaseIdSchema } from '../../src/apis/realtime/objects/PilotLeaseId'
+import { decodeFrame } from '../../src/system/api/realtime/openWorldSocket'
+import { decodeCommandFailure } from '../../src/system/api/decodeJson'
+import { parseStrictJson } from '../../src/system/api/parseStrictJson'
+import { sendRequest } from '../../src/system/api/sendRequest'
+import type { BrowserRequest } from '../../src/system/api/BrowserRequest'
+import { CreateCircleAPI } from '../../src/apis/social/CreateCircleAPI'
+import { LoginRequestSchema } from '../../src/objects/identity/apiTypes/LoginRequest'
+import { PromoteRequestSchema } from '../../src/objects/social/apiTypes/PromoteRequest'
+import { CircleMembershipRequestSchema } from '../../src/objects/social/apiTypes/CircleMembershipRequest'
+import { CircleCreateRequestSchema } from '../../src/objects/social/apiTypes/CircleCreateRequest'
+import { SendRequestSchema } from '../../src/objects/chat/apiTypes/SendRequest'
+import { RepelRequestSchema } from '../../src/objects/world/apiTypes/RepelRequest'
+import { PilotLeaseIdSchema } from '../../src/objects/realtime/PilotLeaseId'
 import { fixtures } from './samples'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -49,7 +49,7 @@ it('成功响应必须符合本次账号、消息、操作意图和目标', asyn
   const { a, b, c, key, account, login, message, conversation, revision, inv } = fixtures
   const request = SendRequestSchema.parse({ conversation, key, body: message.body })
   const promote = PromoteRequestSchema.parse({ to:b })
-  const invite = CircleInviteRequestSchema.parse({ circle:c, to:b, key })
+  const join = CircleMembershipRequestSchema.parse({ circle:c })
   const lease = PilotLeaseIdSchema.parse(c)
   const repel = RepelRequestSchema.parse({ expected:revision, target:b })
   const credentials = LoginRequestSchema.parse(login)
@@ -61,9 +61,9 @@ it('成功响应必须符合本次账号、消息、操作意图和目标', asyn
     [{operation:'Send',input:request},{...message,author:{...message.author,via:'Agent'}}],
     [{operation:'Promote',input:promote},inv],
     [{operation:'Promote',input:promote},{...inv,to:c,subject:{kind:'Promote'}}],
-    [{operation:'InviteCircle',input:invite},{...inv,subject:{kind:'ToCircle',circle:b}}],
+    [{operation:'JoinCircle',input:join},{...fixtures.circle,id:b}],
     [{operation:'Repel',input:repel,lease},{kind:'ReturnedToAtlas',target:a}],
-    [{operation:'SetVisibility',input:{invisible:true}},{invisible:false}]
+    [{operation:'Login',input:credentials},{account,via:'Human',extra:true}]
   ]
   vi.stubGlobal('location',new URL('https://example.test'))
   for (const [input,payload] of mismatches) {
@@ -72,10 +72,10 @@ it('成功响应必须符合本次账号、消息、操作意图和目标', asyn
       kind:'failed',failure:{kind:'transport',reason:'response'}
     })
   }
-  vi.stubGlobal('fetch', async () => new Response('{"invisible":false,"invisible":true}',{
+  vi.stubGlobal('fetch', async () => new Response('{"via":"Human","via":"Human","account":' + JSON.stringify(account) + '}',{
     headers:{'content-type':'application/json'}
   }))
-  expect(await sendRequest({operation:'SetVisibility',input:{invisible:true}}))
+  expect(await sendRequest({operation:'Login',input:credentials}))
     .toMatchObject({kind:'failed',failure:{reason:'response'}})
 })
 

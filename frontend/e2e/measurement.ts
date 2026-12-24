@@ -1,9 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
-import { ClientFrameSchema } from '../src/apis/realtime/objects/apiTypes/ClientFrame'
-import { ServerFrameSchema, type ServerFrame } from '../src/apis/realtime/objects/apiTypes/ServerFrame'
-import type { WalkInput } from '../src/apis/world/objects/movement/WalkInput'
-import type { WorldRevision } from '../src/apis/world/objects/WorldRevision'
-import { parseStrictJson } from '../src/platform/http/parseStrictJson'
+import { ClientFrameSchema } from '../src/objects/realtime/apiTypes/ClientFrame'
+import { ServerFrameSchema, type ServerFrame } from '../src/objects/realtime/apiTypes/ServerFrame'
+import type { WalkInput } from '../src/objects/world/WalkInput'
+import type { AvatarRevision } from '../src/objects/world/AvatarRevision'
+import { parseStrictJson } from '../src/system/api/parseStrictJson'
 import { observe, requireValue } from './players'
 import { canvas } from './world'
 
@@ -18,7 +18,7 @@ export async function report(name: string, summary: Record<string, number>, samp
   await test.info().attach(name, { body: JSON.stringify({ summary, samples }), contentType: 'application/json' })
 }
 
-type Send = { input: WalkInput; revision: WorldRevision; at: number; socket: string }
+type Send = { input: WalkInput; revision: AvatarRevision; at: number; socket: string }
 type Update = { frame: Extract<ServerFrame, {kind: 'Status'}>; at: number; socket: string }
 
 // 同一页面的 Chromium 网络事件与 NavigationStart 使用同一单调时钟。

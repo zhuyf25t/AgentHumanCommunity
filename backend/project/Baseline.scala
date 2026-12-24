@@ -1,16 +1,16 @@
 import sbt._
 import java.nio.charset.StandardCharsets.UTF_8
-import java.nio.file.Files
+import java.security.MessageDigest
 
 /** Check the release snapshot against the DDL owned by each table. */
 object Baseline {
   private val order = Vector(
-    "accounts", "invite_codes", "conversations", "human_sessions", "agent_links",
-    "pairing_codes", "account_bans", "player_cards", "skin_grants", "avatars",
+    "accounts", "conversations", "human_sessions", "agent_links",
+    "pairing_codes", "account_bans", "player_cards", "avatars",
     "friendships", "blocks", "invitations", "missed_requests", "social_invite_receipts",
     "circles", "messages", "conversation_reads", "conversation_clears", "agent_settings",
-    "card_proposals", "reports", "global_mutes", "map_invisible", "circle_members",
-    "circle_arrivals", "groups", "group_members"
+    "card_proposals", "reports", "global_mutes", "circle_members",
+    "groups", "group_members"
   )
 
   private val literal =
@@ -48,15 +48,43 @@ object Baseline {
     }.mkString("", "\n\n", "\n")
   }
 
+  /** Keep published scripts immutable and compare the 24 active definitions after V3. */
   def verify(base: File): Unit = {
-    val expected = build(base).getBytes(UTF_8)
-    require(java.util.Arrays.equals(Files.readAllBytes(location(base).toPath), expected),
-      "V1__baseline.sql differs from the table initializers. Use an incremental migration after release.")
-  }
-
-  /** Explicitly invoked while preparing the first release. Never run on startup. */
-  def write(base: File): Unit = {
-    val content = build(base)
-    IO.write(location(base), content, UTF_8)
+    val v1 = IO.read(location(base), UTF_8).replace("\r\n", "\n")
+    def check(sql: String, expected: String, name: String): Unit = {
+      val digest = MessageDigest.getInstance("SHA-256").digest(sql.getBytes(UTF_8)).map(b => f"$b%02x").mkString
+      require(digest == expected, s"$name must match the reviewed migration")
+    }
+    def release(name: String): String = IO.read(location(base).getParentFile / name, UTF_8).replace("\r\n", "\n")
+    check(v1, "80e0c2061e8ea9eea6cb778c17641b7bf9e068d923ac6f063d4b7b2b59a9eaf4", "V1")
+    check(release("V2__simplify_community.sql"), "ae23f2ac7a9f27a12d0d860c755e101faa44545d82c43ef9c25bd56d2e529ac0", "V2")
+    check(release("V3__simplify_circles.sql"), "c413a69346384a5d4c90be95132cf99645c84fe10fff42855a54fdc3a9c416cc", "V3")
+    val blocks = v1.trim.split("\n\n(?=-- )").map { block =>
+      val title = block.takeWhile(_ != '\n')
+      title.split(" / ").last -> block.drop(title.length + 1)
+    }.toMap
+    val current = order.zipWithIndex.map { case (name, index) =>
+      val old = blocks(name)
+      val body = name match {
+        case "player_cards" => old.replaceFirst("(?s)  college text .*?(?=  about text )", "")
+        case "circles" => old.replace("'forming',", "")
+          .replaceFirst("(?s)  paused_at .*?(?=  created_at )", "")
+          .replace("phase IN ('proposed','forming')", "phase = 'proposed'")
+          .replace(",\n  CHECK ((phase = 'settled') = (openness IS NOT NULL))", "")
+        case "invitations" | "missed_requests" => old
+          .replace(",\n  CHECK (subject <> 'circle' OR expires_at IS NULL)", "")
+          .replace("subject IN ('circle','group')", "subject = 'group'").replace("'circle',", "")
+        case "social_invite_receipts" => old.replaceFirst("  scope text .*\\n", "")
+          .replace("  action text NOT NULL,\n  result text NOT NULL,", "  target_id uuid NOT NULL,\n  expires_at timestamptz(3),")
+          .replace("  agent_greet_target uuid,\n", "")
+          .replaceFirst("(?s)  CHECK .*?(?=  PRIMARY KEY)", "  CHECK (sender_id <> target_id),\n")
+          .replace("sender_id,scope,key", "sender_id,key")
+          .replace("agent_greet_target IS NOT NULL", "agent_greet_at IS NOT NULL")
+          .replace("agent_greet_target", "target_id")
+        case _ => old
+      }
+      s"-- ${index + 1} / $name\n$body"
+    }.mkString("", "\n\n", "\n")
+    require(build(base) == current, "Table initializers differ from V1 through V3")
   }
 }

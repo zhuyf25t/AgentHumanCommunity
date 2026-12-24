@@ -3,12 +3,12 @@ package services.realtime.objects
 import io.circe.derivation.{ConfiguredDecoder, ConfiguredEncoder}
 import io.circe.{Decoder, Encoder}
 import services.system.objects.JsonConventions.given
-import services.world.objects.{WalkInput, WalkSeq, WorldRevision}
+import services.world.objects.{WalkInput, WalkSeq, AvatarRevision}
 import sttp.tapir.{Schema}
 
 enum ClientFrame:
-  case Walk(revision: WorldRevision, input: WalkInput)
-  case StopWalk(revision: WorldRevision, seq: WalkSeq)
+  case Walk(revision: AvatarRevision, input: WalkInput)
+  case StopWalk(revision: AvatarRevision, seq: WalkSeq)
   case TakeOver
 
 object ClientFrame:

@@ -2,13 +2,13 @@
 import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import { z } from 'zod/v3'
-import { AccountIdSchema } from '@/apis/identity/objects/AccountId'
-import { ReleaseIdSchema } from '@/apis/system/objects/ReleaseId'
-import { TileSchema } from '@/apis/world/objects/Tile'
-import { AvatarViewSchema } from '@/apis/world/objects/avatars/AvatarView'
-import { HpSchema } from '@/apis/world/objects/avatars/Hp'
-import { MapMetaSchema } from '@/apis/world/objects/campus/MapMeta'
-import { SceneIdSchema } from '@/apis/world/objects/campus/SceneId'
+import { AccountIdSchema } from '@/objects/identity/AccountId'
+import { ReleaseIdSchema } from '@/objects/system/ReleaseId'
+import { TileSchema } from '@/objects/world/Tile'
+import { AvatarViewSchema } from '@/objects/world/AvatarView'
+import { HpSchema } from '@/objects/world/Hp'
+import { MapMetaSchema } from '@/objects/world/MapMeta'
+import { SceneIdSchema } from '@/objects/world/SceneId'
 import { avatarLook } from '@/pages/WorldPage/components/WorldViewport/functions/avatarLook'
 import { bubbleLeft, bubbleLines, bubbleMs, nameCenter, tailBase } from '@/pages/WorldPage/components/WorldViewport/functions/bubbleLayout'
 import { advance, followTarget, walkFrame } from '@/pages/WorldPage/components/WorldViewport/functions/chase'
@@ -24,7 +24,7 @@ import { mismatchWith, parseTerrainGrid } from '@/pages/WorldPage/functions/map/
 import { visibleTiles } from '@/pages/WorldPage/functions/map/vision'
 import type { SceneArt } from '@/pages/WorldPage/objects/map/SceneArt'
 import type { TerrainGrid } from '@/pages/WorldPage/objects/map/TerrainGrid'
-import { parseStrictJson } from '@/platform/http/parseStrictJson'
+import { parseStrictJson } from '@/system/api/parseStrictJson'
 
 const release = ReleaseIdSchema.parse('rel-' + 'a'.repeat(64))
 const map = MapMetaSchema.parse({
@@ -202,7 +202,7 @@ it('气泡按码点折行、避让人物，时段与圈的颜色独立于控制�
   expect(skyAt(clockHour(new Date(), '', true))).toMatchObject({ label: '中午', lamp: 0, a: 0 })
   expect(skyAt(0)).toEqual(skyAt(24))
   expect(skyAt(-1)).toEqual(skyAt(23))
-  expect(circleStyle({ kind: 'Settled', openness: 'Open' })).toMatchObject({ fillAlpha: 0.18, dashed: false })
+  expect(circleStyle({ kind: 'Settled' })).toMatchObject({ fillAlpha: 0.18, dashed: false })
   expect(circleStyle({ kind: 'Dissolved' })).toBeNull()
 })
 

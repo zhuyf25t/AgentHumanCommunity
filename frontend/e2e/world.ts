@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test'
-import { TileSchema, type Tile } from '../src/apis/world/objects/Tile'
-import { EnterWorldRequestSchema } from '../src/apis/world/objects/apiTypes/campus/EnterWorldRequest'
-import { TeleportRequestSchema } from '../src/apis/world/objects/apiTypes/movement/TeleportRequest'
+import { TileSchema, type Tile } from '../src/objects/world/Tile'
+import { EnterWorldRequestSchema } from '../src/objects/world/apiTypes/EnterWorldRequest'
+import { TeleportRequestSchema } from '../src/objects/world/apiTypes/TeleportRequest'
 import { api, submit } from './http'
 import { current, observe, pilot, requireValue } from './players'
 

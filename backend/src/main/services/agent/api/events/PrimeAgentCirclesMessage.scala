@@ -6,16 +6,15 @@ import cats.syntax.all.*
 import services.agent.utils.{AgentCircles, AgentRuntime}
 import services.social.tables.CircleTable
 import services.system.api.{Connection, NoRequestMessage}
-import services.system.objects.CommandError
-import services.world.api.{GetWorldInfoMessage, WorldRuntime}
+import services.system.objects.{ArtSnapshot, CommandError}
+import services.world.api.WorldRuntime
 
 /** 启动及订阅丢失时按整圈编号顺序锁定重读，提交后一次安装，不向成员补发提醒。 */
 final case class PrimeAgentCirclesMessage()(using runtime: AgentRuntime, world: WorldRuntime)
     extends NoRequestMessage[Either[CommandError, Unit]]:
   override def plan(connection: Connection): IO[Either[CommandError, Unit]] =
     (for
-      _ <- EitherT(GetWorldInfoMessage().plan(connection))
-      snapshot <- EitherT.liftF(world.pinArt(connection))
+      snapshot <- EitherT.liftF[IO, CommandError, ArtSnapshot](world.pinArt(connection))
       old <- EitherT.liftF(runtime.circles.get)
       rows <- EitherT.liftF(CircleTable.liveCircles(connection))
       ids = (old.keySet ++ rows.map(_._1.id)).toList.sortBy(_.toString)

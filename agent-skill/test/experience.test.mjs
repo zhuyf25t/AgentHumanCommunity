@@ -19,8 +19,8 @@ const tools = listTools()
 const empty = {}
 const examples = {
   ahc_wait:{ timeout:25 }, ahc_look:empty, ahc_say:{ to:'@human',text:'您好' },
-  ahc_greet:{ handle:'alice' }, ahc_answer:{ to:'@alice',accept:true },
-  ahc_invite:{ handle:'alice',circle:id }, ahc_ask:{ question:'出发吗',options:['是','否'] },
+  ahc_greet:{ handle:'alice' }, ahc_answer:{ to:'alice',accept:true },
+  ahc_ask:{ question:'出发吗',options:['是','否'] },
   ahc_body:{ mode:'goto',expected,target:entrance }, ahc_use_portal:{ expected,entrance },
   ahc_read:{ conversation:id }, ahc_history:{ conversation:id,limit:20 }, ahc_memo:{conversation:id},
   ahc_gate:{timeout:0}, ahc_do:{ tool:'world.atlas' }, ahc_profile:empty,
@@ -29,7 +29,7 @@ const examples = {
   ahc_propose:{ about:'我在校园拍建筑',why:'增加个人介绍' }
 }
 
-test('the 20 schemas are closed and tools/call accepts the advertised examples', () => {
+test('the 19 schemas are closed and tools/call accepts the advertised examples', () => {
   assert.deepEqual(tools.map(t => t.name).sort(),Object.keys(examples).sort())
   const ajv = new Ajv({ strict:false })
   addFormats(ajv)
@@ -88,11 +88,20 @@ test('unknown target, private fields, malformed coordinates and duplicate JSON a
   assert.throws(() => parseJson('{"x":1.00000000000000001}'))
 })
 
-test('optional greetings, code point bounds, explicit clearing and trusted proposal diffs', () => {
-  const greet = opening => parseTool('ahc_greet',{handle:'alice',opening})
-  assert.ok(!('opening' in parseTool('ahc_greet',{handle:'alice'}).command.request.action))
-  for (const bad of [null,'','  ','😀'.repeat(501)]) assert.throws(() => greet(bad))
-  assert.equal(greet('😀'.repeat(500)).command.request.action.opening.length,1000)
+test('greetings only identify the peer, including CLI and generic actions', () => {
+  const action = parseTool('ahc_greet',{handle:'alice'}).command.request.action
+  assert.deepEqual(action,{kind:'Acquaint',to:'alice',key:action.key})
+  assert.throws(() => parseCli(['greet','alice','你好']))
+  for (const opening of [null,'','你好']) {
+    assert.throws(() => parseTool('ahc_greet',{handle:'alice',opening}))
+    assert.throws(() => parseTool('ahc_do',{tool:'agent.act',input:{action:{kind:'Acquaint',to:'alice',opening}}}))
+  }
+})
+
+test('message code point bounds, explicit clearing and trusted proposal diffs', () => {
+  const say = text => parseTool('ahc_say',{to:'@alice',text})
+  for (const bad of [null,'','  ','😀'.repeat(501)]) assert.throws(() => say(bad))
+  assert.equal(say('😀'.repeat(500)).command.request.action.text.length,1000)
   const current = {displayName:'甲',bio:'乙',tags:['摄影'],about:'原介绍'}
   for (const input of [
     { bio:'新简介',why:'更新' }, { about:'',why:'删除' }, { about:'校园摄影',why:'更准确' }
@@ -134,7 +143,7 @@ test('line-based JSON-RPC tolerates malformed input, ignores notifications and r
     assert.equal(lookup(null).error.code,-32700)
     assert.equal(lookup(1).result.serverInfo.name,'ahc')
     assert.deepEqual(lookup(2).result,{})
-    assert.equal(lookup(3).result.tools.length,20)
+    assert.equal(lookup(3).result.tools.length,19)
     assert.equal(lookup(4).error.code,-32602)
     assert.equal(lookup(5).error.code,-32601)
     assert.equal(lookup(6).error.code,-32602)

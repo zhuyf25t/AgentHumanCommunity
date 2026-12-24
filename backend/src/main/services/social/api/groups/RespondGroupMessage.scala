@@ -11,7 +11,7 @@ import services.social.tables.*
 import services.social.utils.{GroupBallot, InvitationFlow}
 import services.system.api.{APIMessage, Connection, KeyedLocks, Transactions}
 import services.system.objects.{CommandError, ConflictReason, ForbiddenReason, Timestamp}
-import services.world.api.{GetWorldInfoMessage, WorldRuntime}
+import services.world.api.WorldRuntime
 
 /** 表决使用已送达的选票，活动群同意则复核当前群主和永久好友。拒绝不占名额。 */
 final case class RespondGroupMessage(actor: Actor, group: GroupId, accept: Boolean)(
@@ -22,7 +22,6 @@ final case class RespondGroupMessage(actor: Actor, group: GroupId, accept: Boole
     val me = actor.account.id
     (for
       _ <- GroupBallot.human(actor)
-      info <- EitherT(GetWorldInfoMessage().plan(connection))
       current <- EitherT.fromOptionF(GroupTable.lock(connection, group),
         CommandError.NotFound("group"): CommandError)
       _ <- GroupBallot.check(current.phase != GroupPhase.Dissolved,
@@ -52,10 +51,10 @@ final case class RespondGroupMessage(actor: Actor, group: GroupId, accept: Boole
           yield ()
         else EitherT.rightT[IO, CommandError](())
       _ <- EitherT.liftF(GroupBallot.closed(connection, request, accept))
-      _ <- EitherT.liftF(InvitationFlow.refresh(connection, me, now, info.rules))
+      _ <- EitherT.liftF(InvitationFlow.refresh(connection, me, now, world.gameRules))
       updated <- EitherT.fromOptionF(GroupTable.get(connection, group),
         CommandError.NotFound("group"): CommandError)
-      result <- EitherT(GroupBallot.settle(connection, updated, now, Set(me), info.rules))
+      result <- EitherT(GroupBallot.settle(connection, updated, now, Set(me), world.gameRules))
     yield result).value
 
   private def validateAcceptance(

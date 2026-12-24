@@ -1,4 +1,4 @@
-import { type WalkInput } from '../../../apis/world/objects/movement/WalkInput'
+import { type WalkInput } from '@/objects/world/WalkInput'
 
 export type PendingStep = Readonly<{
   input: WalkInput

@@ -9,8 +9,7 @@ import services.social.objects.{Circle, CircleId}
 import services.social.tables.CircleTable
 import services.system.api.Connection
 import services.system.objects.{ArtSnapshot, CommandError, ConflictReason, Timestamp}
-import services.world.api.{GetWorldSightMessage, WorldRuntime}
-import services.world.objects.{Location, WorldSight}
+import services.world.objects.Location
 
 private[social] object CircleAccess:
   private[social] def now: IO[Timestamp] = IO.realTimeInstant.map(Timestamp.fromInstant)
@@ -37,11 +36,3 @@ private[social] object CircleAccess:
   private[social] def requireOpen(snapshot: ArtSnapshot, center: Location)
       : EitherT[IO, CommandError, Unit] =
     check(CircleRules.open(snapshot, center), CommandError.Conflict(ConflictReason.MaintenanceRequired))
-
-  private[social] def sight(connection: Connection, account: AccountId)(using
-      world: WorldRuntime): EitherT[IO, CommandError, Option[WorldSight]] =
-    EitherT(GetWorldSightMessage(account, Set(account)).plan(connection).map {
-      case Left(CommandError.Conflict(ConflictReason.NotInWorld)) => Right(None)
-      case Left(other) => Left(other)
-      case Right(view) => Right(Some(view))
-    })

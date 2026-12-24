@@ -1,6 +1,7 @@
 package services.world.utils
 
-import services.world.objects.{Terrain, Tile, WalkGrid}
+import services.identity.objects.AccountId
+import services.world.objects.{LoadedMap, Terrain, Tile, WalkGrid, WorldState}
 
 private[world] object Vision:
   private[world] def blocksSight(terrain: Terrain): Boolean = terrain match
@@ -27,6 +28,16 @@ private[world] object Vision:
         if clearRay(grid, from, t)
       do result += t
       result.result()
+
+  /** 用一个目标格直接筛选可见者，避免为每名旁观者构造整片视野。 */
+  private[world] def observers(
+    state: WorldState, scene: LoadedMap, target: Tile, radius: Int
+  ): Set[AccountId] =
+    state.online.iterator.collect {
+      case (id, avatar) if avatar.state.scene == scene.scene &&
+          TerrainGrid.distance(avatar.state.position.currentTile, target) <= radius &&
+          clearRay(scene.grid, avatar.state.position.currentTile, target) => id
+    }.toSet
 
   private[world] def clearRay(grid: WalkGrid, from: Tile, to: Tile): Boolean =
     TerrainGrid.cell(grid, from).nonEmpty && TerrainGrid.cell(grid, to).nonEmpty &&

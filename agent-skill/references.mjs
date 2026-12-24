@@ -8,8 +8,6 @@ export function handle(text) {
 
 /** @param {unknown} value */
 export const roomTarget = value => decode('RoomTarget',value)
-/** @param {unknown} value */
-export const inviteTarget = value => decode('ModelInviteTarget',value)
 
 /** @param {BodyInput} input @return {BodyMode} */
 export function bodyMode(input) {

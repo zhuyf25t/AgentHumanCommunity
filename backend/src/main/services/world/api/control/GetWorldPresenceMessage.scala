@@ -22,7 +22,7 @@ final case class GetWorldPresenceMessage(
       edit <- lift(WorldEdit.open(connection, world))
       delegation <- lift(AvatarTable.delegation(connection, account))
       initial <- lift(edit.view)
-      _ <- lift(edit.rotate(account).whenA(!initial.revisions.contains(account)))
+      _ <- lift(edit.renewRevision(account).whenA(!initial.revisions.contains(account)))
       state <- lift(edit.view)
       presence = Presence(delegation, state.manualUntil.get(account), state.online.get(account).map(_.state.scene),
         state.revisions(account), worldPages, browserGraceUntil, state.lastSeen.get(account))

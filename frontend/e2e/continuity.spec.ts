@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { TileSchema } from '../src/apis/world/objects/Tile'
+import { TileSchema } from '../src/objects/world/Tile'
 import { canStand } from '../src/pages/WorldPage/functions/map/terrain'
 import { parseTerrainGrid } from '../src/pages/WorldPage/functions/map/tiledMap'
 import { submit } from './http'

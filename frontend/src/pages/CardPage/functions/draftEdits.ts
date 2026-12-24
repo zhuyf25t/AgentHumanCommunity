@@ -1,4 +1,4 @@
-import type { CardFace } from "../../../apis/profile/objects/CardFace"
+import type { CardFace } from "@/objects/profile/CardFace"
 import type { CardDraft } from "../objects/CardDraft"
 import { cardDraft } from "./cardForm"
 
@@ -7,9 +7,9 @@ type DraftEdit = { field: Field; label: string; mine: string; theirs: string; cl
 
 const labels = {
   displayName: "显示名", skinId: "像素形象", bio: "一句话简介", tags: "公开标签",
-  college: "学院 / 专业", campusIdentity: "校园身份", about: "更多自我介绍"
+  about: "更多自我介绍"
 } satisfies Record<Field, string>
-const fields: readonly Field[] = ["displayName", "skinId", "bio", "tags", "college", "campusIdentity", "about"]
+const fields: readonly Field[] = ["displayName", "skinId", "bio", "tags", "about"]
 
 /** 用户动过的几项。clash 表示同一项在别处也改成了另外的内容。 */
 export function draftEdits(draft: CardDraft, before: CardFace, latest: CardFace): readonly DraftEdit[] {
@@ -30,8 +30,6 @@ export function mergeDraft(draft: CardDraft, before: CardFace, latest: CardFace)
     skinId: draft.skinId !== seed.skinId ? draft.skinId : current.skinId,
     bio: draft.bio !== seed.bio ? draft.bio : current.bio,
     tags: draft.tags !== seed.tags ? draft.tags : current.tags,
-    college: draft.college !== seed.college ? draft.college : current.college,
-    campusIdentity: draft.campusIdentity !== seed.campusIdentity ? draft.campusIdentity : current.campusIdentity,
     about: draft.about !== seed.about ? draft.about : current.about
   }
 }

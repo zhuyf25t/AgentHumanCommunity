@@ -6,13 +6,13 @@ import io.circe.{Decoder, Encoder}
 import services.social.objects.{CircleId}
 import services.system.objects.JsonConventions.given
 import services.system.objects.{JsonConventions}
-import services.world.objects.{BodyMode, Hp, Mp, SceneId, Tile, WorldRevision}
+import services.world.objects.{BodyMode, Hp, Mp, SceneId, Tile, AvatarRevision}
 import sttp.tapir.{Schema, Validator}
 
 final case class MeBrief(
   scene: SceneId,
   tile: Tile,
-  revision: WorldRevision,
+  revision: AvatarRevision,
   place: Option[String],
   mp: Mp,
   hp: Option[Hp],

@@ -20,15 +20,15 @@ object ProfileRoutes:
       GetCardMessage(request)
     }
 
-  private def getOwnCard: ApiRoute =
-    ApiRoute.secured[Unit, PlayerCard, GetOwnCardMessage](
+  private def getOwnCardByAgent: ApiRoute =
+    ApiRoute.secured[Unit, PlayerCard, GetOwnCardByAgentMessage](
       endpoint.get.in("api" / "v1" / "profile" / "self-card")
         .errorOut(HttpErrors.output)
         .out(JsonConventions.jsonBody[PlayerCard])
         .tag("profile").summary("读取绑定者本人的公开名片"),
       Access.Agent(GatePolicy.AllowPaused), Execution.Read, web = false
     ) { (actor, _) =>
-      GetOwnCardMessage(actor.account.id)
+      GetOwnCardByAgentMessage(actor.account.id)
     }
 
   private def putCard: ApiRoute =
@@ -61,11 +61,11 @@ object ProfileRoutes:
       endpoint.get.in("api" / "v1" / "profile" / "skins")
         .errorOut(HttpErrors.output)
         .out(JsonConventions.jsonBody[List[Skin]])
-        .tag("profile").tag("agent-tool").summary("查询本账号可选的皮肤与系列")
-        .description("主人和已配对 Agent 查询同一账号的可选皮肤。不同账号持有的受限款可以不同。"),
+        .tag("profile").tag("agent-tool").summary("查询全部皮肤与系列")
+        .description("所有账号使用同一份皮肤目录。"),
       Access.Actor(GatePolicy.AllowPaused), Execution.Read, web = true
-    ) { (actor, _) =>
-      ListSkinsMessage(actor.account.id)
+    ) { (_, _) =>
+      ListSkinsMessage()
     }
 
   private def changeSkin: ApiRoute =
@@ -82,6 +82,6 @@ object ProfileRoutes:
     }
 
   val apiMessages: List[ApiRoute] = List(
-    getCard, getOwnCard, putCard, browseDirectory,
+    getCard, getOwnCardByAgent, putCard, browseDirectory,
     listSkins, changeSkin
   )

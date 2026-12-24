@@ -1,8 +1,8 @@
-import type { AccountId } from '../../../../apis/identity/objects/AccountId'
-import type { Relations } from '../../../../apis/social/objects/apiTypes/Relations'
-import type { Invitation } from '../../../../apis/social/objects/invitations/Invitation'
-import { inviteExpiryMs } from '../../../../features/social/functions/invitation'
-import type { CommandState } from '../../../../platform/async/CommandState'
+import type { AccountId } from '@/objects/identity/AccountId'
+import type { Relations } from '@/objects/social/apiTypes/Relations'
+import type { Invitation } from '@/objects/social/Invitation'
+import { inviteExpiryMs } from '@/pages/functions/social/invitation'
+import type { CommandState } from '@/system/async/CommandState'
 
 export function contactStatus(
   id: AccountId, relations: Relations | null, attempt: CommandState<Invitation>, now: number

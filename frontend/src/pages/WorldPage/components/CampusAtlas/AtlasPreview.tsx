@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import type { ZoneId } from '@/apis/world/objects/campus/ZoneId'
-import { Wordmark } from '@/app/navigation/Wordmark'
-import { LapsedNote } from '@/app/session/LapsedNote'
+import type { ZoneId } from '@/objects/world/ZoneId'
+import { Wordmark } from '@/pages/components/navigation/Wordmark'
+import { LapsedNote } from '@/pages/components/navigation/LapsedNote'
 import { PixelButton } from '@/components/ui/PixelButton'
 import { PixelPanel } from '@/components/ui/PixelPanel'
 import { useMapDialog } from '../../hooks/useMapDialog'
 import { AtlasCredit } from './AtlasCredit'
 import { AtlasStroll } from './AtlasStroll'
-import { useAtlasArt } from './atlasArt'
+import { useAtlasArt } from './hooks/atlasArt'
 
 function useStroll(start: boolean, here: ZoneId | null) {
   const { data, failed, reload } = useAtlasArt()

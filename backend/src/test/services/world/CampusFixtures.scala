@@ -41,7 +41,7 @@ private[services] object CampusFixtures:
     Files.writeString(path, data.noSpaces, UTF_8)
     ()
 
-  private def copyBundled(root: Path): Unit =
+  private def copyBundled(root: Path, include: String => Boolean = _ => true): Unit =
     val staging = root.resolve("staging")
     def copy(name: String): Unit =
       val target = staging.resolve(name)
@@ -54,7 +54,10 @@ private[services] object CampusFixtures:
     copy("manifest.json")
     val manifest = json(staging.resolve("manifest.json"))
     val files = manifest.hcursor.get[List[Json]]("files").fold(throw _, identity)
-    files.foreach(file => copy(file.hcursor.get[String]("path").fold(throw _, identity)))
+    files.foreach { file =>
+      val path = file.hcursor.get[String]("path").fold(throw _, identity)
+      if include(path) then copy(path)
+    }
 
   private def copySlot(root: Path, slot: String, release: String): Unit =
     val staging = root.resolve("staging")
@@ -83,8 +86,18 @@ private[services] object CampusFixtures:
   private[services] def withDoors: Resource[IO, Path] =
     independent.evalTap { root =>
       IO.blocking {
-        copyBundled(root)
-        addDoors(root.resolve("staging"))
+        // The synthetic campus defines only two zones and three scenes. Use the real
+        // atlas and outdoor layers without bringing unrelated scenes into its manifest.
+        copyBundled(root, path =>
+          !path.startsWith("scenes/") && (!path.startsWith("public/scenes/") ||
+            path.startsWith("public/scenes/auditorium-outdoor/") && path.endsWith(".png")))
+        val staging = root.resolve("staging")
+        val atlas = staging.resolve("public/atlas/regions.json")
+        val data = json(atlas)
+        val regions = data.hcursor.get[List[Json]]("regions").fold(throw _, identity)
+        val kept = regions.filter(_.hcursor.get[String]("zoneId").exists(Set("auditorium", "jinchunyuan")))
+        write(atlas, data.mapObject(_.add("regions", kept.asJson)))
+        addDoors(staging)
       }.flatMap(_ => seal(root))
     }
 

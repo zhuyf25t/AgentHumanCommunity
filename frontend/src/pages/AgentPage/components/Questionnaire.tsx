@@ -1,13 +1,13 @@
 import { useEffect, useState, type FormEvent } from "react"
-import type { AgentSettings } from "../../../apis/agent/objects/settings/AgentSettings"
-import type { StoredAgentSettings } from "../../../apis/agent/objects/settings/StoredAgentSettings"
+import type { AgentSettings } from "@/objects/agent/AgentSettings"
+import type { StoredAgentSettings } from "@/objects/agent/StoredAgentSettings"
 import { PixelButton } from "../../../components/ui/PixelButton"
-import type { CommandState } from "../../../platform/async/CommandState"
-import { describeFailure } from "../../../platform/http/describeFailure"
+import type { CommandState } from "@/system/async/CommandState"
+import { describeFailure } from "@/system/api/describeFailure"
 import { answerLabel, matchesRecommendation, prepareSettings, questionTitle, selectedDraft, settingsChanged, toSettingsDraft } from "../functions/settings"
 import type { SettingsAnswers } from "../objects/SettingsAnswers"
 import type { SettingsDraft } from "../objects/SettingsDraft"
-import { LIMITS, QUESTIONS, RECOMMENDED } from "../questionnaireData"
+import { LIMITS, QUESTIONS, RECOMMENDED } from "../objects/questionnaireData"
 
 type Props = {
   stored: StoredAgentSettings | null
@@ -54,8 +54,8 @@ export function Questionnaire({ stored, save, submit, clearFeedback, onDirtyChan
         <PixelButton className={tab} aria-pressed={mode === "quick"} onClick={() => setMode("quick")}>快速设置</PixelButton>
         <PixelButton className={tab} aria-pressed={mode === "full"} onClick={() => setMode("full")}>完整设置</PixelButton>
       </div>
-      <p className="text-xs leading-relaxed text-muted">主动搭话和画圈按滚动一小时计算。设为 0 只关闭主动发起，仍可正常回复或接受邀请。
-        自动接受只处理临时搭话和入圈邀请，永久关系仍由你确认。</p>
+      <p className="text-xs leading-relaxed text-muted">主动搭话和画圈按滚动一小时计算。设为 0 只关闭主动发起，仍可正常回复或回应搭话。
+        自动接受只处理搭话申请。永久好友和群邀请由你确认。</p>
       {mode === "quick" ? <dl className="divide-y divide-line">
         {QUESTIONS.map(q => <div key={q.key} className="flex flex-wrap justify-between gap-2 py-2">
           <dt className="text-muted">{questionTitle(q)}</dt>

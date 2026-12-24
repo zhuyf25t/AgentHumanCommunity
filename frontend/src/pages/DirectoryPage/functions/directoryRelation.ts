@@ -1,7 +1,7 @@
-import type { ConversationId } from "../../../apis/chat/objects/ConversationId"
-import type { AccountId } from "../../../apis/identity/objects/AccountId"
-import type { Relations } from "../../../apis/social/objects/apiTypes/Relations"
-import type { Invitation } from "../../../apis/social/objects/invitations/Invitation"
+import type { ConversationId } from "@/objects/chat/ConversationId"
+import type { AccountId } from "@/objects/identity/AccountId"
+import type { Relations } from "@/objects/social/apiTypes/Relations"
+import type { Invitation } from "@/objects/social/Invitation"
 
 export function directoryRelation(
   relations: Relations | null, me: AccountId, other: AccountId, nowMs: number

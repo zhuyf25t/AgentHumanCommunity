@@ -1,19 +1,19 @@
-import type { LiveWorld } from '../../src/features/world/objects/LiveWorld'
-import type { WorldRevision } from '../../src/apis/world/objects/WorldRevision'
-import type { Tile } from '../../src/apis/world/objects/Tile'
+import type { LiveWorld } from '../../src/pages/objects/world/LiveWorld'
+import type { AvatarRevision } from '../../src/objects/world/AvatarRevision'
+import type { Tile } from '../../src/objects/world/Tile'
 import type { Pos } from '../../src/pages/WorldPage/objects/map/Pos'
 import type { TravelSelection } from '../../src/pages/WorldPage/objects/TravelState'
-import type { PilotLeaseId } from '../../src/apis/realtime/objects/PilotLeaseId'
-import type { ReadRequest } from '../../src/apis/chat/objects/apiTypes/ReadRequest'
-import type { ClearRequest } from '../../src/apis/chat/objects/apiTypes/ClearRequest'
-import type { SaveAsGroupRequest } from '../../src/apis/social/objects/apiTypes/groups/SaveAsGroupRequest'
-import type { CircleRenameRequest } from '../../src/apis/social/objects/apiTypes/circles/CircleRenameRequest'
-import type { MoveToRequest } from '../../src/apis/world/objects/apiTypes/movement/MoveToRequest'
-import type { TeleportRequest } from '../../src/apis/world/objects/apiTypes/movement/TeleportRequest'
-import { sendRequest } from '../../src/platform/http/sendRequest'
+import type { PilotLeaseId } from '../../src/objects/realtime/PilotLeaseId'
+import type { ReadRequest } from '../../src/objects/chat/apiTypes/ReadRequest'
+import type { ClearRequest } from '../../src/objects/chat/apiTypes/ClearRequest'
+import type { SaveAsGroupRequest } from '../../src/objects/social/apiTypes/SaveAsGroupRequest'
+import type { CircleRenameRequest } from '../../src/objects/social/apiTypes/CircleRenameRequest'
+import type { MoveToRequest } from '../../src/objects/world/apiTypes/MoveToRequest'
+import type { TeleportRequest } from '../../src/objects/world/apiTypes/TeleportRequest'
+import { sendRequest } from '../../src/system/api/sendRequest'
 
 export function verifySnapshot(
-  live: LiveWorld, revision: WorldRevision, selected: TravelSelection, point: Pos
+  live: LiveWorld, revision: AvatarRevision, selected: TravelSelection, point: Pos
 ) {
   if (live.gate && live.self) {
     // @ts-expect-error 操控版本只能由服务端事件更新

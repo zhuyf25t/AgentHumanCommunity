@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import type { Tile } from '@/apis/world/objects/Tile'
+import type { Tile } from '@/objects/world/Tile'
 import { doorLabels, LABEL_GAP, LABEL_HEIGHT } from '../../functions/map/doorLabels'
 import type { TerrainGrid } from '../../objects/map/TerrainGrid'
 

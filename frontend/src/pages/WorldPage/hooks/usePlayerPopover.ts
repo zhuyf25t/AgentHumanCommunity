@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
-import { swallowDismissClick } from '../functions/control/swallowDismissClick'
+import { swallowDismissClick } from './control/swallowDismissClick'
 
 export function usePlayerPopover(at: { x: number; y: number }, onClose: () => void) {
   const box = useRef<HTMLDivElement>(null)

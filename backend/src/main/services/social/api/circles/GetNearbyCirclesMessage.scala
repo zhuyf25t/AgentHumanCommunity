@@ -7,8 +7,8 @@ import services.social.objects.Circle
 import services.social.tables.CircleTable
 import services.social.utils.CircleRules
 import services.system.api.{Connection, NoRequestMessage}
-import services.system.objects.{CommandError, ConflictReason}
-import services.world.api.{GetAvatarsMessage, GetVisibleTilesMessage, GetWorldInfoMessage, WorldRuntime}
+import services.system.objects.{ArtSnapshot, CommandError, ConflictReason}
+import services.world.api.{GetAvatarLocationsMessage, GetVisibleTilesMessage, WorldRuntime}
 
 /** 仅展示本场景内圆心可见的存续圈，等距时按编号排序。查询不授予成员资格。 */
 final case class GetNearbyCirclesMessage(account: AccountId)
@@ -16,12 +16,10 @@ final case class GetNearbyCirclesMessage(account: AccountId)
   extends NoRequestMessage[Either[CommandError, List[Circle]]]:
   override def plan(connection: Connection): IO[Either[CommandError, List[Circle]]] =
     (for
-      _ <- EitherT(GetWorldInfoMessage().plan(connection))
-      snapshot <- EitherT.liftF(world.pinArt(connection))
-      avatars <- EitherT(GetAvatarsMessage().plan(connection))
-      self <- EitherT.fromOption[IO](avatars.find(_.accountId == account),
+      snapshot <- EitherT.liftF[IO, CommandError, ArtSnapshot](world.pinArt(connection))
+      locations <- EitherT(GetAvatarLocationsMessage(Set(account)).plan(connection))
+      here <- EitherT.fromOption[IO](locations.get(account),
         CommandError.Conflict(ConflictReason.NotInWorld): CommandError)
-      here = self.location
       visible <- EitherT(GetVisibleTilesMessage(here).plan(connection))
       circles <- EitherT.liftF(CircleTable.inScene(connection, here.scene))
     yield circles.filter(c => CircleRules.open(snapshot, c.center) && visible.contains(c.center.tile))

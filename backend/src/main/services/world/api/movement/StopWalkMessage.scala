@@ -10,7 +10,7 @@ import services.world.utils.WorldAction.*
 
 /** 立即停止尚未走完的动作。 */
 final case class StopWalkMessage(
-  account: AccountId, expected: WorldRevision, seq: WalkSeq
+  account: AccountId, expected: AvatarRevision, seq: WalkSeq
 )(using world: WorldRuntime)
     extends APIMessage[Either[CommandError, Unit]]:
   override def plan(connection: Connection): IO[Either[CommandError, Unit]] =

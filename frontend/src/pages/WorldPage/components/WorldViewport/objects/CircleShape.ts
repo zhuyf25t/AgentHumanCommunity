@@ -1,5 +1,5 @@
-import { type CircleId } from '../../../../../apis/social/objects/circles/CircleId'
-import { type Tile } from '../../../../../apis/world/objects/Tile'
+import { type CircleId } from '@/objects/social/CircleId'
+import { type Tile } from '@/objects/world/Tile'
 import { type CircleStyle } from '../../../objects/map/CircleStyle'
 
 export type CircleShape = Readonly<{

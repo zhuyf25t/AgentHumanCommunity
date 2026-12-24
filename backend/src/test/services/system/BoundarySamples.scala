@@ -10,15 +10,15 @@ import services.system.routes.{Access, GatePolicy}
   * registration, an added request or a widened access policy cannot silently pass.
   */
 private[system] object BoundarySamples:
-  val public = Set("Register", "Login", "Logout", "PairAgent", "GetWorldInfo", "GetCommunityInfo", "GetTools", "GetLanInfo")
+  val public = Set("Register", "Login", "Logout", "PairAgent", "GetWorldInfo", "GetTools", "GetLanInfo")
   private val owner = Set(
     "IssuePairingCode", "RevokeAgent", "GetAgentLink", "Teleport", "MoveTo", "Repel", "SetDelegation",
     "PutCard", "BrowseDirectory", "Send", "GetHistory", "MarkRead", "GetInbox", "ClearHistory",
     "SaveAsGroup", "RespondGroup", "InviteGroup", "LeaveGroup", "GetRequests", "DismissMissed",
-    "InviteCircle", "Acquaint", "Promote", "RespondFriend", "RemoveFriend", "Block", "Unblock",
-    "CreateCircle", "RespondCircle", "JoinCircle", "LeaveCircle", "RenameCircle", "SetOpenness",
+    "Acquaint", "Promote", "RespondFriend", "RemoveFriend", "Block", "Unblock",
+    "CreateCircle", "JoinCircle", "LeaveCircle", "RenameCircle",
     "GetNearbyCircles", "GetAsks", "AnswerAsk", "PutSettings", "GetProposals", "DecideProposal",
-    "GetGlobalChat", "SayGlobal", "Report", "GetCrowds", "SetVisibility"
+    "GetGlobalChat", "SayGlobal", "Report", "GetCrowds"
   )
   private val agent = Set("Wait", "Look", "Act", "GetAgentHistory")
   private val ungated = Set("GetMe", "GetGate", "GetSettings", "ProposeCard", "ListSkins")
@@ -30,12 +30,12 @@ private[system] object BoundarySamples:
       agent.map(_ -> Access.Agent(GatePolicy.RequireOpen)) ++
       ungated.map(_ -> Access.Actor(GatePolicy.AllowPaused)) ++
       gated.map(_ -> Access.Actor(GatePolicy.RequireOpen)) +
-      ("GetOwnCard" -> Access.Agent(GatePolicy.AllowPaused))
+      ("GetOwnCardByAgent" -> Access.Agent(GatePolicy.AllowPaused))
 
   val uuid = "9ff63ac4-f2bf-4db2-9cc3-1f65e50490ee"
   val stale = "0" * 32
   private val face = """{"displayName":"Review","skinId":"default","bio":"Profile","tags":[]}"""
-  val acquaintance = s"""{"to":"$uuid","key":"$uuid","opening":"Hello"}"""
+  val acquaintance = s"""{"to":"$uuid","key":"$uuid"}"""
   val action = s"""{"action":{"kind":"Body","mode":{"kind":"Idle"},"expected":"$stale"}}"""
   val history = s"?conversation=$uuid&limit=5"
   val query = Map("GetHistory" -> history, "GetAgentHistory" -> history, "Wait" -> "?after=0&timeout=0")
@@ -63,7 +63,6 @@ private[system] object BoundarySamples:
     "InviteGroup" -> s"""{"group":"$uuid","to":"$uuid"}""",
     "LeaveGroup" -> s"""{"group":"$uuid"}""",
     "DismissMissed" -> s"""{"from":"$uuid","subject":{"kind":"Acquaint"}}""",
-    "InviteCircle" -> s"""{"circle":"$uuid","to":"$uuid","key":"$uuid"}""",
     "Acquaint" -> acquaintance,
     "Promote" -> s"""{"to":"$uuid"}""",
     "RespondFriend" -> s"""{"from":"$uuid","subject":{"kind":"Promote"},"accept":true}""",
@@ -71,19 +70,16 @@ private[system] object BoundarySamples:
     "Block" -> s"""{"other":"$uuid"}""",
     "Unblock" -> s"""{"other":"$uuid"}""",
     "CreateCircle" -> s"""{"name":"Campus","key":"$uuid"}""",
-    "RespondCircle" -> s"""{"circle":"$uuid","accept":true}""",
     "JoinCircle" -> s"""{"circle":"$uuid"}""",
     "LeaveCircle" -> s"""{"circle":"$uuid"}""",
     "RenameCircle" -> s"""{"circle":"$uuid","name":"Library"}""",
-    "SetOpenness" -> s"""{"circle":"$uuid","openness":"Open"}""",
     "Act" -> action,
     "AnswerAsk" -> s"""{"ask":"$uuid","choice":0}""",
     "PutSettings" -> AgentSettings.recommended.asJson.noSpaces,
     "ProposeCard" -> """{"patch":{"bio":{"before":"Old","after":"New"}},"note":"Review"}""",
     "DecideProposal" -> s"""{"id":"$uuid","accept":true}""",
     "SayGlobal" -> """{"text":"Good morning"}""",
-    "Report" -> s"""{"account":"$uuid","reason":"Review"}""",
-    "SetVisibility" -> """{"invisible":true}"""
+    "Report" -> s"""{"account":"$uuid","reason":"Review"}"""
   )
 
   /** Mutate exactly one object at a time, including objects below action, subject and patch. */

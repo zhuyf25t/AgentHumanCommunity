@@ -1,7 +1,7 @@
-import { type Handle } from '../../../apis/identity/objects/Handle'
-import { type DirectorySearchTerm } from '../../../apis/profile/objects/apiTypes/DirectorySearchTerm'
+import { type Handle } from '@/objects/identity/Handle'
+import { type DirectorySearchTerm } from '@/objects/profile/apiTypes/DirectorySearchTerm'
 import { type DirectorySlice } from './DirectorySlice'
-import { type Failure } from '../../../platform/http/Failure'
+import { type Failure } from '@/system/api/Failure'
 
 export type DirectoryState =
   | { kind: "editing"; page: DirectorySlice | null }

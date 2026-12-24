@@ -15,8 +15,6 @@ final case class PublishRealtimeMessage(item: BusItem)(using realtime: RealtimeR
       case BusItem.Domain(ids, _) if ids.isEmpty => IO.pure(Right(()))
       case BusItem.Domain(ids, Event.World(WorldEvent.GateChanged(id, _))) if ids != Set(id) =>
         IO.pure(Left(invalid))
-      case BusItem.Domain(ids, Event.World(WorldEvent.ControlChanged(id, _))) if ids != Set(id) =>
-        IO.pure(Left(invalid))
       case _ => realtime.bus.publish(item).onError { case _ =>
         IO.println(s"realtime publication failed, kind=${item.productPrefix}")
       }.as(Right(()))

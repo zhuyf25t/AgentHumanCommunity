@@ -96,7 +96,9 @@ test('JAR validation compares every LAN resource against the actual staged campu
   await mkdir(join(lan, 'web'))
   await writeFile(join(lan, 'web/index.html'), '<main>probe</main>')
   await mkdir(join(dir, 'db/migration'), { recursive: true })
-  await cp(join(repo, 'backend/src/main/resources/V1__baseline.sql'), join(dir, 'db/migration/V1__baseline.sql'))
+  for (const file of ['V1__baseline.sql', 'V2__simplify_community.sql', 'V3__simplify_circles.sql']) {
+    await cp(join(repo, 'backend/src/main/resources', file), join(dir, 'db/migration', file))
+  }
   await mkdir(join(dir, 'services/system'), { recursive: true })
   for (const name of ['Main', 'LanMain', 'Admin']) await writeFile(join(dir, 'services/system/' + name + '.class'), name)
   for (const platform of ['windows-x86_64', 'linux-x86_64', 'linux-arm_64', 'linux-x86_64-alpine_linux',

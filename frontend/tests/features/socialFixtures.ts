@@ -1,7 +1,7 @@
-import { AccountSchema } from '../../src/apis/identity/objects/Account'
-import { AccountIdSchema } from '../../src/apis/identity/objects/AccountId'
-import { TimestampSchema } from '../../src/apis/system/objects/Timestamp'
-import { setSession } from '../../src/app/session/sessionStore'
+import { AccountSchema } from '../../src/objects/identity/Account'
+import { AccountIdSchema } from '../../src/objects/identity/AccountId'
+import { TimestampSchema } from '../../src/objects/system/Timestamp'
+import { setSession } from '../../src/system/session/sessionStore'
 
 export function uuid(index: number): string {
   return '00000000-0000-4000-8000-' + index.toString().padStart(12, '0')

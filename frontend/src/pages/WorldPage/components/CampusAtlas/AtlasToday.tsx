@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import type { ZoneCount } from '@/apis/world/objects/apiTypes/campus/ZoneCount'
-import type { ZoneId } from '@/apis/world/objects/campus/ZoneId'
-import { useSession } from '@/app/session/sessionStore'
-import { sceneName } from '@/features/world/functions/sceneName'
-import { hasRead } from '../../functions/map/readNotes'
-import { todayNote, type TodayNote } from '../../functions/map/todayNote'
+import type { ZoneCount } from '@/objects/world/apiTypes/ZoneCount'
+import type { ZoneId } from '@/objects/world/ZoneId'
+import { useSession } from '@/system/session/sessionStore'
+import { sceneName } from '@/pages/functions/world/sceneName'
+import { hasRead } from '../../stores/readNotes'
+import { todayNote, type TodayNote } from '../../resources/map/todayNote'
 
 const today = () => {
   const now = new Date()

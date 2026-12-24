@@ -1,10 +1,9 @@
-/** @import { EventEpoch, AgentDigest, AgentView, Line } from './generated/contracts.js' */
-/** @typedef {Readonly<{epoch: EventEpoch, after: number}>} DeliveryPoint */
-/** @typedef {Readonly<{epoch?: EventEpoch, after: number}>} Position */
+/** @import { AgentDigest, AgentView, Line } from './generated/contracts.js' */
+/** @typedef {Readonly<{after: number}>} DeliveryPoint */
 import { callAgent } from './client.mjs'
 import { bindingPath } from './memory.mjs'
 import { digestText, failureText, jsonText } from './render.mjs'
-import { assertCurrent, readOptional, readSettings, record, safePath, withLock, writeAtomic } from './storage.mjs'
+import { assertCurrent, readOptional, readSettings, record, withLock, writeAtomic } from './storage.mjs'
 import { decode, parseJson } from './validation.mjs'
 
 /** @param {unknown} value @returns {value is number} */
@@ -12,7 +11,7 @@ function counter(value) {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
 }
 
-/** @param {string} path @returns {Promise<Position|null>} */
+/** @param {string} path @returns {Promise<DeliveryPoint|null>} */
 async function loadPosition(path) {
   const raw = await readOptional(path)
   if (raw === null) return null
@@ -20,9 +19,9 @@ async function loadPosition(path) {
     /** @type {unknown} */
     const value = parseJson(raw)
     if (counter(value) && /^\d+$/u.test(raw.trim())) return { after: value }
-    if (record(value) && Object.keys(value).length === 2 && counter(value.after) &&
+    if (record(value) && Object.keys(value).length === 1 && counter(value.after) &&
         /"after"\s*:\s*\d+\s*[,}]/u.test(raw)) {
-      return { epoch: decode('EventEpoch', value.epoch), after: value.after }
+      return { after: value.after }
     }
   } catch {
     // Do not expose the contents of damaged local files in a protocol response.
@@ -30,26 +29,12 @@ async function loadPosition(path) {
   throw new Error('cursor.json 损坏，请先备份并恢复已确认的交付位置。')
 }
 
-/** @param {string} home @param {string} generation @returns {Promise<Position>} */
-export async function receivePosition(home, generation) {
-  const current = await loadPosition(await bindingPath(home, generation, 'cursor.json'))
-  if (current) return current
-  // Old unscoped numeric positions have no proof of identity. A positive
-  // after without epoch only requests a gap recovery, never a skip.
-  const legacy = await loadPosition(await safePath(home, 'cursor.json'))
-  return { after: legacy && legacy.epoch === undefined ? legacy.after : 0 }
-}
-
-/** @param {Position} position @returns {DeliveryPoint|null} */
-export function confirmed(position) {
-  return position.epoch === undefined ? null : { epoch: position.epoch, after: position.after }
-}
-
+// 只使用本次账号绑定的游标，避免沿用其他账号的进度。
 /** @param {string} home @param {string} generation @returns {Promise<DeliveryPoint|null>} */
 export async function readCursor(home, generation) {
-  const position = await receivePosition(home, generation)
+  const saved = await loadPosition(await bindingPath(home, generation, 'cursor.json'))
   await assertCurrent(home, generation)
-  return confirmed(position)
+  return saved
 }
 
 /** @param {readonly Line[]} lines */
@@ -80,17 +65,16 @@ export function checkedView(view) {
   return view
 }
 
-/** @param {Position} start @param {unknown} value */
+/** @param {DeliveryPoint} start @param {unknown} value */
 export function checkedDigest(start, value) {
   const digest = decode('AgentDigest', value)
   checkedView(digest.view)
   if (!counter(digest.cursor) || typeof digest.gap !== 'boolean') throw new Error('事件游标无效。')
-  const reset = start.epoch === undefined ? start.after > 0 : start.epoch !== digest.epoch
-  if (!digest.gap && (reset || digest.cursor < start.after)) throw new Error('事件流发生重置，但回执未报告缺口。')
-  let previous = reset || digest.cursor < start.after ? 0 : start.after
-  for (const { seq, event } of digest.events) {
+  const ahead = start.after > digest.cursor
+  if (ahead && !digest.gap) throw new Error('游标超出当前范围，回执未报告缺口。')
+  let previous = ahead ? 0 : start.after
+  for (const { seq } of digest.events) {
     if (!counter(seq) || seq <= previous || seq > digest.cursor) throw new Error('事件序号与交付位置不符。')
-    if (event.kind === 'Digest') ascending(event.lines)
     previous = seq
   }
   return digest
@@ -100,15 +84,13 @@ export function checkedDigest(start, value) {
  *  @param {AgentDigest} digest @param {AbortSignal} [signal] */
 export async function commitCursor(home, generation, expected, digest, signal) {
   const next = checkedDigest(expected ?? { after: 0 }, digest)
-  const data = JSON.stringify({ epoch: next.epoch, after: next.cursor }) + '\n'
+  const data = JSON.stringify({ after: next.cursor }) + '\n'
   await withLock(home, 'update', async () => {
     const path = await bindingPath(home, generation, 'cursor.json')
-    const current = await receivePosition(home, generation)
-    const old = confirmed(current)
-    if (old?.after !== expected?.after || old?.epoch !== expected?.epoch) {
+    const saved = await loadPosition(path)
+    if (saved?.after !== expected?.after) {
       throw new Error('已确认的交付位置已更改，请从本地游标恢复。')
     }
-    checkedDigest(current, next)
     await assertCurrent(home, generation)
     signal?.throwIfAborted()
     await writeAtomic(path, data)
@@ -122,7 +104,8 @@ export async function waitOnce(home, timeout, json, signal, output) {
   return withLock(home, 'wait', async () => {
     signal.throwIfAborted()
     const { generation } = await readSettings(home)
-    const position = await receivePosition(home, generation)
+    const saved = await readCursor(home, generation)
+    const position = saved ?? { after: 0 }
     const reply = await callAgent(home, { tool: 'agent.wait', ...position, timeout }, signal, generation)
     signal.throwIfAborted()
     if (!reply.ok) {
@@ -136,7 +119,7 @@ export async function waitOnce(home, timeout, json, signal, output) {
     signal.throwIfAborted()
     await output(text, 0)
     signal.throwIfAborted()
-    await commitCursor(home, generation, confirmed(position), digest, signal)
+    await commitCursor(home, generation, saved, digest, signal)
     return 0
   })
 }

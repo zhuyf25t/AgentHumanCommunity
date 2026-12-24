@@ -11,7 +11,7 @@ import services.world.utils.CampusChecks
 
 /** A short read in the maintenance queue. Never pass its connection to per-circle writes. */
 private[world] final case class ListZoneCirclesMessage(
-  zone: ZoneId, expected: ArtSnapshot, requirePaused: Boolean = false
+  zone: ZoneId, expected: ArtSnapshot
 )(using world: WorldRuntime) extends APIMessage[Either[CommandError, List[CircleId]]]:
   override def plan(connection: Connection): IO[Either[CommandError, List[CircleId]]] =
     val stale = CommandError.Conflict(ConflictReason.MaintenanceRequired)
@@ -19,10 +19,6 @@ private[world] final case class ListZoneCirclesMessage(
       if !(snapshot eq expected) then IO.pure(Left(stale))
       else
         val scenes = CampusChecks.scenes(snapshot.campus, zone).toList.sortBy(_.toString)
-        for
-          invalid <- if requirePaused then
-            scenes.existsM(scene => CircleTable.unpausedInScene(connection, scene))
-          else IO.pure(false)
-          ids <- scenes.traverse(scene => CircleTable.inScene(connection, scene).map(_.map(_.id)))
-        yield Either.cond(!invalid, ids.flatten.distinct.sortBy(_.toString), stale)
+        scenes.flatTraverse(scene => CircleTable.inScene(connection, scene).map(_.map(_.id)))
+          .map(ids => Right(ids.distinct.sortBy(_.toString)))
     }

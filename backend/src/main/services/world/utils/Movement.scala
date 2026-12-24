@@ -34,12 +34,11 @@ private[world] object Movement:
   ): AvatarState =
     if taken(target) || !TerrainGrid.walkable(grid, target) then s
     else
-      val plan = MovementPlan.RouteTo(target, path)
       s.movement.stride match
         case Some(step) =>
           val claim = if path.isEmpty && step.to == target then LandingClaim.Reserved else step.claim
           val retained = step.copy(seq = None, claim = claim)
-          s.copy(movement = MovementState(Some(retained), plan))
+          s.copy(movement = MovementState(MovementPlan.RouteTo(retained, target, path)))
         case None =>
           val cleared = s.copy(movement = MovementState())
           startRoute(cleared, target, path, at, taken, grid, rules)
@@ -52,22 +51,22 @@ private[world] object Movement:
     grid: WalkGrid, rules: GameRules
   ): AvatarState =
     val motion = s.movement
-    if motion.stride.isEmpty then
-      startManual(s, List(input), at, taken, grid, rules)
-    else
-      val queue = motion.next match
-        case MovementPlan.Manual(xs) => xs
-        case _ => Nil
-      if queue.sizeIs >= GameRules.maxQueued then
-        stop(s, taken, grid).copy(movement = MovementState(resolvedThrough = Some(input.seq)))
-      else s.copy(movement = motion.copy(next = MovementPlan.Manual(queue :+ input)))
+    motion.plan match
+      case MovementPlan.Idle | MovementPlan.AwaitInput(_) =>
+        startManual(s, List(input), at, taken, grid, rules)
+      case MovementPlan.Manual(step, queue) =>
+        if queue.sizeIs >= GameRules.maxQueued then
+          stop(s, taken, grid).copy(movement = MovementState(resolvedThrough = Some(input.seq)))
+        else s.copy(movement = motion.copy(plan = MovementPlan.Manual(step, queue :+ input)))
+      case MovementPlan.RouteTo(step, _, _) =>
+        // 人按下方向键后，正在走的这一步走完，后面的自动路线取消。
+        s.copy(movement = motion.copy(plan = MovementPlan.Manual(step, List(input))))
 
-  private def startStride(
-    s: AvatarState, to: Tile, at: Timestamp, claim: LandingClaim,
-    seq: Option[WalkSeq], next: MovementPlan, rules: GameRules
-  ): AvatarState =
-    val stride = Stride(s.position.currentTile, to, at.plusMillis(stepMillis(rules)), claim, seq)
-    s.copy(movement = s.movement.copy(stride = Some(stride), next = next))
+  private def stride(
+    s: AvatarState, dest: Tile, at: Timestamp, taken: Set[Tile], rules: GameRules, seq: Option[WalkSeq]
+  ): Stride =
+    val claim = if taken(dest) then LandingClaim.Transit else LandingClaim.Reserved
+    Stride(s.position.currentTile, dest, at.plusMillis(stepMillis(rules)), claim, seq)
 
   @tailrec
   private def startManual(
@@ -83,9 +82,8 @@ private[world] object Movement:
         val failed = turned.copy(movement = MovementState(resolvedThrough = Some(head.seq)))
         startManual(stop(failed, taken, grid), rest, at, taken, grid, rules)
       else
-        val claim = if taken(dest) then LandingClaim.Transit else LandingClaim.Reserved
-        val plan = if rest.isEmpty then MovementPlan.Idle else MovementPlan.Manual(rest)
-        startStride(turned, dest, at, claim, Some(head.seq), plan, rules)
+        val step = stride(turned, dest, at, taken, rules, Some(head.seq))
+        turned.copy(movement = turned.movement.copy(plan = MovementPlan.Manual(step, rest)))
 
   private def startRoute(
     s: AvatarState, target: Tile, path: List[Tile], at: Timestamp, taken: Set[Tile],
@@ -100,15 +98,15 @@ private[world] object Movement:
       if invalidLast || !TerrainGrid.adjacent(from, dest) || !TerrainGrid.walkable(grid, dest) then
         stop(turned, taken, grid)
       else
-        val claim = if taken(dest) then LandingClaim.Transit else LandingClaim.Reserved
-        startStride(turned, dest, at, claim, None, MovementPlan.RouteTo(target, rest), rules)
+        val step = stride(turned, dest, at, taken, rules, None)
+        turned.copy(movement = turned.movement.copy(plan = MovementPlan.RouteTo(step, target, rest)))
 
   private[world] def nextDue(s: AvatarState): Option[Timestamp] =
-    s.movement.stride.map(_.arriveAt).orElse {
-      s.movement.next match
-        case MovementPlan.AwaitInput(until) => Some(until)
-        case _ => None
-    }
+    s.movement.plan match
+      case MovementPlan.Idle                => None
+      case MovementPlan.AwaitInput(until)   => Some(until)
+      case MovementPlan.Manual(step, _)     => Some(step.arriveAt)
+      case MovementPlan.RouteTo(step, _, _) => Some(step.arriveAt)
 
   private[world] def advanceOne(
     s: AvatarState, now: Timestamp, taken: Set[Tile],
@@ -119,9 +117,11 @@ private[world] object Movement:
       case Some(due) =>
         val (mp, mpAt) = Vitals.regenMp(s.mp, s.mpAt, due, rules)
         val ready = s.copy(mp = mp, mpAt = mpAt)
-        s.movement.stride match
-          case Some(step) if TerrainGrid.walkable(grid, step.to) &&
-              (step.claim == LandingClaim.Transit || !taken(step.to)) =>
+        def cancel = MovementAdvance(stop(ready, taken, grid), None, Vector.empty)
+        def land(step: Stride)(continue: AvatarState => AvatarState): MovementAdvance =
+          if !TerrainGrid.walkable(grid, step.to) ||
+              (step.claim == LandingClaim.Reserved && taken(step.to)) then cancel
+          else
             val position =
               if taken(step.to) then OccupantPosition.Passing(step.to, s.position.protectedTile)
               else OccupantPosition.Standing(step.to)
@@ -129,20 +129,20 @@ private[world] object Movement:
             val landed = ready.copy(
               position = position, mp = Vitals.chargeWalk(mp, 1, rules),
               movement = MovementState(resolvedThrough = resolved))
-            val result = s.movement.next match
-              case MovementPlan.Manual(queue) =>
-                startManual(landed, queue, due, taken, grid, rules)
-              case MovementPlan.RouteTo(target, path) =>
-                startRoute(landed, target, path, due, taken, grid, rules)
-              case MovementPlan.Idle if step.seq.isDefined && taken(step.to) =>
+            MovementAdvance(continue(landed), Some(due), Vector(step.to))
+
+        s.movement.plan match
+          case MovementPlan.Idle | MovementPlan.AwaitInput(_) => cancel
+          case MovementPlan.RouteTo(step, target, rest) =>
+            land(step)(placed => startRoute(placed, target, rest, due, taken, grid, rules))
+          case MovementPlan.Manual(step, queue) =>
+            land(step) { placed =>
+              if queue.nonEmpty then startManual(placed, queue, due, taken, grid, rules)
+              else if step.seq.isDefined && taken(step.to) then
                 val wait = MovementPlan.AwaitInput(due.plusMillis(250L))
-                landed.copy(movement = landed.movement.copy(next = wait))
-              case MovementPlan.Idle | MovementPlan.AwaitInput(_) =>
-                stop(landed, taken, grid)
-            MovementAdvance(result, Some(due), Vector(step.to))
-          case _ =>
-            // A grace period expired or the terrain invalidated the stride.
-            MovementAdvance(stop(ready, taken, grid), None, Vector.empty)
+                placed.copy(movement = placed.movement.copy(plan = wait))
+              else stop(placed, taken, grid)
+            }
 
   private[world] def advance(
     s: AvatarState, now: Timestamp, taken: Set[Tile],
@@ -167,8 +167,8 @@ private[world] object Movement:
     val safe =
       if TerrainGrid.walkable(grid, tile) && !taken(tile) then tile
       else s.position.protectedTile
-    val cancelled = s.movement.next match
-      case MovementPlan.Manual(queue) => queue.lastOption.map(_.seq)
+    val cancelled = s.movement.plan match
+      case MovementPlan.Manual(_, queue) => queue.lastOption.map(_.seq)
       case _ => None
     val resolved = cancelled.orElse(s.movement.stride.flatMap(_.seq)).orElse(s.movement.resolvedThrough)
     s.copy(position = OccupantPosition.Standing(safe),

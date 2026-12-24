@@ -1,8 +1,8 @@
-import { type AccountId } from '../../../../../apis/identity/objects/AccountId'
-import { type SkinId } from '../../../../../apis/profile/objects/skins/SkinId'
-import { type Tile } from '../../../../../apis/world/objects/Tile'
-import { type AvatarView } from '../../../../../apis/world/objects/avatars/AvatarView'
-import { type Facing } from '../../../../../apis/world/objects/movement/Facing'
+import { type AccountId } from '@/objects/identity/AccountId'
+import { type SkinId } from '@/objects/profile/SkinId'
+import { type Tile } from '@/objects/world/Tile'
+import { type AvatarView } from '@/objects/world/AvatarView'
+import { type Facing } from '@/objects/world/Facing'
 
 export type AvatarLook = Readonly<{
   accountId: AccountId

@@ -1,21 +1,21 @@
 import { useLocation, useNavigate } from "react-router"
-import type { AccountId } from "../../apis/identity/objects/AccountId"
-import { HubContent } from "../../app/navigation/HubContent"
-import { HubLayout } from "../../app/navigation/HubLayout"
-import { NeedLogin } from "../../app/navigation/NeedLogin"
-import { getSessionVersion, useSession } from "../../app/session/sessionStore"
+import type { AccountId } from "../../objects/identity/AccountId"
+import { HubContent } from "../components/navigation/HubContent"
+import { HubLayout } from "../components/navigation/HubLayout"
+import { NeedLogin } from "../components/navigation/NeedLogin"
+import { getSessionVersion, useSession } from "../../system/session/sessionStore"
 import { PixelButton } from "../../components/ui/PixelButton"
-import { useSocialSync } from "../../features/social/hooks/useSocialSync"
-import { useSocial } from "../../features/social/socialStore"
+import { useSocialSync } from "../hooks/social/useSocialSync"
+import { useSocial } from "../stores/social/socialStore"
 import { DirectorySearch } from "./components/DirectorySearch"
 import { PlayerCards } from "./components/PlayerCards"
 import { DirectoryPlaceSchema } from "./objects/DirectoryPlace"
-import { useDirectory } from "./useDirectory"
+import { useDirectory } from "./hooks/useDirectory"
 
 export default function DirectoryPage() {
   const s = useSession()
   if (s.kind !== "signedIn" || s.actor.via !== "Human") {
-    return <NeedLogin title="登录后找同学" reason="园子里的人都有一张名片。登录后可以按名字、学院或标签找到他们。" />
+    return <NeedLogin title="登录后找同学" reason="园子里的人都有一张名片。登录后可以按显示名、用户名或标签找到他们。" />
   }
   const me = s.actor.account.id
   return <SignedInDirectory key={me + "/" + getSessionVersion()} me={me} />

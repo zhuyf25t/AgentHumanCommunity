@@ -1,14 +1,14 @@
 import { useSyncExternalStore, type ReactElement } from "react"
 import { Link } from "react-router"
-import type { AccountId } from "../../../apis/identity/objects/AccountId"
-import type { PlayerCard } from "../../../apis/profile/objects/PlayerCard"
-import type { Relations } from "../../../apis/social/objects/apiTypes/Relations"
-import type { HomeTarget } from "../../../app/navigation/HomeTarget"
+import type { AccountId } from "@/objects/identity/AccountId"
+import type { PlayerCard } from "@/objects/profile/PlayerCard"
+import type { Relations } from "@/objects/social/apiTypes/Relations"
+import type { HomeTarget } from "../../objects/navigation/HomeTarget"
 import { pixelButtonClass } from "../../../components/ui/PixelButton"
 import { PixelIcon } from "../../../components/ui/PixelIcon"
-import { AboutBlock, CampusLine } from "../../../features/profile/components/CampusBadges"
-import { AvatarTile } from "../../../features/profile/components/AvatarTile"
-import { readSpriteAtlas, skinName, subscribeSpriteAtlas } from "../../../platform/art/spriteAtlas"
+import { AboutBlock } from "../../components/profile/AboutBlock"
+import { AvatarTile } from "../../components/profile/AvatarTile"
+import { readSpriteAtlas, skinName, subscribeSpriteAtlas } from "@/system/art/spriteAtlas"
 import { directoryRelation } from "../functions/directoryRelation"
 
 type Props = {
@@ -52,7 +52,6 @@ export function PlayerCards({ me, cards, relations, loading }: Props): ReactElem
             </div>
           </div>
         </div>
-        <CampusLine face={face} />
         {face.bio && <p className="whitespace-pre-line text-sm">{face.bio}</p>}
         {face.about && <AboutBlock about={face.about} />}
         {face.tags.length > 0 && <ul aria-label="标签" className="flex flex-wrap gap-1">

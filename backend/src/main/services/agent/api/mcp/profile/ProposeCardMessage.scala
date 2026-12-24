@@ -10,17 +10,15 @@ import services.identity.tables.AccountTable
 import services.profile.api.ValidateCardMessage
 import services.profile.objects.CardPatch
 import services.profile.tables.PlayerCardTable
-import services.system.api.{APIMessage, ArtRuntime, Connection}
+import services.system.api.{APIMessage, Connection}
 import services.system.objects.{CommandError, ConflictReason, Timestamp}
 
 /** 配对 Agent 或本人可提交局部建议。锁内复核原值，已审批的建议仍计入最近 24 小时。 */
 final case class ProposeCardMessage(actor: Actor, patch: CardPatch, note: String)
-    (using art: ArtRuntime)
     extends APIMessage[Either[CommandError, CardProposal]]:
   override def plan(connection: Connection): IO[Either[CommandError, CardProposal]] =
     val account = actor.account.id
     (for
-      _ <- EitherT(art.pinCards(connection))
       text <- EitherT.fromEither[IO](CardProposalRequest.parseNote(note)
         .left.map(reason => CommandError.Invalid("note", reason): CommandError))
       locked <- EitherT.liftF(AccountTable.lock(connection, account))

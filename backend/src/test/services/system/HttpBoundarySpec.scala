@@ -6,7 +6,8 @@ import io.circe.Json
 import io.circe.syntax.*
 import org.http4s.Method
 import scala.concurrent.duration.*
-import services.community.tables.MapInvisibleTable
+import services.profile.objects.{PlayerCard, SkinId}
+import services.profile.tables.PlayerCardTable
 import services.identity.objects.{Actor, ActorKind, AgentCredential, PairingCodeIssued}
 import services.realtime.objects.PageGrant
 import services.system.BoundaryHttp.{Fields, Reply, csrf, pilot}
@@ -28,7 +29,7 @@ final class HttpBoundarySpec extends munit.CatsEffectSuite:
   test("回环、局域网与部署来源分别核验")(origin())
   test("六项真人空间操作均验证当前会话和操控页")(spatial())
   test("区分真人操作与 Agent 授权")(agentAccess())
-  test("逐条核对 69 项 HTTP 操作和四类调用者")(matrix())
+  test("逐条核对 64 项 HTTP 操作和四类调用者")(matrix())
   test("每个封闭请求逐层拒绝未知键和伪造身份")(closedBodies())
   test("注销事务回滚时原始会话和操控页仍然有效")(rollback())
   test("路由校验后失去操控权，世界写事务仍复核租约")(handoff())
@@ -136,29 +137,29 @@ final class HttpBoundarySpec extends munit.CatsEffectSuite:
     yield ()
 
   private def checkDuplicates(person: Person, agent: Fields): IO[Unit] =
-    val escaped = "\\" + "u0069nvisible"
+    val escaped = "\\" + "u0073kinId"
     val raw = List(
-      """{"invisible":true,"invisible":false}""",
-      s"""{"invisible":false,"$escaped":true}"""
+      """{"expected":"default","skinId":"default","skinId":"student"}""",
+      s"""{"expected":"default","skinId":"default","$escaped":"student"}"""
     )
-    val opening = BoundarySamples.acquaintance
-    val valid = s"""{"to":"${BoundarySamples.uuid}","key":"${BoundarySamples.uuid}"}"""
+    val valid = BoundarySamples.acquaintance
     val nested = BoundarySamples.action.replace("\"kind\":\"Body\"", "\"kind\":\"Body\",\"kind\":\"Body\"")
-    def visibility(body: String): IO[Reply] =
-      http.send("PUT", "/api/v1/community/visibility", person.session, Some(body))
+    def skin(body: String): IO[Reply] =
+      http.send("PUT", "/api/v1/profile/card/skin", person.session, Some(body))
     def acquaintance(body: String) = http.post("social/friend/acquaint", person.session, Some(body))
     for
-      _ <- check(visibility("""{"invisible":false}"""), 200, "valid visibility")
+      _ <- check(skin("""{"expected":"default","skinId":"default"}"""), 200, "valid skin")
       _ <- raw.traverse_ { body =>
-        invalid(visibility(body), "body", "duplicate key") *>
-          inspect(MapInvisibleTable.all).map(ids => assert(!ids(person.actor.account.id)))
+        invalid(skin(body), "body", "duplicate key") *>
+          inspect(c => PlayerCardTable.cardOf(c, person.actor.account.id))
+            .map(card => assertEquals(card.map(_.face.skinId), Some(SkinId.default)))
       }
       _ <- List(
-        opening.replace("\"Hello\"", "null,\"opening\":\"Hello\""),
-        opening.replace("\"Hello\"", "\"Hello\",\"opening\":null"),
-        opening.replace("\"Hello\"", "null")
-      ).traverse_(body => invalid(acquaintance(body), "body", "opening"))
-      _ <- acquaintance(valid).map(reply => admitted(reply, "opening omitted"))
+        valid.dropRight(1) + ""","opening":"Hello"}""",
+        valid.dropRight(1) + ""","opening":null}""",
+        valid.dropRight(1) + s""","key":"${BoundarySamples.uuid}"}"""
+      ).traverse_(body => invalid(acquaintance(body), "body", "unexpected or duplicate field"))
+      _ <- acquaintance(valid).map(reply => admitted(reply, "valid greeting"))
       _ <- choice(person, "Agent")
       _ <- invalid(http.post("agent/act", agent, Some(nested)), "body", "nested kind")
       _ <- choice(person, "Human")
@@ -384,7 +385,9 @@ final class HttpBoundarySpec extends munit.CatsEffectSuite:
     for
       owner <- signIn("agent_checks")
       agent <- pair(owner)
-      _ <- check(http.get("profile/self-card", agent), 200, "self-card while paused")
+      own <- check(http.get("profile/self-card", agent), 200, "self-card while paused")
+      _ = assertEquals(own.read[PlayerCard].accountId, owner.actor.account.id)
+      _ <- paused(http.get(s"profile/card/${owner.id}", agent), "GetCard while paused")
       _ <- paused(http.get("agent/look", agent), "paused look")
       _ <- check(http.get("world/atlas", owner.session), 200, "atlas without Pilot")
       _ <- choice(owner, "Agent")
@@ -449,11 +452,10 @@ final class HttpBoundarySpec extends munit.CatsEffectSuite:
 
   private def matrix(): IO[Unit] =
     val routes = ApiRouter.apiMessages
-    assertEquals(routes.size, 69)
+    assertEquals(routes.size, 64)
     assertEquals(routes.map(_.operationId).toSet, BoundarySamples.policies.keySet)
     assertEquals(routes.filter(_.spatial).map(_.operationId).toSet, BoundarySamples.spatial)
     assert(routes.filter(_.spatial).forall(_.mode == Execution.Write))
-    assert(!routes.exists(route => Set("GrantSkin", "RevokeSkin")(route.operationId)))
     val restricted = CommandError.Forbidden(ForbiddenReason.HumanOnly)
     for
       user <- signIn("matrix_user")

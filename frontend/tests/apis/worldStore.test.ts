@@ -1,17 +1,17 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { ReleaseIdSchema } from '../../src/apis/system/objects/ReleaseId'
-import { CommandErrorSchema } from '../../src/apis/system/objects/CommandError'
-import { MpSchema } from '../../src/apis/world/objects/avatars/Mp'
-import { WorldInfoSchema } from '../../src/apis/world/objects/apiTypes/campus/WorldInfo'
-import type { Outcome } from '../../src/platform/http/Outcome'
-import type { Failure } from '../../src/platform/http/Failure'
-import { invalidResponse } from '../../src/platform/http/decodeJson'
-import { readAssets, refreshAssets, registerAssetScenes } from '../../src/platform/art/resources'
-import { beginWorldInfo, getWorldInfoSnap, retryWorldInfo, setWorldInfo } from '../../src/features/world/stores/worldStore'
-import { clearMp, getMpLedgerSnap, reconcileMpFailure, recordSpend, refundSpend, resetMp } from '../../src/features/world/stores/mpStore'
+import { ReleaseIdSchema } from '../../src/objects/system/ReleaseId'
+import { CommandErrorSchema } from '../../src/objects/system/CommandError'
+import { MpSchema } from '../../src/objects/world/Mp'
+import { WorldInfoSchema } from '../../src/objects/world/apiTypes/WorldInfo'
+import type { Outcome } from '../../src/system/api/Outcome'
+import type { Failure } from '../../src/system/api/Failure'
+import { invalidResponse } from '../../src/system/api/decodeJson'
+import { readAssets, refreshAssets, registerAssetScenes } from '../../src/system/art/resources'
+import { beginWorldInfo, getWorldInfoSnap, retryWorldInfo, setWorldInfo } from '../../src/pages/stores/world/worldStore'
+import { clearMp, getMpLedgerSnap, reconcileMpFailure, recordSpend, refundSpend, resetMp } from '../../src/pages/stores/world/mpStore'
 import { fixtures } from './samples'
 
-vi.mock('../../src/platform/art/resources',()=>({
+vi.mock('../../src/system/art/resources',()=>({
   readAssets:vi.fn(()=>null), refreshAssets:vi.fn(), registerAssetScenes:vi.fn()
 }))
 

@@ -1,12 +1,9 @@
-import { type CampusIdentity } from '../../../apis/profile/objects/fields/CampusIdentity'
-import { type SkinId } from '../../../apis/profile/objects/skins/SkinId'
+import { type SkinId } from '@/objects/profile/SkinId'
 
 export type CardDraft = {
   displayName: string
   skinId: SkinId
   bio: string
   tags: string
-  college: string
-  campusIdentity: CampusIdentity | ""
   about: string
 }

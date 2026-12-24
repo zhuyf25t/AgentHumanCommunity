@@ -1,7 +1,7 @@
 import { useEffect, useReducer } from 'react'
-import type { GameRules } from '@/apis/world/objects/GameRules'
-import type { Mp } from '@/apis/world/objects/avatars/Mp'
-import { useMpLedger } from '@/features/world/stores/mpStore'
+import type { GameRules } from '@/objects/world/GameRules'
+import type { Mp } from '@/objects/world/Mp'
+import { useMpLedger } from '@/pages/stores/world/mpStore'
 import { estimateMp } from '../../functions/control/estimateMp'
 
 export function useMpEstimate(rules: GameRules | null): Mp | null {

@@ -1,6 +1,6 @@
-import { type ActorKind } from '../../../apis/identity/objects/ActorKind'
-import { type TabRole } from '../../../apis/realtime/objects/TabRole'
-import { type AvatarView } from '../../../apis/world/objects/avatars/AvatarView'
+import { type ActorKind } from '@/objects/identity/ActorKind'
+import { type TabRole } from '@/objects/realtime/TabRole'
+import { type AvatarView } from '@/objects/world/AvatarView'
 
 type HumanAvatar = AvatarView & {controller: {kind: 'Human'}}
 

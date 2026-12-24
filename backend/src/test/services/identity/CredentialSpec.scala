@@ -45,27 +45,20 @@ final class CredentialSpec extends munit.CatsEffectSuite:
     rejectByMirror[Email]("LIN@example.org")
   }
 
-  test("one-time pairing codes and invitations have distinct canonical forms") {
+  test("one-time pairing codes have a canonical form") {
     assertEquals(valid(PairingCode.parse(" abcd2345 ")).value, "ABCD2345")
     List("abcd1234", "abc0defg", "ab-cd2345", "ABCDE23", "ABCDEFG23")
       .foreach(s => assert(PairingCode.parse(s).isLeft))
-    assertEquals(valid(InviteCode.parse(" ab-cd 2345 ")).value, "ABCD2345")
-    assert(InviteCode.parse("000111").isRight)
-    assert(InviteCode.parse("A" * 16).isRight)
-    assert(InviteCode.parse("A" * 17).isLeft)
-    assert(InviteCode.parse("AAAAA").isLeft)
     rejectByMirror[PairingCode]("abcd2345")
-    rejectByMirror[InviteCode]("abcd-2345")
   }
 
   test("registration rejects duplicate, null and invented identity fields") {
     val fields = """"email":"u@x.org","handle":"tea","password":"test-only""""
     def decode(extra: String) = JsonConventions.decodeStrict[RegisterRequest]("{" + fields + extra + "}")
     val valid = decode("").toOption.getOrElse(fail("Expected a valid registration"))
-    assertEquals(valid.invite, None)
     assert(valid.asJson.hcursor.downField("invite").failed)
     assert(!valid.asJson.noSpaces.contains("test-only"))
-    assert(decode(""","invite":"ab-cd 2345"""").isRight)
+    assert(decode(""","invite":"ab-cd 2345"""").isLeft)
     List(""","invite":null""", ""","handle":"tin"""", ""","kind":"RegisterRequest"""",
       ""","userId":1""").foreach(extra => assert(decode(extra).isLeft))
   }
@@ -108,14 +101,12 @@ final class CredentialSpec extends munit.CatsEffectSuite:
       b <- sessions
       bearer <- CredentialSecrets.newAgentToken()
       code <- CredentialSecrets.newPairingCode()
-      invite <- CredentialSecrets.newInviteCode()
       _ <- IO {
         val raw = SessionToken.forCookie(a)
         assert(a != b && raw != bearer.value)
         assert(List(raw, bearer.value).forall(s =>
           s.matches("[a-zA-Z0-9_-]{43}") && Base64.getUrlDecoder.decode(s).length == 32))
         assert(code.value.matches("[A-Z2-9]{8}"))
-        assert(invite.value.matches("[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{8}"))
         assertEquals(a.asJson, Json.fromString(""))
         assert(CredentialSecrets.sessionHash(a).sameElements(CredentialSecrets.sha256(raw)))
         assert(CredentialSecrets.agentHash(bearer).length == 32)
@@ -123,7 +114,6 @@ final class CredentialSpec extends munit.CatsEffectSuite:
         assert(!a.toString.contains(raw))
         assert(!AgentCredential(bearer).toString.contains(bearer.value))
         assert(!PairRequest(code).toString.contains(code.value))
-        assert(!invite.toString.contains(invite.value))
       }
     yield ()
   }

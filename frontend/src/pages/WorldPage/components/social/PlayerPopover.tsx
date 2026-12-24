@@ -1,30 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
-import type { AccountId } from '../../../../apis/identity/objects/AccountId'
-import { InviteCircleAPI } from '../../../../apis/social/circles/InviteCircleAPI'
-import { BlockAPI } from '../../../../apis/social/friends/BlockAPI'
-import { UnblockAPI } from '../../../../apis/social/friends/UnblockAPI'
-import type { Circle } from '../../../../apis/social/objects/circles/Circle'
-import type { CircleId } from '../../../../apis/social/objects/circles/CircleId'
-import type { Invitation } from '../../../../apis/social/objects/invitations/Invitation'
-import type { IdempotencyKey } from '../../../../apis/system/objects/IdempotencyKey'
-import { expireSession, getSessionVersion, isAccount, useSession } from '../../../../app/session/sessionStore'
+import type { AccountId } from '@/objects/identity/AccountId'
+import { BlockAPI } from '@/apis/social/BlockAPI'
+import { UnblockAPI } from '@/apis/social/UnblockAPI'
+import type { Invitation } from '@/objects/social/Invitation'
+import { expireSession, getSessionVersion, isAccount, useSession } from '@/system/session/sessionStore'
 import { PixelButton } from '../../../../components/ui/PixelButton'
-import { ProgressBar } from '../../../../components/ui/ProgressBar'
-import { openThread } from '../../../../features/chat/chatStore'
-import { AboutBlock, CampusLine } from '../../../../features/profile/components/CampusBadges'
-import { AvatarTile } from '../../../../features/profile/components/AvatarTile'
-import { useCards } from '../../../../features/profile/stores/cardStore'
-import { usePlayerNames } from '../../../../features/profile/usePlayerNames'
-import { socialErrorText } from '../../../../features/social/functions/socialText'
-import { useAcquaint } from '../../../../features/social/hooks/useAcquaint'
-import { useInvitationReply } from '../../../../features/social/hooks/useInvitationReply'
-import { getSocialSnap, useSocial } from '../../../../features/social/socialStore'
-import { getLiveWorldSnap, useLiveWorld } from '../../../../features/world/stores/liveWorldStore'
-import { useWorldInfo } from '../../../../features/world/stores/worldStore'
-import { newIdempotencyKey } from '../../../../platform/http/newIdempotencyKey'
+import { ProgressBar } from '../control/ProgressBar'
+import { openThread } from '@/pages/stores/chat/chatStore'
+import { AboutBlock } from '@/pages/components/profile/AboutBlock'
+import { AvatarTile } from '@/pages/components/profile/AvatarTile'
+import { useCards } from '@/pages/stores/profile/cardStore'
+import { usePlayerNames } from '@/pages/hooks/profile/usePlayerNames'
+import { socialErrorText } from '@/pages/functions/social/socialText'
+import { useAcquaint } from '@/pages/hooks/social/useAcquaint'
+import { useInvitationReply } from '@/pages/hooks/social/useInvitationReply'
+import { getSocialSnap, useSocial } from '@/pages/stores/social/socialStore'
+import { useLiveWorld } from '@/pages/stores/world/liveWorldStore'
+import { useWorldInfo } from '@/pages/stores/world/worldStore'
 import { contactStatus } from '../../functions/social/contactStatus'
-import { invitableCircles } from '../../functions/social/invitableCircles'
-import { inviteHint } from '../../functions/social/inviteHint'
 import { usePlayerPopover } from '../../hooks/usePlayerPopover'
 import { useRepel } from '../../hooks/useRepel'
 import { useSocialClock } from '../../hooks/useSocialClock'
@@ -38,7 +31,7 @@ type Props = {
   /** 走到对方身边。不能自己走动时为 null。 */
   onApproach: (() => void) | null
 }
-type PopoverMode = 'actions' | 'circles' | 'confirmBlock' | 'report'
+type PopoverMode = 'actions' | 'confirmBlock' | 'report'
 
 export function PlayerPopover(props: Props) {
   const session = useSession()
@@ -66,8 +59,6 @@ function PlayerCard({ accountId: id, at, onClose, refresh, onApproach, me }: Pro
   const [mode, changeMode] = useState<PopoverMode>('actions')
   const [note, setNote] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [invited, setInvited] = useState<ReadonlySet<CircleId>>(new Set())
-  const keys = useRef(new Map<CircleId, IdempotencyKey>())
   const submittingRef = useRef(false)
   const now = useSocialClock(true)
   const closeCurrent = () => { if (box.current) onClose() }
@@ -83,47 +74,11 @@ function PlayerCard({ accountId: id, at, onClose, refresh, onApproach, me }: Pro
   const { friend, blocked, pending, asked } = contactStatus(id, relations, greeting, now)
   const relation = !relations ? '正在核对关系' : blocked ? '已屏蔽'
     : !friend ? '陌生' : friend.tier.kind === 'Permanent' ? '永久好友' : '临时好友'
-  const circles = relations ? invitableCircles(me, id, true, relations).filter(c => !invited.has(c.id)) : []
   const busy = submitting || greeting.kind === 'submitting' || repel.command.kind === 'submitting'
   const feedback = note || (greeting.kind === 'failed' ? socialErrorText(greeting.failure, now)
     : repel.command.kind === 'failed' ? socialErrorText(repel.command.failure, now)
     : repel.command.kind === 'succeeded' ? '已驱赶。HP 归零后，TA 会回到总图。'
     : asked ? 'TA 想和你搭话' : pending && !friend ? '已搭话，等待对方回应' : '')
-
-  async function invite(circle: Circle) {
-    if (submittingRef.current || !isAccount(me, version)) return
-    const live = getLiveWorldSnap()
-    const current = getSocialSnap().relations
-    const seen = live.others.get(id)
-    const visible = !!seen && live.accountId === me && seen.scene === live.gate?.presence.scene
-    if (current.kind !== 'ready' || !invitableCircles(me, id, visible, current.data).some(c => c.id === circle.id)) return
-    let key: IdempotencyKey
-    try {
-      key = keys.current.get(circle.id) ?? newIdempotencyKey()
-    } catch {
-      setNote('浏览器缺少安全随机源，请更换浏览器重试。')
-      return
-    }
-    keys.current.set(circle.id, key)
-    submittingRef.current = true
-    setSubmitting(true)
-    setNote('')
-    const result = await new InviteCircleAPI({ to: id, circle: circle.id, key }).send()
-    if (!isAccount(me, version)) return
-    submittingRef.current = false
-    setSubmitting(false)
-    if (result.kind === 'succeeded') {
-      keys.current.delete(circle.id)
-      setInvited(old => new Set(old).add(circle.id))
-      setNote('已邀请进圈「' + circle.name + '」，等待对方接受并到场。')
-      changeMode('actions')
-      refresh()
-    } else {
-      if (expireSession(result.failure, me, version)) return
-      if (result.failure.kind === 'command') keys.current.delete(circle.id)
-      setNote(socialErrorText(result.failure, Date.now()))
-    }
-  }
 
   async function accept(invitation: Invitation) {
     setNote('')
@@ -164,7 +119,6 @@ function PlayerCard({ accountId: id, at, onClose, refresh, onApproach, me }: Pro
             {hp !== null ? 'Agent 托管中' : '人类'}
           </span>
         </p>
-        {card && <CampusLine face={card.face} />}
       </div>
       <button type="button" aria-label="关闭名片" className="-mt-1 -mr-1 ml-auto grid size-8 shrink-0 place-items-center self-start rounded-control text-lg text-muted hover:bg-raise hover:text-text pointer-coarse:size-10" onClick={onClose}>×</button>
     </header>
@@ -178,12 +132,6 @@ function PlayerCard({ accountId: id, at, onClose, refresh, onApproach, me }: Pro
       {card?.face.tags.map(tag => <span key={tag} className="rounded-[3px] border border-edge/20 bg-raise px-1.5 text-xs text-muted">{tag}</span>)}
       <span className="rounded-[3px] border border-edge/40 bg-gold/25 px-1.5 text-xs font-bold text-edge">{relation}</span>
     </div>
-    {mode === 'circles' && <div className="grid gap-1.5">
-      <p className="m-0 text-xs text-muted">{circles.length ? '邀请免费，对方接受并到场后加入。' : inviteHint(me, id, relations?.circles ?? [])}</p>
-      {circles.map(circle => <PixelButton key={circle.id} data-testid="popover-pick-circle"
-        className="justify-start!" disabled={busy} onClick={() => void invite(circle)}>{circle.name}</PixelButton>)}
-      <PixelButton disabled={busy} onClick={() => changeMode('actions')}>返回</PixelButton>
-    </div>}
     {mode === 'report' && <ReportForm target={{ kind: 'player', account: id }} {...(card ? { name: card.face.displayName } : {})}
       onClose={() => changeMode('actions')} onReported={() => {
         changeMode('actions')
@@ -208,8 +156,6 @@ function PlayerCard({ accountId: id, at, onClose, refresh, onApproach, me }: Pro
       </PixelButton>}
       {friend && !blocked && <PixelButton data-testid="popover-chat" tone={onApproach && tooFar ? 'plain' : 'primary'}
         onClick={() => { openThread(friend.conversation); onClose() }}>私聊</PixelButton>}
-      {relations && !blocked && <PixelButton data-testid="popover-invite" disabled={busy}
-        onClick={() => { setNote(''); changeMode('circles') }}>邀请进圈</PixelButton>}
       {repel.enabled && rules && <PixelButton data-testid="popover-repel" className="text-hp!" disabled={busy}
         title={'消耗 ' + rules.repelCost + ' MP，造成 ' + rules.repelDamage + ' 点伤害'}
         onClick={() => { setNote(''); void repel.repel() }}>驱赶 · {rules.repelCost} MP</PixelButton>}

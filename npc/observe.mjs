@@ -104,7 +104,7 @@ export async function completePreview(send, role, self, rights, view, info) {
     }
     const full = { ...chat, lines: [...earlier.reverse(), ...chat.lines] }
     const lines = incoming(full, self)
-    if (!lines.length || (lines.some(line => line.flags?.length !== 0) && rights.injection === 'IgnoreAndLog')) continue
+    if (!lines.length || lines.some(line => line.flags?.length !== 0)) continue
     chats.push(full)
     break
   }
@@ -116,14 +116,13 @@ export async function completePreview(send, role, self, rights, view, info) {
  * @param {NpcCheckpoint['position']} position
  */
 export function needsLook(digest, position) {
-  const reset = digest.gap || Boolean(position &&
-    (position.epoch !== digest.epoch || position.after > digest.cursor))
-  let previous = reset ? 0 : position?.after ?? 0
+  const after = position?.after ?? 0
+  let previous = after > digest.cursor ? 0 : after
   for (const envelope of digest.events) {
     if (envelope.seq <= previous || envelope.seq > digest.cursor) throw new Error('事件序列异常')
     previous = envelope.seq
   }
-  return reset
+  return digest.gap || after > digest.cursor
 }
 
 /**
@@ -156,14 +155,12 @@ export async function resolved(send, role, self, pending, view, info) {
   switch (action.kind) {
     case 'Body':
       return !me || me.revision !== action.expected || isDeepStrictEqual(me.body, action.mode)
-    case 'Greet':
+    case 'Acquaint':
       return view.nearby.some(person => person.handle === action.to && person.tie !== 'Stranger') ||
-        view.chats.some(chat => chat.place.kind === 'Dm' && chat.place.handle === action.to)
+        view.chats.some(chat => chat.label.kind === 'Dm' && chat.label.handle === action.to)
     case 'Answer': {
       const to = action.to
-      return !view.invites.some(invite => typeof to === 'string'
-        ? invite.kind === 'Acquaint' && '@' + invite.from === to
-        : invite.kind === 'ToCircle' && to.kind === 'ToCircle' && invite.circle === to.circle)
+      return !view.invites.some(invite => invite.kind === 'Acquaint' && invite.from === to)
     }
     case 'Say': {
       if (!sourceSeq) return false

@@ -17,7 +17,7 @@ import services.realtime.objects.PilotLeaseId
 import services.social.api.*
 import services.social.objects.*
 import services.social.tables.*
-import services.social.utils.{FriendshipRules, GreetingOpenings, InvitationFlow}
+import services.social.utils.{FriendshipRules, InvitationFlow}
 import services.system.api.{APIMessage, Connection, KeyedLocks, Transactions}
 import services.system.objects.{CommandError, ConflictReason, ForbiddenReason, IdempotencyKey, Timestamp}
 import services.world.{WorldFixture, WorldTestPlacement}
@@ -74,14 +74,6 @@ final class RelationshipSpec extends munit.CatsEffectSuite:
       import services.social.objects.*
       import services.identity.objects.AccountId
       import services.system.api.Connection
-      (c: Connection, a: AccountId, b: AccountId, id: CircleId) =>
-        InvitationTable.close(c, a, b, InvitationSubject.ToCircle(id), true)
-    """))
-    assert(!typeChecks("""
-      import services.social.tables.InvitationTable
-      import services.social.objects.*
-      import services.identity.objects.AccountId
-      import services.system.api.Connection
       (c: Connection, a: AccountId, b: AccountId, id: GroupId) =>
         InvitationTable.close(c, a, b, InvitationSubject.ToGroup(id), true)
     """))
@@ -99,7 +91,6 @@ final class RelationshipSpec extends munit.CatsEffectSuite:
     val env = fixture()
     given Transactions = env.tx
     given WorldRuntime = env.world
-    given SocialRuntime = env.social
     given RealtimeRuntime = env.realtime
     given KeyedLocks[ConversationId] = env.locks
     val pilots = (env.pilot("social_user_a"), env.pilot("social_user_b")).tupled
@@ -117,8 +108,8 @@ final class RelationshipSpec extends munit.CatsEffectSuite:
       val x = a.account.id
       val y = b.account.id
       val k = fresh[IdempotencyKey]
-      val greet = AcquaintMessage(a, y, k, None)
-      val other = AcquaintMessage(b, x, fresh[IdempotencyKey], None)
+      val greet = AcquaintMessage(a, y, k)
+      val other = AcquaintMessage(b, x, fresh[IdempotencyKey])
       val respond = RespondFriendMessage(b, x, InvitationSubject.Acquaint, true)
       val line = success(MessageBody.parse("你好"))
       for
@@ -130,7 +121,7 @@ final class RelationshipSpec extends munit.CatsEffectSuite:
         first <- (run(greet), run(other)).parTupled.timeout(20.seconds)
         _ <- assertIO(run(greet), first._1)
         _ <- assertIO(run(other), first._2)
-        _ <- assertIO(env.tx.run(AcquaintMessage(a, fresh[AccountId], k, None)),
+        _ <- assertIO(env.tx.run(AcquaintMessage(a, fresh[AccountId], k)),
           Left(CommandError.Conflict(ConflictReason.IdempotencyKey)))
         _ <- assertIO(env.tx.run(respond), Left(CommandError.NotFound("invitation")))
         _ <- mp(a, 72)
@@ -165,48 +156,38 @@ final class RelationshipSpec extends munit.CatsEffectSuite:
         _ <- run(UnblockMessage(a, y))
         _ <- assertIO(env.tx.run(CheckConversationAccessMessage(a, id, AccessMode.Read)),
           Left(CommandError.Forbidden(ForbiddenReason.Conversation)))
-        _ <- assertIO(env.tx.run(AcquaintMessage(a, y, fresh[IdempotencyKey], None)),
+        _ <- assertIO(env.tx.run(AcquaintMessage(a, y, fresh[IdempotencyKey])),
           Left(CommandError.Forbidden(ForbiddenReason.Blocked)))
         _ <- run(UnblockMessage(b, x))
         _ <- assertIO(run(ConversationAudienceMessage(id)), Nil)
         views <- run(GetAvatarsMessage())
         _ = assert(Set(x, y).subsetOf(views.map(_.accountId).toSet))
-        _ <- checkOpenings(a, b, id)
+        _ <- checkNewFriendship(a, b, id)
       yield ()
     }
   }
 
-  private def checkOpenings(a: Actor, b: Actor, old: ConversationId)(
-    using tx: Transactions, world: WorldRuntime, realtime: RealtimeRuntime,
-    social: SocialRuntime, locks: KeyedLocks[ConversationId]
+  private def checkNewFriendship(a: Actor, b: Actor, old: ConversationId)(
+    using tx: Transactions, world: WorldRuntime, realtime: RealtimeRuntime, locks: KeyedLocks[ConversationId]
   ): IO[Unit] =
     val from = a.account.id
     val to = b.account.id
-    val greeting = success(MessageBody.parse("前一轮"))
-    val replacement = success(MessageBody.parse("第二句"))
-    val key = fresh[IdempotencyKey]
-    def send(line: MessageBody, nonce: IdempotencyKey = fresh[IdempotencyKey]) =
-      run(AcquaintMessage(a, to, nonce, Some(line)))
+    def send() = AcquaintMessage(a, to, fresh[IdempotencyKey])
     def answer(accept: Boolean) =
       run(RespondFriendMessage(b, from, InvitationSubject.Acquaint, accept))
-    def delivered(id: ConversationId): IO[List[Message]] =
-      write(c => MessageTable.history(c, from, id, None, 10)).flatMap { items =>
-        if items.size < 2 then IO.sleep(40.millis) *> IO.defer(delivered(id))
-        else IO.pure(items)
-      }
     for
-      _ <- send(greeting)
-      _ <- answer(false)
-      _ <- social.openings.get.map(entries => assert(entries.isEmpty))
-      held <- send(greeting)
-      _ <- assertIO(send(replacement, key), held)
-      _ <- assertIO(send(greeting, key), held)
+      _ <- run(send())
+      declined <- answer(false)
+      _ = assert(declined.incoming.isEmpty && declined.friends.isEmpty)
+      retry = send()
+      held <- run(retry)
+      _ <- assertIO(run(retry), held)
+      _ <- assertIO(run(send()), held)
       updated <- answer(true)
       id = updated.friends.head.conversation
       _ = assertNotEquals(id, old)
-      lines <- delivered(id).timeout(10.seconds)
-      _ = assertEquals(lines.filter(_.author != Author.System).map(_.body), List(replacement))
-      _ <- social.openings.get.map(entries => assert(entries.isEmpty))
+      history <- write(c => MessageTable.history(c, from, id, None, 10))
+      _ = assertEquals(history.map(_.author), List(Author.System))
     yield ()
 
   test("22 份申请按到达顺序补位，期限从实际送达计算，错过记录保留整七天") {
@@ -254,7 +235,6 @@ final class RelationshipSpec extends munit.CatsEffectSuite:
     given RealtimeRuntime = env.realtime
     given KeyedLocks[ConversationId] = env.locks
     given WorldRuntime = env.world
-    given SocialRuntime = env.social
     for
       receiver <- env.register("requests_receiver").map(_.actor)
       id = receiver.account.id
@@ -265,7 +245,7 @@ final class RelationshipSpec extends munit.CatsEffectSuite:
           now <- IO.realTimeInstant.map(Timestamp.fromInstant)
           offered <- people.traverse(person => InvitationFlow.offer(c,
             Invitation(person, id, InvitationSubject.Acquaint, None), now, env.world.gameRules))
-          _ = assertEquals(offered.map(_._2.expiresAt.isDefined), List(true, true, false))
+          _ = assertEquals(offered.map(_.expiresAt.isDefined), List(true, true, false))
         yield people
       }
       inbox <- run(GetRequestsMessage(receiver))
@@ -300,7 +280,7 @@ final class RelationshipSpec extends munit.CatsEffectSuite:
       y = b.account.id
       _ <- write { c =>
         for
-          _ <- ConversationTable.create(c, id, ConversationCategory.Direct, expired.plusSeconds(-3600))
+          _ <- ConversationTable.create(c, id, ConversationKind.Direct, expired.plusSeconds(-3600))
           _ <- FriendshipTable.befriend(c, x, y, id, expired.plusSeconds(-3600), expired)
           _ <- assertIO(FriendshipTable.allowed(c, x, id, AccessMode.Write, expired.plusMillis(-1)), true)
           _ <- assertIO(FriendshipTable.allowed(c, x, id, AccessMode.Write, expired), false)
@@ -324,50 +304,42 @@ final class RelationshipSpec extends munit.CatsEffectSuite:
     yield ()
   }
 
-  test("回执键隔离用途，按最近一次真实搭话计数，业务拒绝后不留回执和开场白") {
+  test("按发起账号和幂等键去重，只计实际 Agent 搭话，事务回滚不留回执") {
     val env = fixture()
-    given SocialRuntime = env.social
     val k = fresh[IdempotencyKey]
     val retry = fresh[IdempotencyKey]
     val at = success(Timestamp.parse("2026-02-18T20:00:00Z"))
-    val scope = InviteScope.Acquaint
     for
       a <- env.register("receipt_sender").map(_.actor)
       x = a.account.id
       y <- write(c => account(c, "receipt_receiver"))
-      payload = Invitation(x, y, InvitationSubject.Acquaint, None).asJson
+      payload = Invitation(x, y, InvitationSubject.Acquaint, None)
       why = CommandError.Conflict(ConflictReason.NotEligible)
       rollback <- env.tx.run[Unit] { c =>
-        val line = GreetingOpenings.prepare(a, success(MessageBody.parse("未提交")), k, at)
         for
-          _ <- SocialInviteReceiptTable.lockKey(c, x, scope, k)
-          _ <- SocialInviteReceiptTable.remember(c, x, scope, k, y.toString, payload, at, Some(y))
-          _ <- GreetingOpenings.stage(c, 50000L, Some(line))
+          _ <- SocialInviteReceiptTable.remember(c, x, k, y, None, at, Some(at))
         yield Left(why)
       }
       _ = assertEquals(rollback, Left(why))
-      _ <- env.social.openings.get.map(v => assert(!v.contains(50000L)))
       _ <- write { c =>
         for
-          _ <- SocialInviteReceiptTable.lockKey(c, x, scope, k)
-          _ <- assertIO(SocialInviteReceiptTable.find(c, x, scope, k, at), None)
-          _ <- assertIO(SocialInviteReceiptTable.remember(c, x, scope, k, y.toString, payload, at, Some(y)), true)
-          _ <- assertIO(SocialInviteReceiptTable.remember(c, x, scope, k, y.toString, payload, at, Some(y)), false)
-          _ <- assertIO(SocialInviteReceiptTable.remember(c, x, scope, retry,
-            y.toString, payload, at.plusSeconds(30), Some(y)), true)
-          _ <- assertIO(SocialInviteReceiptTable.remember(c, x, InviteScope.AgentAct,
-            k, "digest", Json.fromString("Succeeded"), at), true)
+          _ <- assertIO(SocialInviteReceiptTable.find(c, x, k, at), None)
+          _ <- assertIO(SocialInviteReceiptTable.remember(c, x, k, y, None, at, Some(at)), true)
+          _ <- assertIO(SocialInviteReceiptTable.remember(c, x, k, y, None, at, Some(at)), false)
+          _ <- assertIO(SocialInviteReceiptTable.remember(c, x, retry, y, None,
+            at.plusSeconds(30), Some(at.plusSeconds(30))), true)
+          _ <- assertIO(SocialInviteReceiptTable.remember(c, y, k, x, None, at), true)
           _ <- assertIO(SocialInviteReceiptTable.greetedSinceHour(c, x, at.plusSeconds(3600)),
             Map(y -> at.plusSeconds(30)))
           _ <- assertIO(SocialInviteReceiptTable.greetedSinceHour(c, x, at.plusSeconds(3630)),
             Map.empty[AccountId, Timestamp])
-          _ <- assertIO(SocialInviteReceiptTable.find(c, x, scope, k, at.plusSeconds(86400)), None)
-          _ <- assertIO(SocialInviteReceiptTable.remember(c, x, scope, k, y.toString, payload,
+          _ <- assertIO(SocialInviteReceiptTable.find(c, x, k, at.plusSeconds(86400)), None)
+          _ <- assertIO(SocialInviteReceiptTable.remember(c, x, k, y, None,
             at.plusSeconds(86400)), true)
           _ <- SocialInviteReceiptTable.clearOld(c, at.plusSeconds(86400))
-          _ <- assertIO(SocialInviteReceiptTable.find(c, x, InviteScope.AgentAct, k, at), None)
-          _ <- assertIO(SocialInviteReceiptTable.find(c, x, scope, k, at.plusSeconds(86400)),
-            Some(y.toString -> payload))
+          _ <- assertIO(SocialInviteReceiptTable.find(c, y, k, at.plusSeconds(86400)), None)
+          _ <- assertIO(SocialInviteReceiptTable.find(c, x, k, at.plusSeconds(86400)),
+            Some(payload))
         yield ()
       }
     yield ()
@@ -377,7 +349,6 @@ final class RelationshipSpec extends munit.CatsEffectSuite:
     val env = fixture()
     given Transactions = env.tx
     given WorldRuntime = env.world
-    given SocialRuntime = env.social
     given RealtimeRuntime = env.realtime
     given KeyedLocks[ConversationId] = env.locks
     val flags = success(MessageBody.parse("讨论课题"))
@@ -395,7 +366,7 @@ final class RelationshipSpec extends munit.CatsEffectSuite:
           _ <- people.zipWithIndex.traverse_ { case (other, index) =>
             val chat = fresh[ConversationId]
             for
-              _ <- ConversationTable.create(c, chat, ConversationCategory.Direct, now)
+              _ <- ConversationTable.create(c, chat, ConversationKind.Direct, now)
               _ <- FriendshipTable.befriend(c, id, other, chat, now, now.plusSeconds(3600))
               _ <-
                 if index < limit - 1 then assertIO(FriendshipTable.promote(c, id, other, now), true)

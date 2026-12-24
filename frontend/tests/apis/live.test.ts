@@ -1,32 +1,32 @@
 import { it } from 'vitest'
-import { TileSchema } from '../../src/apis/world/objects/Tile'
+import { TileSchema } from '../../src/objects/world/Tile'
 import assert from 'node:assert/strict'
-import {applyServerFrame, disconnected} from '../../src/features/world/functions/applyServerFrame'
-import {decodeFrame, openWorldSocket} from '../../src/apis/realtime/openWorldSocket'
+import {applyServerFrame, disconnected} from '../../src/pages/functions/world/applyServerFrame'
+import {decodeFrame, openWorldSocket} from '../../src/system/api/realtime/openWorldSocket'
 import {delegationFailure, gateLines, worldControl} from '../../src/pages/WorldPage/functions/control/worldControl'
-import {bindLiveWorld, getLiveWorldSnap, senderFor, invalidatePilot} from '../../src/features/world/stores/liveWorldStore'
+import {bindLiveWorld, getLiveWorldSnap, senderFor, invalidatePilot} from '../../src/pages/stores/world/liveWorldStore'
 import {finishTravel, selectTravel, travelBusy, travelLease} from '../../src/pages/WorldPage/hooks/travel/useTravel'
 import type {TravelState} from '../../src/pages/WorldPage/objects/TravelState'
-import { AccountIdSchema } from '../../src/apis/identity/objects/AccountId'
-import { PilotLeaseIdSchema } from '../../src/apis/realtime/objects/PilotLeaseId'
-import { type ClientFrame } from '../../src/apis/realtime/objects/apiTypes/ClientFrame'
-import { type ServerFrame } from '../../src/apis/realtime/objects/apiTypes/ServerFrame'
-import { WorldRevisionSchema } from '../../src/apis/world/objects/WorldRevision'
-import { WorldInfoSchema } from '../../src/apis/world/objects/apiTypes/campus/WorldInfo'
-import { AvatarViewSchema } from '../../src/apis/world/objects/avatars/AvatarView'
-import { SelfStatusSchema } from '../../src/apis/world/objects/avatars/SelfStatus'
-import { SceneIdSchema } from '../../src/apis/world/objects/campus/SceneId'
-import { ZoneIdSchema } from '../../src/apis/world/objects/campus/ZoneId'
-import { AgentGateSchema } from '../../src/apis/world/objects/control/AgentGate'
-import { WalkSeqSchema } from '../../src/apis/world/objects/movement/WalkSeq'
+import { AccountIdSchema } from '../../src/objects/identity/AccountId'
+import { PilotLeaseIdSchema } from '../../src/objects/realtime/PilotLeaseId'
+import { type ClientFrame } from '../../src/objects/realtime/apiTypes/ClientFrame'
+import { type ServerFrame } from '../../src/objects/realtime/apiTypes/ServerFrame'
+import { AvatarRevisionSchema } from '../../src/objects/world/AvatarRevision'
+import { WorldInfoSchema } from '../../src/objects/world/apiTypes/WorldInfo'
+import { AvatarViewSchema } from '../../src/objects/world/AvatarView'
+import { SelfStatusSchema } from '../../src/objects/world/SelfStatus'
+import { SceneIdSchema } from '../../src/objects/world/SceneId'
+import { ZoneIdSchema } from '../../src/objects/world/ZoneId'
+import { AgentGateSchema } from '../../src/objects/world/AgentGate'
+import { WalkSeqSchema } from '../../src/objects/world/WalkSeq'
 
 it('握手、换场、接管、换号和旧发送器失效', () => {
   const accountId = AccountIdSchema.parse('f799bc19-d5d4-4326-8df6-282ede6993dd')
   const other = AccountIdSchema.parse('3bf65da6-8279-4252-b697-26e30c7f48b9')
   const lease = PilotLeaseIdSchema.parse('3e4d596e-661d-45e6-ac8c-70eb83326cea')
   const nextLease = PilotLeaseIdSchema.parse('7bbb9353-05ca-4d0d-9614-e140b8de398c')
-  const revision = WorldRevisionSchema.parse('c'.repeat(32))
-  const revision2 = WorldRevisionSchema.parse('d'.repeat(32))
+  const revision = AvatarRevisionSchema.parse('c'.repeat(32))
+  const revision2 = AvatarRevisionSchema.parse('d'.repeat(32))
   const scene = SceneIdSchema.parse('garden')
   const gate = AgentGateSchema.parse({
     presence:{delegation:'Human',scene,revision,worldPages:1},
@@ -36,11 +36,11 @@ it('握手、换场、接管、换号和旧发送器失效', () => {
     release:'rel-'+'e'.repeat(64), maps:[],
     rules:{
       entryCost:20,mpMax:100,mpRegenPerSec:4,mpPerTileWalked:0.5,
-      teleportBaseCost:20,teleportCostPerTile:0.1,teleportMaxCost:60,circleCreateCost:15,
+      teleportBaseCost:20,teleportCostPerTile:0.1,teleportMaxCost:60,circleCreateCost:50,
       acquaintCost:8,messageCost:1,repelCost:10,hpMax:100,hpRegenPerMin:6,repelDamage:25,
       knockoutCooldownSec:300,visionRadius:10,interactRadius:4,repelRadius:3,circleRadius:4,
       walkSpeedTilesPerSec:4,moveMaxSteps:40,inviteTtlSec:600,missedKeepDays:7,pendingRequestCap:20,
-      formingSec:90,settleQuorum:3,scatterGraceSec:30,settledIdleExpireHours:72,
+      proposedSec:60,settleQuorum:3,settledIdleExpireHours:72,
       tempFriendTtlHours:24,wsPingSec:20,connectionTimeoutSec:45,presenceGraceSec:90,
       agentTimeoutSec:60,observeMaxWaitSec:25,promoteMinMessagesEach:3
     }

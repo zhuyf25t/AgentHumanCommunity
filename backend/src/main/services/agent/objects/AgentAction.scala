@@ -7,29 +7,26 @@ import services.identity.objects.{Handle}
 import services.social.objects.{ChannelName, CircleId}
 import services.system.objects.JsonConventions.given
 import services.system.objects.{CommandError, IdempotencyKey, JsonConventions}
-import services.world.objects.{BodyMode, WorldRevision}
+import services.world.objects.{BodyMode, AvatarRevision}
 import sttp.tapir.{Schema, Validator}
 
 enum AgentAction:
-  case Say(to: AgentTarget[ConversationId], text: MessageBody, key: IdempotencyKey)
-  case Greet(to: Handle, key: IdempotencyKey, opening: Option[MessageBody] = None)
-  case Answer(to: AgentTarget[AgentTarget.Invited], accept: Boolean)
+  case Say(to: AgentTarget, text: MessageBody, key: IdempotencyKey)
+  case Acquaint(to: Handle, key: IdempotencyKey)
+  case Answer(to: Handle, accept: Boolean)
   case Promote(to: Handle)
   case DrawCircle(name: ChannelName, key: IdempotencyKey)
   case Join(circle: CircleId)
   case Leave(circle: CircleId)
-  case Body(mode: BodyMode, expected: WorldRevision)
+  case Body(mode: BodyMode, expected: AvatarRevision)
   case Read(conversation: ConversationId)
   case Ask(question: String, options: List[String])
-  case InviteTo(to: Handle, circle: CircleId)
   case Block(to: Handle, reason: String)
 
 object AgentAction:
-  given Encoder[AgentAction] =
-    JsonConventions.omitAbsentFields(ConfiguredEncoder.derived[AgentAction])
-  given Decoder[AgentAction] =
-    JsonConventions.rejectNullFields(
-      ConfiguredDecoder.derived[AgentAction])
+  given Encoder[AgentAction] = ConfiguredEncoder.derived[AgentAction]
+  given Decoder[AgentAction] = ConfiguredDecoder.derived[AgentAction]
+
   private val questionMax = 140
   private val optionMax = 20
   private val optionsMin = 2

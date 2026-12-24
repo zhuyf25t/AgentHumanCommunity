@@ -1,5 +1,5 @@
-import type { CardFace } from "../../../apis/profile/objects/CardFace"
-import type { CardPatch } from "../../../apis/profile/objects/CardPatch"
+import type { CardFace } from "@/objects/profile/CardFace"
+import type { CardPatch } from "@/objects/profile/CardPatch"
 
 type Diff = {
   field: keyof CardPatch

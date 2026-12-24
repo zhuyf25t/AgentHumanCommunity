@@ -2,7 +2,6 @@ package services.profile
 
 import cats.effect.{Deferred, IO}
 import cats.syntax.all.*
-import com.comcast.ip4s.*
 import doobie.Query
 import io.circe.Json
 import io.circe.syntax.*
@@ -14,11 +13,11 @@ import services.identity.objects.{Account, AccountId, Actor, ActorKind, Email, H
 import services.identity.tables.AccountTable
 import services.profile.api.*
 import services.profile.objects.*
-import services.profile.tables.{PlayerCardTable, SkinGrantTable}
+import services.profile.tables.PlayerCardTable
 import services.realtime.api.RealtimeRuntime
 import services.system.{ServerFixtures, TestDatabase}
 import services.system.api.{APIMessage, ArtRuntime, Connection, Transactions}
-import services.system.objects.{AppConfig, CommandError, ConflictReason, DbConfig, DeploymentMode, ForbiddenReason}
+import services.system.objects.{CommandError, ConflictReason, ForbiddenReason}
 
 final class CardSpec extends munit.CatsEffectSuite:
   private val fixture = ResourceSuiteLocalFixture("profile", for
@@ -121,16 +120,17 @@ final class CardSpec extends munit.CatsEffectSuite:
       human <- account("abcdefghijklmnopqrst")
       id = human.account.id
       first <- current(human)
-      self <- success(GetOwnCardMessage(id))
+      self <- success(GetOwnCardByAgentMessage(id))
       _ = assertEquals(self, first)
       _ = assertEquals(first.face.displayName.toString, "abcdefghijklmnop")
       stored <- query(c => c.run(Query[AccountId, Int](
         "SELECT count(*)::int FROM player_cards WHERE account_id = ?").unique(id)))
       _ = assertEquals(stored, 0)
       valid = first.face.copy(tags = tags("a", "b", "c", "d", "e", "f", "g", "h"),
-        college = Some(parse(College.parse("建筑学院"))), campusIdentity = Some(CampusIdentity.Staff),
         about = Some(parse(CardAbout.parse("自我介绍"))))
       saved <- success(save(human, first, valid))
+      aboutOnly <- success(BrowseDirectoryMessage(None, Some(parse(DirectorySearchTerm.parse("自我介绍")))))
+      _ = assert(!aboutOnly.cards.exists(_.accountId == id))
       _ <- List(valid.tags ++ tags("i"), tags("a", " a ")).traverse_ { items =>
         tx.run(save(human, saved, valid.copy(tags = items))).map(result =>
           assertEquals(result, Left(CommandError.Invalid("tags", "Too many or duplicate tags"))))
@@ -142,8 +142,6 @@ final class CardSpec extends munit.CatsEffectSuite:
       _ <- success(save(human, saved, first.face))
       after <- current(human)
       _ = assertEquals(after, first)
-      college <- success(BrowseDirectoryMessage(None, Some(parse(DirectorySearchTerm.parse("建筑学院")))))
-      _ = assertEquals(college.cards, Nil)
     yield ()
   }
 
@@ -232,31 +230,16 @@ final class CardSpec extends munit.CatsEffectSuite:
     yield ()
   }
 
-  test("同一图集的授权按账号过滤，撤销同时恢复穿着，保留文字和其他账号") {
+  test("全部账号都能用目录中的形象，两种换装入口都拒绝未知编号") {
     for
-      owner <- account("licensed")
-      other <- account("unlicensed")
-      snapshot <- art.read
-      catalog = snapshot.skins
-      grant = GrantSkinMessage(owner.account.handle, owl, catalog)
-      revoke = RevokeSkinMessage(owner.account.handle, owl, catalog)
-      list = ListSkinsMessage(owner.account.id)
-      initial <- success(list)
-      _ = assert(initial.exists(_.id == default))
-      _ = assert(!initial.exists(_.id == owl))
-      _ <- success(grant)
-      _ <- success(grant)
-      choices <- success(list)
-      _ = assert(choices.exists(_.id == owl))
+      owner <- account("owl_owner")
+      other <- account("owl_peer")
+      choices <- success(ListSkinsMessage())
+      _ = assert(choices.exists(_.id == default) && choices.exists(_.id == owl))
       _ = assert(!choices.asJson.noSpaces.contains("access"))
-      noLicense <- success(ListSkinsMessage(other.account.id))
-      _ = assertEquals(noLicense, initial)
-      otherCard <- current(other)
-      invalid = CommandError.Invalid("skinId", "Skin is unavailable")
-      denied <- tx.run(save(other, otherCard, otherCard.face.copy(skinId = owl)))
-      _ = assertEquals(denied, Left(invalid))
-      deniedChange <- tx.run(change(other, default, owl))
-      _ = assertEquals(deniedChange, Left(invalid))
+      first <- current(other)
+      edited <- success(save(other, first, first.face.copy(skinId = owl)))
+      _ = assertEquals(edited.face.skinId, owl)
       paused <- tx.run(change(agent(owner), default, owl))
       _ = assert(paused.left.exists {
         case CommandError.Paused(reasons) => reasons.nonEmpty
@@ -267,140 +250,29 @@ final class CardSpec extends munit.CatsEffectSuite:
       _ <- success(save(owner, original, face))
       dressed <- success(change(owner, default, owl))
       _ = assertEquals(dressed.face, face.copy(skinId = owl))
-      fault <- query { c =>
-        AccountTable.lock(c, owner.account.id) *>
-          SkinGrantTable.revoke(c, owner.account.id, owl) *>
-          IO.raiseError[Unit](new IllegalStateException("Revocation interrupted"))
-      }.attempt
-      _ = assert(fault.isLeft)
-      intact <- success(list)
-      _ = assertEquals(intact, choices)
-      worn <- current(owner)
-      _ = assertEquals(worn, dressed)
-      _ <- success(revoke)
-      reset <- current(owner)
-      _ = assertEquals(reset.face, face)
-      stale <- tx.run(save(owner, dressed, dressed.face.copy(bio = text("过期保存"))))
-      _ = assertEquals(stale, Left(CommandError.Conflict(ConflictReason.CardChanged)))
-      revoked <- success(list)
-      _ = assertEquals(revoked, initial)
-      retry <- tx.run(change(owner, default, owl))
-      _ = assertEquals(retry, Left(invalid))
-      _ <- success(change(owner, default, runner))
-      _ <- success(revoke)
-      untouched <- current(owner)
-      _ = assertEquals(untouched.face, face.copy(skinId = runner))
-      same <- current(other)
-      _ = assertEquals(same, otherCard)
+      same <- success(change(owner, owl, owl))
+      _ = assertEquals(same, dressed)
+      stale <- tx.run(change(owner, default, runner))
+      _ = assertEquals(stale, Left(CommandError.Conflict(ConflictReason.SkinChanged)))
+      absent = parse(SkinId.parse("not-in-catalog"))
+      invalid = CommandError.Invalid("skinId", "Skin is unavailable")
+      full <- tx.run(save(owner, dressed, dressed.face.copy(skinId = absent)))
+      _ = assertEquals(full, Left(invalid))
+      single <- tx.run(change(owner, owl, absent))
+      _ = assertEquals(single, Left(invalid))
+      _ <- assertIO(current(owner), dressed)
+      _ <- success(change(owner, owl, default))
+      _ <- assertIO(current(other), edited)
     yield ()
   }
 
-  test("受限清理只修改未获授权者，重复清理、下架和公开款清除历史授权均安全") {
-    def access(catalog: SkinCatalog, value: SkinAccess): SkinCatalog =
-      SkinCatalog(catalog.entries.map(e => if e.skin.id == owl then e.copy(access = value) else e))
+  test("并发更换同一套形象时，仅一项能命中原值") {
     for
-      a <- account("keepoutfit")
-      b <- account("needreset")
-      snapshot <- art.read
-      catalog = snapshot.skins
-      retired = access(catalog, SkinAccess.Retired)
-      public = access(catalog, SkinAccess.Public)
-      _ <- success(GrantSkinMessage(a.account.handle, owl, catalog))
-      _ <- success(change(a, default, owl))
-      base <- current(b)
-      // 此时乙仍穿着旧公开款。模拟换版前已存在的穿着，不向用户提供越权入口。
-      _ <- query(c => AccountTable.lock(c, b.account.id) *>
-        PlayerCardTable.updateSkin(c, b.account.id, owl))
-      refuse <- tx.run(ReconcileSkinsMessage(catalog, Set(owl, default)))
-      _ = assertEquals(refuse, Left(CommandError.Conflict(ConflictReason.MaintenanceRequired)))
-      unchanged <- current(b)
-      _ = assertEquals(unchanged.face.skinId, owl)
-      _ <- success(ReconcileSkinsMessage(catalog, Set(owl)))
-      _ <- success(ReconcileSkinsMessage(catalog, Set(owl)))
-      reset <- current(b)
-      keep <- current(a)
-      _ = assertEquals(reset, base)
-      _ = assertEquals(keep.face.skinId, owl)
-      _ <- success(RevokeSkinMessage(a.account.handle, owl, public))
-      stillPublic <- current(a)
-      _ = assertEquals(stillPublic, keep)
-      _ <- success(RevokeSkinMessage(a.account.handle, owl, retired))
-      stillRetired <- current(a)
-      _ = assertEquals(stillRetired, keep)
-      refused <- tx.run(GrantSkinMessage(a.account.handle, owl, retired))
-      _ = assert(refused.isLeft)
-      _ <- success(GrantSkinMessage(a.account.handle, owl, catalog))
-      _ <- success(RevokeSkinMessage(a.account.handle, owl, retired))
-      historical <- current(a)
-      _ = assertEquals(historical.face.skinId, default)
-    yield ()
-  }
-
-  test("换装和撤销竞争同一账号锁，两种提交顺序都不能留下无授权的穿着") {
-    def ordered[A, B](
-      first: APIMessage[Either[CommandError, A]],
-      second: APIMessage[Either[CommandError, B]]
-    ): IO[(Either[CommandError, A], Either[CommandError, B])] =
-      for
-        acquired <- Deferred[IO, Unit]
-        release <- Deferred[IO, Unit]
-        a <- tx.run(InTransaction[A](c =>
-          first.plan(c).flatTap(_ => acquired.complete(()) *> release.get))).start
-        _ <- acquired.get.timeout(10.seconds)
-        b <- tx.run(second).start
-        _ <- release.complete(())
-        pair <- (a.joinWithNever, b.joinWithNever).tupled
-      yield pair
-
-    for
-      human <- account("skinrace")
-      release <- art.read
-      grant = GrantSkinMessage(human.account.handle, owl, release.skins)
-      revoke = RevokeSkinMessage(human.account.handle, owl, release.skins)
-      dress = change(human, default, owl)
-      _ <- success(grant)
-      first <- ordered(dress, revoke)
-      _ = assert(first._1.isRight && first._2.isRight)
-      reset <- current(human)
-      _ = assertEquals(reset.face.skinId, default)
-      _ <- success(grant)
-      second <- ordered(revoke, dress)
-      _ = assert(second._1.isRight)
-      _ = assertEquals(second._2, Left(CommandError.Invalid("skinId", "Skin is unavailable")))
-      unchanged <- current(human)
-      _ = assertEquals(unchanged, reset)
-    yield ()
-  }
-
-  test("皮肤维护中阻止读写名片，仍可在同一发布周期列出当前可选项") {
-    // 只引导只读包，刻意不运行维护。数据库仍使用本套件的临时实例。
-    val config = AppConfig(ipv4"127.0.0.1", port"8080", "http://localhost:5173",
-      DbConfig("", "", ""), cookieSecure = false, assetRoot = None, rateUnauthPerMin = 10,
-      mode = DeploymentMode.Development, trustProxy = false, serveWeb = false, inviteRequired = false)
-    ArtRuntime.bootstrap(config, tx).use { fresh =>
-      val busy = CommandError.Conflict(ConflictReason.MaintenanceRequired)
-      for
-        owner <- account("pinning")
-        id = owner.account.id
-        saved <- current(owner)
-        blocked <- tx.run(GetCardMessage(id)(using fresh))
-        _ = assertEquals(blocked, Left(busy))
-        patch = CardPatch(None, Some(FieldChange(text(""), text("审批"))), None, None)
-        denied <- tx.run(ProposeCardMessage(agent(owner), patch, "理由")(using fresh))
-        _ = assertEquals(denied, Left(busy))
-        pending <- success(GetProposalsMessage(owner))
-        _ = assertEquals(pending, Nil)
-        old <- success(ListSkinsMessage(id)(using fresh))
-        _ = assert(!old.exists(_.id == owl))
-        snapshot <- art.read
-        _ <- success(GrantSkinMessage(owner.account.handle, owl, snapshot.skins))
-        choices <- success(ListSkinsMessage(id)(using fresh))
-        _ = assert(choices.exists(_.id == owl))
-        _ <- success(RevokeSkinMessage(owner.account.handle, owl, snapshot.skins))
-        after <- success(ListSkinsMessage(id)(using fresh))
-        _ = assertEquals(after, old)
-        unchanged <- current(owner)
-        _ = assertEquals(unchanged, saved)
-      yield ()
-    }
+      user <- account("skin_race")
+      pair <- (tx.run(change(user, default, owl)), tx.run(change(user, default, runner))).parTupled
+      results = List(pair._1, pair._2)
+      _ = assertEquals(results.count(_.isRight), 1)
+      _ = assert(results.contains(Left(CommandError.Conflict(ConflictReason.SkinChanged))))
+      stored <- current(user)
+    yield assertEquals(results.collect { case Right(card) => card }, List(stored))
   }

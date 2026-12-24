@@ -3,13 +3,13 @@ package services.realtime.objects
 import io.circe.syntax.*
 import io.circe.{Decoder, DecodingFailure, Encoder, HCursor, Json, JsonObject}
 import services.system.objects.JsonConventions.given
-import services.world.objects.{AgentGate, AvatarView, SelfStatus, WalkSeq, WorldInfo, WorldRevision}
+import services.world.objects.{AgentGate, AvatarView, SelfStatus, WalkSeq, WorldInfo, AvatarRevision}
 import sttp.tapir.{Schema}
 
 enum ServerFrame:
   case Welcome(grant: PageGrant, info: WorldInfo, gate: AgentGate)
-  case Roster(revision: WorldRevision, avatars: List[AvatarView])
-  case Status(revision: WorldRevision, self: SelfStatus, resolvedThrough: Option[WalkSeq])
+  case Roster(revision: AvatarRevision, avatars: List[AvatarView])
+  case Status(revision: AvatarRevision, self: SelfStatus, resolvedThrough: Option[WalkSeq])
   case GateChanged(gate: AgentGate)
   case RoleChanged(grant: PageGrant)
   case CampusChanged
@@ -62,14 +62,14 @@ object ServerFrame:
         only("role", "lease").flatMap(_ => PageGrant.read(c).map(RoleChanged.apply))
       case "Roster" => for
         _ <- only("revision", "avatars")
-        rev <- c.get[WorldRevision]("revision")
+        rev <- c.get[AvatarRevision]("revision")
         avatars <- c.get[List[AvatarView]]("avatars")
         _ <- Either.cond(validRoster(avatars), (),
           DecodingFailure("Duplicate account or mixed scenes in roster", c.downField("avatars").history))
       yield Roster(rev, avatars)
       case "Status" => for
         _ <- only("revision", "self", "resolvedThrough")
-        rev <- c.get[WorldRevision]("revision")
+        rev <- c.get[AvatarRevision]("revision")
         self <- c.get[SelfStatus]("self")
         through <- readThrough(c)
       yield Status(rev, self, through)

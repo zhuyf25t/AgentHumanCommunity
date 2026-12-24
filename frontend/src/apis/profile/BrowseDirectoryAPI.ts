@@ -1,9 +1,9 @@
 // 由 scripts/generateApis.ts 根据公开契约生成，修改契约后运行 npm run gen:api。
-import type { Outcome } from '../../platform/http/Outcome'
-import { sendRequest } from '../../platform/http/sendRequest'
-import type { DirectoryPage } from './objects/apiTypes/DirectoryPage'
-import type { DirectorySearchTerm } from './objects/apiTypes/DirectorySearchTerm'
-import type { Handle } from '../identity/objects/Handle'
+import type { Outcome } from '../../system/api/Outcome'
+import { sendRequest } from '../../system/api/sendRequest'
+import type { DirectoryPage } from '../../objects/profile/apiTypes/DirectoryPage'
+import type { DirectorySearchTerm } from '../../objects/profile/apiTypes/DirectorySearchTerm'
+import type { Handle } from '../../objects/identity/Handle'
 
 // GET /api/v1/profile/directory
 export class BrowseDirectoryAPI {

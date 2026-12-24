@@ -22,7 +22,7 @@ private[world] final class WorldEdit private (
 ):
   private[world] def now: IO[Timestamp] = sampledTime
   private[world] def locked: IO[Set[AccountId]] = held.get
-  private[world] def rotated(id: AccountId): IO[Boolean] = changes.get.map(_.revisions.contains(id))
+  private[world] def revisionChanged(id: AccountId): IO[Boolean] = changes.get.map(_.revisions.contains(id))
 
   private[world] def lock(connection: Connection, accounts: Set[AccountId]): IO[Unit] =
     held.get.flatMap { current =>
@@ -172,10 +172,10 @@ private[world] final class WorldEdit private (
       _ <- WorldRecords.save(connection, id, AvatarProjection.record(Vitals.settle(avatar, now, world.rules), record))
       removed <- change((_, _) => Right((Map(id -> None), ())))
       _ <- IO.fromEither(removed.leftMap(e => new IllegalStateException(e.toString)))
-      _ <- rotate(id)
+      _ <- renewRevision(id)
     yield ()
 
-  private[world] def rotate(account: AccountId): IO[WorldRevision] =
+  private[world] def renewRevision(account: AccountId): IO[AvatarRevision] =
     for
       revision <- WorldEdit.fresh
       state <- view
@@ -194,7 +194,7 @@ private[world] final class WorldEdit private (
   private[world] def setManualUntil(account: AccountId, until: Option[Timestamp]): IO[Unit] =
     changes.update(c => c.copy(leases = c.leases.updated(account, until)))
 
-  private[world] def renew(id: AccountId, at: Timestamp): IO[Unit] =
+  private[world] def renewManualControl(id: AccountId, at: Timestamp): IO[Unit] =
     view.flatMap(_.manualUntil.get(id).filter(at.isBefore).traverse_ { previous =>
       setManualUntil(id, Some(summon[Ordering[Timestamp]].max(previous, at.plusSeconds(20L))))
     })
@@ -223,7 +223,7 @@ private[world] final class WorldEdit private (
 private[world] object WorldEdit:
   private final case class Changes(
     avatars: Map[AccountId, Option[OnlineAvatar]] = Map.empty,
-    revisions: Map[AccountId, WorldRevision] = Map.empty,
+    revisions: Map[AccountId, AvatarRevision] = Map.empty,
     leases: Map[AccountId, Option[Timestamp]] = Map.empty,
     seen: Map[AccountId, Timestamp] = Map.empty,
     circles: Map[CircleId, Option[CircleLandmark]] = Map.empty
@@ -243,9 +243,9 @@ private[world] object WorldEdit:
         landmarks = patch(state.landmarks, circles)
       )
 
-  private[world] def fresh: IO[WorldRevision] =
+  private[world] def fresh: IO[AvatarRevision] =
     IO(UUID.randomUUID().toString.replace("-", "")).flatMap { raw =>
-      IO.fromEither(WorldRevision.parse(raw).leftMap(msg => new IllegalStateException(msg)))
+      IO.fromEither(AvatarRevision.parse(raw).leftMap(msg => new IllegalStateException(msg)))
     }
 
   private[world] def clock: IO[Timestamp] = IO.realTimeInstant.map(Timestamp.fromInstant)

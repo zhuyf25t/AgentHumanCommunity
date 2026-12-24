@@ -1,5 +1,5 @@
-import { type AccountId } from '../../../apis/identity/objects/AccountId'
-import { type AvatarView } from '../../../apis/world/objects/avatars/AvatarView'
+import { type AccountId } from '@/objects/identity/AccountId'
+import { type AvatarView } from '@/objects/world/AvatarView'
 
 export type Nearby = {
   accountId: AccountId

@@ -83,9 +83,9 @@ async function checkContracts(archive){
   const operations=Object.entries(spec.paths).flatMap(([path,item])=>
     Object.entries(item).filter(([method])=>/^(get|post|put|patch|delete)$/.test(method))
       .map(([method,value])=>({path,method,value})))
-  assert.equal(operations.length,69,'HTTP operation count')
-  assert.equal(new Set(operations.map(o=>o.value.operationId)).size,69,'operationId must be unique')
-  assert.equal(operations.filter(o=>o.value['x-web']===true).length,62,'browser API count')
+  assert.equal(operations.length,67,'HTTP operation count')
+  assert.equal(new Set(operations.map(o=>o.value.operationId)).size,67,'operationId must be unique')
+  assert.equal(operations.filter(o=>o.value['x-web']===true).length,60,'browser API count')
   const tools=operations.filter(o=>o.value.tags?.includes('agent-tool'))
   assert.equal(tools.length,15,'Agent HTTP count')
   assert.ok(tools.some(o=>o.path.endsWith('/world/portal')&&o.method==='post'))

@@ -1,8 +1,8 @@
 import { useLayoutEffect, useMemo, useRef, type PointerEvent } from 'react'
-import type { ZoneId } from '@/apis/world/objects/campus/ZoneId'
-import type { AtlasArt } from './atlasArt'
-import { zoneSpot } from './atlasLayout'
-import { useElementSize } from './useElementSize'
+import type { ZoneId } from '@/objects/world/ZoneId'
+import type { AtlasArt } from './hooks/atlasArt'
+import { zoneSpot } from './functions/atlasLayout'
+import { useElementSize } from './hooks/useElementSize'
 
 type Point = { readonly x: number; readonly y: number }
 

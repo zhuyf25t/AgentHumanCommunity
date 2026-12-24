@@ -92,7 +92,7 @@ export function canonical(value) {
       if (new Set(options).size !== options.length) throw new InputError('options 不能重复')
       return [name,options]
     }
-    if (typeof item === 'string' && ['text','reason','opening','why','bio','name','about','question'].includes(name)) {
+    if (typeof item === 'string' && ['text','reason','why','bio','name','about','question'].includes(name)) {
       const normalized = trimText(item)
       if (name === 'about' && item && !normalized) throw new InputError('about 不能只含空白')
       return [name, normalized]

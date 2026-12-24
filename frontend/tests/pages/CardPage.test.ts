@@ -2,35 +2,35 @@
 import { createElement, type ReactNode } from "react"
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vitest"
-import { CardProposalSchema } from "../../src/apis/agent/objects/owner/CardProposal"
-import { DecideProposalAPI } from "../../src/apis/agent/proposals/DecideProposalAPI"
-import { GetProposalsAPI } from "../../src/apis/agent/proposals/GetProposalsAPI"
+import { CardProposalSchema } from "../../src/objects/agent/CardProposal"
+import { DecideProposalAPI } from "../../src/apis/agent/DecideProposalAPI"
+import { GetProposalsAPI } from "../../src/apis/agent/GetProposalsAPI"
 import { GetCardAPI } from "../../src/apis/profile/GetCardAPI"
 import { PutCardAPI } from "../../src/apis/profile/PutCardAPI"
-import { CardFaceSchema } from "../../src/apis/profile/objects/CardFace"
-import { CardPatchSchema } from "../../src/apis/profile/objects/CardPatch"
-import type { PlayerCard } from "../../src/apis/profile/objects/PlayerCard"
-import { SkinSchema } from "../../src/apis/profile/objects/skins/Skin"
-import { ChangeSkinAPI } from "../../src/apis/profile/skins/ChangeSkinAPI"
-import { ListSkinsAPI } from "../../src/apis/profile/skins/ListSkinsAPI"
-import { clearCards, getCardsSnap } from "../../src/features/profile/stores/cardStore"
+import { CardFaceSchema } from "../../src/objects/profile/CardFace"
+import { CardPatchSchema } from "../../src/objects/profile/CardPatch"
+import type { PlayerCard } from "../../src/objects/profile/PlayerCard"
+import { SkinSchema } from "../../src/objects/profile/Skin"
+import { ChangeSkinAPI } from "../../src/apis/profile/ChangeSkinAPI"
+import { ListSkinsAPI } from "../../src/apis/profile/ListSkinsAPI"
+import { clearCards, getCardsSnap } from "../../src/pages/stores/profile/cardStore"
 import CardPage from "../../src/pages/CardPage"
 import { cardDraft, hasCardEdits, projectCard, sameFace, validateCard } from "../../src/pages/CardPage/functions/cardForm"
 import { draftEdits, mergeDraft } from "../../src/pages/CardPage/functions/draftEdits"
 import { proposalDiff } from "../../src/pages/CardPage/functions/proposalDiff"
-import { useCardPage } from "../../src/pages/CardPage/useCardPage"
-import type { Outcome } from "../../src/platform/http/Outcome"
+import { useCardPage } from "../../src/pages/CardPage/hooks/useCardPage"
+import type { Outcome } from "../../src/system/api/Outcome"
 import { card, deferred, me, now, offline, ok, pageFixture, tick } from "./webPeopleFixture"
 
-vi.mock("../../src/platform/art/resources", () => ({
+vi.mock("../../src/system/art/resources", () => ({
   readAssets: () => null, subscribeAssets: () => () => {}
 }))
-vi.mock("../../src/platform/art/spriteAtlas", () => ({
+vi.mock("../../src/system/art/spriteAtlas", () => ({
   readSpriteAtlas: () => null, subscribeSpriteAtlas: () => () => {}
 }))
-vi.mock("../../src/features/profile/components/SpriteFace", () => ({ SpriteFace: () => null }))
-vi.mock("../../src/app/navigation/HubLayout", () => ({ HubLayout: ({ children }: { children: ReactNode }) => children }))
-vi.mock("../../src/app/navigation/HubContent", () => ({ HubContent: ({ children }: { children: ReactNode }) => children }))
+vi.mock("../../src/pages/components/profile/SpriteFace", () => ({ SpriteFace: () => null }))
+vi.mock("../../src/pages/components/navigation/HubLayout", () => ({ HubLayout: ({ children }: { children: ReactNode }) => children }))
+vi.mock("../../src/pages/components/navigation/HubContent", () => ({ HubContent: ({ children }: { children: ReactNode }) => children }))
 
 pageFixture()
 afterEach(clearCards)
@@ -150,7 +150,7 @@ it("uses only ChangeSkin for a skin change, rejects concurrent decisions and ign
   expect(getCardsSnap().get(me.id)).toMatchObject({ kind: "known", card: wearing })
 })
 
-it("does not let unchanged assets substitute for a fresh grant check", async () => {
+it("refreshes the shared catalog before saving a draft with a different skin", async () => {
   const { skins, get, save, changeSkin } = setup()
   const { result } = renderHook(() => useCardPage(me.id))
   await tick()
@@ -244,9 +244,8 @@ it("focuses invalid tags, keeps text edits when skin lookup fails, and saves the
 
 it("compares original fields and tags in order, normalizes optional fields and validates Unicode length", () => {
   const seed = cardDraft(card.face)
-  const values = projectCard({ ...seed, college: " ", about: " ", displayName: "书🌱".repeat(8) }, card.face)
+  const values = projectCard({ ...seed, about: " ", displayName: "书🌱".repeat(8) }, card.face)
   expect(values.tags).toEqual(["桌游 社"])
-  expect(values).not.toHaveProperty("college")
   expect(values).not.toHaveProperty("about")
   expect(validateCard(values, card.face.skinId, []).kind).toBe("valid")
   const changed = projectCard({ ...seed, displayName: values.displayName + "字", tags: "园艺，跑步 园艺" }, card.face)

@@ -163,18 +163,17 @@ export function emitApi(operation: BrowserOperation): string {
   }
   if (body || parameters.length) {
     const input = body ? valueType(body, refs) : '{ ' + parameters.map(({name, required, schema}) => {
-      const type = operationId === 'GetGlobalChat' && name === 'after' ? '0 | GlobalSeq' : valueType(schema, refs)
+      const type = valueType(schema, refs)
       return `readonly ${name}${required ? '' : '?'}: ${type}`
     }).join('; ') + ' }'
     args.push(`private readonly input: ${input}`)
     request.push('input: this.input')
   }
   const imports = [
-    `import type { Outcome } from '${relativeImport(from, 'src/platform/http/Outcome')}'`,
-    `import { sendRequest } from '${relativeImport(from, 'src/platform/http/sendRequest')}'`,
+    `import type { Outcome } from '${relativeImport(from, 'src/system/api/Outcome')}'`,
+    `import { sendRequest } from '${relativeImport(from, 'src/system/api/sendRequest')}'`,
     ...[...refs].sort().map(name => `import type { ${name} } from '${relativeImport(from, modelPath(name))}'`)
   ]
-  if (operationId === 'GetGlobalChat') imports.push(`import type { GlobalSeq } from '${relativeImport(from, modelPath('GlobalLine'))}'`)
   const constructor = args.length ? `  constructor(\n    ${args.join(',\n    ')}\n  ) {}\n\n` : ''
   return `${marker}
 ${imports.join('\n')}
@@ -233,8 +232,6 @@ export function emitOperations(operations: readonly BrowserOperation[]): string 
   })
   const modules = [...imports].sort().map(name =>
     `import { ${name}Schema } from '${relativeImport(operationsPath, modelPath(name))}'`)
-  if (operations.some(op => op.operationId === 'GetGlobalChat')) modules.push(
-    `import { GlobalSeqSchema } from '${relativeImport(operationsPath, modelPath('GlobalLine'))}'`)
   return `${marker}
 import { z } from 'zod/v3'
 ${modules.join('\n')}

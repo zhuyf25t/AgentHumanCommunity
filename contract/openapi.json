@@ -629,7 +629,7 @@
           "agent-tool"
         ],
         "summary" : "等到有判断价值的事件再返回视图",
-        "description" : "等待当前账号的事件，返回摘要和最新视图。首次从 0 开始，继续等待时使用上次的代次与游标。",
+        "description" : "等待当前账号的事件，返回摘要和最新视图。首次从 0 开始，将上次返回的 cursor 作为下次的 after。",
         "x-web" : false,
         "security" : [
           {
@@ -647,14 +647,6 @@
               "minimum" : 0,
               "format" : "int64",
               "type" : "integer"
-            }
-          },
-          {
-            "name" : "epoch",
-            "in" : "query",
-            "required" : false,
-            "schema" : {
-              "$ref" : "#/components/schemas/EventEpoch"
             }
           },
           {
@@ -995,18 +987,7 @@
             "in" : "query",
             "required" : false,
             "schema" : {
-              "maximum" : 9007199254740991,
-              "minimum" : 0,
-              "format" : "int64",
-              "type" : "integer"
-            }
-          },
-          {
-            "name" : "epoch",
-            "in" : "query",
-            "required" : false,
-            "schema" : {
-              "$ref" : "#/components/schemas/GlobalEpoch"
+              "$ref" : "#/components/schemas/GlobalLineId"
             }
           }
         ],
@@ -1062,7 +1043,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/GlobalSay"
+                "$ref" : "#/components/schemas/GlobalTextByJSON"
               }
             }
           }
@@ -1097,7 +1078,7 @@
         "tags" : [
           "community"
         ],
-        "summary" : "统计本人所在场景的地图人群",
+        "summary" : "统计本人所在场景的其他玩家",
         "x-web" : true,
         "security" : [
           {
@@ -1107,43 +1088,11 @@
         ],
         "responses" : {
           "200" : {
-            "description" : "统计本人所在场景的地图人群",
+            "description" : "统计本人所在场景的其他玩家",
             "content" : {
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/CrowdMap"
-                }
-              }
-            }
-          },
-          "default" : {
-            "description" : "请求被拒绝",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/CommandError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/community/info" : {
-      "get" : {
-        "operationId" : "GetCommunityInfo",
-        "tags" : [
-          "community"
-        ],
-        "summary" : "公开注册是否需要邀请码",
-        "x-web" : true,
-        "responses" : {
-          "200" : {
-            "description" : "公开注册是否需要邀请码",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/CommunityInfo"
                 }
               }
             }
@@ -1199,65 +1148,6 @@
         "responses" : {
           "204" : {
             "description" : "举报一名玩家或一条仍在窗口内的全服消息"
-          },
-          "default" : {
-            "description" : "请求被拒绝",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/CommandError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/community/visibility" : {
-      "put" : {
-        "operationId" : "SetVisibility",
-        "tags" : [
-          "community"
-        ],
-        "summary" : "设置本人是否参与人群统计",
-        "x-web" : true,
-        "security" : [
-          {
-            "sessionCookie" : [
-            ]
-          }
-        ],
-        "parameters" : [
-          {
-            "name" : "X-AHC-CSRF",
-            "in" : "header",
-            "required" : true,
-            "schema" : {
-              "type" : "string",
-              "const" : "1"
-            }
-          }
-        ],
-        "requestBody" : {
-          "required" : true,
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/Visibility"
-              }
-            }
-          }
-        },
-        "responses" : {
-          "200" : {
-            "description" : "设置本人是否参与人群统计",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/Visibility"
-                }
-              }
-            }
           },
           "default" : {
             "description" : "请求被拒绝",
@@ -1927,7 +1817,7 @@
     },
     "/api/v1/profile/self-card" : {
       "get" : {
-        "operationId" : "GetOwnCard",
+        "operationId" : "GetOwnCardByAgent",
         "tags" : [
           "profile"
         ],
@@ -1970,8 +1860,8 @@
           "profile",
           "agent-tool"
         ],
-        "summary" : "查询本账号可选的皮肤与系列",
-        "description" : "主人和已配对 Agent 查询同一账号的可选皮肤。不同账号持有的受限款可以不同。",
+        "summary" : "查询全部皮肤与系列",
+        "description" : "所有账号使用同一份皮肤目录。",
         "x-web" : true,
         "security" : [
           {
@@ -1985,7 +1875,7 @@
         ],
         "responses" : {
           "200" : {
-            "description" : "查询本账号可选的皮肤与系列",
+            "description" : "查询全部皮肤与系列",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -2068,7 +1958,7 @@
         "tags" : [
           "social"
         ],
-        "summary" : "在脚下画圈并邀请在场玩家",
+        "summary" : "在脚下创建圈子",
         "x-web" : true,
         "security" : [
           {
@@ -2099,70 +1989,11 @@
         },
         "responses" : {
           "200" : {
-            "description" : "在脚下画圈并邀请在场玩家",
+            "description" : "在脚下创建圈子",
             "content" : {
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/Circle"
-                }
-              }
-            }
-          },
-          "default" : {
-            "description" : "请求被拒绝",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/CommandError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/social/circle/invite" : {
-      "post" : {
-        "operationId" : "InviteCircle",
-        "tags" : [
-          "social"
-        ],
-        "summary" : "邀请视野中的玩家入圈",
-        "x-web" : true,
-        "security" : [
-          {
-            "sessionCookie" : [
-            ]
-          }
-        ],
-        "parameters" : [
-          {
-            "name" : "X-AHC-CSRF",
-            "in" : "header",
-            "required" : true,
-            "schema" : {
-              "type" : "string",
-              "const" : "1"
-            }
-          }
-        ],
-        "requestBody" : {
-          "required" : true,
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/CircleInviteRequest"
-              }
-            }
-          }
-        },
-        "responses" : {
-          "200" : {
-            "description" : "邀请视野中的玩家入圈",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/Invitation"
                 }
               }
             }
@@ -2186,7 +2017,7 @@
         "tags" : [
           "social"
         ],
-        "summary" : "现场加入开放黄圈",
+        "summary" : "现场加入接纳中或已固定的圈子",
         "x-web" : true,
         "security" : [
           {
@@ -2210,14 +2041,14 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/CircleRequest"
+                "$ref" : "#/components/schemas/CircleMembershipRequest"
               }
             }
           }
         },
         "responses" : {
           "200" : {
-            "description" : "现场加入开放黄圈",
+            "description" : "现场加入接纳中或已固定的圈子",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -2269,7 +2100,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/CircleRequest"
+                "$ref" : "#/components/schemas/CircleMembershipRequest"
               }
             }
           }
@@ -2315,65 +2146,6 @@
                   "items" : {
                     "$ref" : "#/components/schemas/Circle"
                   }
-                }
-              }
-            }
-          },
-          "default" : {
-            "description" : "请求被拒绝",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/CommandError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/social/circle/openness" : {
-      "post" : {
-        "operationId" : "SetOpenness",
-        "tags" : [
-          "social"
-        ],
-        "summary" : "调整黄圈开放状态",
-        "x-web" : true,
-        "security" : [
-          {
-            "sessionCookie" : [
-            ]
-          }
-        ],
-        "parameters" : [
-          {
-            "name" : "X-AHC-CSRF",
-            "in" : "header",
-            "required" : true,
-            "schema" : {
-              "type" : "string",
-              "const" : "1"
-            }
-          }
-        ],
-        "requestBody" : {
-          "required" : true,
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/CircleOpennessRequest"
-              }
-            }
-          }
-        },
-        "responses" : {
-          "200" : {
-            "description" : "调整黄圈开放状态",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/Circle"
                 }
               }
             }
@@ -2450,72 +2222,13 @@
         }
       }
     },
-    "/api/v1/social/circle/respond" : {
-      "post" : {
-        "operationId" : "RespondCircle",
-        "tags" : [
-          "social"
-        ],
-        "summary" : "回应圈邀请并登记到场",
-        "x-web" : true,
-        "security" : [
-          {
-            "sessionCookie" : [
-            ]
-          }
-        ],
-        "parameters" : [
-          {
-            "name" : "X-AHC-CSRF",
-            "in" : "header",
-            "required" : true,
-            "schema" : {
-              "type" : "string",
-              "const" : "1"
-            }
-          }
-        ],
-        "requestBody" : {
-          "required" : true,
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/CircleRespondRequest"
-              }
-            }
-          }
-        },
-        "responses" : {
-          "200" : {
-            "description" : "回应圈邀请并登记到场",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/Circle"
-                }
-              }
-            }
-          },
-          "default" : {
-            "description" : "请求被拒绝",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/CommandError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/social/circle/save-as-group" : {
       "post" : {
         "operationId" : "SaveAsGroup",
         "tags" : [
           "social"
         ],
-        "summary" : "黄圈创建者发起永久群表决",
+        "summary" : "固定圈创建者发起永久群表决",
         "x-web" : true,
         "security" : [
           {
@@ -2546,7 +2259,7 @@
         },
         "responses" : {
           "200" : {
-            "description" : "黄圈创建者发起永久群表决",
+            "description" : "固定圈创建者发起永久群表决",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -2886,7 +2599,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/GroupRequest"
+                "$ref" : "#/components/schemas/LeaveGroupRequest"
               }
             }
           }
@@ -3765,9 +3478,6 @@
           },
           "key" : {
             "$ref" : "#/components/schemas/IdempotencyKey"
-          },
-          "opening" : {
-            "$ref" : "#/components/schemas/MessageBody"
           }
         },
         "required" : [
@@ -3822,6 +3532,9 @@
       "AgentAction" : {
         "oneOf" : [
           {
+            "$ref" : "#/components/schemas/AgentActionAcquaint"
+          },
+          {
             "$ref" : "#/components/schemas/AgentActionAnswer"
           },
           {
@@ -3835,12 +3548,6 @@
           },
           {
             "$ref" : "#/components/schemas/AgentActionDrawCircle"
-          },
-          {
-            "$ref" : "#/components/schemas/AgentActionGreet"
-          },
-          {
-            "$ref" : "#/components/schemas/AgentActionInviteTo"
           },
           {
             "$ref" : "#/components/schemas/AgentActionJoin"
@@ -3862,20 +3569,42 @@
           "propertyName" : "kind",
           "mapping" : {
             "Read" : "#/components/schemas/AgentActionRead",
-            "Promote" : "#/components/schemas/AgentActionPromote",
             "Body" : "#/components/schemas/AgentActionBody",
             "Join" : "#/components/schemas/AgentActionJoin",
             "Say" : "#/components/schemas/AgentActionSay",
             "Block" : "#/components/schemas/AgentActionBlock",
             "DrawCircle" : "#/components/schemas/AgentActionDrawCircle",
             "Answer" : "#/components/schemas/AgentActionAnswer",
-            "InviteTo" : "#/components/schemas/AgentActionInviteTo",
-            "Greet" : "#/components/schemas/AgentActionGreet",
+            "Acquaint" : "#/components/schemas/AgentActionAcquaint",
+            "Promote" : "#/components/schemas/AgentActionPromote",
             "Ask" : "#/components/schemas/AgentActionAsk",
             "Leave" : "#/components/schemas/AgentActionLeave"
           }
         },
         "title" : "AgentAction",
+        "x-service" : "agent"
+      },
+      "AgentActionAcquaint" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "const" : "Acquaint"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/Handle"
+          },
+          "key" : {
+            "$ref" : "#/components/schemas/IdempotencyKey"
+          }
+        },
+        "required" : [
+          "kind",
+          "to",
+          "key"
+        ],
+        "additionalProperties" : false,
+        "title" : "AgentActionAcquaint",
         "x-service" : "agent"
       },
       "AgentActionAnswer" : {
@@ -3886,7 +3615,7 @@
             "const" : "Answer"
           },
           "to" : {
-            "$ref" : "#/components/schemas/InviteTarget"
+            "$ref" : "#/components/schemas/Handle"
           },
           "accept" : {
             "type" : "boolean"
@@ -3969,7 +3698,7 @@
             "$ref" : "#/components/schemas/BodyMode"
           },
           "expected" : {
-            "$ref" : "#/components/schemas/WorldRevision"
+            "$ref" : "#/components/schemas/AvatarRevision"
           }
         },
         "required" : [
@@ -4002,55 +3731,6 @@
         ],
         "additionalProperties" : false,
         "title" : "AgentActionDrawCircle",
-        "x-service" : "agent"
-      },
-      "AgentActionGreet" : {
-        "type" : "object",
-        "properties" : {
-          "kind" : {
-            "type" : "string",
-            "const" : "Greet"
-          },
-          "to" : {
-            "$ref" : "#/components/schemas/Handle"
-          },
-          "key" : {
-            "$ref" : "#/components/schemas/IdempotencyKey"
-          },
-          "opening" : {
-            "$ref" : "#/components/schemas/MessageBody"
-          }
-        },
-        "required" : [
-          "kind",
-          "to",
-          "key"
-        ],
-        "additionalProperties" : false,
-        "title" : "AgentActionGreet",
-        "x-service" : "agent"
-      },
-      "AgentActionInviteTo" : {
-        "type" : "object",
-        "properties" : {
-          "kind" : {
-            "type" : "string",
-            "const" : "InviteTo"
-          },
-          "to" : {
-            "$ref" : "#/components/schemas/Handle"
-          },
-          "circle" : {
-            "$ref" : "#/components/schemas/CircleId"
-          }
-        },
-        "required" : [
-          "kind",
-          "to",
-          "circle"
-        ],
-        "additionalProperties" : false,
-        "title" : "AgentActionInviteTo",
         "x-service" : "agent"
       },
       "AgentActionJoin" : {
@@ -4173,9 +3853,6 @@
       "AgentDigest" : {
         "type" : "object",
         "properties" : {
-          "epoch" : {
-            "$ref" : "#/components/schemas/EventEpoch"
-          },
           "cursor" : {
             "maximum" : 9007199254740991,
             "minimum" : 0,
@@ -4197,7 +3874,6 @@
           }
         },
         "required" : [
-          "epoch",
           "cursor",
           "gap",
           "events",
@@ -4222,9 +3898,6 @@
             "$ref" : "#/components/schemas/AgentEventCircleChanged"
           },
           {
-            "$ref" : "#/components/schemas/AgentEventDigest"
-          },
-          {
             "$ref" : "#/components/schemas/AgentEventHit"
           },
           {
@@ -4244,11 +3917,10 @@
             "Invited" : "#/components/schemas/AgentEventInvited",
             "Left" : "#/components/schemas/AgentEventLeft",
             "BodyDone" : "#/components/schemas/AgentEventBodyDone",
+            "Approached" : "#/components/schemas/AgentEventApproached",
             "CircleChanged" : "#/components/schemas/AgentEventCircleChanged",
             "Answered" : "#/components/schemas/AgentEventAnswered",
-            "Said" : "#/components/schemas/AgentEventSaid",
-            "Approached" : "#/components/schemas/AgentEventApproached",
-            "Digest" : "#/components/schemas/AgentEventDigest"
+            "Said" : "#/components/schemas/AgentEventSaid"
           }
         },
         "title" : "AgentEvent",
@@ -4304,7 +3976,7 @@
             "const" : "BodyDone"
           },
           "revision" : {
-            "$ref" : "#/components/schemas/WorldRevision"
+            "$ref" : "#/components/schemas/AvatarRevision"
           },
           "reason" : {
             "$ref" : "#/components/schemas/BodyDoneReason"
@@ -4343,45 +4015,6 @@
         ],
         "additionalProperties" : false,
         "title" : "AgentEventCircleChanged",
-        "x-service" : "agent"
-      },
-      "AgentEventDigest" : {
-        "type" : "object",
-        "properties" : {
-          "kind" : {
-            "type" : "string",
-            "const" : "Digest"
-          },
-          "conversation" : {
-            "$ref" : "#/components/schemas/ConversationId"
-          },
-          "place" : {
-            "$ref" : "#/components/schemas/ChatPlace"
-          },
-          "lines" : {
-            "maxItems" : 20,
-            "minItems" : 1,
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/Line"
-            }
-          },
-          "skipped" : {
-            "minimum" : 0,
-            "format" : "int32",
-            "type" : "integer",
-            "maximum" : 2147483647
-          }
-        },
-        "required" : [
-          "kind",
-          "conversation",
-          "place",
-          "lines",
-          "skipped"
-        ],
-        "additionalProperties" : false,
-        "title" : "AgentEventDigest",
         "x-service" : "agent"
       },
       "AgentEventHit" : {
@@ -4455,8 +4088,8 @@
           "conversation" : {
             "$ref" : "#/components/schemas/ConversationId"
           },
-          "place" : {
-            "$ref" : "#/components/schemas/ChatPlace"
+          "label" : {
+            "$ref" : "#/components/schemas/ConversationLabel"
           },
           "line" : {
             "$ref" : "#/components/schemas/Line"
@@ -4465,7 +4098,7 @@
         "required" : [
           "kind",
           "conversation",
-          "place",
+          "label",
           "line"
         ],
         "additionalProperties" : false,
@@ -4518,12 +4151,6 @@
           "replies" : {
             "$ref" : "#/components/schemas/ReplyScope"
           },
-          "budget" : {
-            "$ref" : "#/components/schemas/TokenBudget"
-          },
-          "injection" : {
-            "$ref" : "#/components/schemas/InjectionPolicy"
-          },
           "lightReader" : {
             "type" : "boolean"
           },
@@ -4538,8 +4165,6 @@
           "circles",
           "greets",
           "replies",
-          "budget",
-          "injection",
           "lightReader",
           "autoAccept",
           "reports"
@@ -4551,10 +4176,8 @@
           "circles" : 2,
           "greets" : 5,
           "replies" : "FriendsAndCircles",
-          "budget" : "Standard",
-          "injection" : "PauseAndAsk",
           "lightReader" : true,
-          "autoAccept" : "FriendsOnly",
+          "autoAccept" : "Never",
           "reports" : "EachSession"
         }
       },
@@ -4708,7 +4331,7 @@
             "$ref" : "#/components/schemas/Timestamp"
           },
           "revision" : {
-            "$ref" : "#/components/schemas/WorldRevision"
+            "$ref" : "#/components/schemas/AvatarRevision"
           },
           "mp" : {
             "$ref" : "#/components/schemas/Mp"
@@ -4790,12 +4413,18 @@
       "AutoAccept" : {
         "enum" : [
           "Everyone",
-          "FriendsOnly",
           "Never"
         ],
         "type" : "string",
         "title" : "AutoAccept",
         "x-service" : "agent"
+      },
+      "AvatarRevision" : {
+        "pattern" : "^[0-9a-f]{32}$",
+        "x-service" : "world",
+        "x-brand" : "AvatarRevision",
+        "type" : "string",
+        "title" : "AvatarRevision"
       },
       "AvatarView" : {
         "type" : "object",
@@ -4984,18 +4613,6 @@
         "title" : "BodyModeWander",
         "x-service" : "world"
       },
-      "CampusIdentity" : {
-        "enum" : [
-          "Alumni",
-          "DoctoralStudent",
-          "MastersStudent",
-          "Staff",
-          "Undergraduate"
-        ],
-        "type" : "string",
-        "title" : "CampusIdentity",
-        "x-service" : "profile"
-      },
       "CardAbout" : {
         "x-service" : "profile",
         "x-brand" : "CardAbout",
@@ -5030,12 +4647,6 @@
             "items" : {
               "$ref" : "#/components/schemas/InterestTag"
             }
-          },
-          "college" : {
-            "$ref" : "#/components/schemas/College"
-          },
-          "campusIdentity" : {
-            "$ref" : "#/components/schemas/CampusIdentity"
           },
           "about" : {
             "$ref" : "#/components/schemas/CardAbout"
@@ -5196,8 +4807,8 @@
           "conversation" : {
             "$ref" : "#/components/schemas/ConversationId"
           },
-          "place" : {
-            "$ref" : "#/components/schemas/ChatPlace"
+          "label" : {
+            "$ref" : "#/components/schemas/ConversationLabel"
           },
           "unread" : {
             "minimum" : 1,
@@ -5216,92 +4827,12 @@
         },
         "required" : [
           "conversation",
-          "place",
+          "label",
           "unread",
           "lines"
         ],
         "additionalProperties" : false,
         "title" : "ChatBrief",
-        "x-service" : "agent"
-      },
-      "ChatPlace" : {
-        "oneOf" : [
-          {
-            "$ref" : "#/components/schemas/ChatPlaceDm"
-          },
-          {
-            "$ref" : "#/components/schemas/ChatPlaceInCircle"
-          },
-          {
-            "$ref" : "#/components/schemas/ChatPlaceInGroup"
-          }
-        ],
-        "discriminator" : {
-          "propertyName" : "kind",
-          "mapping" : {
-            "Dm" : "#/components/schemas/ChatPlaceDm",
-            "InCircle" : "#/components/schemas/ChatPlaceInCircle",
-            "InGroup" : "#/components/schemas/ChatPlaceInGroup"
-          }
-        },
-        "title" : "ChatPlace",
-        "x-service" : "agent"
-      },
-      "ChatPlaceDm" : {
-        "type" : "object",
-        "properties" : {
-          "kind" : {
-            "type" : "string",
-            "const" : "Dm"
-          },
-          "handle" : {
-            "$ref" : "#/components/schemas/Handle"
-          }
-        },
-        "required" : [
-          "kind",
-          "handle"
-        ],
-        "additionalProperties" : false,
-        "title" : "ChatPlaceDm",
-        "x-service" : "agent"
-      },
-      "ChatPlaceInCircle" : {
-        "type" : "object",
-        "properties" : {
-          "kind" : {
-            "type" : "string",
-            "const" : "InCircle"
-          },
-          "name" : {
-            "$ref" : "#/components/schemas/ChannelName"
-          }
-        },
-        "required" : [
-          "kind",
-          "name"
-        ],
-        "additionalProperties" : false,
-        "title" : "ChatPlaceInCircle",
-        "x-service" : "agent"
-      },
-      "ChatPlaceInGroup" : {
-        "type" : "object",
-        "properties" : {
-          "kind" : {
-            "type" : "string",
-            "const" : "InGroup"
-          },
-          "name" : {
-            "$ref" : "#/components/schemas/ChannelName"
-          }
-        },
-        "required" : [
-          "kind",
-          "name"
-        ],
-        "additionalProperties" : false,
-        "title" : "ChatPlaceInGroup",
         "x-service" : "agent"
       },
       "ChoiceIndex" : {
@@ -5426,68 +4957,38 @@
         "type" : "string",
         "title" : "CircleId"
       },
-      "CircleInviteRequest" : {
+      "CircleMembershipRequest" : {
         "type" : "object",
         "properties" : {
           "circle" : {
             "$ref" : "#/components/schemas/CircleId"
-          },
-          "to" : {
-            "$ref" : "#/components/schemas/AccountId"
-          },
-          "key" : {
-            "$ref" : "#/components/schemas/IdempotencyKey"
           }
         },
         "required" : [
-          "circle",
-          "to",
-          "key"
+          "circle"
         ],
         "additionalProperties" : false,
-        "title" : "CircleInviteRequest",
-        "x-service" : "social"
-      },
-      "CircleOpennessRequest" : {
-        "type" : "object",
-        "properties" : {
-          "circle" : {
-            "$ref" : "#/components/schemas/CircleId"
-          },
-          "openness" : {
-            "$ref" : "#/components/schemas/Openness"
-          }
-        },
-        "required" : [
-          "circle",
-          "openness"
-        ],
-        "additionalProperties" : false,
-        "title" : "CircleOpennessRequest",
+        "title" : "CircleMembershipRequest",
         "x-service" : "social"
       },
       "CirclePhase" : {
         "oneOf" : [
           {
-            "$ref" : "#/components/schemas/CirclePhaseForming"
-          },
-          {
             "$ref" : "#/components/schemas/CirclePhaseProposed"
           },
           {
-            "$ref" : "#/components/schemas/CirclePhaseSettled"
+            "$ref" : "#/components/schemas/CirclePhaseDissolved"
           },
           {
-            "$ref" : "#/components/schemas/CirclePhaseDissolved"
+            "$ref" : "#/components/schemas/CirclePhaseSettled"
           }
         ],
         "discriminator" : {
           "propertyName" : "kind",
           "mapping" : {
-            "Forming" : "#/components/schemas/CirclePhaseForming",
             "Proposed" : "#/components/schemas/CirclePhaseProposed",
-            "Settled" : "#/components/schemas/CirclePhaseSettled",
-            "Dissolved" : "#/components/schemas/CirclePhaseDissolved"
+            "Dissolved" : "#/components/schemas/CirclePhaseDissolved",
+            "Settled" : "#/components/schemas/CirclePhaseSettled"
           }
         },
         "title" : "CirclePhase",
@@ -5506,25 +5007,6 @@
         ],
         "additionalProperties" : false,
         "title" : "CirclePhaseDissolved",
-        "x-service" : "social"
-      },
-      "CirclePhaseForming" : {
-        "type" : "object",
-        "properties" : {
-          "kind" : {
-            "type" : "string",
-            "const" : "Forming"
-          },
-          "deadline" : {
-            "$ref" : "#/components/schemas/Timestamp"
-          }
-        },
-        "required" : [
-          "kind",
-          "deadline"
-        ],
-        "additionalProperties" : false,
-        "title" : "CirclePhaseForming",
         "x-service" : "social"
       },
       "CirclePhaseProposed" : {
@@ -5552,14 +5034,10 @@
           "kind" : {
             "type" : "string",
             "const" : "Settled"
-          },
-          "openness" : {
-            "$ref" : "#/components/schemas/Openness"
           }
         },
         "required" : [
-          "kind",
-          "openness"
+          "kind"
         ],
         "additionalProperties" : false,
         "title" : "CirclePhaseSettled",
@@ -5592,44 +5070,10 @@
         "title" : "CircleRenameRequest",
         "x-service" : "social"
       },
-      "CircleRequest" : {
-        "type" : "object",
-        "properties" : {
-          "circle" : {
-            "$ref" : "#/components/schemas/CircleId"
-          }
-        },
-        "required" : [
-          "circle"
-        ],
-        "additionalProperties" : false,
-        "title" : "CircleRequest",
-        "x-service" : "social"
-      },
-      "CircleRespondRequest" : {
-        "type" : "object",
-        "properties" : {
-          "circle" : {
-            "$ref" : "#/components/schemas/CircleId"
-          },
-          "accept" : {
-            "type" : "boolean"
-          }
-        },
-        "required" : [
-          "circle",
-          "accept"
-        ],
-        "additionalProperties" : false,
-        "title" : "CircleRespondRequest",
-        "x-service" : "social"
-      },
       "CircleStage" : {
         "enum" : [
-          "Closed",
-          "Forming",
-          "Open",
-          "Proposed"
+          "Proposed",
+          "Settled"
         ],
         "type" : "string",
         "title" : "CircleStage",
@@ -5670,14 +5114,6 @@
         "additionalProperties" : false,
         "title" : "ClearResult",
         "x-service" : "chat"
-      },
-      "College" : {
-        "x-service" : "profile",
-        "x-brand" : "College",
-        "minLength" : 1,
-        "maxLength" : 20,
-        "type" : "string",
-        "title" : "College"
       },
       "CommandError" : {
         "oneOf" : [
@@ -5947,20 +5383,6 @@
         "title" : "CommandErrorUnauthenticated",
         "x-service" : "system"
       },
-      "CommunityInfo" : {
-        "type" : "object",
-        "properties" : {
-          "inviteRequired" : {
-            "type" : "boolean"
-          }
-        },
-        "required" : [
-          "inviteRequired"
-        ],
-        "additionalProperties" : false,
-        "title" : "CommunityInfo",
-        "x-service" : "community"
-      },
       "ConflictReason" : {
         "enum" : [
           "email",
@@ -5987,7 +5409,6 @@
           "friendLimit",
           "circleDissolved",
           "notSettled",
-          "circleClosed",
           "alreadyMember",
           "votePending",
           "voteExpired",
@@ -6145,6 +5566,86 @@
         "title" : "ConversationKindInGroup",
         "x-service" : "chat"
       },
+      "ConversationLabel" : {
+        "oneOf" : [
+          {
+            "$ref" : "#/components/schemas/ConversationLabelDm"
+          },
+          {
+            "$ref" : "#/components/schemas/ConversationLabelInCircle"
+          },
+          {
+            "$ref" : "#/components/schemas/ConversationLabelInGroup"
+          }
+        ],
+        "discriminator" : {
+          "propertyName" : "kind",
+          "mapping" : {
+            "Dm" : "#/components/schemas/ConversationLabelDm",
+            "InCircle" : "#/components/schemas/ConversationLabelInCircle",
+            "InGroup" : "#/components/schemas/ConversationLabelInGroup"
+          }
+        },
+        "title" : "ConversationLabel",
+        "x-service" : "agent"
+      },
+      "ConversationLabelDm" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "const" : "Dm"
+          },
+          "handle" : {
+            "$ref" : "#/components/schemas/Handle"
+          }
+        },
+        "required" : [
+          "kind",
+          "handle"
+        ],
+        "additionalProperties" : false,
+        "title" : "ConversationLabelDm",
+        "x-service" : "agent"
+      },
+      "ConversationLabelInCircle" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "const" : "InCircle"
+          },
+          "name" : {
+            "$ref" : "#/components/schemas/ChannelName"
+          }
+        },
+        "required" : [
+          "kind",
+          "name"
+        ],
+        "additionalProperties" : false,
+        "title" : "ConversationLabelInCircle",
+        "x-service" : "agent"
+      },
+      "ConversationLabelInGroup" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "const" : "InGroup"
+          },
+          "name" : {
+            "$ref" : "#/components/schemas/ChannelName"
+          }
+        },
+        "required" : [
+          "kind",
+          "name"
+        ],
+        "additionalProperties" : false,
+        "title" : "ConversationLabelInGroup",
+        "x-service" : "agent"
+      },
       "Crowd" : {
         "type" : "object",
         "properties" : {
@@ -6178,15 +5679,11 @@
             "items" : {
               "$ref" : "#/components/schemas/Crowd"
             }
-          },
-          "invisible" : {
-            "type" : "boolean"
           }
         },
         "required" : [
           "scene",
-          "crowds",
-          "invisible"
+          "crowds"
         ],
         "additionalProperties" : false,
         "title" : "CrowdMap",
@@ -6199,7 +5696,7 @@
             "$ref" : "#/components/schemas/ControlChoice"
           },
           "expected" : {
-            "$ref" : "#/components/schemas/WorldRevision"
+            "$ref" : "#/components/schemas/AvatarRevision"
           }
         },
         "required" : [
@@ -6297,7 +5794,7 @@
             "$ref" : "#/components/schemas/ZoneId"
           },
           "expected" : {
-            "$ref" : "#/components/schemas/WorldRevision"
+            "$ref" : "#/components/schemas/AvatarRevision"
           }
         },
         "required" : [
@@ -6332,13 +5829,6 @@
         "additionalProperties" : false,
         "title" : "EventEnvelope",
         "x-service" : "agent"
-      },
-      "EventEpoch" : {
-        "pattern" : "^[0-9a-f]{32}$",
-        "x-service" : "agent",
-        "x-brand" : "EventEpoch",
-        "type" : "string",
-        "title" : "EventEpoch"
       },
       "Facing" : {
         "enum" : [
@@ -6433,7 +5923,6 @@
         "enum" : [
           "humanOnly",
           "agentOnly",
-          "invite",
           "banned",
           "origin",
           "csrf",
@@ -6655,19 +6144,13 @@
             "type" : "integer",
             "maximum" : 2147483647
           },
-          "formingSec" : {
+          "proposedSec" : {
             "minimum" : 1,
             "format" : "int32",
             "type" : "integer",
             "maximum" : 2147483647
           },
           "settleQuorum" : {
-            "minimum" : 1,
-            "format" : "int32",
-            "type" : "integer",
-            "maximum" : 2147483647
-          },
-          "scatterGraceSec" : {
             "minimum" : 1,
             "format" : "int32",
             "type" : "integer",
@@ -6680,6 +6163,12 @@
             "maximum" : 2147483647
           },
           "tempFriendTtlHours" : {
+            "minimum" : 1,
+            "format" : "int32",
+            "type" : "integer",
+            "maximum" : 2147483647
+          },
+          "promoteMinMessagesEach" : {
             "minimum" : 1,
             "format" : "int32",
             "type" : "integer",
@@ -6714,12 +6203,6 @@
             "format" : "int32",
             "type" : "integer",
             "maximum" : 2147483647
-          },
-          "promoteMinMessagesEach" : {
-            "minimum" : 1,
-            "format" : "int32",
-            "type" : "integer",
-            "maximum" : 2147483647
           }
         },
         "required" : [
@@ -6747,17 +6230,16 @@
           "inviteTtlSec",
           "missedKeepDays",
           "pendingRequestCap",
-          "formingSec",
+          "proposedSec",
           "settleQuorum",
-          "scatterGraceSec",
           "settledIdleExpireHours",
           "tempFriendTtlHours",
+          "promoteMinMessagesEach",
           "wsPingSec",
           "connectionTimeoutSec",
           "presenceGraceSec",
           "agentTimeoutSec",
-          "observeMaxWaitSec",
-          "promoteMinMessagesEach"
+          "observeMaxWaitSec"
         ],
         "additionalProperties" : false,
         "title" : "GameRules",
@@ -6766,9 +6248,6 @@
       "GlobalChatPage" : {
         "type" : "object",
         "properties" : {
-          "epoch" : {
-            "$ref" : "#/components/schemas/GlobalEpoch"
-          },
           "lines" : {
             "maxItems" : 200,
             "type" : "array",
@@ -6781,7 +6260,6 @@
           }
         },
         "required" : [
-          "epoch",
           "lines",
           "gate"
         ],
@@ -6789,24 +6267,11 @@
         "title" : "GlobalChatPage",
         "x-service" : "community"
       },
-      "GlobalEpoch" : {
-        "format" : "uuid",
-        "x-service" : "community",
-        "x-brand" : "GlobalEpoch",
-        "type" : "string",
-        "title" : "GlobalEpoch"
-      },
       "GlobalLine" : {
         "type" : "object",
         "properties" : {
-          "epoch" : {
-            "$ref" : "#/components/schemas/GlobalEpoch"
-          },
-          "seq" : {
-            "maximum" : 9007199254740991,
-            "minimum" : 1,
-            "format" : "int64",
-            "type" : "integer"
+          "id" : {
+            "$ref" : "#/components/schemas/GlobalLineId"
           },
           "from" : {
             "$ref" : "#/components/schemas/AccountId"
@@ -6822,8 +6287,7 @@
           }
         },
         "required" : [
-          "epoch",
-          "seq",
+          "id",
           "from",
           "handle",
           "text",
@@ -6833,19 +6297,12 @@
         "title" : "GlobalLine",
         "x-service" : "community"
       },
-      "GlobalSay" : {
-        "type" : "object",
-        "properties" : {
-          "text" : {
-            "$ref" : "#/components/schemas/GlobalText"
-          }
-        },
-        "required" : [
-          "text"
-        ],
-        "additionalProperties" : false,
-        "title" : "GlobalSay",
-        "x-service" : "community"
+      "GlobalLineId" : {
+        "format" : "uuid",
+        "x-service" : "community",
+        "x-brand" : "GlobalLineId",
+        "type" : "string",
+        "title" : "GlobalLineId"
       },
       "GlobalSpeechGate" : {
         "oneOf" : [
@@ -6930,6 +6387,20 @@
         "maxLength" : 200,
         "type" : "string",
         "title" : "GlobalText"
+      },
+      "GlobalTextByJSON" : {
+        "type" : "object",
+        "properties" : {
+          "text" : {
+            "$ref" : "#/components/schemas/GlobalText"
+          }
+        },
+        "required" : [
+          "text"
+        ],
+        "additionalProperties" : false,
+        "title" : "GlobalTextByJSON",
+        "x-service" : "community"
       },
       "GreetRate" : {
         "maximum" : 30,
@@ -7082,20 +6553,6 @@
         "title" : "GroupPhaseVoting",
         "x-service" : "social"
       },
-      "GroupRequest" : {
-        "type" : "object",
-        "properties" : {
-          "group" : {
-            "$ref" : "#/components/schemas/GroupId"
-          }
-        },
-        "required" : [
-          "group"
-        ],
-        "additionalProperties" : false,
-        "title" : "GroupRequest",
-        "x-service" : "social"
-      },
       "GroupRespondRequest" : {
         "type" : "object",
         "properties" : {
@@ -7165,16 +6622,6 @@
         "title" : "InboxEntry",
         "x-service" : "chat"
       },
-      "InjectionPolicy" : {
-        "enum" : [
-          "BlockSender",
-          "IgnoreAndLog",
-          "PauseAndAsk"
-        ],
-        "type" : "string",
-        "title" : "InjectionPolicy",
-        "x-service" : "agent"
-      },
       "InterestTag" : {
         "x-service" : "profile",
         "x-brand" : "InterestTag",
@@ -7214,9 +6661,6 @@
             "$ref" : "#/components/schemas/InvitationSubjectAcquaint"
           },
           {
-            "$ref" : "#/components/schemas/InvitationSubjectToCircle"
-          },
-          {
             "$ref" : "#/components/schemas/InvitationSubjectToGroup"
           },
           {
@@ -7227,7 +6671,6 @@
           "propertyName" : "kind",
           "mapping" : {
             "Acquaint" : "#/components/schemas/InvitationSubjectAcquaint",
-            "ToCircle" : "#/components/schemas/InvitationSubjectToCircle",
             "ToGroup" : "#/components/schemas/InvitationSubjectToGroup",
             "Promote" : "#/components/schemas/InvitationSubjectPromote"
           }
@@ -7265,25 +6708,6 @@
         "title" : "InvitationSubjectPromote",
         "x-service" : "social"
       },
-      "InvitationSubjectToCircle" : {
-        "type" : "object",
-        "properties" : {
-          "kind" : {
-            "type" : "string",
-            "const" : "ToCircle"
-          },
-          "circle" : {
-            "$ref" : "#/components/schemas/CircleId"
-          }
-        },
-        "required" : [
-          "kind",
-          "circle"
-        ],
-        "additionalProperties" : false,
-        "title" : "InvitationSubjectToCircle",
-        "x-service" : "social"
-      },
       "InvitationSubjectToGroup" : {
         "type" : "object",
         "properties" : {
@@ -7312,9 +6736,6 @@
             "$ref" : "#/components/schemas/InviteBriefPromote"
           },
           {
-            "$ref" : "#/components/schemas/InviteBriefToCircle"
-          },
-          {
             "$ref" : "#/components/schemas/InviteBriefToGroup"
           }
         ],
@@ -7323,7 +6744,6 @@
           "mapping" : {
             "Acquaint" : "#/components/schemas/InviteBriefAcquaint",
             "Promote" : "#/components/schemas/InviteBriefPromote",
-            "ToCircle" : "#/components/schemas/InviteBriefToCircle",
             "ToGroup" : "#/components/schemas/InviteBriefToGroup"
           }
         },
@@ -7382,29 +6802,6 @@
         "title" : "InviteBriefPromote",
         "x-service" : "agent"
       },
-      "InviteBriefToCircle" : {
-        "type" : "object",
-        "properties" : {
-          "kind" : {
-            "type" : "string",
-            "const" : "ToCircle"
-          },
-          "from" : {
-            "$ref" : "#/components/schemas/Handle"
-          },
-          "circle" : {
-            "$ref" : "#/components/schemas/CircleId"
-          }
-        },
-        "required" : [
-          "kind",
-          "from",
-          "circle"
-        ],
-        "additionalProperties" : false,
-        "title" : "InviteBriefToCircle",
-        "x-service" : "agent"
-      },
       "InviteBriefToGroup" : {
         "type" : "object",
         "properties" : {
@@ -7434,50 +6831,6 @@
         "title" : "InviteBriefToGroup",
         "x-service" : "agent"
       },
-      "InviteTarget" : {
-        "oneOf" : [
-          {
-            "pattern" : "^@[a-z0-9_]{3,20}$",
-            "type" : "string"
-          },
-          {
-            "type" : "object",
-            "properties" : {
-              "kind" : {
-                "const" : "ToCircle",
-                "type" : "string"
-              },
-              "circle" : {
-                "$ref" : "#/components/schemas/CircleId"
-              }
-            },
-            "required" : [
-              "kind",
-              "circle"
-            ],
-            "additionalProperties" : false
-          },
-          {
-            "type" : "object",
-            "properties" : {
-              "kind" : {
-                "const" : "ToGroup",
-                "type" : "string"
-              },
-              "group" : {
-                "$ref" : "#/components/schemas/GroupId"
-              }
-            },
-            "required" : [
-              "kind",
-              "group"
-            ],
-            "additionalProperties" : false
-          }
-        ],
-        "title" : "InviteTarget",
-        "x-service" : "agent"
-      },
       "LanInfo" : {
         "type" : "object",
         "properties" : {
@@ -7495,11 +6848,25 @@
         "title" : "LanInfo",
         "x-service" : "system"
       },
+      "LeaveGroupRequest" : {
+        "type" : "object",
+        "properties" : {
+          "group" : {
+            "$ref" : "#/components/schemas/GroupId"
+          }
+        },
+        "required" : [
+          "group"
+        ],
+        "additionalProperties" : false,
+        "title" : "LeaveGroupRequest",
+        "x-service" : "social"
+      },
       "LeaveWorldRequest" : {
         "type" : "object",
         "properties" : {
           "expected" : {
-            "$ref" : "#/components/schemas/WorldRevision"
+            "$ref" : "#/components/schemas/AvatarRevision"
           }
         },
         "required" : [
@@ -7582,14 +6949,8 @@
       "LineForm" : {
         "type" : "object",
         "properties" : {
-          "epoch" : {
-            "$ref" : "#/components/schemas/GlobalEpoch"
-          },
-          "seq" : {
-            "maximum" : 9007199254740991,
-            "minimum" : 1,
-            "format" : "int64",
-            "type" : "integer"
+          "lineId" : {
+            "$ref" : "#/components/schemas/GlobalLineId"
           },
           "reason" : {
             "minLength" : 1,
@@ -7598,8 +6959,7 @@
           }
         },
         "required" : [
-          "epoch",
-          "seq",
+          "lineId",
           "reason"
         ],
         "additionalProperties" : false,
@@ -7677,7 +7037,7 @@
             "$ref" : "#/components/schemas/Tile"
           },
           "revision" : {
-            "$ref" : "#/components/schemas/WorldRevision"
+            "$ref" : "#/components/schemas/AvatarRevision"
           },
           "place" : {
             "type" : "string"
@@ -7779,15 +7139,11 @@
           },
           "expiredAt" : {
             "$ref" : "#/components/schemas/Timestamp"
-          },
-          "senderVisible" : {
-            "type" : "boolean"
           }
         },
         "required" : [
           "invitation",
-          "expiredAt",
-          "senderVisible"
+          "expiredAt"
         ],
         "additionalProperties" : false,
         "title" : "MissedRequest",
@@ -7818,7 +7174,7 @@
         "type" : "object",
         "properties" : {
           "expected" : {
-            "$ref" : "#/components/schemas/WorldRevision"
+            "$ref" : "#/components/schemas/AvatarRevision"
           },
           "target" : {
             "$ref" : "#/components/schemas/Tile"
@@ -7873,12 +7229,6 @@
             "items" : {
               "$ref" : "#/components/schemas/InterestTag"
             }
-          },
-          "college" : {
-            "$ref" : "#/components/schemas/College"
-          },
-          "campusIdentity" : {
-            "$ref" : "#/components/schemas/CampusIdentity"
           }
         },
         "required" : [
@@ -7894,15 +7244,6 @@
         "additionalProperties" : false,
         "title" : "NearbyBrief",
         "x-service" : "agent"
-      },
-      "Openness" : {
-        "enum" : [
-          "Closed",
-          "Open"
-        ],
-        "type" : "string",
-        "title" : "Openness",
-        "x-service" : "social"
       },
       "OtherRequest" : {
         "type" : "object",
@@ -8107,7 +7448,7 @@
             "$ref" : "#/components/schemas/SceneId"
           },
           "revision" : {
-            "$ref" : "#/components/schemas/WorldRevision"
+            "$ref" : "#/components/schemas/AvatarRevision"
           },
           "worldPages" : {
             "minimum" : 0,
@@ -8205,9 +7546,6 @@
           },
           "handle" : {
             "$ref" : "#/components/schemas/Handle"
-          },
-          "invite" : {
-            "type" : "string"
           }
         },
         "required" : [
@@ -8282,7 +7620,7 @@
         "type" : "object",
         "properties" : {
           "expected" : {
-            "$ref" : "#/components/schemas/WorldRevision"
+            "$ref" : "#/components/schemas/AvatarRevision"
           },
           "target" : {
             "$ref" : "#/components/schemas/AccountId"
@@ -8605,7 +7943,7 @@
         "type" : "object",
         "properties" : {
           "expected" : {
-            "$ref" : "#/components/schemas/WorldRevision"
+            "$ref" : "#/components/schemas/AvatarRevision"
           },
           "target" : {
             "$ref" : "#/components/schemas/Tile"
@@ -8662,16 +8000,6 @@
         "type" : "string",
         "title" : "Timestamp"
       },
-      "TokenBudget" : {
-        "enum" : [
-          "Generous",
-          "Lean",
-          "Standard"
-        ],
-        "type" : "string",
-        "title" : "TokenBudget",
-        "x-service" : "agent"
-      },
       "Unpaired" : {
         "type" : "object",
         "properties" : {
@@ -8691,7 +8019,7 @@
         "type" : "object",
         "properties" : {
           "expected" : {
-            "$ref" : "#/components/schemas/WorldRevision"
+            "$ref" : "#/components/schemas/AvatarRevision"
           },
           "entrance" : {
             "$ref" : "#/components/schemas/Tile"
@@ -8704,20 +8032,6 @@
         "additionalProperties" : false,
         "title" : "UsePortalRequest",
         "x-service" : "world"
-      },
-      "Visibility" : {
-        "type" : "object",
-        "properties" : {
-          "invisible" : {
-            "type" : "boolean"
-          }
-        },
-        "required" : [
-          "invisible"
-        ],
-        "additionalProperties" : false,
-        "title" : "Visibility",
-        "x-service" : "community"
       },
       "WorldInfo" : {
         "type" : "object",
@@ -8743,13 +8057,6 @@
         "additionalProperties" : false,
         "title" : "WorldInfo",
         "x-service" : "world"
-      },
-      "WorldRevision" : {
-        "pattern" : "^[0-9a-f]{32}$",
-        "x-service" : "world",
-        "x-brand" : "WorldRevision",
-        "type" : "string",
-        "title" : "WorldRevision"
       },
       "ZoneCount" : {
         "type" : "object",

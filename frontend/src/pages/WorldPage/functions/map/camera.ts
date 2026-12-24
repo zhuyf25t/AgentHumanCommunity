@@ -1,4 +1,4 @@
-import { TileSchema, type Tile } from '../../../../apis/world/objects/Tile'
+import { TileSchema, type Tile } from '@/objects/world/Tile'
 import type { CameraView } from '../../objects/map/CameraView'
 import type { Pos } from '../../objects/map/Pos'
 

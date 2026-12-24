@@ -61,7 +61,7 @@ ${indent}} => Object.values(v).every(value => value !== undefined))`
   }
   result += refineRecord(owner, node)
   if (owner === 'ReportRequest' && node.fields.has('account')) {
-    result += '.transform((v): typeof v & { epoch?: never; seq?: never } => v)'
+    result += '.transform((v): typeof v & { lineId?: never } => v)'
   } else if (owner === 'ReportRequest') {
     result += '.transform((v): typeof v & { account?: never } => v)'
   } else if (owner === 'ServerFrame' && node.fields.has('role') && !node.fields.has('lease')) {
@@ -125,8 +125,6 @@ function emitModel(model: Model, local: readonly Model[] = []): string {
     const extra = dep === 'Invitation' && (name === 'Requests' || name === 'Relations') ? ', deliveredInvitations' : ''
     return `import { ${dep}Schema${extra} } from '${relativeImport(from, modelPath(dep))}'`
   })
-  if (name === 'ReportRequest') imports.push(
-    `import { GlobalSeqSchema } from '${relativeImport(from, modelPath('GlobalLine'))}'`)
   if (name === 'CardFaceChange') imports.push(
     `import { FieldChangeSchema } from '${relativeImport(from, modelPath('FieldChange'))}'`)
   const sections = [[marker, "import { z } from 'zod/v3'", ...imports].join('\n')]
@@ -137,13 +135,6 @@ function emitModel(model: Model, local: readonly Model[] = []): string {
     ensure(node.kind === 'string' && node.brand === name && node.minLength !== undefined &&
       node.maxLength !== undefined, name, '全服消息缺少品牌或码点边界')
     sections.push(normalizeGlobalDraft)
-  }
-  if (name === 'GlobalLine') {
-    const seq = node.kind === 'object' && node.fields.get('seq')
-    ensure(seq && seq.kind === 'number' && seq.minimum === 1 && seq.maximum === Number.MAX_SAFE_INTEGER &&
-      seq.format === 'int64', name, '全服序号必须是正安全整数')
-    sections.push(`export const GlobalSeqSchema = ${numberSchema(seq)}.brand<'GlobalSeq'>()
-export type GlobalSeq = z.output<typeof GlobalSeqSchema>`)
   }
   const schema = name === 'CardFaceChange' ? 'FieldChangeSchema(CardFaceSchema)' : renderSchema(node, name)
   sections.push(`export const ${name}Schema = ${schema}

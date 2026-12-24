@@ -10,7 +10,7 @@ import sttp.tapir.{Schema, Validator}
 
 final case class ChatBrief(
   conversation: ConversationId,
-  place: ChatPlace,
+  label: ConversationLabel,
   unread: Int,
   lines: List[Line]
 )

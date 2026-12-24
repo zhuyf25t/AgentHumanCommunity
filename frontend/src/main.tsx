@@ -1,8 +1,8 @@
-import './styles.css'
+import './index.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { AppRouter } from './app/AppRouter'
-import { installSessionBoundary } from './app/session/sessionBoundary'
+import { AppRouter } from './router'
+import { installSessionBoundary } from './pages/stores/session/sessionBoundary'
 
 function mount(root: HTMLElement): void {
   const stopBoundary = installSessionBoundary()

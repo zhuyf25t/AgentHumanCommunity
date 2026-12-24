@@ -1,23 +1,27 @@
 package services.social.objects
 
 import io.circe.{Decoder, Encoder}
-import services.system.objects.JsonConventions.given
-import services.system.objects.{JsonConventions}
-import sttp.tapir.{Schema}
+import services.system.objects.JsonConventions
+import sttp.tapir.Schema
 
-opaque type ChannelName = String
+final case class ChannelName private (value: String):
+  require(ChannelName.canonical(value), "Invalid ChannelName")
+  override def toString: String = value
+  private[social] def text: String = value
 
 object ChannelName:
   private val min = 1
   private val max = 24
+
+  private def canonical(s: String): Boolean =
+    JsonConventions.trimmedText(s, min, max)
+
   def parse(raw: String): Either[String, ChannelName] =
     val s = raw.trim
-    val count = s.codePointCount(0, s.length)
-    Either.cond(JsonConventions.validText(raw) && count >= min && count <= max, s,
+    Either.cond(JsonConventions.validText(raw) && canonical(s), ChannelName(s),
       "Invalid ChannelName length")
-  extension (v: ChannelName) private[social] def text: String = v
 
-  given Encoder[ChannelName] = Encoder.encodeString.contramap(identity)
+  given Encoder[ChannelName] = Encoder.encodeString.contramap(_.value)
   given Decoder[ChannelName] = Decoder.decodeString.emap(parse)
   given Schema[ChannelName] =
     JsonConventions.textBounds(

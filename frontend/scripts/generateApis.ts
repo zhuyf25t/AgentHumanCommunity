@@ -32,10 +32,11 @@ async function readExisting(root: string): Promise<Map<string, string>> {
     if (stat.isDirectory()) {
       if (path === 'src') {
         await inspect('src/apis')
-        await inspect('src/platform')
-      } else if (path === 'src/platform') {
-        await inspect('src/platform/http')
-      } else if (path === 'src/platform/http') {
+        await inspect('src/objects')
+        await inspect('src/system')
+      } else if (path === 'src/system') {
+        await inspect('src/system/api')
+      } else if (path === 'src/system/api') {
         await inspect(operationsPath)
       } else {
         await Promise.all((await readdir(file)).map(child => inspect(path + '/' + child)))

@@ -28,7 +28,7 @@ private[world] object WorldAction:
   private[world] def present(state: WorldState, id: AccountId): Decision[OnlineAvatar] =
     accept(state.online.get(id).toRight(CommandError.Conflict(ConflictReason.NotInWorld)))
 
-  private[world] def version(state: WorldState, id: AccountId, expected: WorldRevision): Decision[Unit] =
+  private[world] def requireRevision(state: WorldState, id: AccountId, expected: AvatarRevision): Decision[Unit] =
     check(state.revisions.get(id).contains(expected), CommandError.Conflict(ConflictReason.StaleWorld))
 
   private[world] def prepare(
@@ -57,7 +57,7 @@ private[world] object WorldAction:
         check(reasons.isEmpty, CommandError.Paused(reasons))
 
   private[world] def authorize(
-    connection: Connection, actor: Actor, pilot: Option[PilotLeaseId], expected: WorldRevision
+    connection: Connection, actor: Actor, pilot: Option[PilotLeaseId], expected: AvatarRevision
   )(using realtime: RealtimeRuntime): Decision[AgentGate] =
     for
       _ <- check((actor.via == ActorKind.Human) == pilot.nonEmpty, CommandError.Forbidden(ForbiddenReason.Pilot))
@@ -97,7 +97,7 @@ private[world] object WorldAction:
     })
 
   private[world] def manualInput(
-    connection: Connection, account: AccountId, expected: WorldRevision, seq: WalkSeq
+    connection: Connection, account: AccountId, expected: AvatarRevision, seq: WalkSeq
   )(update: (AvatarState, Set[Tile], WalkGrid, Timestamp) => AvatarState)
     (using world: WorldRuntime): IO[Either[CommandError, Unit]] =
     (for
@@ -105,13 +105,13 @@ private[world] object WorldAction:
       now <- prepare(connection, edit, Set(account), lockRows = false)
       state <- lift(edit.view)
       avatar <- present(state, account)
-      _ <- version(state, account, expected)
+      _ <- requireRevision(state, account, expected)
       _ <- controlled(state, account, ActorKind.Human, now, world.rules)
       scene <- openScene(edit, avatar.state.scene)
       _ <- EitherT(edit.change { (latest, pending) =>
         val s = avatar.state
-        val active = s.movement.next match
-          case MovementPlan.Manual(queue) => queue.map(_.seq)
+        val active = s.movement.plan match
+          case MovementPlan.Manual(_, queue) => queue.map(_.seq)
           case _ => Nil
         val received = active ++ s.movement.stride.flatMap(_.seq) ++ s.movement.resolvedThrough
         val taken = Occupancy.taken(latest, account, scene.scene, pending)

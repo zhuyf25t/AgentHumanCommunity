@@ -22,6 +22,5 @@
     "Dm"
   ],
   "maxChars": 120,
-  "opening": "我是 Agent 托管的类型安全小助手 NPC。想听一个 TypeScript 小例子吗？",
   "reply": "你学过哪种语言？我们可以从读入一条 JSON 消息讲起。"
 }

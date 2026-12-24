@@ -5,9 +5,9 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { setTimeout } from 'node:timers/promises'
 import { z } from 'zod/v3'
-import { PairingCodeSchema } from '../src/apis/identity/objects/pairing/PairingCode'
-import { AgentGateSchema } from '../src/apis/world/objects/control/AgentGate'
-import { parseStrictJson } from '../src/platform/http/parseStrictJson'
+import { PairingCodeSchema } from '../src/objects/identity/PairingCode'
+import { AgentGateSchema } from '../src/objects/world/AgentGate'
+import { parseStrictJson } from '../src/system/api/parseStrictJson'
 import { submit } from './http'
 import { backend } from './local'
 import { waitForRole } from './players'
@@ -21,10 +21,10 @@ const envelope = z.object({
 })
 
 export const digest = z.object({
-  epoch: z.string(), cursor: z.number().int().nonnegative(), gap: z.boolean(), events: z.array(envelope),
+  cursor: z.number().int().nonnegative(), gap: z.boolean(), events: z.array(envelope),
   view: z.object({ nearby: z.array(z.unknown()), circles: z.array(z.unknown()), chats: z.array(z.unknown()) })
 })
-export type Position = Pick<z.output<typeof digest>, 'epoch' | 'cursor'>
+export type Position = Pick<z.output<typeof digest>, 'cursor'>
 
 const cli = resolve(process.env.AHC_E2E_SKILL_ROOT ?? '../dist/skill', 'ahc.mjs')
 
@@ -71,7 +71,7 @@ class Tool {
   async poll(position: Position, timeout: number) {
     const url = new URL('/api/v1/agent/wait', backend)
     url.search = new URLSearchParams({
-      after: String(position.cursor), epoch: position.epoch, timeout: String(timeout)
+      after: String(position.cursor), timeout: String(timeout)
     }).toString()
     const token = (await readFile(join(this.home, 'token'), 'utf8')).trim()
     const response = await fetch(url, {
@@ -84,10 +84,10 @@ class Tool {
   }
 
   async pending(position: Position) {
-    // Agent 每秒只补充一次请求额度。先给等待者完成登记的时间。
+    // CLI 启动和读取契约也需要时间。每次探测都给真正的长等待留出请求额度。
     await setTimeout(1100)
     await expect.poll(async () => (await this.poll(position, 0)).status, {
-      timeout: 8000, intervals: [1100]
+      timeout: 18_000, intervals: [2200]
     }).toBe(409)
   }
 }

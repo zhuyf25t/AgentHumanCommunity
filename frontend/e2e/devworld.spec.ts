@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { ArtIndexSchema } from '../src/apis/system/objects/apiTypes/ArtIndex'
+import { ArtIndexSchema } from '../src/objects/system/apiTypes/ArtIndex'
 
 test('只分发本轮构建的五个公开 Agent 文件', async ({ request }) => {
   const bundle = process.env.AHC_E2E_SKILL_ROOT ?? '../dist/skill'

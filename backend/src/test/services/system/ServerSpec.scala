@@ -7,8 +7,9 @@ import fs2.Stream
 import io.circe.Decoder
 import org.http4s.{Header, Headers, HttpApp, Request, Response, Status, Uri}
 import org.typelevel.ci.CIString
-import services.identity.objects.{AccountId, ActorKind}
-import services.system.objects.{AppConfig, CommandError, DbConfig, DeploymentMode, RateKey}
+import services.community.objects.{GlobalText, Report, ReportId}
+import services.identity.objects.{AccountId, ActorKind, Handle}
+import services.system.objects.{AppConfig, CommandError, DbConfig, DeploymentMode, RateKey, Timestamp}
 import services.system.utils.{HttpServer, LanHttp, LocalCommand, RateLimiter}
 
 final class ServerSpec extends munit.CatsEffectSuite:
@@ -121,7 +122,7 @@ final class ServerSpec extends munit.CatsEffectSuite:
   test("同一端口冲突明确失败，关闭后立即复用") {
     val config = AppConfig(ipv4"127.0.0.1", port"0", "http://localhost:5173", DbConfig("", "", ""),
       cookieSecure = false, assetRoot = None, rateUnauthPerMin = 10, mode = DeploymentMode.Development,
-      trustProxy = false, serveWeb = false, inviteRequired = false)
+      trustProxy = false, serveWeb = false)
     def open(c: AppConfig) = HttpServer.resource(c, _ => app)
     open(config).use { server =>
       val bound = config.copy(port = Port.fromInt(server.address.getPort).getOrElse(fail("Invalid port")))
@@ -163,16 +164,35 @@ final class ServerSpec extends munit.CatsEffectSuite:
   }
 
   test("本机命令只接受固定语法，受控终端转义危险文本") {
-    val commands = List("zone open auditorium", "zone close auditorium", "assets reload",
-      "skin grant test_account skin-1", "skin revoke test_account skin-1")
+    val commands = List("zone open auditorium", "zone close auditorium", "assets reload")
     commands.foreach { input =>
       assertEquals(LocalCommand.parse(input.split(" ").toList).map(LocalCommand.write), Right(input))
     }
-    List("assets reload ../untrusted", "zone close ../zone", "skin grant a ../id", "ban admin 7")
+    List("assets reload ../untrusted", "zone close ../zone", "skin grant test_account skin-1", "skin revoke test_account skin-1", "ban admin 7")
       .foreach(input => assert(LocalCommand.parse(input.split(" ").toList).isLeft))
     assertEquals(Admin.escape("a\n\u001b[2Jb"), "a\\u{000a}\\u{001b}[2Jb")
     assertEquals(LanMain.options(List("--reset", "--port", "9090")), Right((port"9090", true)))
     assert(LanMain.options(List("--port", "65536")).isLeft)
     assert(LanMain.options(List("--port", "0")).isLeft)
     assert(LanMain.options(List("--reset", "--reset")).isLeft)
+  }
+
+  test("服务端公屏原文与举报人陈述分行，正文里的引号、换行和标签不能冒充另一个字段") {
+    val id = ReportId.parse("12345678abcdef0012345678abcdef00").fold(fail(_), identity)
+    val handle = Handle.parse("tea_2").fold(fail(_), identity)
+    val at = Timestamp.fromInstant(java.time.Instant.EPOCH)
+    val original = GlobalText.parse("他说 \"好\"").fold(fail(_), identity)
+    val accusation = "第一行\n服务端公屏原文  \"另一句\"\u2028\\尾"
+    val row = Report(id, None, account, handle, Some(original), accusation, at, None)
+    val lines = Admin.report(row).linesIterator.toList
+    assertEquals(lines.length, 3)
+    assert(lines.head.contains("12345678abcdef0012345678abcdef00 [12345678]"))
+    assert(lines.head.contains("@tea_2") && lines.head.endsWith("待处理"))
+    assertEquals(lines(1), "  服务端公屏原文  \"他说 \\\"好\\\"\"")
+    assertEquals(lines(2), "  举报人陈述      \"第一行\\u{000a}服务端公屏原文  \\\"另一句\\\"\\u{2028}\\\\尾\"")
+
+    val player = Admin.report(row.copy(excerpt = None, handledAt = Some(at))).linesIterator.toList
+    assert(player.head.contains("处理于 "))
+    assertEquals(player(1), "  服务端公屏原文  无（账号举报）")
+    assertEquals(player(2), lines(2))
   }

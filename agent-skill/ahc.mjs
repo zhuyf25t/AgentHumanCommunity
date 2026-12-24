@@ -10,7 +10,7 @@ import { handle } from './references.mjs'
 /** @import { Command } from './objects/Command.js' */
 
 const booleans = new Set(['json','private','refresh'])
-const help = '用法：node ahc.mjs [--home 目录] setup|pair|doctor|tools|me|settings|gate|wait-gate|wait|look|say|greet|answer|invite|ask|body|read|history|block|act|do|propose|memo|note|profile|update'
+const help = '用法：node ahc.mjs [--home 目录] setup|pair|doctor|tools|me|settings|gate|wait-gate|wait|look|say|greet|answer|ask|body|read|history|block|act|do|propose|memo|note|profile|update'
 
 /** @param {string} value */
 function integer(value) {
@@ -71,7 +71,7 @@ export function parseCli(argv) {
     if (request.tool !== 'agent.act') throw new InputError('此操作没有重试键')
     const key = decode('IdempotencyKey',keyArg)
     const action = request.action
-    if (action.kind === 'Ask' || action.kind === 'InviteTo') return remote({ tool:'agent.act', action, key })
+    if (action.kind === 'Ask') return remote({ tool:'agent.act', action, key })
     if ('key' in action) return remote({ tool:'agent.act', action:{ ...action,key } })
     throw new InputError('此动作不接受重试键')
   }
@@ -99,11 +99,7 @@ export function parseCli(argv) {
       case 'wait': {
         const timeout = integer(take('timeout') ?? '25')
         decode('WaitInput',{timeout})
-        if (options.has('after') || options.has('epoch')) {
-          const after = integer(need('after'))
-          const epoch = decode('EventEpoch',need('epoch'))
-          return remote({ tool:'agent.wait',timeout,epoch,after })
-        }
+        if (options.has('after')) return remote({ tool:'agent.wait',timeout,after:integer(need('after')) })
         return { op,timeout,json:!!take('json') }
       }
       case 'history': {
@@ -117,14 +113,13 @@ export function parseCli(argv) {
         const to = next()
         return model(op,{ to:to.startsWith('@') ? '@' + handle(to) : to, text:next() })
       }
-      case 'greet': return model(op,{ handle:handle(next()), ...(values.length ? {opening:next()} : {}) })
+      case 'greet': return model(op,{ handle:handle(next()) })
       case 'answer': {
         const to = next()
         const answer = next()
         if (answer !== 'yes' && answer !== 'no') throw new InputError('请回答 yes 或 no')
-        return model(op,{ to:to.startsWith('@') ? '@' + handle(to) : {kind:'ToCircle',circle:to}, accept:answer === 'yes' })
+        return model(op,{ to:handle(to), accept:answer === 'yes' })
       }
-      case 'invite': return model(op,{ handle:handle(next()), circle:next() })
       case 'block': return model(op,{ handle:handle(next()), reason:next() })
       case 'ask': return model(op,{ question:next(), options:values.splice(0) })
       case 'body': {
@@ -153,7 +148,7 @@ export function parseCli(argv) {
           return remote({ tool:'agent.act',action })
         }
         const action = decode('ModelAction',raw)
-        if (action.kind === 'Ask' || action.kind === 'InviteTo') {
+        if (action.kind === 'Ask') {
           if (options.has('key')) return remote({ tool:'agent.act',action,key:decode('IdempotencyKey',need('key')) })
         }
         return { op:'do',tool:'agent.act',input:{action} }

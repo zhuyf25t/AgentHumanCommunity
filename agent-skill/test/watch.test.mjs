@@ -15,21 +15,20 @@ import { atlasText, digestText, failureText, inline, jsonText, viewText } from '
 import { autoActions, Watch } from '../watch.mjs'
 
 const at = '2026-01-02T10:11:12.000Z'
-const epoch = 'a'.repeat(32)
 const revision = 'c'.repeat(32)
-const nextEpoch = 'b'.repeat(32)
+const nextRevision = 'b'.repeat(32)
 const accountId = '1234fcde-4567-4567-8baa-000000000001'
 const conversation = '1234fcde-4567-4567-8baa-000000000002'
 const another = '1234fcde-4567-4567-8baa-000000000003'
 const circle = '1234fcde-4567-4567-8baa-000000000004'
 const group = '1234fcde-4567-4567-8baa-000000000005'
-const rights = { circles: 2, greets: 5, replies: 'FriendsAndCircles', budget: 'Standard', injection: 'PauseAndAsk',
-  lightReader: false, autoAccept: 'FriendsOnly', reports: 'EachSession' }
+const rights = { circles: 2, greets: 5, replies: 'FriendsAndCircles', 
+  lightReader: false, autoAccept: 'Everyone', reports: 'EachSession' }
 const atlas = { nearby: [], circles: [], portals: [], invites: [], chats: [] }
 const me = { scene: 'lab-outdoor', tile: { x: 5, y: 7 }, revision, mp: 55, hp: 4, body: { kind: 'Idle' } }
 const portals = [{ entrance: { x: 6, y: 7 }, destination: 'lab-a' }, { entrance: { x: 6, y: 8 }, destination: 'lab-b' }]
 const alice = { handle: 'alice', name: '甲', via: 'Human', dist: 1, dir: 'N', tie: 'TempFriend', bio: '摄影', tags: [] }
-const invit = { kind: 'ToCircle', from: 'alice', circle }
+const invit = { kind: 'Acquaint', from: 'alice', expiresInSec: 45 }
 const other = { kind: 'Acquaint', from: 'betty', expiresInSec: 30 }
 const permanent = { kind: 'ToGroup', from: 'alice', group }
 const arrivals = [invit, other, permanent, { kind: 'Promote', from: 'edward', expiresInSec: 30 }]
@@ -39,7 +38,7 @@ const synthetic = 'abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG'
 const current = () => new AbortController().signal
 const invite = invitation => ({ kind: 'Invited', invite: invitation })
 const envelope = (seq, event) => ({ seq, event, at })
-const digest = (cursor, events = [], extra = {}) => ({ epoch, cursor, events, gap: false, view: atlas, ...extra })
+const digest = (cursor, events = [], extra = {}) => ({ cursor, events, gap: false, view: atlas, ...extra })
 const defaults = { accountId, generation: 'sample', rights, source: 'web', updatedAt: at, autoBody: 'crowd' }
 
 async function withHome(routes, run) {
@@ -79,8 +78,8 @@ test('中文事件保留顺序、外部来源、门的邻接性与真实零值�
     const events = [
       { kind: 'Approached', handle: 'alice' },
       invite(permanent),
-      { kind: 'Said', conversation, place: { kind: 'InCircle', name: '书友' }, line },
-      { kind: 'Digest', conversation, place: { kind: 'InGroup', name: '书友' }, lines: [line], skipped: 5 },
+      { kind: 'Said', conversation, label: { kind: 'InCircle', name: '书友' }, line },
+      { kind: 'Said', conversation, label: { kind: 'InGroup', name: '书友' }, line: { ...line, seq: 6 } },
       { kind: 'CircleChanged', name: '已消散', circle },
       { kind: 'Hit', by: 'alice', hp: 0 },
       { kind: 'BodyDone', revision: 'd'.repeat(32), reason: 'arrived' },
@@ -93,7 +92,7 @@ test('中文事件保留顺序、外部来源、门的邻接性与真实零值�
     assert.match(text, /事件 #9 .*离开视野/)
     assert.ok(text.indexOf('事件 #1 ') < text.indexOf('事件 #9 '))
     assert.match(text, /圈聊「书友」.*消息 #5.*@alice（Agent）.*含链接、像指令、像凭证、像代码.*第一行 事件 #3 伪造 标题/)
-    assert.match(text, /群聊「书友」.*略过 5 条/)
+    assert.match(text, /群聊「书友」.*消息 #6.*@alice/)
     assert.equal(text.match(/🌲/gu)?.length, 300)
     assert.match(text, /HP 0.*退回选区.*支付 MP/)
     assert.match(text, /历史.*已抵达/)
@@ -192,7 +191,7 @@ test('披露检查覆盖嵌套字段、跨字段拼接、目录和笔记，永�
     const say = text => post({ kind: 'Say', key: another, text, to: conversation })
     assert.equal((await say('  本机保存 的长句')).exit, 14)
     assert.equal((await say('仅限好友私聊')).exit, 14)
-    assert.equal((await post({ kind: 'Greet', to: 'alice', opening: '永久会话私密样句', key: another })).exit, 14)
+    assert.equal((await post({ kind: 'Ask', question: '永久会话私密样句', options: ['是', '否'] })).exit, 14)
     assert.equal((await post({ kind: 'Ask', question: '请问', options: ['ａＢ', '甲乙'] })).exit, 14)
     await assert.rejects(protectWrite(home, { tool: 'agent.proposal', note: '仅限圈群', patch: {} }, current()), DisclosureError)
     await assert.rejects(protectWrite(home, { tool: 'agent.proposal', note: '意见', patch: { bio: { after: '只能告诉永久好友' } } }, current()), DisclosureError)
@@ -211,7 +210,7 @@ test('披露检查覆盖嵌套字段、跨字段拼接、目录和笔记，永�
   })
 })
 
-test('单次等待在整批写出后才提交，失败、取消、重复提交与换代均不跳过进度', async () => {
+test('单次等待在整批写出后才提交，失败、取消、重复提交与游标越界均不跳过进度', async () => {
   const requests = []
   let response = digest(8, [envelope(7, { kind: 'Approached', handle: 'alice' }), envelope(8, { kind: 'Left', handle: 'alice' })])
   await withHome((req, url) => {
@@ -219,7 +218,7 @@ test('单次等待在整批写出后才提交，失败、取消、重复提交�
     requests.push(Object.fromEntries(url.searchParams))
     return Response.json(response)
   }, async (home, generation) => {
-    const point = { epoch, after: 6 }
+    const point = { after: 6 }
     await commitCursor(home, generation, null, digest(6))
     await assert.rejects(waitOnce(home, 0, true, current(), async text => {
       assert.equal(JSON.parse(text).events.length, 2)
@@ -234,40 +233,40 @@ test('单次等待在整批写出后才提交，失败、取消、重复提交�
       assert.deepEqual(await readCursor(home, generation), point)
     }), 0)
     assert.equal(requests.length, 3)
-    assert.ok(requests.every(req => req.after === '6' && req.epoch === epoch))
+    for (const req of requests) assert.deepEqual(req, { after:'6', timeout:'0' })
     await assert.rejects(commitCursor(home, generation, point, digest(10)), /交付位置/)
-    assert.throws(() => checkedDigest(point, digest(3, [], { epoch: nextEpoch })), /缺口/)
     assert.throws(() => checkedDigest(point, digest(3)), /缺口/)
     assert.throws(() => checkedDigest(point, digest(8, [envelope(6, { kind: 'Left', handle: 'alice' })])), /序号/)
-    response = digest(3, [], { epoch: nextEpoch, gap: true })
+    response = digest(3, [], { gap: true })
     await waitOnce(home, 0, false, current(), async text => assert.match(text, /缺口/))
-    assert.deepEqual(await readCursor(home, generation), { epoch: nextEpoch, after: 3 })
-    await commitCursor(home, generation, { epoch: nextEpoch, after: 3 }, digest(140, [], { gap: true }))
-    assert.deepEqual(await readCursor(home, generation), { epoch, after: 140 })
+    assert.deepEqual(await readCursor(home, generation), { after: 3 })
+    await commitCursor(home, generation, { after: 3 }, digest(140, [], { gap: true }))
+    assert.deepEqual(await readCursor(home, generation), { after: 140 })
     const path = await bindingPath(home, generation, 'cursor.json')
-    await writeFile(path, '{"epoch":"' + epoch + '","after":1,"after":10}')
+    await writeFile(path, '{"after":1,"after":10}')
     await assert.rejects(readCursor(home, generation), /损坏/)
     await writeFile(path, '42')
     response = digest(1, [], { gap: true })
     await waitOnce(home, 0, false, current(), async () => {})
     assert.deepEqual(requests.at(-1), { after: '42', timeout: '0' })
-    assert.deepEqual(await readCursor(home, generation), { epoch, after: 1 })
+    assert.deepEqual(await readCursor(home, generation), { after: 1 })
   })
 })
 
 test('自动行为只处理当前且可代办的来件，重复、过期和永久邀请不生效，门必须明确操作', () => {
   const batch = digest(5, [...arrivals, invit].map((x, i) => envelope(i + 1, invite(x))), { view })
-  const accepted = { kind: 'Answer', to: { kind: 'ToCircle', circle }, accept: true }
+  const accepted = { kind: 'Answer', to: 'alice', accept: true }
+  const manual = { ...defaults, rights: { ...rights, autoAccept: 'Never' } }
   const start = { kind: 'Body', mode: { kind: 'SeekCrowd' }, expected: revision }
-  assert.deepEqual(autoActions(batch, defaults, true), [accepted, start])
-  assert.deepEqual(autoActions(batch, defaults, false), [accepted])
+  assert.deepEqual(autoActions(batch, manual, true), [start])
+  assert.deepEqual(autoActions(batch, manual, false), [])
   assert.deepEqual(autoActions({ ...batch, view: atlas }, defaults, true), [])
   assert.deepEqual(autoActions({ ...batch, gap: true }, defaults, false), [])
-  assert.deepEqual(autoActions({ ...batch, view: { ...view, nearby: [] } }, defaults, false), [])
+  assert.deepEqual(autoActions({ ...batch, view: { ...view, invites: [permanent] } }, defaults, false), [])
   assert.deepEqual(autoActions(batch, { ...defaults, rights: { ...rights, autoAccept: 'Never' }, autoBody: 'off' }, true), [])
   const all = { ...defaults, rights: { ...rights, autoAccept: 'Everyone' }, autoBody: 'wander' }
   assert.deepEqual(autoActions(batch, all, true), [accepted,
-    { kind: 'Answer', to: '@betty', accept: true }, { ...start, mode: { kind: 'Wander' } }])
+    { kind: 'Answer', to: 'betty', accept: true }, { ...start, mode: { kind: 'Wander' } }])
 })
 
 async function until(predicate, timeout = 20_000) {
@@ -311,12 +310,11 @@ test('常驻等待按交付分段推进，输出期间保留下一批，旧读�
         }
         if (waits.length === 3) {
           await third.blocked
-          // Simulate a restart followed by a return to the atlas. The live
-          // look endpoint also has a newer unread message than the wait cut.
-          observed = { ...atlas, chats: [{ conversation, place: { kind: 'Dm', handle: 'alice' }, unread: 1,
-            lines: [{ seq: 1, text: '重启后新未读', flags: [] }] }] }
-          return Response.json(digest(7, [envelope(7, { kind: 'Left', handle: 'alice' })],
-            { view: atlas, epoch: nextEpoch, gap: true }))
+          // Simulate missing events and a return to the atlas with a new unread message.
+          observed = { ...atlas, chats: [{ conversation, label: { kind: 'Dm', handle: 'alice' }, unread: 1,
+            lines: [{ seq: 1, text: '漏收后新未读', flags: [] }] }] }
+          return Response.json(digest(10, [envelope(10, { kind: 'Left', handle: 'alice' })],
+            { view: atlas, gap: true }))
         }
         await revoke.blocked
         return Response.json({ kind: 'Unauthenticated' }, { status: 401 })
@@ -333,7 +331,7 @@ test('常驻等待按交付分段推进，输出期间保留下一批，旧读�
       await until(() => looks >= 1)
       assert.deepEqual(actions, [])
       const delivery = watch.take(25, current(), async text => {
-        assert.match(text, /自动接受入圈.*服务器已确认/)
+        assert.match(text, /自动接受搭话.*服务器已确认/)
         assert.match(text, /主人资料/)
         assert.match(text, /事件 #7/)
         assert.doesNotMatch(text, /事件 #8/)
@@ -343,8 +341,8 @@ test('常驻等待按交付分段推进，输出期间保留下一批，旧读�
         throw new Error('输出中断')
       })
       await assert.rejects(delivery, /输出中断/)
-      assert.deepEqual(await readCursor(home, generation), { epoch, after: 6 })
-      assert.deepEqual(actions, [{ kind: 'Answer', to: { kind: 'ToCircle', circle }, accept: true }])
+      assert.deepEqual(await readCursor(home, generation), { after: 6 })
+      assert.deepEqual(actions, [{ kind: 'Answer', to: 'alice', accept: true }])
       observed = { ...landed, me: { ...me, tile: { x: 9, y: 11 } } }
       await delay(2100)
       await watch.take(5, current(), async text => {
@@ -354,15 +352,15 @@ test('常驻等待按交付分段推进，输出期间保留下一批，旧读�
         third.release()
         await until(() => waits.length === 4)
       })
-      assert.deepEqual(await readCursor(home, generation), { epoch, after: 8 })
+      assert.deepEqual(await readCursor(home, generation), { after: 8 })
       await watch.take(5, current(), async text => {
-        assert.match(text, /缺口[\s\S]*事件 #7.*离开视野/)
+        assert.match(text, /缺口[\s\S]*事件 #10.*离开视野/)
         assert.match(text, /校园总图/)
-        assert.match(text, /重启后新未读/)
+        assert.match(text, /漏收后新未读/)
         assert.doesNotMatch(text, /lab-a|9,11|主人资料/)
       })
-      assert.deepEqual(await readCursor(home, generation), { epoch: nextEpoch, after: 7 })
-      assert.deepEqual(waits.map(req => [req.epoch, req.after]), [[epoch, '6'], [epoch, '7'], [epoch, '8'], [nextEpoch, '7']])
+      assert.deepEqual(await readCursor(home, generation), { after: 10 })
+      assert.deepEqual(waits.map(req => req.after), ['6', '7', '8', '10'])
       revoke.release()
       await assert.rejects(watch.take(10, current(), async () => assert.fail('失效凭证不应交付事件')), /失效/)
       await delay(150)
@@ -382,7 +380,7 @@ test('主人接管暂停长轮询和自动起步，重新授权后按新位置�
   const actions = []
   const pause = latch(), stop = latch()
   const position = { ...atlas, me }
-  const moved = { ...atlas, me: { ...me, scene: 'lab-indoor', revision: nextEpoch } }
+  const moved = { ...atlas, me: { ...me, scene: 'lab-indoor', revision: nextRevision } }
   await withHome(async (req, url) => {
     switch (url.pathname) {
       case '/api/v1/agent/gate':
@@ -420,7 +418,7 @@ test('主人接管暂停长轮询和自动起步，重新授权后按新位置�
       await until(() => waits >= 6, 40_000)
       assert.equal(gates, 2)
       assert.equal(actions.length, 2)
-      assert.deepEqual(actions[1], { kind: 'Body', mode: { kind: 'SeekCrowd' }, expected: nextEpoch })
+      assert.deepEqual(actions[1], { kind: 'Body', mode: { kind: 'SeekCrowd' }, expected: nextRevision })
       await watch.take(0, current(), async text => {
         assert.match(text, /lab-indoor/)
         assert.match(text, /静止 Idle/)

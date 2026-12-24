@@ -1,7 +1,7 @@
 import { PixelButton } from '@/components/ui/PixelButton'
 import { PixelPanel } from '@/components/ui/PixelPanel'
-import { useLiveWorldSelect } from '@/features/world/stores/liveWorldStore'
-import { sceneName } from '@/features/world/functions/sceneName'
+import { useLiveWorldSelect } from '@/pages/stores/world/liveWorldStore'
+import { sceneName } from '@/pages/functions/world/sceneName'
 import type { usePortal } from '../hooks/travel/usePortal'
 import { travelBusy } from '../hooks/travel/useTravel'
 

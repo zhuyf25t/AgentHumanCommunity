@@ -7,7 +7,7 @@ import services.system.objects.JsonConventions.given
 import services.system.objects.{JsonConventions}
 import sttp.tapir.{Schema}
 
-final case class UsePortalRequest(expected: WorldRevision, entrance: Tile)
+final case class UsePortalRequest(expected: AvatarRevision, entrance: Tile)
 
 object UsePortalRequest:
   given Encoder[UsePortalRequest] = deriveEncoder[UsePortalRequest]

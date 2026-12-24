@@ -2,25 +2,22 @@
 import { transferableAbortController } from 'node:util'
 import { act, cleanup, fireEvent, render, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { GlobalEpochSchema } from '@/apis/community/objects/global/GlobalEpoch'
-import { GlobalSeqSchema } from '@/apis/community/objects/global/GlobalLine'
-import { AccountIdSchema } from '@/apis/identity/objects/AccountId'
-import { RelationsSchema } from '@/apis/social/objects/apiTypes/Relations'
-import { CircleSchema } from '@/apis/social/objects/circles/Circle'
-import { InvitationSchema } from '@/apis/social/objects/invitations/Invitation'
-import { AvatarViewSchema } from '@/apis/world/objects/avatars/AvatarView'
-import { invitationKey } from '@/features/social/functions/invitation'
-import { getSocialSnap, resetSocial, updateSocial } from '@/features/social/socialStore'
-import { getLiveWorldSnap, resetLiveWorld, useLiveWorld } from '@/features/world/stores/liveWorldStore'
-import { getMpLedgerSnap } from '@/features/world/stores/mpStore'
-import { getNearbySnap } from '@/pages/WorldPage/circleStore'
+import { GlobalLineIdSchema } from '@/objects/community/GlobalLineId'
+import { AccountIdSchema } from '@/objects/identity/AccountId'
+import { RelationsSchema } from '@/objects/social/apiTypes/Relations'
+import { CircleSchema } from '@/objects/social/Circle'
+import { InvitationSchema } from '@/objects/social/Invitation'
+import { AvatarViewSchema } from '@/objects/world/AvatarView'
+import { invitationKey } from '@/pages/functions/social/invitation'
+import { getSocialSnap, resetSocial, updateSocial } from '@/pages/stores/social/socialStore'
+import { getLiveWorldSnap, resetLiveWorld, useLiveWorld } from '@/pages/stores/world/liveWorldStore'
+import { getMpLedgerSnap } from '@/pages/stores/world/mpStore'
+import { getNearbySnap } from '@/pages/WorldPage/stores/circleStore'
 import { CircleDrawDialog } from '@/pages/WorldPage/components/social/CircleDrawDialog'
 import { InvitationPrompts } from '@/pages/WorldPage/components/social/InvitationPrompts'
 import { ReportForm } from '@/pages/WorldPage/components/social/ReportForm'
 import { circleBanner } from '@/pages/WorldPage/functions/social/circleBanner'
 import { circleStanding } from '@/pages/WorldPage/functions/social/circleStanding'
-import { invitableCircles } from '@/pages/WorldPage/functions/social/invitableCircles'
-import { inviteHint } from '@/pages/WorldPage/functions/social/inviteHint'
 import { withinReach } from '@/pages/WorldPage/functions/social/withinReach'
 import { nearbyPlayers } from '@/pages/WorldPage/functions/social/nearbyPlayers'
 import { advancePrompts, promptMode } from '@/pages/WorldPage/functions/social/promptMode'
@@ -43,13 +40,10 @@ const invitation = (n: number) => InvitationSchema.parse({
 const circle = (n: number, phase: unknown) => CircleSchema.parse({
   ...fixtures.circle, id: fixtures.id(n), creator: fixtures.c, center: tile(0, 0), phase
 })
-const open = circle(2, { kind: 'Settled', openness: 'Open' })
-const closed = circle(1, { kind: 'Settled', openness: 'Closed' })
+const settledCircle = circle(2, { kind: 'Settled' })
+const accepting = circle(1, { kind: 'Proposed', expiresAt: fixtures.expiresAt })
 const relations = RelationsSchema.parse({
-  ...fixtures.relations, friends: [], incoming: [], circles: [
-    open, closed, circle(3, { kind: 'Proposed', expiresAt: fixtures.expiresAt }),
-    circle(4, { kind: 'Forming', deadline: fixtures.expiresAt })
-  ]
+  ...fixtures.relations, friends: [], incoming: [], circles: [settledCircle, accepting]
 })
 const initial: PromptState = { arrived: new Map(), snoozed: new Set(), head: null }
 function delay() {
@@ -87,16 +81,12 @@ it('筛选用未舍入的欧氏距离，排除屏蔽名单后按账号稳定排�
   expect(rows.map(row => row.accountId)).toEqual([a.accountId, b.accountId])
 })
 
-it('同心圆按编号选定；仅在场成员有补邀权限，已送达的圈不重复邀请', () => {
-  expect(circleBanner(target, tile(4, 0), [open, closed], 4)).toEqual({ circle: closed, kind: 'visitor' })
-  expect(circleBanner(target, tile(4, 1), [open], 4)).toBeNull()
-  expect(circleBanner(target, tile(4, 0), [open], 4)?.kind).toBe('joinable')
-  expect(circleBanner(account.id, tile(4, 0), [open], 4)?.kind).toBe('member')
-  expect(invitableCircles(account.id, target, true, relations).map(c => c.phase.kind)).toEqual(['Settled', 'Forming'])
-  const pending = InvitationSchema.parse({ from: account.id, to: target, subject: { kind: 'ToCircle', circle: open.id } })
-  expect(invitableCircles(account.id, target, true, { ...relations, outgoing: [pending] }).map(c => c.phase.kind)).toEqual(['Forming'])
-  expect(invitableCircles(account.id, target, false, relations)).toEqual([])
-  expect(invitableCircles(account.id, target, true, { ...relations, blocked: [target] })).toEqual([])
+it('在场者可主动加入接纳圈和固定圈，同心时按编号选圈', () => {
+  expect(circleBanner(target, tile(4, 0), [settledCircle, accepting], 4)).toEqual({ circle: accepting, kind: 'joinable' })
+  expect(circleBanner(target, tile(4, 1), [settledCircle], 4)).toBeNull()
+  expect(circleBanner(target, tile(4, 0), [settledCircle], 4)?.kind).toBe('joinable')
+  expect(circleBanner(account.id, tile(4, 0), [settledCircle], 4)?.kind).toBe('member')
+  expect(circleBanner(target, tile(0, 0), [circle(4, { kind: 'Dissolved' })], 4)).toBeNull()
 })
 
 it('60 秒仅收起展示开始时的积压，新首条获得完整的 60 秒', () => {
@@ -181,13 +171,13 @@ it('移动刷新最小间隔 1 秒，相同坐标换场立即清空旧圈，拒�
   const { frame, disconnect } = connect()
   const old = delay()
   const network = vi.fn()
-    .mockResolvedValueOnce(Response.json([open]))
+    .mockResolvedValueOnce(Response.json([settledCircle]))
     .mockReturnValueOnce(old.promise)
-    .mockResolvedValueOnce(Response.json([{ ...closed, scene: room }]))
+    .mockResolvedValueOnce(Response.json([{ ...accepting, scene: room }]))
   vi.stubGlobal('fetch', network)
   renderHook(() => useNearbyCircles(account.id, useLiveWorld().self?.avatar.tile ?? null))
   await act(async () => { await vi.advanceTimersByTimeAsync(0) })
-  expect(getNearbySnap()).toEqual([open])
+  expect(getNearbySnap()).toEqual([settledCircle])
   const move = (x: number) => frame({ kind: 'Status', revision,
     self: { ...self, avatar: { ...self.avatar, tile: tile(x, 5) } } })
   act(() => move(9))
@@ -205,8 +195,8 @@ it('移动刷新最小间隔 1 秒，相同坐标换场立即清空旧圈，拒�
   })
   expect(getNearbySnap()).toEqual([])
   await act(async () => { await vi.advanceTimersByTimeAsync(0) })
-  expect(getNearbySnap().map(c => c.id)).toEqual([closed.id])
-  await act(async () => { old.resolve(Response.json([open])) })
+  expect(getNearbySnap().map(c => c.id)).toEqual([accepting.id])
+  await act(async () => { old.resolve(Response.json([settledCircle])) })
   expect(getNearbySnap().map(c => c.scene)).toEqual([room])
   act(disconnect)
   expect(getNearbySnap()).toEqual([])
@@ -215,42 +205,32 @@ it('移动刷新最小间隔 1 秒，相同坐标换场立即清空旧圈，拒�
 it('刷新被限流时脚下的圈留在原处并很快重试，换场后不沿用', async () => {
   const { frame } = connect()
   const limited = () => Response.json({ kind: 'RateLimited', retryAfterMs: 90 }, { status: 429 })
-  const network = vi.fn(async () => limited()).mockResolvedValueOnce(Response.json([open]))
+  const network = vi.fn(async () => limited()).mockResolvedValueOnce(Response.json([settledCircle]))
   vi.stubGlobal('fetch', network)
   const { result } = renderHook(() => useNearbyCircles(account.id, useLiveWorld().self?.avatar.tile ?? null))
   await act(async () => { await vi.advanceTimersByTimeAsync(0) })
   await act(async () => { result.current(); await vi.advanceTimersByTimeAsync(0) })
   expect(network).toHaveBeenCalledTimes(2)
-  expect(getNearbySnap()).toEqual([open])
+  expect(getNearbySnap()).toEqual([settledCircle])
   await act(async () => { await vi.advanceTimersByTimeAsync(5_000) })
   expect(network).toHaveBeenCalledTimes(3)
-  expect(getNearbySnap()).toEqual([open])
+  expect(getNearbySnap()).toEqual([settledCircle])
   act(() => frame({ kind: 'GateChanged', gate: { ...gate, presence: { ...gate.presence, scene: room, revision: nextRevision } } }))
   await act(async () => { await vi.advanceTimersByTimeAsync(0) })
   expect(getNearbySnap()).toEqual([])
 })
 
-it('画圈前数得清会邀请到谁，没有圈可邀时说明原因', () => {
+it('画圈前统计在场可参与的人数', () => {
   const others = new Map([agent(21, 4, 0), agent(22, 4, 1), agent(23, 0, 1)].map(a => [a.accountId, a]))
   const here = { self: { ...self, avatar: { ...self.avatar, tile: tile(0, 0) } }, others }
   expect(withinReach(here, 4, [])).toBe(2)
   expect(withinReach(here, 4, [AccountIdSchema.parse(fixtures.id(23))])).toBe(1)
   expect(withinReach({ self: null, others }, 4, [])).toBe(0)
-  const mine = { ...circle(3, { kind: 'Proposed', expiresAt: fixtures.expiresAt }), members: [account.id] }
-  expect(inviteHint(account.id, target, [])).toContain('画圈')
-  expect(inviteHint(account.id, target, [mine])).toContain('等有人加入')
-  expect(inviteHint(account.id, target, [{ ...mine, members: [account.id, target] }])).toContain('同一个圈')
-  expect(inviteHint(account.id, target, [{ ...mine, phase: closed.phase }])).toContain('圈主')
 })
 
-it('圈的横幅说清谁能再请人', () => {
-  const mine = { ...closed, creator: account.id, members: [account.id, target] }
-  expect(circleStanding(account.id, 'member', mine, now)).toContain('只有你能请人')
-  expect(circleStanding(target, 'member', mine, now)).toContain('由圈主请人')
-  expect(circleStanding(target, 'visitor', mine, now)).toContain('要圈主邀请')
-  const waiting = { ...mine, phase: circle(3, { kind: 'Proposed', expiresAt: fixtures.expiresAt }).phase }
-  expect(circleStanding(account.id, 'member', waiting, now)).not.toContain('点人邀请')
-  expect(circleStanding(target, 'visitor', waiting, now)).toContain('凭邀请加入')
+it('圈的横幅说明接纳倒计时和固定状态', () => {
+  expect(circleStanding('member', settledCircle, now)).toContain('已固定')
+  expect(circleStanding('joinable', accepting, Date.parse(fixtures.expiresAt) - 2000)).toContain('接纳中 · 2 秒')
 })
 
 it('圈到点没成才说一声，几秒后收起；成圈、提前离开或走远都不提', () => {
@@ -263,7 +243,7 @@ it('圈到点没成才说一声，几秒后收起；成圈、提前离开或走�
   expect(early.result.current).toBeNull()
   const done = run(), away = run(), settled = run()
   act(() => { vi.advanceTimersByTime(60_000) })
-  settled.rerender({ x: 0, circles: [{ ...mine, phase: closed.phase }] })
+  settled.rerender({ x: 0, circles: [{ ...mine, phase: settledCircle.phase }] })
   settled.rerender({ x: 0, circles: [] })
   expect(settled.result.current).toBeNull()
   away.rerender({ x: 9, circles: [] })
@@ -286,8 +266,8 @@ it('画圈扣费一次；余额不足时以服务端的 7 MP 为准', async () =
   fireEvent.change(view.getByTestId('circle-name-input'), { target: { value: '自习' } })
   fireEvent.click(view.getByTestId('circle-draw-confirm'))
   fireEvent.click(view.getByTestId('circle-draw-confirm'))
-  expect(getMpLedgerSnap()?.spends).toEqual([{ cost: 15, sentAtMs: now + 10 }])
-  await act(async () => { pending.resolve(Response.json({ kind: 'NotEnoughMp', current: 7, required: 15 }, { status: 422 })) })
+  expect(getMpLedgerSnap()?.spends).toEqual([{ cost: 50, sentAtMs: now + 10 }])
+  await act(async () => { pending.resolve(Response.json({ kind: 'NotEnoughMp', current: 7, required: 50 }, { status: 422 })) })
   expect(network.mock.calls.filter(([req]) => req.method === 'POST')).toHaveLength(1)
   expect(getMpLedgerSnap()).toMatchObject({ base: 7, spends: [] })
   expect(view.getByTestId('circle-draw-error').textContent).toContain('当前 7')
@@ -323,21 +303,20 @@ it('画圈网络结果未知先重读关系，手动重试复用原键和原预�
   expect(order).toEqual(['draw', 'read', 'draw'])
   expect(sent[0]).toEqual(sent[1])
   expect(sent[0]).toMatchObject({ name: '自习' })
-  expect(getMpLedgerSnap()?.spends).toEqual([{ cost: 15, sentAtMs: now + 10 }])
+  expect(getMpLedgerSnap()?.spends).toEqual([{ cost: 50, sentAtMs: now + 10 }])
   expect(onClose).toHaveBeenCalledTimes(1)
 })
 
-it('举报仅发原代次与行号，过期触发补读且保留失败提示', async () => {
+it('举报仅发消息标识与原因，过期触发补读且保留失败提示', async () => {
   const onReported = vi.fn(), onLineExpired = vi.fn()
-  const epoch = GlobalEpochSchema.parse(fixtures.c)
-  const seq = GlobalSeqSchema.parse(7)
+  const lineId = GlobalLineIdSchema.parse(fixtures.c)
   const network = vi.fn(async (request: Request) => {
     const body: unknown = await request.json()
-    expect(body).toEqual({ epoch, seq, reason: '广告刷屏' })
+    expect(body).toEqual({ lineId, reason: '广告刷屏' })
     return Response.json({ kind: 'NotFound', what: 'line' }, { status: 404 })
   })
   vi.stubGlobal('fetch', network)
-  const view = render(<ReportForm target={{ kind: 'line', epoch, seq }} onClose={vi.fn()}
+  const view = render(<ReportForm target={{ kind: 'line', lineId }} onClose={vi.fn()}
     onReported={onReported} onLineExpired={onLineExpired} />)
   fireEvent.click(view.getByText('广告刷屏'))
   await act(async () => { fireEvent.click(view.getByTestId('report-submit')) })

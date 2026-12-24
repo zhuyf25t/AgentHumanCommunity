@@ -1,19 +1,19 @@
 import { useRef, useState } from 'react'
-import type { AccountId } from '../../../../apis/identity/objects/AccountId'
-import type { Invitation } from '../../../../apis/social/objects/invitations/Invitation'
-import { BlockAPI } from '../../../../apis/social/friends/BlockAPI'
-import { expireSession, getSessionSnap, getSessionVersion, isAccount } from '../../../../app/session/sessionStore'
+import type { AccountId } from '@/objects/identity/AccountId'
+import type { Invitation } from '@/objects/social/Invitation'
+import { BlockAPI } from '@/apis/social/BlockAPI'
+import { expireSession, getSessionSnap, getSessionVersion, isAccount } from '@/system/session/sessionStore'
 import { PixelButton } from '../../../../components/ui/PixelButton'
 import { pixelPanelClass } from '../../../../components/ui/PixelPanel'
-import { SpriteFace } from '../../../../features/profile/components/SpriteFace'
-import { useCards } from '../../../../features/profile/stores/cardStore'
-import { usePlayerNames } from '../../../../features/profile/usePlayerNames'
-import { codePoints, socialErrorText } from '../../../../features/social/functions/socialText'
-import { useAcquaint } from '../../../../features/social/hooks/useAcquaint'
-import { useInvitationReply } from '../../../../features/social/hooks/useInvitationReply'
-import { useSocial } from '../../../../features/social/socialStore'
-import { useWorldInfo } from '../../../../features/world/stores/worldStore'
-import type { CommandState } from '../../../../platform/async/CommandState'
+import { SpriteFace } from '@/pages/components/profile/SpriteFace'
+import { useCards } from '@/pages/stores/profile/cardStore'
+import { usePlayerNames } from '@/pages/hooks/profile/usePlayerNames'
+import { socialErrorText } from '@/pages/functions/social/socialText'
+import { useAcquaint } from '@/pages/hooks/social/useAcquaint'
+import { useInvitationReply } from '@/pages/hooks/social/useInvitationReply'
+import { useSocial } from '@/pages/stores/social/socialStore'
+import { useWorldInfo } from '@/pages/stores/world/worldStore'
+import type { CommandState } from '@/system/async/CommandState'
 import { contactStatus } from '../../functions/social/contactStatus'
 import { useSocialClock } from '../../hooks/useSocialClock'
 import { useSocialDialog } from '../../hooks/useSocialDialog'
@@ -33,13 +33,11 @@ export function AcquaintPicker({ nearby, onClose, refresh }: Props) {
   const { status, greet } = useAcquaint(refresh)
   const { pending: answering, reply } = useInvitationReply(refresh)
   const [refused, setRefused] = useState<{ from: AccountId; text: string } | null>(null)
-  const [opening, setOpening] = useState('')
   const [confirm, setConfirm] = useState<AccountId | null>(null)
   const [blocks, setBlocks] = useState<ReadonlyMap<AccountId, CommandState<void>>>(new Map())
   const blocking = useRef(new Set<AccountId>())
   const now = useSocialClock(nearby.length > 0)
   const dialog = useSocialDialog(onClose)
-  const tooLong = codePoints(opening.trim()) > 200
 
   async function accept(invitation: Invitation) {
     setRefused(null)
@@ -73,13 +71,6 @@ export function AcquaintPicker({ nearby, onClose, refresh }: Props) {
       </h2>
       <PixelButton onClick={onClose} className="min-h-7! px-2! text-xs!">关闭</PixelButton>
     </header>
-    <label className="mt-2 grid gap-1 text-xs text-muted">
-      开场白可留空，对方接受后才会尝试发送。
-      <input data-testid="acquaint-opening" value={opening} aria-invalid={tooLong}
-        placeholder="你好，我也在找人一起自习" onChange={event => setOpening(event.target.value)}
-        className="w-full rounded-control border-2 border-edge/30 bg-field px-2 py-1 text-sm text-text placeholder:text-muted/70 focus:border-edge" />
-      {tooLong && <span role="alert" className="text-danger">开场白最多 200 字</span>}
-    </label>
     {!relations && <p role="status" className="py-2 text-xs text-muted">
       {relationState.kind === 'failed' ? <PixelButton onClick={refresh}>重新加载关系</PixelButton> : '正在核对好友和屏蔽名单…'}
     </p>}
@@ -115,8 +106,8 @@ export function AcquaintPicker({ nearby, onClose, refresh }: Props) {
           <div className="mt-2 flex flex-wrap gap-2">
             {asked ? <PixelButton data-testid="acquaint-accept" tone="primary" pending={answering(asked)} disabled={busy || unavailable || confirm === id}
               onClick={() => void accept(asked)}>接受搭话</PixelButton> : <PixelButton data-testid="acquaint-send" tone="primary"
-              disabled={busy || unavailable || !!friend || pending || tooLong || !rules || confirm === id}
-              onClick={() => void greet(id, opening)}>
+              disabled={busy || unavailable || !!friend || pending || !rules || confirm === id}
+              onClick={() => void greet(id)}>
               {friend ? '已是好友' : pending ? '等待回应' : attempt.kind === 'submitting' ? '发送中…' : '搭话'}
             </PixelButton>}
             <PixelButton data-testid="acquaint-block" className="text-muted!" disabled={busy || unavailable}

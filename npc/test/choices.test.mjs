@@ -46,9 +46,11 @@ test('主动搭话受双方较小配额、滚动窗口、已联系对象、距�
   assert.deepEqual(choices(tourist, rights, self, seen, limited, info, now, key), [])
   const next = choices(tourist, rights, self, seen, limited, info, now + 1, key)
   assert.deepEqual(next, [{ tool: 'agent.act', action: {
-    kind: 'Greet', to: 'visitor', key, opening: tourist.opening
+    kind: 'Acquaint', to: 'visitor', key
   } }])
   assert.equal(Object.isFrozen(next[0]), true)
+  const pending = { choice: next[0], startedAtMs: now }
+  assert.deepEqual(decodeCheckpoint({ position: null, greetedAt: {}, pending }).pending, pending)
   const been = decodeCheckpoint({ position: null, greetedAt: { visitor: 1 } })
   assert.deepEqual(choices(tourist, rights, self, seen, been, info, now, key), [])
   for (const patch of [{ tie: 'Pending' }, { tie: 'Blocked' }, { tie: 'Friend' }, { dist: 5 }]) {
@@ -61,23 +63,19 @@ test('主动搭话受双方较小配额、滚动窗口、已联系对象、距�
   }
 })
 
-test('只回应有效临时来件，好友限定需可核对，不自动接永久群或重复赴圈', () => {
+test('只自动回应有效搭话，群邀请与永久关系留给本人', () => {
   const visitor = { ...stranger, tie: 'TempFriend' }
   const scene = {
-    circles: [{ id: circle, name: '散步', stage: 'Open', members: 3, dist: 2, dir: 'E' }],
+    circles: [{ id: circle, name: '散步', stage: 'Settled', members: 3, dist: 2, dir: 'E' }],
     invites: [{ kind: 'Acquaint', from: 'student', expiresInSec: 1 },
-      { kind: 'ToCircle', from: visitor.handle, circle },
+
       { kind: 'ToGroup', from: visitor.handle, group: '50000000-0000-4000-8000-000000000001' },
       { kind: 'Promote', from: visitor.handle, expiresInSec: 7 }]
   }
   const stay = choices(assistant, rights, self, look(scene), empty, info, now, key)
-  assert.deepEqual(stay, [{ tool: 'agent.act', action: { kind: 'Answer', to: '@student', accept: true } }])
-  const known = decode('AgentSettings', { ...rights, autoAccept: 'FriendsOnly' })
-  assert.deepEqual(choices(tourist, known, self, look({ ...scene, me: guide }), empty, info, now, key), [])
-  assert.deepEqual(choices(tourist, known, self, look({ ...scene, me: guide, nearby: [visitor] }), empty, info, now, key),
-    [{ tool: 'agent.act', action: { kind: 'Answer', to: { kind: 'ToCircle', circle }, accept: true } }])
-  const held = look({ ...scene, me: { ...guide, body: { kind: 'Stay', circle } }, nearby: [visitor], portals: [door] })
-  assert.deepEqual(choices(tourist, known, self, held, empty, info, now, key), [])
+  assert.deepEqual(stay, [{ tool: 'agent.act', action: { kind: 'Answer', to: 'student', accept: true } }])
+  const manual = decode('AgentSettings', { ...rights, autoAccept: 'Never' })
+  assert.deepEqual(choices(assistant, manual, self, look(scene), empty, info, now, key), [])
 })
 
 test('总图可回复已授权私聊，永久好友、圈内资格、系统行、本人行与风险仍须复核', () => {
@@ -85,8 +83,8 @@ test('总图可回复已授权私聊，永久好友、圈内资格、系统行�
   assert.deepEqual(kinds(choices(tourist, rights, self, atlas, empty, info, now, key)), ['Say'])
   assert.deepEqual(choices(tourist, { ...rights, replies: 'PermanentFriends' }, self, atlas, empty, info, now, key), [])
   const member = {
-    me: { ...guide, inCircle: circle }, chats: [{ ...dm, place: { kind: 'InCircle', name: '散步' } }],
-    circles: [{ id: circle, name: '散步', stage: 'Open', members: 3, dist: 1, dir: 'E', conversation }]
+    me: { ...guide, inCircle: circle }, chats: [{ ...dm, label: { kind: 'InCircle', name: '散步' } }],
+    circles: [{ id: circle, name: '散步', stage: 'Settled', members: 3, dist: 1, dir: 'E', conversation }]
   }
   assert.deepEqual(kinds(choices(tourist, rights, self, look(member), empty, info, now, key)), ['Say'])
   assert.deepEqual(choices(tourist, rights, self, look({ ...member, me: guide }), empty, info, now, key), [])
@@ -108,7 +106,7 @@ test('程序与模型共享同一回复目标、同一个键，模型只接收�
   assert.match(choose(assistant, offered, [homework, ...lines])?.text ?? '', /不能代写/)
   const result = await decide('agent', 'type-safety-guide', assistant, offered, lines, signal, async input => {
     assert.match(input, /unknown/)
-    for (const secret of [conversation, key, revision, stranger.handle, 'Greet', 'student']) {
+    for (const secret of [conversation, key, revision, stranger.handle, 'Acquaint', 'student']) {
       assert.equal(input.includes(secret), false)
     }
     return '{"index":0,"text":"先判断对象的类型。"}'

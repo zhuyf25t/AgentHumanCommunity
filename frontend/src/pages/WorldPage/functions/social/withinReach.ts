@@ -1,5 +1,5 @@
-import type { AccountId } from '../../../../apis/identity/objects/AccountId'
-import type { LiveWorld } from '../../../../features/world/objects/LiveWorld'
+import type { AccountId } from '@/objects/identity/AccountId'
+import type { LiveWorld } from '@/pages/objects/world/LiveWorld'
 
 /** 此刻在自己脚下画圈，会有几个人收到邀请。 */
 export function withinReach({ self, others }: Pick<LiveWorld, 'self' | 'others'>, radius: number, blocked: readonly AccountId[]): number {

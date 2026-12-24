@@ -48,7 +48,7 @@ function values(request) {
   const { tool, ...rest } = request
   if (tool === 'agent.act' && 'key' in rest) {
     decode('IdempotencyKey', rest.key)
-    if (request.tool !== 'agent.act' || !['Ask','InviteTo'].includes(request.action.kind)) throw new InputError('禁止额外的重试键')
+    if (request.tool !== 'agent.act' || request.action.kind !== 'Ask') throw new InputError('禁止额外的重试键')
     const { key, ...body } = rest
     return body
   }
@@ -130,7 +130,7 @@ export function decodeReply(request,status,body) {
       case 'agent.proposal': return { ok:true, tool, value: decode('Output_agent_proposal',body) }
       case 'agent.settings': return { ok:true, tool, value: decode('Output_agent_settings',body) }
       case 'agent.wait': {
-        const start = { after:request.after ?? 0, ...(request.epoch ? { epoch:request.epoch } : {}) }
+        const start = { after:request.after ?? 0 }
         return { ok:true,tool,value:checkedDigest(start,body) }
       }
       case 'identity.me': return { ok:true, tool, value: decode('Output_identity_me',body) }

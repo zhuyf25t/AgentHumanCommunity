@@ -2,26 +2,26 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, expect, it, vi } from 'vitest'
 import { act, renderHook, waitFor } from '@testing-library/react'
-import { AccountIdSchema } from '@/apis/identity/objects/AccountId'
-import { SkinIdSchema } from '@/apis/profile/objects/skins/SkinId'
-import { ReleaseIdSchema } from '@/apis/system/objects/ReleaseId'
-import { TileSchema } from '@/apis/world/objects/Tile'
-import { HpSchema } from '@/apis/world/objects/avatars/Hp'
-import { MapMetaSchema } from '@/apis/world/objects/campus/MapMeta'
-import { SceneIdSchema } from '@/apis/world/objects/campus/SceneId'
+import { AccountIdSchema } from '@/objects/identity/AccountId'
+import { SkinIdSchema } from '@/objects/profile/SkinId'
+import { ReleaseIdSchema } from '@/objects/system/ReleaseId'
+import { TileSchema } from '@/objects/world/Tile'
+import { HpSchema } from '@/objects/world/Hp'
+import { MapMetaSchema } from '@/objects/world/MapMeta'
+import { SceneIdSchema } from '@/objects/world/SceneId'
 import { mountWorldCanvas } from '@/pages/WorldPage/components/WorldViewport/canvas/mountWorldCanvas'
 import { loadSceneArt } from '@/pages/WorldPage/components/WorldViewport/canvas/paintTerrain'
 import type { WorldFrame } from '@/pages/WorldPage/components/WorldViewport/objects/WorldFrame'
 import type { TerrainGrid } from '@/pages/WorldPage/objects/map/TerrainGrid'
-import { assetImage, assetUrl, readAssets, refreshAssets, registerAssetScenes, subscribeAssets } from '@/platform/art/resources'
-import { loadSpriteAtlas, readSpriteAtlas, skinName, spriteFrame, subscribeSpriteAtlas } from '@/platform/art/spriteAtlas'
-import { WorldInfoSchema } from '@/apis/world/objects/apiTypes/campus/WorldInfo'
-import { setWorldInfo } from '@/features/world/stores/worldStore'
+import { assetImage, assetUrl, readAssets, refreshAssets, registerAssetScenes, subscribeAssets } from '@/system/art/resources'
+import { loadSpriteAtlas, readSpriteAtlas, skinName, spriteFrame, subscribeSpriteAtlas } from '@/system/art/spriteAtlas'
+import { WorldInfoSchema } from '@/objects/world/apiTypes/WorldInfo'
+import { setWorldInfo } from '@/pages/stores/world/worldStore'
 import { useTerrainGrid } from '@/pages/WorldPage/hooks/useTerrainGrid'
 import { fixtures } from '../../apis/samples'
 
-vi.mock('@/platform/art/resources', async original => {
-  const resources = await original<typeof import('@/platform/art/resources')>()
+vi.mock('@/system/art/resources', async original => {
+  const resources = await original<typeof import('@/system/art/resources')>()
   return { ...resources, assetImage: vi.fn() }
 })
 

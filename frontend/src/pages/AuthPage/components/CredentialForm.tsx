@@ -1,0 +1,172 @@
+import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
+import { useLocation, useNavigate } from 'react-router'
+import type { Actor } from '@/objects/identity/Actor'
+import { LoginRequestSchema, type LoginRequest } from '@/objects/identity/apiTypes/LoginRequest'
+import { RegisterRequestSchema, type RegisterRequest } from '@/objects/identity/apiTypes/RegisterRequest'
+import { EmailSchema } from '@/objects/identity/Email'
+import { HandleSchema } from '@/objects/identity/Handle'
+import { PasswordSchema } from '@/objects/identity/Password'
+import { LoginAPI } from '@/apis/identity/LoginAPI'
+import { RegisterAPI } from '@/apis/identity/RegisterAPI'
+import { returnPath } from '../../functions/navigation/returnPath'
+import { getSessionVersion, setSession } from '@/system/session/sessionStore'
+import { humanSession } from '@/system/session/useLoadSession'
+import { PixelButton } from '@/components/ui/PixelButton'
+import type { CommandState } from '@/system/async/CommandState'
+import { describeFailure } from '@/system/api/describeFailure'
+import type { Failure } from '@/system/api/Failure'
+
+export type AuthMode = 'login' | 'register'
+type Props = {
+  mode: AuthMode
+}
+type Draft = { email: string; password: string; handle: string }
+type Errors = Partial<Record<keyof Draft, string>>
+type Prepared =
+  | { kind: 'invalid'; errors: Errors }
+  | { kind: 'login'; request: LoginRequest }
+  | { kind: 'register'; request: RegisterRequest }
+
+function normalizedEmail(raw: string): string {
+  return raw.replace(/^[\u0000-\u0020]+|[\u0000-\u0020]+$/g, '').toLowerCase()
+}
+
+function checkCredentials(mode: AuthMode, input: Draft): Errors {
+  const errors: Errors = {}
+  if (!EmailSchema.safeParse(normalizedEmail(input.email)).success) errors.email = '请填写有效的邮箱地址（最多 254 位）'
+  if (mode === 'register' && !HandleSchema.safeParse(input.handle).success) {
+    errors.handle = '请用 3–20 位小写字母、数字或下划线'
+  }
+  if (!PasswordSchema.safeParse(input.password).success) errors.password = '密码需要 8–128 位'
+  return errors
+}
+
+function prepare(mode: AuthMode, input: Draft): Prepared {
+  const errors = checkCredentials(mode, input)
+  if (Object.keys(errors).length) return { kind: 'invalid', errors }
+  const base = { email: normalizedEmail(input.email), password: input.password }
+  if (mode === 'login') {
+    const parsed = LoginRequestSchema.safeParse(base)
+    return parsed.success ? { kind: 'login', request: parsed.data }
+      : { kind: 'invalid', errors: { email: '请核对邮箱和密码格式' } }
+  }
+  const parsed = RegisterRequestSchema.safeParse({ ...base, handle: input.handle })
+  return parsed.success ? { kind: 'register', request: parsed.data }
+    : { kind: 'invalid', errors: { handle: '请核对注册信息格式' } }
+}
+
+function credentialFailure(mode: AuthMode, failure: Failure): string {
+  if (failure.kind === 'transport') {
+    const message = describeFailure(failure)
+    return mode === 'register' && failure.reason === 'timeout'
+      ? message + '。注册可能已完成，请先尝试登录。' : message
+  }
+  const { error } = failure
+  if (error.kind === 'Unauthenticated' && mode === 'login') return '邮箱或密码不正确'
+  if (error.kind === 'Invalid') return '请检查填写的内容'
+  if (error.kind === 'Conflict' && mode === 'register') {
+    if (error.reason === 'email') return '邮箱已注册'
+    if (error.reason === 'handle') return '这个用户名已被占用'
+  }
+  if (error.kind === 'Forbidden' && error.reason === 'banned') return '账号已停用'
+  return describeFailure(failure)
+}
+
+export function CredentialForm({ mode }: Props) {
+  const navigate = useNavigate()
+  const { state: arrival } = useLocation()
+  const [errors, setErrors] = useState<Errors>({})
+  const [revealed, setRevealed] = useState(false)
+  const [command, setCommand] = useState<CommandState<Actor>>({ kind: 'idle' })
+  const current = useRef<AbortController | null>(null)
+  useLayoutEffect(() => () => {
+    current.current?.abort()
+    current.current = null
+  }, [])
+  const registering = mode === 'register'
+  const submitting = command.kind === 'submitting'
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (current.current) return
+    const form = event.currentTarget
+    const data = new FormData(form)
+    const input = prepare(mode, {
+      email: String(data.get('email') ?? ''),
+      password: String(data.get('password') ?? ''),
+      handle: registering ? String(data.get('handle') ?? '') : ''
+    })
+    if (input.kind === 'invalid') {
+      setErrors(input.errors)
+      setCommand({ kind: 'idle' })
+      const first = Object.keys(input.errors)[0]
+      const field = first && form.elements.namedItem(first)
+      if (field instanceof HTMLInputElement) field.focus()
+      return
+    }
+    const version = getSessionVersion()
+    const controller = new AbortController()
+    current.current = controller
+    setErrors({})
+    setCommand({ kind: 'submitting' })
+    const response = input.kind === 'login'
+      ? await new LoginAPI(input.request).send(controller.signal)
+      : await new RegisterAPI(input.request).send(controller.signal)
+    if (controller.signal.aborted || current.current !== controller) return
+    current.current = null
+    if (version !== getSessionVersion()) {
+      setCommand({ kind: 'idle' })
+      return
+    }
+    const outcome = response.kind === 'succeeded' ? humanSession(response.result) : response
+    setCommand(outcome)
+    if (outcome.kind === 'failed') return
+    setSession({ kind: 'signedIn', actor: outcome.result })
+    void navigate(returnPath(arrival), { replace: true })
+  }
+
+  function edit(name: keyof Draft) {
+    if (errors[name]) setErrors(previous => {
+      const remaining = { ...previous }
+      delete remaining[name]
+      return remaining
+    })
+    if (command.kind === 'failed') setCommand({ kind: 'idle' })
+  }
+
+  function field(name: keyof Draft, label: string, autoComplete: string, hint?: string) {
+    const message = errors[name] ?? hint
+    return <div>
+      <label className="mb-[5px] block text-[13px] font-medium text-muted" htmlFor={'auth-' + name}>{label}</label>
+      <div className="relative">
+      <input
+        className="block h-11 w-full min-w-0 rounded-control border-2 border-edge/30 bg-field px-3 text-text hover:border-edge focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold aria-invalid:border-danger data-[password]:pr-14"
+        data-password={name === 'password' || undefined}
+        type={name === 'password' && !revealed ? 'password' : 'text'} inputMode={name === 'email' ? 'email' : 'text'}
+        name={name} id={'auth-' + name} data-testid={'auth-' + name}
+        autoComplete={autoComplete} autoCapitalize="none" spellCheck={false} required
+        aria-invalid={!!errors[name]} aria-describedby={message ? 'hint-' + name : undefined}
+        onChange={() => edit(name)} />
+      {name === 'password' && <button type="button" aria-label="显示密码" aria-pressed={revealed} onClick={() => setRevealed(!revealed)}
+        className="absolute inset-y-1 right-1 cursor-pointer rounded-[3px] px-2.5 text-xs text-muted hover:bg-raise hover:text-text focus-visible:outline-2 focus-visible:outline-gold">{revealed ? '隐藏' : '显示'}</button>}
+      </div>
+      {message && <p id={'hint-' + name} data-testid={errors[name] ? 'field-error-' + name : undefined}
+        className={'mt-[5px] text-xs leading-[1.45] ' + (errors[name] ? 'text-danger' : 'text-muted')}>{message}</p>}
+    </div>
+  }
+
+  return <form noValidate onSubmit={submit} aria-busy={submitting}>
+    <fieldset disabled={submitting} className="grid min-w-0 gap-[15px]">
+      {field('email', '邮箱', registering ? 'email' : 'username')}
+      {registering && field('handle', '用户名', 'nickname', '3–20 位小写字母、数字或下划线，别人用 @ 找你。中文名进园后写在名片上。')}
+      {field('password', '密码', registering ? 'new-password' : 'current-password',
+        registering ? '8–128 位' : undefined)}
+      <PixelButton tone="primary" className="mt-1 min-h-11! w-full text-[15px]!"
+        type="submit" data-testid="auth-submit" pending={submitting}>
+        {submitting ? (registering ? '注册中…' : '登录中…') : (registering ? '注册' : '登录')}
+      </PixelButton>
+    </fieldset>
+    {command.kind === 'failed' && <p className="mt-[15px] rounded-md border-l-[3px] border-danger bg-danger/12 px-2.5 py-[7px] text-sm text-danger"
+      data-testid="auth-error" role="alert">{credentialFailure(mode, command.failure)}</p>}
+  </form>
+}

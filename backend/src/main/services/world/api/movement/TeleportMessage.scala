@@ -13,7 +13,7 @@ import services.world.utils.{AvatarProjection, Occupancy, TerrainGrid, Vitals, W
 
 /** 穿越到当前场景的可走格。 */
 final case class TeleportMessage(
-  actor: Actor, expected: WorldRevision, target: Tile,
+  actor: Actor, expected: AvatarRevision, target: Tile,
   pilot: PilotLeaseId
 )(using world: WorldRuntime, realtime: RealtimeRuntime)
     extends APIMessage[Either[CommandError, SelfStatus]]:
@@ -25,7 +25,7 @@ final case class TeleportMessage(
       _ <- authorize(connection, actor, Some(pilot), expected)
       now <- prepare(connection, edit, Set(account))
       state <- lift(edit.view)
-      _ <- version(state, account, expected)
+      _ <- requireRevision(state, account, expected)
       avatar <- present(state, account)
       _ <- controlled(state, account, actor.via, now, world.rules)
       scene <- openScene(edit, avatar.state.scene)
@@ -43,6 +43,6 @@ final case class TeleportMessage(
       })
       previous <- lift(WorldRecords.required(connection, account))
       _ <- lift(WorldRecords.save(connection, account, AvatarProjection.record(changed, previous)))
-      _ <- lift(edit.rotate(account))
-      _ <- lift(edit.renew(account, now))
+      _ <- lift(edit.renewRevision(account))
+      _ <- lift(edit.renewManualControl(account, now))
     yield AvatarProjection.self(account, changed)).value

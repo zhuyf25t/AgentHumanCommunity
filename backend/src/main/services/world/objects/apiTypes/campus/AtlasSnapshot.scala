@@ -8,7 +8,7 @@ import services.system.objects.{JsonConventions, Timestamp}
 import sttp.tapir.{Schema}
 
 final case class AtlasSnapshot(
-  sampledAt: Timestamp, revision: WorldRevision,
+  sampledAt: Timestamp, revision: AvatarRevision,
   mp: Mp, zones: List[ZoneCount]
 )
 

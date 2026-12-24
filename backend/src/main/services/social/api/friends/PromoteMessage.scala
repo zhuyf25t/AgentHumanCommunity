@@ -9,7 +9,7 @@ import services.social.tables.InvitationTable
 import services.social.utils.{FriendshipRules, InvitationFlow}
 import services.system.api.{APIMessage, Connection, Transactions}
 import services.system.objects.{CommandError, ConflictReason, Timestamp}
-import services.world.api.{CheckSocialMessage, GetWorldInfoMessage, WorldRuntime}
+import services.world.api.{CheckSocialMessage, WorldRuntime}
 
 /** Invite without reserving a permanent slot. Acceptance checks capacity again. */
 final case class PromoteMessage(actor: Actor, to: AccountId)
@@ -20,7 +20,6 @@ final case class PromoteMessage(actor: Actor, to: AccountId)
     val subject = InvitationSubject.Promote
     (for
       _ <- EitherT.fromEither[IO](FriendshipRules.human(actor))
-      info <- EitherT(GetWorldInfoMessage().plan(connection))
       _ <- EitherT(CheckSocialMessage(me).plan(connection))
       _ <- EitherT(FriendshipRules.lockPair(connection, me, to))
       start <- EitherT.liftF(IO.realTimeInstant.map(Timestamp.fromInstant))
@@ -28,9 +27,9 @@ final case class PromoteMessage(actor: Actor, to: AccountId)
         subject, start, includeQueued = true))
       _ <- EitherT(CheckSocialMessage(me, Set(me)).plan(connection))
       now <- EitherT.liftF(IO.realTimeInstant.map(Timestamp.fromInstant))
-      _ <- EitherT(FriendshipRules.canPromote(connection, me, to, now, info.rules))
+      _ <- EitherT(FriendshipRules.canPromote(connection, me, to, now, world.gameRules))
       _ <- EitherT.cond[IO](!current.exists(_.expiresAt.forall(now.isBefore)), (),
         CommandError.Conflict(ConflictReason.InvitationPending))
       offered <- EitherT.liftF(InvitationFlow.offer(connection, Invitation(me, to, subject, None),
-        now, info.rules))
-    yield offered._2).value
+        now, world.gameRules))
+    yield offered).value

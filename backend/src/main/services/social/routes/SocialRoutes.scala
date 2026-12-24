@@ -15,7 +15,7 @@ object SocialRoutes:
         .in(JsonConventions.jsonBody[SaveAsGroupRequest])
         .errorOut(HttpErrors.output)
         .out(JsonConventions.jsonBody[Group])
-        .tag("social").summary("黄圈创建者发起永久群表决"),
+        .tag("social").summary("固定圈创建者发起永久群表决"),
       Access.Human, Execution.Write, web = true
     ) { (actor, request) =>
       SaveAsGroupMessage(actor, request.circle, request.name)
@@ -46,9 +46,9 @@ object SocialRoutes:
     }
 
   private def leaveGroup: ApiRoute =
-    ApiRoute.secured[GroupRequest, Unit, LeaveGroupMessage](
+    ApiRoute.secured[LeaveGroupRequest, Unit, LeaveGroupMessage](
       endpoint.post.in("api" / "v1" / "social" / "group" / "leave")
-        .in(JsonConventions.jsonBody[GroupRequest])
+        .in(JsonConventions.jsonBody[LeaveGroupRequest])
         .errorOut(HttpErrors.output)
         .out(statusCode(StatusCode.NoContent))
         .tag("social").summary("退出永久群或删除本人的留档"),
@@ -80,18 +80,6 @@ object SocialRoutes:
       DismissMissedMessage(actor, request.from, request.subject)
     }
 
-  private def inviteCircle: ApiRoute =
-    ApiRoute.secured[CircleInviteRequest, Invitation, InviteCircleMessage](
-      endpoint.post.in("api" / "v1" / "social" / "circle" / "invite")
-        .in(JsonConventions.jsonBody[CircleInviteRequest])
-        .errorOut(HttpErrors.output)
-        .out(JsonConventions.jsonBody[Invitation])
-        .tag("social").summary("邀请视野中的玩家入圈"),
-      Access.Human, Execution.Write, web = true
-    ) { (actor, request) =>
-      InviteCircleMessage(actor, request.circle, request.to, request.key)
-    }
-
   private def getRelations: ApiRoute =
     ApiRoute.secured[Unit, Relations, GetRelationsMessage](
       endpoint.get.in("api" / "v1" / "social" / "relations")
@@ -112,7 +100,7 @@ object SocialRoutes:
         .tag("social").summary("向附近玩家搭话"),
       Access.Human, Execution.Write, web = true
     ) { (actor, request) =>
-      AcquaintMessage(actor, request.to, request.key, request.opening)
+      AcquaintMessage(actor, request.to, request.key)
     }
 
   private def promote: ApiRoute =
@@ -181,40 +169,28 @@ object SocialRoutes:
         .in(JsonConventions.jsonBody[CircleCreateRequest])
         .errorOut(HttpErrors.output)
         .out(JsonConventions.jsonBody[Circle])
-        .tag("social").summary("在脚下画圈并邀请在场玩家"),
+        .tag("social").summary("在脚下创建圈子"),
       Access.Human, Execution.Write, web = true
     ) { (actor, request) =>
       CreateCircleMessage(actor, request.name, request.key)
     }
 
-  private def respondCircle: ApiRoute =
-    ApiRoute.secured[CircleRespondRequest, Circle, RespondCircleMessage](
-      endpoint.post.in("api" / "v1" / "social" / "circle" / "respond")
-        .in(JsonConventions.jsonBody[CircleRespondRequest])
-        .errorOut(HttpErrors.output)
-        .out(JsonConventions.jsonBody[Circle])
-        .tag("social").summary("回应圈邀请并登记到场"),
-      Access.Human, Execution.Write, web = true
-    ) { (actor, request) =>
-      RespondCircleMessage(actor, request.circle, request.accept)
-    }
-
   private def joinCircle: ApiRoute =
-    ApiRoute.secured[CircleRequest, Circle, JoinCircleMessage](
+    ApiRoute.secured[CircleMembershipRequest, Circle, JoinCircleMessage](
       endpoint.post.in("api" / "v1" / "social" / "circle" / "join")
-        .in(JsonConventions.jsonBody[CircleRequest])
+        .in(JsonConventions.jsonBody[CircleMembershipRequest])
         .errorOut(HttpErrors.output)
         .out(JsonConventions.jsonBody[Circle])
-        .tag("social").summary("现场加入开放黄圈"),
+        .tag("social").summary("现场加入接纳中或已固定的圈子"),
       Access.Human, Execution.Write, web = true
     ) { (actor, request) =>
       JoinCircleMessage(actor, request.circle)
     }
 
   private def leaveCircle: ApiRoute =
-    ApiRoute.secured[CircleRequest, Unit, LeaveCircleMessage](
+    ApiRoute.secured[CircleMembershipRequest, Unit, LeaveCircleMessage](
       endpoint.post.in("api" / "v1" / "social" / "circle" / "leave")
-        .in(JsonConventions.jsonBody[CircleRequest])
+        .in(JsonConventions.jsonBody[CircleMembershipRequest])
         .errorOut(HttpErrors.output)
         .out(statusCode(StatusCode.NoContent))
         .tag("social").summary("退出圈并收回圈聊资格"),
@@ -235,18 +211,6 @@ object SocialRoutes:
       RenameCircleMessage(actor, request.circle, request.name)
     }
 
-  private def setOpenness: ApiRoute =
-    ApiRoute.secured[CircleOpennessRequest, Circle, SetOpennessMessage](
-      endpoint.post.in("api" / "v1" / "social" / "circle" / "openness")
-        .in(JsonConventions.jsonBody[CircleOpennessRequest])
-        .errorOut(HttpErrors.output)
-        .out(JsonConventions.jsonBody[Circle])
-        .tag("social").summary("调整黄圈开放状态"),
-      Access.Human, Execution.Write, web = true
-    ) { (actor, request) =>
-      SetOpennessMessage(actor, request.circle, request.openness)
-    }
-
   private def getNearbyCircles: ApiRoute =
     ApiRoute.secured[Unit, List[Circle], GetNearbyCirclesMessage](
       endpoint.get.in("api" / "v1" / "social" / "circle" / "nearby")
@@ -260,9 +224,9 @@ object SocialRoutes:
 
   val apiMessages: List[ApiRoute] = List(
     saveAsGroup, respondGroup, inviteGroup, leaveGroup,
-    getRequests, dismissMissed, inviteCircle, getRelations,
+    getRequests, dismissMissed, getRelations,
     acquaint, promote, respondFriend, removeFriend,
-    block, unblock, createCircle, respondCircle,
-    joinCircle, leaveCircle, renameCircle, setOpenness,
+    block, unblock, createCircle,
+    joinCircle, leaveCircle, renameCircle,
     getNearbyCircles
   )

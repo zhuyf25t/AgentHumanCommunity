@@ -1,7 +1,7 @@
-import { SceneIdSchema } from '@/apis/world/objects/campus/SceneId'
+import { SceneIdSchema } from '@/objects/world/SceneId'
 import { Dialog } from '@/components/ui/Dialog'
 import { PixelButton } from '@/components/ui/PixelButton'
-import { sceneName } from '@/features/world/functions/sceneName'
+import { sceneName } from '@/pages/functions/world/sceneName'
 
 // 没收录中文名的场景不写标题，不把代号露给人看。
 function placeOf(id: string): string | null {

@@ -1,151 +1,141 @@
-import { AskAnswerRequestSchema } from '../../src/apis/agent/objects/apiTypes/owner/AskAnswerRequest'
-import { CardProposalDecisionSchema } from '../../src/apis/agent/objects/apiTypes/owner/CardProposalDecision'
-import { CardProposalRequestSchema } from '../../src/apis/agent/objects/apiTypes/owner/CardProposalRequest'
-import { ChoiceIndexSchema } from '../../src/apis/agent/objects/apiTypes/owner/ChoiceIndex'
-import { AskIdSchema } from '../../src/apis/agent/objects/owner/AskId'
-import { CardProposalSchema } from '../../src/apis/agent/objects/owner/CardProposal'
-import { CardProposalIdSchema } from '../../src/apis/agent/objects/owner/CardProposalId'
-import { OwnerAskSchema } from '../../src/apis/agent/objects/owner/OwnerAsk'
-import { AgentSettingsSchema, agentSettingsDefaults } from '../../src/apis/agent/objects/settings/AgentSettings'
-import { AutoAcceptSchema } from '../../src/apis/agent/objects/settings/AutoAccept'
-import { CircleRateSchema } from '../../src/apis/agent/objects/settings/CircleRate'
-import { GreetRateSchema } from '../../src/apis/agent/objects/settings/GreetRate'
-import { InjectionPolicySchema } from '../../src/apis/agent/objects/settings/InjectionPolicy'
-import { ReplyScopeSchema } from '../../src/apis/agent/objects/settings/ReplyScope'
-import { ReportPolicySchema } from '../../src/apis/agent/objects/settings/ReportPolicy'
-import { StoredAgentSettingsSchema } from '../../src/apis/agent/objects/settings/StoredAgentSettings'
-import { TokenBudgetSchema } from '../../src/apis/agent/objects/settings/TokenBudget'
-import { ChatEventSchema } from '../../src/apis/chat/objects/ChatEvent'
-import { ConversationIdSchema } from '../../src/apis/chat/objects/ConversationId'
-import { MessageSeqSchema } from '../../src/apis/chat/objects/MessageSeq'
-import { ClearRequestSchema } from '../../src/apis/chat/objects/apiTypes/ClearRequest'
-import { ClearResultSchema } from '../../src/apis/chat/objects/apiTypes/ClearResult'
-import { InboxEntrySchema } from '../../src/apis/chat/objects/apiTypes/InboxEntry'
-import { ReadRequestSchema } from '../../src/apis/chat/objects/apiTypes/ReadRequest'
-import { SendRequestSchema } from '../../src/apis/chat/objects/apiTypes/SendRequest'
-import { ConversationKindSchema } from '../../src/apis/chat/objects/conversations/ConversationKind'
-import { AuthorSchema } from '../../src/apis/chat/objects/messages/Author'
-import { MessageSchema } from '../../src/apis/chat/objects/messages/Message'
-import { MessageBodySchema } from '../../src/apis/chat/objects/messages/MessageBody'
-import { RiskFlagSchema } from '../../src/apis/chat/objects/messages/RiskFlag'
-import { CrowdSchema } from '../../src/apis/community/objects/Crowd'
-import { CommunityInfoSchema } from '../../src/apis/community/objects/apiTypes/CommunityInfo'
-import { CrowdMapSchema } from '../../src/apis/community/objects/apiTypes/CrowdMap'
-import { GlobalChatPageSchema } from '../../src/apis/community/objects/apiTypes/GlobalChatPage'
-import { GlobalSaySchema } from '../../src/apis/community/objects/apiTypes/GlobalSay'
-import { ReportRequestSchema } from '../../src/apis/community/objects/apiTypes/ReportRequest'
-import { VisibilitySchema } from '../../src/apis/community/objects/apiTypes/Visibility'
-import { GlobalEpochSchema } from '../../src/apis/community/objects/global/GlobalEpoch'
-import { GlobalLineSchema } from '../../src/apis/community/objects/global/GlobalLine'
-import { GlobalSpeechGateSchema } from '../../src/apis/community/objects/global/GlobalSpeechGate'
-import { GlobalTextSchema } from '../../src/apis/community/objects/global/GlobalText'
-import { AccountSchema } from '../../src/apis/identity/objects/Account'
-import { AccountIdSchema } from '../../src/apis/identity/objects/AccountId'
-import { ActorSchema } from '../../src/apis/identity/objects/Actor'
-import { ActorKindSchema } from '../../src/apis/identity/objects/ActorKind'
-import { EmailSchema } from '../../src/apis/identity/objects/Email'
-import { HandleSchema } from '../../src/apis/identity/objects/Handle'
-import { AgentLinkSchema } from '../../src/apis/identity/objects/apiTypes/AgentLink'
-import { LoginRequestSchema } from '../../src/apis/identity/objects/apiTypes/LoginRequest'
-import { PairingCodeIssuedSchema } from '../../src/apis/identity/objects/apiTypes/PairingCodeIssued'
-import { RegisterRequestSchema } from '../../src/apis/identity/objects/apiTypes/RegisterRequest'
-import { PasswordSchema } from '../../src/apis/identity/objects/credentials/Password'
-import { PairingCodeSchema } from '../../src/apis/identity/objects/pairing/PairingCode'
-import { CardFaceSchema } from '../../src/apis/profile/objects/CardFace'
-import { CardPatchSchema } from '../../src/apis/profile/objects/CardPatch'
-import { FieldChangeSchema } from '../../src/apis/profile/objects/FieldChange'
-import { PlayerCardSchema } from '../../src/apis/profile/objects/PlayerCard'
-import { CardFaceChangeSchema } from '../../src/apis/profile/objects/apiTypes/CardFaceChange'
-import { ChangeSkinRequestSchema } from '../../src/apis/profile/objects/apiTypes/ChangeSkinRequest'
-import { DirectoryPageSchema } from '../../src/apis/profile/objects/apiTypes/DirectoryPage'
-import { DirectorySearchTermSchema } from '../../src/apis/profile/objects/apiTypes/DirectorySearchTerm'
-import { CampusIdentitySchema } from '../../src/apis/profile/objects/fields/CampusIdentity'
-import { CardAboutSchema } from '../../src/apis/profile/objects/fields/CardAbout'
-import { CardBioSchema } from '../../src/apis/profile/objects/fields/CardBio'
-import { CollegeSchema } from '../../src/apis/profile/objects/fields/College'
-import { DisplayNameSchema } from '../../src/apis/profile/objects/fields/DisplayName'
-import { InterestTagSchema } from '../../src/apis/profile/objects/fields/InterestTag'
-import { SkinSchema } from '../../src/apis/profile/objects/skins/Skin'
-import { SkinIdSchema } from '../../src/apis/profile/objects/skins/SkinId'
-import { EventSchema } from '../../src/apis/realtime/objects/Event'
-import { PilotLeaseIdSchema } from '../../src/apis/realtime/objects/PilotLeaseId'
-import { TabRoleSchema } from '../../src/apis/realtime/objects/TabRole'
-import { ClientFrameSchema } from '../../src/apis/realtime/objects/apiTypes/ClientFrame'
-import { ServerFrameSchema } from '../../src/apis/realtime/objects/apiTypes/ServerFrame'
-import { ChannelNameSchema } from '../../src/apis/social/objects/ChannelName'
-import { SocialEventSchema } from '../../src/apis/social/objects/SocialEvent'
-import { RelationsSchema } from '../../src/apis/social/objects/apiTypes/Relations'
-import { CircleCreateRequestSchema } from '../../src/apis/social/objects/apiTypes/circles/CircleCreateRequest'
-import { CircleInviteRequestSchema } from '../../src/apis/social/objects/apiTypes/circles/CircleInviteRequest'
-import { CircleOpennessRequestSchema } from '../../src/apis/social/objects/apiTypes/circles/CircleOpennessRequest'
-import { CircleRenameRequestSchema } from '../../src/apis/social/objects/apiTypes/circles/CircleRenameRequest'
-import { CircleRequestSchema } from '../../src/apis/social/objects/apiTypes/circles/CircleRequest'
-import { CircleRespondRequestSchema } from '../../src/apis/social/objects/apiTypes/circles/CircleRespondRequest'
-import { AcquaintRequestSchema } from '../../src/apis/social/objects/apiTypes/friends/AcquaintRequest'
-import { OtherRequestSchema } from '../../src/apis/social/objects/apiTypes/friends/OtherRequest'
-import { PromoteRequestSchema } from '../../src/apis/social/objects/apiTypes/friends/PromoteRequest'
-import { RespondRequestSchema } from '../../src/apis/social/objects/apiTypes/friends/RespondRequest'
-import { GroupInviteRequestSchema } from '../../src/apis/social/objects/apiTypes/groups/GroupInviteRequest'
-import { GroupRequestSchema } from '../../src/apis/social/objects/apiTypes/groups/GroupRequest'
-import { GroupRespondRequestSchema } from '../../src/apis/social/objects/apiTypes/groups/GroupRespondRequest'
-import { SaveAsGroupRequestSchema } from '../../src/apis/social/objects/apiTypes/groups/SaveAsGroupRequest'
-import { DismissMissedRequestSchema } from '../../src/apis/social/objects/apiTypes/requests/DismissMissedRequest'
-import { MissedRequestSchema } from '../../src/apis/social/objects/apiTypes/requests/MissedRequest'
-import { RequestsSchema } from '../../src/apis/social/objects/apiTypes/requests/Requests'
-import { CircleSchema } from '../../src/apis/social/objects/circles/Circle'
-import { CircleIdSchema } from '../../src/apis/social/objects/circles/CircleId'
-import { CirclePhaseSchema } from '../../src/apis/social/objects/circles/CirclePhase'
-import { OpennessSchema } from '../../src/apis/social/objects/circles/Openness'
-import { FriendTierSchema } from '../../src/apis/social/objects/friends/FriendTier'
-import { FriendshipSchema } from '../../src/apis/social/objects/friends/Friendship'
-import { PromoteProgressSchema } from '../../src/apis/social/objects/friends/PromoteProgress'
-import { GroupSchema } from '../../src/apis/social/objects/groups/Group'
-import { GroupIdSchema } from '../../src/apis/social/objects/groups/GroupId'
-import { GroupPhaseSchema } from '../../src/apis/social/objects/groups/GroupPhase'
-import { FriendInvitationSubjectSchema } from '../../src/apis/social/objects/invitations/FriendInvitationSubject'
-import { InvitationSchema } from '../../src/apis/social/objects/invitations/Invitation'
-import { InvitationSubjectSchema } from '../../src/apis/social/objects/invitations/InvitationSubject'
-import { CommandErrorSchema } from '../../src/apis/system/objects/CommandError'
-import { ConflictReasonSchema } from '../../src/apis/system/objects/ConflictReason'
-import { ForbiddenReasonSchema } from '../../src/apis/system/objects/ForbiddenReason'
-import { IdempotencyKeySchema } from '../../src/apis/system/objects/IdempotencyKey'
-import { ReleaseIdSchema } from '../../src/apis/system/objects/ReleaseId'
-import { TimestampSchema } from '../../src/apis/system/objects/Timestamp'
-import { ArtIndexSchema } from '../../src/apis/system/objects/apiTypes/ArtIndex'
-import { LanInfoSchema } from '../../src/apis/system/objects/apiTypes/LanInfo'
-import { GameRulesSchema } from '../../src/apis/world/objects/GameRules'
-import { TileSchema } from '../../src/apis/world/objects/Tile'
-import { WorldEventSchema } from '../../src/apis/world/objects/WorldEvent'
-import { WorldRevisionSchema } from '../../src/apis/world/objects/WorldRevision'
-import { AtlasSnapshotSchema } from '../../src/apis/world/objects/apiTypes/campus/AtlasSnapshot'
-import { EnterWorldRequestSchema } from '../../src/apis/world/objects/apiTypes/campus/EnterWorldRequest'
-import { LeaveWorldRequestSchema } from '../../src/apis/world/objects/apiTypes/campus/LeaveWorldRequest'
-import { PortalBriefSchema } from '../../src/apis/world/objects/apiTypes/campus/PortalBrief'
-import { UsePortalRequestSchema } from '../../src/apis/world/objects/apiTypes/campus/UsePortalRequest'
-import { WorldInfoSchema } from '../../src/apis/world/objects/apiTypes/campus/WorldInfo'
-import { ZoneCountSchema } from '../../src/apis/world/objects/apiTypes/campus/ZoneCount'
-import { ControlChoiceSchema } from '../../src/apis/world/objects/apiTypes/control/ControlChoice'
-import { DelegationRequestSchema } from '../../src/apis/world/objects/apiTypes/control/DelegationRequest'
-import { RepelRequestSchema } from '../../src/apis/world/objects/apiTypes/control/RepelRequest'
-import { RepelResultSchema } from '../../src/apis/world/objects/apiTypes/control/RepelResult'
-import { MoveTicketSchema } from '../../src/apis/world/objects/apiTypes/movement/MoveTicket'
-import { MoveToRequestSchema } from '../../src/apis/world/objects/apiTypes/movement/MoveToRequest'
-import { TeleportRequestSchema } from '../../src/apis/world/objects/apiTypes/movement/TeleportRequest'
-import { AvatarViewSchema } from '../../src/apis/world/objects/avatars/AvatarView'
-import { HpSchema } from '../../src/apis/world/objects/avatars/Hp'
-import { MpSchema } from '../../src/apis/world/objects/avatars/Mp'
-import { SelfStatusSchema } from '../../src/apis/world/objects/avatars/SelfStatus'
-import { MapMetaSchema } from '../../src/apis/world/objects/campus/MapMeta'
-import { SceneIdSchema } from '../../src/apis/world/objects/campus/SceneId'
-import { ZoneIdSchema } from '../../src/apis/world/objects/campus/ZoneId'
-import { AgentGateSchema } from '../../src/apis/world/objects/control/AgentGate'
-import { BlockerSchema } from '../../src/apis/world/objects/control/Blocker'
-import { ControllerSchema } from '../../src/apis/world/objects/control/Controller'
-import { PresenceSchema } from '../../src/apis/world/objects/control/Presence'
-import { FacingSchema } from '../../src/apis/world/objects/movement/Facing'
-import { RouteSchema } from '../../src/apis/world/objects/movement/Route'
-import { WalkInputSchema } from '../../src/apis/world/objects/movement/WalkInput'
-import { WalkSeqSchema } from '../../src/apis/world/objects/movement/WalkSeq'
+import { AskAnswerRequestSchema } from '../../src/objects/agent/apiTypes/AskAnswerRequest'
+import { CardProposalDecisionSchema } from '../../src/objects/agent/apiTypes/CardProposalDecision'
+import { CardProposalRequestSchema } from '../../src/objects/agent/apiTypes/CardProposalRequest'
+import { ChoiceIndexSchema } from '../../src/objects/agent/apiTypes/ChoiceIndex'
+import { AskIdSchema } from '../../src/objects/agent/AskId'
+import { CardProposalSchema } from '../../src/objects/agent/CardProposal'
+import { CardProposalIdSchema } from '../../src/objects/agent/CardProposalId'
+import { OwnerAskSchema } from '../../src/objects/agent/OwnerAsk'
+import { AgentSettingsSchema, agentSettingsDefaults } from '../../src/objects/agent/AgentSettings'
+import { AutoAcceptSchema } from '../../src/objects/agent/AutoAccept'
+import { CircleRateSchema } from '../../src/objects/agent/CircleRate'
+import { GreetRateSchema } from '../../src/objects/agent/GreetRate'
+import { ReplyScopeSchema } from '../../src/objects/agent/ReplyScope'
+import { ReportPolicySchema } from '../../src/objects/agent/ReportPolicy'
+import { StoredAgentSettingsSchema } from '../../src/objects/agent/StoredAgentSettings'
+import { ChatEventSchema } from '../../src/objects/chat/ChatEvent'
+import { ConversationIdSchema } from '../../src/objects/chat/ConversationId'
+import { MessageSeqSchema } from '../../src/objects/chat/MessageSeq'
+import { ClearRequestSchema } from '../../src/objects/chat/apiTypes/ClearRequest'
+import { ClearResultSchema } from '../../src/objects/chat/apiTypes/ClearResult'
+import { InboxEntrySchema } from '../../src/objects/chat/apiTypes/InboxEntry'
+import { ReadRequestSchema } from '../../src/objects/chat/apiTypes/ReadRequest'
+import { SendRequestSchema } from '../../src/objects/chat/apiTypes/SendRequest'
+import { ConversationKindSchema } from '../../src/objects/chat/ConversationKind'
+import { AuthorSchema } from '../../src/objects/chat/Author'
+import { MessageSchema } from '../../src/objects/chat/Message'
+import { MessageBodySchema } from '../../src/objects/chat/MessageBody'
+import { RiskFlagSchema } from '../../src/objects/chat/RiskFlag'
+import { CrowdSchema } from '../../src/objects/community/Crowd'
+import { CrowdMapSchema } from '../../src/objects/community/apiTypes/CrowdMap'
+import { GlobalChatPageSchema } from '../../src/objects/community/apiTypes/GlobalChatPage'
+import { GlobalTextByJSONSchema } from '../../src/objects/community/apiTypes/GlobalTextByJSON'
+import { ReportRequestSchema } from '../../src/objects/community/apiTypes/ReportRequest'
+import { GlobalLineIdSchema } from '../../src/objects/community/GlobalLineId'
+import { GlobalLineSchema } from '../../src/objects/community/GlobalLine'
+import { GlobalSpeechGateSchema } from '../../src/objects/community/GlobalSpeechGate'
+import { GlobalTextSchema } from '../../src/objects/community/GlobalText'
+import { AccountSchema } from '../../src/objects/identity/Account'
+import { AccountIdSchema } from '../../src/objects/identity/AccountId'
+import { ActorSchema } from '../../src/objects/identity/Actor'
+import { ActorKindSchema } from '../../src/objects/identity/ActorKind'
+import { EmailSchema } from '../../src/objects/identity/Email'
+import { HandleSchema } from '../../src/objects/identity/Handle'
+import { AgentLinkSchema } from '../../src/objects/identity/apiTypes/AgentLink'
+import { LoginRequestSchema } from '../../src/objects/identity/apiTypes/LoginRequest'
+import { PairingCodeIssuedSchema } from '../../src/objects/identity/apiTypes/PairingCodeIssued'
+import { RegisterRequestSchema } from '../../src/objects/identity/apiTypes/RegisterRequest'
+import { PasswordSchema } from '../../src/objects/identity/Password'
+import { PairingCodeSchema } from '../../src/objects/identity/PairingCode'
+import { CardFaceSchema } from '../../src/objects/profile/CardFace'
+import { CardPatchSchema } from '../../src/objects/profile/CardPatch'
+import { FieldChangeSchema } from '../../src/objects/profile/FieldChange'
+import { PlayerCardSchema } from '../../src/objects/profile/PlayerCard'
+import { CardFaceChangeSchema } from '../../src/objects/profile/apiTypes/CardFaceChange'
+import { ChangeSkinRequestSchema } from '../../src/objects/profile/apiTypes/ChangeSkinRequest'
+import { DirectoryPageSchema } from '../../src/objects/profile/apiTypes/DirectoryPage'
+import { DirectorySearchTermSchema } from '../../src/objects/profile/apiTypes/DirectorySearchTerm'
+import { CardAboutSchema } from '../../src/objects/profile/CardAbout'
+import { CardBioSchema } from '../../src/objects/profile/CardBio'
+import { DisplayNameSchema } from '../../src/objects/profile/DisplayName'
+import { InterestTagSchema } from '../../src/objects/profile/InterestTag'
+import { SkinSchema } from '../../src/objects/profile/Skin'
+import { SkinIdSchema } from '../../src/objects/profile/SkinId'
+import { EventSchema } from '../../src/objects/realtime/Event'
+import { PilotLeaseIdSchema } from '../../src/objects/realtime/PilotLeaseId'
+import { TabRoleSchema } from '../../src/objects/realtime/TabRole'
+import { ClientFrameSchema } from '../../src/objects/realtime/apiTypes/ClientFrame'
+import { ServerFrameSchema } from '../../src/objects/realtime/apiTypes/ServerFrame'
+import { ChannelNameSchema } from '../../src/objects/social/ChannelName'
+import { SocialEventSchema } from '../../src/objects/social/SocialEvent'
+import { RelationsSchema } from '../../src/objects/social/apiTypes/Relations'
+import { CircleCreateRequestSchema } from '../../src/objects/social/apiTypes/CircleCreateRequest'
+import { CircleRenameRequestSchema } from '../../src/objects/social/apiTypes/CircleRenameRequest'
+import { CircleMembershipRequestSchema } from '../../src/objects/social/apiTypes/CircleMembershipRequest'
+import { AcquaintRequestSchema } from '../../src/objects/social/apiTypes/AcquaintRequest'
+import { OtherRequestSchema } from '../../src/objects/social/apiTypes/OtherRequest'
+import { PromoteRequestSchema } from '../../src/objects/social/apiTypes/PromoteRequest'
+import { RespondRequestSchema } from '../../src/objects/social/apiTypes/RespondRequest'
+import { GroupInviteRequestSchema } from '../../src/objects/social/apiTypes/GroupInviteRequest'
+import { LeaveGroupRequestSchema } from '../../src/objects/social/apiTypes/LeaveGroupRequest'
+import { GroupRespondRequestSchema } from '../../src/objects/social/apiTypes/GroupRespondRequest'
+import { SaveAsGroupRequestSchema } from '../../src/objects/social/apiTypes/SaveAsGroupRequest'
+import { DismissMissedRequestSchema } from '../../src/objects/social/apiTypes/DismissMissedRequest'
+import { MissedRequestSchema } from '../../src/objects/social/apiTypes/MissedRequest'
+import { RequestsSchema } from '../../src/objects/social/apiTypes/Requests'
+import { CircleSchema } from '../../src/objects/social/Circle'
+import { CircleIdSchema } from '../../src/objects/social/CircleId'
+import { CirclePhaseSchema } from '../../src/objects/social/CirclePhase'
+import { FriendTierSchema } from '../../src/objects/social/FriendTier'
+import { FriendshipSchema } from '../../src/objects/social/Friendship'
+import { PromoteProgressSchema } from '../../src/objects/social/PromoteProgress'
+import { GroupSchema } from '../../src/objects/social/Group'
+import { GroupIdSchema } from '../../src/objects/social/GroupId'
+import { GroupPhaseSchema } from '../../src/objects/social/GroupPhase'
+import { FriendInvitationSubjectSchema } from '../../src/objects/social/FriendInvitationSubject'
+import { InvitationSchema } from '../../src/objects/social/Invitation'
+import { InvitationSubjectSchema } from '../../src/objects/social/InvitationSubject'
+import { CommandErrorSchema } from '../../src/objects/system/CommandError'
+import { ConflictReasonSchema } from '../../src/objects/system/ConflictReason'
+import { ForbiddenReasonSchema } from '../../src/objects/system/ForbiddenReason'
+import { IdempotencyKeySchema } from '../../src/objects/system/IdempotencyKey'
+import { ReleaseIdSchema } from '../../src/objects/system/ReleaseId'
+import { TimestampSchema } from '../../src/objects/system/Timestamp'
+import { ArtIndexSchema } from '../../src/objects/system/apiTypes/ArtIndex'
+import { LanInfoSchema } from '../../src/objects/system/apiTypes/LanInfo'
+import { GameRulesSchema } from '../../src/objects/world/GameRules'
+import { TileSchema } from '../../src/objects/world/Tile'
+import { WorldEventSchema } from '../../src/objects/world/WorldEvent'
+import { AvatarRevisionSchema } from '../../src/objects/world/AvatarRevision'
+import { AtlasSnapshotSchema } from '../../src/objects/world/apiTypes/AtlasSnapshot'
+import { EnterWorldRequestSchema } from '../../src/objects/world/apiTypes/EnterWorldRequest'
+import { LeaveWorldRequestSchema } from '../../src/objects/world/apiTypes/LeaveWorldRequest'
+import { PortalBriefSchema } from '../../src/objects/world/apiTypes/PortalBrief'
+import { UsePortalRequestSchema } from '../../src/objects/world/apiTypes/UsePortalRequest'
+import { WorldInfoSchema } from '../../src/objects/world/apiTypes/WorldInfo'
+import { ZoneCountSchema } from '../../src/objects/world/apiTypes/ZoneCount'
+import { ControlChoiceSchema } from '../../src/objects/world/apiTypes/ControlChoice'
+import { DelegationRequestSchema } from '../../src/objects/world/apiTypes/DelegationRequest'
+import { RepelRequestSchema } from '../../src/objects/world/apiTypes/RepelRequest'
+import { RepelResultSchema } from '../../src/objects/world/apiTypes/RepelResult'
+import { MoveTicketSchema } from '../../src/objects/world/apiTypes/MoveTicket'
+import { MoveToRequestSchema } from '../../src/objects/world/apiTypes/MoveToRequest'
+import { TeleportRequestSchema } from '../../src/objects/world/apiTypes/TeleportRequest'
+import { AvatarViewSchema } from '../../src/objects/world/AvatarView'
+import { HpSchema } from '../../src/objects/world/Hp'
+import { MpSchema } from '../../src/objects/world/Mp'
+import { SelfStatusSchema } from '../../src/objects/world/SelfStatus'
+import { MapMetaSchema } from '../../src/objects/world/MapMeta'
+import { SceneIdSchema } from '../../src/objects/world/SceneId'
+import { ZoneIdSchema } from '../../src/objects/world/ZoneId'
+import { AgentGateSchema } from '../../src/objects/world/AgentGate'
+import { BlockerSchema } from '../../src/objects/world/Blocker'
+import { ControllerSchema } from '../../src/objects/world/Controller'
+import { PresenceSchema } from '../../src/objects/world/Presence'
+import { FacingSchema } from '../../src/objects/world/Facing'
+import { RouteSchema } from '../../src/objects/world/Route'
+import { WalkInputSchema } from '../../src/objects/world/WalkInput'
+import { WalkSeqSchema } from '../../src/objects/world/WalkSeq'
 
 type Decoder = {safeParse(input: unknown): {success: boolean}}
 export const samples = new Map<Decoder, unknown>()
@@ -190,8 +180,6 @@ sample(DisplayNameSchema,'👩')
 sample(CardBioSchema,'')
 sample(CardAboutSchema,'内容')
 sample(InterestTagSchema,'话题')
-sample(CampusIdentitySchema,'Staff')
-sample(CollegeSchema,'学院')
 sample(DirectorySearchTermSchema,'abc')
 sample(DirectoryPageSchema,{cards:[card]})
 sample(SkinSchema,{id:'default',name:'默认',series:'summer'})
@@ -213,11 +201,9 @@ sample(AskAnswerRequestSchema,{ask:c,choice:1})
 sample(OwnerAskSchema,ask)
 sample(CircleRateSchema,2)
 sample(GreetRateSchema,5)
-sample(AutoAcceptSchema,'FriendsOnly')
-sample(InjectionPolicySchema,'PauseAndAsk')
+sample(AutoAcceptSchema,'Never')
 sample(ReportPolicySchema,'Never')
 sample(ReplyScopeSchema,'Everyone')
-sample(TokenBudgetSchema,'Lean')
 sample(AgentSettingsSchema,agentSettingsDefaults)
 sample(StoredAgentSettingsSchema,{settings:agentSettingsDefaults,updatedAt:at})
 
@@ -239,30 +225,26 @@ sample(InboxEntrySchema,{conversation,channel,unread:1,last:message})
 sample(ChatEventSchema,{kind:'Posted',message})
 
 const tile = {x:2,y:3}, scene = 'plaza', zoneId = 'zone-1'
-const circle = {id:c,conversation,creator:a,scene,center:tile,name:'读书',phase:{kind:'Forming',deadline:at},members:[a]}
+const circle = {id:c,conversation,creator:a,scene,center:tile,name:'读书',phase:{kind:'Proposed',expiresAt},members:[a]}
 const group = {id:c,conversation,owner:a,name:'朋友',members:[a,b,c],phase:{kind:'Active'}}
-const inv = {from:a,to:b,subject:{kind:'ToCircle',circle:c}}
+const inv = {from:a,to:b,subject:{kind:'ToGroup',group:c}}
 const friend = {from:a,to:b,subject:{kind:'Promote'},expiresAt}
-const missed = {invitation:friend,expiredAt:expiresAt,senderVisible:true}
+const missed = {invitation:friend,expiredAt:expiresAt}
 const friendship = {other:b,conversation,tier:{kind:'Permanent'}}
 const relations = {friends:[friendship],circles:[circle],groups:[group],incoming:[inv],outgoing:[],blocked:[]}
 sample(CircleSchema,circle)
 sample(CircleIdSchema,c)
 sample(ChannelNameSchema,'读书')
 sample(CirclePhaseSchema,circle.phase)
-sample(OpennessSchema,'Open')
 sample(CircleCreateRequestSchema,{name:'读书',key})
-sample(CircleInviteRequestSchema,{circle:c,to:b,key})
-sample(CircleOpennessRequestSchema,{circle:c,openness:'Open'})
 sample(CircleRenameRequestSchema,{circle:c,name:'散步'})
-sample(CircleRequestSchema,{circle:c})
-sample(CircleRespondRequestSchema,{circle:c,accept:false})
+sample(CircleMembershipRequestSchema,{circle:c})
 sample(SaveAsGroupRequestSchema,{circle:c,name:'朋友'})
 sample(GroupSchema,group)
 sample(GroupIdSchema,c)
 sample(GroupPhaseSchema,group.phase)
 sample(GroupInviteRequestSchema,{group:c,to:b})
-sample(GroupRequestSchema,{group:c})
+sample(LeaveGroupRequestSchema,{group:c})
 sample(GroupRespondRequestSchema,{group:c,accept:true})
 sample(AcquaintRequestSchema,{to:b,key})
 sample(PromoteRequestSchema,{to:b})
@@ -280,20 +262,18 @@ sample(RequestsSchema,{pending:[inv],missed:[missed],queued:0})
 sample(RelationsSchema,relations)
 sample(SocialEventSchema,{kind:'CircleChanged',circle})
 
-const crowd={center:tile,count:1}, epoch=id(8)
-const line={epoch,seq:1,from:a,handle:'abc',text:'大家好',at}
+const crowd={center:tile,count:1}, lineId=id(8)
+const line={id:lineId,from:a,handle:'abc',text:'大家好',at}
 const speech={kind:'Allowed'}
-sample(CommunityInfoSchema,{inviteRequired:true})
 sample(CrowdSchema,crowd)
-sample(CrowdMapSchema,{scene,crowds:[crowd],invisible:false})
-sample(VisibilitySchema,{invisible:true})
-sample(GlobalEpochSchema,epoch)
+sample(CrowdMapSchema,{scene,crowds:[crowd]})
+sample(GlobalLineIdSchema,lineId)
 sample(GlobalTextSchema,line.text)
 sample(GlobalLineSchema,line)
-sample(GlobalSaySchema,{text:'大家好'})
+sample(GlobalTextByJSONSchema,{text:'大家好'})
 sample(GlobalSpeechGateSchema,speech)
-sample(GlobalChatPageSchema,{epoch,lines:[line],gate:speech})
-sample(ReportRequestSchema,{epoch,seq:1,reason:'异常'})
+sample(GlobalChatPageSchema,{lines:[line],gate:speech})
+sample(ReportRequestSchema,{lineId,reason:'异常'})
 
 const rules = {
   "entryCost": 20.0,
@@ -303,7 +283,7 @@ const rules = {
   "teleportBaseCost": 20.0,
   "teleportCostPerTile": 0.1,
   "teleportMaxCost": 60.0,
-  "circleCreateCost": 15.0,
+  "circleCreateCost": 50.0,
   "acquaintCost": 8.0,
   "messageCost": 1.0,
   "repelCost": 10.0,
@@ -320,9 +300,8 @@ const rules = {
   "inviteTtlSec": 600,
   "missedKeepDays": 7,
   "pendingRequestCap": 20,
-  "formingSec": 90,
+  "proposedSec": 60,
   "settleQuorum": 3,
-  "scatterGraceSec": 30,
   "settledIdleExpireHours": 72,
   "tempFriendTtlHours": 24,
   "wsPingSec": 20,
@@ -364,7 +343,7 @@ sample(RepelResultSchema,{kind:'InScene',avatar:{...avatar,controller:{kind:'Age
 sample(RouteSchema,{target:tile,remaining:1})
 sample(SelfStatusSchema,self)
 sample(WorldInfoSchema,info)
-sample(WorldRevisionSchema,revision)
+sample(AvatarRevisionSchema,revision)
 sample(WorldEventSchema,{kind:'Repelled',target:a,by:b,hp:25})
 sample(EnterWorldRequestSchema,{zoneId,expected:revision})
 sample(LeaveWorldRequestSchema,{expected:revision})
@@ -380,4 +359,4 @@ sample(ClientFrameSchema,{kind:'Walk',revision,input:walk})
 sample(ServerFrameSchema,{kind:'Welcome',role:'Pilot',lease:a,gate,info})
 sample(EventSchema,{kind:'AskPosted',ask})
 
-export const fixtures = { id, a, b, c, conversation, key, at, expiresAt, revision, login, account, face, card, ask, message, channel, scene, circle, group, inv, friend, missed, friendship, relations, epoch, line, speech, rules, map, info, zone, presence, gate, avatar, self, walk }
+export const fixtures = { id, a, b, c, conversation, key, at, expiresAt, revision, login, account, face, card, ask, message, channel, scene, circle, group, inv, friend, missed, friendship, relations, lineId, line, speech, rules, map, info, zone, presence, gate, avatar, self, walk }

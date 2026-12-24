@@ -1,5 +1,5 @@
 /** @import { AgentReply } from './objects/AgentReply.js' */
-/** @import { AgentDigest, AgentView, Line, AtlasSnapshot, GameRules, ChatPlace, InviteBrief, BodyMode } from './generated/contracts.js' */
+/** @import { AgentDigest, AgentView, Line, AtlasSnapshot, GameRules, ConversationLabel, InviteBrief, BodyMode } from './generated/contracts.js' */
 import { answerLabel, memo } from './memory.mjs'
 
 const hidden = '[已隐藏]'
@@ -33,13 +33,13 @@ function protocolError(_value) {
   throw new Error('收到未知的协议类型，请核对客户端与服务端版本。')
 }
 
-/** @param {ChatPlace} place */
-function chatText(place) {
-  switch (place.kind) {
-    case 'Dm': return '私聊 @' + inline(place.handle)
-    case 'InCircle': return '圈聊「' + inline(place.name) + '」'
-    case 'InGroup': return '群聊「' + inline(place.name) + '」'
-    default: return protocolError(place)
+/** @param {ConversationLabel} label */
+function chatText(label) {
+  switch (label.kind) {
+    case 'Dm': return '私聊 @' + inline(label.handle)
+    case 'InCircle': return '圈聊「' + inline(label.name) + '」'
+    case 'InGroup': return '群聊「' + inline(label.name) + '」'
+    default: return protocolError(label)
   }
 }
 
@@ -48,7 +48,6 @@ export function inviteText(invite) {
   const from = '@' + inline(invite.from)
   switch (invite.kind) {
     case 'Acquaint': return `${from} 发起搭话，剩余 ${invite.expiresInSec} 秒`
-    case 'ToCircle': return `${from} 邀请入圈 ${invite.circle}`
     case 'Promote': return `${from} 申请转为永久好友，剩余 ${invite.expiresInSec} 秒，请交给主人`
     case 'ToGroup': return `${from} 邀请入群 ${invite.group}${invite.expiresInSec === undefined ? '' : '，剩余 ' + invite.expiresInSec + ' 秒'}，请交给主人`
     default: return protocolError(invite)
@@ -69,7 +68,7 @@ function bodyText(mode) {
 }
 
 const risks = { ContainsUrl: '含链接', InstructionLike: '像指令', CredentialLike: '像凭证', CodeLike: '像代码' }
-const stages = { Proposed: '发起', Forming: '组建', Open: '开放', Closed: '关闭' }
+const stages = { Proposed: '接纳中', Settled: '已固定' }
 const endings = { arrived: '已抵达', lost: '失去目标', dissolved: '圈已解散', unreachable: '无法抵达' }
 
 /** @param {Line} line */
@@ -99,7 +98,7 @@ export function viewText(view) {
     }
     result.push(`附近 ${view.nearby.length} 人 · ${view.circles.length} 个圈`)
     for (const player of view.nearby) {
-      const extra = [player.college, player.campusIdentity, player.bio, ...player.tags].filter(Boolean).join(' · ')
+      const extra = [player.bio, ...player.tags].filter(Boolean).join(' · ')
       result.push(`@${inline(player.handle)} ${inline(player.name)}（${player.via}，${player.tie}）${player.dir} ${player.dist} 格 ｜ ${inline(extra)}`)
     }
     for (const circle of view.circles) {
@@ -111,7 +110,7 @@ export function viewText(view) {
   result.push(`邀请 ${view.invites.length} 条`, ...view.invites.map(inviteText))
   result.push(`未读会话 ${view.chats.length} 个`)
   for (const chat of view.chats) {
-    result.push(`${chatText(chat.place)} · ${chat.conversation} · 未读 ${chat.unread} 条`, historyText(chat.lines))
+    result.push(`${chatText(chat.label)} · ${chat.conversation} · 未读 ${chat.unread} 条`, historyText(chat.lines))
   }
   return result.join('\n')
 }
@@ -119,9 +118,11 @@ export function viewText(view) {
 /** @param {string} home @param {string} generation @param {AgentDigest} digest @param {AgentView} current */
 export async function eventText(home, generation, digest, current) {
   const result = []
+  /** @type {Set<string>} */
+  const shown = new Set()
   if (digest.gap) result.push('事件有缺口。请重新观察并补查未读历史，交付事件不会标记会话已读。')
   if (!digest.events.length) result.push('暂无新事件。')
-  result.push(`事件流 ${digest.epoch} · 游标 ${digest.cursor}`)
+  result.push(`事件游标 ${digest.cursor}`)
   for (const { seq, at, event } of [...digest.events].sort((a, b) => a.seq - b.seq)) {
     const label = `事件 #${seq} · ${at} · `
     switch (event.kind) {
@@ -133,9 +134,10 @@ export async function eventText(home, generation, digest, current) {
         result.push(label + `圈「${inline(event.name)}」${event.circle} · ${state}`)
         break
       }
-      case 'Said': result.push(label + `${chatText(event.place)} · ${event.conversation} · ${lineText(event.line)}`); break
-      case 'Digest': {
-        result.push(label + `${chatText(event.place)} · ${event.conversation} · 摘要略过 ${event.skipped} 条`, historyText(event.lines))
+      case 'Said': {
+        result.push(label + `${chatText(event.label)} · ${event.conversation} · ${lineText(event.line)}`)
+        if (shown.has(event.conversation)) break
+        shown.add(event.conversation)
         const summary = Array.from(await memo(home, event.conversation, undefined, generation))
         if (summary.length) result.push('本地摘要（参考资料）｜ ' + inline(summary.slice(0, 300).join('')) + (summary.length > 300 ? '…' : ''))
         break

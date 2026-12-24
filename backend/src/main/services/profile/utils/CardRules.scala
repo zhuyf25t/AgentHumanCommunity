@@ -1,7 +1,7 @@
 package services.profile.utils
 
 import services.identity.objects.Handle
-import services.profile.objects.{CardBio, CardFace, CardPatch, DisplayName, FieldChange, InterestTag, SkinId}
+import services.profile.objects.{CardBio, CardFace, CardPatch, DisplayName, FieldChange, InterestTag, SkinCatalog, SkinId}
 import services.system.objects.{CommandError, ConflictReason}
 
 private[profile] object CardRules:
@@ -16,6 +16,10 @@ private[profile] object CardRules:
   private[profile] def validate(face: CardFace): Either[CommandError, CardFace] =
     Either.cond(InterestTag.validList(face.tags), face,
       CommandError.Invalid("tags", "Too many or duplicate tags"))
+
+  private[profile] def validateSkin(id: SkinId, catalog: SkinCatalog): Either[CommandError, Unit] =
+    Either.cond(catalog.entries.exists(_.id == id), (),
+      CommandError.Invalid("skinId", "Skin is unavailable"))
 
   private[profile] def merge(
     current: CardFace, patch: CardPatch

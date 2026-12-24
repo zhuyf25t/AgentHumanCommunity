@@ -1,4 +1,4 @@
-import type { GameRules } from '@/apis/world/objects/GameRules'
+import type { GameRules } from '@/objects/world/GameRules'
 import { PixelButton } from '@/components/ui/PixelButton'
 import { PixelPanel } from '@/components/ui/PixelPanel'
 

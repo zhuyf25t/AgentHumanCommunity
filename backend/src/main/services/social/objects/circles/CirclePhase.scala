@@ -8,8 +8,7 @@ import sttp.tapir.{Schema}
 
 enum CirclePhase:
   case Proposed(expiresAt: Timestamp)
-  case Forming(deadline: Timestamp)
-  case Settled(openness: Openness)
+  case Settled
   case Dissolved
 
 object CirclePhase:

@@ -19,13 +19,13 @@ final case class ResetWalkMessage(
       edit <- lift(WorldEdit.open(connection, world))
       _ <- lift(edit.lock(connection, Set(account)))
       current <- lift(edit.view)
-      alreadyChanged <- lift(edit.rotated(account))
+      alreadyChanged <- lift(edit.revisionChanged(account))
       now <- lift(edit.now)
       expired = current.manualUntil.get(account).exists(t => !now.isBefore(t))
       _ <- if alreadyChanged || expired || !current.online.get(account).exists(_.agent.isEmpty) then lift(IO.unit)
         else for
           _ <- EitherT(edit.prepare(Set(account), now))
           _ <- stopped(edit, account, None)
-          _ <- lift(edit.rotate(account))
+          _ <- lift(edit.renewRevision(account))
         yield ()
     yield ()).value

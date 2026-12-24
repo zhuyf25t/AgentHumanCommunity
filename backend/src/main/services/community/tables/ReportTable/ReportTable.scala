@@ -59,31 +59,26 @@ object ReportTable:
     """SELECT id, reporter_id, target_id, target_handle, kind, excerpt,
               reason, created_at, handled_at
        FROM reports
-       WHERE created_at > ? AND (?::boolean OR handled_at IS NULL)
+       WHERE ?::boolean OR handled_at IS NULL
        ORDER BY created_at DESC, id LIMIT 200"""
 
-  def recent(connection: Connection, since: Timestamp, includeHandled: Boolean): IO[List[Report]] =
-    connection.run(Query[(Timestamp, Boolean), StoredReport](recentSql)
-      .to[List]((since, includeHandled))).flatMap { rows =>
+  def recent(connection: Connection, includeHandled: Boolean): IO[List[Report]] =
+    connection.run(Query[Boolean, StoredReport](recentSql)
+      .to[List](includeHandled)).flatMap { rows =>
       IO.fromEither(rows.traverse(decodeReport.tupled).leftMap(new IllegalStateException(_)))
     }
 
   private val pendingIdsSql: String =
     """SELECT id FROM reports
        WHERE replace(id::text, '-', '') LIKE (?::text || '%')
-         AND created_at > ? AND handled_at IS NULL
+         AND handled_at IS NULL
        ORDER BY id LIMIT 2 FOR UPDATE"""
 
-  def pendingIds(connection: Connection, prefix: String, since: Timestamp): IO[List[ReportId]] =
-    connection.run(Query[(String, Timestamp), ReportId](pendingIdsSql).to[List]((prefix, since)))
+  def pendingIds(connection: Connection, prefix: String): IO[List[ReportId]] =
+    connection.run(Query[String, ReportId](pendingIdsSql).to[List](prefix))
 
   private val markHandledSql: String =
     "UPDATE reports SET handled_at = ? WHERE id = ? AND handled_at IS NULL"
 
   def markHandled(connection: Connection, id: ReportId, at: Timestamp): IO[Boolean] =
     connection.run(Update[(Timestamp, ReportId)](markHandledSql).run((at, id))).map(_ == 1)
-
-  private val pruneSql: String = "DELETE FROM reports WHERE created_at < ?"
-
-  def prune(connection: Connection, before: Timestamp): IO[Int] =
-    connection.run(Update[Timestamp](pruneSql).run(before))

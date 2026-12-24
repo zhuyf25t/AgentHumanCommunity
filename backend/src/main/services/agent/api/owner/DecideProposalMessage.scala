@@ -23,7 +23,7 @@ final case class DecideProposalMessage(actor: Actor, id: CardProposalId, accept:
     (for
       _ <- EitherT.cond[IO](actor.via == ActorKind.Human, (),
         CommandError.Forbidden(ForbiddenReason.HumanOnly): CommandError)
-      _ <- if accept then EitherT(art.pinCards(connection)).void
+      _ <- if accept then EitherT.liftF[IO, CommandError, Unit](art.pin(connection).void)
            else EitherT.rightT[IO, CommandError](())
       locked <- EitherT.liftF(AccountTable.lock(connection, account))
       _ <- EitherT.cond[IO](locked, (), missing)

@@ -9,11 +9,11 @@ import services.agent.api.{ConsumeAgentEventMessage, ConsumeWorldNoticeMessage, 
   PrimeAgentCirclesMessage, SweepAgentMessage}
 import services.agent.utils.AgentRuntime
 import services.chat.objects.ConversationId
-import services.community.api.{CommunityRuntime, PruneReportsMessage}
+import services.community.api.CommunityRuntime
 import services.identity.api.PruneExpiredCredentialsMessage
 import services.realtime.api.{RealtimeRuntime, SubscribeRealtimeMessage}
 import services.realtime.objects.BusDelivery
-import services.social.api.{SocialRuntime, SweepSocialMessage}
+import services.social.api.{PruneSocialMessage, SweepSocialMessage}
 import services.system.api.{ArtRuntime, KeyedLocks, Transactions}
 import services.system.objects.{AppConfig, CommandError, Timestamp}
 import services.system.routes.ApiRouter
@@ -34,7 +34,7 @@ object Main extends ProcessApp.Simple:
     result.flatMap(value => IO.fromEither(value.left.map(e => new IllegalStateException(e.productPrefix))))
 
   private[system] final case class Runtimes(
-    world: WorldRuntime, realtime: RealtimeRuntime, social: SocialRuntime, agent: AgentRuntime,
+    world: WorldRuntime, realtime: RealtimeRuntime, agent: AgentRuntime,
     community: CommunityRuntime, art: ArtRuntime, locks: KeyedLocks[ConversationId],
     bus: Stream[IO, BusDelivery], maintenance: Maintenance
   )
@@ -48,16 +48,15 @@ object Main extends ProcessApp.Simple:
       art <- ArtRuntime.bootstrap(config, tx)
       locks <- Resource.eval(KeyedLocks.create[ConversationId])
       world <- WorldRuntime.resource(rules, art)
-      social <- SocialRuntime.resource
       community <- CommunityRuntime.resource
       realtime <- RealtimeRuntime.resource(using world, tx, art)
       agent <- Resource.eval(requireSuccess(tx.live(OpenAgentRuntimeMessage(rules.observeMaxWaitSec))))
-      maintenance = new Maintenance(config.assetRoot)(using tx, art, world, social, realtime, locks)
+      maintenance = new Maintenance(config.assetRoot)(using tx, art, world, realtime, locks)
       _ <- Resource.eval(maintenance.restore)
       subscription <- Resource.eval(requireSuccess(tx.live(SubscribeRealtimeMessage()(using realtime))))
       bus <- subscription
       _ <- Resource.eval(requireSuccess(tx.run(PrimeAgentCirclesMessage()(using agent, world))))
-    yield Runtimes(world, realtime, social, agent, community, art, locks, bus, maintenance)
+    yield Runtimes(world, realtime, agent, community, art, locks, bus, maintenance)
 
   def server(config: AppConfig): Resource[IO, Server] =
     server(config, enableCommands = true)
@@ -79,7 +78,6 @@ object Main extends ProcessApp.Simple:
     given Transactions = tx
     given WorldRuntime = rt.world
     given RealtimeRuntime = rt.realtime
-    given SocialRuntime = rt.social
     given AgentRuntime = rt.agent
     given CommunityRuntime = rt.community
     given ArtRuntime = rt.art
@@ -108,7 +106,7 @@ object Main extends ProcessApp.Simple:
     Stream.awakeEvery[IO](period).evalMap(_ => supervise(task, action)).compile.drain.background.void
 
   private[system] def background(tx: Transactions, bus: Stream[IO, BusDelivery])(using
-    world: WorldRuntime, realtime: RealtimeRuntime, social: SocialRuntime, agent: AgentRuntime,
+    world: WorldRuntime, realtime: RealtimeRuntime, agent: AgentRuntime,
     community: CommunityRuntime, art: ArtRuntime, locks: KeyedLocks[ConversationId]
   ): Resource[IO, Unit] =
     given Transactions = tx
@@ -128,6 +126,6 @@ object Main extends ProcessApp.Simple:
       _ <- every("social sweep", 1.second, requireSuccess(tx.live(SweepSocialMessage())))
       _ <- every("agent sweep", 1.second, sweep)
       _ <- every("world snapshot", 30.seconds, saveWorld(tx))
+      _ <- every("social pruning", 1.hour, requireSuccess(tx.run(PruneSocialMessage())))
       _ <- every("session pruning", 1.hour, requireSuccess(tx.run(PruneExpiredCredentialsMessage())).void)
-      _ <- every("report pruning", 1.hour, requireSuccess(tx.run(PruneReportsMessage())).void)
     yield ()

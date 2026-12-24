@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react"
 import { Link } from "react-router"
-import type { PairingCodeIssued } from "../../../apis/identity/objects/apiTypes/PairingCodeIssued"
-import type { Timestamp } from "../../../apis/system/objects/Timestamp"
+import type { PairingCodeIssued } from "@/objects/identity/apiTypes/PairingCodeIssued"
+import type { Timestamp } from "@/objects/system/Timestamp"
 import { PixelButton } from "../../../components/ui/PixelButton"
-import { useCopyText } from "../../../platform/browser/useCopyText"
+import { useCopyText } from "@/system/browser/useCopyText"
 import { countdownLabel } from "../functions/pairingStatus"
 import { guessPlatform, pairingPrompt, resolveSkillUrl, setupCommand, startWords } from "../functions/setupInstructions"
 

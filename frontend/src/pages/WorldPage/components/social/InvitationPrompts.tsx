@@ -1,20 +1,19 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { z } from 'zod/v3'
-import type { AccountId } from '../../../../apis/identity/objects/AccountId'
-import type { Invitation } from '../../../../apis/social/objects/invitations/Invitation'
-import { getSessionVersion, useSession } from '../../../../app/session/sessionStore'
+import type { AccountId } from '@/objects/identity/AccountId'
+import type { Invitation } from '@/objects/social/Invitation'
+import { getSessionVersion, useSession } from '@/system/session/sessionStore'
 import { PixelButton } from '../../../../components/ui/PixelButton'
 import { PixelPanel } from '../../../../components/ui/PixelPanel'
-import { showDockView } from '../../../../features/chat/chatStore'
-import { SpriteFace } from '../../../../features/profile/components/SpriteFace'
-import { useCards } from '../../../../features/profile/stores/cardStore'
-import { usePlayerNames } from '../../../../features/profile/usePlayerNames'
-import { invitationKey, invitationText } from '../../../../features/social/functions/invitation'
-import { remainingLabel, socialErrorText } from '../../../../features/social/functions/socialText'
-import { useInvitationReply } from '../../../../features/social/hooks/useInvitationReply'
-import { useSocial } from '../../../../features/social/socialStore'
-import { useLiveWorldSelect } from '../../../../features/world/stores/liveWorldStore'
-import { useNearby } from '../../circleStore'
+import { showDockView } from '@/pages/stores/chat/chatStore'
+import { SpriteFace } from '@/pages/components/profile/SpriteFace'
+import { useCards } from '@/pages/stores/profile/cardStore'
+import { usePlayerNames } from '@/pages/hooks/profile/usePlayerNames'
+import { invitationKey, invitationText } from '@/pages/functions/social/invitation'
+import { remainingLabel, socialErrorText } from '@/pages/functions/social/socialText'
+import { useInvitationReply } from '@/pages/hooks/social/useInvitationReply'
+import { useSocial } from '@/pages/stores/social/socialStore'
+import { useLiveWorldSelect } from '@/pages/stores/world/liveWorldStore'
 import { advancePrompts, promptMode } from '../../functions/social/promptMode'
 import type { PromptState } from '../../objects/PromptState'
 
@@ -78,18 +77,11 @@ function Prompts({ me, refresh }: Props & { me: AccountId }) {
   const { relations } = useSocial()
   const { mode, snooze, count } = usePrompts(me, relations?.incoming)
   const { pending, reply } = useInvitationReply(refresh)
-  const nearby = useNearby()
   const cards = useCards()
   const invite = mode.kind === 'single' ? mode.invite : null
   usePlayerNames(invite ? [invite.from] : [])
   const agent = useLiveWorldSelect(s => invite && s.others.get(invite.from)?.controller.kind === 'Agent')
   const [error, showError] = useState<{ key: string; message: string } | null>(null)
-  const [notice, setNotice] = useState('')
-  useEffect(() => {
-    if (!notice) return
-    const timer = window.setTimeout(() => setNotice(''), 6000)
-    return () => window.clearTimeout(timer)
-  }, [notice])
 
   async function respond(item: Invitation, accept: boolean) {
     showError(null)
@@ -97,19 +89,14 @@ function Prompts({ me, refresh }: Props & { me: AccountId }) {
     if (!result) return
     if (result.kind === 'failed') {
       showError({ key: invitationKey(item), message: socialErrorText(result.failure, Date.now()) })
-    } else if (accept && 'scene' in result.result) {
-      const circle = result.result
-      setNotice(circle.members.includes(me) ? '已加入圈「' + circle.name + '」'
-        : '已接受邀请，走进圈「' + circle.name + '」后才会加入。')
     }
   }
 
-  if (mode.kind === 'none' && !notice) return null
+  if (mode.kind === 'none') return null
   const entry = invite ? cards.get(invite.from) : null
   const card = entry?.kind === 'known' ? entry.card : null
   const goToInbox = () => showDockView('requests')
   return <section aria-label="邀请" data-invitations className="@container/invite pointer-events-auto grid max-w-[min(21rem,100vw-1rem)] gap-2 text-xs">
-    {notice && <PixelPanel role="status" className="p-2">{notice}</PixelPanel>}
     {mode.kind === 'burst' && <PixelPanel data-testid="invitation-burst" data-count={mode.count}
       className="flex flex-wrap items-center gap-2 p-2 pointer-coarse:[&>button]:min-h-10">
       <strong className="mr-auto">{mode.count} 个新请求</strong>
@@ -118,7 +105,6 @@ function Prompts({ me, refresh }: Props & { me: AccountId }) {
     </PixelPanel>}
     {invite && relations && <PixelPanel key={invitationKey(invite)} data-testid="invitation-prompt"
       data-from={invite.from} data-subject={invite.subject.kind}
-      data-circle={invite.subject.kind === 'ToCircle' ? invite.subject.circle : undefined}
       className="p-2">
       <div className="flex items-start gap-2">
         {card ? <SpriteFace skinId={card.face.skinId} className="h-9 w-9 shrink-0 rounded-control" />
@@ -126,7 +112,7 @@ function Prompts({ me, refresh }: Props & { me: AccountId }) {
         <div className="grid min-w-0 gap-1">
           <p className="m-0 [overflow-wrap:anywhere]">
             <strong>{card?.face.displayName ?? invite.from.slice(0, 8)}</strong>{' '}
-            {invitationText(invite, [...nearby, ...relations.circles], relations.groups)}
+            {invitationText(invite, relations.groups)}
           </p>
           {agent && <span data-testid="invitation-sender" data-kind="Agent"
             className="w-fit rounded-[3px] bg-agent/15 px-1.5 text-[11px] leading-5 text-agent">对方当前由 Agent 操控</span>}
@@ -134,7 +120,7 @@ function Prompts({ me, refresh }: Props & { me: AccountId }) {
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-2 pointer-coarse:[&>button]:min-h-10">
         <span data-testid="invitation-countdown" className="mr-auto text-muted tabular-nums @max-[256px]/invite:w-full">
-          {invite.expiresAt ? remainingLabel(invite.expiresAt, Date.now()) : '直到圈解散'}
+          {invite.expiresAt ? remainingLabel(invite.expiresAt, Date.now()) : '等待本人回应'}
         </span>
         <PixelButton data-testid="invitation-accept" tone="primary"
           disabled={pending(invite)} onClick={() => void respond(invite, true)}>接受</PixelButton>

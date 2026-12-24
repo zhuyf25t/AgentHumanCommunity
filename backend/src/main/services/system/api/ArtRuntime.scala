@@ -5,7 +5,6 @@ import cats.effect.std.{Mutex, Semaphore}
 import cats.syntax.all.*
 import java.nio.file.{Files, Path}
 import services.profile.api.LoadSkinCatalogMessage
-import services.profile.objects.{SkinAccess, SkinCatalog, SkinDefinition, SkinId}
 import services.system.objects.*
 import services.system.utils.{ArtControl, ArtFiles}
 import services.world.api.LoadCampusMessage
@@ -31,12 +30,6 @@ final class ArtRuntime private[system] (
 
   def pin(connection: Connection): IO[ArtSnapshot] =
     connection.once(pinned, shared.evalMap(_ => read))
-
-  def pinCards(connection: Connection): IO[Either[CommandError, ArtSnapshot]] =
-    pin(connection).map(s => Either.cond(s.pendingSkins.isEmpty, s, busy))
-
-  private[system] def candidateReady: IO[Boolean] =
-    IO.blocking(config.assetRoot.exists(ArtControl.hasCandidate))
 
   private[system] def verifyActive(expected: ArtSnapshot): IO[Either[CommandError, Unit]] =
     shared.use { _ =>
@@ -78,15 +71,9 @@ final class ArtRuntime private[system] (
       }
     }
 
-  private[system] def finishSkins(expected: ArtSnapshot): IO[Either[CommandError, Unit]] =
-    transition { (before, _) =>
-      Either.cond((before eq expected) && before.pendingSkins.nonEmpty,
-        before.copy(pendingSkins = Set.empty) -> (), busy)
-    }
-
   private[system] def finishCampus(expected: ArtSnapshot): IO[Either[CommandError, Unit]] =
     transition { (before, _) =>
-      Either.cond((before eq expected) && before.pendingSkins.isEmpty && before.pendingCampus.nonEmpty,
+      Either.cond((before eq expected) && before.pendingCampus.nonEmpty,
         before.copy(pendingCampus = None) -> (), busy)
     }
 
@@ -222,13 +209,6 @@ final class ArtRuntime private[system] (
         }
 
 object ArtRuntime:
-  private[system] def tightened(old: Option[SkinCatalog], next: SkinCatalog): Set[SkinId] =
-    def restricted(c: SkinCatalog): Set[SkinId] =
-      c.entries.collect {
-        case SkinDefinition(skin, SkinAccess.Restricted) => skin.id
-      }.toSet
-    restricted(next) -- old.map(restricted).getOrElse(Set.empty[SkinId])
-
   private[system] def resource(config: AppConfig, initial: ArtSnapshot): Resource[IO, ArtRuntime] =
     Resource.eval {
       // FIFO acquisition stops new readers once a writer is queued.
@@ -262,7 +242,7 @@ object ArtRuntime:
       }.toMap
       snapshot = ArtSnapshot(
         ArtIndex(id), campus, control.fold(initial)(_.zones), skins, directory,
-        control.fold(tightened(None, skins))(_.skins), control.flatMap(_.campus),
+        control.flatMap(_.campus),
         control.fold(Map.empty[ZoneId, Timestamp])(_.reopening), Some(school)
       )
       _ <- IO(ArtControl.validate(snapshot))

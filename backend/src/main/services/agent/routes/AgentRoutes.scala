@@ -33,17 +33,16 @@ object AgentRoutes:
     )(_ => GetToolsMessage(), value => value)
 
   private def waitForAgent: ApiRoute =
-    ApiRoute.wait[(Option[Long], Option[EventEpoch], Option[Int])](
+    ApiRoute.wait[(Option[Long], Option[Int])](
       endpoint.get.in("api" / "v1" / "agent" / "wait")
         .in(query[Option[Long]]("after").validateOption(Validator.min(0L).and(Validator.max(JsonConventions.maxSafeInteger))))
-        .in(query[Option[EventEpoch]]("epoch"))
         .in(query[Option[Int]]("timeout").validateOption(Validator.min(0)))
         .errorOut(HttpErrors.output)
         .out(JsonConventions.jsonBody[AgentDigest])
         .tag("agent").tag("agent-tool").summary("等到有判断价值的事件再返回视图")
-        .description("等待当前账号的事件，返回摘要和最新视图。首次从 0 开始，继续等待时使用上次的代次与游标。")
+        .description("等待当前账号的事件，返回摘要和最新视图。首次从 0 开始，将上次返回的 cursor 作为下次的 after。")
     ) { (actor, request) =>
-      WaitMessage(actor, request._1.getOrElse(0L), request._2, request._3)
+      WaitMessage(actor, request._1.getOrElse(0L), request._2)
     }
 
   private def look: ApiRoute =

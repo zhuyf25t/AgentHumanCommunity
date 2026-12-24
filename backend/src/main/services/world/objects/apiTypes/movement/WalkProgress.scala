@@ -2,7 +2,7 @@ package services.world.objects
 
 
 final case class WalkProgress(
-  revision: WorldRevision,
+  revision: AvatarRevision,
   self: SelfStatus,
   resolvedThrough: Option[WalkSeq]
 )

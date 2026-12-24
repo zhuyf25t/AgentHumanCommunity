@@ -28,7 +28,7 @@ final class WorldSpec extends munit.CatsEffectSuite:
   private val scene = checked(SceneId.parse("auditorium-outdoor"))
   private val first = checked(decode[AccountId]("\"00000000-0000-0000-0000-000000000001\""))
   private val second = checked(decode[AccountId]("\"00000000-0000-0000-0000-000000000002\""))
-  private val rev = checked(WorldRevision.parse("a" * 32))
+  private val rev = checked(AvatarRevision.parse("a" * 32))
   private val rules = GameRules.default.copy(mpRegenPerSec = 0.0)
 
   private def walker(x: Int, due: Long, direction: Facing): OnlineAvatar =
@@ -36,7 +36,7 @@ final class WorldSpec extends munit.CatsEffectSuite:
     val step = Stride(start, TerrainGrid.next(start, direction), base.plusMillis(due),
       LandingClaim.Reserved, Some(checked(WalkSeq.parse(1))))
     val position = OccupantPosition.Standing(start)
-    OnlineAvatar(AvatarState(scene, position, direction, rules.mpMax, base, MovementState(Some(step))), None)
+    OnlineAvatar(AvatarState(scene, position, direction, rules.mpMax, base, MovementState(MovementPlan.Manual(step, Nil))), None)
 
   test("resource recovery preserves fractional intervals, caps, rollback and exact spending") {
     IO {
@@ -62,7 +62,7 @@ final class WorldSpec extends munit.CatsEffectSuite:
     }
   }
 
-  test("zone counts, combined snapshots, opaque ranges and repel outcomes reject impossible states") {
+  test("zone counts, combined snapshots, value ranges and repel outcomes reject impossible states") {
     IO {
       val valid = ZoneCount(zone, "礼堂", 0, 2, true)
       val asText = valid.asJson.noSpaces
@@ -200,6 +200,12 @@ final class WorldSpec extends munit.CatsEffectSuite:
           _ <- WorldTestPlacement.cluster(f.world, List(id, target))
           sight <- run(GetWorldSightMessage(id))
           _ = assert(sight.nearby.exists(_.accountId == target))
+          positions <- run(GetAvatarLocationsMessage(Set(id)))
+          _ = assertEquals(positions, Map(id -> sight.self.avatar.location))
+          pair <- run(GetAvatarLocationsMessage(Set(id, target)))
+          _ = assertEquals(pair.keySet, Set(id, target))
+          visible <- run(GetObserversMessage(pair(target)))
+          _ = assert(visible.contains(id) && visible.contains(target))
           _ <- run(SetBodyMessage(target, BodyState.Follow(id, human.account.handle), agentGate.presence.revision))
           next <- run(GetWorldSightMessage(target))
           _ = assertEquals(next.mode, BodyMode.Follow(human.account.handle))

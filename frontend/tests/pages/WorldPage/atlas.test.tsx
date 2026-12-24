@@ -1,31 +1,30 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { GetCrowdsAPI } from '@/apis/community/crowds/GetCrowdsAPI'
-import { SetVisibilityAPI } from '@/apis/community/crowds/SetVisibilityAPI'
-import { CrowdMapSchema, type CrowdMap } from '@/apis/community/objects/apiTypes/CrowdMap'
-import { AccountIdSchema } from '@/apis/identity/objects/AccountId'
-import { PilotLeaseIdSchema } from '@/apis/realtime/objects/PilotLeaseId'
-import { ReleaseIdSchema } from '@/apis/system/objects/ReleaseId'
-import { GetAtlasAPI } from '@/apis/world/campus/GetAtlasAPI'
-import { GameRulesSchema } from '@/apis/world/objects/GameRules'
-import { WorldRevisionSchema } from '@/apis/world/objects/WorldRevision'
-import { AtlasSnapshotSchema, type AtlasSnapshot } from '@/apis/world/objects/apiTypes/campus/AtlasSnapshot'
-import { SceneIdSchema, type SceneId } from '@/apis/world/objects/campus/SceneId'
-import { ZoneIdSchema } from '@/apis/world/objects/campus/ZoneId'
-import type { LiveWorld } from '@/features/world/objects/LiveWorld'
+import { GetCrowdsAPI } from '@/apis/community/GetCrowdsAPI'
+import { CrowdMapSchema, type CrowdMap } from '@/objects/community/apiTypes/CrowdMap'
+import { AccountIdSchema } from '@/objects/identity/AccountId'
+import { PilotLeaseIdSchema } from '@/objects/realtime/PilotLeaseId'
+import { ReleaseIdSchema } from '@/objects/system/ReleaseId'
+import { GetAtlasAPI } from '@/apis/world/GetAtlasAPI'
+import { GameRulesSchema } from '@/objects/world/GameRules'
+import { AvatarRevisionSchema } from '@/objects/world/AvatarRevision'
+import { AtlasSnapshotSchema, type AtlasSnapshot } from '@/objects/world/apiTypes/AtlasSnapshot'
+import { SceneIdSchema, type SceneId } from '@/objects/world/SceneId'
+import { ZoneIdSchema } from '@/objects/world/ZoneId'
+import type { LiveWorld } from '@/pages/objects/world/LiveWorld'
 import { CampusAtlas } from '@/pages/WorldPage/components/CampusAtlas'
-import { loadAtlasArt, RegionsSchema } from '@/pages/WorldPage/components/CampusAtlas/atlasArt'
-import { CARD_WIDTH, cardPlace, mapBox, zoneSpot } from '@/pages/WorldPage/components/CampusAtlas/atlasLayout'
-import { useCampusAtlas } from '@/pages/WorldPage/components/CampusAtlas/useCampusAtlas'
+import { loadAtlasArt, RegionsSchema } from '@/pages/WorldPage/components/CampusAtlas/hooks/atlasArt'
+import { CARD_WIDTH, cardPlace, mapBox, zoneSpot } from '@/pages/WorldPage/components/CampusAtlas/functions/atlasLayout'
+import { useCampusAtlas } from '@/pages/WorldPage/components/CampusAtlas/hooks/useCampusAtlas'
 import { worldControl } from '@/pages/WorldPage/functions/control/worldControl'
 import type { TravelController } from '@/pages/WorldPage/hooks/travel/useTravel'
 import { useCrowds } from '@/pages/WorldPage/hooks/useCrowds'
-import type { Outcome } from '@/platform/http/Outcome'
+import type { Outcome } from '@/system/api/Outcome'
 import { fixtures } from '../../apis/samples'
 
 const release = ReleaseIdSchema.parse('rel-' + '2'.repeat(64))
-const revision = WorldRevisionSchema.parse(fixtures.revision)
+const revision = AvatarRevisionSchema.parse(fixtures.revision)
 const owner = AccountIdSchema.parse(fixtures.a)
 const rules = GameRulesSchema.parse(fixtures.rules)
 const scene = SceneIdSchema.parse('outside')
@@ -63,7 +62,7 @@ const subscribers = new Set<() => void>()
 const image = new Image()
 const index = { release }
 const getImage = vi.fn(async () => image)
-vi.mock('@/platform/art/resources', () => ({
+vi.mock('@/system/art/resources', () => ({
   subscribeAssets(listener: () => void) {
     subscribers.add(listener)
     return () => { subscribers.delete(listener) }
@@ -72,12 +71,12 @@ vi.mock('@/platform/art/resources', () => ({
   assetImage: () => getImage(),
   assetText: async () => JSON.stringify(area)
 }))
-vi.mock('@/features/world/stores/liveWorldStore', () => ({
+vi.mock('@/pages/stores/world/liveWorldStore', () => ({
   getLiveWorldSnap: () => live,
   useLiveWorldSelect: <T,>(selector: (value: LiveWorld) => T) => selector(live)
 }))
-vi.mock('@/features/world/stores/worldStore', () => ({ getWorldInfoSnap: () => ({ rules }) }))
-vi.mock('@/app/session/sessionStore', () => ({
+vi.mock('@/pages/stores/world/worldStore', () => ({ getWorldInfoSnap: () => ({ rules }) }))
+vi.mock('@/system/session/sessionStore', () => ({
   isAccount: (value: string) => value === owner,
   getSessionVersion: () => 1,
   onSessionChange: () => vi.fn(),
@@ -307,7 +306,7 @@ it('进入前复核快照，收到同一发行号也刷新，入区后旧读取�
 
 it('人群刷新被限流时保留上次的标记，其他失败照实提示', async () => {
   live = pilot(scene)
-  const known = CrowdMapSchema.parse({ scene, invisible: true, crowds: [] })
+  const known = CrowdMapSchema.parse({ scene, crowds: [{ center: { x: 4, y: 4 }, count: 1 }] })
   const get = vi.spyOn(GetCrowdsAPI.prototype, 'send')
     .mockResolvedValueOnce({ kind: 'succeeded', result: known })
     .mockResolvedValueOnce({ kind: 'failed', failure: { kind: 'command', error: { kind: 'RateLimited', retryAfterMs: 90 } } })
@@ -316,37 +315,24 @@ it('人群刷新被限流时保留上次的标记，其他失败照实提示', a
   await waitFor(() => expect(result.current.snapshot.kind).toBe('ready'))
   await act(async () => { result.current.refresh() })
   expect(get).toHaveBeenCalledTimes(2)
-  expect(result.current.snapshot).toMatchObject({ kind: 'ready', data: { invisible: true } })
+  expect(result.current.snapshot).toMatchObject({ kind: 'ready', data: known })
   await act(async () => { result.current.refresh() })
   expect(result.current.snapshot.kind).toBe('failed')
 })
 
-it('隐身成功拒绝早期读取，阻止重复写入，切换场景立即撤下旧人群', async () => {
+it('同格人数不在客户端重复扣减，切换场景后拒绝旧人群响应', async () => {
   live = pilot(scene)
-  const visible = CrowdMapSchema.parse({ scene, invisible: false, crowds: [] })
+  const visible = CrowdMapSchema.parse({ scene, crowds: [{ center: { x: 4, y: 4 }, count: 1 }] })
   const slow = deferred<Outcome<CrowdMap>>()
-  const fresh = deferred<Outcome<CrowdMap>>()
   const get = vi.spyOn(GetCrowdsAPI.prototype, 'send')
     .mockResolvedValueOnce({ kind: 'succeeded', result: visible })
     .mockReturnValueOnce(slow.promise)
-    .mockReturnValueOnce(fresh.promise)
-    .mockResolvedValue({ kind: 'succeeded', result: visible })
-  const set = vi.spyOn(SetVisibilityAPI.prototype, 'send').mockResolvedValue({ kind: 'succeeded', result: { invisible: true } })
   const { result, rerender } = renderHook(() => useCrowds(owner))
-  await waitFor(() => expect(result.current.snapshot.kind).toBe('ready'))
+  await waitFor(() => expect(result.current.snapshot).toEqual({ kind: 'ready', data: visible }))
   act(() => { result.current.refresh() })
-  await act(async () => {
-    result.current.setInvisible(true)
-    result.current.setInvisible(true)
-  })
-  expect(set).toHaveBeenCalledOnce()
-  await act(async () => { slow.resolve({ kind: 'succeeded', result: visible }); await slow.promise })
-  expect(result.current.snapshot).toMatchObject({ kind: 'ready', data: { invisible: true } })
-  expect(get).toHaveBeenCalledTimes(3)
+  expect(get).toHaveBeenCalledTimes(2)
   live = pilot()
   rerender()
-  await act(async () => { fresh.resolve({ kind: 'succeeded', result: visible }); await fresh.promise })
+  await act(async () => { slow.resolve({ kind: 'succeeded', result: visible }); await slow.promise })
   expect(result.current.snapshot.kind).toBe('idle')
-  expect(result.current.command.kind).toBe('idle')
 })
-

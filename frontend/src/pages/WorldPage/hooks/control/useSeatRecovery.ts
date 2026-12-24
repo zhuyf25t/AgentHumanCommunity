@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { AccountId } from '@/apis/identity/objects/AccountId'
-import type { ConnectionState } from '@/apis/realtime/ConnectionState'
-import type { WorldSender } from '@/apis/realtime/WorldSender'
-import { useLiveWorldSelect } from '@/features/world/stores/liveWorldStore'
-import { useWorldInfo } from '@/features/world/stores/worldStore'
+import type { AccountId } from '@/objects/identity/AccountId'
+import type { ConnectionState } from '@/system/api/realtime/ConnectionState'
+import type { WorldSender } from '@/system/api/realtime/WorldSender'
+import { useLiveWorldSelect } from '@/pages/stores/world/liveWorldStore'
+import { useWorldInfo } from '@/pages/stores/world/worldStore'
 
 const ASK_MS = 800
 const GIVE_UP_MS = 6000

@@ -10,7 +10,7 @@ import sttp.tapir.{Schema, Validator}
 
 final case class Presence(
   delegation: ActorKind, manualUntil: Option[Timestamp],
-  scene: Option[SceneId], revision: WorldRevision,
+  scene: Option[SceneId], revision: AvatarRevision,
   worldPages: Int, browserGraceUntil: Option[Timestamp],
   agentLastSeen: Option[Timestamp]
 )

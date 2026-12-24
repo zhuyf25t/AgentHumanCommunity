@@ -110,7 +110,7 @@ final class MovementSpec extends munit.FunSuite:
     val motion = manual(1, Set(b))
     val waiting = settle(motion, 499, Set(b)).state
     assertEquals(waiting.position, OccupantPosition.Passing(b, a))
-    assertEquals(waiting.movement.next, MovementPlan.AwaitInput(at(500)))
+    assertEquals(waiting.movement.plan, MovementPlan.AwaitInput(at(500)))
     val command = WalkInput(seq(2), Facing.E)
     val early = Movement.walk(waiting, command, at(499), Set(b), base, rules)
     assertEquals(early.movement.stride.map(_.to), Some(c))
@@ -168,10 +168,10 @@ final class MovementSpec extends munit.FunSuite:
     assert(Movement.route(input, Tile(11, 0), seen, Set.empty, base, rules).isLeft)
     val finalStep = route(input, b, Set.empty, at(150))
     assertEquals(finalStep.movement.stride, Some(Stride(a, b, at(250), LandingClaim.Reserved, None)))
-    assertEquals(finalStep.movement.next, MovementPlan.RouteTo(b, Nil))
+    assertEquals(finalStep.movement.plan, MovementPlan.RouteTo(Stride(a, b, at(250), LandingClaim.Reserved, None), b, Nil))
     assertEquals(settle(finalStep, 250).state.movement, MovementState())
     val redirected = route(input, d, Set(b), at(150))
-    assertEquals(redirected.movement.next, MovementPlan.RouteTo(d, List(c, d)))
+    assertEquals(redirected.movement.plan, MovementPlan.RouteTo(Stride(a, b, at(250), LandingClaim.Transit, None), d, List(c, d)))
     assertEquals(settle(redirected, 750, Set(b)).state.position, OccupantPosition.Standing(d))
     assertEquals(route(player, a, Set.empty).movement, MovementState())
   }

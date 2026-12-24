@@ -4,11 +4,11 @@ import type { ServerResponse } from 'node:http'
 import { join, resolve } from 'node:path'
 import type { Plugin } from 'vite'
 import { z } from 'zod/v3'
-import { ReleaseIdSchema } from './src/apis/system/objects/ReleaseId'
-import { MapMetaSchema } from './src/apis/world/objects/campus/MapMeta'
-import { SceneIdSchema } from './src/apis/world/objects/campus/SceneId'
-import { ZoneIdSchema } from './src/apis/world/objects/campus/ZoneId'
-import { parseStrictJson } from './src/platform/http/parseStrictJson'
+import { ReleaseIdSchema } from './src/objects/system/ReleaseId'
+import { MapMetaSchema } from './src/objects/world/MapMeta'
+import { SceneIdSchema } from './src/objects/world/SceneId'
+import { ZoneIdSchema } from './src/objects/world/ZoneId'
+import { parseStrictJson } from './src/system/api/parseStrictJson'
 
 const manifestSchema = z.object({
   campus: z.string().min(1),

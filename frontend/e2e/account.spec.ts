@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
-import { LoginRequestSchema } from '../src/apis/identity/objects/apiTypes/LoginRequest'
+import { LoginRequestSchema } from '../src/objects/identity/apiTypes/LoginRequest'
 import { api, credentials, status, submit } from './http'
 import { contexts, navigate, observe, register, requireValue, waitForRole, withPlayers, type Fixture } from './players'
 import { enter, meet, stepRight, teleport, tile, visibleTo } from './world'
@@ -65,7 +65,7 @@ async function publicCard({ browser, baseURL }: Fixture) {
     const name = '夏日' + account.handle.slice(-6)
     await owner.goto('/me/card')
     for (const [key, value] of Object.entries({
-      'display-name': name, bio: '雨后散步', tags: '摄影,园艺', college: '建筑学院', about: '每周在北门集合'
+      'display-name': name, bio: '雨后散步', tags: '摄影,园艺', about: '每周在北门集合'
     })) await owner.getByTestId('card-' + key).fill(value)
     await submit(owner, 'PutCard', () => owner.getByTestId('card-save').click())
     await expect(owner.getByTestId('card-saved')).toBeVisible()
@@ -79,7 +79,7 @@ async function publicCard({ browser, baseURL }: Fixture) {
     await expect(card).not.toContainText(account.email)
     const read = () => api(visitor.context(), { operation: 'GetCard', input: { accountId: account.id } })
     const published = await read()
-    expect(published.face).toMatchObject({ college: '建筑学院', tags: ['摄影', '园艺'], about: '每周在北门集合' })
+    expect(published.face).toMatchObject({ bio: '雨后散步', tags: ['摄影', '园艺'], about: '每周在北门集合' })
     const before = observe(owner).count('profile/card')
     await owner.getByTestId('card-tags').fill('一,二,三,四,五,六,七,八,九')
     await owner.getByTestId('card-save').click()
@@ -95,15 +95,9 @@ async function community({ browser, baseURL }: Fixture) {
     const player = requireValue(pages[1])
     await meet(pages, 55, 46)
     await visibleTo(viewer, player)
-    const crowd = async () => (await api(viewer.context(), { operation: 'GetCrowds' }))
-      .crowds.reduce((sum, c) => sum + c.count, 0)
-    const baseline = await crowd()
-    expect(baseline).toBeGreaterThanOrEqual(2)
-    for (const invisible of [true, false]) {
-      await submit(player, 'SetVisibility', () => player.getByTestId('map-invisible').click())
-      await expect.poll(crowd).toBe(baseline - Number(invisible))
-      await visibleTo(viewer, player)
-    }
+    const crowds = await api(viewer.context(), { operation: 'GetCrowds' })
+    expect(crowds.crowds.reduce((sum, c) => sum + c.count, 0)).toBeGreaterThanOrEqual(1)
+    expect(Object.keys(crowds).sort()).toEqual(['crowds', 'scene'])
     if (!await viewer.getByTestId('chat-global').isVisible()) await viewer.getByTestId('chat-toggle').click()
     await viewer.getByTestId('chat-global').click()
     await expect(viewer.getByTestId('global-input')).toBeDisabled()
@@ -150,5 +144,5 @@ async function signOutOne({ browser, baseURL }: Fixture) {
 
 test('预览、注册、刷新和登出', session)
 test('发布名片并用另一账号查找', publicCard)
-test('隐身、全服等待与帮助页', community)
+test('同场景人群、全服等待与帮助页', community)
 test('独立登录后只退出一份会话', signOutOne)

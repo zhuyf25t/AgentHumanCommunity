@@ -3,16 +3,16 @@ import { createElement } from "react"
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router"
 import { expect, it, vi } from "vitest"
-import { AgentSettingsSchema } from "../../src/apis/agent/objects/settings/AgentSettings"
-import { StoredAgentSettingsSchema, type StoredAgentSettings } from "../../src/apis/agent/objects/settings/StoredAgentSettings"
-import { GetSettingsAPI } from "../../src/apis/agent/settings/GetSettingsAPI"
-import { PutSettingsAPI } from "../../src/apis/agent/settings/PutSettingsAPI"
-import { AgentLinkSchema, type AgentLink } from "../../src/apis/identity/objects/apiTypes/AgentLink"
-import { PairingCodeIssuedSchema, type PairingCodeIssued } from "../../src/apis/identity/objects/apiTypes/PairingCodeIssued"
-import { GetAgentLinkAPI } from "../../src/apis/identity/pairing/GetAgentLinkAPI"
-import { IssuePairingCodeAPI } from "../../src/apis/identity/pairing/IssuePairingCodeAPI"
-import { RevokeAgentAPI } from "../../src/apis/identity/pairing/RevokeAgentAPI"
-import { getSessionSnap, getSessionVersion, setSession } from "../../src/app/session/sessionStore"
+import { AgentSettingsSchema } from "../../src/objects/agent/AgentSettings"
+import { StoredAgentSettingsSchema, type StoredAgentSettings } from "../../src/objects/agent/StoredAgentSettings"
+import { GetSettingsAPI } from "../../src/apis/agent/GetSettingsAPI"
+import { PutSettingsAPI } from "../../src/apis/agent/PutSettingsAPI"
+import { AgentLinkSchema, type AgentLink } from "../../src/objects/identity/apiTypes/AgentLink"
+import { PairingCodeIssuedSchema, type PairingCodeIssued } from "../../src/objects/identity/apiTypes/PairingCodeIssued"
+import { GetAgentLinkAPI } from "../../src/apis/identity/GetAgentLinkAPI"
+import { IssuePairingCodeAPI } from "../../src/apis/identity/IssuePairingCodeAPI"
+import { RevokeAgentAPI } from "../../src/apis/identity/RevokeAgentAPI"
+import { getSessionSnap, getSessionVersion, setSession } from "../../src/system/session/sessionStore"
 import { AgentSettingsPanel } from "../../src/pages/AgentPage/components/AgentSettingsPanel"
 import { PairingPanel } from "../../src/pages/AgentPage/components/PairingPanel"
 import { countdownLabel, pairingStatus } from "../../src/pages/AgentPage/functions/pairingStatus"
@@ -20,10 +20,10 @@ import { prepareSettings, selectedDraft } from "../../src/pages/AgentPage/functi
 import { guessPlatform, pairingPrompt, resolveSkillUrl, setupCommand } from "../../src/pages/AgentPage/functions/setupInstructions"
 import { useAgentSettings } from "../../src/pages/AgentPage/hooks/useAgentSettings"
 import { usePairing } from "../../src/pages/AgentPage/hooks/usePairing"
-import { expirePairingCode, getPairingCode, rememberPairingCode } from "../../src/pages/AgentPage/pairingCodeStore"
-import { QUESTIONS, RECOMMENDED } from "../../src/pages/AgentPage/questionnaireData"
+import { expirePairingCode, getPairingCode, rememberPairingCode } from "../../src/pages/AgentPage/stores/pairingCodeStore"
+import { QUESTIONS, RECOMMENDED } from "../../src/pages/AgentPage/objects/questionnaireData"
 import { hasAnswers } from "../../src/pages/AgentPage/stores/settingsDraftStore"
-import type { Outcome } from "../../src/platform/http/Outcome"
+import type { Outcome } from "../../src/system/api/Outcome"
 import { deferred, login, me, now, offline, ok, other, pageFixture, tick } from "./webPeopleFixture"
 
 pageFixture()
@@ -299,7 +299,7 @@ it("serializes writes and drops a previous owner's save after a new login", asyn
 })
 
 it("uses validated settings, public URLs and the same server, port and script for both platforms", () => {
-  expect(new Set(QUESTIONS.map(q => q.key)).size).toBe(8)
+  expect(new Set(QUESTIONS.map(q => q.key)).size).toBe(6)
   const zero = { ...RECOMMENDED, circles: 0, greets: 0, lightReader: false }
   expect(prepareSettings(selectedDraft("quick", null, zero))).toEqual({ kind: "valid", value: zero })
   expect(prepareSettings({ ...zero, greets: 31 }).kind).toBe("invalid")

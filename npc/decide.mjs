@@ -92,8 +92,8 @@ function summarize(choice, index) {
   const { action } = choice
   switch (action.kind) {
     case 'Body': return { index, kind: 'Body', mode: action.mode.kind }
-    case 'Answer': return { index, kind: 'Answer', invite: typeof action.to === 'string' ? 'Acquaint' : 'ToCircle' }
-    case 'Greet': return { index, kind: 'Greet', opening: action.opening }
+    case 'Answer': return { index, kind: 'Answer', invite: 'Acquaint' }
+    case 'Acquaint': return { index, kind: 'Acquaint' }
     case 'Say': return { index, kind: 'Say' }
   }
 }

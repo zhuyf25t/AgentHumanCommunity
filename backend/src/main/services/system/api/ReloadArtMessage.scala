@@ -7,19 +7,18 @@ import io.circe.Json
 import java.nio.file.Path
 import org.slf4j.LoggerFactory
 import services.chat.objects.ConversationId
-import services.profile.api.{LoadSkinCatalogMessage, ReconcileSkinsMessage}
+import services.profile.api.LoadSkinCatalogMessage
 import services.profile.objects.SkinId
 import services.realtime.api.{NotifyCampusMessage, RealtimeRuntime}
-import services.social.api.{MaintainCirclesMessage, SocialRuntime}
-import services.social.objects.CircleMaintenance
+import services.social.api.DissolveZoneCircleMessage
 import services.system.objects.*
 import services.system.utils.{ArtControl, ArtFiles}
 import services.world.api.{LoadCampusMessage, ReloadCampusMessage, WorldRuntime}
 import services.world.objects.{SceneId, ZoneId}
 
-/** Local maintenance only. The server serializes this plan, recovery and administrative grants. */
+/** Local maintenance only. The server serializes release changes and recovery. */
 final case class ReloadArtMessage(root: Path)
-    (using art: ArtRuntime, world: WorldRuntime, social: SocialRuntime, realtime: RealtimeRuntime,
+    (using art: ArtRuntime, world: WorldRuntime, realtime: RealtimeRuntime,
       locks: KeyedLocks[ConversationId], tx: Transactions)
     extends APIMessage[Either[CommandError, ReleaseId]] with LiveCapable:
   private val logger = LoggerFactory.getLogger(getClass)
@@ -79,20 +78,10 @@ final case class ReloadArtMessage(root: Path)
           "Removed or reassigned skin ID")
       })
       next = ArtSnapshot(ArtIndex(id), campus, statuses, skins, dir,
-        ArtRuntime.tightened(Some(base.skins), skins), Some(comparison.touchedScenes),
+        pendingCampus = Some(comparison.touchedScenes),
         school = base.school)
       installed <- EitherT(art.install(base, next))
     yield installed).value
-
-  private[system] def reconcileSkins(
-    active: ArtSnapshot
-  ): IO[Either[CommandError, Unit]] =
-    if active.pendingSkins.isEmpty then IO.pure(Right(()))
-    else (for
-      _ <- EitherT(art.verifyActive(active))
-      _ <- EitherT(tx.run(ReconcileSkinsMessage(active.skins, active.pendingSkins)))
-      _ <- EitherT(art.finishSkins(active))
-    yield ()).value
 
   private def reconcileCircles(
     scenes: Map[SceneId, ZoneId]
@@ -101,15 +90,13 @@ final case class ReloadArtMessage(root: Path)
       EitherT(tx.run(ListArtCirclesMessage(scene))).map(_.map(id => id -> zone))
     }.flatMap { circles =>
       circles.distinctBy(_._1).sortBy(_._1.toString).traverse_ { (circle, originalZone) =>
-        EitherT(tx.run(MaintainCirclesMessage(circle, CircleMaintenance.Reconcile(originalZone)))).void
+        EitherT(tx.run(DissolveZoneCircleMessage(circle, originalZone)))
       }
     }
 
   /** Resume committed work before checking any candidate, including a retry of the same release. */
   private[system] def recover: IO[Either[CommandError, Unit]] =
     (for
-      before <- EitherT.liftF[IO, CommandError, ArtSnapshot](art.read)
-      _ <- EitherT(reconcileSkins(before))
       active <- EitherT.liftF[IO, CommandError, ArtSnapshot](art.read)
       _ <- active.pendingCampus match
         case None => EitherT.rightT[IO, CommandError](())

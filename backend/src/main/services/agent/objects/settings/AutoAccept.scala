@@ -4,7 +4,7 @@ import io.circe.{Decoder, Encoder}
 import sttp.tapir.{Schema}
 
 enum AutoAccept:
-  case Never, FriendsOnly, Everyone
+  case Never, Everyone
 
 object AutoAccept:
   def toString(value: AutoAccept): String = value.toString

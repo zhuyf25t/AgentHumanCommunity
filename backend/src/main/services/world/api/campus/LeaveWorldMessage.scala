@@ -24,10 +24,10 @@ final case class LeaveWorldMessage(
       gate <- authorize(connection, actor, pilot, request.expected)
       now <- prepare(connection, edit, Set(account))
       state <- lift(edit.view)
-      _ <- version(state, account, request.expected)
+      _ <- requireRevision(state, account, request.expected)
       avatar <- present(state, account)
       _ <- controlled(state, account, actor.via, now, world.rules)
       _ <- lift(edit.leave(connection, account, now))
-      _ <- lift(edit.renew(account, now).whenA(WorldClock.open(edit.snapshot, avatar.state.scene)))
+      _ <- lift(edit.renewManualControl(account, now).whenA(WorldClock.open(edit.snapshot, avatar.state.scene)))
       fresh <- updatedGate(connection, gate, account, now)
     yield fresh).value

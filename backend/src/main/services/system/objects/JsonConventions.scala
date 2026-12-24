@@ -69,6 +69,12 @@ object JsonConventions extends TapirJsonCirce:
     s.codePoints().noneMatch(cp =>
       cp == 0 || (cp >= 0xd800 && cp <= 0xdfff))
 
+  private[services] def trimmedText(s: String, min: Int, max: Int): Boolean =
+    if s == null || s != s.trim || !validText(s) then false
+    else
+      val count = s.codePointCount(0, s.length)
+      count >= min && count <= max
+
   private[services] def checkedEncoder[A](
     base: Encoder[A], check: A => Either[String, A]
   ): Encoder[A] = Encoder.instance { value =>

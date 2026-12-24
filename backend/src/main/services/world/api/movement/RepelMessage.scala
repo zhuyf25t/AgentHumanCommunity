@@ -13,7 +13,7 @@ import services.world.utils.{AvatarProjection, TerrainGrid, Vision, Vitals, Worl
 
 /** 从当前完成格判定一次驱赶。 */
 final case class RepelMessage(
-  actor: Actor, expected: WorldRevision, target: AccountId,
+  actor: Actor, expected: AvatarRevision, target: AccountId,
   pilot: PilotLeaseId
 )(using world: WorldRuntime, realtime: RealtimeRuntime)
   extends APIMessage[Either[CommandError, RepelResult]]:
@@ -27,7 +27,7 @@ final case class RepelMessage(
       _ <- authorize(connection, actor, Some(pilot), expected)
       now <- prepare(connection, edit, Set(account, target))
       state <- lift(edit.view)
-      _ <- version(state, account, expected)
+      _ <- requireRevision(state, account, expected)
       by <- present(state, account)
       _ <- controlled(state, account, actor.via, now, rules)
       scene <- openScene(edit, by.state.scene)
@@ -38,11 +38,8 @@ final case class RepelMessage(
       tile = victim.state.position.currentTile
       _ <- check(victim.state.scene == by.state.scene && TerrainGrid.distance(origin, tile) <= rules.repelRadius &&
         Vision.visible(scene.grid, origin, rules.visionRadius).contains(tile), CommandError.OutOfRange(rules.repelRadius))
-      witnesses = state.online.collect {
-        case (id, a) if a.state.scene == scene.scene &&
-          TerrainGrid.distance(a.state.position.currentTile, tile) <= rules.visionRadius &&
-          Vision.clearRay(scene.grid, a.state.position.currentTile, tile) => id
-      }.toSet
+      // 击退可能使目标离场，必须在改变位置之前确定哪些人能看见这次命中。
+      visibleTo = Vision.observers(state, scene, tile, rules.visionRadius)
       balance <- accept(Vitals.spend(by.state.mp, rules.repelCost))
       after = by.copy(state = by.state.copy(mp = balance))
       hp = Vitals.health(math.max(0, agent.hp.toInt - rules.repelDamage.toInt))
@@ -64,7 +61,7 @@ final case class RepelMessage(
             old <- lift(WorldRecords.required(connection, target))
             _ <- lift(WorldRecords.save(connection, target, AvatarProjection.record(injured, old)))
           yield RepelResult.InScene(AvatarProjection.publicView(target, injured))
-      _ <- lift(edit.renew(account, now))
-      hit = WorldNotice.Hit(target, account, actor.account.handle, hp, witnesses, now)
+      _ <- lift(edit.renewManualControl(account, now))
+      hit = WorldNotice.Hit(target, account, actor.account.handle, hp, visibleTo, now)
       _ <- lift(connection.afterCommit(world.events.offer(hit)))
     yield result).value

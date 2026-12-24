@@ -1,4 +1,4 @@
-import { type AgentSettings } from '../../../apis/agent/objects/settings/AgentSettings'
+import { type AgentSettings } from '@/objects/agent/AgentSettings'
 
 type ChoiceKey = Exclude<keyof AgentSettings, "circles" | "greets">
 export type AgentQuestion =

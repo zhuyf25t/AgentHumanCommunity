@@ -41,11 +41,15 @@ DEPLOY = {"backend.Dockerfile", "compose.yaml", "Caddyfile", "operations.py",
 CONTENTS = {"COMMIT", "LICENSE", "ahc-lan.jar", "ahc-lan.zip", "docs/RUNBOOK.md",
             "default-assets/ready.json", "default-assets/staging/manifest.json",
             *("deploy/" + f for f in DEPLOY)}
-TABLES = set("""accounts invite_codes conversations human_sessions agent_links pairing_codes
-account_bans player_cards skin_grants avatars friendships blocks invitations missed_requests
+TABLES = set("""accounts conversations human_sessions agent_links pairing_codes
+account_bans player_cards avatars friendships blocks invitations missed_requests
 social_invite_receipts circles messages conversation_reads conversation_clears agent_settings
-card_proposals reports global_mutes map_invisible circle_members circle_arrivals groups group_members
+card_proposals reports global_mutes circle_members groups group_members
 flyway_schema_history""".split())
+# Backups can precede V3. The two archives exist only if the corresponding release retired data.
+V2_TABLES = TABLES | {"circle_arrivals"}
+CATALOGS = (TABLES, TABLES | {"retired_v1"}, TABLES | {"retired_v2"},
+            TABLES | {"retired_v1", "retired_v2"}, V2_TABLES, V2_TABLES | {"retired_v1"})
 SKILL = {"SKILL.md", "ahc-mcp.mjs", "ahc.mjs", "tools.json"}
 ASSET = (r"(?:campus\.json|ATTRIBUTION\.md|scenes/[a-z0-9-]+/map\.tmj|public/(?:"
          r"atlas/(?:campus\.png|regions\.json)|characters/characters\.(?:json|png)|"
@@ -65,8 +69,8 @@ HISTORY = """SELECT installed_rank,version,checksum,success
 AUDIT = """SELECT
  NOT EXISTS(SELECT 1 FROM human_sessions s LEFT JOIN accounts a ON s.account_id=a.id
               WHERE a.id IS NULL OR octet_length(s.token_hash)<>32),
- NOT EXISTS(SELECT 1 FROM skin_grants g LEFT JOIN accounts a ON g.account_id=a.id
-              WHERE a.id IS NULL OR g.skin_id='default'),
+ NOT EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='public'
+              AND table_name='player_cards' AND column_name IN ('college','campus_identity')),
  NOT EXISTS(SELECT 1 FROM player_cards p LEFT JOIN accounts a ON a.id=p.account_id
               WHERE a.id IS NULL OR btrim(p.display_name)=''),
  NOT EXISTS(SELECT 1 FROM messages GROUP BY conversation_id HAVING min(seq)<1 OR count(*)<>count(DISTINCT seq)),
@@ -291,21 +295,21 @@ def version(commit: str, *, build: bool, validate_proxy: bool = True) -> Version
     config = CONFIG / (commit + ".json")
     cfg = read(config, private=True)
     require({"domain", "password", "cluster", "caddy", "postgres", "jre"} <= set(cfg)
-            <= {"domain", "password", "cluster", "caddy", "postgres", "jre", "invite", "rate", "offsite"},
+            <= {"domain", "password", "cluster", "caddy", "postgres", "jre", "rate", "offsite"},
             "Incomplete or unknown configuration")
     require(re.fullmatch(r"(?:[a-z0-9][a-z0-9-]*\.)+[a-z]{2,63}", cfg["domain"])
             and re.fullmatch(r"[0-9]{10,21}", cfg["cluster"]) and cfg["password"].strip()
             and all(re.fullmatch(HASH, cfg[key]) for key in ("caddy", "postgres", "jre")),
             "Invalid deployment identity or digest")
-    require(type(cfg.get("invite", True)) is bool and type(cfg.get("rate", 30)) is int
-            and 1 <= cfg.get("rate", 30) <= 2147483647, "Invalid invite or rate setting")
+    require(type(cfg.get("rate", 30)) is int
+            and 1 <= cfg.get("rate", 30) <= 2147483647, "Invalid rate setting")
     offsite = cfg.get("offsite")
     require(offsite is None or re.fullmatch(r"[a-z0-9_-]+@[a-z0-9.-]+:(?:/[a-zA-Z0-9_-]+)+", offsite),
             "Invalid off-site backup destination")
     checked(CONFIG / "pg_admin", private=True)
     env = dict(ENV, AHC_DOMAIN=cfg["domain"], AHC_DB_PASSWORD=cfg["password"], AHC_IMAGE_TAG=commit,
                AHC_CADDY_SHA256=cfg["caddy"], AHC_POSTGRES_SHA256=cfg["postgres"],
-               AHC_INVITE_REQUIRED=str(cfg.get("invite", True)).lower(), AHC_RATE_UNAUTH_PER_MIN=str(cfg.get("rate", 30)))
+               AHC_RATE_UNAUTH_PER_MIN=str(cfg.get("rate", 30)))
     caddy = "caddy:2-alpine@sha256:" + cfg["caddy"]
     image_id(caddy)
     image_id("postgres:16-alpine@sha256:" + cfg["postgres"])
@@ -347,10 +351,12 @@ class Database:
         if empty:
             require(not tables, "Use a new empty database")
             return ""
-        require(tables == TABLES, "Unrecognized TP schema")
+        require(tables in CATALOGS, "Unrecognized TP schema")
         history = self.sql(HISTORY)
         rows = history.splitlines()
-        require(rows and rows[0].startswith("1|1|") and all(row.endswith("|t") for row in rows),
+        version = 2 if "circle_arrivals" in tables else 3
+        require(len(rows) == version and all(row.startswith(f"{i}|{i}|") and row.endswith("|t")
+                for i, row in enumerate(rows, 1)),
                 "Invalid Flyway history")
         return digest(history.encode())
 
@@ -368,8 +374,8 @@ def validate_archive(db: Database, dump: Path) -> None:
     with checked(dump).open("rb") as stream:
         catalog = command(DOCKER + ["exec", "-i", "--user", "postgres", db.container, "pg_restore", "--list"],
                           source=stream).decode()
-    found = re.findall(r"^\d+; \d+ \d+ TABLE public ([a-z_]+) \S+$", catalog, re.M)
-    require(set(found) == TABLES and len(found) == len(TABLES)
+    found = re.findall(r"^\d+; \d+ \d+ TABLE public ([a-z_][a-z0-9_]*) \S+$", catalog, re.M)
+    require(set(found) in CATALOGS and len(found) == len(set(found))
             and re.search(r"Dumped from database version: 16\.", catalog), "Unexpected PostgreSQL archive catalog")
 
 
@@ -740,12 +746,16 @@ def restore(name: str, target: str) -> None:
                    "--single-transaction", source=stream, timeout=3600)
     require(db.check(empty=False) == data["history"] and db.sql(AUDIT) == "t|t|t|t|t|t",
             "Restored data consistency failure")
-    paused = set(db.sql("SELECT DISTINCT scene_id FROM circles WHERE paused_at IS NOT NULL").splitlines())
-    if paused:
+    tables = set(db.sql(CATALOG).splitlines())
+    live = "phase <> 'dissolved'"
+    if "circle_arrivals" in tables:
+        live += " AND paused_at IS NULL"  # V2 backup
+    scenes = db.sql("SELECT DISTINCT scene_id FROM circles WHERE " + live).splitlines()
+    if scenes:
         campus = read(art / data["active"]["slot"] / "campus.json")
         by_scene = {item["id"]: item["zoneId"] for item in campus["scenes"]}
-        require(all(data["active"]["zones"][by_scene[scene]]["kind"] == "Closed" for scene in paused),
-                "Unexpected paused circle")
+        require(all(scene in by_scene and data["active"]["zones"][by_scene[scene]]["kind"] == "Open"
+                    for scene in scenes), "Live circle outside an open zone")
     env = dict(ENV, AHC_MODE="production", AHC_PUBLIC_ORIGIN="https://rehearsal.invalid",
                AHC_COOKIE_SECURE="true", AHC_ASSET_ROOT="/assets", AHC_SERVE_WEB="true",
                AHC_DB_URL="jdbc:postgresql://" + db.container + ":5432/" + target,
@@ -760,7 +770,7 @@ def restore(name: str, target: str) -> None:
     finally:
         command(DOCKER + ["stop", "-t", "60", server])
     report = {"point": data["at"], "finished": utc(), "seconds": round(time.monotonic() - started),
-              "tables": len(TABLES) - 1, "business": "ok", "health": "ok", "assets": "ok"}
+              "tables": len(V2_TABLES if "circle_arrivals" in tables else TABLES) - 1, "business": "ok", "health": "ok", "assets": "ok"}
     atomic(LAB / "state" / (name + "-" + target + ".json"), report)
     print(json.dumps(report))
 

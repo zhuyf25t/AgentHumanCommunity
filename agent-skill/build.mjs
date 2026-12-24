@@ -124,7 +124,7 @@ async function generateContracts(api, manifest, dir) {
   /** @param {Record<string,SchemaObject>} keys */
   const named = keys => map(pairs(keys, (_, n) => n))
   const calls = Object.keys(model).map(n => '{ name: ' + json(n) + ', args: ' + n + ' }')
-  const actionNames = ['say','greet','answer','invite','ask','body','read','block'].map(k => json('ahc_' + k))
+  const actionNames = ['say','greet','answer','ask','body','read','block'].map(k => json('ahc_' + k))
   const types = [
     astToString(ast), aliases, 'export type Decoded = ' + named(schemas),
     'export type ToolInputs = ' + map(inputs), 'export type ToolOutputs = ' + map(outputs),

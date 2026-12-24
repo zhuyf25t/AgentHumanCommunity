@@ -1,10 +1,10 @@
-import type {Failure} from '../../../../platform/http/Failure'
-import {describeFailure} from '../../../../platform/http/describeFailure'
-import type {LiveWorld} from '../../../../features/world/objects/LiveWorld'
+import type {Failure} from '@/system/api/Failure'
+import {describeFailure} from '@/system/api/describeFailure'
+import type {LiveWorld} from '@/pages/objects/world/LiveWorld'
 import type {WorldControl} from '../../objects/WorldControl'
-import {hasManualControl, movingAvatar} from '../../../../features/world/functions/applyServerFrame'
-import { type GameRules } from '../../../../apis/world/objects/GameRules'
-import { type AgentGate } from '../../../../apis/world/objects/control/AgentGate'
+import {hasManualControl, movingAvatar} from '@/pages/functions/world/applyServerFrame'
+import { type GameRules } from '@/objects/world/GameRules'
+import { type AgentGate } from '@/objects/world/AgentGate'
 
 export function worldControl(live: LiveWorld, nowMs: number): WorldControl {
   if (!live.gate) return {role:null, delegation:null, avatar:null, away:true, canTravel:false, canMove:false}
