@@ -806,7 +806,7 @@ def main(args: list[str]) -> None:
             if (STATE / "phase.json").exists():
                 require(read(STATE / "phase.json")["stage"] in {"ready", "recovered"},
                         "Inspect the interrupted deployment before attempting another change")
-            apply(args[1])
+            apply(args[1], records)
 
 
 def interrupted(signum: int, frame: object) -> None:

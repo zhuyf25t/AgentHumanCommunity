@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import json
 from pathlib import Path
 import shutil
 import sys
@@ -168,6 +169,33 @@ class BackupTests(unittest.TestCase):
             self.cmd.return_value = text.encode()
             with self.assertRaisesRegex(ops.Refused, "archive catalog"):
                 ops.validate_archive(self.db, dump)
+
+
+class ReleaseEntryTests(unittest.TestCase):
+    def test_apply_and_rollback_forward_locked_version_records(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            state = Path(scratch).resolve()
+            here = ops.ROOT / "releases" / ("c" * 40)
+            with (patch.object(ops, "HERE", here), patch.object(ops, "STATE", state),
+                  patch.object(ops.os, "umask"), patch.object(ops, "lock"),
+                  patch.object(ops, "checked", side_effect=lambda path, **kwargs: path),
+                  patch.object(ops, "verify_release"), patch.object(ops, "apply", autospec=True) as switch):
+                ops.main(["release", "apply"])
+                switch.assert_called_once_with("apply", {})
+                records = {"current": {"commit": "a" * 40}, "previous": {"commit": "b" * 40}}
+                (state / "versions.json").write_text(json.dumps(records), encoding="utf-8")
+                phase = state / "phase.json"
+                for action in ("apply", "rollback"):
+                    with self.subTest(action=action):
+                        switch.reset_mock()
+                        phase.write_text('{"stage":"recovered"}', encoding="utf-8")
+                        ops.main(["release", action])
+                        switch.assert_called_once_with(action, records)
+                        switch.reset_mock()
+                        phase.write_text('{"stage":"failure-closed"}', encoding="utf-8")
+                        with self.assertRaisesRegex(ops.Refused, "interrupted deployment"):
+                            ops.main(["release", action])
+                        switch.assert_not_called()
 
 
 class SwitchTests(unittest.TestCase):
